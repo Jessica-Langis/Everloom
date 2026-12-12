@@ -9,6 +9,12 @@ const label=document.querySelector('output')
 const draw=renderer(canvas,await loadPaintings())
 const reference=createWorld(0,0)
 let day=2,playing=true,last,seconds=0
+let depth=1
+const viewButton=document.querySelector("#view")
+viewButton.onclick=()=>{
+  depth=3-depth
+  viewButton.textContent=depth===1?"Visit Homestead":"Visit Coast"
+}
 
 function hold(value){
   day=value
@@ -32,7 +38,7 @@ function tick(now){
   // plants advance on the slider, independent of the user's saved world.
   const scene=observe(advance(reference,Math.round(1000*(seconds%110+130))))
   Object.assign(scene,seasonFor(scene,0,day*86400))
-  draw(2,scene)
+  draw(depth,scene)
   requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)

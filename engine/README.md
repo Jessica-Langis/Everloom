@@ -81,3 +81,9 @@ python3 engine/almanac_test.py /tmp/everloom/almanac.html
 The preview takes 40 seconds per year. Choose Spring, Summer, Autumn or Winter or drag the day slider to hold a particular stage. **Play year** resumes it. The preview samples a dry 110-second interval in world zero for the ordinary animation clock so that plant changes are easy to compare. It keeps the underlying yard fixed. Only the season advances on the accelerated clock.
 
 All 17 Node tests passed, including 8,064 hourly samples and 500 annual boundaries. Packaged Chromium tests passed for the almanac with storage disabled, autonomous and manual observation, sound controls, offline reload, recovery and safe updates. The update test now reopens the previous cache offline before staging a valid update, preventing an automatic update request from competing with the explicit check. No fresh performance benchmark was run.
+
+### Coast through the year
+
+The almanac opens on the Coast. Select a season, then use **Visit Homestead** and **Visit Coast** to switch without advancing the held date. The live renderer reads the same seasonal phase from the first verge patch. No new history fields are stored.
+
+The three WebP plates in this directory are ImageGen edits of gallery/fold.png made for this study, encoded at quality 82 with ImageMagick. The build embeds them directly. woodland.mjs uses the original summer painting and applies a soft mask to the other seasons. The renderer allocates three scratch canvases on first use and reuses the composition until the nearest hundredth of a day changes. Seasonal blends may show doubled fine twigs. These are regional studies, with no individual branch simulation. The almanac test holds motion fixed to sample the sea, mill, roof, canopy and grasses across seasons.

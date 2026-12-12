@@ -212,3 +212,15 @@ test('pollinators respond to the hare, weather and flowers',()=>{
   assert.equal(visitors(summer,0,.6,0,null).length,0)
   assert.equal(visitors(meadow(0,24*86400),0,0,0,null).length,0)
 })
+
+import {coastalSeason} from './woodland.mjs'
+
+test('coastal keys use the approved summer painting and wrap continuously',()=>{
+  for(const [day,name] of [[4,'spring'],[8,'fold'],[17,'autumn'],[24,'winter']]){
+    assert.equal(coastalSeason(day).from,name)
+    assert.equal(coastalSeason(day).mix,0)
+    assert.equal(coastalSeason(day-.001).to,name)
+    assert.ok(coastalSeason(day-.001).mix>.99999)
+  }
+  assert.deepEqual(coastalSeason(0),coastalSeason(28))
+})

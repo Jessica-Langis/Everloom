@@ -1,3 +1,4 @@
+import {woodlandPainter} from './woodland.mjs'
 import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
@@ -11,10 +12,10 @@ export const views=[
 ]
 
 export async function loadPaintings() {
-  const files={flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  const files={spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
-    const path=name==='meadow'?'./meadow.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
+    const path=['spring','autumn','winter'].includes(name)?'./'+name+'.webp':name==='meadow'?'./meadow.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
@@ -27,6 +28,7 @@ export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
   const state={weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
+  const coastFor=woodlandPainter(art)
 
   function landscape(index,scene){
     if(index===0){
@@ -34,7 +36,7 @@ export function renderer(canvas,art) {
       if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
       if(scene.growth) ctx.drawImage(assets.growth,406,297,13,9)
     } else {
-      ctx.drawImage(art.fold,0,0,800,450)
+      ctx.drawImage(coastFor(scene.plants[0].phase),0,0,800,450)
       if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
       if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)
     }

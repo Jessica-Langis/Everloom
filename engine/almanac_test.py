@@ -24,8 +24,31 @@ with sync_playwright() as pw:
         frame=page.locator('canvas').screenshot(path=f'/tmp/season-{day}.png')
         frames.add(frame)
     assert len(frames)==4
+    page.click("#view")
+    page.wait_for_timeout(250)
+    assert page.locator("input").input_value()=="24"
+    assert page.locator("canvas").screenshot() not in frames
+    page.click("#view")
     page.click('#play')
     page.wait_for_function("document.querySelector('input').valueAsNumber>24")
     assert not errors,errors
+    # Freeze weather and wildlife while comparing the same coastal regions.
+    page.add_init_script("""const raf=window.requestAnimationFrame.bind(window)
+      window.requestAnimationFrame=callback=>raf(()=>callback(1000))""")
+    page.reload()
+    page.wait_for_function("document.querySelector('output').textContent.includes('DAY')")
+    for day in [8,4,17,24]:
+        page.click(f'[data-day="{day}"]')
+        page.wait_for_function(f"document.querySelector('input').valueAsNumber==={day}")
+        samples=page.evaluate("""()=>{
+          const ctx=document.querySelector('canvas').getContext('2d')
+          return [[40,300],[450,470],[1150,660],[850,460],[1100,940]].map(
+            ([x,y])=>Array.from(ctx.getImageData(x,y,40,40).data))
+        }""")
+        if day==8:
+            summer=samples
+        else:
+            assert samples[:3]==summer[:3],day
+            assert all(a!=b for a,b in zip(samples[3:],summer[3:])),day
     browser.close()
     print('Four seasons, hold, resume and storage isolation passed')

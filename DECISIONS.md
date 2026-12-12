@@ -166,3 +166,7 @@ A shared time-based rainfall model now drives atmospheric changes, ground moistu
 ## Phase 4 · Changing Seasons · 2026-12-12
 
 Introduce a 28-day seasonal study in three patches along the Homestead verge. This provisional rate is independent of the weather clock. Compute flowering and pollinator positions from existing world age and seed so resuming a save needs no migration. Keep the accelerated review controls in a separate, storage-free almanac. Neither these local studies nor their timing establish approval of full seasonal production artwork.
+
+## Phase 4 · Coast through the year · 2026-12-12
+
+The owner approved Changing Seasons at d9b780e. Retain that Homestead study and its clock. Extend the experiment to the exposed coastal grass and woodland, using the approved Coast painting as summer. The Tapestry stays unchanged. Keep new seasonal plates separate and confine their contribution to feathered regions. This preserves the original composition and permits independent replacement at the cost of extra image data and some overlapping branch detail between seasons. These Coast edits remain a study pending visual review. Full seasonal production remains on hold.
