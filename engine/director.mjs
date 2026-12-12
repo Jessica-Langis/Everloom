@@ -24,11 +24,16 @@ export function director() {
       }
       if(!automatic || elapsed<next) return
       // Prefer seeing a change, or arriving before the hare's listening pause.
-      const phase=(scene.seconds+6.22)%16.86
+      if(target===2 && scene.hare){
+        // Let a visible crossing finish before leaving the yard.
+        next=elapsed+scene.hare.end-scene.seconds+.5
+        return
+      }
+      const imminent=scene.arrival>=-1 && scene.arrival<=7
       const changed=lastYard!==undefined && evidence!==lastYard
       const scores=visits.map((seen,i)=>{
         const travel=Math.abs(i-target)
-        const interest=i===2 ? (changed?80:phase>12?15:0) : 0
+        const interest=i===2 ? (changed?80:imminent?36:0) : 0
         return elapsed-seen-6*travel+interest
       })
       const best=scores.indexOf(Math.max(...scores))

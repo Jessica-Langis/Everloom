@@ -1,3 +1,4 @@
+import {wildlife} from './ecology.mjs'
 // World time is independent of rendering, frame rate and camera selection.
 const HOUR = 3600000
 const LIMIT = 100000000000000
@@ -18,8 +19,10 @@ export function advance(world, now) {
 // Provisional timing for the two prepared Homestead layers.
 export function observe(world) {
   const {seed,age} = world
+  const seconds=age / 1000 + seed % 997
   return {
-    seconds: age / 1000 + seed % 997,
+    seconds,
+    ...wildlife(seed,seconds),
     growth: age >= (24 + seed % 24) * HOUR,
     roof: age >= (168 + seed % 72) * HOUR
   }

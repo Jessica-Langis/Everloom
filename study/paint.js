@@ -51,7 +51,8 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
         clump(363,290,42,27,t,shadowAt(363,290),gust(363))
       }
       pool(t,gust(740))
-      hare(ctx,t,state.rig,shadowAt)
+      state.paintLeaf?.(ctx,state.leaf)
+      if(state.visit!==null) hare(ctx,t,state.rig,shadowAt,state.visit)
       ctx.save()
       // Keep faint stray alpha above the tallest seed head off the walls.
       ctx.beginPath()

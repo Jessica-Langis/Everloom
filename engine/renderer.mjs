@@ -1,3 +1,4 @@
+import {paintLeaf} from './leaf.mjs'
 import {createPainter} from '../study/paint.js'
 import {cloudShadow,coastalWeather} from '../study/weather.js'
 
@@ -22,7 +23,7 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
-  const state={weather:true,rig:true}
+  const state={weather:true,rig:true,paintLeaf}
   const {paint,assets}=createPainter(ctx,state,art)
 
   function landscape(index,scene){
@@ -39,6 +40,8 @@ export function renderer(canvas,art) {
 
   return (depth,scene)=>{
     const t=scene.seconds
+    state.visit=scene.hare
+    state.leaf=scene.leaf
     state.roof=scene.roof
     state.growth=scene.growth
     if(depth===2) return paint(t,0,0)

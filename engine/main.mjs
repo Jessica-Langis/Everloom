@@ -1,3 +1,4 @@
+import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
 import {advance,createWorld,observe} from './world.mjs'
 import {director} from './director.mjs'
@@ -90,6 +91,7 @@ async function start(){
   try {db=await openHistory()} catch {db=null}
   await save()
   enableControls()
+  const listen=ambience(byId('sound'))
   loading.hidden=true
   let depth=0,previous,frame
   function tick(ms){
@@ -102,6 +104,7 @@ async function start(){
     const distance=observer.target-depth
     depth+=Math.sign(distance)*Math.min(Math.abs(distance),dt/2.4)
     draw(depth,scene)
+    listen(depth,scene)
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
     frame=requestAnimationFrame(tick)
   }

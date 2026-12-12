@@ -20,7 +20,7 @@ For a portable copy, rename the built index.html to Everloom.html. Art, code and
 - A random 32-bit seed and elapsed milliseconds define one independent world per browser origin and profile. An IndexedDB read/write transaction advances the latest record at launch, on visibility changes and every 30 seconds while visible. Other tabs serialize through the same store. The study's preview switches stay separate.
 - The stored high-water mark prevents a backward system clock from replaying elapsed time. Time resumes when the clock catches up. A large forward change counts as elapsed time. No historical frame loop is required. Provisional study timing places extra ivy at 24–47 hours and roof loss at 7–10 days. Both changes persist. These are the only two durable landscape changes in this slice.
 - The observer remembers visits during the session and scores elapsed time, travel, upcoming hare activity and new Homestead evidence. Camera input cannot write the world. Distant wildlife remains still. All seven source images load before observation begins. This small fixed set avoids loading during dissolves. Larger territories will need bounded streaming.
-- Save a copy exports JSON locally. Recovery automatically uses the previous valid checkpoint if the current one is damaged. Two invalid records or a newer current schema trigger temporary playback without replacing those records. Export import, older schema migrations, advanced ecology, sound and endurance profiling remain open. Clearing browser data can remove both checkpoints.
+- Save a copy exports JSON locally. Recovery automatically uses the previous valid checkpoint if the current one is damaged. Two invalid records or a newer current schema trigger temporary playback without replacing those records. Export import, older schema migrations, advanced ecology and endurance profiling remain open. Clearing browser data can remove both checkpoints.
 - Preserve the approved paintings and renderer comparisons at c98c2ce. The hosted build encodes WebP at quality 77. The study still uses the original PNGs for regression checks.
 
 ## Verification
@@ -38,3 +38,15 @@ The standalone test supplies only the HTML over an intercepted HTTP request. It 
 ### Run record · 2026-12-12
 
 All five Node tests passed. Chromium passed multi-tab identity, navigation, offline reload with a simulated twelve-day absence, export, backup recovery, refusal of a mismatched install, valid update activation, world retention and future-version protection. The separate compact-page test observed automatic travel and a manual hold beyond normal dwell. The existing study quick checks, motion and weather checks and three-view gallery test also passed. No release deployment or target-device benchmark was run.
+
+## Coastal rhythms · Phase 4
+
+Tap the painting or press **M** and choose **Sound off** to enable the soundscape. It starts muted on every load. Web Audio filters three independent stereo noise sources into distant surf, wind and high foliage rustle. The mix follows the view and the same gust that moves the foreground. Muting or hiding the tab fades and suspends the context. There are no recordings, microphone permissions, uploads or network audio requests.
+
+In the Homestead, watch the right-hand canopy and pool. Wind can release a leaf. One ripple follows its landing. These marks are a small procedural study. The wind sampled at the hare's approach also determines whether it waits outside the clearing and bounds through, or pauses to listen. A quiet visit can stop in five places. The observer anticipates arrivals and lingers for a visible crossing. Manual exploration overrides it.
+
+These are accelerated demonstration timings. One crossing is scheduled per 44-second window with varied start, pace and rest. The leaf has one opportunity per 28 seconds. Both derive directly from seed and world age, including after offline advancement. No backlog of missed events plays on return. Wildlife still uses the approved rightward poses. No new species or persistent animal population is implied. The two durable landscape changes retain their prior schedule. The earlier study and gallery keep their reference loop.
+
+Run the audio check on the packaged HTML with `python3 engine/sound_test.py /tmp/everloom/site/index.html`. It instruments the audio graph in Chromium to verify silent start, measurable output, suspension, resume and silent reload. Listening quality on real speakers remains a subjective review.
+
+All ten Node checks passed in this iteration. Chromium also passed the offline update and recovery suite, standalone observation and manual hold, audio graph checks, and the original quick study, motion and weather checks. This run did not benchmark frame pacing.

@@ -154,3 +154,7 @@ The owner approved the three-level progression as Everloom’s visual foundation
 ## Phase 4 · first engine slice · 2026-12-12
 
 Build on the approved Canvas 2D studies using browser modules, a read-only observer and transactional IndexedDB history. The [engine notes](engine/README.md) record controller behavior, provisional time scales, offline update policy and test commands. For the current small asset set, a single self-contained page allows digest verification before activating a hosted update. Reconsider packaging when independent territories outgrow whole-page delivery. No study settings or existing geographic compositions were migrated or replaced.
+
+## Phase 4 · coastal rhythms · 2026-12-12
+
+Use time-addressable visit windows for the hare and falling leaf. Both sample the existing coastal gusts. This keeps activity independent of camera choice and permits constant-time reconstruction. The short intervals are provisional observation settings. Sound is opt-in per load, synthesized locally and mixed by viewing depth. No save migration or new artwork is required. The timing of hare visits changes from the previous build while the original art studies retain their reference motion.

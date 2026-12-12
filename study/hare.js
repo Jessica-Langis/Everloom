@@ -17,16 +17,19 @@ export function createHare(sheet) {
     return {image, shadow:silhouette(image)}
   })
   const ears = sprite(sheet,186,28,74,96)
-  return function draw(ctx,time,rig,shadowAt) {
-    // Reset only off canvas. Pause just before the seed heads.
-    const cycle = (time+9*duration+1)% (17*duration+7)
-    const rest = cycle-9*duration
-    const resting = rest>=0 && rest<7
-    const step = resting ? 9 : (cycle-(rest>=7 ? 7 : 0))/duration
+  return function draw(ctx,time,rig,shadowAt,visit) {
+    // Preserve the original study clock when no live visit is supplied.
+    const stop=visit?.stop ?? 9
+    const pace=visit?.pace ?? duration
+    const pause=visit?.pause ?? 7
+    const cycle=visit?.elapsed ?? (time+9*duration+1)%(17*duration+7)
+    const rest=cycle-stop*pace
+    const resting=rest>=0 && rest<pause
+    const step=resting ? stop : (cycle-(rest>=pause ? pause : 0))/pace
     const phase = step%1
     // Stay low between successive bounds. Only sit up at the rest point.
     const pose = phase*7+1
-    const index = resting ? 0 : step>=8.86 && step<9 ? 8 : Math.floor(pose)
+    const index = resting ? 0 : pause>0 && step>=stop-.14 && step<stop ? 8 : Math.floor(pose)
     const [,,w,h,dx] = poses[index]
     // Track the airborne centre of mass continuously between paintings.
     const flight = Math.max(0,Math.min(1,(pose-3)/3))

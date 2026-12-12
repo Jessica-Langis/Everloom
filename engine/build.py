@@ -19,7 +19,7 @@ for path in [*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png
 # Local modules use named exports and single-line imports only.
 parts = ['const embedded = '+json.dumps(images)]
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'world.mjs','history.mjs','director.mjs','renderer.mjs','main.mjs']:
+               'ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','director.mjs','renderer.mjs','main.mjs']:
     lines = (root/module).read_text().splitlines()
     parts.extend(line.removeprefix('export ') for line in lines if not line.startswith('import '))
 html = (root/'index.html').read_text().replace('src="main.mjs">','>\n'+'\n'.join(parts))
