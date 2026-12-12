@@ -11,20 +11,25 @@ out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 study = root.parent/'study'
 images = {}
-for path in [*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png']:
+for path in [*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png']:
     data = subprocess.check_output(['ffmpeg','-v','error','-i',str(path),
         '-c:v','libwebp','-quality','77','-f','webp','pipe:1'])
     images[path.stem] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
 
 # Local modules use named exports and single-line imports only.
 parts = ['const embedded = '+json.dumps(images)]
+almanac = '--almanac' in sys.argv[2:]
+entry = 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'rainfall.mjs','showers.mjs','ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','director.mjs','renderer.mjs','main.mjs']:
+               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','director.mjs','renderer.mjs',entry+'.mjs']:
     lines = (root/module).read_text().splitlines()
     parts.extend(line.removeprefix('export ') for line in lines if not line.startswith('import '))
-html = (root/'index.html').read_text().replace('src="main.mjs">','>\n'+'\n'.join(parts))
+html = (root/('almanac.html' if almanac else 'index.html')).read_text().replace(f'src="{entry}.mjs">','>\n'+'\n'.join(parts))
 data = html.encode()
 digest = hashlib.sha256(data).hexdigest()
+if almanac:
+    (out/'almanac.html').write_bytes(data)
+    sys.exit(0)
 (out/'index.html').write_bytes(data)
 (out/'sw.js').write_text((root/'sw.js').read_text().replace('BUILD_SHA256',digest))
 print(digest, len(data))

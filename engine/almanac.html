@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everloom · A year at the Homestead</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151c19;color:#eee4cc;font:16px Georgia,serif}
+main{max-width:1480px;margin:auto;padding:2vw}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+small,output{font:12px system-ui;color:#e2bf87;letter-spacing:.12em}
+h1{font:normal clamp(22px,3vw,42px) Georgia;margin:.22em 0 .4em}
+canvas{width:100%;display:block;aspect-ratio:16/9;background:#101514}
+nav{margin:16px 0}
+button{padding:9px 14px;color:inherit;border:1px solid #83765e;background:transparent;font:inherit;border-radius:3px;cursor:pointer}
+button:hover,button:focus-visible{background:#e2cda6;color:#161f19}
+input{accent-color:#d8b779;flex:1;min-width:120px}
+footer{border-top:1px solid #4c544b;padding-top:14px;color:#bcc6b7;line-height:1.5}
+</style>
+<main>
+<header><div><small>EVERLOOM &nbsp; / &nbsp; SEASONAL STUDY</small><h1>A year at the Homestead</h1></div><output>Opening…</output></header>
+<canvas width="1920" height="1080" aria-label="Seasonal wildflowers and pollinators at the Forgotten Homestead"></canvas>
+<nav>
+<button id="play">Hold season</button>
+<input type="range" min="0" max="28" value="0" step=".01" aria-label="Day in the seasonal cycle">
+<button data-day="4">Spring</button><button data-day="8">Summer</button>
+<button data-day="17">Autumn</button><button data-day="24">Winter</button>
+</nav>
+<footer><span>Choose a season to linger. Watch the flowers along the near edge of the clearing.</span><small>PREVIEW · NO SAVES</small></footer>
+</main><script type="module" src="almanac.mjs"></script></html>

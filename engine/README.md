@@ -19,7 +19,7 @@ For a portable copy, rename the built index.html to Everloom.html. Art, code and
 
 - A random 32-bit seed and elapsed milliseconds define one independent world per browser origin and profile. An IndexedDB read/write transaction advances the latest record at launch, on visibility changes and every 30 seconds while visible. Other tabs serialize through the same store. The study's preview switches stay separate.
 - The stored high-water mark prevents a backward system clock from replaying elapsed time. Time resumes when the clock catches up. A large forward change counts as elapsed time. No historical frame loop is required. Provisional study timing places extra ivy at 24–47 hours and roof loss at 7–10 days. Both changes persist. These are the only two durable landscape changes in this slice.
-- The observer remembers visits during the session and scores elapsed time, travel, upcoming hare activity and new Homestead evidence. Camera input cannot write the world. Distant wildlife remains still. All seven source images load before observation begins. This small fixed set avoids loading during dissolves. Larger territories will need bounded streaming.
+- The observer remembers visits during the session and scores elapsed time, travel, upcoming hare activity and new Homestead evidence. Camera input cannot write the world. Distant wildlife remains still. All eight source images load before observation begins. This small fixed set avoids loading during dissolves. Larger territories will need bounded streaming.
 - Save a copy exports JSON locally. Recovery automatically uses the previous valid checkpoint if the current one is damaged. Two invalid records or a newer current schema trigger temporary playback without replacing those records. Export import, older schema migrations, advanced ecology and endurance profiling remain open. Clearing browser data can remove both checkpoints.
 - Preserve the approved paintings and renderer comparisons at c98c2ce. The hosted build encodes WebP at quality 77. The study still uses the original PNGs for regression checks.
 
@@ -60,3 +60,24 @@ The tapestry uses changes in atmospheric light. Closer views resolve wind-driven
 Run `python3 engine/shower_preview.py /tmp/Passing-Showers.mp4` for a silent 26-second review clip. It samples seed zero at world seconds 99–125 and moves from the regional view into the yard. The clip uses the original PNGs and a scripted camera. It neither opens the live database nor forces weather in the running world.
 
 All 14 Node checks passed, including a full simulated day and 1,440 window boundaries. Packaged Chromium tests passed for manual and autonomous viewing, audio activation and muting, offline reload, shared identity, recovery and updates. No new target-device performance measurements were taken.
+
+## Changing Seasons · Homestead meadow study
+
+Select **Homestead** to see the new seasonal patches near the front of the clearing. Each 28-day cycle uses elapsed time, with a seeded offset of up to six days. Three clumps reach the same stage at slightly different times. Flower and seed-head abundance vary between years. Dormant stems give way to new foliage around the same roots. The annual cycle is independent of permanent roof loss and ivy growth.
+
+Small insect marks travel between flower heads. Wind and rain reduce their visibility. A nearby hare sends them higher. These are provisional pollinator behaviors. The distant scenes, trees, climate and existing foreground plate do not yet have seasonal variants.
+
+The transparent four-stage plant atlas in meadow.png was generated with OpenAI image generation on 2026-12-12. The renderer caches individual plants and shadows. Source paintings from the approved gallery are unchanged. No new save fields are needed.
+
+### Preview a year without altering history
+
+Build the separate almanac from the repository root. It has its own entry point and never opens the live database.
+
+```sh
+python3 engine/build.py /tmp/everloom --almanac
+python3 engine/almanac_test.py /tmp/everloom/almanac.html
+```
+
+The preview takes 40 seconds per year. Choose Spring, Summer, Autumn or Winter or drag the day slider to hold a particular stage. **Play year** resumes it. The preview samples a dry 110-second interval in world zero for the ordinary animation clock so that plant changes are easy to compare. It keeps the underlying yard fixed. Only the season advances on the accelerated clock.
+
+All 17 Node tests passed, including 8,064 hourly samples and 500 annual boundaries. Packaged Chromium tests passed for the almanac with storage disabled, autonomous and manual observation, sound controls, offline reload, recovery and safe updates. The update test now reopens the previous cache offline before staging a valid update, preventing an automatic update request from competing with the explicit check. No fresh performance benchmark was run.

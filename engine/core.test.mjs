@@ -172,3 +172,43 @@ test('the pool dries after the shower and the rain channel falls silent',()=>{
   assert.ok(gain(during)>gain(after) && gain(after)>0)
   assert.equal(gain(rainfall(0,255)),0)
 })
+
+import {meadow,visitors,seasonFor} from './meadow.mjs'
+
+test('three years of hourly seasonal values are bounded and smooth at winter rollover',()=>{
+  for(const seed of [0,13,425,0xffffffff]){
+    for(let t=0;t<86400*84;t+=3600){
+      const {bloom,foliage,seedheads,winter}=meadow(seed,t)
+      for(const n of [bloom,foliage,seedheads,winter]) assert.ok(n>=0 && n<=1)
+    }
+  }
+  for(let seed=0;seed<50;seed++){
+    for(let year=1;year<=10;year++){
+      const t=(year*28-seed%7)*86400
+      const a=meadow(seed,t-.001),b=meadow(seed,t+.001)
+      for(const key of ['bloom','foliage','seedheads','winter'])
+        assert.ok(Math.abs(a[key]-b[key])<1e-6)
+    }
+  }
+})
+
+test('patches flower asynchronously, vary by year and persist through offline catch-up',()=>{
+  const day=86400000
+  const initial=createWorld(0,0)
+  const live=observe(advance(initial,7*day))
+  assert.equal(new Set(live.plants.map(p=>p.bloom)).size,3)
+  assert.notEqual(live.plants[0].bloom,meadow(0,35*86400).bloom)
+  const {world}=recover(JSON.stringify(advance(initial,day)),null)
+  assert.deepEqual(observe(advance(world,7*day)),live)
+  assert.deepEqual(seasonFor(live,0,live.seconds).plants,live.plants)
+})
+
+test('pollinators respond to the hare, weather and flowers',()=>{
+  const summer=meadow(0,7*86400)
+  const calm=visitors(summer,0,0,0,null)
+  const near=visitors(summer,0,0,0,{elapsed:2.25,stop:8,pace:.58,pause:5})
+  assert.ok(near[0].rise>calm[0].rise+20)
+  assert.ok(visitors(summer,0,0,1,null)[0].opacity<calm[0].opacity)
+  assert.equal(visitors(summer,0,.6,0,null).length,0)
+  assert.equal(visitors(meadow(0,24*86400),0,0,0,null).length,0)
+})

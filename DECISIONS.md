@@ -162,3 +162,7 @@ Use time-addressable visit windows for the hare and falling leaf. Both sample th
 ## Phase 4 · Passing Showers · 2026-12-12
 
 A shared time-based rainfall model now drives atmospheric changes, ground moisture, pool rings, sound and the hare's approach. The clock and seed already in version 1 saves suffice. No migration, new species or modifications to the approved source paintings are needed. Rain effects and timings are provisional. The separate review clip uses a fixed world and camera to make the event visible without changing live history.
+
+## Phase 4 · Changing Seasons · 2026-12-12
+
+Introduce a 28-day seasonal study in three patches along the Homestead verge. This provisional rate is independent of the weather clock. Compute flowering and pollinator positions from existing world age and seed so resuming a save needs no migration. Keep the accelerated review controls in a separate, storage-free almanac. Neither these local studies nor their timing establish approval of full seasonal production artwork.

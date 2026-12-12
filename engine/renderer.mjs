@@ -1,3 +1,4 @@
+import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
 import {createPainter} from '../study/paint.js'
@@ -10,10 +11,10 @@ export const views=[
 ]
 
 export async function loadPaintings() {
-  const files={coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  const files={flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
-    const path=name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
+    const path=name==='meadow'?'./meadow.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
@@ -24,7 +25,7 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
-  const state={weather:true,rig:true,paintLeaf,poolRings}
+  const state={weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
 
   function landscape(index,scene){

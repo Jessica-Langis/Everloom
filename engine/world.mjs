@@ -1,3 +1,4 @@
+import {seasonFor} from './meadow.mjs'
 import {wildlife} from './ecology.mjs'
 // World time is independent of rendering, frame rate and camera selection.
 const HOUR = 3600000
@@ -20,12 +21,13 @@ export function advance(world, now) {
 export function observe(world) {
   const {seed,age} = world
   const seconds=age / 1000 + seed % 997
-  return {
+  const scene={
     seconds,
     ...wildlife(seed,seconds),
     growth: age >= (24 + seed % 24) * HOUR,
     roof: age >= (168 + seed % 72) * HOUR
   }
+  return Object.assign(scene,seasonFor(scene,seed,seconds))
 }
 
 export function recover(primary, backup) {
