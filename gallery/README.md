@@ -1,8 +1,8 @@
 # The Sheltered Fold · three-view art review
 
-**Phase 3 candidate 1.** Open the gallery and select **Guided tour**. It starts from the regional painting, pulls back to the woven coast, then moves inward through the regional view to the yard. Use the arrows to take over. Pause and choose a view for direct comparisons. The gallery uses the original roof and ivy states without changing saved choices.
+**Approved visual foundation · 2026-12-12 · `c98c2ce`.** Open the gallery and select **Guided tour**. It starts from the regional painting, pulls back to the woven coast, then moves inward through the regional view to the yard. Use the arrows to take over. Pause and choose a view for direct comparisons. The gallery uses the original roof and ivy states without changing saved choices.
 
-## What to judge
+## What to preserve
 
 Can you find the house from the roof break before you see its doorway? Does the mill lane carry your eye under the oak? Does the open slope leave room for the deer to be a second discovery? Check both directions for doubled rooflines and distracting shifts in the chimney. The dissolve aligns the roof opening at peak overlap. Trees and terrain are recomposed at each distance.
 

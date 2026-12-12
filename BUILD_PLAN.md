@@ -1,6 +1,6 @@
 # Build plan
 
-Each gate must be passed before dependent production begins. Phase 3 is in review. See DECISIONS.md for the Phase 2 evidence accepted by the owner. Project-wide requirements do not imply every feature ships in the first release.
+Each gate must be passed before dependent production begins. Phase 3 is approved at `c98c2ce`. Phase 4 core engine development is next. See DECISIONS.md for the Phase 2 evidence accepted by the owner. Project-wide requirements do not imply every feature ships in the first release.
 
 | Phase | Work | Exit condition |
 |---|---|---|

@@ -146,3 +146,7 @@ The owner approved the Forgotten Homestead prototype. Preserve commit `dfd772a` 
 The owner accepted the existing performance evidence as sufficient to proceed and declined a separate PC check at this stage. Close Phase 2 on that basis. The 54.84 fps result is a cloud measurement only. Retain actual display and hardware verification for release. Coastal Breeze remains the approved prototype at dfd772a.
 
 Open Phase 3 with one [regional oil study](gallery/README.md) between the existing textile and yard. Its composition, material and transitions await review. This decision does not authorize full-scale artwork.
+
+## Phase 3 approval · 2026-12-12
+
+The owner approved the three-level progression as Everloom’s visual foundation. Preserve the [gallery at `c98c2ce`](gallery/README.md) as the reference for the woven panorama, regional coastal oil painting and intimate Homestead oil painting. Keep geographic identity across depths while revealing finer detail. Phase 3 is complete. Phase 4 core engine development is next. Final production assets, motion and release acceptance retain their own review gates.
