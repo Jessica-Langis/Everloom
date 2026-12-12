@@ -1,5 +1,10 @@
 // Procedural sound only. No context or samples until the listener opts in.
 export function levels(depth,seconds,wind,rain=0,damp=0) {
+  if(typeof depth==='object'){
+    const a=levels(depth.from,seconds,wind,rain,damp)
+    const b=levels(depth.to,seconds,wind,rain,damp)
+    return a.map((value,i)=>value+(b[i]-value)*depth.mix)
+  }
   const yard=Math.max(0,depth-1)
   const coast=1-Math.abs(depth-1)
   const swell=.5+.32*Math.sin(seconds*.75)+.18*Math.sin(seconds*1.19)

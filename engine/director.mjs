@@ -1,41 +1,68 @@
-// The observer owns its own clock. Manual navigation never writes world state.
-export function director() {
-  const visits=[-90,-90,-90]
-  let target=0, automatic=true, elapsed=0, next=0, arrived=false
-  let lastYard
-  function select(index) {
-    target=Math.min(2,Math.max(0,index))
+import {views} from './destinations.mjs'
+
+// Read-only attention policy. No world events are scheduled by the observer.
+export function director(destinations=views){
+  const memory=destinations.map(()=>({seen:null,evidence:undefined}))
+  const ready=i=>Boolean(destinations[i]) && destinations[i].ready!==false
+  let target=destinations.findIndex((_,i)=>ready(i))
+  if(target<0)throw Error('No ready composition')
+  let automatic=true,elapsed=0,next=0,arrived=false,previous=-1
+  function select(i){
+    if(!ready(i)||i===target)return
+    memory[target].outgoing=i
+    previous=target
+    target=i
     arrived=false
   }
   return {
     get target(){return target},
     get automatic(){return automatic},
-    manual(index){automatic=false; select(index)},
-    resume(){automatic=true; arrived=false},
-    tick(dt,depth,scene){
+    manual(i){
+      const index=Math.min(destinations.length-1,Math.max(0,i))
+      if(!ready(index))return
+      automatic=false
+      select(index)
+    },
+    resume(){automatic=true;arrived=false},
+    tick(dt,current,scene){
       elapsed+=dt
-      if(depth!==target) return
-      const evidence=Number(scene.growth)+Number(scene.roof)
-      if(target===2) lastYard=evidence
+      if(!ready(target))select(ready(current)?current:destinations.findIndex((_,i)=>ready(i)))
+      if(current!==target)return
+      const here=destinations[target]
+      const now=scene.seconds
+      const recent=memory[target]
+      recent.seen=elapsed
+      recent.evidence=here.evidence?.(scene)
       if(!arrived){
         arrived=true
-        visits[target]=elapsed
-        next=elapsed+(target===0?21:12)+Math.floor(scene.seconds%8)
+        next=elapsed+(here.dwell??16)+Math.floor(now%8)
       }
-      if(!automatic || elapsed<next) return
-      // Only finish an active bound. Rest and foraging never hold the camera.
-      if(target===2 && scene.hare?.to){
-        next=elapsed+scene.hare.end-scene.seconds+.35
+      if(!automatic||elapsed<next)return
+      if(here.id==='homestead' && scene.hare?.to){
+        next=elapsed+scene.hare.end-now+.35
         return
       }
-      const changed=lastYard!==undefined && evidence!==lastYard
-      const scores=visits.map((seen,i)=>{
-        const travel=Math.abs(i-target)
-        const interest=i===2 ? (changed?80:0) : 0
-        return elapsed-seen-6*travel+interest
+      // Bounded novelty never grows into a compulsory visit. A quiet
+      // destination must clear both the current view and a switching margin.
+      let best=target,high=-Infinity
+      destinations.forEach((view,i)=>{
+        if(!ready(i))return
+        const m=memory[i]
+        const age=m.seen===null?Infinity:elapsed-m.seen
+        if(i!==target && age<13)return
+        const discovery=m.seen===null ? .26 : .126*Math.min(1,age/78)
+        const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
+        const story=changed ? .38 : 0
+        const linger=i===target ? .111 : 0
+        const revisit=i===previous && age<48 ? .045 : 0
+        const variation=.068*Math.sin(now*(.083+i*.019)+i*2.41)
+          +.047*Math.sin(now*(.253+i*.071)+i)
+        const repeated=recent.outgoing===i ? .08 : 0
+        const score=(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
+          story+linger-revisit-repeated+variation
+        if(score>high){best=i;high=score}
       })
-      const best=scores.indexOf(Math.max(...scores))
-      if(best===target) next=elapsed+5
+      if(best===target)next=elapsed+6+Math.floor(now%6)
       else select(best)
     }
   }

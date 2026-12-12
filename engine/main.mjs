@@ -2,7 +2,9 @@ import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
 import {advance,createWorld,observe} from './world.mjs'
 import {director} from './director.mjs'
-import {renderer,loadPaintings,views} from './renderer.mjs'
+import {views} from './destinations.mjs'
+import {navigation,composeTrip} from './navigation.mjs'
+import {renderer,loadPaintings} from './renderer.mjs'
 
 const canvas=document.querySelector('canvas')
 const nav=document.querySelector('nav')
@@ -54,6 +56,8 @@ function enableControls(){
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
     if(event.key==='Home') manual(0)
+    if(event.key==='End') manual(views.length-1)
+    if(/^[1-9]$/.test(event.key) && Number(event.key)<=views.length)manual(Number(event.key)-1)
     if(event.key.toLowerCase()==='a') byId('auto').click()
     if(event.key==='Tab'||event.key.toLowerCase()==='m') reveal()
     if(event.key==='Escape') nav.hidden=true
@@ -87,22 +91,22 @@ async function save(){
 
 async function start(){
   const art=await loadPaintings()
-  let draw=renderer(canvas,art)
+  const travel=navigation()
+  let draw=composeTrip(canvas,renderer(canvas,art))
   try {db=await openHistory()} catch {db=null}
   await save()
   enableControls()
   const listen=ambience(byId('sound'))
   loading.hidden=true
-  let depth=0,previous,frame
+  let previous,frame
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
     const scene=observe(advance(world,Date.now()))
     const prior=observer.target
-    observer.tick(dt,depth,scene)
+    observer.tick(dt,travel.current,scene)
     if(prior!==observer.target) refresh()
-    const distance=observer.target-depth
-    depth+=Math.sign(distance)*Math.min(Math.abs(distance),dt/2.4)
+    const depth=travel.advance(dt,observer.target)
     draw(depth,scene)
     listen(depth,scene)
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
@@ -110,7 +114,7 @@ async function start(){
   }
   canvas.addEventListener('contextlost',event=>{event.preventDefault();cancelAnimationFrame(frame)})
   canvas.addEventListener('contextrestored',()=>{
-    draw=renderer(canvas,art)
+    draw=composeTrip(canvas,renderer(canvas,art))
     frame=requestAnimationFrame(tick)
   })
   document.addEventListener('visibilitychange',()=>{

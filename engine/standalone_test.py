@@ -14,14 +14,17 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:3017/Everloom.html')
     page.wait_for_selector('canvas[data-view=tapestry]')
     page.wait_for_selector('nav',state='hidden',timeout=12000)
-    page.wait_for_selector('canvas[data-view=transition]',timeout=35000)
-    page.wait_for_selector('canvas[data-view=coast],canvas[data-view=homestead]',timeout=12000)
-    print('Autonomous departure, hidden controls and a new depth verified')
+    # Automatic dwell can extend indefinitely. Exercise manual motion here
+    # and test autonomous scoring with a controlled clock in the Node suite.
+    page.keyboard.press('End')
+    page.wait_for_selector('canvas[data-view=transition]',timeout=3000)
+    page.wait_for_selector('canvas[data-view=homestead]',timeout=12000)
+    print('Direct manual departure, hidden controls and arrival verified')
     page.keyboard.press('Home')
     page.wait_for_selector('canvas[data-view=tapestry]')
     page.wait_for_timeout(21000)
     assert page.locator('canvas').get_attribute('data-view')=='tapestry'
     assert page.locator('#auto').get_attribute('aria-pressed')=='false'
     assert not errors,errors
-    print('Manual override held beyond maximum ordinary dwell time')
+    print('Manual override held for 21 seconds')
     browser.close()

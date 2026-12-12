@@ -1,14 +1,19 @@
 # Director
 
-Approved priorities: anticipate events, remember viewing history, follow stories, observe nature, explore. Balanced curiosity governs; emphasize meaningful revisits, serendipity and forgotten corners, with some familiar favorites. No progression gates. The observer changes what is visible, never what the world does.
+The observer chooses where to look. It cannot summon animals, move the weather clock, rearrange the landscape or change world history. Geographic nesting defines alignment. Any two ready compositions can be endpoints, including different landmarks or non-adjacent levels. A stay is a valid decision. There is no tour, quota or required stop.
 
-## Proposed decision model
-Candidates are developed, ready, geographically valid views at variable depth, including staying in the current view. Evaluate on a slow schedule and on relevant domain events, not every render frame. Score expected interest/anticipation, meaningful change since last visit, active story progression, novelty/neglect, compositional quality and natural connection; penalize recent repetition, transition cost, interruption of current activity and uncertainty. Use bounded seeded variation. Candidate scores are implementation details, not fixed approved weights.
+## Attention and memory
 
-Use dwell minimums, hysteresis and cooldowns to avoid bouncing. Allow long quiet observations. Exceptional imminent events can override ordinary dwell only when worthwhile. Prefer pulling back and descending for distant travel; aligned local transitions where appropriate. Preload before commit; hold current art if target unavailable. After arrival settle fully. No continuous drift, tracking zoom or artificial focal effects. Deepen only as needed for discovery. Sky excursions opportunistic; above-cloud rare. Do not manufacture events, rearrange creatures or change illumination. Protected rare opportunities belong to simulation scheduling, not director intervention.
+Each destination supplies visual appeal, local activity, minimum observation time and optionally persistent story evidence. The current implementation considers wind, rainfall, drying ground, waterbird activity two seconds ahead, the hare, falling leaves, pollinators and changes to the Homestead. An active animal can contribute interest without guaranteeing a visit. The observer lets the current bound finish when already watching it.
 
-## Manual exploration
-Hidden controls revealed by intentional interaction; proposed mouse wheel/pinch for depth, click/tap for available nested views, back/home control, resume autonomous viewing. Keyboard alternatives and explicit manual mode; exact mapping remains an engineering/UI proposal. Any developed view accessible immediately, no unlocking. Do not hijack manual navigation. Browser fullscreen requires a gesture. Normal display contains no labels, controls, clock or journal. Configurable sound, subtle and depth-dependent; sound muted initially until user gesture enables it (proposed default).
+On arrival, hold the tapestry for 21–28 seconds or a closer view for 16–23 seconds before reconsidering. Travel time never consumes this hold. Compare all ready destinations with staying. A switching margin, a 13-second return cooldown, a recent-return penalty and memory of the last outgoing route discourage oscillation. Discovery and neglect contribute a bounded bonus. Small, time-dependent preferences break ties. If staying wins, reconsider after 6–11 seconds. A hold can continue indefinitely. These weights and timings are provisional.
+
+## Travel and manual control
+
+One request chooses one endpoint. Aligned paintings ease toward their common landmark and dissolve directly. Unrelated places dissolve without invented geographic travel. The world continues behind every view. A manual selection overrides automatic timing immediately and holds until Observe or A. A second selection during travel continues from the visible composite. Unavailable destinations cannot replace a ready painting.
+
+Tap the artwork or press M to reveal controls. Select any destination by name or number (1–3). Home and End choose the first and last view. Left and right provide neighboring shortcuts. Escape hides the controls. No labels or clocks are required during ordinary observation.
 
 ## Verification
-Test staying, novelty, meaningful revisit, event anticipation, rare opportunity, manual override, failed load, deterministic seeded history, long idle periods, and continuity between parent/child. Director must not mutate world domain state. Compare real viewing sessions against quality criteria, not just event counts. Exact dwell times/weights tuned by prototype and owner observation.
+
+Run engine/core.test.mjs with Node and engine/navigation_test.py with Chromium. Check all ordered pairs, quiet holds, unavailable art, repeated routes, cooldowns, interrupted requests, shared scene identity, exact arrivals and manual override. Additional levels and unrelated landmarks use synthetic entries for policy tests until art exists. Long-session observation and artistic acceptance remain separate.

@@ -846,6 +846,11 @@ function paintLeaf(ctx,leaf) {
 }
 // Procedural sound only. No context or samples until the listener opts in.
 function levels(depth,seconds,wind,rain=0,damp=0) {
+  if(typeof depth==='object'){
+    const a=levels(depth.from,seconds,wind,rain,damp)
+    const b=levels(depth.to,seconds,wind,rain,damp)
+    return a.map((value,i)=>value+(b[i]-value)*depth.mix)
+  }
   const yard=Math.max(0,depth-1)
   const coast=1-Math.abs(depth-1)
   const swell=.5+.32*Math.sin(seconds*.75)+.18*Math.sin(seconds*1.19)
@@ -1000,44 +1005,176 @@ function checkpoint(db,now) {
     tx.onabort=()=>reject(tx.error)
   })
 }
-// The observer owns its own clock. Manual navigation never writes world state.
-function director() {
-  const visits=[-90,-90,-90]
-  let target=0, automatic=true, elapsed=0, next=0, arrived=false
-  let lastYard
-  function select(index) {
-    target=Math.min(2,Math.max(0,index))
+function rampCoast(x){
+  x=Math.max(0,Math.min(1,x))
+  return x*x*(3-2*x)
+}
+function holdCoast(t,start,rise,hold,fall){
+  return rampCoast((t-start)/rise)-rampCoast((t-start-rise-hold)/fall)
+}
+
+function heronPose(t){
+  const cycle=Math.floor(t/37), u=t%37
+  const shift=2*Math.sin(7.31*cycle)
+  const watch=holdCoast(u,2.5,1.2,2.7,.9)
+  const reach=holdCoast(u,9+shift,2,2.1,1.7)
+  const dip=holdCoast(u,12+shift,2.3,2.5,2.9)*(.86+.14*Math.cos(cycle*4))
+  const walk=t%113
+  // Transfer weight onto the planted leg before lifting the trailing foot.
+  const foot=i=>holdCoast(walk,23+i*1.15,.88,53-2.4*i,1.1)
+  const a=foot(0),b=foot(1)
+  const lift=v=>Math.sin(v*Math.PI)
+  return {watch,reach,dip,a,b,liftA:lift(a),liftB:lift(b),
+    x:5*holdCoast(walk,23.3,1.54,51.4,1.7),y:-.65*(lift(a)+lift(b))}
+}
+// The list orders manual arrow navigation only. All entries are selectable.
+// Optional shared landmarks define alignment, never a required itinerary.
+const views=[
+  {id:'tapestry',anchor:[446,291],zoom:1.28,level:1,landmark:'fold',scale:1,
+    dwell:21,appeal:.54,activity:s=>.16*s.wind+.13*s.damp+.08*(1-s.rain)},
+  {id:'coast',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
+    dwell:16,appeal:.53,activity:s=>{
+      const bird=heronPose(s.seconds+2)
+      return .15*s.rain+.07*s.wind+.04*(1-s.damp)+.19*bird.reach+.15*bird.dip+.1*bird.liftA
+    }},
+  {id:'homestead',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
+    dwell:16,appeal:.49,activity:s=>(s.hare?.to ? .19 : s.hare ? .12 : 0)+
+      (s.leaf ? .12 : 0)+.08*s.rain+.06*Number(Boolean(s.insects?.length)),
+    evidence:s=>Number(s.growth)+Number(s.roof)}
+]
+
+// A trip has exactly two endpoints. Never interpolate a list index.
+function navigation(destinations=views){
+  let settled=destinations.findIndex(v=>v.ready!==false),trip=null
+  return {
+    get current(){return trip?null:settled},
+    advance(dt,target){
+      if(!destinations[target] || destinations[target].ready===false)target=settled
+      if(trip?target!==trip.to:target!==settled){
+        const interrupted=Boolean(trip)
+        const a=destinations[settled],b=destinations[target]
+        const aligned=!interrupted && a.landmark && a.landmark===b.landmark
+        trip={from:settled,to:target,elapsed:0,interrupted,
+          capture:interrupted,aligned:Boolean(aligned),
+          duration:interrupted?1.45:aligned && Math.abs(a.level-b.level)>1?3.1:2.4}
+      }
+      if(!trip)return settled
+      trip.elapsed+=dt
+      const u=Math.min(1,trip.elapsed/trip.duration)
+      if(u>=1){
+        settled=trip.to
+        trip=null
+        return settled
+      }
+      const frame={...trip,mix:u*u*(3-2*u)}
+      trip.capture=false
+      return frame
+    }
+  }
+}
+
+// The wider painting expands about the common landmark. Unrelated places
+// dissolve in place. Only an interrupted manual move freezes the outgoing mix.
+function composeTrip(canvas,draw,destinations=views){
+  const ctx=canvas.getContext('2d')
+  let buffer
+  return (frame,scene)=>{
+    if(typeof frame==='number')return draw(frame,scene)
+    if(!buffer && frame.interrupted && !frame.capture)return draw(frame.to,scene)
+    if(!buffer){
+      const c=document.createElement('canvas')
+      c.width=canvas.width
+      c.height=canvas.height
+      buffer=c.getContext('2d',{alpha:false})
+    }
+    const {from,to,aligned,interrupted,mix}=frame
+    const inward=!aligned || destinations[from].scale<destinations[to].scale
+    const wide=inward?from:to,near=inward?to:from
+    const blend=inward?mix:1-mix
+    if(!interrupted)draw(wide,scene)
+    if(!interrupted || frame.capture)buffer.drawImage(canvas,0,0)
+    draw(near,scene)
+    ctx.save()
+    ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+    if(aligned){
+      const a=destinations[wide],b=destinations[near]
+      const [x,y]=a.anchor,[nx,ny]=b.anchor
+      const move=1-(1-blend)**2.6
+      const scale=1+(b.scale/a.scale-1)*move
+      ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
+      ctx.scale(scale,scale)
+      ctx.translate(-x,-y)
+    }
+    const fade=aligned?Math.min(1,Math.max(0,(blend-.16)/.74)):blend
+    ctx.globalAlpha=1-(aligned?fade*fade*(3-2*fade):fade)
+    ctx.drawImage(buffer.canvas,0,0,800,450)
+    ctx.restore()
+  }
+}
+
+// Read-only attention policy. No world events are scheduled by the observer.
+function director(destinations=views){
+  const memory=destinations.map(()=>({seen:null,evidence:undefined}))
+  const ready=i=>Boolean(destinations[i]) && destinations[i].ready!==false
+  let target=destinations.findIndex((_,i)=>ready(i))
+  if(target<0)throw Error('No ready composition')
+  let automatic=true,elapsed=0,next=0,arrived=false,previous=-1
+  function select(i){
+    if(!ready(i)||i===target)return
+    memory[target].outgoing=i
+    previous=target
+    target=i
     arrived=false
   }
   return {
     get target(){return target},
     get automatic(){return automatic},
-    manual(index){automatic=false; select(index)},
-    resume(){automatic=true; arrived=false},
-    tick(dt,depth,scene){
+    manual(i){
+      const index=Math.min(destinations.length-1,Math.max(0,i))
+      if(!ready(index))return
+      automatic=false
+      select(index)
+    },
+    resume(){automatic=true;arrived=false},
+    tick(dt,current,scene){
       elapsed+=dt
-      if(depth!==target) return
-      const evidence=Number(scene.growth)+Number(scene.roof)
-      if(target===2) lastYard=evidence
+      if(!ready(target))select(ready(current)?current:destinations.findIndex((_,i)=>ready(i)))
+      if(current!==target)return
+      const here=destinations[target]
+      const now=scene.seconds
+      const recent=memory[target]
+      recent.seen=elapsed
+      recent.evidence=here.evidence?.(scene)
       if(!arrived){
         arrived=true
-        visits[target]=elapsed
-        next=elapsed+(target===0?21:12)+Math.floor(scene.seconds%8)
+        next=elapsed+(here.dwell??16)+Math.floor(now%8)
       }
-      if(!automatic || elapsed<next) return
-      // Only finish an active bound. Rest and foraging never hold the camera.
-      if(target===2 && scene.hare?.to){
-        next=elapsed+scene.hare.end-scene.seconds+.35
+      if(!automatic||elapsed<next)return
+      if(here.id==='homestead' && scene.hare?.to){
+        next=elapsed+scene.hare.end-now+.35
         return
       }
-      const changed=lastYard!==undefined && evidence!==lastYard
-      const scores=visits.map((seen,i)=>{
-        const travel=Math.abs(i-target)
-        const interest=i===2 ? (changed?80:0) : 0
-        return elapsed-seen-6*travel+interest
+      // Bounded novelty never grows into a compulsory visit. A quiet
+      // destination must clear both the current view and a switching margin.
+      let best=target,high=-Infinity
+      destinations.forEach((view,i)=>{
+        if(!ready(i))return
+        const m=memory[i]
+        const age=m.seen===null?Infinity:elapsed-m.seen
+        if(i!==target && age<13)return
+        const discovery=m.seen===null ? .26 : .126*Math.min(1,age/78)
+        const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
+        const story=changed ? .38 : 0
+        const linger=i===target ? .111 : 0
+        const revisit=i===previous && age<48 ? .045 : 0
+        const variation=.068*Math.sin(now*(.083+i*.019)+i*2.41)
+          +.047*Math.sin(now*(.253+i*.071)+i)
+        const repeated=recent.outgoing===i ? .08 : 0
+        const score=(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
+          story+linger-revisit-repeated+variation
+        if(score>high){best=i;high=score}
       })
-      const best=scores.indexOf(Math.max(...scores))
-      if(best===target) next=elapsed+5
+      if(best===target)next=elapsed+6+Math.floor(now%6)
       else select(best)
     }
   }
@@ -1097,29 +1234,6 @@ function woodlandPainter(art){
 
 // All paths use the approved Fold's native 1672 x 941 coordinates.
 const tauCoast=Math.PI*2
-function rampCoast(x){
-  x=Math.max(0,Math.min(1,x))
-  return x*x*(3-2*x)
-}
-function holdCoast(t,start,rise,hold,fall){
-  return rampCoast((t-start)/rise)-rampCoast((t-start-rise-hold)/fall)
-}
-
-function heronPose(t){
-  const cycle=Math.floor(t/37), u=t%37
-  const shift=2*Math.sin(7.31*cycle)
-  const watch=holdCoast(u,2.5,1.2,2.7,.9)
-  const reach=holdCoast(u,9+shift,2,2.1,1.7)
-  const dip=holdCoast(u,12+shift,2.3,2.5,2.9)*(.86+.14*Math.cos(cycle*4))
-  const walk=t%113
-  // Transfer weight onto the planted leg before lifting the trailing foot.
-  const foot=i=>holdCoast(walk,23+i*1.15,.88,53-2.4*i,1.1)
-  const a=foot(0),b=foot(1)
-  const lift=v=>Math.sin(v*Math.PI)
-  return {watch,reach,dip,a,b,liftA:lift(a),liftB:lift(b),
-    x:5*holdCoast(walk,23.3,1.54,51.4,1.7),y:-.65*(lift(a)+lift(b))}
-}
-
 function coastMotion(source){
   const {sin,cos,PI}=Math
   const path=s=>new Path2D(s)
@@ -1644,12 +1758,6 @@ function tapestryMotion(source){
   }
 }
 
-const views=[
-  {id:'tapestry',anchor:[446,291],zoom:1.28},
-  {id:'coast',anchor:[536,271],zoom:1.88},
-  {id:'homestead',anchor:[509,121]}
-]
-
 async function loadPaintings() {
   const files={forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
@@ -1799,6 +1907,8 @@ function enableControls(){
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
     if(event.key==='Home') manual(0)
+    if(event.key==='End') manual(views.length-1)
+    if(/^[1-9]$/.test(event.key) && Number(event.key)<=views.length)manual(Number(event.key)-1)
     if(event.key.toLowerCase()==='a') byId('auto').click()
     if(event.key==='Tab'||event.key.toLowerCase()==='m') reveal()
     if(event.key==='Escape') nav.hidden=true
@@ -1832,22 +1942,22 @@ async function save(){
 
 async function start(){
   const art=await loadPaintings()
-  let draw=renderer(canvas,art)
+  const travel=navigation()
+  let draw=composeTrip(canvas,renderer(canvas,art))
   try {db=await openHistory()} catch {db=null}
   await save()
   enableControls()
   const listen=ambience(byId('sound'))
   loading.hidden=true
-  let depth=0,previous,frame
+  let previous,frame
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
     const scene=observe(advance(world,Date.now()))
     const prior=observer.target
-    observer.tick(dt,depth,scene)
+    observer.tick(dt,travel.current,scene)
     if(prior!==observer.target) refresh()
-    const distance=observer.target-depth
-    depth+=Math.sign(distance)*Math.min(Math.abs(distance),dt/2.4)
+    const depth=travel.advance(dt,observer.target)
     draw(depth,scene)
     listen(depth,scene)
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
@@ -1855,7 +1965,7 @@ async function start(){
   }
   canvas.addEventListener('contextlost',event=>{event.preventDefault();cancelAnimationFrame(frame)})
   canvas.addEventListener('contextrestored',()=>{
-    draw=renderer(canvas,art)
+    draw=composeTrip(canvas,renderer(canvas,art))
     frame=requestAnimationFrame(tick)
   })
   document.addEventListener('visibilitychange',()=>{

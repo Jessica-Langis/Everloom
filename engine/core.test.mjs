@@ -66,7 +66,7 @@ import {wildlife} from './ecology.mjs'
 import {levels} from './sound.mjs'
 import {hareLife} from './hare-life.mjs'
 import {clearRoute,yardSites} from './habitat.mjs'
-import {heronPose} from './coast-motion.mjs'
+import {heronPose} from './heron.mjs'
 
 test('habitat excludes the pond, walls, rocks and tree base',()=>{
   for(const [x,y] of [[680,408],[430,250],[220,303],[80,318]]){
@@ -265,4 +265,89 @@ test('heron rests, dips and steps without raising both feet',()=>{
   }
   assert.ok(raised && heronPose(15).dip>.9)
   assert.equal(heronPose(0).watch,0)
+})
+
+import {navigation} from './navigation.mjs'
+import {views} from './destinations.mjs'
+
+test('every pair is a single trip, including future levels and unrelated landmarks',()=>{
+  const catalog=[...views,{id:'future',level:4,landmark:'fold',scale:3.2,anchor:[400,220]},
+    {id:'bay',level:2,landmark:'other',scale:1}]
+  for(let from=0;from<catalog.length;from++)for(let to=0;to<catalog.length;to++){
+    if(from===to)continue
+    const nav=navigation(catalog)
+    nav.advance(5,from)
+    const frame=nav.advance(.1,to)
+    assert.equal(nav.current,null)
+    assert.equal(frame.from,from)
+    assert.equal(frame.to,to)
+    assert.equal(frame.aligned,catalog[from].landmark===catalog[to].landmark)
+    let last=0
+    while(nav.current===null){
+      const f=nav.advance(.1,to)
+      if(typeof f==='number')assert.equal(f,to)
+      else{
+        assert.ok(f.mix>last)
+        last=f.mix
+        assert.deepEqual([f.from,f.to],[from,to])
+      }
+    }
+  }
+})
+
+test('quiet holds, readiness and discovery are independent of hierarchy',()=>{
+  const scene=Object.freeze({seconds:0})
+  const catalog=[{id:'one',appeal:1},{id:'two',appeal:0},{id:'three',appeal:2,ready:false}]
+  const d=director(catalog)
+  for(let i=0;i<300;i++)d.tick(1,0,scene)
+  assert.equal(d.target,0)
+  d.manual(2)
+  assert.ok(d.automatic)
+  catalog[2].ready=true
+  d.tick(20,0,scene)
+  assert.equal(d.target,2)
+  d.tick(100,null,scene)
+  assert.equal(d.target,2)
+  d.tick(1,2,scene)
+  catalog[0].appeal=5
+  d.tick(10,2,scene)
+  assert.equal(d.target,2)
+  d.manual(0)
+  assert.equal(d.target,0)
+})
+
+test('route changes use one interruption snapshot and never add a Coast sound peak',()=>{
+  const nav=navigation()
+  const first=nav.advance(1.55,2)
+  const mixed=levels(first,5,0)
+  assert.equal(mixed[0],(levels(0,5,0)[0]+levels(2,5,0)[0])/2)
+  const redirect=nav.advance(.01,1)
+  assert.ok(redirect.capture && redirect.interrupted)
+  assert.equal(nav.advance(.01,1).capture,false)
+  assert.equal(nav.advance(2,1),1)
+})
+
+test('automatic routes include skips, revisits and varied holds with no forced circuit',()=>{
+  const routes=new Set()
+  const jumps=new Set()
+  let lingered=false
+  for(let seed=0;seed<16;seed++){
+    const world=createWorld(0,seed),d=director(),nav=navigation()
+    let prior=0,route='',since=0
+    for(let t=0;t<900;t++){
+      const scene=Object.freeze(observe(advance(world,t*1000)))
+      d.tick(1,nav.current,scene)
+      nav.advance(1,d.target)
+      if(d.target===prior)continue
+      assert.ok(t-since>=16)
+      lingered ||= t-since>45
+      jumps.add(String(prior)+d.target)
+      prior=d.target
+      since=t
+      route+=prior
+    }
+    routes.add(route)
+  }
+  assert.ok(routes.size>=10 && lingered)
+  assert.equal(jumps.size,6)
 })

@@ -204,3 +204,7 @@ Reduce the three seasonal Homestead groups uniformly to 86% as an initial interp
 ## Phase 4 · Living master textile · 2026-12-12
 
 The master is an observation destination. Keep its approved artwork intact and animate only the interior. Share world time, cloud-front illumination, gusts, rainfall and boat tacks with the Coast at a quieter scale. Hold the master for at least 21 seconds in automatic mode. Keep the wider multi-territory composition deferred. Review the motion before publication.
+
+## Phase 4 · Nonlinear director · 2026-12-12
+
+The owner removed sequential travel as a requirement. Supersede prior proposals that favor hierarchy traversal. Support any ready pair and indefinite stays. Keep adjacent keyboard shortcuts, immediate manual overrides and automatic observation. Use endpoint-only composition and acoustic blending. One extra full-size buffer costs about 8 MiB of raw pixels, allocated on first travel. Manual redirects briefly retain the outgoing frame while the new destination continues to evolve. The regional painting is never required between the tapestry and yard. See DIRECTOR.md and ARCHITECTURE.md.

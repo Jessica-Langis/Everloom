@@ -1,3 +1,4 @@
+import {views} from './destinations.mjs'
 import {clothInterior,tapestryMotion} from './tapestry.mjs'
 import {fieldHare} from './hare-painter.mjs'
 import {coastMotion} from './coast-motion.mjs'
@@ -7,12 +8,6 @@ import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
 import {createPainter} from '../study/paint.js'
 import {cloudShadow,coastalWeather} from '../study/weather.js'
-
-export const views=[
-  {id:'tapestry',anchor:[446,291],zoom:1.28},
-  {id:'coast',anchor:[536,271],zoom:1.88},
-  {id:'homestead',anchor:[509,121]}
-]
 
 export async function loadPaintings() {
   const files={forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
