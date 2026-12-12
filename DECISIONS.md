@@ -244,3 +244,7 @@ The owner approved the blue tit and red squirrel study at 32c45ba. Preserve its 
 ## Woodland pool ecology · 2026-12-12
 
 Owner approved proceeding with the pool study. Keep encounters optional, with shelter and light affecting insect visits. Restrict the doe to the grass-screened distant gap. New renderings remain under review, outside the published build.
+
+## Woodland pool study approval · 2026-12-12
+
+The owner approved the frog, dragonfly, butterfly, distant deer and contact ripple study at 496d47c. Preserve the artwork and encounter settings as the integration reference. The deer uses a single pose behind grass. Integration and release remain separate.
