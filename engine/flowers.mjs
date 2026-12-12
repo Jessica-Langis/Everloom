@@ -1,7 +1,7 @@
 import {stemSlope} from '../study/paint.js'
 import {coastalWeather} from '../study/weather.js'
 import {patches} from './meadow.mjs'
-import {plate,silhouette} from '../study/layers.js'
+import {plate} from '../study/layers.js'
 
 // Cache the four transparent studies at display scale, including their shadows.
 export function meadowPainter(sheet){
@@ -10,8 +10,24 @@ export function meadowPainter(sheet){
     ctx.imageSmoothingQuality='high'
     const w=sheet.width/2,h=sheet.height/2
     ctx.drawImage(sheet,i%2*w,Math.floor(i/2)*h,w,h,0,0,320,160)
-    return {image:ctx.canvas,shadow:silhouette(ctx.canvas)}
+    // Let the painted ground show through the dense cut edge of each tuft.
+    const fade=ctx.createLinearGradient(0,110,0,151)
+    fade.addColorStop(0,'#000')
+    fade.addColorStop(.65,'#0006')
+    fade.addColorStop(1,'#0000')
+    ctx.globalCompositeOperation='destination-in'
+    ctx.fillStyle=fade
+    ctx.fillRect(0,0,320,160)
+    return ctx.canvas
   })
+  // A compressed copy of the entire sprite left a hard horizontal stripe.
+  const contact=plate(160,32)
+  contact.scale(80,16)
+  const falloff=contact.createRadialGradient(1,1,0,1,1,1)
+  falloff.addColorStop(0,'#302414')
+  falloff.addColorStop(1,'#30241400')
+  contact.fillStyle=falloff
+  contact.fillRect(0,0,2,2)
   return (ctx,scene,shade)=>{
     const front=coastalWeather(scene.seconds)
     const motion=scene.plantMotion ?? 1
@@ -23,26 +39,27 @@ export function meadowPainter(sheet){
       const companion=motion*stemSlope(scene.seconds,x+offset,front.gust(x+offset),.72)
       ctx.save()
       ctx.translate(x,y)
+      ctx.save()
+      ctx.globalAlpha=Math.min(1,foliage+bloom+seedheads+winter)*(.27-.12*shade(x,y))
+      ctx.drawImage(contact.canvas,-w*.43,-h*.24,w*.9,h*.31)
+      ctx.restore()
       for(const [stage,opacity] of stages.entries()){
         if(!opacity) continue
-        const {image,shadow}=tufts[stage]
+        const image=tufts[stage]
+        // Fern fronds and basal leaves share a single plate. Keep both still.
+        const flexible=stage!==0
         // Smaller companion tufts grow through the same verge at different heights.
         if(i!==1){
           ctx.save()
           ctx.globalAlpha=opacity*.84
           ctx.translate(offset,2)
-          ctx.transform(-.74,0,-companion*.57,.57,0,0)
+          ctx.transform(-.74,0,flexible ? -companion*.57 : 0,.57,0,0)
           ctx.drawImage(image,-w/2,-h,w,h)
           ctx.restore()
         }
         ctx.save()
-        ctx.globalAlpha=opacity*(.36-.16*shade(x,y))
-        ctx.transform(1,0,-.58,-.14,0,-3)
-        ctx.drawImage(shadow,-w/2,-h,w,h)
-        ctx.restore()
-        ctx.save()
         ctx.globalAlpha=opacity
-        ctx.transform(i===1?-1:1,0,-wind,1,0,0)
+        ctx.transform(i===1?-1:1,0,flexible ? -wind : 0,1,0,0)
         ctx.drawImage(image,-w/2,-h,w,h)
         ctx.restore()
       }

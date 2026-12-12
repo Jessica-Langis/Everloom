@@ -78,6 +78,16 @@ probe = """async benchmark=>{
       }
     }
   }
+  // Isolate all fern copies, including their ground contacts. Even pixels
+  // inside the silhouette must be identical when switching wind on and off.
+  scene.growth=false
+  scene.plants=scene.plants.map(()=>({foliage:1,bloom:0,seedheads:0,winter:0}))
+  draw(2,{...scene,plantMotion:0})
+  const fixedFern=shot(ctx)[0]
+  roots=[]
+  draw(2,scene)
+  if(roots.length<5 || shot(ctx)[0].some((v,i)=>v!==fixedFern[i]))
+    throw Error('Fern or contact shadow moved')
   return results
 }"""
 

@@ -16,3 +16,7 @@ Headless Chromium 156.0.8078.79, 1080p, 20 warmup and 80 timed Homestead draws w
 2. Light and wind already have different clocks, but the same cloud crosses every 38 seconds. Trial persistent clear intervals and variable cloud spacing before adding lighting effects. Keep cloud position shared with shadow sampling. Retain the existing hour-scale rain bands and dry intervals.
 3. Let pool ripples decay between gusts, using local exposure and existing rain impacts. Preserve quiet reflections. Avoid extra activity on the land and keep any water change inside the pool mask.
 4. Compare fixed-seed sessions by view dwell, consecutive route repeats, quiet time and repeated sightings. Prefer fewer predictable cues over more events. No timing or wildlife changes are part of the wind correction.
+
+### Fern follow-up
+
+The foliage stage now stays fixed. The other three stages still bend. The root fade and diffuse contact are prepared once when loading the renderer. Compare at seed zero, seasonal day offset 4, motion time 3 seconds and depth 2. The previous sharp horizontal shadow below the central patch is gone in the matched Chromium captures. The additional fern-only test compares every pixel with wind disabled and enabled, including all five fern copies and the terrain underneath.

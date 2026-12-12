@@ -184,3 +184,7 @@ Use the storage-free almanac to compare the existing vegetation and roof layers 
 The owner approved the current visual artwork. Preserve the compositions, geography, style, textures, border and palette of 0b076db. Defer the broader multi-territory master described in GEOGRAPHY.md. No new scenes in this pass.
 
 Retire the single moving foreground strip at the Homestead. It contains soil and several plants with different root heights. Keep it fixed in front of the hare. Only isolated meadow sprites and the small reclamation tuft respond to wind. Accept still ferns and stationary contact shadows in exchange for stable ground. This changes presentation only and requires no save migration. See engine/WIND.md for evidence and the environmental review.
+
+## Phase 4 · Fern contact correction · 2026-12-12
+
+Owner screenshots revealed a horizontal stripe beneath the seasonal fern after e7cbd76. The compressed silhouette shadow emphasized the dense lower edge. The earlier pixel check allowed motion inside that silhouette. Keep both the fern and its smaller companions still until separate fronds are available. Feather the lower edge of each cached seasonal tuft and use one soft contact per patch to avoid stacked shadows during seasonal overlap. Retain movement for grasses and flowering stems. No painting or save changes.
