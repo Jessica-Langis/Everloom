@@ -232,3 +232,7 @@ Owner approved [A · The Root Hollow](studies/grove/README.md) with B’s brook,
 ## Ancient Grove production foundation · 2026-12-12
 
 Owner approved the Root Hollow painting from 702f4d2. Protect the original plate and botanical sheet with art/grove/approved.sha256. A standalone environmental motion study follows this approval. Wildlife, motion acceptance and publication remain separate.
+
+## Ancient Grove visitors · 2026-12-12
+
+Test blue tit and red squirrel as provisional species in the standalone Grove review. Use independent world-time excursions with optional absence. Keep bookmarks and random seed selection in the review only. No production integration or species approval implied.

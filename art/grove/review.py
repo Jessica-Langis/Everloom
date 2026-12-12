@@ -89,7 +89,7 @@ with sync_playwright() as pw:
       check('ring',{ripple:.65},1015,560,90,20)
       check('shade',{light:1},290,615,560,230)
       for(const k in grove.slots)check(k,{actors:{[k]:g=>g.fillRect(0,0,1671,941)}},...({
-        deer:[965,330,160,80],nest:[260,145,55,64],squirrel:[175,25,655,670],
+        deer:[965,330,160,80],nest:[260,145,55,64],squirrel:[175,0,660,695],
         frog:[850,650,110,90],butterfly:[419,495,358,260],dragonfly:[890,470,570,200]
       })[k])
       return counts
@@ -114,3 +114,27 @@ with sync_playwright() as pw:
       }
       if(read(0).some((v,i)=>v!==start[i]))throw Error('clock restoration')
     }''')
+    wildlife=motion.replace('const button=',(root/'../../engine/behavior.mjs').read_text()+
+        (root/'visitors.mjs').read_text().split('\n',1)[1]+"""
+const sprites=await load('data:image/png;base64,"""+b64encode((root/'visitors.png').read_bytes()).decode()+"""')
+const turn=await load('data:image/png;base64,"""+b64encode((root/'turn.png').read_bytes()).decode()+"""')
+let seed=13
+function scene(time){
+  paint({...groveMotion(time,coastalWeather(time)),actors:groveActors(sprites,turn,seed,time)})
+}
+for(const [name,start] of [['Nest',36.8],['Roots',52],['Limb',216],['Free observation',0]]){
+  const jump=document.createElement('button')
+  jump.textContent=name
+  document.querySelector('nav').append(jump)
+  jump.onclick=()=>{seed=start?13:Math.floor(Math.random()*2147483647);t=start;running=true;label()}
+}
+const button=""").replace('paint(groveMotion(t,coastalWeather(t)))','scene(t)').replace(
+        'paint(groveMotion(seconds,coastalWeather(seconds)))','scene(seconds)').replace(' t=0,last',' t=36.8,last')
+    (out/'Grove-Visitors.html').write_text(wildlife)
+    p=b.new_page(viewport={"width":1671,"height":1080})
+    p.set_content(wildlife)
+    p.wait_for_function('!!window.sample')
+    for time in [38,55,58,60.8,220,223]:
+        p.evaluate('t=>sample(t)',time)
+        p.screenshot(path=str(out/f'view{time}.png'),clip=dict(
+            x=200 if time==38 else 370,y=100 if time==38 else 440 if time<100 else 0,width=350,height=200))
