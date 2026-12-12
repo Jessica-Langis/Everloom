@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everloom · Forgotten Homestead</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171d19;color:#eee4cb;font:16px Georgia,serif}main{width:min(100%,1500px);margin:auto;padding:2vw}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,output{color:#d3be92;font:12px system-ui;letter-spacing:.12em}
+h1{font:normal clamp(24px,3vw,44px) Georgia;margin:.2em 0 .5em}
+canvas{width:100%;display:block;aspect-ratio:16/9;background:#111512}
+nav{justify-content:start;padding:18px 0}
+button{background:transparent;font:inherit;color:inherit;border:1px solid #746d55;padding:.55em .85em;border-radius:3px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#ded0ad;color:#171d19}
+footer{border-top:1px solid #464c40;padding-top:16px;color:#c4c6b3;font-size:14px}
+canvas:fullscreen{object-fit:contain;background:black}
+</style>
+<main>
+<header><div><small>EVERLOOM &nbsp; / &nbsp; THE SHELTERED FOLD</small><h1>Forgotten Homestead</h1></div><output>Preparing layers…</output></header>
+<canvas width="1920" height="1080" aria-label="A hare resting in the overgrown yard of an abandoned coastal cottage"></canvas>
+<nav>
+<button id="depth">Tapestry</button>
+<button id="roof">Roof loss</button>
+<button id="growth">Reclamation</button>
+<button id="cloud">Cloud cover</button>
+<button id="rig">Ear rig</button>
+<button id="pause">Pause</button>
+<button id="full">Full screen</button>
+<button id="test">10 min check</button>
+</nav>
+<footer><span>Technique study &nbsp; · &nbsp; Roof and growth choices save on this device.</span><span>Space to pause &nbsp; / &nbsp; D to change depth &nbsp; / &nbsp; Esc to exit full screen</span></footer>
+</main>
+<script type="module" src="scene.js"></script></html>

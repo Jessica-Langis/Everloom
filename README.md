@@ -18,4 +18,4 @@ Planning baseline for a living historical tapestry, independently developed as e
 
 ## Current phase
 
-The owner approved [The Sheltered Fold with selected coastal additions](GEOGRAPHY.md). Both original proposals remain available there. The Forgotten Homestead technique study is in progress. Production remains gated on review.
+The owner approved [The Sheltered Fold with selected coastal additions](GEOGRAPHY.md). Both original proposals remain available there. The [Forgotten Homestead technique study](study/README.md) is available for review. Production remains gated on review.

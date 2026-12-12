@@ -128,3 +128,7 @@ Traceability of the 93 questionnaire decisions. Letters are retained for provena
 The owner selected [A · The Sheltered Fold](GEOGRAPHY.md) with three selective additions from B. Broaden the estuarine habitat mosaic, extend exposed coastal grassland and suggest a grander coast with distant wilderness. Preserve layered concealment, the secluded Grove, the partially hidden Homestead and distributed discovery above all three additions. The archived drawings remain unchanged. Reopening this foundation requires owner approval.
 
 Phase 2 is authorized for a bounded Forgotten Homestead study. Technique, art, motion and target-PC acceptance remain open. No production asset expansion is authorized by this decision.
+
+## Phase 2 experiment · 2026-12-12
+
+Use a dependency-free Canvas 2D study to compare painted hare poses with local ear articulation, independently masked decay and growth, and a woven-to-painted dissolve. This is an engineering experiment. It leaves the proposed production stack and the three-depth release plan open. See [study decisions](study/README.md) and [validation evidence](study/RESULTS.md). Owner art and motion review, target-PC evidence and approval to expand remain pending.
