@@ -56,22 +56,31 @@ function cloudBank(source,x,y,w,h,phase){
 // Short runs follow existing rows of water and stop before any bank.
 const wovenWater={
   sea:[[42,205,114,205],[93,212,181,213],[38,220,97,221],[155,223,194,223],
-    [41,231,117,232],[76,240,144,240],[41,252,121,253],[46,264,115,265]],
+    [40,228,58,228],[79,231,144,232],[76,240,144,240],[41,252,121,253],[46,264,100,265],
+    [42,216,112,216],[84,224,119,224],[40,244,116,245],[49,257,129,257],
+    [38,270,93,270],[145,230,187,230],[199,238,250,238]],
   surf:[[191,226,222,226],[219,230,255,230],[262,234,310,235],[324,236,370,239],
-    [85,278,102,278],[130,281,156,282],[153,287,202,288],[48,292,105,293],
-    [78,305,123,306],[137,313,215,314]],
+    [85,278,102,278],[130,281,156,282],[153,287,202,288],[49,290,80,290],[42,282,82,282],[110,296,201,297],
+    [126,303,203,303],[42,325,103,325],[78,332,110,332],[137,313,215,314]],
   falls:[[846,217,825,222],[825,226,823,232],[831,226,829,233],
-    [821,234,838,237],[835,237,840,243],[839,245,807,250],[763,249,768,255],
+    [818,226,817,232],[837,227,835,233],[713,267,712,272],[725,267,723,274],[821,234,838,237],[835,237,840,243],[839,245,807,250],[763,249,768,255],
     [758,255,738,260],[722,267,720,274],[730,267,727,274],[721,275,737,279]],
   river:[[725,282,703,288],[704,290,681,293],[633,302,647,307],[643,309,620,312],
     [617,316,583,321],[557,326,526,330],[532,333,518,337],[457,345,439,348],
     [447,351,424,354],[363,370,350,373],[359,378,339,378],[348,384,324,389],
-    [323,392,290,396],[315,398,278,404],[274,410,212,410]],
-  estuary:[[236,420,185,425],[173,427,120,433],[119,442,75,448],[45,453,77,451],
-    [67,460,44,466],[41,481,94,483],[110,487,165,490],[174,497,205,493],
-    [187,507,165,511],[172,520,166,529],[162,532,122,534],[157,542,111,545],
-    [87,543,49,541],[59,553,131,552],[161,550,207,542],
-    [130,380,82,377],[156,357,106,350],[113,345,48,345],[126,335,171,330],
+    [323,392,290,396],[315,398,278,404],[274,410,212,410],
+    [628,312,584,316],[558,331,534,335],[480,341,449,345],
+    [359,374,345,374],[338,383,307,388],[324,400,303,406],
+    [252,405,202,400],[194,398,146,392],[137,390,72,381]],
+  estuary:[[236,420,185,425],[173,427,120,433],[119,442,75,448],[76,450,44,454],
+    [41,459,67,461],[41,481,94,483],[110,487,165,490],[174,497,205,493],
+    [178,501,165,505],[168,510,168,527],[162,532,122,534],[157,542,111,545],
+    [87,543,49,541],[86,551,131,550],[161,550,207,542],
+    [44,373,73,370],[111,370,137,366],[220,414,177,421],
+    [121,436,92,440],[79,478,120,480],[146,484,209,487],
+    [215,487,253,487],[256,491,296,491],[48,478,75,478],
+    [52,536,86,535],[113,539,154,539],[153,547,194,546],
+    [95,381,66,378],[156,357,106,350],[113,345,48,345],[126,335,171,330],
     [194,324,144,321],[135,318,63,318]]
 }
 
@@ -80,33 +89,44 @@ function threadFlow(c,t,kind,runs,wind){
   const fast=kind==='falls'
   runs.forEach(([x,y,X,Y],i)=>{
     const vertical=fast && Math.abs(y-Y)>4 && Math.abs(x-X)<7
-    const rate=vertical?.69:fast?.21:breakers?.098:.059
-    const cycle=t*rate*(1+.24*Math.sin(x*.33))+x*.13
-    const u=cycle-Math.floor(cycle)
-    const light=Math.sin(Math.PI*u)**2
-    const energy=.63+.23*Math.cos(t*.42+y)+.12*wind
-    if(light*energy<.025)return
-    const first=.7*u
-    const length=.19+.09*Math.sin(u*Math.PI)
-    const lift=kind==='sea'?.54*Math.sin(.67*t+x):0
-    c.globalAlpha=light*energy*(vertical?.72:breakers?.61:.48)
-    c.lineWidth=vertical?1.05:.83
-    c.strokeStyle='#f5dfb9'
-    c.beginPath()
-    for(let j=0;j<3;j++){
-      const s=first+length*j/3,e=s+.265*length
-      const offset=lift+.29*Math.sin(j+2*u+i)
-      c.moveTo(x+(X-x)*s,y+(Y-y)*s+offset)
-      c.lineTo(x+(X-x)*e,y+(Y-y)*e+offset)
+    const sea=kind==='sea', swell=sea || breakers
+    const rate=vertical?.94:fast?.36:breakers?.19:sea?.13:kind==='river'?.16:.115
+    const cycle=t*rate*(1+.18*Math.sin(x*.33))+x*.13+y*.07
+    const energy=.82+.12*Math.cos(t*.42+y)+.06*wind
+    // Overlap two trains. Each fades out before wrapping back upstream.
+    for(let k=0;k<2;k++){
+      const phase=cycle+k*.5
+      const u=phase-Math.floor(phase)
+      const light=Math.sin(Math.PI*u)**2*energy*(k?.79:1)
+      if(light<.025)continue
+      const length=(vertical?.5:swell?.43:.35)*(.91+.09*Math.sin(i+phase*3))
+      const first=(1-length)*u
+      // Swells advance toward shore. River reflections follow the channel.
+      const lift=swell?(u-.5)*(sea?5:3):vertical?0:(k-.5)*1.25
+      const dx=X-x,dy=Y-y
+      if(!vertical){
+        c.globalAlpha=light*(breakers?.25:.37)
+        c.strokeStyle='#354855'
+        c.lineWidth=sea?1.45:1
+        c.beginPath()
+        c.moveTo(x+dx*first,y+dy*first+1.22+lift)
+        c.lineTo(x+dx*(first+length),y+dy*(first+length)+1.22+lift)
+        c.stroke()
+      }
+      c.globalAlpha=light*(vertical?.94:breakers?.84:sea?.58:.72)
+      c.strokeStyle='#fff0cd'
+      c.lineWidth=vertical?1.35:breakers?1.26:1.03
+      c.beginPath()
+      const count=vertical?1:swell?5:3
+      for(let j=0;j<count;j++){
+        const s=first+length*j/count
+        const e=s+length*(.76+.18*Math.sin(i+j))/count
+        const offset=lift+.32*Math.sin(j+4*u+i)
+        c.moveTo(x+dx*s,y+dy*s+offset)
+        c.lineTo(x+dx*e,y+dy*e+offset)
+      }
+      c.stroke()
     }
-    c.stroke()
-    if(vertical || breakers)return
-    c.globalAlpha*=.61
-    c.strokeStyle='#384952'
-    c.beginPath()
-    c.moveTo(x+(X-x)*first,y+(Y-y)*first+1.15+lift)
-    c.lineTo(x+(X-x)*(first+length),y+(Y-y)*(first+length)+1.15+lift)
-    c.stroke()
   })
 }
 

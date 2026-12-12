@@ -50,6 +50,16 @@ window.measure=(key)=>{
   if(border||rigid||(key==='off'?changed:!moved))throw Error([key,border,rigid,changed,moved])
   show(cloth,0,key==='weather'?1:0)
   const restored=read()
+  if(['sea','surf','river','estuary','falls'].includes(key)){
+    // Require visible contrast over a short look, not just drift over minutes.
+    show(key,.75)
+    const next=read()
+    let visible=0
+    for(let i=0;i<next.length;i++){
+      if(Math.abs((next[i]>>8&255)-(restored[i]>>8&255))>=12)visible++
+    }
+    if(visible<(key==='falls'?30:150))throw Error(key+' barely moves: '+visible)
+  }
   show(null,99)
   show(cloth,0,key==='weather'?1:0)
   if(read().some((v,i)=>v!==restored[i]))throw Error('State leaked into '+key)

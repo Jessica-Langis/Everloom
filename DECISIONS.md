@@ -216,3 +216,7 @@ Compare 1.20×, 1.25× and 1.30× face washing at the same seeded moment. Use 1.
 ## Phase 4 · Tapestry waterwheel · 2026-12-12
 
 Turn the master mill spokes clockwise once per 45 world seconds. Reuse the upper half of the woven face opposite itself to keep bridge stones out of the rotating texture. Clip inside the stationary rim and behind the parapet. Leave the tiny side paddles fixed at this scale. Regional mill timing is unchanged.
+
+## Phase 4 · Water visible at tapestry scale · 2026-12-12
+
+A lone faint glint left long still intervals across much of the textile. Overlap two fading runs of light and shadow along surveyed water paths. Swells advance toward shore, river reflections travel downstream and short vertical threads descend the falls. Keep all pigment and weave in the source image fixed. Check each water layer for short-interval contrast at 1920 × 1080 as well as long-term motion and landmark isolation.
