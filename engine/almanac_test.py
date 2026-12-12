@@ -24,11 +24,11 @@ with sync_playwright() as pw:
         frame=page.locator('canvas').screenshot(path=f'/tmp/season-{day}.png')
         frames.add(frame)
     assert len(frames)==4
-    page.click("#view")
+    page.click('[data-depth="2"]')
     page.wait_for_timeout(250)
     assert page.locator("input").input_value()=="24"
     assert page.locator("canvas").screenshot() not in frames
-    page.click("#view")
+    page.click('[data-depth="1"]')
     page.click('#play')
     page.wait_for_function("document.querySelector('input').valueAsNumber>24")
     assert not errors,errors
@@ -50,5 +50,21 @@ with sync_playwright() as pw:
         else:
             assert samples[:3]==summer[:3],day
             assert all(a!=b for a,b in zip(samples[3:],summer[3:])),day
+    for depth in range(3):
+        page.click(f'[data-depth="{depth}"]')
+        frames=[]
+        for age in [0,1,7,0]:
+            page.click(f'[data-age="{age}"]')
+            page.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))")
+            assert page.locator("input").input_value()=="24"
+            frames.append(page.evaluate("""()=>{
+              const ctx=document.querySelector('canvas').getContext('2d')
+              const data=ctx.getImageData(0,0,1920,1080).data
+              let hash=0
+              for(const byte of data) hash=Math.imul(hash,31)+byte|0
+              return hash
+            }"""))
+        assert len(set(frames[:3]))==3 and frames[0]==frames[-1],(depth,frames)
+    assert not errors,errors
     browser.close()
     print('Four seasons, hold, resume and storage isolation passed')

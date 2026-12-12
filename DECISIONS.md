@@ -174,3 +174,7 @@ The owner approved Changing Seasons at d9b780e. Retain that Homestead study and 
 ## Phase 4 · A Year on the Coast approved · 2026-12-12
 
 The owner approved the seasonal Coast and Homestead study at acd0a6e. Preserve the original summer painting and the regional woodland and grass masks as the seasonal visual baseline. The approval covers the reviewed study. Full production and release remain separate gates.
+
+## Phase 4 · Homestead continuity review · 2026-12-12
+
+Use the storage-free almanac to compare the existing vegetation and roof layers at each depth. Separate elapsed time from season in this review only, so the seasonal palette can stay constant while examining deterioration. These are illustrative snapshots of one seed. The live world retains its own timing and irreversible history. No new art or migration is involved.

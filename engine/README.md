@@ -87,3 +87,9 @@ All 17 Node tests passed, including 8,064 hourly samples and 500 annual boundari
 The almanac opens on the Coast. Select a season, then use **Visit Homestead** and **Visit Coast** to switch without advancing the held date. The live renderer reads the same seasonal phase from the first verge patch. No new history fields are stored.
 
 The three WebP plates in this directory are ImageGen edits of gallery/fold.png made for this study, encoded at quality 82 with ImageMagick. The build embeds them directly. woodland.mjs uses the original summer painting and applies a soft mask to the other seasons. The renderer allocates three scratch canvases on first use and reuses the composition until the nearest hundredth of a day changes. Seasonal blends may show doubled fine twigs. These are regional studies, with no individual branch simulation. The almanac test holds motion fixed to sample the sea, mill, roof, canopy and grasses across seasons.
+
+### Comparing reclamation across views
+
+In the almanac, choose Homestead and select Arrival, New growth or Roof damage. The last stage retains the vegetation. Switch to Coast or Tapestry to see the corresponding marks. Conditions sample the existing seed-zero world at 0, 1 and 7 elapsed days. Each selection holds the current season while ordinary motion continues. Playing the year keeps the selected condition. These comparisons use no saved history.
+
+The Chromium test freezes motion and checks that all three conditions produce distinct canvas hashes at each depth and that returning to Arrival restores the initial frame.

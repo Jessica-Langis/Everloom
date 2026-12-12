@@ -10,12 +10,19 @@ const draw=renderer(canvas,await loadPaintings())
 const reference=createWorld(0,0)
 let day=2,playing=true,last,seconds=0
 let depth=1
-const viewButton=document.querySelector("#view")
-viewButton.onclick=()=>{
-  depth=3-depth
-  viewButton.textContent=depth===1?"Visit Homestead":"Visit Coast"
+let condition=observe(reference)
+function choices(attribute,select){
+  const buttons=document.querySelectorAll('[data-'+attribute+']')
+  for(const button of buttons) button.onclick=()=>{
+    for(const item of buttons) item.setAttribute('aria-pressed',String(item===button))
+    select(Number(button.dataset[attribute]))
+  }
 }
-
+choices('depth',value=>{depth=value})
+choices('age',days=>{
+  hold(day)
+  condition=observe(advance(reference,days*86400000))
+})
 function hold(value){
   day=value
   playing=false
@@ -38,6 +45,8 @@ function tick(now){
   // plants advance on the slider, independent of the user's saved world.
   const scene=observe(advance(reference,Math.round(1000*(seconds%110+130))))
   Object.assign(scene,seasonFor(scene,0,day*86400))
+  scene.growth=condition.growth
+  scene.roof=condition.roof
   draw(depth,scene)
   requestAnimationFrame(tick)
 }

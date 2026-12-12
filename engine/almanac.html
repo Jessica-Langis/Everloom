@@ -11,7 +11,7 @@ h1{font:normal clamp(22px,3vw,42px) Georgia;margin:.22em 0 .4em}
 canvas{width:100%;display:block;aspect-ratio:16/9;background:#101514}
 nav{margin:16px 0}
 button{padding:9px 14px;color:inherit;border:1px solid #83765e;background:transparent;font:inherit;border-radius:3px;cursor:pointer}
-button:hover,button:focus-visible{background:#e2cda6;color:#161f19}
+button[aria-pressed=true],button:hover,button:focus-visible{background:#e2cda6;color:#161f19}
 input{accent-color:#d8b779;flex:1;min-width:120px}
 footer{border-top:1px solid #4c544b;padding-top:14px;color:#bcc6b7;line-height:1.5}
 </style>
@@ -19,11 +19,22 @@ footer{border-top:1px solid #4c544b;padding-top:14px;color:#bcc6b7;line-height:1
 <header><div><small>EVERLOOM &nbsp; / &nbsp; SEASONAL STUDY</small><h1>A year on the coast</h1></div><output>Opening…</output></header>
 <canvas width="1920" height="1080" aria-label="Seasonal woodland, grasses and wildflowers at the Forgotten Homestead"></canvas>
 <nav>
-<button id="view">Visit Homestead</button>
+<div role="group" aria-label="View">
+<button data-depth="0">Tapestry</button>
+<button data-depth="1" aria-pressed="true">Coast</button>
+<button data-depth="2">Homestead</button>
+</div>
+<div role="group" aria-label="Homestead condition">
+<button data-age="0" aria-pressed="true">Arrival</button>
+<button data-age="1">New growth</button>
+<button data-age="7">Roof damage</button>
+</div>
+</nav>
+<nav>
 <button id="play">Hold season</button>
 <input type="range" min="0" max="28" value="0" step=".01" aria-label="Day in the seasonal cycle">
 <button data-day="4">Spring</button><button data-day="8">Summer</button>
 <button data-day="17">Autumn</button><button data-day="24">Winter</button>
 </nav>
-<footer><span>Hold a season and switch views to compare the oaks and grasslands with the Homestead verge.</span><small>PREVIEW · NO SAVES</small></footer>
+<footer><span>Choose a condition to hold the season. Follow the cottage from Tapestry to Homestead.</span><small>PREVIEW · NO SAVES</small></footer>
 </main><script type="module" src="almanac.mjs"></script></html>
