@@ -329,11 +329,13 @@ function visitors(meadow,seconds,rain,wind,hare) {
   return answer
 }
 
+// Uniform local scale keeps the root coordinates and aspect ratios intact.
+const vergeScale=.86
 const patches=[
   {x:155,y:404,w:117,h:64,delay:0},
   {x:300,y:396,w:78,h:53,delay:-1},
   {x:553,y:386,w:111,h:44,delay:1.2}
-]
+].map(p=>({...p,w:p.w*vergeScale,h:p.h*vergeScale}))
 
 function seasonFor(scene,seed,seasonSeconds){
   const plants=patches.map(p=>meadow(seed,seasonSeconds-p.delay*daySeconds))

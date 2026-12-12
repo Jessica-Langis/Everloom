@@ -205,7 +205,7 @@ test('patches flower asynchronously, vary by year and persist through offline ca
 test('pollinators respond to the hare, weather and flowers',()=>{
   const summer=meadow(0,7*86400)
   const calm=visitors(summer,0,0,0,null)
-  const near=visitors(summer,0,0,0,{x:155,y:350})
+  const near=visitors(summer,0,0,0,{x:155,y:358})
   assert.ok(near[0].rise>calm[0].rise+20)
   assert.ok(visitors(summer,0,0,1,null)[0].opacity<calm[0].opacity)
   assert.equal(visitors(summer,0,.6,0,null).length,0)

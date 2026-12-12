@@ -19,3 +19,9 @@ engine/forage.png is a separate transparent ImageGen pose sheet created from stu
 ## Checks
 
 Run the Node suite and engine/coast_test.py from the root. The latter compares individual passes to the original and checks repeatability and geographic bounds before combining frames for close inspection. These bounds do not certify every shoreline pixel. Run engine/field_test.py with the standalone field.html and engine/wind_test.py with index.html. The latter holds the rabbit and all other motion fixed across wind comparisons. Visual acceptance and target PC pacing remain separate checks.
+
+### Review measurements · 2026-12-12
+
+The final build passed 20 Node tests, the isolated wind check and the packaged field and almanac controls in Chromium. The integrated build also passed shared identity, offline recovery and update checks before the final deer footing and foreground sizing adjustments. The 11 independent Coast bounds and replay tests passed, including the revised deer. Source paintings are unchanged against 80df208. The matched foreground comparison uses a grazing outing at world time 167 with seasonal day offset 4. Changes are localized to the seasonal groups and their dependents.
+
+For a short pacing check, run `python3 engine/pacing_test.py index.html`. In headless Chromium 156.0.8078.79 at 1920 × 1080, 120 frame intervals per view after warmup, median 16.7 ms and p95 33.4 ms for both Coast and Homestead matched the pre-expansion sample. Maximum observed intervals rose from 33.4 and 50.0 ms respectively to 66.7 ms. The separate forced-readback wind test took 37 ms median and 43.1 ms p95 on the final resting pose. That synchronizes every draw for inspection and measures a different workload. The short frame sample does not clear the proposed ten-minute 33.3 ms p95 gate. Test on the target PC before release.

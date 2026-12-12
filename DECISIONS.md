@@ -196,3 +196,7 @@ The owner clarified that the dirt-like strip should move with the foreground. Ke
 Keep the approved Coast and Homestead sources. Add a reversible regional pass using native paths, local extractions and narrowly masked repairs. The working mill runs continuously. No new species, territories or scene cuts. Test the layers individually and review them together before publication.
 
 Replace the 44-second crossing prototype with independent seeded excursions. Habitat and species decisions belong outside drawing and camera code. Entering the yard never summons the animal. Sample the same plan after offline time, with no replay backlog. The prior save format remains valid, although an outing can change on the first load of this version. New isolated poses and timing are studies pending visual review. See engine/FIELD.md.
+
+## Phase 4 · Foreground scale review · 2026-12-12
+
+Reduce the three seasonal Homestead groups uniformly to 86% as an initial interpretation of the owner's request for a slight reduction. Preserve root locations and aspect ratios. Contact shadows and pollinator heights follow the reduced dimensions. Leave the camera, foreground soil and fern bank, wall tuft, hare and landscape fixed. The shared scale is reversible in engine/meadow.mjs.
