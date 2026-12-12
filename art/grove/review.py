@@ -138,3 +138,16 @@ const button=""").replace('paint(groveMotion(t,coastalWeather(t)))','scene(t)').
         p.evaluate('t=>sample(t)',time)
         p.screenshot(path=str(out/f'view{time}.png'),clip=dict(
             x=200 if time==38 else 370,y=100 if time==38 else 440 if time<100 else 0,width=350,height=200))
+    poolcode=(root/'pool.mjs').read_text().split('\n',2)[2]
+    ecology=wildlife.replace('let seed=13',poolcode+"""
+const pond=await load('data:image/png;base64,"""+b64encode((root/'pool.png').read_bytes()).decode()+"""')
+let seed=13""").replace('actors:groveActors(sprites,turn,seed,time)',
+        'actors:{...groveActors(sprites,turn,seed,time),...pondActors(pond,seed,time)}').replace(
+        "['Nest',36.8]", "['Frog',124],['Dragonfly',213],['Butterfly',338],['Deer',293],['Nest',36.8]").replace(' t=36.8,last',' t=213,last')
+    (out/'Grove-Pool.html').write_text(ecology)
+    p=b.new_page(viewport={"width":1671,"height":1080})
+    p.set_content(ecology)
+    p.wait_for_function('!!window.sample')
+    for name,t,x,y in [('frog',131,775,590),('butterfly',344,444,560),('deer',299,915,275),('dip',218.63,1080,520),('ring',219.5,1080,520)]:
+        p.evaluate('t=>sample(t)',t)
+        p.screenshot(path=str(out/f'{name}.png'),clip=dict(x=x,y=y,width=256,height=160))

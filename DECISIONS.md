@@ -240,3 +240,7 @@ Test blue tit and red squirrel as provisional species in the standalone Grove re
 ## Grove wildlife study approval · 2026-12-12
 
 The owner approved the blue tit and red squirrel study at 32c45ba. Preserve its poses, timing and independent excursions as the reference for integration. The short squirrel routes and limited walking poses remain study constraints. Publication is separate.
+
+## Woodland pool ecology · 2026-12-12
+
+Owner approved proceeding with the pool study. Keep encounters optional, with shelter and light affecting insect visits. Restrict the doe to the grass-screened distant gap. New renderings remain under review, outside the published build.
