@@ -17,6 +17,7 @@ Planning baseline for a living historical tapestry, independently developed as e
 - [AGENTS](AGENTS.md): implementation guardrails.
 
 ## Status and next action
+See the [two geographic layout proposals](GEOGRAPHY.md) for owner selection.
 Creative/world/artistic questionnaires complete; first three architecture decisions approved. Remaining engineering choices delegated. This is a proposed consolidated baseline for owner review. Next: geographic layout alternatives and owner approval, then representative technical/artistic proof of concept. No code or production artwork should be started solely because this documentation exists.
 
 Place these Markdown files at the root of a new Everloom repository (or move specifications into docs and adjust links). AGENTS.md should remain at root. No actual GitHub repository was created or modified in preparing this package.

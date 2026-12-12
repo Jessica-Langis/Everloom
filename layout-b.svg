@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="DejaVu Sans" text-anchor="middle">
+<rect width="800" height="450" fill="#e1d8ae"/>
+<path d="M0 195 Q160 210 266 91 T555 0 H0Z" fill="#a5b487" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<path d="M0 90 Q120 150 290 0 H0Z" fill="#798e79" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<path d="M440 390 Q550 294 655 315 T800 230 V450H440Z" fill="#a5b487" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<path d="M0 315 Q120 410 184 365 Q279 325 323 310 Q380 389 488 395 Q615 414 694 350 L800 310 V450H0Z" fill="#82b8bf" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<path d="M800 74 Q680 55 620 157 T460 230 Q360 210 323 310" fill="none" stroke="#82b8bf" stroke-width="11" stroke-dasharray="none"/>
+<path d="M323 295 Q298 340 220 385 L402 398 Q336 336 330 295Z" fill="#82b8bf" stroke="none" stroke-width="0" stroke-dasharray="none"/>
+<ellipse cx="446" cy="114" rx="82" ry="47" fill="#638567"/>
+<path d="M340 44 Q420 135 492 126 T620 157" fill="none" stroke="#82b8bf" stroke-width="5" stroke-dasharray="none"/>
+<path d="M0 240 Q135 166 287 180 T460 230 L480 270 Q540 295 590 283" fill="none" stroke="#974e32" stroke-width="3" stroke-dasharray="10 6"/>
+<path d="M0 105 Q139 125 237 80 T480 45 T800 22" fill="none" stroke="#243e39" stroke-width="4" stroke-dasharray="2 9"/>
+<rect x="526" y="247" width="128" height="72" fill="none" stroke="#974e32" stroke-width="2"/>
+<circle cx="446" cy="114" r="15" fill="#243e39"/><text x="446" y="120" fill="white" font-size="17">G</text><circle cx="460" cy="230" r="15" fill="#243e39"/><text x="460" y="236" fill="white" font-size="17">C</text><circle cx="323" cy="310" r="15" fill="#243e39"/><text x="323" y="316" fill="white" font-size="17">E</text><circle cx="590" cy="283" r="15" fill="#243e39"/><text x="590" y="289" fill="white" font-size="17">H</text>
+<text font-size="16" fill="#243e39" x="118" y="55">High pass</text><text font-size="16" fill="#243e39" x="182" y="271">Wind pasture</text><text font-size="16" fill="#243e39" x="586" y="342">Near ridge</text><text font-size="16" fill="#243e39" x="414" y="435">Open sea</text><text font-size="16" fill="#243e39" x="724" y="119">Upper valley</text><text font-size="16" fill="#243e39" x="122" y="354">Cove</text>
+</svg>
