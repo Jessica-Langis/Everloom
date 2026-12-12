@@ -9,6 +9,7 @@ export function summarize(intervals) {
 }
 
 export function monitor(button, output, transition) {
+  const download=document.getElementById("report")
   let samples, elapsed, next, last, report
   button.onclick = () => {
     if (samples) return cancel('Check stopped')
@@ -40,6 +41,15 @@ export function monitor(button, output, transition) {
     last = now
     if (elapsed >= 600000) {
       const result = summarize(samples)
+      const data = {
+        study: 'Homestead 2', finished: new Date().toISOString(),
+        browser: navigator.userAgent, viewport: [innerWidth,innerHeight],
+        internal: [1920,1080], elapsedMs: elapsed, maxMs: samples.reduce((max,ms)=>Math.max(max,ms),0),
+        ...result
+      }
+      if(download.href) URL.revokeObjectURL(download.href)
+      download.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+      download.hidden=false
       cancel(result.fps.toFixed(1)+' fps · p95 '+result.p95.toFixed(2)+' ms · '+result.stalls+' stalls >100 ms')
     } else if (elapsed >= next) {
       transition()

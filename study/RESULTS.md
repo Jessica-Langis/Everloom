@@ -31,3 +31,7 @@ After the clip correction, the same checks and a shortened 45.015-second timing 
 ## Remaining gate
 
 Use the [review sequence](README.md) on the intended capable PC and inspect the art in motion at viewing distance. Target hardware, GPU acceleration and actual presentation rate were not established here. No endurance, rare-event stress, multi-browser release or deployment testing was attempted. Keep production paused pending review.
+
+## Second study
+
+The fast checks for layer isolation, rollback, saved choices and foreground coverage passed again. With the moving front enabled, fixed samples at opposite ends of the yard darkened in sequence and returned to baseline when disabled. Run `python3 weather_checks.py` against the same server. Synthetic 20 ms intervals verified the downloaded JSON report at 50 fps, with 30,000 intervals. This tests reporting logic only. The earlier ten-minute performance figures apply to the first study.

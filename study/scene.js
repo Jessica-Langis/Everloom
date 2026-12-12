@@ -1,3 +1,4 @@
+import {coastalWeather,cloudShadow} from './weather.js'
 import {load, sprite, silhouette, rafters, patch} from './layers.js'
 import {createHare} from './hare.js'
 import {monitor} from './pacing.js'
@@ -7,7 +8,7 @@ const ctx = canvas.getContext('2d',{alpha:false})
 const output = document.querySelector('output')
 const byId = id=>document.getElementById(id)
 const key = 'everloom.study.v1'
-const state = {roof:false,growth:false,cloud:false,rig:true,depth:false,pause:false}
+const state = {weather:location.search!=='?review',roof:false,growth:false,cloud:false,rig:true,depth:false,pause:false}
 const warning = ()=>document.querySelector('footer span').textContent='Storage unavailable · changes are temporary'
 try {
   const saved = JSON.parse(localStorage.getItem(key))
@@ -25,19 +26,19 @@ const assets = {
 }
 const water = new Path2D('M639 413 Q685 406 738 395 L800 388 V440 L737 443Z')
 
-function pool(t) {
+function pool(t,gust) {
   ctx.save()
   ctx.clip(water)
   for(let i=0;i<18;i++){
     const y=391+3*i
-    const offset = 1.4*Math.sin(t*2.1+i*.83)+.55*Math.sin(i+t*3.2)
+    const offset = (1+.55*gust)*(1.4*Math.sin(t*2.1+i*.83)+.55*Math.sin(i+t*3.2))
     ctx.drawImage(yard,620*2.09,y*2.09,180*2.09,6.27,620+offset,y,180,3)
   }
   ctx.restore()
 }
 
-function clump(x,y,w,h,t,shade) {
-  const wind = .027*Math.sin(t*1.8-x*.02)+.012*Math.sin(t*3.4+x)
+function clump(x,y,w,h,t,shade,gust) {
+  const wind = gust*.04+.027*Math.sin(t*1.8-x*.02)+.012*Math.sin(t*3.4+x)
   ctx.save()
   ctx.translate(x,y)
   ctx.save()
@@ -52,23 +53,26 @@ function clump(x,y,w,h,t,shade) {
 
 function paint(t,depth,shade) {
   ctx.setTransform(2.4,0,0,2.4,0,0)
+  const front=state.weather ? coastalWeather(t) : null
+  const gust=x=>front?.gust(x) ?? 0
+  const shadowAt=(x,y)=>shade+(1-shade)*(front?.cover(x,y) ?? 0)
   const mix = depth*depth*(3-2*depth)
   if (mix<1) {
     ctx.drawImage(yard,0,0,800,450)
     if(state.roof) ctx.drawImage(assets.damage,373,104,80,60)
     if(state.growth) {
       ctx.drawImage(assets.growth,262,166,110,110)
-      clump(363,290,42,27,t,shade)
+      clump(363,290,42,27,t,shadowAt(363,290),gust(363))
     }
-    pool(t)
-    hare(ctx,t,state.rig,shade)
+    pool(t,gust(740))
+    hare(ctx,t,state.rig,shadowAt)
     ctx.save()
     // Keep faint stray alpha above the tallest seed head off the walls.
     ctx.beginPath()
     ctx.rect(0,295,800,155)
     ctx.clip()
     ctx.translate(0,455)
-    const breeze=.021*Math.sin(1.37*t)+.009*Math.sin(t*3.17)
+    const breeze=.034*gust(552)+.021*Math.sin(1.37*t)+.009*Math.sin(t*3.17)
     ctx.transform(1,0,-breeze,1,0,0)
     ctx.drawImage(verge,-6,-293,812,293)
     ctx.restore()
@@ -85,6 +89,7 @@ function paint(t,depth,shade) {
     if(state.growth) ctx.drawImage(assets.growth,-40,6,13,9)
     ctx.restore()
   }
+  if(front) cloudShadow(ctx,front.centre)
   if(shade>0){
     const wash=ctx.createLinearGradient(0,0,650,450)
     wash.addColorStop(0,'#a8b7c633')

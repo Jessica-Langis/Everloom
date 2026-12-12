@@ -1,6 +1,6 @@
 # Forgotten Homestead · Phase 2 study
 
-A small, interactive test of [The Sheltered Fold](../GEOGRAPHY.md). Art and motion are awaiting review. This two-view experiment compresses the master-to-regional-to-yard journey into one transition. It does not define the final map, species roster, palette or engine.
+A small, interactive test of [The Sheltered Fold](../GEOGRAPHY.md). The initial direction is endorsed. Final art and motion review remains open. This two-view experiment compresses the master-to-regional-to-yard journey into one transition. It does not define the final map, species roster, palette or engine.
 
 ## Review
 
@@ -46,3 +46,9 @@ python3 review.py /tmp/Homestead.mp4
 ```
 
 The packager inlines these specific local JavaScript modules and PNGs. Check new imports before extending it. The review route uses a deterministic clock. The quick test compares full-resolution pixel buffers, rolls back a same-slot asset swap, cycles through both views, and checks saved switches across reload. The full test adds the ten-minute timing run. See [evidence](RESULTS.md) for scope and remaining gates.
+
+## Second study · coastal breeze
+
+**Coastal breeze** starts enabled in live playback. Over roughly 38 seconds a band of shade passes inland. Watch the light move from the gate to the gable. Gusts reach the sill plants, foreground and pool in sequence. The same shade estimate softens the animal and plant shadows. The overcast switch still applies separately. Ground and canopy shadows baked into the original painting remain fixed. Disable the breeze to compare the first study. Deterministic review starts with it off to preserve earlier comparisons.
+
+Use **10 min check** while playing and keep this tab visible. **Save timing report** appears after completion. It saves a JSON file on request with browser identification, ending viewport, date and timing data. No automatic upload occurs. Reloading clears the report link. For a smaller review copy, run `python3 package.py /tmp/Breeze.html --compact` with FFmpeg and libwebp. Lossy WebP reduces download size. Keep the PNG version for pixel comparisons.

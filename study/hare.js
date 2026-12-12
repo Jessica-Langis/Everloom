@@ -17,7 +17,7 @@ export function createHare(sheet) {
     return {image, shadow:silhouette(image)}
   })
   const ears = sprite(sheet,186,28,74,96)
-  return function draw(ctx,time,rig,shade) {
+  return function draw(ctx,time,rig,shadowAt) {
     // Reset only off canvas. Pause just before the seed heads.
     const cycle = (time+9*duration+1)% (17*duration+7)
     const rest = cycle-9*duration
@@ -40,7 +40,7 @@ export function createHare(sheet) {
     ctx.save()
     ctx.translate(x,y)
     ctx.save()
-    ctx.globalAlpha = (.49-shade*.21)*(1-lift/18)
+    ctx.globalAlpha = (.49-shadowAt(x+width/2,y)*.21)*(1-lift/18)
     ctx.transform(1,0,-.69,-.21,lift*.55,0)
     ctx.drawImage(shadow,0,-height,width,height)
     ctx.restore()

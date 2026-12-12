@@ -132,3 +132,7 @@ Phase 2 is authorized for a bounded Forgotten Homestead study. Technique, art, m
 ## Phase 2 experiment · 2026-12-12
 
 Use a dependency-free Canvas 2D study to compare painted hare poses with local ear articulation, independently masked decay and growth, and a woven-to-painted dissolve. This is an engineering experiment. It leaves the proposed production stack and the three-depth release plan open. See [study decisions](study/README.md) and [validation evidence](study/RESULTS.md). Owner art and motion review, target-PC evidence and approval to expand remain pending.
+
+## Homestead direction · 2026-12-12
+
+The owner expressed enthusiasm and asked to proceed after the compact study. Retain the artistic direction of 4555d4f as the reference for further technique work. This does not establish final motion approval or measured target-PC performance. Keep the original paintings and geographic composition unchanged.
