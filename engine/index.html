@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everloom · The Sheltered Fold</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f4e6c8;background:#101714;font:16px Georgia,serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
+canvas{width:min(100vw,177.77778dvh);aspect-ratio:16/9;touch-action:manipulation}
+#loading{position:fixed;text-align:center;max-width:80%;line-height:1.6}
+h1{font-size:clamp(28px,5vw,60px);font-weight:normal;margin:.2em}
+nav{position:fixed;bottom:3%;width:max-content;max-width:96vw;background:#121c18f5;padding:12px 16px;border:1px solid #8d7958;border-radius:8px;text-align:center}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid transparent;padding:8px 12px;border-radius:4px}
+button:hover,button:focus-visible{border-color:#dbbe8d}
+button[aria-pressed=true]{background:#dfcda9;color:#1b211c}
+output{display:block;font:12px system-ui;color:#d1bea0;margin-top:9px}
+</style>
+<main id="loading"><h1>Everloom</h1><span>Opening the Sheltered Fold…</span></main>
+<canvas width="1920" height="1080" aria-label="The Sheltered Fold. Tap to reveal controls or use arrow keys to explore."></canvas>
+<nav hidden aria-label="Explore">
+<button data-view="0">Tapestry</button>
+<button data-view="1">Coast</button>
+<button data-view="2">Homestead</button>
+<button id="auto">Observe</button>
+<button id="export">Save a copy</button>
+<button id="full">Full screen</button>
+<button id="hide">Hide</button>
+<output></output>
+</nav>
+<script type="module" src="main.mjs"></script></html>

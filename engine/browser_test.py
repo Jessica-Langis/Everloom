@@ -1,0 +1,131 @@
+"""Run the packaged app on a disposable subpath in a fresh browser profile."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+from pathlib import Path
+from threading import Thread
+from tempfile import TemporaryDirectory
+from shutil import which, copytree
+from playwright.sync_api import sync_playwright
+import hashlib
+import json
+import sys
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def store(page, key, value=None):
+    return page.evaluate("""async ([key,value])=>{
+      const db=await new Promise(resolve=>{
+        const request=indexedDB.open('everloom.world')
+        request.onsuccess=()=>resolve(request.result)
+      })
+      const tx=db.transaction('history','readwrite')
+      const table=tx.objectStore('history')
+      if(value!==null) table.put(value,key)
+      const data=table.get(key)
+      await new Promise(resolve=>tx.oncomplete=resolve)
+      db.close()
+      return data.result
+    }""", [key,value])
+
+
+def ready(page):
+    page.wait_for_selector('canvas[data-view=tapestry]',timeout=15000)
+    page.wait_for_function("document.querySelector('output').textContent.includes('Offline copy ready')",timeout=8000)
+
+
+def exercise(browser, url, site):
+    context=browser.new_context(viewport=dict(width=1280,height=720))
+    errors=[]
+    context.on('weberror',lambda error:errors.append(str(error.error)))
+    page=context.new_page()
+    page.goto(url)
+    ready(page)
+    first=json.loads(store(page,'current'))
+    second=context.new_page()
+    second.goto(url)
+    ready(second)
+    assert json.loads(store(second,'current'))['seed']==first['seed']
+    second.close()
+    page.wait_for_function("!!navigator.serviceWorker.controller")
+    page.keyboard.press('ArrowRight')
+    page.wait_for_selector('canvas[data-view=coast]')
+    page.keyboard.press('ArrowRight')
+    page.wait_for_selector('canvas[data-view=homestead]')
+    assert page.locator('#auto').get_attribute('aria-pressed')=='false'
+    page.keyboard.press('a')
+    assert page.locator('#auto').get_attribute('aria-pressed')=='true'
+    print('Shared world, manual controls and observer resume passed')
+
+    context.set_offline(True)
+    page.add_init_script('const realNow=Date.now; Date.now=()=>realNow()+12*86400000')
+    page.reload()
+    ready(page)
+    advanced=json.loads(store(page,'current'))
+    assert advanced['age']>=12*86400000 and advanced['seed']==first['seed']
+    with page.expect_download() as download:
+        page.click('#export')
+    saved=json.loads(download.value.path().read_text())
+    assert saved['age']>=advanced['age'] and saved['seed']==first['seed']
+    store(page,'current','corrupt')
+    page.reload()
+    ready(page)
+    assert 'Recovered' in page.locator('output').text_content()
+    assert json.loads(store(page,'current'))['seed']==first['seed']
+    print('Offline reload, 12-day absence, export and backup recovery passed')
+
+    context.set_offline(False)
+    # Serve a mismatched worker first, then a complete new build.
+    worker=site/'sw.js'
+    html=site/'index.html'
+    original=worker.read_text()
+    digest=hashlib.sha256(html.read_bytes()).hexdigest()
+    worker.write_text(original.replace(digest,'0'*64))
+    update="""async()=>{
+      const registration=await navigator.serviceWorker.ready
+      await registration.update()
+      const w=registration.installing || registration.waiting
+      if(!w)return 'redundant'
+      return await new Promise(resolve=>{
+        function check(){if(['installed','redundant'].includes(w.state))resolve(w.state)}
+        w.onstatechange=check
+        check()
+      })
+    }"""
+    assert page.evaluate(update)=='redundant'
+    page.reload()
+    ready(page)
+    html.write_bytes(html.read_bytes().replace(b'<html lang="en"',b'<html lang="en" data-revision="2"'))
+    worker.write_text(original.replace(digest,hashlib.sha256(html.read_bytes()).hexdigest()))
+    assert page.evaluate(update)=='installed'
+    assert page.locator('html').get_attribute('data-revision') is None
+    page.close()
+    page=context.new_page()
+    page.goto(url)
+    ready(page)
+    assert page.locator('html').get_attribute('data-revision')=='2'
+    assert json.loads(store(page,'current'))['seed']==first['seed']
+    print('Rejected mismatched update, activated complete replacement and retained world')
+
+    future='{"version":99}'
+    store(page,'current',future)
+    page.reload()
+    ready(page)
+    assert 'Newer save protected' in page.locator('output').text_content()
+    assert store(page,'current')==future
+    assert not errors,errors
+    print('Future save protected, no uncaught browser errors')
+    context.close()
+
+
+with TemporaryDirectory() as tmp, sync_playwright() as pw:
+    site=copytree(Path(sys.argv[1]), Path(tmp)/'Everloom')
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=tmp)) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser=pw.chromium.launch(executable_path=which('chromium'))
+        exercise(browser,'http://127.0.0.1:'+str(server.server_port)+'/Everloom/',site)
+        browser.close()
+        server.shutdown()

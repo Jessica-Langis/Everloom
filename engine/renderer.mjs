@@ -1,0 +1,69 @@
+import {createPainter} from '../study/paint.js'
+import {cloudShadow,coastalWeather} from '../study/weather.js'
+
+export const views=[
+  {id:'tapestry',anchor:[446,291],zoom:1.28},
+  {id:'coast',anchor:[536,271],zoom:1.88},
+  {id:'homestead',anchor:[509,121]}
+]
+
+export async function loadPaintings() {
+  const files={coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
+    const image=new Image()
+    const path=name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
+    image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
+    await image.decode()
+    if(!image.naturalWidth) throw new Error(name)
+    return [id,image]
+  }))
+  return Object.fromEntries(entries)
+}
+
+export function renderer(canvas,art) {
+  const ctx=canvas.getContext('2d',{alpha:false})
+  const state={weather:true,rig:true}
+  const {paint,assets}=createPainter(ctx,state,art)
+
+  function landscape(index,scene){
+    if(index===0){
+      ctx.drawImage(art.coast,0,0,800,450)
+      if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
+      if(scene.growth) ctx.drawImage(assets.growth,406,297,13,9)
+    } else {
+      ctx.drawImage(art.fold,0,0,800,450)
+      if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
+      if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)
+    }
+  }
+
+  return (depth,scene)=>{
+    const t=scene.seconds
+    state.roof=scene.roof
+    state.growth=scene.growth
+    if(depth===2) return paint(t,0,0)
+    const index=Math.floor(depth)
+    const u=depth-index
+    const mix=u*u*(3-2*u)
+    const [x,y]=views[index].anchor
+    const [nx,ny]=views[index+1].anchor
+    const move=Math.min(1,2*mix)
+    const scale=1+move*(views[index].zoom-1)
+    if(index===1 && mix>0) paint(t,0,0)
+    ctx.setTransform(2.4,0,0,2.4,0,0)
+    ctx.save()
+    ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
+    ctx.scale(scale,scale)
+    ctx.translate(-x,-y)
+    ctx.globalAlpha=index===0?1:1-mix
+    landscape(index,scene)
+    ctx.restore()
+    if(index===0 && mix>0){
+      ctx.globalAlpha=mix
+      landscape(1,scene)
+    }
+    ctx.globalAlpha=index===0?1:1-mix
+    cloudShadow(ctx,coastalWeather(t).centre)
+    ctx.globalAlpha=1
+  }
+}

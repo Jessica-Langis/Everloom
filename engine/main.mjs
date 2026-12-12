@@ -1,0 +1,151 @@
+import {openHistory,checkpoint} from './history.mjs'
+import {advance,createWorld,observe} from './world.mjs'
+import {director} from './director.mjs'
+import {renderer,loadPaintings,views} from './renderer.mjs'
+
+const canvas=document.querySelector('canvas')
+const nav=document.querySelector('nav')
+const loading=document.querySelector('#loading')
+const byId=id=>document.getElementById(id)
+const observer=director()
+let world,db,storage='',offline='',hideTimer
+
+function refresh(){
+  for(const button of nav.querySelectorAll('[data-view]')){
+    button.setAttribute('aria-pressed',String(Number(button.dataset.view)===observer.target))
+  }
+  byId('auto').setAttribute('aria-pressed',String(observer.automatic))
+  nav.querySelector('output').textContent=[storage,offline].filter(Boolean).join(' · ')
+}
+
+function reveal(){
+  refresh()
+  nav.hidden=false
+  clearTimeout(hideTimer)
+  hideTimer=setTimeout(()=>{if(!nav.matches(':focus-visible, :has(:focus-visible)')) nav.hidden=true},5500)
+}
+
+function manual(i){
+  observer.manual(i)
+  reveal()
+}
+
+function enableControls(){
+  canvas.onclick=()=>nav.hidden?reveal():nav.hidden=true
+  nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>manual(Number(b.dataset.view)))
+  byId('hide').onclick=()=>nav.hidden=true
+  byId('auto').onclick=()=>{observer.resume(); reveal()}
+  byId('full').onclick=async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {byId('full').textContent='Fullscreen unavailable'}
+  }
+  byId('export').onclick=()=>{
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(advance(world,Date.now()))],{type:'application/json'}))
+    link.download='Everloom-world.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey) return
+    if(event.key==='ArrowLeft') manual(observer.target-1)
+    if(event.key==='ArrowRight') manual(observer.target+1)
+    if(event.key==='Home') manual(0)
+    if(event.key.toLowerCase()==='a') byId('auto').click()
+    if(event.key==='Tab'||event.key.toLowerCase()==='m') reveal()
+    if(event.key==='Escape') nav.hidden=true
+  })
+}
+
+async function save(){
+  try {
+    const result=await checkpoint(db,Date.now())
+    if(!result.world){
+      storage=result.status==='newer'?'Newer save protected':'Damaged saves protected'
+      db.close()
+      db=null
+    } else {
+      world=result.world
+      if(result.status==='recovered') storage='Recovered from backup'
+      else if(!storage) storage='Saved on this device'
+    }
+  } catch {
+    db?.close()
+    db=null
+    storage='Storage unavailable'
+  }
+  if(!db){
+    storage+=' · Session only'
+    if(!world) world=createWorld(Date.now(),crypto.getRandomValues(new Uint32Array(1))[0])
+    reveal()
+  }
+  refresh()
+}
+
+async function start(){
+  const art=await loadPaintings()
+  let draw=renderer(canvas,art)
+  try {db=await openHistory()} catch {db=null}
+  await save()
+  enableControls()
+  loading.hidden=true
+  let depth=0,previous,frame
+  function tick(ms){
+    const dt=Math.min(.08,(ms-(previous??ms))/1000)
+    previous=ms
+    const scene=observe(advance(world,Date.now()))
+    const prior=observer.target
+    observer.tick(dt,depth,scene)
+    if(prior!==observer.target) refresh()
+    const distance=observer.target-depth
+    depth+=Math.sign(distance)*Math.min(Math.abs(distance),dt/2.4)
+    draw(depth,scene)
+    canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
+    frame=requestAnimationFrame(tick)
+  }
+  canvas.addEventListener('contextlost',event=>{event.preventDefault();cancelAnimationFrame(frame)})
+  canvas.addEventListener('contextrestored',()=>{
+    draw=renderer(canvas,art)
+    frame=requestAnimationFrame(tick)
+  })
+  document.addEventListener('visibilitychange',()=>{
+    previous=undefined
+    if(db) save()
+  })
+  setInterval(()=>{if(db && !document.hidden) save()},30000)
+  frame=requestAnimationFrame(tick)
+  reveal()
+  if(location.protocol==='file:') offline='Self-contained file'
+  else if(['','index.html'].includes(location.pathname.split('/').pop()) && typeof embedded!=='undefined' && 'serviceWorker' in navigator){
+    try {
+      const url=new URL('./sw.js',location.href).href
+      const installed=await navigator.serviceWorker.getRegistration()
+      if(installed?.active?.scriptURL===url){
+        offline='Offline copy ready'
+        if(navigator.onLine) installed.update().catch(()=>{})
+      } else {
+        const registration=await navigator.serviceWorker.register('./sw.js')
+        const worker=registration.installing
+        if(worker) await new Promise((resolve,reject)=>{
+          function check(){
+            if(worker.state==='redundant') reject(new Error('Installation failed'))
+            if(worker.state==='activated') resolve()
+          }
+          worker.addEventListener('statechange',check)
+          check()
+        })
+        await navigator.serviceWorker.ready
+        offline='Offline copy ready'
+      }
+    } catch {offline='Offline installation unavailable'}
+  }
+  refresh()
+}
+
+start().catch(error=>{
+  console.error(error)
+  loading.hidden=false
+  loading.querySelector('span').textContent='Unable to open the world. Reload to try again.'
+})

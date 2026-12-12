@@ -150,3 +150,7 @@ Open Phase 3 with one [regional oil study](gallery/README.md) between the existi
 ## Phase 3 approval · 2026-12-12
 
 The owner approved the three-level progression as Everloom’s visual foundation. Preserve the [gallery at `c98c2ce`](gallery/README.md) as the reference for the woven panorama, regional coastal oil painting and intimate Homestead oil painting. Keep geographic identity across depths while revealing finer detail. Phase 3 is complete. Phase 4 core engine development is next. Final production assets, motion and release acceptance retain their own review gates.
+
+## Phase 4 · first engine slice · 2026-12-12
+
+Build on the approved Canvas 2D studies using browser modules, a read-only observer and transactional IndexedDB history. The [engine notes](engine/README.md) record controller behavior, provisional time scales, offline update policy and test commands. For the current small asset set, a single self-contained page allows digest verification before activating a hosted update. Reconsider packaging when independent territories outgrow whole-page delivery. No study settings or existing geographic compositions were migrated or replaced.

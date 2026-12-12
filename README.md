@@ -18,4 +18,4 @@ Planning baseline for a living historical tapestry, independently developed as e
 
 ## Current phase
 
-The owner approved [The Sheltered Fold with selected coastal additions](GEOGRAPHY.md). Both original proposals remain available there. The owner also approved the [Coastal Breeze prototype](study/README.md) at `dfd772a`. The owner accepted the cloud evidence for progression. The [three-level visual foundation](gallery/README.md) is approved at `c98c2ce`. Next is Phase 4 core engine development.
+The owner approved [The Sheltered Fold with selected coastal additions](GEOGRAPHY.md). Both original proposals remain available there. The owner also approved the [Coastal Breeze prototype](study/README.md) at `dfd772a`. The owner accepted the cloud evidence for progression. The [three-level visual foundation](gallery/README.md) is approved at `c98c2ce`. [Phase 4 · Core engine](engine/README.md) now has a working browser slice.
