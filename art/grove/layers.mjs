@@ -1,3 +1,5 @@
+import {woodlandWater,shedding} from './woodwater.mjs'
+import {understory} from './understory.mjs'
 // Native coordinates. Only the transparent specimens rotate about their attachments.
 export const grove={
   id:'G',version:1,size:[1671,941],base:'hollow.png',atlas:'botany.png',
@@ -22,6 +24,7 @@ export const grove={
 }
 
 export function grovePainter(c,base,atlas){
+  const water=woodlandWater(base)
   const stream=new Path2D(grove.stream),pool=new Path2D(grove.pool)
   const slots=Object.fromEntries(Object.entries(grove.slots).map(([k,v])=>[k,new Path2D(v)]))
   function animal(name,actors){
@@ -42,9 +45,15 @@ export function grovePainter(c,base,atlas){
     c.restore()
   }
   return ({ferns=0,leaves=0,growth=1,decay=1,light=0,current=0,ripple=0,
-    actors={},hide=[]}={})=>{
+    environment,actors={},hide=[]}={})=>{
     c.drawImage(base,0,0)
     animal('deer',actors)
+    if(environment){
+      const {t,weather,seed,only}=environment
+      water(c,t,Math.min(1,weather.gust(566)),only)
+      understory(c,atlas,t,weather,only)
+      if(!only||only==='fall')shedding(c,t,seed)
+    }
     if(current){
       c.save()
       c.strokeStyle='#ffefd4'

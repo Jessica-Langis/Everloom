@@ -252,3 +252,7 @@ The owner approved the frog, dragonfly, butterfly, distant deer and contact ripp
 ## Ancient Grove integration · 2026-12-12
 
 Add the approved Grove studies as destination 4 at level 3. No new registration point was approved for the Grove in the wider paintings, so use a 2.4-second dissolve. Let the observer stay for at least 22 seconds before reconsidering. Keep original studies and verify five source hashes at build time. Ship quality 90 WebP copies with the page. Preloading costs about 2.8 MB more HTML and 30 MiB of decoded image data to keep first travel free of fetches. Original poses and current movement limitations carry through.
+
+## Ancient Grove environmental refinement · 2026-12-12
+
+Keep the five approved sources unchanged. Replace the live dashed stream and periodic single ring with staggered runs and overlapping ripples. Animate localized changes in reflected light without shifting the base water texture. Lift the two existing leaves at load time and fill only their footprints. Use small anchored cutouts for exposed tips and leave sheltered foliage calm. More details are in art/grove/README.md. The static layer review retains its original calibration controls.

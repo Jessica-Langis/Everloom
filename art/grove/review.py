@@ -16,7 +16,7 @@ html="""<!doctype html><meta charset=utf-8><title>Everloom · The Root Hollow</t
 <style>body{background:#151912;color:#ecdab3;margin:0;text-align:center;font:18px Georgia}canvas{display:block;width:min(100%,155vh);margin:auto}nav{padding:14px}label{padding:8px;display:inline-block}</style>
 <canvas width=1671 height=941></canvas><nav>G · The Root Hollow　</nav>
 <script type=module>
-"""+(root/'layers.mjs').read_text()+"""
+"""+(root/'woodwater.mjs').read_text()+(root/'understory.mjs').read_text()+(root/'layers.mjs').read_text().split('\n',2)[2]+"""
 const load=async src=>{const im=new Image();im.src=src;await im.decode();return im}
 const c=document.querySelector('canvas').getContext('2d')
 const paint=grovePainter(c,await load('BASE'),await load('ATLAS'))
@@ -52,6 +52,7 @@ function frame(ms){
   requestAnimationFrame(frame)
 }
 paint()
+window.layer=(only,t)=>paint({environment:{only,t,weather:coastalWeather(t),seed:13}})
 window.sample=seconds=>{running=false;label();paint(groveMotion(seconds,coastalWeather(seconds)))}
 last=performance.now()
 requestAnimationFrame(frame)
@@ -100,18 +101,47 @@ with sync_playwright() as pw:
     p.evaluate('''()=>{
       const ctx=document.querySelector('canvas').getContext('2d')
       const read=t=>{sample(t);return new Uint32Array(ctx.getImageData(0,0,1671,941).data.buffer)}
-      const start=read(0)
-      for(const t of [1,3,5,9,14,28,41]){
-        const next=read(t)
-        let moved=0
-        for(let i=0;i<start.length;i++)if(start[i]!==next[i]){
-          const x=i%1671,y=Math.floor(i/1671)
-          if(!((x>880&&x<990&&y<190)||(x>950&&x<1130&&y>405&&y<590)||
-             (x>180&&x<850&&y>610&&y<905)))throw Error('motion outside bounds')
-          moved++
-        }
-        if(!moved)throw Error('no motion')
+      const bounds={
+        brook:[960,413,1135,569],surface:[820,558,1610,715],
+        drift:[1180,698,1370,796],light:[380,365,1590,880],
+        wind:[35,0,1671,901],fall:[900,70,1460,720]
       }
+      const pixels=()=>new Uint32Array(ctx.getImageData(0,0,1671,941).data.buffer)
+      layer('off',0)
+      const still=pixels()
+      for(const [key,[left,top,right,bottom]] of Object.entries(bounds)){
+        layer(key,0)
+        const initial=pixels()
+        let moved=0
+        for(const t of [1,3,5,9,14,28,41,93,165]){
+          layer(key,t)
+          const next=pixels()
+          for(let i=0;i<next.length;i++){
+            if(next[i]!==initial[i])moved++
+            if(next[i]===still[i])continue
+            const x=i%1671,y=Math.floor(i/1671)
+            if(x<left||x>right||y<top||y>bottom||
+              (x<450&&y<615)||(x>455&&x<783&&y>515&&y<651)||
+              (x>1130&&x<1360&&y>421&&y<470))
+              throw Error(key+' outside bounds '+x+','+y)
+          }
+        }
+        if(!moved)throw Error('no motion '+key)
+        layer('off',0)
+        if(pixels().some((v,i)=>v!==still[i]))throw Error(key+' leaked')
+      }
+      // Inlet alpha must not leave ghosts at the original leaf positions.
+      for(const t of [0,15,44]){
+        layer('drift',t)
+        const leaves=pixels()
+        const combined=read(t)
+        for(let y=716;y<780;y++)for(let x=1230;x<1325;x++){
+          const i=y*1671+x
+          if(leaves[i]!==combined[i])throw Error('leaf underpainting changed')
+        }
+      }
+      const start=read(0)
+      read(51)
       if(read(0).some((v,i)=>v!==start[i]))throw Error('clock restoration')
     }''')
     wildlife=motion.replace('const button=',(root/'../../engine/behavior.mjs').read_text()+
@@ -120,7 +150,7 @@ const sprites=await load('data:image/png;base64,"""+b64encode((root/'visitors.pn
 const turn=await load('data:image/png;base64,"""+b64encode((root/'turn.png').read_bytes()).decode()+"""')
 let seed=13
 function scene(time){
-  paint({...groveMotion(time,coastalWeather(time)),actors:groveActors(sprites,turn,seed,time)})
+  paint({...groveMotion(time,coastalWeather(time),seed),actors:groveActors(sprites,turn,seed,time)})
 }
 for(const [name,start] of [['Nest',36.8],['Roots',52],['Limb',216],['Free observation',0]]){
   const jump=document.createElement('button')

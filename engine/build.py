@@ -33,7 +33,8 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
                'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','habitat.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','renderer.mjs',entry+'.mjs']:
     if module == 'destinations.mjs':
         # Isolate local helper names from the legacy single-file bundle.
-        for unit, exports in [('layers','grovePainter'),('motion','groveMotion'),
+        for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),
+                              ('layers','grovePainter'),('motion','groveMotion'),
                               ('visitors','tit,red,groveActors'),('pool','poolLife,pondActors')]:
             parts.append('const {'+exports+'}=(()=>{')
             parts.extend(line.removeprefix('export ') for line in

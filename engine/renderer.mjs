@@ -112,7 +112,7 @@ export function renderer(canvas,art) {
       const scale=Math.max(canvas.width/art.hollow.width,canvas.height/art.hollow.height)
       ctx.save()
       ctx.setTransform(scale,0,0,scale,0,(canvas.height-scale*art.hollow.height)/2)
-      hollow({...groveMotion(t,coastalWeather(t)),actors:{
+      hollow({...groveMotion(t,coastalWeather(t),seed),actors:{
         ...groveActors(art.visitors,art.turn,seed,t),...pondActors(art.pool,seed,t)
       }})
       ctx.restore()
