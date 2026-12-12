@@ -1,0 +1,67 @@
+"""Check the packaged master against its actual decoded textile, at native display size."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from shutil import which
+import sys
+
+probe = """
+nav.hidden=loading.hidden=true
+const art=await loadPaintings(), draw=renderer(canvas,art)
+const c=canvas.getContext('2d')
+const read=()=>new Uint32Array(c.getImageData(0,0,1920,1080).data.buffer)
+c.setTransform(2.4,0,0,2.4,0,0)
+c.drawImage(art.coast,0,0,800,450)
+const reference=read()
+window.show=(key,t,rain=0)=>{
+  const scene=observe(createWorld(0,0))
+  scene.seconds=t
+  scene.wind=coastalWeather(t).gust(552)
+  scene.rain=scene.damp=rain
+  scene.isolate=Boolean(key)
+  scene.tapestryLayer=key
+  draw(0,scene)
+}
+window.measure=(key)=>{
+  const cloth=key==='weather'?null:key
+  const samples=[0,5.1,14.7,45,121,272.4]
+  let moved=0,border=0,rigid=0,changed=0,prior
+  for(const t of samples){
+    show(cloth,t,key==='weather'?1:0)
+    const data=read()
+    for(let i=0;i<data.length;i++){
+      if(data[i]===reference[i])continue
+      const x=(i%1920+.5)/1.6,y=(Math.floor(i/1920)+.5)/1.6
+      changed++
+      if(prior && data[i]!==prior[i])moved++
+      if(x<33||x>1167||y<43||y>632)border++
+      if(cloth && ((x>352&&x<401&&y>316&&y<356) ||
+        (x>623&&x<711&&y>412&&y<452) ||
+        (x>521&&x<543&&y>425&&y<457) ||
+        (x>272&&x<336&&y>188&&y<224) ||
+        (x>619&&x<679&&y>579&&y<591) ||
+        (x>952&&x<977&&y>150&&y<188)))rigid++
+    }
+    prior=data
+  }
+  if(border||rigid||(key==='off'?changed:!moved))throw Error([key,border,rigid,changed,moved])
+  show(cloth,0,key==='weather'?1:0)
+  const restored=read()
+  show(null,99)
+  show(cloth,0,key==='weather'?1:0)
+  if(read().some((v,i)=>v!==restored[i]))throw Error('State leaked into '+key)
+  return {moved,border,rigid}
+}
+"""
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=which('chromium'))
+    p=b.new_page(viewport=dict(width=1920,height=1080))
+    p.on('pageerror',lambda e:print(str(e)))
+    html=Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').read_text()
+    p.set_content(html.split('start().catch(')[0]+probe+'</script></html>')
+    p.wait_for_function('!!window.measure',timeout=12000)
+    for key in ['off','clouds','sea','surf','river','estuary','falls','grass','fern','flower','tree','sails','weather']:
+        print(key,p.evaluate('key=>measure(key)',key))
+    for t in [0,110,243]:
+        p.evaluate('t=>show(null,t)',t)
+        p.screenshot(path=f'/tmp/tapestry-{t}.png')
+    b.close()

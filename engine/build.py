@@ -22,7 +22,7 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','habitat.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','director.mjs','woodland.mjs','coast-motion.mjs','renderer.mjs',entry+'.mjs']:
+               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','habitat.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','renderer.mjs',entry+'.mjs']:
     lines = (root/module).read_text().splitlines()
     parts.extend(line.removeprefix('export ') for line in lines if not line.startswith('import '))
 html = (root/('index.html' if entry=='main' else entry+'.html')).read_text().replace(f'src="{entry}.mjs">','>\n'+'\n'.join(parts))

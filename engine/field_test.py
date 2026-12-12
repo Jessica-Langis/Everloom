@@ -15,8 +15,14 @@ with sync_playwright() as pw:
     page.route('**/*',lambda r:r.fulfill(path=str(Path(sys.argv[1]).resolve()),
         content_type='text/html') if r.request.resource_type=='document' else r.abort())
     page.goto('http://127.0.0.1:3017/field.html')
-    page.wait_for_function("document.querySelector('output').textContent.includes('Coast')")
+    page.wait_for_function("document.querySelector('output').textContent.includes('Tapestry')")
+    for value in page.locator('#threads option').evaluate_all('nodes=>nodes.map(n=>n.value)'):
+        page.select_option('#threads',value=value)
     page.click('#play')
+    held=page.locator('input').input_value()
+    page.click('#coast')
+    page.wait_for_function("document.querySelector('output').textContent.includes('Coast')")
+    assert page.locator('input').input_value()==held
     for value in page.locator('#layer option').evaluate_all('nodes=>nodes.map(n=>n.value)'):
         page.select_option('#layer',value=value)
         page.wait_for_timeout(100)
@@ -30,5 +36,5 @@ with sync_playwright() as pw:
     page.click('#coast')
     page.wait_for_function("document.querySelector('output').textContent.includes('Coast')")
     assert not errors,errors
-    print('Coast layers, nine behavior bookmarks, resume and storage isolation passed')
+    print('Tapestry and Coast layers, held clock, nine behavior bookmarks, resume and storage isolation passed')
     browser.close()

@@ -200,3 +200,7 @@ Replace the 44-second crossing prototype with independent seeded excursions. Hab
 ## Phase 4 · Foreground scale review · 2026-12-12
 
 Reduce the three seasonal Homestead groups uniformly to 86% as an initial interpretation of the owner's request for a slight reduction. Preserve root locations and aspect ratios. Contact shadows and pollinator heights follow the reduced dimensions. Leave the camera, foreground soil and fern bank, wall tuft, hare and landscape fixed. The shared scale is reversible in engine/meadow.mjs.
+
+## Phase 4 · Living master textile · 2026-12-12
+
+The master is an observation destination. Keep its approved artwork intact and animate only the interior. Share world time, cloud-front illumination, gusts, rainfall and boat tacks with the Coast at a quieter scale. Hold the master for at least 21 seconds in automatic mode. Keep the wider multi-territory composition deferred. Review the motion before publication.

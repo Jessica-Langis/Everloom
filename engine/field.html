@@ -17,11 +17,19 @@ input{accent-color:#d1af70;flex:1;min-width:130px}
 footer{color:#bbc3b5;border-top:1px solid #525545;padding-top:12px;margin-top:15px;font-size:15px}
 </style>
 <header><h1>Field observations</h1><output>Opening…</output></header>
-<canvas width="1920" height="1080" aria-label="Untamed Coast and Forgotten Homestead wildlife study"></canvas>
+<canvas width="1920" height="1080" aria-label="Tapestry, Untamed Coast and Forgotten Homestead study"></canvas>
 <nav>
-<button id="coast" aria-pressed="true">Coast</button>
+<button id="cloth" aria-pressed="true">Tapestry</button>
+<button id="coast" aria-pressed="false">Coast</button>
 <button id="yard" aria-pressed="false">Homestead</button>
-<select id="layer" aria-label="Coast motion">
+<select id="threads" aria-label="Tapestry motion">
+<option value="">All movement</option><option value="clouds">Cloud banks</option>
+<option value="sea">Open sea</option><option value="surf">Breaking waves</option>
+<option value="river">River</option><option value="estuary">Estuary</option><option value="falls">Falls</option>
+<option value="grass">Grass &amp; reeds</option><option value="fern">Ferns</option><option value="flower">Wildflowers</option>
+<option value="tree">Canopies</option><option value="sails">Sailboats</option><option value="off">Still textile</option>
+</select>
+<select hidden id="layer" aria-label="Coast motion">
 <option value="">All movement</option><option value="bird">Waterbird</option><option value="river">Estuary &amp; river</option>
 <option value="falls">Woodland falls</option><option value="mill">Waterwheel</option>
 <option value="sea">Sea &amp; surf</option><option value="sails">Boats</option>

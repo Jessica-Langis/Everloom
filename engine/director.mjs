@@ -20,7 +20,7 @@ export function director() {
       if(!arrived){
         arrived=true
         visits[target]=elapsed
-        next=elapsed+12+Math.floor(scene.seconds%8)
+        next=elapsed+(target===0?21:12)+Math.floor(scene.seconds%8)
       }
       if(!automatic || elapsed<next) return
       // Only finish an active bound. Rest and foraging never hold the camera.

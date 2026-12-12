@@ -1,3 +1,4 @@
+import {clothInterior,tapestryMotion} from './tapestry.mjs'
 import {fieldHare} from './hare-painter.mjs'
 import {coastMotion} from './coast-motion.mjs'
 import {woodlandPainter} from './woodland.mjs'
@@ -32,11 +33,13 @@ export function renderer(canvas,art) {
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
+  const textile=tapestryMotion(art.coast)
   const motion=coastMotion(art.fold)
   let transition
   function landscape(index,scene){
     if(index===0){
       ctx.drawImage(art.coast,0,0,800,450)
+      textile(ctx,scene)
       if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
       if(scene.growth) ctx.drawImage(assets.growth,406,297,13,9)
     } else {
@@ -83,18 +86,29 @@ export function renderer(canvas,art) {
     ctx.translate(-x,-y)
     ctx.globalAlpha=index===0?1:1-mix
     landscape(index,scene)
+    if(index===0 && !scene.isolate){
+      // Keep the clip registered to the textile through the camera move.
+      clothInterior(ctx)
+      ctx.globalAlpha=.32
+      cloudShadow(ctx,coastalWeather(t).centre)
+      precipitation(ctx,0,{...scene,rain:scene.rain*.48,damp:scene.damp*.48})
+    }
     ctx.restore()
     if(index===0 && mix>0){
       ctx.globalAlpha=mix
       landscape(1,scene)
     }
-    ctx.globalAlpha=index===0?1:1-mix
-    if(!scene.isolate)cloudShadow(ctx,coastalWeather(t).centre)
+    ctx.globalAlpha=index===0?mix:1-mix
+    if(!scene.isolate && ctx.globalAlpha)cloudShadow(ctx,coastalWeather(t).centre)
     ctx.globalAlpha=1
   }
 
   return (depth,scene)=>{
     draw(depth,scene)
-    precipitation(ctx,depth,scene)
+    if(depth>=1)precipitation(ctx,depth,scene)
+    else if(depth>0){
+      const mix=depth*depth*(3-2*depth)
+      precipitation(ctx,depth,{...scene,rain:scene.rain*mix,damp:scene.damp*mix})
+    }
   }
 }
