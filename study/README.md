@@ -52,3 +52,18 @@ The packager inlines these specific local JavaScript modules and PNGs. Check new
 **Coastal breeze** starts enabled in live playback. Over roughly 38 seconds a band of shade passes inland. Watch the light move from the gate to the gable. Gusts reach the sill plants, foreground and pool in sequence. The same shade estimate softens the animal and plant shadows. The overcast switch still applies separately. Ground and canopy shadows baked into the original painting remain fixed. Disable the breeze to compare the first study. Deterministic review starts with it off to preserve earlier comparisons.
 
 Use **10 min check** while playing and keep this tab visible. **Save timing report** appears after completion. It saves a JSON file on request with browser identification, ending viewport, date and timing data. No automatic upload occurs. Reloading clears the report link. For a smaller review copy, run `python3 package.py /tmp/Breeze.html --compact` with FFmpeg and libwebp. Lossy WebP reduces download size. Keep the PNG version for pixel comparisons.
+
+## Target PC check
+
+Open **PC-Check.html** on the computer that will display Everloom. Click **Start 10-minute PC check**. Keep the tab visible and the scene playing. If fullscreen is unavailable, the test still runs and labels the summary accordingly. Leaving the tab or pausing cancels the check.
+
+After ten minutes the page exits fullscreen. Use **Copy result** and paste the summary in the project chat. Alternatively, **Save timing report** downloads the existing JSON report, which includes browser and viewport information. Neither action sends the result automatically. Mention visible stutters or artifacts even if timing looks good.
+
+To reproduce this optional wrapper around the approved scene and sampler, use an unused output path.
+
+```sh
+python3 package.py /tmp/PC-Check.html --compact --pc-check
+python3 pc_check_test.py /tmp/PC-Check.html
+```
+
+The automated UI test advances the callback clock to exercise completion. Its timing values are deliberately artificial and must never be used for performance acceptance.

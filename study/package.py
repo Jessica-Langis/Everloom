@@ -21,6 +21,8 @@ for module in ['layers','hare','pacing','weather','scene']:
     source = source.replace("new URL('./art/' + name + '.png', import.meta.url)",'embedded[name]')
     script += '\n'.join(line.removeprefix('export ') for line in source.splitlines()
                        if not line.startswith('import '))+'\n'
+if '--pc-check' in sys.argv[2:]:
+    script += (root/'pc-check.js').read_text()
 html = (root/'index.html').read_text().replace('src="scene.js">','>'+script)
 with open(sys.argv[1],'x') as dest:
     dest.write(html)

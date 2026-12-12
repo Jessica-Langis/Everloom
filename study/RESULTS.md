@@ -35,3 +35,9 @@ Use the [review sequence](README.md) on the intended capable PC and inspect the 
 ## Second study
 
 The fast checks for layer isolation, rollback, saved choices and foreground coverage passed again. With the moving front enabled, fixed samples at opposite ends of the yard darkened in sequence and returned to baseline when disabled. Run `python3 weather_checks.py` against the same server. Synthetic 20 ms intervals verified the downloaded JSON report at 50 fps, with 30,000 intervals. This tests reporting logic only. The earlier ten-minute performance figures apply to the first study.
+
+## Approved Coastal Breeze · 2026-12-12
+
+The compact Breeze.html from dfd772a ran in fullscreen headless Chromium 156 on Linux with a 1920 × 1080 viewport and canvas, default scene settings and the standard depth change every 15 seconds. The downloaded report measured 32,902 intervals over 600.0094 seconds, **54.84 fps** average, **33.3 ms** p95, **83.2 ms** maximum and **zero** stalls over 100 ms. No uncaught page errors were observed. At browser timestamp precision p95 sits right on the proposed boundary with no margin. The average falls short of the 60 fps goal. The earlier smaller viewport and different build prevent attributing the difference to weather alone.
+
+The optional PC wrapper passed simulated start, cancellation, retry, fullscreen exit, summary and JSON export checks. The real run above used the original approved compact page. Target-PC evidence remains outstanding.
