@@ -71,6 +71,10 @@ test('visits stay inside their window and gusts shorten exposed crossings',()=>{
     assert.ok(v.start>44*n && v.end<44*(n+1))
     assert.equal(wildlife(23,v.start-.01).hare,null)
     assert.equal(wildlife(23,v.end).hare,null)
+    if(v.quiet){
+      assert.equal(wildlife(23,v.start+5).hare,null)
+      continue
+    }
     assert.equal(wildlife(23,v.start).hare.elapsed,0)
     if(v.wet) assert.equal(v.pause,0)
     else if(v.pause===0) assert.ok(coastalWeather(v.start-4).gust(280)>.66)
@@ -223,4 +227,24 @@ test('coastal keys use the approved summer painting and wrap continuously',()=>{
     assert.ok(coastalSeason(day-.001).mix>.99999)
   }
   assert.deepEqual(coastalSeason(0),coastalSeason(28))
+})
+
+test('quiet intervals, directions and paths survive re-entry',()=>{
+  const routes=new Set()
+  let quiet=0
+  for(let i=0;i<1000;i++){
+    const v=crossing(19,i)
+    const time=v.start+3
+    const scene=wildlife(19,time)
+    if(v.quiet){
+      quiet++
+      assert.equal(scene.hare,null)
+      assert.ok(scene.arrival>7)
+    } else {
+      routes.add([scene.hare.reverse,scene.hare.lane].join())
+      assert.deepEqual(scene.hare,wildlife(19,time).hare)
+    }
+  }
+  assert.equal(routes.size,6)
+  assert.ok(quiet>300 && quiet<450)
 })

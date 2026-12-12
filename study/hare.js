@@ -37,14 +37,17 @@ export function createHare(sheet) {
     const lift = 40*flight*(1-flight)
     const offset = airborne ? 32+31*flight-w*.071 : dx
     const x = -109+stride*Math.floor(step)+offset
-    const y = 353
+    const y = 353+((visit?.lane ?? 1)-1)*6
+    const direction=visit?.reverse ? -1 : 1
     const {image,shadow} = frames[index]
     const width = w*.142, height = h*.142
     ctx.save()
-    ctx.translate(x,y)
+    const origin=direction===1 ? x : 800-x
+    ctx.translate(origin,y)
+    ctx.scale(direction,1)
     ctx.save()
-    ctx.globalAlpha = (.49-shadowAt(x+width/2,y)*.21)*(1-lift/18)
-    ctx.transform(1,0,-.69,-.21,lift*.55,0)
+    ctx.globalAlpha = (.49-shadowAt(origin+direction*width/2,y)*.21)*(1-lift/18)
+    ctx.transform(1,0,-.69*direction,-.21,lift*.55*direction,0)
     ctx.drawImage(shadow,0,-height,width,height)
     ctx.restore()
     ctx.translate(0,-height-lift)
@@ -52,7 +55,8 @@ export function createHare(sheet) {
       // Rotate about the ear roots. Keep the head, feet and torso fixed.
       ctx.drawImage(image,0,92,w,h-92,0,92*.142,width,(h-92)*.142)
       ctx.translate(22,13.4)
-      const twitch = Math.exp(-((rest-2.3)**2)/.04)+.6*Math.exp(-((rest-5.1)**2)/.16)
+      const listen=visit?.listen ?? 2.3
+      const twitch = Math.exp(-((rest-listen)**2)/.04)+.6*Math.exp(-((rest-listen-2.8)**2)/.16)
       ctx.rotate(-.36*twitch)
       ctx.drawImage(ears,-6.95,-13.4,74*.142,96*.142)
     } else {

@@ -44,7 +44,8 @@ export function visitors(meadow,seconds,rain,wind,hare) {
     if(hare){
       const stopTime=hare.stop*hare.pace
       const walked=hare.elapsed-Math.max(0,Math.min(hare.pause,hare.elapsed-stopTime))
-      const distance=Math.abs(x-(-90+62*walked/hare.pace))
+      const position=-90+62*walked/hare.pace
+      const distance=Math.abs(x-(hare.reverse?800-position:position))
       alarm=Math.max(0,1-distance/86)
     }
     const y=height(from)+progress*(height((from+1)%3)-height(from))

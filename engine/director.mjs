@@ -2,7 +2,7 @@
 export function director() {
   const visits=[-90,-90,-90]
   let target=0, automatic=true, elapsed=0, next=0, arrived=false
-  let lastYard
+  let lastYard,lastAnticipation=-Infinity
   function select(index) {
     target=Math.min(2,Math.max(0,index))
     arrived=false
@@ -29,7 +29,7 @@ export function director() {
         next=elapsed+scene.hare.end-scene.seconds+.5
         return
       }
-      const imminent=scene.arrival>=-1 && scene.arrival<=7
+      const imminent=elapsed-lastAnticipation>125 && scene.arrival>=-1 && scene.arrival<=7
       const changed=lastYard!==undefined && evidence!==lastYard
       const scores=visits.map((seen,i)=>{
         const travel=Math.abs(i-target)
@@ -37,6 +37,7 @@ export function director() {
         return elapsed-seen-6*travel+interest
       })
       const best=scores.indexOf(Math.max(...scores))
+      if(imminent && best===2 && target!==2)lastAnticipation=elapsed
       if(best===target) next=elapsed+5
       else select(best)
     }

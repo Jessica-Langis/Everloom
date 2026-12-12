@@ -21,19 +21,25 @@ export function crossing(seed,window) {
   const pause=exposed?0:4+((bits>>>8)%6)
   const stop=6+((bits>>>16)%5)
   const pace=exposed?.51:.56+((bits>>>20)%7)*.01
-  return {start,wet,pause,stop,pace,end:start+17*pace+pause}
+  // Address quiet intervals without scanning back through previous visits.
+  const choice=bits%100
+  const quiet=choice>=30 && choice<68
+  const reverse=Boolean(bits&0x80000)
+  const lane=(bits>>>25)%3
+  const listen=.8+((bits>>>12)%30)*.1
+  return {start,wet,pause,stop,pace,quiet,reverse,lane,listen,end:start+17*pace+pause}
 }
 
 export function wildlife(seed,seconds) {
   const window=Math.floor(seconds/windowSeconds)
   const visit=crossing(seed,window)
-  const active=seconds>=visit.start && seconds<visit.end
+  const active=!visit.quiet && seconds>=visit.start && seconds<visit.end
   const next=seconds<visit.end?visit:crossing(seed,window+1)
   return {
     ...rainfall(seed,seconds),
     leaf:fallingLeaf(seed,seconds),
     hare:active?{...visit,elapsed:seconds-visit.start}:null,
-    arrival:next.start-seconds,
+    arrival:next.quiet ? Infinity : next.start-seconds,
     wind:coastalWeather(seconds).gust(552)
   }
 }
