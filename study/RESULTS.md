@@ -1,6 +1,6 @@
 # Forgotten Homestead · evidence from 2026-12-12
 
-**Prototype approved · target-PC check pending.** The owner approved Coastal Breeze at `dfd772a`. Phase 2 remains open pending measurements on the intended PC.
+**Prototype approved · target-PC check pending.** The owner approved Coastal Breeze at `dfd772a`. The owner accepted the cloud evidence to enter Phase 3. Target hardware remains unmeasured.
 
 ## Image and state checks
 

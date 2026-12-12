@@ -1,12 +1,12 @@
 # Build plan
 
-Each gate must be passed before dependent production begins. All phases below are planned, not completed. Project-wide requirements do not imply every feature ships in the first release.
+Each gate must be passed before dependent production begins. Phase 3 is in review. See DECISIONS.md for the Phase 2 evidence accepted by the owner. Project-wide requirements do not imply every feature ships in the first release.
 
 | Phase | Work | Exit condition |
 |---|---|---|
 | 0 Blueprint | Preserve decisions, scope, architecture and guardrails | Owner accepts documentation |
 | 1 Geographic composition | Rough layout alternatives, anchors, waterways, habitats, expansion edges, parent-child alignment | Owner selects and locks layout |
-| 2 Technical/artistic spike | Small Forgotten Homestead sample; compare rendering/animation methods, stable textures, occlusion, shadows, water/foliage, depth transition, save | Evidence meets acceptance thresholds on target PC; failed techniques revised locally |
+| 2 Technical/artistic spike | Small Forgotten Homestead sample; compare rendering/animation methods, stable textures, occlusion, shadows, water/foliage, depth transition, save | Owner accepted cloud evidence for this gate. Target PC verification remains at release. |
 | 3 Artistic approval | Representative master textile, regional and intimate artwork; palette/material/scale library; animation reference | Owner approval, baseline versions recorded |
 | 4 Core engine | Modular asset loader, renderer, geography, simulation clocks, persistence, director, offline shell, tests | Vertical slice runs, saves, recovers, updates safely |
 | 5 Master and regional artwork | Complete master artifact and Untamed Coast, protected anchors and independent layers | Stationary and moving art approved, no placeholders |

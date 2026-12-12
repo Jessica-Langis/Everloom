@@ -140,3 +140,9 @@ The owner expressed enthusiasm and asked to proceed after the compact study. Ret
 ## Coastal Breeze prototype approval · 2026-12-12
 
 The owner approved the Forgotten Homestead prototype. Preserve commit `dfd772a` as the reference for the study’s appearance, motion and interactions. Compare future refinements against this version. Phase 2 still requires performance evidence from the intended PC. Full-scale production and release remain separate decisions.
+
+## Phase 3 entry · 2026-12-12
+
+The owner accepted the existing performance evidence as sufficient to proceed and declined a separate PC check at this stage. Close Phase 2 on that basis. The 54.84 fps result is a cloud measurement only. Retain actual display and hardware verification for release. Coastal Breeze remains the approved prototype at dfd772a.
+
+Open Phase 3 with one [regional oil study](gallery/README.md) between the existing textile and yard. Its composition, material and transitions await review. This decision does not authorize full-scale artwork.
