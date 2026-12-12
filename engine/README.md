@@ -43,9 +43,7 @@ All five Node tests passed. Chromium passed multi-tab identity, navigation, offl
 
 Tap the painting or press **M** and choose **Sound off** to enable the soundscape. It starts muted on every load. Web Audio filters three independent stereo noise sources into distant surf, wind and high foliage rustle. The mix follows the view and the same gust that moves the foreground. Muting or hiding the tab fades and suspends the context. There are no recordings, microphone permissions, uploads or network audio requests.
 
-In the Homestead, watch the right-hand canopy and pool. Wind can release a leaf. One ripple follows its landing. These marks are a small procedural study. The wind sampled at the hare's approach also determines whether it waits outside the clearing and bounds through, or pauses to listen. A quiet visit can stop in five places. The observer anticipates arrivals and lingers for a visible crossing. Manual exploration overrides it.
-
-These are accelerated demonstration timings. One crossing is scheduled per 44-second window with varied start, pace and rest. The leaf has one opportunity per 28 seconds. Both derive directly from seed and world age, including after offline advancement. No backlog of missed events plays on return. Wildlife still uses the approved rightward poses. No new species or persistent animal population is implied. The two durable landscape changes retain their prior schedule. The earlier study and gallery keep their reference loop.
+In the Homestead, watch the right-hand canopy and pool. Wind can release a leaf. One ripple follows its landing. These marks are a small procedural study. The earlier 44-second crossing study has been superseded by the wildlife planner. See [Field observations](FIELD.md) for current movement, sampling and review instructions. The original study and gallery keep their reference loop.
 
 Run the audio check on the packaged HTML with `python3 engine/sound_test.py /tmp/everloom/site/index.html`. It instruments the audio graph in Chromium to verify silent start, measurable output, suspension, resume and silent reload. Listening quality on real speakers remains a subjective review.
 
@@ -55,7 +53,7 @@ All ten Node checks passed in this iteration. Chromium also passed the offline u
 
 A seeded hourly pattern shifts the likelihood, intensity and duration of showers. Each four-minute window can contain a 52–104 second shower or remain clear. Rain builds for 15 seconds and fades over 20. The ground and pool retain traces for up to 130 more seconds. These accelerated timings are provisional. The two most recent windows completely determine current conditions, even after an extended absence.
 
-The tapestry uses changes in atmospheric light. Closer views resolve wind-driven drops. In the yard, watch the pool for overlapping rings. Strong rain at the hare's approach delays it by nine seconds and removes its listening pause. A crossing already in progress keeps its timing. Sound remains off until enabled. A fourth noise band follows the rain and lingers quietly near the wet pool.
+The tapestry uses changes in atmospheric light. Closer views resolve wind-driven drops. In the yard, watch the pool for overlapping rings. Rain affects perceived safety and the chance of leaving cover. A bound already underway keeps its timing. Sound remains off until enabled. A fourth noise band follows the rain and lingers quietly near the wet pool.
 
 Run `python3 engine/shower_preview.py /tmp/Passing-Showers.mp4` for a silent 26-second review clip. It samples seed zero at world seconds 99–125 and moves from the regional view into the yard. The clip uses the original PNGs and a scripted camera. It neither opens the live database nor forces weather in the running world.
 
@@ -78,7 +76,7 @@ python3 engine/build.py /tmp/everloom --almanac
 python3 engine/almanac_test.py /tmp/everloom/almanac.html
 ```
 
-The preview takes 40 seconds per year. Choose Spring, Summer, Autumn or Winter or drag the day slider to hold a particular stage. **Play year** resumes it. The preview samples a dry 110-second interval in world zero for the ordinary animation clock so that plant changes are easy to compare. It keeps the underlying yard fixed. Only the season advances on the accelerated clock.
+The preview takes 40 seconds per year. Choose Spring, Summer, Autumn or Winter or drag the day slider to hold a particular stage. **Play year** resumes it. The preview starts at a dry interval and follows continuous time in world zero for the ordinary animation clock so that plant changes are easy to compare. It keeps the underlying yard fixed. Only the season advances on the accelerated clock.
 
 All 17 Node tests passed, including 8,064 hourly samples and 500 annual boundaries. Packaged Chromium tests passed for the almanac with storage disabled, autonomous and manual observation, sound controls, offline reload, recovery and safe updates. The update test now reopens the previous cache offline before staging a valid update, preventing an automatic update request from competing with the explicit check. No fresh performance benchmark was run.
 

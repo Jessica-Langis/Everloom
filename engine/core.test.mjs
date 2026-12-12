@@ -60,49 +60,40 @@ test('travel consumes no destination dwell time',()=>{
   assert.equal(camera.target,1)
 })
 
-import {crossing,wildlife} from './ecology.mjs'
+import {wildlife} from './ecology.mjs'
 import {levels} from './sound.mjs'
-import {coastalWeather} from '../study/weather.js'
+import {hareLife} from './hare-life.mjs'
+import {clearRoute,yardSites} from './habitat.mjs'
+import {heronPose} from './coast-motion.mjs'
 
-test('visits stay inside their window and gusts shorten exposed crossings',()=>{
-  const stops=new Set()
-  for(let n=0;n<512;n++){
-    const v=crossing(23,n)
-    assert.ok(v.start>44*n && v.end<44*(n+1))
-    assert.equal(wildlife(23,v.start-.01).hare,null)
-    assert.equal(wildlife(23,v.end).hare,null)
-    if(v.quiet){
-      assert.equal(wildlife(23,v.start+5).hare,null)
-      continue
-    }
-    assert.equal(wildlife(23,v.start).hare.elapsed,0)
-    if(v.wet) assert.equal(v.pause,0)
-    else if(v.pause===0) assert.ok(coastalWeather(v.start-4).gust(280)>.66)
-    else assert.ok(coastalWeather(v.start).gust(280)<=.66)
-    stops.add(v.pause?v.stop:0)
+test('habitat excludes the pond, walls, rocks and tree base',()=>{
+  for(const [x,y] of [[680,408],[430,250],[220,303],[80,318]]){
+    assert.ok(!clearRoute({x:390,y:345},{x,y}))
   }
-  assert.equal(stops.size,6)
+  assert.ok(yardSites.every(s=>clearRoute(s,s)))
 })
 
-test('observer anticipates a crossing and lets it finish',()=>{
+test('observer does not seek out the hare and finishes active travel',()=>{
   const camera=director()
-  const scene=Object.freeze(observe(createWorld(0,0)))
+  const scene=observe(createWorld(0,0))
   camera.tick(1,0,scene)
   camera.tick(14,0,scene)
-  assert.equal(camera.target,2)
-  const visit=crossing(0,0)
-  const active={...scene,seconds:visit.end-1,hare:visit}
-  camera.tick(1,2,active)
-  camera.tick(20,2,active)
-  assert.equal(camera.target,2)
-  camera.tick(2,2,{...scene,arrival:30})
   assert.equal(camera.target,1)
+  camera.manual(2)
+  camera.resume()
+  camera.tick(1,2,scene)
+  const moving=hareLife.plan(0,0).find(a=>a.to)
+  camera.tick(20,2,{...scene,seconds:moving.end-.7,hare:moving})
+  assert.equal(camera.target,2)
+  camera.tick(2,2,{...scene,hare:{kind:'rest'}})
+  assert.notEqual(camera.target,2)
 })
 
-test('restoring a save during a crossing reproduces the same pose clock',()=>{
-  const world=advance(createWorld(0,0),4000)
+test('restoring a save mid-outing reproduces position and posture',()=>{
+  const world=advance(createWorld(0,0),25800)
   const scene=observe(world)
   assert.ok(scene.hare)
+  hareLife.plan(3,75)
   assert.deepEqual(scene,observe(recover(JSON.stringify(world),null).world))
 })
 
@@ -155,17 +146,21 @@ test('a simulated day includes dry breaks, rain and lingering wet ground',()=>{
   assert.ok(wet && dry && clearing)
 })
 
-test('a downpour delays the hare and removes the listening pause',()=>{
-  const visit=crossing(0,2)
-  const approach=visit.start-9
-  assert.ok(rainfall(0,approach).rain>.45)
-  assert.equal(wildlife(0,approach+5).hare,null)
-  assert.equal(wildlife(0,visit.start).hare.pause,0)
+test('rain influences safety while offline progress preserves the same animal',()=>{
   const world=advance(createWorld(0,0),109000)
   const scene=observe(world)
   assert.ok(scene.rain>.45 && scene.hare)
   assert.deepEqual(scene,observe(recover(JSON.stringify(world),null).world))
   assert.deepEqual(scene,observe(advance(advance(createWorld(0,0),45000),109000)))
+  const wet=[],dry=[]
+  for(let n=0;n<500;n++)for(const a of hareLife.plan(0,n)){
+    if(!a.needs)continue
+    const rain=rainfall(0,a.start).rain
+    if(rain>.5)wet.push(a.needs.safety)
+    if(rain===0)dry.push(a.needs.safety)
+  }
+  const mean=xs=>xs.reduce((a,b)=>a+b)/xs.length
+  assert.ok(mean(wet)<mean(dry))
 })
 
 test('the pool dries after the shower and the rain channel falls silent',()=>{
@@ -210,7 +205,7 @@ test('patches flower asynchronously, vary by year and persist through offline ca
 test('pollinators respond to the hare, weather and flowers',()=>{
   const summer=meadow(0,7*86400)
   const calm=visitors(summer,0,0,0,null)
-  const near=visitors(summer,0,0,0,{elapsed:2.25,stop:8,pace:.58,pause:5})
+  const near=visitors(summer,0,0,0,{x:155,y:350})
   assert.ok(near[0].rise>calm[0].rise+20)
   assert.ok(visitors(summer,0,0,1,null)[0].opacity<calm[0].opacity)
   assert.equal(visitors(summer,0,.6,0,null).length,0)
@@ -229,22 +224,43 @@ test('coastal keys use the approved summer painting and wrap continuously',()=>{
   assert.deepEqual(coastalSeason(0),coastalSeason(28))
 })
 
-test('quiet intervals, directions and paths survive re-entry',()=>{
-  const routes=new Set()
-  let quiet=0
-  for(let i=0;i<1000;i++){
-    const v=crossing(19,i)
-    const time=v.start+3
-    const scene=wildlife(19,time)
-    if(v.quiet){
-      quiet++
-      assert.equal(scene.hare,null)
-      assert.ok(scene.arrival>7)
-    } else {
-      routes.add([scene.hare.reverse,scene.hare.lane].join())
-      assert.deepEqual(scene.hare,wildlife(19,time).hare)
+test('bounded excursions use safe edges, varied routes, pauses and grounded poses',()=>{
+  const kinds=new Set(),routes=new Set()
+  let quiet=0,longRest=0
+  for(let n=0;n<1000;n++){
+    const list=hareLife.plan(19,n)
+    if(!list.length){quiet++;continue}
+    assert.ok(list[0].hidden)
+    assert.ok(list.at(-1).end<(n+1)*330)
+    assert.ok(['west','east'].includes(list.at(-1).to.name))
+    assert.equal(wildlife(19,list.at(-1).end).hare,null)
+    routes.add(list.slice(1).map(a=>a.site.name).join())
+    for(const [i,a] of list.entries()){
+      if(a.hidden)continue
+      kinds.add(a.kind)
+      const prior=list[i-1]
+      assert.equal(prior.end,a.start)
+      if(!prior.hidden)assert.equal(prior.to??prior.site,a.site)
+      if(a.to)assert.ok(clearRoute(a.site,a.to))
+      const pose=hareLife.sample(19,(a.start+a.end)/2)
+      assert.ok(Number.isFinite(pose.x+pose.y))
+      if(a.kind==='dig')assert.ok(a.site.soil>0)
+      if(a.kind==='hide')assert.ok(a.site.cover>.69)
+      if(a.kind==='rest' && a.end-a.start>40)longRest++
+      if(a.needs)assert.ok(Object.values(a.needs).every(v=>v>=0&&v<=1))
     }
   }
-  assert.equal(routes.size,6)
-  assert.ok(quiet>300 && quiet<450)
+  assert.ok(quiet>50 && quiet<300 && longRest>0 && routes.size>400)
+  assert.equal(kinds.size,10)
+})
+
+test('heron rests, dips and steps without raising both feet',()=>{
+  let raised=0
+  for(let t=0;t<500;t+=.1){
+    const p=heronPose(t)
+    assert.ok(p.liftA*p.liftB<1e-8)
+    if(p.liftA>.1)raised++
+  }
+  assert.ok(raised && heronPose(15).dip>.9)
+  assert.equal(heronPose(0).watch,0)
 })

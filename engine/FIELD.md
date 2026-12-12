@@ -1,0 +1,21 @@
+# Field observations
+
+Build with `python3 engine/build.py /tmp/untamed --field`. Open field.html to observe the Coast or Homestead. Select one layer to hold the other regional systems and weather still. A behavior bookmark jumps to the start of a real action from seed 2 and pauses. Resume to see what follows, including absences. The slider spans the current 330-second planning interval. Review uses a fixed seasonal phase and does not access history. The live build has no bookmarks.
+
+## Coast
+
+coast-motion.mjs works in the original 1672 × 941 coordinates. The sky uses a feathered cloud bank with very slow bounded drift. The original light pass provides illumination. Boats tack within the open water. The small cutouts and local repairs sample gallery/fold.png. The heron uses its original head and body, a curved painted neck, planted and lifting feet and a dim mirrored reflection. Deer use hinged necks and individual hoof placements. The wheel rotates in an elliptical plane behind the bridge. The working mill has no failure state yet. Narrow, fading marks trace channels, cascades, sea and breaking surf. These approximate flow without moving the terrain. Reflections and boat headings are approximate.
+
+The wind atlas extracts bright warm leaf and blade tips from 26 crown, 19 grass and 13 reed locations. Groups pivot near their bases. Existing trunks and soil remain on the fixed painting. The seasonal atlas refreshes at quarter-day intervals. The camera composites regional repairs and subjects together during dissolves. The fixed overview and intimate painting never receive the Coast pass. Motion can be inspected in isolation using the study selector.
+
+## Wildlife
+
+behavior.mjs supplies seeded randomness, weighted choices, time accounting and one cached plan per species. A species provides a salt, time horizon, planner and pose sampler. hare-life.mjs changes hunger, energy, curiosity and alertness after travel and activity. Rain, gusts, the site's cover and current alertness inform safety. The animal favors food when hungry, seeks shelter when exposed, can scratch loose soil, and has a lower chance of immediately retracing its path. Decision points sample the environment. Motives reset during offscreen intervals. There is no persistent burrow excavation or population model.
+
+habitat.mjs records paw positions, nearby paths, candidate burrow banks and expanded exclusions for walls, roots, stone, the cottage and water. Hiding uses a low posture behind actual foreground art. Pollinators respond to the animal's location. The director no longer anticipates appearances. For travel it can wait for the current leg to finish. In 1,000 intervals for seed 19, 118 were empty, 737 distinct site sequences occurred and the longest rest was about 56 seconds.
+
+engine/forage.png is a separate transparent ImageGen pose sheet created from study/art/hare.png in this session. The original study supplies listening and bounding frames. Supplemental poses provide grazing, grooming, loafing, digging and front-facing turns. Motion uses discrete paintings, so transitions can still show changes in silhouette. The field renderer registers paws and projects shadows independently. No backing painting or border was regenerated.
+
+## Checks
+
+Run the Node suite and engine/coast_test.py from the root. The latter compares individual passes to the original and checks repeatability and geographic bounds before combining frames for close inspection. These bounds do not certify every shoreline pixel. Run engine/field_test.py with the standalone field.html and engine/wind_test.py with index.html. The latter holds the rabbit and all other motion fixed across wind comparisons. Visual acceptance and target PC pacing remain separate checks.

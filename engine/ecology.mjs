@@ -1,9 +1,7 @@
+import {hareLife} from './hare-life.mjs'
 import {rainfall} from './rainfall.mjs'
 import {coastalWeather} from '../study/weather.js'
 
-// Each window has room for an entire crossing including both offscreen ends.
-// Address windows directly so a long absence costs the same as a short one.
-const windowSeconds=44
 function variation(seed,window) {
   let v=seed ^ Math.imul(window+1,0x9e3779b1)
   v=Math.imul(v^(v>>>16),0x7feb352d)
@@ -11,35 +9,12 @@ function variation(seed,window) {
   return (v^(v>>>16))>>>0
 }
 
-export function crossing(seed,window) {
-  const bits=variation(seed,window)
-  const approach=window*windowSeconds+2+bits%16
-  const gust=coastalWeather(approach).gust(280)
-  const wet=rainfall(seed,approach).rain>.45
-  const exposed=gust>.66 || wet
-  const start=approach+(wet?9:exposed?4:0)
-  const pause=exposed?0:4+((bits>>>8)%6)
-  const stop=6+((bits>>>16)%5)
-  const pace=exposed?.51:.56+((bits>>>20)%7)*.01
-  // Address quiet intervals without scanning back through previous visits.
-  const choice=bits%100
-  const quiet=choice>=30 && choice<68
-  const reverse=Boolean(bits&0x80000)
-  const lane=(bits>>>25)%3
-  const listen=.8+((bits>>>12)%30)*.1
-  return {start,wet,pause,stop,pace,quiet,reverse,lane,listen,end:start+17*pace+pause}
-}
-
 export function wildlife(seed,seconds) {
-  const window=Math.floor(seconds/windowSeconds)
-  const visit=crossing(seed,window)
-  const active=!visit.quiet && seconds>=visit.start && seconds<visit.end
-  const next=seconds<visit.end?visit:crossing(seed,window+1)
+  const hare=hareLife.sample(seed,seconds)
   return {
     ...rainfall(seed,seconds),
     leaf:fallingLeaf(seed,seconds),
-    hare:active?{...visit,elapsed:seconds-visit.start}:null,
-    arrival:next.quiet ? Infinity : next.start-seconds,
+    hare,
     wind:coastalWeather(seconds).gust(552)
   }
 }

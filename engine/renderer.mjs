@@ -1,3 +1,5 @@
+import {fieldHare} from './hare-painter.mjs'
+import {coastMotion} from './coast-motion.mjs'
 import {woodlandPainter} from './woodland.mjs'
 import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
@@ -12,10 +14,10 @@ export const views=[
 ]
 
 export async function loadPaintings() {
-  const files={spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  const files={forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
-    const path=['spring','autumn','winter'].includes(name)?'./'+name+'.webp':name==='meadow'?'./meadow.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
+    const path=['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
@@ -26,17 +28,33 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
-  const state={weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
+  const state={fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
+  const motion=coastMotion(art.fold)
+  let transition
   function landscape(index,scene){
     if(index===0){
       ctx.drawImage(art.coast,0,0,800,450)
       if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
       if(scene.growth) ctx.drawImage(assets.growth,406,297,13,9)
     } else {
-      ctx.drawImage(coastFor(scene.plants[0].phase),0,0,800,450)
+      const phase=scene.plants[0].phase
+      const base=coastFor(phase)
+      // Fade the regional painting as one layer. Otherwise the cutout repairs
+      // and moving subjects would independently expose their original poses.
+      if(ctx.globalAlpha<1 && !transition){
+        const layer=document.createElement('canvas')
+        layer.width=1672
+        layer.height=941
+        transition=layer.getContext('2d',{alpha:false})
+        transition.scale(1672/800,941/450)
+      }
+      const target=ctx.globalAlpha<1 ? transition : ctx
+      target.drawImage(base,0,0,800,450)
+      motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
+      if(target!==ctx)ctx.drawImage(target.canvas,0,0,800,450)
       if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
       if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)
     }
@@ -71,7 +89,7 @@ export function renderer(canvas,art) {
       landscape(1,scene)
     }
     ctx.globalAlpha=index===0?1:1-mix
-    cloudShadow(ctx,coastalWeather(t).centre)
+    if(!scene.isolate)cloudShadow(ctx,coastalWeather(t).centre)
     ctx.globalAlpha=1
   }
 

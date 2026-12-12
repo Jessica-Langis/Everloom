@@ -11,13 +11,14 @@ const stride = 62
 const duration = .58
 
 
-export function createHare(sheet) {
+export function createHare(sheet,field) {
   const frames = poses.map(([x,y,w,h])=>{
     const image = sprite(sheet,x,y,w,h)
     return {image, shadow:silhouette(image)}
   })
   const ears = sprite(sheet,186,28,74,96)
   return function draw(ctx,time,rig,shadowAt,visit) {
+    if(visit?.kind && field)return field(ctx,visit,shadowAt,frames,ears)
     // Preserve the original study clock when no live visit is supplied.
     const stop=visit?.stop ?? 9
     const pace=visit?.pace ?? duration

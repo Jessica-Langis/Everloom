@@ -12,7 +12,7 @@ export function stemSlope(t,x,gust,exposure) {
 }
 
 export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
-  const hare = createHare(sheet)
+  const hare = createHare(sheet,state.fieldHare)
   const grass = sprite(atlas,22,615,610,561)
   const shadow = silhouette(grass)
   const assets = {

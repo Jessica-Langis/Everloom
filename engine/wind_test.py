@@ -17,8 +17,8 @@ probe = """async benchmark=>{
   }
   const scene=observe(createWorld(0,0))
   scene.growth=true
-  const visit=crossing(0,0)
-  const pose=visit.start+visit.stop*visit.pace
+  const visit=hareLife.plan(0,0).find(a=>a.kind==='rest')
+  const pose=visit.start+1
   Object.assign(scene,observe(advance(createWorld(0,0),Math.round(pose*1000))),
     seasonFor(scene,0,7*86400),{growth:true})
   if(!scene.hare) throw Error('Expected hare')

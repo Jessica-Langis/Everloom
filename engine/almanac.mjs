@@ -41,9 +41,9 @@ function tick(now){
   if(playing) day=(day+dt*.7)%28
   slider.value=day
   label.textContent='DAY '+(Math.floor(day)%28+1)+' / 28'
-  // Replay the same dry interval on the normal motion clock. Only the
+  // Start from a dry interval on the normal motion clock. Only the
   // plants advance on the slider, independent of the user's saved world.
-  const scene=observe(advance(reference,Math.round(1000*(seconds%110+130))))
+  const scene=observe(advance(reference,Math.round(1000*(seconds+130))))
   Object.assign(scene,seasonFor(scene,0,day*86400))
   scene.growth=condition.growth
   scene.roof=condition.roof

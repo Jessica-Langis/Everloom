@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everloom · Field observations</title>
+<style>
+*{box-sizing:border-box}
+body{background:#121a17;color:#ece2c8;font:16px Georgia,serif;margin:auto;width:min(96vw,1520px);padding:2vh 0}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font-size:clamp(21px,3vw,38px);font-weight:400;margin:0}
+small,output{font:12px system-ui;letter-spacing:.11em;text-transform:uppercase;color:#dfbf84}
+canvas{display:block;width:100%;margin:14px 0;aspect-ratio:16/9}
+button,select{padding:9px 14px;background:#1e2823;color:inherit;border:1px solid #827454;border-radius:4px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#e6d3aa;color:#14211b}
+select{max-width:100%}
+input{accent-color:#d1af70;flex:1;min-width:130px}
+footer{color:#bbc3b5;border-top:1px solid #525545;padding-top:12px;margin-top:15px;font-size:15px}
+</style>
+<header><h1>Field observations</h1><output>Opening…</output></header>
+<canvas width="1920" height="1080" aria-label="Untamed Coast and Forgotten Homestead wildlife study"></canvas>
+<nav>
+<button id="coast" aria-pressed="true">Coast</button>
+<button id="yard" aria-pressed="false">Homestead</button>
+<select id="layer" aria-label="Coast motion">
+<option value="">All movement</option><option value="bird">Waterbird</option><option value="river">Estuary &amp; river</option>
+<option value="falls">Woodland falls</option><option value="mill">Waterwheel</option>
+<option value="sea">Sea &amp; surf</option><option value="sails">Boats</option>
+<option value="clouds">Clouds</option><option value="tree">Canopies</option><option value="grass">Grassland</option>
+<option value="reed">Reeds</option><option value="deer">Hillside deer</option><option value="off">Still painting</option>
+</select>
+<select hidden id="action" aria-label="Find a rabbit observation">
+<option value="">Find a behavior…</option><option value="graze">Grazing</option><option value="listen">Listening</option>
+<option value="groom">Grooming</option><option value="rest">Resting</option><option value="explore">Exploration</option>
+<option value="hop">Short hops</option><option value="sprint">Sprint</option><option value="hide">Concealment</option><option value="dig">Digging</option>
+</select>
+<button id="play">Pause</button>
+<input type="range" aria-label="Seconds in observation" min="0" max="330" step=".01">
+</nav>
+<footer><span id="note">Select a layer to isolate its movement. Drag the timeline to hold a moment.</span><small>Study · No saves</small></footer>
+<script type="module" src="field.mjs"></script></html>
