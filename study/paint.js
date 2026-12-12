@@ -2,6 +2,15 @@ import {coastalWeather,cloudShadow} from './weather.js'
 import {sprite,silhouette,rafters,patch} from './layers.js'
 import {createHare} from './hare.js'
 
+// For transparent plant sprites only. A point at height h moves h*slope
+// horizontally, leaving the entire local root line fixed.
+export function stemSlope(t,x,gust,exposure) {
+  const phase=x*.071
+  const flutter=.006*Math.sin(t*(1.16+.17*Math.cos(phase))+phase)
+    +.003*Math.sin(t*2.31-phase)
+  return exposure*(.014*Math.min(1.5,gust)+flutter)
+}
+
 export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
   const hare = createHare(sheet)
   const grass = sprite(atlas,22,615,610,561)
@@ -24,7 +33,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
   }
 
   function clump(x,y,w,h,t,shade,gust) {
-    const wind = gust*.04+.027*Math.sin(t*1.8-x*.02)+.012*Math.sin(t*3.4+x)
+    const wind = stemSlope(t,x,gust,.18)*(state.conditions?.plantMotion ?? 1)
     ctx.save()
     ctx.translate(x,y)
     ctx.save()
@@ -60,10 +69,8 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       ctx.beginPath()
       ctx.rect(0,295,800,155)
       ctx.clip()
-      ctx.translate(0,455)
-      const breeze=.034*gust(552)+.021*Math.sin(1.37*t)+.009*Math.sin(t*3.17)
-      ctx.transform(1,0,-breeze,1,0,0)
-      ctx.drawImage(verge,-6,-293,812,293)
+      // The occluder includes painted soil. Keep its registration fixed.
+      ctx.drawImage(verge,-6,162,812,293)
       ctx.restore()
     }
     if (mix>0) {

@@ -178,3 +178,9 @@ The owner approved the seasonal Coast and Homestead study at acd0a6e. Preserve t
 ## Phase 4 · Homestead continuity review · 2026-12-12
 
 Use the storage-free almanac to compare the existing vegetation and roof layers at each depth. Separate elapsed time from season in this review only, so the seasonal palette can stay constant while examining deterioration. These are illustrative snapshots of one seed. The live world retains its own timing and irreversible history. No new art or migration is involved.
+
+## Phase 4 · Fixed ground and localized wind · 2026-12-12
+
+The owner approved the current visual artwork. Preserve the compositions, geography, style, textures, border and palette of 0b076db. Defer the broader multi-territory master described in GEOGRAPHY.md. No new scenes in this pass.
+
+Retire the single moving foreground strip at the Homestead. It contains soil and several plants with different root heights. Keep it fixed in front of the hare. Only isolated meadow sprites and the small reclamation tuft respond to wind. Accept still ferns and stationary contact shadows in exchange for stable ground. This changes presentation only and requires no save migration. See engine/WIND.md for evidence and the environmental review.

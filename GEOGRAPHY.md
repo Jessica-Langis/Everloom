@@ -50,3 +50,7 @@ Begin at the sand crescent west of the mouth. Birds can disappear behind a low s
 Preserve the chosen drainage, relative anchor positions, approach to the farm and sightlines through the folds. Extend peripheral terrain before cropping any anchor. The box marks a geographic footprint. The nested painting can change perspective while holding the threshold and lane direction steady. Even if the roof eventually falls, the stone sill remains.
 
 Exact species, climate, palette and motion remain open. Selection permits a small Homestead technique study under the [build plan](BUILD_PLAN.md). Production artwork still requires separate review.
+
+## Future master scale · owner requirement · 2026-12-12
+
+The finished master tapestry must encompass multiple distinct territories. The Untamed Coast will occupy one part of that wider geography. Preserve its approved composition, internal spatial relationships, sheltered routes, anchors and nested views as a unit. Plan new territory boundaries and transitions separately before expanding the master. The present overlap between master and region is accepted for this stage. This refinement changes neither map.

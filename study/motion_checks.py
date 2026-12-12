@@ -46,6 +46,6 @@ with sync_playwright() as pw:
     }""")
     print(result)
     still, water, plants = result["counts"]
-    assert still == 0 and water > 0 and plants > 0
+    assert still == 0 and water > 0 and plants == 0  # the soil-bearing verge is fixed
     assert 0 < result["covered"] < result["animalPixels"]
     browser.close()

@@ -1,3 +1,5 @@
+import {stemSlope} from '../study/paint.js'
+import {coastalWeather} from '../study/weather.js'
 import {patches} from './meadow.mjs'
 import {plate,silhouette} from '../study/layers.js'
 
@@ -11,10 +13,14 @@ export function meadowPainter(sheet){
     return {image:ctx.canvas,shadow:silhouette(ctx.canvas)}
   })
   return (ctx,scene,shade)=>{
+    const front=coastalWeather(scene.seconds)
+    const motion=scene.plantMotion ?? 1
     for(const [i,{x,y,w,h}] of patches.entries()){
       const {foliage,bloom,seedheads,winter}=scene.plants[i]
       const stages=[foliage,bloom,seedheads,winter]
-      const wind=.026*scene.wind+.017*Math.sin(scene.seconds*1.8-i)
+      const wind=motion*stemSlope(scene.seconds,x,front.gust(x),i===1?.22:1)
+      const offset=i===0?w*.32:-w*.26
+      const companion=motion*stemSlope(scene.seconds,x+offset,front.gust(x+offset),.72)
       ctx.save()
       ctx.translate(x,y)
       for(const [stage,opacity] of stages.entries()){
@@ -24,8 +30,8 @@ export function meadowPainter(sheet){
         if(i!==1){
           ctx.save()
           ctx.globalAlpha=opacity*.84
-          ctx.translate(i===0?w*.32:-w*.26,2)
-          ctx.transform(-.74,0,-wind,.57,0,0)
+          ctx.translate(offset,2)
+          ctx.transform(-.74,0,-companion*.57,.57,0,0)
           ctx.drawImage(image,-w/2,-h,w,h)
           ctx.restore()
         }
