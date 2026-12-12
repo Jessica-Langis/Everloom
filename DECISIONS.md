@@ -188,3 +188,5 @@ Retire the single moving foreground strip at the Homestead. It contains soil and
 ## Phase 4 · Fern contact correction · 2026-12-12
 
 Owner screenshots revealed a horizontal stripe beneath the seasonal fern after e7cbd76. The compressed silhouette shadow emphasized the dense lower edge. The earlier pixel check allowed motion inside that silhouette. Keep both the fern and its smaller companions still until separate fronds are available. Feather the lower edge of each cached seasonal tuft and use one soft contact per patch to avoid stacked shadows during seasonal overlap. Retain movement for grasses and flowering stems. No painting or save changes.
+
+The owner clarified that the dirt-like strip should move with the foreground. Keep the sharp strip removed. Move the diffuse projected shade with local wind at each plant while pinning its root line. This approximates canopy motion without shifting any terrain texture or moving the fern as a rectangular unit.

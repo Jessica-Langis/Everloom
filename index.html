@@ -375,6 +375,9 @@ function meadowPainter(sheet){
       ctx.translate(x,y)
       ctx.save()
       ctx.globalAlpha=Math.min(1,foliage+bloom+seedheads+winter)*(.27-.12*shade(x,y))
+      // Short projected canopy shade. Match the lateral tip displacement
+      // over a fifth of the stem height, with zero drift at ground level.
+      ctx.transform(1,0,-5*wind,1,0,0)
       ctx.drawImage(contact.canvas,-w*.43,-h*.24,w*.9,h*.31)
       ctx.restore()
       for(const [stage,opacity] of stages.entries()){

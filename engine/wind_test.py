@@ -36,11 +36,16 @@ probe = """async benchmark=>{
   }
   const mask=plate(1920,1080)
   const original=ctx.drawImage
-  let roots=[]
+  let roots=[], contactsOnly=false
   ctx.drawImage=function(image,...args){
     const m=this.getTransform()
     if(image===art.verge && (m.c!==0 || m.e!==0)) throw Error('Verge moved')
-    if(image instanceof HTMLCanvasElement && m.d>0 &&
+    if(image instanceof HTMLCanvasElement && image.width===160 && image.height===32){
+      mask.setTransform(m)
+      mask.drawImage(image,...args)
+      roots.push([m.e,m.f,0])
+    }
+    if(!contactsOnly && image instanceof HTMLCanvasElement && m.d>0 &&
        ((image.width===320 && image.height===160) ||
         (image.width===610 && image.height===561))){
       mask.setTransform(m)
@@ -78,16 +83,20 @@ probe = """async benchmark=>{
       }
     }
   }
-  // Isolate all fern copies, including their ground contacts. Even pixels
-  // inside the silhouette must be identical when switching wind on and off.
+  // In the fern-only pass only the projected shade can change.
+  contactsOnly=true
+  mask.reset()
+  roots=[]
   scene.growth=false
   scene.plants=scene.plants.map(()=>({foliage:1,bloom:0,seedheads:0,winter:0}))
   draw(2,{...scene,plantMotion:0})
-  const fixedFern=shot(ctx)[0]
+  const fixedFern=shot(ctx)[0], anchors=JSON.stringify(roots)
   roots=[]
   draw(2,scene)
-  if(roots.length<5 || shot(ctx)[0].some((v,i)=>v!==fixedFern[i]))
-    throw Error('Fern or contact shadow moved')
+  const shade=shot(mask)[0], movingFern=shot(ctx)[0]
+  if(roots.length!==3 || JSON.stringify(roots)!==anchors)throw Error('Root drift')
+  if(!movingFern.some((v,i)=>v!==fixedFern[i]))throw Error('No shade motion')
+  if(movingFern.some((v,i)=>v!==fixedFern[i] && !shade[i]))throw Error('Fern drift')
   return results
 }"""
 
