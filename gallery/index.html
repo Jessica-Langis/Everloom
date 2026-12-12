@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-gallery><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everloom · The Sheltered Fold</title>
+<style>
+*{box-sizing:border-box}
+body{background:#141c19;color:#f4e8ce;margin:0;font:16px Georgia,serif}
+main{max-width:1500px;margin:auto;padding:2vw}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+small,output{font:12px system-ui;color:#dbbd89;letter-spacing:.13em}
+h1{font:normal clamp(25px,3vw,46px) Georgia;margin:.2em 0 .45em}
+canvas{display:block;width:100%;aspect-ratio:16/9;cursor:zoom-in}
+canvas:fullscreen{object-fit:contain;background:#101411}
+button{border:1px solid #827559;border-radius:3px;background:transparent;padding:.65em .85em;color:inherit;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#e7d7b4;color:#19241e}
+nav{padding:16px 0}
+footer{border-top:1px solid #4e5344;color:#c9c7af;padding-top:14px;line-height:1.55}
+</style>
+<main>
+<header><div><small>EVERLOOM &nbsp; / &nbsp; ART STUDY III</small><h1>The Sheltered Fold</h1></div><output>Preparing paintings…</output></header>
+<canvas width="1920" height="1080" aria-label="Three views of the Untamed Coast"></canvas>
+<nav><div>
+<button data-view="0">I · Tapestry</button>
+<button data-view="1">II · Coast</button>
+<button data-view="2">III · Homestead</button>
+</div><div>
+<button id="tour">Guided tour</button>
+<button id="pause">Pause</button>
+<button id="full">Full screen</button>
+</div></nav>
+<footer><span id="guide"></span><span>← → Explore &nbsp; · &nbsp; Space to pause &nbsp; · &nbsp; Esc to exit full screen</span></footer>
+</main>
+<script type="module" src="../study/scene.js"></script></html>

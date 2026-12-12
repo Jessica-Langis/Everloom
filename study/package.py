@@ -15,14 +15,23 @@ def encode(path):
 
 
 images = {p.stem:encode(p) for p in sorted((root/'art').glob('*.png'))}
+gallery = '--gallery' in sys.argv[2:]
+if gallery:
+    images['fold'] = encode(root.parent/'gallery/fold.png')
 script = 'const embedded = '+json.dumps(images)+'\n'
 for module in ['layers','hare','pacing','weather','scene']:
     source = (root/(module+'.js')).read_text()
     source = source.replace("new URL('./art/' + name + '.png', import.meta.url)",'embedded[name]')
     script += '\n'.join(line.removeprefix('export ') for line in source.splitlines()
                        if not line.startswith('import '))+'\n'
-if '--pc-check' in sys.argv[2:]:
+if gallery:
+    module = (root.parent/'gallery/gallery.js').read_text().removeprefix('export ')
+    script = script.replace("const {startGallery}=await import('../gallery/gallery.js')",module)
+    script = script.replace("new URL('../gallery/fold.png',import.meta.url)",'embedded.fold')
+elif '--pc-check' in sys.argv[2:]:
     script += (root/'pc-check.js').read_text()
-html = (root/'index.html').read_text().replace('src="scene.js">','>'+script)
+template = root.parent/'gallery' if gallery else root
+src = '../study/scene.js' if gallery else 'scene.js'
+html = (template/'index.html').read_text().replace(f'src="{src}">','>'+script)
 with open(sys.argv[1],'x') as dest:
     dest.write(html)
