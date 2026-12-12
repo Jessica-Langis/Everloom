@@ -1,6 +1,6 @@
 # Forgotten Homestead · Phase 2 study
 
-A small, interactive test of [The Sheltered Fold](../GEOGRAPHY.md). The initial direction is endorsed. Final art and motion review remains open. This two-view experiment compresses the master-to-regional-to-yard journey into one transition. It does not define the final map, species roster, palette or engine.
+A small, interactive test of [The Sheltered Fold](../GEOGRAPHY.md). The owner approved Coastal Breeze at `dfd772a` as the prototype reference. This two-view experiment compresses the master-to-regional-to-yard journey into one transition. It does not define the final map, species roster, palette or engine.
 
 ## Review
 

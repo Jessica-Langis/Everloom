@@ -136,3 +136,7 @@ Use a dependency-free Canvas 2D study to compare painted hare poses with local e
 ## Homestead direction · 2026-12-12
 
 The owner expressed enthusiasm and asked to proceed after the compact study. Retain the artistic direction of 4555d4f as the reference for further technique work. This does not establish final motion approval or measured target-PC performance. Keep the original paintings and geographic composition unchanged.
+
+## Coastal Breeze prototype approval · 2026-12-12
+
+The owner approved the Forgotten Homestead prototype. Preserve commit `dfd772a` as the reference for the study’s appearance, motion and interactions. Compare future refinements against this version. Phase 2 still requires performance evidence from the intended PC. Full-scale production and release remain separate decisions.

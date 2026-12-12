@@ -1,6 +1,6 @@
 # Forgotten Homestead · evidence from 2026-12-12
 
-**Phase 2 remains open.** This is a small technique study. No approval of representative art, animal movement, final hardware performance or production is implied.
+**Prototype approved · target-PC check pending.** The owner approved Coastal Breeze at `dfd772a`. Phase 2 remains open pending measurements on the intended PC.
 
 ## Image and state checks
 
