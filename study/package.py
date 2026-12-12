@@ -19,7 +19,7 @@ gallery = '--gallery' in sys.argv[2:]
 if gallery:
     images['fold'] = encode(root.parent/'gallery/fold.png')
 script = 'const embedded = '+json.dumps(images)+'\n'
-for module in ['layers','hare','pacing','weather','scene']:
+for module in ['layers','hare','pacing','weather','paint','scene']:
     source = (root/(module+'.js')).read_text()
     source = source.replace("new URL('./art/' + name + '.png', import.meta.url)",'embedded[name]')
     script += '\n'.join(line.removeprefix('export ') for line in source.splitlines()
