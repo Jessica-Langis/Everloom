@@ -34,6 +34,7 @@ window.measure=(key)=>{
       changed++
       if(prior && data[i]!==prior[i])moved++
       if(x<33||x>1167||y<43||y>632)border++
+      if(key==='clouds' && (y>145 || (x>662 && y>117) || x>891))rigid++
       if(key==='wheel'){
         const dx=x*1672/1200-537,dy=y*941/675-484
         // Include antialiasing at the rim and along the bridge.
@@ -50,6 +51,25 @@ window.measure=(key)=>{
   if(border||rigid||(key==='off'?changed:!moved))throw Error([key,border,rigid,changed,moved])
   show(cloth,0,key==='weather'?1:0)
   const restored=read()
+  if(key==='clouds'){
+    // Track a bank in open sky, including the first wrap of the strip.
+    for(const start of [0,570]){
+      show(key,start)
+      const before=read()
+      show(key,start+10)
+      const after=read()
+      function error(dx){
+        let total=0
+        for(let y=90;y<184;y+=2)for(let x=320;x<800;x+=2){
+          const i=y*1920+x
+          total+=Math.abs((before[i]>>8&255)-(after[i+dx]>>8&255))
+        }
+        return total
+      }
+      const best=Math.min(...Array.from({length:11},(_,i)=>error(12+i)))
+      if(best>error(0)*.65)throw Error('Cloud drift lost at '+start)
+    }
+  }
   if(['sea','surf','river','estuary','falls'].includes(key)){
     // Require visible contrast over a short look, not just drift over minutes.
     show(key,.75)

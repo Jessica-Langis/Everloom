@@ -220,3 +220,7 @@ Turn the master mill spokes clockwise once per 45 world seconds. Reuse the upper
 ## Phase 4 · Water visible at tapestry scale · 2026-12-12
 
 A lone faint glint left long still intervals across much of the textile. Overlap two fading runs of light and shadow along surveyed water paths. Swells advance toward shore, river reflections travel downstream and short vertical threads descend the falls. Keep all pigment and weave in the source image fixed. Check each water layer for short-interval contrast at 1920 × 1080 as well as long-term motion and landmark isolation.
+
+## Phase 4 · Continuous tapestry clouds · 2026-12-12
+
+Replace bounded pigment shifts with slow left-to-right travel at an average 1.45 native pixels per second. Overlap the original upper sky into a continuous 835-pixel repeat and retain stationary thread detail. Fade into the fixed horizon haze before the ridges and canopy. The bank pattern returns after roughly ten minutes. Use world time so leaving the tapestry does not restart the sky.

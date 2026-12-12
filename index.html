@@ -1585,42 +1585,65 @@ function linenEase(v){
   return v*v*(3-2*v)
 }
 
-// Create two pigment variations per bank. Keep the high-frequency yarn
-// component at its original coordinates even as broad colour moves.
-function cloudBank(source,x,y,w,h,phase){
-  const sx=source.width/1200,sy=source.height/675
-  const left=Math.round(sx*x),top=Math.round(sy*y)
-  const width=Math.round(sx*w),height=Math.round(sy*h)
-  const g=plate(width,height)
-  g.drawImage(source,-left,-top)
-  const cloth=g.getImageData(0,0,width,height)
-  g.filter='blur(2px)'
-  g.drawImage(source,-left,-top)
-  const pigment=g.getImageData(0,0,width,height).data
-  const layers=[-1,1].map(sign=>{
-    const result=plate(width,height)
-    const target=result.createImageData(width,height)
-    const pixels=target.data
-    for(let j=8;j<height-8;j++)for(let i=10;i<width-10;i++){
-      const u=2*i/width-1,v=2*j/height-1
-      const amount=linenEase((1-u*u-v*v)*3.3)
-      if(!amount)continue
+// Native textile coordinates. Join the two ends in open sky, narrowing
+// the overlap above the wooded ridge so no tree pixels enter the repeat.
+function wovenSky(source){
+  const left=50,top=60,width=1190,height=140,period=835
+  const strip=plate(width,height)
+  strip.drawImage(source,-left,-top)
+  const original=strip.getImageData(0,0,width,height).data
+  strip.filter='blur(1.2px)'
+  strip.drawImage(source,-left,-top)
+  const soft=strip.getImageData(0,0,width,height).data
+  const tile=plate(period,height),mask=plate(width,height)
+  const pigment=tile.createImageData(period,height)
+  const edge=mask.createImageData(width,height)
+  const grain=mask.createImageData(width,height)
+  for(let j=0;j<height;j++){
+    const overlap=245-220*linenEase((j-77)/22)
+    for(let i=0;i<width;i++){
       const k=4*(j*width+i)
-      const offset=4*sign*(7-width)
-      for(let channel=0;channel<3;channel++){
-        const q=k+channel
-        pixels[q]=cloth.data[q]+pigment[q+offset]-pigment[q]
+      if(i<period){
+        const mix=linenEase(i/overlap)
+        const out=4*(j*period+i)
+        for(let ch=0;ch<3;ch++){
+          const q=k+ch,r=q+4*period
+          const a=.72*original[q]+.28*soft[q]
+          const b=.72*original[r]+.28*soft[r]
+          pigment.data[out+ch]=a*mix+b*(1-mix)
+        }
+        pigment.data[out+3]=255
       }
-      pixels[k+3]=Math.round(amount*255)
+      // Keep the finest thread contrast registered to the stationary cloth.
+      const fibre=128+original[k+1]-soft[k+1]
+      grain.data.set([fibre,fibre,fibre,255],k)
+      const bottom=height-40*linenEase((i-800)/68)
+      const right=width-80*linenEase((j-10)/33)
+      edge.data[k+3]=255*linenEase(i/10)*linenEase(j/4)*
+        linenEase((bottom-j)/30)*linenEase((right-i)/120)
     }
-    result.putImageData(target,0,0)
-    return result.canvas
-  })
+  }
+  tile.putImageData(pigment,0,0)
+  mask.putImageData(edge,0,0)
+  const yarn=plate(width,height)
+  yarn.putImageData(grain,0,0)
+  const sky=plate(width,height)
+  // A single continuous strip avoids fractional-pixel seams during travel.
+  const roll=plate(width+period+2,height)
+  for(let x=0;x<roll.canvas.width;x+=period)roll.drawImage(tile.canvas,x,0)
   return (c,t)=>{
-    const flow=.69*Math.sin(t*.012-.9)+.18*Math.sin(t*.031+phase)
-      +.13*Math.sin(t*.023+phase*2)
-    c.globalAlpha=Math.abs(flow)*.89
-    c.drawImage(layers[Number(flow>0)],left/sx,top/sy,width/sx,height/sy)
+    const drift=1.45*t+4*Math.sin(.047*t)+2*Math.sin(.083*t)
+    const offset=(((-drift)%period)+period)%period
+    sky.globalCompositeOperation='copy'
+    sky.drawImage(roll.canvas,-offset,0)
+    sky.globalCompositeOperation='overlay'
+    sky.globalAlpha=.36
+    sky.drawImage(yarn.canvas,0,0)
+    sky.globalAlpha=1
+    sky.globalCompositeOperation='destination-in'
+    sky.drawImage(mask.canvas,0,0)
+    c.drawImage(sky.canvas,left*1200/source.width,top*675/source.height,
+      width*1200/source.width,height*675/source.height)
   }
 }
 
@@ -1817,12 +1840,7 @@ function wovenWheel(source){
 
 function tapestryMotion(source){
   const wheel=wovenWheel(source)
-  const banks=[
-    cloudBank(source,41,47,219,87,.4),
-    cloudBank(source,60,109,196,62,1.9),
-    cloudBank(source,178,46,230,124,3.6),
-    cloudBank(source,357,49,216,101,4.8),
-    cloudBank(source,524,45,301,85,6.9)]
+  const clouds=wovenSky(source)
   const tips=wovenTips(source)
   const boats=[
     wovenBoat(source,70,300,'M82 344 L84 334 L89 328 L90 321 L92 320 L92 314 H96 L96 320 H100 L102 345 L99 348 L99 359 L90 359 L89 347Z',60,138,371,40),
@@ -1833,7 +1851,7 @@ function tapestryMotion(source){
     c.save()
     clothInterior(c)
     c.scale(2/3,2/3)
-    if(!only || only==='clouds')for(const bank of banks)bank(c,t)
+    if(!only || only==='clouds')clouds(c,t)
     c.globalAlpha=1
     if(!only || only==='sails')for(const boat of boats)boat(c,t)
     if(!only || only==='wheel')wheel(c,t)
