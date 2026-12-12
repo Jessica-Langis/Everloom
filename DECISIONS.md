@@ -236,3 +236,7 @@ Owner approved the Root Hollow painting from 702f4d2. Protect the original plate
 ## Ancient Grove visitors · 2026-12-12
 
 Test blue tit and red squirrel as provisional species in the standalone Grove review. Use independent world-time excursions with optional absence. Keep bookmarks and random seed selection in the review only. No production integration or species approval implied.
+
+## Grove wildlife study approval · 2026-12-12
+
+The owner approved the blue tit and red squirrel study at 32c45ba. Preserve its poses, timing and independent excursions as the reference for integration. The short squirrel routes and limited walking poses remain study constraints. Publication is separate.
