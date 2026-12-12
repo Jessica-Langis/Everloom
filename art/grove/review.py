@@ -5,6 +5,11 @@ from base64 import b64encode
 from playwright.sync_api import sync_playwright
 import sys
 root=Path(__file__).resolve().parent
+from hashlib import sha256
+for line in (root/'approved.sha256').read_text().splitlines():
+    digest,name=line.split()
+    if sha256((root/name).read_bytes()).hexdigest()!=digest:
+        raise ValueError('Approved image changed '+name)
 out=Path(sys.argv[1])
 out.mkdir(exist_ok=True,parents=True)
 html="""<!doctype html><meta charset=utf-8><title>Everloom · The Root Hollow</title>
@@ -33,6 +38,25 @@ for key,file in [('BASE','hollow'),('ATLAS','botany')]:
     html=html.replace("'"+key+"'", "'data:image/png;base64,"+b64encode((root/(file+'.png')).read_bytes()).decode()+"'")
 page=out/'Root-Hollow.html'
 page.write_text(html)
+motion=html[:html.index('const fields=')]+(root/'../../study/weather.js').read_text()+(root/'motion.mjs').read_text()+"""
+const button=document.createElement('button')
+document.querySelector('nav').append(button)
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches, t=0,last=0
+function label(){button.textContent=running?'Pause':'Play'}
+label()
+button.onclick=()=>{running=!running;label()}
+function frame(ms){
+  if(running)t+=(ms-last)/1000
+  last=ms
+  if(running)paint(groveMotion(t,coastalWeather(t)))
+  requestAnimationFrame(frame)
+}
+paint()
+window.sample=seconds=>{running=false;label();paint(groveMotion(seconds,coastalWeather(seconds)))}
+last=performance.now()
+requestAnimationFrame(frame)
+</script>"""
+(out/'Root-Hollow-Motion.html').write_text(motion)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=which('chromium'))
     p=b.new_page(viewport={'width':1671,'height':1080})
@@ -70,3 +94,23 @@ with sync_playwright() as pw:
       })[k])
       return counts
     }"""))
+
+    p.set_content(motion)
+    p.wait_for_function('!!window.sample')
+    p.evaluate('''()=>{
+      const ctx=document.querySelector('canvas').getContext('2d')
+      const read=t=>{sample(t);return new Uint32Array(ctx.getImageData(0,0,1671,941).data.buffer)}
+      const start=read(0)
+      for(const t of [1,3,5,9,14,28,41]){
+        const next=read(t)
+        let moved=0
+        for(let i=0;i<start.length;i++)if(start[i]!==next[i]){
+          const x=i%1671,y=Math.floor(i/1671)
+          if(!((x>880&&x<990&&y<190)||(x>950&&x<1130&&y>405&&y<590)||
+             (x>180&&x<850&&y>610&&y<905)))throw Error('motion outside bounds')
+          moved++
+        }
+        if(!moved)throw Error('no motion')
+      }
+      if(read(0).some((v,i)=>v!==start[i]))throw Error('clock restoration')
+    }''')

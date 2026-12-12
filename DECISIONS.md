@@ -228,3 +228,7 @@ Replace bounded pigment shifts with slow left-to-right travel at an average 1.45
 ## Ancient Grove · 2026-12-12
 
 Owner approved [A · The Root Hollow](studies/grove/README.md) with B’s brook, woodland depth, screened clearing and regeneration. Preserve the oak, reflections and intentional stillness. Production art authorized. The new [first plate](art/grove/README.md) awaits visual review. No approval inferred for release or encounters.
+
+## Ancient Grove production foundation · 2026-12-12
+
+Owner approved the Root Hollow painting from 702f4d2. Protect the original plate and botanical sheet with art/grove/approved.sha256. A standalone environmental motion study follows this approval. Wildlife, motion acceptance and publication remain separate.

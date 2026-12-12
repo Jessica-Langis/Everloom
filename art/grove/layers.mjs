@@ -48,11 +48,14 @@ export function grovePainter(c,base,atlas){
     if(current){
       c.save()
       c.strokeStyle='#ffefd4'
-      c.lineWidth=1.6
-      c.setLineDash([3,8,5,16])
-      c.lineDashOffset=-current
-      c.globalAlpha=.47
-      c.stroke(stream)
+      c.lineCap='round'
+      for(let i=0;i<4;i++){
+        c.lineWidth=1.15+i*.17
+        c.setLineDash([2+i,43+i*4])
+        c.lineDashOffset=-current*(.83+i*.15)-i*13
+        c.globalAlpha=.41+.13*Math.sin(current*.13+i)
+        c.stroke(stream)
+      }
       c.restore()
     }
     if(ripple>0 && ripple<1){
