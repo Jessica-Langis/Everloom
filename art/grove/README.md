@@ -1,0 +1,11 @@
+# G · Root Hollow · Production art v1
+
+![Static plate](hollow.png)
+
+Both PNGs are original image generation outputs. The first adapts studies/grove/A.png using B.png for the far bank. Detail varies from A. The second uses hollow.png as the pigment and botanical reference. Keep both lossless sources and both original studies. The native 1671 × 941 frame fits inside the viewing area without stretching.
+
+Run `python art/grove/review.py /tmp/grove` with Chromium and Python Playwright to build the standalone still and layer review and check bounds and restoration. No changes to the live renderer or saved world.
+
+The manifest and painter in layers.mjs keep the oak, original foliage, timber, original lighting and reflections fixed. Only the additional transparent specimens pivot or change size. Use shelter and local wind at their attachments. Growth and decay here control a seedling and a fungal fruiting body. Larger timber changes require new registered replacements. Shade, stream glints and inlet ripples are separate illustrative passes. Leave most of the pool quiet.
+
+Actors are optional drawing callbacks clipped to habitat windows. Use the hollow for nesting, limb and roots for squirrels, damp margin for frogs, bank for butterflies, open water for dragonflies and the distant gap for deer. Masks are preliminary. Future species work needs foot contacts, concealment and perches tested against actual poses. Keep absence valid and let world conditions drive visits. No encounter schedule, animated animals or time simulation in this art review.

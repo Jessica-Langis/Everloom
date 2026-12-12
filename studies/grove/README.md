@@ -1,6 +1,6 @@
 # G · Ancient Grove · Composition review
 
-Two unapproved, flattened 1672 × 941 image generation studies, 2026-12-12. Both use a 480 px reference from study/art/yard.png for brushwork and palette. See GEOGRAPHY.md for the sheltered feeder stream. Neither study changes the regional view.
+Two original, flattened 1672 × 941 image generation studies, 2026-12-12. Both use a 480 px reference from study/art/yard.png for brushwork and palette. See GEOGRAPHY.md for the sheltered feeder stream. Neither study changes the regional view.
 
 ## A · The Root Hollow
 ![Oak arch and shaded pool](A.png)
@@ -12,4 +12,4 @@ The arch holds the eye close. A nesting cavity, shelf fungi and quiet reflection
 
 The diagonal brook connects the fallen oak to the foreground. Saplings and deadwood show renewal. A longer crossing supports larger animals. The open glade echoes the Homestead clearing. The concealed pool would lie beyond the bend.
 
-Await composition selection before separating layers or testing movement.
+The owner selected A with elements of B. See the [production artwork](../../art/grove/README.md).

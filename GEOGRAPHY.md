@@ -54,3 +54,7 @@ Exact species, climate, palette and motion remain open. Selection permits a smal
 ## Future master scale · owner requirement · 2026-12-12
 
 The finished master tapestry must encompass multiple distinct territories. The Untamed Coast will occupy one part of that wider geography. Preserve its approved composition, internal spatial relationships, sheltered routes, anchors and nested views as a unit. Plan new territory boundaries and transitions separately before expanding the master. The present overlap between master and region is accepted for this stage. This refinement changes neither map.
+
+## G · Ancient Grove intimate view
+
+Under the arch of the hollow oak, the feeder stream emerges from a screened clearing and descends beside fallen wood into a sheltered pool. Its outlet is outside the frame. Retain the regional canopy screen. See [Root Hollow](art/grove/README.md).

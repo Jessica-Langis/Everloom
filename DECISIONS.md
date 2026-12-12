@@ -224,3 +224,7 @@ A lone faint glint left long still intervals across much of the textile. Overlap
 ## Phase 4 · Continuous tapestry clouds · 2026-12-12
 
 Replace bounded pigment shifts with slow left-to-right travel at an average 1.45 native pixels per second. Overlap the original upper sky into a continuous 835-pixel repeat and retain stationary thread detail. Fade into the fixed horizon haze before the ridges and canopy. The bank pattern returns after roughly ten minutes. Use world time so leaving the tapestry does not restart the sky.
+
+## Ancient Grove · 2026-12-12
+
+Owner approved [A · The Root Hollow](studies/grove/README.md) with B’s brook, woodland depth, screened clearing and regeneration. Preserve the oak, reflections and intentional stillness. Production art authorized. The new [first plate](art/grove/README.md) awaits visual review. No approval inferred for release or encounters.
