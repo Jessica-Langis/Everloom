@@ -93,3 +93,11 @@ The three WebP plates in this directory are ImageGen edits of gallery/fold.png m
 In the almanac, choose Homestead and select Arrival, New growth or Roof damage. The last stage retains the vegetation. Switch to Coast or Tapestry to see the corresponding marks. Conditions sample the existing seed-zero world at 0, 1 and 7 elapsed days. Each selection holds the current season while ordinary motion continues. Playing the year keeps the selected condition. These comparisons use no saved history.
 
 The Chromium test freezes motion and checks that all three conditions produce distinct canvas hashes at each depth and that returning to Arrival restores the initial frame.
+
+### Unattended browser checks
+
+Run `python3 engine/endurance_test.py` from the repository root for a 70-second smoke test. For the longer runs use `--seconds 28800` and `--seconds 86400` and redirect stdout to separate logs outside the repository. The script serves only the committed build files from a temporary folder at /Everloom/ and uses a fresh Chromium context at 1920 × 1080. It leaves the director in control, watches view changes, checks that saved age advances with a stable seed, checks cache names and reloads offline at the end. No user data is needed.
+
+The 20-second transition, 90-second dwell and 50-second save checks are conservative test alarms. Review heap samples after warmup for trends. Chromium may bucket these estimates and they omit GPU memory. Check visual integrity, GPU resources and responsiveness separately on the release PC. A short pass cannot establish endurance.
+
+On 2026-12-12, build 0b076db (HTML SHA-256 dcf02a7495ca5686f425d650eb4d4b392be3db9fb0e950ec5b4075eefcf2b008) passed 70.8 seconds locally in headless Chromium 156.0.8078.79. All three views appeared and saves advanced to 30,015 and 60,037 ms. The service worker restored the same world offline. GPU details were not collected.
