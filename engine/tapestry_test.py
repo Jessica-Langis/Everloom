@@ -34,7 +34,11 @@ window.measure=(key)=>{
       changed++
       if(prior && data[i]!==prior[i])moved++
       if(x<33||x>1167||y<43||y>632)border++
-      if(cloth && ((x>352&&x<401&&y>316&&y<356) ||
+      if(key==='wheel'){
+        const dx=x*1672/1200-537,dy=y*941/675-484
+        // Include antialiasing at the rim and along the bridge.
+        if((dx/8.8)**2+(dy/14.6)**2>1 || dy>12+.5*dx)rigid++
+      }else if(cloth && ((x>352&&x<401&&y>316&&y<356) ||
         (x>623&&x<711&&y>412&&y<452) ||
         (x>521&&x<543&&y>425&&y<457) ||
         (x>272&&x<336&&y>188&&y<224) ||
@@ -59,7 +63,7 @@ with sync_playwright() as pw:
     html=Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').read_text()
     p.set_content(html.split('start().catch(')[0]+probe+'</script></html>')
     p.wait_for_function('!!window.measure',timeout=12000)
-    for key in ['off','clouds','sea','surf','river','estuary','falls','grass','fern','flower','tree','sails','weather']:
+    for key in ['off','clouds','sea','surf','river','estuary','falls','grass','fern','flower','tree','sails','wheel','weather']:
         print(key,p.evaluate('key=>measure(key)',key))
     for t in [0,110,243]:
         p.evaluate('t=>show(null,t)',t)

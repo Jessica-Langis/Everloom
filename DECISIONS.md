@@ -212,3 +212,7 @@ The owner removed sequential travel as a requirement. Supersede prior proposals 
 ## Phase 4 · Face grooming timing · 2026-12-12
 
 Compare 1.20×, 1.25× and 1.30× face washing at the same seeded moment. Use 1.25× to retain the pause at the top of the stroke while shortening the steps. Restrict blending to 42 ms at each change between adjacent painted poses. Keep paws down at entry and exit. Vary the spacing between washes within the original action duration. No changes to artwork, habitat, planner, behavior frequencies or other actions.
+
+## Phase 4 · Tapestry waterwheel · 2026-12-12
+
+Turn the master mill spokes clockwise once per 45 world seconds. Reuse the upper half of the woven face opposite itself to keep bridge stones out of the rotating texture. Clip inside the stationary rim and behind the parapet. Leave the tiny side paddles fixed at this scale. Regional mill timing is unchanged.

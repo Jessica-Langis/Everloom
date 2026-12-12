@@ -199,7 +199,33 @@ function wovenBoat(source,x,y,outline,origin,range,period,travel){
   }
 }
 
+// Native textile coordinates. Complete the hidden spokes from the opposite
+// half of the face so the stone parapet never rotates into view.
+function wovenWheel(source){
+  const face=plate(20,32)
+  face.drawImage(source,527,468,20,16,0,0,20,16)
+  face.translate(20,32)
+  face.scale(-1,-1)
+  face.drawImage(source,527,468,20,16,0,0,20,16)
+  const opening=new Path2D()
+  opening.ellipse(0,0,7.8,13.6,0,0,2*Math.PI)
+  const parapet=new Path2D('M-10 -16H10V16L-10 6Z')
+  return (c,t)=>{
+    c.save()
+    c.scale(1200/source.width,675/source.height)
+    c.translate(537,484)
+    c.clip(parapet)
+    c.clip(opening)
+    // Turn in the wheel plane and project back into the fixed oval rim.
+    c.scale(8/14,1)
+    c.rotate(t*2*Math.PI/45)
+    c.drawImage(face.canvas,-17.5,-16,35,32)
+    c.restore()
+  }
+}
+
 export function tapestryMotion(source){
+  const wheel=wovenWheel(source)
   const banks=[
     cloudBank(source,41,47,219,87,.4),
     cloudBank(source,60,109,196,62,1.9),
@@ -219,6 +245,7 @@ export function tapestryMotion(source){
     if(!only || only==='clouds')for(const bank of banks)bank(c,t)
     c.globalAlpha=1
     if(!only || only==='sails')for(const boat of boats)boat(c,t)
+    if(!only || only==='wheel')wheel(c,t)
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){
       if(!only || only===kind)threadFlow(c,t,kind,runs,scene.wind)
