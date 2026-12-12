@@ -1,0 +1,124 @@
+# Decision register
+
+Traceability of the 93 questionnaire decisions. Letters are retained for provenance; summaries capture the selected meaning. This register is a consolidation, not a verbatim transcript. Explicit later clarification takes precedence. Recommendations not explicitly accepted remain proposals.
+
+## Stage 1 — Creative vision (30)
+| # | Selection | Meaning |
+|---|---|---|
+| 1 | A,E,D | Natural world first, creative freedom, pockets of civilization |
+| 2 | A,D | Classical oil painting, miniature living world |
+| 3 | B,D | Bird's-eye view, continuous panoramic tapestry |
+| 4 | C,E | Story-rich regions, expansive frontier |
+| 5 | B,E | Implied human presence, mixed by region |
+| 6 | D + curiosity of E | Overview and discovery, curious observer |
+| 7 | E,D scalable | Expandable tapestry, worlds within worlds |
+| 8 | E,F | Persistent history, independent time scales |
+| 9 | E,F,A,D | Unscripted stories, regional discoveries, ambient wildlife, ecology |
+| 10 | D,F,B,E | Contrasting environments, discoverable motion, quiet life, dynamic periods |
+| 11 | F,D,G,A,B,C | Quiet stories, transformations, rare spectacles, natural events, wildlife, hidden places |
+| 12 | E,B,A,F,H | Untamed wilderness, curiosity, peace, cozy isolation, emotional variety |
+| 13 | A,E,F | Rustic frontier, harmony, no fixed era |
+| 14 | A,B,C,F,G | Untamed beauty, predators, destruction/recovery, reclamation, rare catastrophes; no graphic violence |
+| 15 | F,H,C,B,D | Anticipation, memory, storytelling, naturalist, exploration |
+| 16 | D,C | Pull back and rediscover, nested paintings |
+| 17 | A,D; rest later | Surface and atmosphere first; other subworlds later |
+| 18 | F,A,E | Environment-driven artistry, selective dramatic light, expressive darkness |
+| 19 | B zoomed out; C,D,E,F,G occasionally | Traveling systems, occasional microclimates, consequences, wildlife response, rare phenomena and weather stories |
+| 20 | D,E,G,F | Waterway connections, future subworlds, human relationship, natural force |
+| 21 | A,C,E | Authentic oil paint, rich texture, scale-dependent artistry |
+| 22 | E,C,B | Treasured objecthood, flexible identity, occasionally immersive |
+| 23 | F,B,C | Configurable subtle sound, perspective-dependent |
+| 24 | B,A | Manual exploration, autonomous default |
+| 25 | B | Independent device worlds |
+| 26 | E,F,B | Independent offline progression rates, protected discoveries, continuing existence |
+| 27 | E,F | Blended real inspirations, distinct regional identities |
+| 28 | A,C,F | Detailed territory, vast overview with selective depth, complete initial world |
+| 29 | A,E,F,B; selective C,G | Handcrafted, modular, evolving compositions, procedural life, selective procedural detail and regional assets |
+| 30 | E,A,D,B | Reliability, artistic beauty, captivating moments, lasting discovery (ordered) |
+
+## Stage 2 — World design (30)
+| # | Selection | Meaning |
+|---|---|---|
+| 1 | D + B,C | Beyond the Horizon with mountain-ocean and river connections |
+| 2 | D + C,B | Untamed Coast with frontier and ancient woods |
+| 3 | F + E,B | Coast of Contrasts, coastal frontier, Highland coast |
+| 4 | D,B,H,I | Ancient Grove, Forgotten Homestead, Old River Crossing, Wild Estuary |
+| 5 | D,F | Balanced mosaic, organic proportions |
+| 6 | H; emphasize A,G,C | Diverse ecology, herds, small life, birds |
+| 7 | I; C,B,E,F prominent | Emergent stories: reclamation, nesting, crossing, forest renewal |
+| 8 | B,D,F | Working outpost, seasonal activity, ambiguous history |
+| 9 | F,E,C,D | History in making, unexplained past, layers, natural history |
+| 10 | E,D + A | Interwoven landscapes, layered wilderness, diagonal river journey |
+| 11 | E,D | Hidden depth, habitat contrasts |
+| 12 | B,C,D,E | Variable, discoverable, story-driven, expandable depth |
+| 13 | F,C,D,B; rare E | Integrated atmosphere, weather, celestial, birds, rare above-cloud |
+| 14 | C,D,F,E | Regional seasons, organic transitions, ecology, exceptional years |
+| 15 | D,F,B,E | Maritime activity, unexplored horizon, marine life, coastal change |
+| 16 | C,F,E,B; A for humans | Natural corridors, hidden links, boundary travel, free wildlife; human paths |
+| 17 | F,B,C,D,E | Scale-dependent density, concealed abundance, concentration, seasonal and unpredictable shifts |
+| 18 | C,E,F; selective B,D | Gateways, open canvas, beyond-boundary life; selective distant geography |
+| 19 | H; B,D,F; selective G,E | Contextual detail, wildlife traces, microhabitats, change, selective mysteries/human evidence |
+| 20 | H; G,A,C; selective D | Emergent rarity, coincidences, migrations, ecological spectacles, selective landscape change |
+| 21 | G; C,D,E,F | Protected art, generational landscapes, beautiful recovery, irreplaceable moments, geographic memory |
+| 22 | F; B,C,E; selective D | Believability, compression, grandeur, scale-dependent composition, strict local animal proportions |
+| 23 | B,D,E; selective C,F | Already in motion, established history, staggered discovery, varied beginnings |
+| 24 | G; D,F,E + C | Balanced curiosity, meaningful revisits, serendipity, forgotten corners, favorites; unrestricted manual exploration |
+| 25 | E; C,D,F; B scope | Continuity rules, permanent foundations, inspiration, reserved opportunities; immediate surroundings |
+| 26 | F; A,C,D (heavy D) + E | Distinct scales, unified miniature world, treasured artifact dominant, atmospheric scale |
+| 27 | F then B | Regional painting first, Forgotten Homestead next |
+| 28 | E,F; emphasize B | Timeless isolation, contrasts, beautiful abandonment |
+| 29 | E; C; F | Dissolving materiality, treasured woven border, optional configurable framing |
+| 30 | H; F,A mandatory; E,G emphasis; B,C,D sufficient | Cohesive completion, reliable and beautiful, extensible, depth, convincing foundational systems |
+
+## Stage 3 — Artistic design (30)
+| # | Selection | Meaning |
+|---|---|---|
+| 1 | D,G predominantly; B quiet beauty | Renaissance world landscape, tapestry artistry, pastoral naturalism |
+| 2 | E; heavy F; B simplified; C emphasis | Graduated realism, subject accuracy, recognizable forms, organic painting |
+| 3 | E; B,C,D,F | Scale-dependent brushwork, subject variation, expressive strokes, ornamental rhythm, restraint |
+| 4 | C; D,E | Mixed edges, tapestry clarity, discoverable ambiguity |
+| 5 | G; H,A; selective E | Scale-dependent pigments, environment, historical colors, restrained vibrancy |
+| 6 | E; F,D,G,A | Readability, beautiful night, selective drama, weather, soft daylight |
+| 7 | G; F supports evolution; C,D | Scale-dependent vegetation, decay, character, ecological layering |
+| 8 | G; H,B,C; F supports; selective D,E | Scale-dependent water, environment-specific motion, painterly reflections, evolution, selective force/detail |
+| 9 | G; A,D,F; B,H support; selective C | Scale terrain, sculptural and decorative forms, concealment, organic ecology, geology |
+| 10 | G; C,D,H; A master, B regional, selective E,F | Scale architecture, subordinate, history, modular change, occupancy/details |
+| 11 | G; H mandatory; C,D,I heavy; A,B broad; selective E,F | Scale wildlife, motion-compatible assets, integration, posture, concealment, selective detail/variation |
+| 12 | H; I,B mandatory; A,C,D,E heavy; selective F,G | Scale motion, performance/anatomy, living brushwork, rhythms, stillness, fluidity, selective interaction |
+| 13 | G; B,C,E heavy; A,F support; selective D,H | Scale perspective, decorative overlap/compression, pigment/decreased detail, selective atmosphere |
+| 14 | G; B,C,E heavy; A,F support; selective D,H | Scale hierarchy, distributed discovery, natural paths, negative space, selective shifting attention and unforced attention |
+| 15 | G; D,H,I mandatory; A,B,C heavy; selective E,F | Scale materiality, stable integrated efficient texture, woven/painted subject surfaces, selective age/richness |
+| 16 | G; H,I mandatory; A,B,F heavy; D balance; selective C,E | Permanent border, dissolving modular presentation, botanical/wildlife/world motifs, restraint, rare movement |
+| 17 | I; F,H mandatory; B,D,E heavy; selective A,C,G | Artistic continuity, anchor/performance, transformation/material/stillness, selective zoom/dissolve/context |
+| 18 | G; I mandatory; B,C,D,H heavy; E readability; selective A,F | Scale weather, stable material/performance, evidence/patterns/local/aftermath, selective effects |
+| 19 | I; F,H,J mandatory; A,B,C,G heavy; D,E support | Compositional resilience, beautiful intermediate stages/modularity/performance, gradual crafted layers at scale, succession/memory |
+| 20 | G; E,F,I mandatory; A,B,C,H heavy; D and selective J | Scale seasons, harmony/pigments/performance, individual crafted transitions/overlap, variation |
+| 21 | G; B,C,I mandatory; A,F,H heavy; selective D,E,J | Scale shadows, grounding/consistency/performance, painted colored readable shadows, selective softness/motion/concealment |
+| 22 | J; H,I mandatory; A,B,C,D,G heavy; F support; selective E | Invisible reuse, independent refinement/efficiency, unique and family assets/context/placement/scale, regional variety |
+| 23 | E; F,H,I,J mandatory; A,C,D,G heavy; selective B | Scale display adaptation, anchors/no distortion/performance/device-independent world, protected art/extensions/frame/TV first, controlled crop |
+| 24 | J; E,F,I mandatory; B,D,G,H heavy; selective A,C | Environmental human storytelling, integration/restraint/performance, evidence/ambiguity/scale/persistence, occasional figures/actions |
+| 25 | J; I,F,H mandatory; A,B,C,D heavy; E support; selective G | Perceived continuity, efficiency/natural arrivals/observer independence, spatial/behavior/scale/group continuity, concealment, selective individual persistence |
+| 26 | H; E,J mandatory; B,D,F,I heavy; A protects; selective C,G | Adaptable composition, restrained spectacle/performance, temporary focal points/interactions/aftermath/director, preserve base, selective nested events/imperfect timing |
+| 27 | J; A,G,H mandatory; B,C,E,F heavy; D quality; I improvement | Shared identity, constitution/compatibility/validation, benchmarks/freedom/transitions/extensibility, controlled improvement |
+| 28 | J; F,G,I mandatory; A,B,C,H heavy; E balance; selective D | Richness without clutter, scale/readability/performance, distributed meaningful discovery/context, negative space, ornament |
+| 29 | J; B,C,D,H,I mandatory; A,E,F heavy; G protection; yes to refinement hierarchy | Approval gates, lock/isolate/test/diagnose/reverse, benchmarks/regression/real display, allowed variation; redraw last |
+| 30 | J; A,C,G,H,I mandatory; B,D,F heavy; E support | Living masterpiece, craftsmanship/motion/continuity/sustainability/integrity, historical/natural/quiet beauty, discovery |
+
+## Stage 4 — Technical architecture (3)
+| # | Selection | Meaning |
+|---|---|---|
+| 1 | J; B,C,F,G,I mandatory; A,D,E heavy; H scope | Protected architecture, independent rendering, hierarchy, performance, persistence, local-first; modular art/data; progressive scope |
+| 2 | J; A,C,D,E,I mandatory; B,H heavy; selective F,G | Artwork-first renderer selection, layered/static-dynamic/visible region/multi-resolution/adaptive; GPU/caches; selective shaders/geometry |
+| 3 | J; B,D,E,F,H mandatory; A,C,G heavy; I support | Maintainability, independent layers/IDs/source/manifests/versioning; protected base/families/automation; flatten selectively |
+
+## Subsequent explicit clarifications
+- Initial platform capable PC, browser only, GitHub deployment/source control. Earlier TV-first preference is a composition target, not an initial low-power television runtime requirement.
+- Owner relies heavily on assistant recommendations and requested reduction in questions; remaining routine engineering decisions delegated. Art/geography/motion approval and final acceptance retained.
+- Everloom selected as project name. Separate from Elsewhere until replacement ready.
+
+## Open decisions and assumptions
+- Exact geographic layout, palette, source artwork, species roster, display hardware, browser, renderer/library versions and measured budgets not approved or tested.
+- Proposed stack, rates, storage strategy, manual input mappings, sound default, initial feature granularity and quantitative acceptance targets are engineering proposals, not explicit questionnaire approvals.
+- Rare discovery protection must coexist with observer independence: bias opportunities in simulation, never manipulate an unfolding event from director. Validate this interpretation.
+- First release depth: master + polished regional + Homestead first; other anchors represented regionally. This is a scope reconciliation, not approval of exact asset counts.
+- Offline operation is conditional on successful caching and browser storage availability; export protects against eviction. No promise of native OS screensaver behavior.

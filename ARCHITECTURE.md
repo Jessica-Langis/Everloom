@@ -1,0 +1,47 @@
+# Architecture — proposed engineering baseline
+
+Approved constraints: protected foundations; rendering and simulation independent; hierarchical geography; performance-first execution; persistent state; local-first independence. Artwork-first, modular systems, data-driven expansion, progressive implementation. Rendering: layered 2D, static/dynamic hybrid, visible region only, multi-resolution artwork, adaptive budgets mandatory; GPU and caching emphasized; selective shaders and hidden spatial geometry. Asset architecture: independent layers, stable identifiers, editable originals, manifests, versions mandatory; protected compositions, families and automated preparation emphasized; selective flattening.
+
+## Recommended stack (not validated)
+TypeScript, Vite, PixiJS GPU-accelerated 2D candidate (WebGL baseline; WebGPU optional only after evidence), IndexedDB, service worker, Web Audio, optional Web Workers, Vitest and Playwright. Static GitHub Pages deployment; no server, runtime CDN dependency, API keys or subscriptions. Pin dependencies and use lockfile. Confirm current library versions and browser support at implementation. Do not assume GPU availability: detect capabilities and provide a graceful static-art fallback, clearly reported outside normal viewing. No claim of tested performance yet.
+
+## Logical components
+- Content registry: versioned territory, view, asset, species and behavior manifests; validate IDs and references before loading. Geographic graph independent of renderer.
+- World state: stable entity IDs, seed, clocks, region state, active stories, environmental changes, director history. Runtime objects derive from durable state, not vice versa.
+- Simulation: systems for weather, lighting, ecology, structures, waterways, vegetation, rare event evaluation. Emit typed domain events, avoid cross-system mutation. Independent update rates. Explicit ownership of state.
+- Renderer: static prepared layers and dynamic objects, depth masks, grounded shadows, localized effects and material presentation. Render only visible composition plus bounded transition resources. Cache invalidation localized. No full 3D world required.
+- Director: read-only simulation consumer; scores views and requests transitions. Manual input overrides it. No changing world state to manufacture events.
+- Asset manager: resolution/scale variants, bounded cache and preload, atomic view readiness, recover from context loss and failed resource loads. Preserve previous ready view until next is ready.
+- Persistence: versioned snapshots, transactional writes, last-known-good backup, migration, export/import/reset with explicit controls. Separate content versions from save schema versions.
+- Presentation/audio: independently configurable border, framing, sound, hidden controls, browser fullscreen entered via user gesture. Browser app, not OS screensaver in first release.
+
+## Suggested repository layout
+```
+/docs/                         specifications and decisions
+/src/engine/{render,sim,director,persistence,audio}/
+/src/ui/                       hidden controls and startup/recovery
+/content/{world,views,species,behaviors}/
+/art-source/                    source index; actual large originals may be archived separately
+/assets-runtime/               optimized assets and manifest
+/scripts/                      validation and reproducible asset preparation
+/tests/{unit,integration,browser,visual}/
+/.github/workflows/            checks and Pages deployment
+```
+Large source storage is unresolved: prefer external versioned archive or LFS after checking quotas and access. Track checksums, license/provenance and source-to-runtime mapping. Do not deploy full source artwork. Runtime assets must be reproducible. No secrets or personal local saves in Git.
+
+## Data contracts (illustrative, finalize during implementation)
+- Territory: id, version, climate profile, geographic extents, neighbor gateways, drainage graph, habitat references.
+- View: id, parentId, geographic region, anchor transforms, protected bounds, aspect policy, layers, occlusion and walkable masks, asset variants, supported state transitions.
+- Asset: id, source checksum, runtime variants, scale, pivot, local dimensions, depth/masks, rig or painted states, material profile, provenance, dependencies.
+- Entity/group: stable id, species/type, location, behavior, state seed, story relevance. Use explicit migrations if IDs change; never reuse IDs for unrelated subjects.
+- Save: schemaVersion, contentVersion, worldSeed, clocks, lastUpdate, durable region/entity/story states, director history and preferences. Validate finite values and references. Unknown compatible fields preserved; incompatible save retained and recovery offered.
+
+## Simulation strategy
+Fixed-step or bounded variable-frequency domain updates independent of render frame rate. Proposed starting rates: render 60 fps target, nearby movement 10–30 Hz with interpolation, local behavior 1–5 Hz, distant groups and macro weather slower, long-term changes event-driven or minutes/hours. Rates are tunable hypotheses, not creative requirements. Deterministic seeded randomness where practical; reproducible test clock. Cap catch-up work per frame; no replay of millions of missed ticks. Offline analytically advance or aggregate durable changes, selective clocks and rare-event opportunities. Handle negative clock jumps and long absences. Prioritize rare opportunities while active without making guaranteed spectacles or manipulating ongoing events. Browser throttling/closed tab must not corrupt state. Each browser origin/profile has its own world; multiple tabs should use a single writer or explicit isolation to prevent conflicts. Browser storage may be evicted, so export is important.
+
+Wildlife tiers proposed: ambient aggregated state; persistent group for herds/flocks; persistent story-relevant individuals. Nearby detail materializes consistently from durable location/behavior; avoid visible pop-in, reset or camera-induced behavior. No exhaustive all-world simulation. Terrain masks guide routes; appropriate species movement. Environmental evolution uses prepared modular states and supported combinations; no unsupported automatic art regeneration. Event consequences remain consistent across viewing levels.
+
+## Performance and delivery
+Initial PC model/GPU/browser unknown. Measure on owner's actual machine. Provisional goals: 1080p internal target, 60 fps desired, sustained 30 fps minimum; adaptive resolution and secondary effects only, no distortion, no lost core world behavior. 4K display output may upscale; native 4K not promised. Profile frame time, memory, texture budgets, load/transition latency, storage, long sessions. Set concrete cache/memory budget from prototype evidence. Reduce optional effects before artistic readability; if insufficient, hold beautiful static view or lower internal resolution. Keep current view during prefetch. Use visibility lifecycle, context recovery and bounded worker queues.
+
+GitHub Pages: configure project base path, relative content URLs, CI build/test and deploy workflow, service-worker scope under project path. Precache shell and required release content; optional future territory downloads only after validated manifest. Offline-ready means cache verified, not merely visited. Atomic versioned cache activation; retain compatible prior release while active sessions run. Avoid mixing incompatible app/content versions. Deployment must preserve IndexedDB on same origin/path namespace; changing origin requires export/import. GitHub Pages quotas and artifact size must be verified before release. Source control does not itself provide runtime persistence.
