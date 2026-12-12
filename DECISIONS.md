@@ -117,8 +117,14 @@ Traceability of the 93 questionnaire decisions. Letters are retained for provena
 - Everloom selected as project name. Separate from Elsewhere until replacement ready.
 
 ## Open decisions and assumptions
-- Exact geographic layout, palette, source artwork, species roster, display hardware, browser, renderer/library versions and measured budgets not approved or tested.
+- Detailed contours within the approved layout, palette, source artwork, species roster, display hardware, browser, renderer/library versions and measured budgets not approved or tested.
 - Proposed stack, rates, storage strategy, manual input mappings, sound default, initial feature granularity and quantitative acceptance targets are engineering proposals, not explicit questionnaire approvals.
 - Rare discovery protection must coexist with observer independence: bias opportunities in simulation, never manipulate an unfolding event from director. Validate this interpretation.
 - First release depth: master + polished regional + Homestead first; other anchors represented regionally. This is a scope reconciliation, not approval of exact asset counts.
 - Offline operation is conditional on successful caching and browser storage availability; export protects against eviction. No promise of native OS screensaver behavior.
+
+## Geographic approval · 2026-12-12
+
+The owner selected [A · The Sheltered Fold](GEOGRAPHY.md) with three selective additions from B. Broaden the estuarine habitat mosaic, extend exposed coastal grassland and suggest a grander coast with distant wilderness. Preserve layered concealment, the secluded Grove, the partially hidden Homestead and distributed discovery above all three additions. The archived drawings remain unchanged. Reopening this foundation requires owner approval.
+
+Phase 2 is authorized for a bounded Forgotten Homestead study. Technique, art, motion and target-PC acceptance remain open. No production asset expansion is authorized by this decision.

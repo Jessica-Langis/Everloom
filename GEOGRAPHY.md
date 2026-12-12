@@ -1,4 +1,16 @@
-# Untamed Coast · layout review
+# Untamed Coast · approved foundation
+
+**The Sheltered Fold** is the owner's selection. A governs whenever the two studies conflict. The original sketches below are preserved as proposals. Read the following changes over A before using its diagram.
+
+- Widen the Wild Estuary **seaward** of E. Let the narrow freshwater reach open into reed margins, brackish side channels, exposed mud and a low sand spit. Keep one readable outlet, the sheltered cove and the upstream bridge. Tides may change exposed banks within that footprint.
+- Carry the eastern pasture over the southern saddle onto a long exposed grass shelf above the southwestern headland. Keep the ridge between that wind and the yard. The herd route can slip behind the crest without following the human lane.
+- Look northwest past the hooked headland to successive, paler coastal cliffs and distant untracked uplands. Leave open water between them. Keep their contrast lower than the near folds. B's south-facing bay and exposed farm are excluded.
+
+**Continuity check.** Keep the Grove stream screened by canopy, the roof break just visible and the gate hidden until the closer view. Preserve A's join, bridge, sill and lane direction across depths. If the coast draws attention away from these discoveries, reduce distant detail before changing terrain. Exact contours and species remain provisional.
+
+---
+
+## Original proposals · archived for comparison
 
 **Phase 1 · awaiting owner selection.** I recommend A for the way the land gradually reveals the abandoned farm. Choose B if you want the changing waterline to be the first thing you notice.
 
