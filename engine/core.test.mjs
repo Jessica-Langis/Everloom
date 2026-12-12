@@ -351,3 +351,22 @@ test('automatic routes include skips, revisits and varied holds with no forced c
   assert.ok(routes.size>=10 && lingered)
   assert.equal(jumps.size,6)
 })
+
+import {faceWash} from './hare-painter.mjs'
+
+test('face wash advances at 1.25x and always enters and exits paws down',()=>{
+  for(const tempo of [.75,.96,1,1.22]){
+    for(let duration=4;duration<=13;duration+=.13){
+      for(const t of [0,duration-.001]){
+        assert.deepEqual(faceWash(t,duration,tempo),{from:3,to:3,mix:0})
+      }
+      for(let t=0;t<duration;t+=1/60){
+        const p=faceWash(t,duration,tempo)
+        assert.ok(p.mix>=0 && p.mix<=1 && Math.abs(p.from-p.to)<=1)
+      }
+    }
+    for(const [t,pose] of [[.3,3],[1.08,4],[1.46,5],[1.76,4],[2.03,3]]){
+      assert.equal(faceWash(t/(1.25*tempo),9,tempo).from,pose)
+    }
+  }
+})

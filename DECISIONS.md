@@ -208,3 +208,7 @@ The master is an observation destination. Keep its approved artwork intact and a
 ## Phase 4 · Nonlinear director · 2026-12-12
 
 The owner removed sequential travel as a requirement. Supersede prior proposals that favor hierarchy traversal. Support any ready pair and indefinite stays. Keep adjacent keyboard shortcuts, immediate manual overrides and automatic observation. Use endpoint-only composition and acoustic blending. One extra full-size buffer costs about 8 MiB of raw pixels, allocated on first travel. Manual redirects briefly retain the outgoing frame while the new destination continues to evolve. The regional painting is never required between the tapestry and yard. See DIRECTOR.md and ARCHITECTURE.md.
+
+## Phase 4 · Face grooming timing · 2026-12-12
+
+Compare 1.20×, 1.25× and 1.30× face washing at the same seeded moment. Use 1.25× to retain the pause at the top of the stroke while shortening the steps. Restrict blending to 42 ms at each change between adjacent painted poses. Keep paws down at entry and exit. Vary the spacing between washes within the original action duration. No changes to artwork, habitat, planner, behavior frequencies or other actions.

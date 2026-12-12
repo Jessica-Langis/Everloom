@@ -703,7 +703,44 @@ const fieldPoses=[
   [76,426,249,385,805],[489,419,261,392,805],[891,423,261,388,805],
   [42,962,341,243,1197],[433,924,373,282,1197],[916,827,215,381,1198]
 ]
+// Speed affects the painted face wash only. Leave room to lower both paws
+// before the planner changes behavior, even on short grooming visits.
+function faceWash(elapsed,duration,tempo){
+  const rate=1.25*tempo
+  const cycle=Math.floor(elapsed*rate/2.6)
+  const start=(cycle*2.6+.94+.16*Math.sin(cycle*2.4))/rate
+  const rest={from:3,to:3,mix:0}
+  if(start+.96/rate+.14>duration)return rest
+  const t=elapsed-start
+  const poses=[3,4,5,4,3]
+  for(let i=0;i<4;i++){
+    const u=(t-[0,.32,.66,.96][i]/rate)/.042+.5
+    if(u<0)return {from:poses[i],to:poses[i],mix:0}
+    if(u<1)return {from:poses[i],to:poses[i+1],mix:u*u*(3-2*u)}
+  }
+  return rest
+}
+
+// Mix premultiplied pixels for just the handoff. No mesh or shape tween.
+// Align feet in a fixed local box, using the same pivot as settled frames.
+function washBuffer(){
+  const image=plate(261,386),shadow=plate(261,386)
+  const pose={image:image.canvas,shadow:shadow.canvas,ground:379}
+  return (a,b,mix)=>{
+    for(const [g,key] of [[image,'image'],[shadow,'shadow']]){
+      g.clearRect(0,0,261,386)
+      g.globalCompositeOperation='lighter'
+      g.globalAlpha=1-mix
+      g.drawImage(a[key],(261-a.image.width)/2,379-a.ground)
+      g.globalAlpha=mix
+      g.drawImage(b[key],(261-b.image.width)/2,379-b.ground)
+    }
+    return pose
+  }
+}
+
 function fieldHare(sheet){
+  let wash
   const extra=fieldPoses.map(([x,y,w,h,ground])=>{
     const g=plate(w,h)
     g.drawImage(sheet,x,y,w,h,0,0,w,h)
@@ -732,8 +769,12 @@ function fieldHare(sheet){
       const nibble=Math.sin(beat*2.3)+.6*Math.sin(beat*3.9)
       pose=extra[Math.min(elapsed,left)<.32?2:nibble>.83?0:1]
     }else if(kind==='groom'){
-      const sweep=beat%2.6
-      pose=extra[3+(sweep<.94?0:sweep<1.26?1:sweep<1.6?2:sweep<1.9?1:0)]
+      const {from,to,mix}=faceWash(elapsed,a.end-a.start,a.tempo)
+      pose=extra[from]
+      if(mix){
+        wash??=washBuffer()
+        pose=wash(pose,extra[to],mix)
+      }
     }else if(kind==='dig'){
       pose=extra[7]
     }
