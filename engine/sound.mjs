@@ -1,12 +1,13 @@
 // Procedural sound only. No context or samples until the listener opts in.
-export function levels(depth,seconds,wind) {
+export function levels(depth,seconds,wind,rain=0,damp=0) {
   const yard=Math.max(0,depth-1)
   const coast=1-Math.abs(depth-1)
   const swell=.5+.32*Math.sin(seconds*.75)+.18*Math.sin(seconds*1.19)
   return [
     (.16+.13*coast-.13*yard)*(.38+swell),
     (.048+.064*coast+.035*yard)*(.7+wind),
-    (.006+.052*yard)*(.35+wind)
+    (.006+.052*yard)*(.35+wind),
+    (.042+.045*yard)*rain+.008*yard*damp
   ]
 }
 
@@ -17,7 +18,7 @@ export function ambience(button) {
     master=context.createGain()
     master.gain.value=0
     master.connect(context.destination)
-    voices=[185,560,3200].map((hz,i)=>{
+    voices=[185,560,3200,1650].map((hz,i)=>{
       const source=context.createBufferSource()
       const buffer=context.createBuffer(2,context.sampleRate*(5+i),context.sampleRate)
       for(let channel=0;channel<2;channel++){
@@ -63,7 +64,7 @@ export function ambience(button) {
   return (depth,scene)=>{
     if(!enabled || context.currentTime-last<.1) return
     last=context.currentTime
-    const mix=levels(depth,scene.seconds,scene.wind)
+    const mix=levels(depth,scene.seconds,scene.wind,scene.rain,scene.damp)
     voices.forEach((gain,i)=>gain.setTargetAtTime(mix[i],last,.18))
   }
 }

@@ -1,3 +1,4 @@
+import {rainfall} from './rainfall.mjs'
 import {coastalWeather} from '../study/weather.js'
 
 // Each window has room for an entire crossing including both offscreen ends.
@@ -14,12 +15,13 @@ export function crossing(seed,window) {
   const bits=variation(seed,window)
   const approach=window*windowSeconds+2+bits%16
   const gust=coastalWeather(approach).gust(280)
-  const exposed=gust>.66
-  const start=approach+(exposed?4:0)
+  const wet=rainfall(seed,approach).rain>.45
+  const exposed=gust>.66 || wet
+  const start=approach+(wet?9:exposed?4:0)
   const pause=exposed?0:4+((bits>>>8)%6)
   const stop=6+((bits>>>16)%5)
   const pace=exposed?.51:.56+((bits>>>20)%7)*.01
-  return {start,pause,stop,pace,end:start+17*pace+pause}
+  return {start,wet,pause,stop,pace,end:start+17*pace+pause}
 }
 
 export function wildlife(seed,seconds) {
@@ -28,6 +30,7 @@ export function wildlife(seed,seconds) {
   const active=seconds>=visit.start && seconds<visit.end
   const next=seconds<visit.end?visit:crossing(seed,window+1)
   return {
+    ...rainfall(seed,seconds),
     leaf:fallingLeaf(seed,seconds),
     hare:active?{...visit,elapsed:seconds-visit.start}:null,
     arrival:next.start-seconds,

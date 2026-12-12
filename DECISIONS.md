@@ -158,3 +158,7 @@ Build on the approved Canvas 2D studies using browser modules, a read-only obser
 ## Phase 4 · coastal rhythms · 2026-12-12
 
 Use time-addressable visit windows for the hare and falling leaf. Both sample the existing coastal gusts. This keeps activity independent of camera choice and permits constant-time reconstruction. The short intervals are provisional observation settings. Sound is opt-in per load, synthesized locally and mixed by viewing depth. No save migration or new artwork is required. The timing of hare visits changes from the previous build while the original art studies retain their reference motion.
+
+## Phase 4 · Passing Showers · 2026-12-12
+
+A shared time-based rainfall model now drives atmospheric changes, ground moisture, pool rings, sound and the hare's approach. The clock and seed already in version 1 saves suffice. No migration, new species or modifications to the approved source paintings are needed. Rain effects and timings are provisional. The separate review clip uses a fixed world and camera to make the event visible without changing live history.

@@ -1,3 +1,4 @@
+import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
 import {createPainter} from '../study/paint.js'
 import {cloudShadow,coastalWeather} from '../study/weather.js'
@@ -23,7 +24,7 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
-  const state={weather:true,rig:true,paintLeaf}
+  const state={weather:true,rig:true,paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
 
   function landscape(index,scene){
@@ -38,13 +39,14 @@ export function renderer(canvas,art) {
     }
   }
 
-  return (depth,scene)=>{
+  function draw(depth,scene){
+    state.conditions=scene
     const t=scene.seconds
     state.visit=scene.hare
     state.leaf=scene.leaf
     state.roof=scene.roof
     state.growth=scene.growth
-    if(depth===2) return paint(t,0,0)
+    if(depth===2) return paint(t,0,scene.rain*.42)
     const index=Math.floor(depth)
     const u=depth-index
     const mix=u*u*(3-2*u)
@@ -52,7 +54,7 @@ export function renderer(canvas,art) {
     const [nx,ny]=views[index+1].anchor
     const move=Math.min(1,2*mix)
     const scale=1+move*(views[index].zoom-1)
-    if(index===1 && mix>0) paint(t,0,0)
+    if(index===1 && mix>0) paint(t,0,scene.rain*.42)
     ctx.setTransform(2.4,0,0,2.4,0,0)
     ctx.save()
     ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
@@ -68,5 +70,10 @@ export function renderer(canvas,art) {
     ctx.globalAlpha=index===0?1:1-mix
     cloudShadow(ctx,coastalWeather(t).centre)
     ctx.globalAlpha=1
+  }
+
+  return (depth,scene)=>{
+    draw(depth,scene)
+    precipitation(ctx,depth,scene)
   }
 }

@@ -50,3 +50,13 @@ These are accelerated demonstration timings. One crossing is scheduled per 44-se
 Run the audio check on the packaged HTML with `python3 engine/sound_test.py /tmp/everloom/site/index.html`. It instruments the audio graph in Chromium to verify silent start, measurable output, suspension, resume and silent reload. Listening quality on real speakers remains a subjective review.
 
 All ten Node checks passed in this iteration. Chromium also passed the offline update and recovery suite, standalone observation and manual hold, audio graph checks, and the original quick study, motion and weather checks. This run did not benchmark frame pacing.
+
+## Passing Showers · Phase 4
+
+A seeded hourly pattern shifts the likelihood, intensity and duration of showers. Each four-minute window can contain a 52–104 second shower or remain clear. Rain builds for 15 seconds and fades over 20. The ground and pool retain traces for up to 130 more seconds. These accelerated timings are provisional. The two most recent windows completely determine current conditions, even after an extended absence.
+
+The tapestry uses changes in atmospheric light. Closer views resolve wind-driven drops. In the yard, watch the pool for overlapping rings. Strong rain at the hare's approach delays it by nine seconds and removes its listening pause. A crossing already in progress keeps its timing. Sound remains off until enabled. A fourth noise band follows the rain and lingers quietly near the wet pool.
+
+Run `python3 engine/shower_preview.py /tmp/Passing-Showers.mp4` for a silent 26-second review clip. It samples seed zero at world seconds 99–125 and moves from the regional view into the yard. The clip uses the original PNGs and a scripted camera. It neither opens the live database nor forces weather in the running world.
+
+All 14 Node checks passed, including a full simulated day and 1,440 window boundaries. Packaged Chromium tests passed for manual and autonomous viewing, audio activation and muting, offline reload, shared identity, recovery and updates. No new target-device performance measurements were taken.

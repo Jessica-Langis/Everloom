@@ -72,7 +72,8 @@ test('visits stay inside their window and gusts shorten exposed crossings',()=>{
     assert.equal(wildlife(23,v.start-.01).hare,null)
     assert.equal(wildlife(23,v.end).hare,null)
     assert.equal(wildlife(23,v.start).hare.elapsed,0)
-    if(v.pause===0) assert.ok(coastalWeather(v.start-4).gust(280)>.66)
+    if(v.wet) assert.equal(v.pause,0)
+    else if(v.pause===0) assert.ok(coastalWeather(v.start-4).gust(280)>.66)
     else assert.ok(coastalWeather(v.start).gust(280)<=.66)
     stops.add(v.pause?v.stop:0)
   }
@@ -121,4 +122,53 @@ test('wind carries a leaf into the pool with a continuous landing',()=>{
     landings++
   }
   assert.ok(landings>0 && landings<50)
+})
+
+import {rainfall} from './rainfall.mjs'
+
+test('showers remain bounded and continuous across schedule boundaries',()=>{
+  for(const seed of [0,1,42,0xffffffff]){
+    for(let t=0;t<86400;t+=240){
+      const a=rainfall(seed,t-.001)
+      const b=rainfall(seed,t+.001)
+      for(const key of ['rain','damp']){
+        assert.ok(a[key]>=0 && a[key]<=1)
+        assert.ok(Math.abs(a[key]-b[key])<.0001)
+      }
+    }
+  }
+})
+
+test('a simulated day includes dry breaks, rain and lingering wet ground',()=>{
+  let wet=0,dry=0,clearing=0
+  for(let t=0;t<86400;t++){
+    const {rain,damp}=rainfall(42,t)
+    assert.ok(rain>=0 && rain<=1 && damp>=0 && damp<=1)
+    if(rain) wet++
+    else if(damp) clearing++
+    else dry++
+  }
+  assert.ok(wet && dry && clearing)
+})
+
+test('a downpour delays the hare and removes the listening pause',()=>{
+  const visit=crossing(0,2)
+  const approach=visit.start-9
+  assert.ok(rainfall(0,approach).rain>.45)
+  assert.equal(wildlife(0,approach+5).hare,null)
+  assert.equal(wildlife(0,visit.start).hare.pause,0)
+  const world=advance(createWorld(0,0),109000)
+  const scene=observe(world)
+  assert.ok(scene.rain>.45 && scene.hare)
+  assert.deepEqual(scene,observe(recover(JSON.stringify(world),null).world))
+  assert.deepEqual(scene,observe(advance(advance(createWorld(0,0),45000),109000)))
+})
+
+test('the pool dries after the shower and the rain channel falls silent',()=>{
+  const during=rainfall(0,99)
+  const after=rainfall(0,125)
+  assert.ok(during.rain>.8 && after.rain===0 && after.damp>.5)
+  const gain=(state)=>levels(2,100,.5,state.rain,state.damp)[3]
+  assert.ok(gain(during)>gain(after) && gain(after)>0)
+  assert.equal(gain(rainfall(0,255)),0)
 })
