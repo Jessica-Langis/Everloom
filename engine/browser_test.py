@@ -88,19 +88,26 @@ def exercise(browser, url, site):
       const registration=await navigator.serviceWorker.ready
       await registration.update()
       const w=registration.installing || registration.waiting
-      if(!w)return 'redundant'
+      if(!w)return 'no worker'
       return await new Promise(resolve=>{
         function check(){if(['installed','redundant'].includes(w.state))resolve(w.state)}
         w.onstatechange=check
         check()
       })
     }"""
-    assert page.evaluate(update)=='redundant'
+    rejected=page.evaluate(update)
+    assert rejected=='redundant', rejected
+    # Verify the previous cache in isolation. An online reload also triggers
+    # installed.update(), which can coalesce with the next explicit update.
+    context.set_offline(True)
     page.reload()
     ready(page)
+    assert page.locator('html').get_attribute('data-revision') is None
+    context.set_offline(False)
     html.write_bytes(html.read_bytes().replace(b'<html lang="en"',b'<html lang="en" data-revision="2"'))
     worker.write_text(original.replace(digest,hashlib.sha256(html.read_bytes()).hexdigest()))
-    assert page.evaluate(update)=='installed'
+    staged=page.evaluate(update)
+    assert staged=='installed', staged
     assert page.locator('html').get_attribute('data-revision') is None
     page.close()
     page=context.new_page()
