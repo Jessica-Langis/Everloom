@@ -2,7 +2,9 @@
 
 *An ever-evolving world woven into a timeless work of art.*
 
-Planning baseline for a living historical tapestry, independently developed as eventual replacement for Elsewhere. Browser on capable PC; GitHub Pages planned. No application code, final art, deployment or tests exist in this package.
+Everloom is a living historical tapestry in development. Open the standalone [index.html](index.html) after downloading it, or serve the repository root over HTTPS for offline support.
+
+For GitHub Pages, use the main branch and / (root). After changing the engine or its assets, run `python3 engine/build.py .` with FFmpeg installed and commit `index.html` and `sw.js` together. The worker verifies the exact HTML bytes, so keep `.nojekyll` in place.
 
 ## Read in order
 - [VISION](VISION.md): approved product constitution.
