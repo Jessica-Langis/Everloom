@@ -1,6 +1,6 @@
 # Everloom · Phase 4 browser slice
 
-The woven coast opens first. The observer can linger when little changes. Tap the painting or press **M** for controls. Select a view, press **1–3** or use **← / →** to take over. **Home** returns to the tapestry. **Observe** or **A** resumes autonomous viewing. **Escape** hides the controls. The world keeps moving in manual mode.
+The woven coast opens first. The observer can linger when little changes. Tap the painting or press **M** for controls. Select a view, press **1–4** or use **← / →** to take over. **Home** returns to the tapestry. **4** or **End** selects the Ancient Grove. **Observe** or **A** resumes autonomous viewing. **Escape** hides the controls. The world keeps moving in manual mode.
 
 ## Run and package
 

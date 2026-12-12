@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     # and test autonomous scoring with a controlled clock in the Node suite.
     page.keyboard.press('End')
     page.wait_for_selector('canvas[data-view=transition]',timeout=3000)
-    page.wait_for_selector('canvas[data-view=homestead]',timeout=12000)
+    page.wait_for_selector('canvas[data-view=grove]',timeout=12000)
     print('Direct manual departure, hidden controls and arrival verified')
     page.keyboard.press('Home')
     page.wait_for_selector('canvas[data-view=tapestry]')

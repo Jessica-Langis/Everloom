@@ -53,3 +53,7 @@ The destination catalog separates stable geographic IDs and alignment metadata f
 The navigation module tracks a settled index or a trip with two endpoints and normalized time. No intermediate view is required, even between levels 4 and 2. Only common landmark endpoints use anchor alignment and uniform scale. Other pairs dissolve directly. The live compositor renders both endpoints from the same simulation sample with a single reusable 1920 × 1080 scratch surface. A redirected trip uses the current frame as its outgoing layer. Sound blends endpoint levels without visiting skipped soundscapes. Fractional depth in the study renderer remains available for scripted reference tests only.
 
 No save migration or new persistence dependency. Viewing history, trips and cooldowns are session-local. Input changes observation only. A new landmark requires its own art and renderer support before it is marked ready.
+
+### Ancient Grove integration
+
+Grove and Homestead share level 3. The Grove has its own landmark and uses direct dissolves to all other views. The transient observation exposes the existing world seed. Species plans and local weather sample that seed and world time independently of camera history. The production bundle excludes review clocks and bookmarks. Only active endpoints paint. Grove rain, dampness and sound use canopy attenuation. The save format stays at version 1.

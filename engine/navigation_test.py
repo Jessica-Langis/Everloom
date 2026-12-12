@@ -55,8 +55,8 @@ with sync_playwright() as pw:
     html=Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').read_text()
     p.set_content(html.split('start().catch(')[0]+probe+'</script></html>')
     p.wait_for_function('!!window.pose')
-    for a in range(3):
-        for z in range(3):
+    for a in range(4):
+        for z in range(4):
             if a!=z:
                 p.evaluate('([a,z])=>checkPair(a,z)',[a,z])
     p.evaluate('redirect()')
@@ -64,4 +64,4 @@ with sync_playwright() as pw:
         p.evaluate('u=>pose(u)',n/100)
         p.screenshot(path=f'/tmp/jump-{n}.png')
     b.close()
-    print('All six directed pairs, exact arrivals and interruption continuity passed')
+    print('All twelve directed pairs, exact arrivals and interruption continuity passed')

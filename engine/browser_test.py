@@ -56,6 +56,10 @@ def exercise(browser, url, site):
     page.keyboard.press('ArrowRight')
     page.wait_for_selector('canvas[data-view=homestead]')
     assert page.locator('#auto').get_attribute('aria-pressed')=='false'
+    page.keyboard.press('4')
+    page.wait_for_selector('canvas[data-view=grove]')
+    page.keyboard.press('1')
+    page.wait_for_selector('canvas[data-view=tapestry]')
     page.keyboard.press('a')
     assert page.locator('#auto').get_attribute('aria-pressed')=='true'
     print('Shared world, manual controls and observer resume passed')

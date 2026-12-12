@@ -5,6 +5,10 @@ export function levels(depth,seconds,wind,rain=0,damp=0) {
     const b=levels(depth.to,seconds,wind,rain,damp)
     return a.map((value,i)=>value+(b[i]-value)*depth.mix)
   }
+  if(depth===3){
+    const [,air,leaves,water]=levels(2,seconds,wind,rain,damp)
+    return [0,.6*air,.85*leaves,.55*water]
+  }
   const yard=Math.max(0,depth-1)
   const coast=1-Math.abs(depth-1)
   const swell=.5+.32*Math.sin(seconds*.75)+.18*Math.sin(seconds*1.19)

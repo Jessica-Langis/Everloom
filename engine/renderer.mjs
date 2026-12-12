@@ -9,11 +9,18 @@ import {paintLeaf} from './leaf.mjs'
 import {createPainter} from '../study/paint.js'
 import {cloudShadow,coastalWeather} from '../study/weather.js'
 
+import {grovePainter} from '../art/grove/layers.mjs'
+import {groveMotion} from '../art/grove/motion.mjs'
+import {groveActors} from '../art/grove/visitors.mjs'
+import {pondActors} from '../art/grove/pool.mjs'
+
+const groveFiles=['hollow','botany','visitors','turn','pool']
 export async function loadPaintings() {
   const files={forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  for(const name of groveFiles)files[name]=name
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
-    const path=['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
+    const path=groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
@@ -28,6 +35,7 @@ export function renderer(canvas,art) {
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
+  const hollow=grovePainter(ctx,art.hollow,art.botany)
   const textile=tapestryMotion(art.coast)
   const motion=coastMotion(art.fold)
   let transition
@@ -99,6 +107,18 @@ export function renderer(canvas,art) {
   }
 
   return (depth,scene)=>{
+    if(views[depth]?.id==='grove'){
+      const {seconds:t,seed}=scene
+      const scale=Math.max(canvas.width/art.hollow.width,canvas.height/art.hollow.height)
+      ctx.save()
+      ctx.setTransform(scale,0,0,scale,0,(canvas.height-scale*art.hollow.height)/2)
+      hollow({...groveMotion(t,coastalWeather(t)),actors:{
+        ...groveActors(art.visitors,art.turn,seed,t),...pondActors(art.pool,seed,t)
+      }})
+      ctx.restore()
+      precipitation(ctx,2,{...scene,rain:.38*scene.rain,damp:.75*scene.damp})
+      return
+    }
     draw(depth,scene)
     if(depth>=1)precipitation(ctx,depth,scene)
     else if(depth>0){

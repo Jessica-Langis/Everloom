@@ -248,3 +248,7 @@ Owner approved proceeding with the pool study. Keep encounters optional, with sh
 ## Woodland pool study approval · 2026-12-12
 
 The owner approved the frog, dragonfly, butterfly, distant deer and contact ripple study at 496d47c. Preserve the artwork and encounter settings as the integration reference. The deer uses a single pose behind grass. Integration and release remain separate.
+
+## Ancient Grove integration · 2026-12-12
+
+Add the approved Grove studies as destination 4 at level 3. No new registration point was approved for the Grove in the wider paintings, so use a 2.4-second dissolve. Let the observer stay for at least 22 seconds before reconsidering. Keep original studies and verify five source hashes at build time. Ship quality 90 WebP copies with the page. Preloading costs about 2.8 MB more HTML and 30 MiB of decoded image data to keep first travel free of fetches. Original poses and current movement limitations carry through.

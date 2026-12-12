@@ -46,7 +46,7 @@ test('manual selection holds indefinitely and resumed visits cover all depths',(
     camera.tick(1,camera.target,frame)
     visits.add(camera.target)
   }
-  assert.equal(visits.size,3)
+  assert.equal(visits.size,views.length)
 })
 
 test('travel consumes no destination dwell time',()=>{
@@ -349,7 +349,7 @@ test('automatic routes include skips, revisits and varied holds with no forced c
     routes.add(route)
   }
   assert.ok(routes.size>=10 && lingered)
-  assert.equal(jumps.size,6)
+  assert.equal(jumps.size,views.length*(views.length-1))
 })
 
 import {faceWash} from './hare-painter.mjs'

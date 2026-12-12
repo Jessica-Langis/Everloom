@@ -22,7 +22,7 @@ export function observe(world) {
   const {seed,age} = world
   const seconds=age / 1000 + seed % 997
   const scene={
-    seconds,
+    seed,seconds,
     ...wildlife(seed,seconds),
     growth: age >= (24 + seed % 24) * HOUR,
     roof: age >= (168 + seed % 72) * HOUR

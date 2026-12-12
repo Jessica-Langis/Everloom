@@ -1,4 +1,17 @@
 import {heronPose} from './heron.mjs'
+import {tit,red} from '../art/grove/visitors.mjs'
+import {poolLife} from '../art/grove/pool.mjs'
+
+const residents=[tit,red,...Object.values(poolLife)]
+function groveInterest(scene){
+  // Ignore visits likely to finish before the dissolve completes.
+  let score=0
+  for(const species of residents){
+    const visitor=species.sample(scene.seed,scene.seconds+2.4)
+    if(visitor && visitor.end>scene.seconds+3.5)score+=.115
+  }
+  return Math.min(.22,score)+.05*scene.wind+.035*scene.damp
+}
 // The list orders manual arrow navigation only. All entries are selectable.
 // Optional shared landmarks define alignment, never a required itinerary.
 export const views=[
@@ -12,5 +25,7 @@ export const views=[
   {id:'homestead',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
     dwell:16,appeal:.49,activity:s=>(s.hare?.to ? .19 : s.hare ? .12 : 0)+
       (s.leaf ? .12 : 0)+.08*s.rain+.06*Number(Boolean(s.insects?.length)),
-    evidence:s=>Number(s.growth)+Number(s.roof)}
+    evidence:s=>Number(s.growth)+Number(s.roof)},
+  {id:'grove',level:3,landmark:'grove',scale:2.41,
+    dwell:22,appeal:.51,activity:groveInterest}
 ]

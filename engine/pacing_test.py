@@ -26,7 +26,7 @@ with sync_playwright() as pw:
             return [timings[59],timings[113],timings.at(-1)].map(n=>n.toFixed(1))
           }</script>""")
         p.wait_for_function('!!window.sample')
-        for depth in [0,1,2]:
+        for depth in [0,1,2,3]:
             print(browser.version,name,depth,p.evaluate('d=>sample(d)',depth),flush=True)
         p.close()
     browser.close()
