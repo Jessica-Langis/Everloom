@@ -170,3 +170,7 @@ Introduce a 28-day seasonal study in three patches along the Homestead verge. Th
 ## Phase 4 · Coast through the year · 2026-12-12
 
 The owner approved Changing Seasons at d9b780e. Retain that Homestead study and its clock. Extend the experiment to the exposed coastal grass and woodland, using the approved Coast painting as summer. The Tapestry stays unchanged. Keep new seasonal plates separate and confine their contribution to feathered regions. This preserves the original composition and permits independent replacement at the cost of extra image data and some overlapping branch detail between seasons. These Coast edits remain a study pending visual review. Full seasonal production remains on hold.
+
+## Phase 4 · A Year on the Coast approved · 2026-12-12
+
+The owner approved the seasonal Coast and Homestead study at acd0a6e. Preserve the original summer painting and the regional woodland and grass masks as the seasonal visual baseline. The approval covers the reviewed study. Full production and release remain separate gates.
