@@ -1,3 +1,4 @@
+import {resident,departure} from '../../engine/resident.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 
 const ease=u=>u*u*(3-2*u)
@@ -9,11 +10,14 @@ export const tit=excursionEngine({
   plan(ctx){
     if(ctx.random()<.25)return
     dwell(ctx,{hidden:true},1,44)
-    const frame=ctx.choose([[0,4],[2,1]])
+    const bird=resident(ctx.seed,'hollow','tit',731)
+    const day=departure(ctx,bird)
+    if(day.shelter)return
+    const frame=ctx.choose([[0,4],[2,day.nesting?1+bird.preference*2:0]])
     dwell(ctx,{frame,rise:1},.4,.45)
     dwell(ctx,{frame},1,4)
     if(!frame && ctx.random()<.7)dwell(ctx,{frame:1},.6,3)
-    dwell(ctx,{frame:0,rise:-1},.35,.36)
+    dwell(ctx,{frame,rise:-1},.35,.36)
   },
   pose(a,u){
     return {lift:a.rise?ease(a.rise>0?u:1-u):1}
@@ -26,13 +30,23 @@ export const red=excursionEngine({
   plan(ctx){
     if(ctx.random()<.31)return
     dwell(ctx,{hidden:true},2,87)
-    const limb=ctx.random()<.45
+    const squirrel=resident(ctx.seed,'oak','red',971)
+    const day=departure(ctx,squirrel)
+    if(day.shelter)return
+    const limb=ctx.random()<.34+.31*squirrel.preference-.42*day.mast*day.hunger
     const x=limb?510+ctx.random()*36:534+ctx.random()*55
     const site={limb,x}
     dwell(ctx,{...site,travel:1},1.45,.65)
     dwell(ctx,{...site,frame:4},.5,2)
-    const frame=limb?5:ctx.choose([[3,2],[5,3]])
-    dwell(ctx,{...site,frame},1.4,6)
+    const gather=!limb && ctx.random()<day.mast*(.4+day.hunger)
+    if(gather){
+      dwell(ctx,{...site,frame:5,gather},1,1.8)
+      dwell(ctx,{...site,frame:4,gather},.32,.15)
+      dwell(ctx,{...site,frame:3,gather},2+day.hunger,3)
+    }else{
+      const frame=limb?5:ctx.choose([[3,2],[5,2+day.hunger*3]])
+      dwell(ctx,{...site,frame},1.4,6)
+    }
     dwell(ctx,{...site,frame:4},.5,2)
     dwell(ctx,{...site,frame:9},.25,.65)
     dwell(ctx,{...site,frame:4,returning:true},.15,.38)
@@ -54,18 +68,14 @@ function stamp(c,image,i,scale){
   const [x,y,w,h,u,v]=frames[i]
   c.drawImage(image,x,y,w,h,(x-u)*scale,(y-v)*scale,w*scale,h*scale)
 }
-export function groveActors(image,turn,seed,t,climate){
+export function groveActors(image,turn,seed,t,acorn){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
   if(bird)actors.nest=c=>{
     c.translate(285,224-19*bird.lift)
     c.globalAlpha=.85*bird.lift
-    stamp(c,image,bird.frame,.115)
+    stamp(c,image,bird.frame,.115*resident(seed,'hollow','tit',731).scale)
   }
   if(s)actors.squirrel=c=>{
-    // A ground-feeding squirrel uncovers a nut in the autumn litter.
-    // Only expose it during nose-down foraging.
-    const harvest=climate?.oak.fruit??0
-    const feed=harvest && !s.limb && red.plan(seed,Math.floor(t/red.interval)).find(a=>a.frame===5)
     const d=s.distance
     if(s.limb){
       c.translate(s.x+d,103-.69*d)
@@ -77,7 +87,8 @@ export function groveActors(image,turn,seed,t,climate){
       c.rotate(-Math.atan(.006*d))
     }
     const sign=(s.returning || s.travel===-1?-1:1)*(s.limb?-1:1)
-    c.scale(sign,1)
+    const sizeFactor=resident(seed,'oak','red',971).scale
+    c.scale(sign*sizeFactor,sizeFactor)
     c.fillStyle='rgba(29,17,6,.46)'
     c.beginPath()
     c.ellipse(0,0,24,4,0,0,Math.PI*2)
@@ -87,14 +98,14 @@ export function groveActors(image,turn,seed,t,climate){
       c.globalAlpha=.91
       c.drawImage(turn,-size*.5,-size*.83,size,size)
     }else stamp(c,image,s.frame,s.limb?.166:.19)
-    if(feed && t>feed.start && t<feed.end){
-      c.globalAlpha=harvest*Math.min(1,(t-feed.start)*4,(feed.end-t)*4)
-      c.fillStyle='#a37432'
-      c.beginPath()
-      c.ellipse(38,-4,3.8,2.8,-.5,0,Math.PI*2)
-      c.fill()
-      c.fillStyle='#50361d'
-      c.fillRect(34,-6,3,5)
+    if(s.gather && acorn){
+      // Muzzle and forepaw contacts relative to each painted ground anchor.
+      const [x,y]=s.frame===5?[37,-4]:s.frame===4?[36,-26]:[16,-23]
+      c.translate(x,y)
+      c.rotate(-.55)
+      c.globalAlpha=s.frame===5?Math.min(1,s.elapsed*4):
+        s.frame===3?Math.min(1,(s.end-t)*3):1
+      c.drawImage(acorn,-5.4,-5,11.2,10)
     }
   }
   return actors

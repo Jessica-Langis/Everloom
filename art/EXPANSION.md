@@ -1,0 +1,56 @@
+# Living world • first wildlife checkpoint
+
+The baseline combines the published art through 03532dc with the local environmental work at aa2b3e8. No change to the approved paintings, geography, save format or publishing process. The supplied handoff predates that work and is not present as a tracked file.
+
+## Library and production status
+
+Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The register covers tracked PNG, WebP, JPEG and ZIP files with dimensions, exact hashes and duplicate paths. SVG layouts remain design studies. A filename does not establish readiness. Keep large originals out of the embedded application.
+
+| Inputs | Status and next verification |
+|---|---|
+| Grove hollow, botany, visitors, turn and pool | Protected. Grove painter already masks the cavity, root routes and pond visitors. The squirrel turn and single-pose pond animals remain preliminary. |
+| Doe, grass, Grove water, coastal ocean | Four duplicate source pairs. Reuse the doe and water packs and the wind-driven grass bands. Keep articulated legs and check contacts before adapting gait. |
+| Yard, aged, atlas, verge, hare, forage, meadow | Existing seasonal yard, foraging, rabbit and pollinators. Preserve foreground and grooming timing. |
+| Coast master, Fold, seasonal WebPs | Existing tapestry, regional motion and seasons. Preserve weave and regional masks. |
+| Grove A and B, water ZIP | Archive only. |
+| Autumn Leaves and Seeds | First acorn isolated. Seven subsequent poses and other rows unshipped. |
+| Oak Branch, Ferns and Understory, Ivy and Climbing Vegetation | New references pending isolation. Current canopy, understory and aging remain active. |
+| Clouds, Seasonal Weather, Wilderness Atmosphere, Water & Reflections | New references pending comparison against shared weather, local lighting and existing flow. |
+| Red Squirrel, Eastern Gray Squirrel | New sheets pending. Existing red squirrel poses support the first foraging study. Gray needs a separate territory decision. |
+| Buck | Separate stag sheet. No dedicated fawn sheet identified. Check antler clearance and derive distinct juvenile proportions before family routes. |
+| Chickadee, Great Blue Heron, Seabird | References only. Keep the existing blue tit distinct, preserve the regional heron and assess wing contours against sky at both broad scales. |
+| American Bullfrog, Monarch, Dragonfly | References only. Check bank, water and flower contacts before replacing any pool pose. |
+| Woodpecker, Great Horned Owl, Red Fox | Deferred until trunk anchors, dusk habitat and prey awareness are verified. |
+| Wildlife forest cycles | Deferred pending range and capacity evidence. |
+
+## Reproducible Grove study
+
+Run `python3 art/grove/prepare.py` with ImageMagick 6. The eight acorns are counted visually. The first supplies one static prop with a hand-traced alpha boundary and a 56 × 50 canvas, centred at (27,25). It follows the painted muzzle and paws, without playing the drop sequence. The mask check rejects opaque margins. Rebuild with `python3 engine/build.py .`. The original sheet is never decoded at runtime.
+
+Use `python3 engine/environment_review.py index.html /tmp/review/index.html` for a separate, save-free viewer. Gathering and Nesting seek to seed 1 at ages 1375717 and 260336.6 seconds. Click the same bookmark to replay. Times in the planner include the seed offset. Production never jumps to these visits.
+
+The oak and hollow each have one resident. Seed and home determine identity, scale and tendencies. At departure the planner samples daylight, rainfall and seasonal resources. Hunger is a temporary estimate. A ground search may progress through muzzle contact, lifting and a variable upright feeding hold. Nest material stays with the bird through withdrawal. The director samples the same plan at arrival. Neither action persists as inventory. No learned history, reproduction or inter-scene migration yet.
+
+## Next checkpoints
+
+1. Compare the new squirrel gathering poses against the current three contacts. Inspect the lift in motion for stepping and the nesting material against the cavity lip. Preserve old sprites until a replacement passes review.
+2. Prepare oak and fern anchors, then extend existing ground litter with bounded deposition and decay. Validate cloud and water changes independently against still banks and structures.
+3. Test buck silhouettes, fawn gait and family spacing away from walls before introducing shared routes. Extend habitat and identity decisions to other species only as geography permits.
+4. Validate ecological renewal, memory and longer travel against offline recovery. Keep species counts bounded. Recheck pacing on the target PC, 8 h and 24 h endurance, television scale and owner acceptance before release.
+
+## Evidence at the first checkpoint
+
+47 Node checks passed, including one simulated year of departures. All twelve packaged routes passed. The earlier integration run covered wind, tapestry, environment, audio and Grove layer checks. Native-scale 1080p browser crops showed an opaque acorn margin in the first extraction. After correcting the alpha mask, the three contact poses were inspected again, along with the cavity, full composition and review bookmarks. No owner acceptance assumed. The grasp still changes between discrete painted poses.
+
+Isolated Chromium 156 on the cloud computer, 120 frame intervals per scene after warmup, median / p95 / maximum in ms.
+
+| View | Median | p95 | Maximum |
+|---|---:|---:|---:|
+| Tapestry | 50.0 | 83.4 | 150.0 |
+| Coast | 50.0 | 83.4 | 133.3 |
+| Homestead | 33.4 | 66.6 | 100.1 |
+| Grove | 33.3 | 33.4 | 66.7 |
+
+The 76-second endurance smoke on the pre-mask build shared CPU with other suites, reached only Tapestry and a transition, and recovered offline. Heap samples around 22–25 MB are insufficient for a leak conclusion. A loaded run missed the export button before auto-hide. One corrected-build hosted run reported a redundant matching worker. Keep update reliability under review.
+
+A fresh isolated run of the corrected build passed the full hosted suite, including mismatched worker rejection, matching replacement, retained history, backup recovery and future-save protection. Both packaged files matched an independent rebuild.

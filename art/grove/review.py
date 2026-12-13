@@ -145,14 +145,18 @@ with sync_playwright() as pw:
       if(read(0).some((v,i)=>v!==start[i]))throw Error('clock restoration')
     }''')
     wildlife=motion.replace('const button=',(root/'../../engine/behavior.mjs').read_text()+
-        (root/'visitors.mjs').read_text().split('\n',1)[1]+"""
+        'const {meadow,rainfall}=(()=>{'+(root/'../../engine/meadow.mjs').read_text().replace('export ','')+
+        (root/'../../engine/rainfall.mjs').read_text().replace('export ','')+';return {meadow,rainfall}})();'+
+        (root/'../../engine/resident.mjs').read_text().split('\n',2)[2]+
+        (root/'visitors.mjs').read_text().split('\n',2)[2]+"""
+const acorn=await load('data:image/png;base64,"""+b64encode((root/'acorn.png').read_bytes()).decode()+"""')
 const sprites=await load('data:image/png;base64,"""+b64encode((root/'visitors.png').read_bytes()).decode()+"""')
 const turn=await load('data:image/png;base64,"""+b64encode((root/'turn.png').read_bytes()).decode()+"""')
 let seed=13
 function scene(time){
-  paint({...groveMotion(time,coastalWeather(time),seed),actors:groveActors(sprites,turn,seed,time)})
+  paint({...groveMotion(time,coastalWeather(time),seed),actors:groveActors(sprites,turn,seed,time,acorn)})
 }
-for(const [name,start] of [['Nest',36.8],['Roots',52],['Limb',216],['Free observation',0]]){
+for(const [name,start] of [['Nest',36.8],['Roots',216],['Limb',52],['Free observation',0]]){
   const jump=document.createElement('button')
   jump.textContent=name
   document.querySelector('nav').append(jump)
@@ -171,8 +175,8 @@ const button=""").replace('paint(groveMotion(t,coastalWeather(t)))','scene(t)').
     poolcode=(root/'pool.mjs').read_text().split('\n',2)[2]
     ecology=wildlife.replace('let seed=13',poolcode+"""
 const pond=await load('data:image/png;base64,"""+b64encode((root/'pool.png').read_bytes()).decode()+"""')
-let seed=13""").replace('actors:groveActors(sprites,turn,seed,time)',
-        'actors:{...groveActors(sprites,turn,seed,time),...pondActors(pond,seed,time)}').replace(
+let seed=13""").replace('actors:groveActors(sprites,turn,seed,time,acorn)',
+        'actors:{...groveActors(sprites,turn,seed,time,acorn),...pondActors(pond,seed,time)}').replace(
         "['Nest',36.8]", "['Frog',124],['Dragonfly',213],['Butterfly',338],['Deer',293],['Nest',36.8]").replace(' t=36.8,last',' t=213,last')
     (out/'Grove-Pool.html').write_text(ecology)
     p=b.new_page(viewport={"width":1671,"height":1080})

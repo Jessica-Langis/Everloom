@@ -12,11 +12,12 @@ target.write_text(prefix+"""
   const render=renderer(canvas,await loadPaintings())
   const samples=[
     ['Spring mist',255720],['Summer wind',878960],['Autumn clearing',1560380],
-    ['Winter snow',2062835],['Regrowth',3450395],['Doe visit',129]
+    ['Winter snow',2062835],['Regrowth',3450395],['Doe visit',129],
+    ['Gathering',1375717],['Nesting',260336.6]
   ]
   const names=['Tapestry','Coast','Homestead','Grove']
   const centres=[[.52,.45],[.45,.44],[.22,.22],[.56,.23]]
-  let level=1,zoom=false,paused=false,pick=1,elapsed=samples[pick][1]*1000
+  let level=3,zoom=true,paused=false,pick=6,elapsed=samples[pick][1]*1000
   let prev=performance.now(),dirty=true
   nav.style.cssText='top:2%;bottom:auto;padding:5px 9px;font-size:14px;max-height:35vh;overflow:auto'
   nav.replaceChildren()
@@ -29,7 +30,7 @@ target.write_text(prefix+"""
     controls.replaceChildren()
     times.replaceChildren()
     dirty=true
-    const [x,y]=centres[level]
+    const [x,y]=level===3 && pick>=6 ? (pick===6?[.33,.59]:[.215,.23]) : centres[level]
     canvas.style.transform=zoom?'translate('+((.5-x)*240)+'%,'+((.5-y)*240)+'%) scale(2.4)':''
     function button(parent,label,on,action){
       const el=document.createElement('button')
@@ -39,13 +40,15 @@ target.write_text(prefix+"""
       parent.append(el)
     }
     names.forEach((name,i)=>button(controls,name,i===level,()=>{level=i;zoom=false}))
-    button(controls,'Canopy',zoom,()=>zoom=!zoom)
+    button(controls,'Detail',zoom,()=>zoom=!zoom)
     button(controls,paused?'Play':'Pause',paused,()=>paused=!paused)
     button(controls,'Hide · M',false,toggle)
     samples.forEach(([label,start],i)=>button(times,label,pick===i,()=>{
       pick=i
       elapsed=start*1000
-      if(i===5){level=2;zoom=false}
+      zoom=i>=6
+      if(i===5)level=2
+      if(i>=6)level=3
     }))
   }
   document.addEventListener('keydown',e=>{

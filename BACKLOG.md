@@ -11,3 +11,5 @@ Not committed to first release; preserve architectural hooks without implementin
 - Further soundscape variety, optional presentation options. No journal, game mechanics, manual world manipulation or account system unless owner changes direction.
 
 Scope decisions must be recorded, preserve approved art and pass relevant validation. Do not promote backlog into release scope without explicit documented rationale and owner approval where experience changes.
+
+See [Living world inventory and development checkpoints](art/EXPANSION.md) for the current wildlife increment.

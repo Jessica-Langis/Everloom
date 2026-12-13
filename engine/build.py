@@ -19,7 +19,7 @@ for line in (grove/'approved.sha256').read_text().splitlines():
         raise ValueError('Approved Grove image changed: '+name)
     grove_files.append(asset)
 images = {}
-for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
+for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',grove/'acorn.png',*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     data = path.read_bytes() if path.suffix == '.webp' else subprocess.check_output(['ffmpeg','-v','error','-i',str(path),
         '-c:v','libwebp','-quality','90' if path.parent==grove else '77','-f','webp','pipe:1'])
     images[path.stem] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
@@ -30,7 +30,7 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','habitat.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','canopy.mjs','renderer.mjs',entry+'.mjs']:
+               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','habitat.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','canopy.mjs','renderer.mjs',entry+'.mjs']:
     if module == 'destinations.mjs':
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),

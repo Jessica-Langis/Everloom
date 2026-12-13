@@ -8,7 +8,7 @@ function groveInterest(scene){
   let score=0
   for(const species of residents){
     const visitor=species.sample(scene.seed,scene.seconds+2.4)
-    if(visitor && visitor.end>scene.seconds+3.5)score+=.115
+    if(visitor && visitor.end>scene.seconds+3.5)score+=visitor.gather || (species===tit && visitor.frame===2) ? .19 : .115
   }
   return Math.min(.22,score)+.05*scene.wind+.035*scene.damp
 }
