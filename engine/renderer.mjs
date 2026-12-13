@@ -1,3 +1,4 @@
+import {waterPainter} from './water.mjs'
 import {doePainter} from '../art/doe/paint.mjs'
 import {views} from './destinations.mjs'
 import {clothInterior,tapestryMotion} from './tapestry.mjs'
@@ -17,11 +18,11 @@ import {pondActors} from '../art/grove/pool.mjs'
 
 const groveFiles=['hollow','botany','visitors','turn','pool']
 export async function loadPaintings() {
-  const files={doe:'doe',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  const files={water:'water',doe:'doe',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   for(const name of groveFiles)files[name]=name
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
-    const path=name==='doe'?'../art/doe/doe.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
+    const path=name==='water'?'../art/water/water.png':name==='doe'?'../art/doe/doe.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
@@ -32,13 +33,14 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
-  const state={paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
+  const paintWater=waterPainter(art.water)
+  const state={paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
-  const hollow=grovePainter(ctx,art.hollow,art.botany)
-  const textile=tapestryMotion(art.coast)
-  const motion=coastMotion(art.fold)
+  const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater)
+  const textile=tapestryMotion(art.coast,paintWater)
+  const motion=coastMotion(art.fold,paintWater)
   let transition
   function landscape(index,scene){
     if(index===0){

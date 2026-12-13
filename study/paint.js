@@ -24,7 +24,8 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
   function pool(t,gust) {
     ctx.save()
     ctx.clip(water)
-    for(let i=0;i<18;i++){
+    if(state.paintWater)state.paintWater(ctx,t,'puddle')
+    else for(let i=0;i<18;i++){
       const y=391+3*i
       const offset = (1+.55*gust)*(1.4*Math.sin(t*2.1+i*.83)+.55*Math.sin(i+t*3.2))
       ctx.drawImage(yard,620*2.09,y*2.09,180*2.09,6.27,620+offset,y,180,3)

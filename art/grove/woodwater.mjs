@@ -97,7 +97,7 @@ function liftLeaf(base,x,y,w,h,path){
   }
   return {x,y,w,h,leaf:cut(0),bed:cut(17)}
 }
-export function woodlandWater(base){
+export function woodlandWater(base,paintWater){
   const pair=[
     liftLeaf(base,1230,715,54,17,'M1232 721L1245 721Q1243 715 1250 719L1256 723L1262 720L1271 720L1263 723L1281 723L1281 726L1264 726L1266 729L1255 727L1246 730L1249 726L1234 728L1240 724Z'),
     liftLeaf(base,1257,760,68,19,'M1260 767L1278 768L1281 762L1286 762L1290 766L1298 762L1303 763L1301 766L1312 763L1309 768L1322 769L1311 772L1304 772L1306 775L1292 773L1285 777L1276 776L1279 772L1267 773Z')
@@ -106,6 +106,7 @@ export function woodlandWater(base){
     c.save()
     if(!only||only==='brook'){
       c.save()
+      paintWater?.(c,t,'creek')
       brook(c,t)
       for(let i=0;i<3;i++){
         const u=fract(t/(3.7+i*.52)+i*.36)
@@ -114,7 +115,12 @@ export function woodlandWater(base){
       c.restore()
     }
     if(!only||only==='drift')for(const f of pair)c.drawImage(f.bed,f.x,f.y)
+    if(!only||only==='surface')paintWater?.(c,t,'pond')
     if(!only||only==='surface')surface(c,t,wind)
+    if(paintWater && (!only||only==='surface')){
+      rings(c,1123,630,fract(t/6.83),62)
+      rings(c,1382,675,fract(t/8.71+.43),75)
+    }
     if(!only||only==='drift')pair.forEach(({leaf,x,y,w,h},i)=>{
       const p=t*(i?.054:.071)+i*2.2
       c.save()

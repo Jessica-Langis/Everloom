@@ -267,7 +267,7 @@ function wovenWheel(source){
   }
 }
 
-export function tapestryMotion(source){
+export function tapestryMotion(source,paintWater){
   const wheel=wovenWheel(source)
   const clouds=wovenSky(source)
   const tips=wovenTips(source)
@@ -282,6 +282,7 @@ export function tapestryMotion(source){
     c.scale(2/3,2/3)
     if(!only || only==='clouds')clouds(c,t)
     c.globalAlpha=1
+    if(!only)paintWater?.(c,t,'cloth',[...wovenWater.river,...wovenWater.estuary])
     if(!only || only==='sails')for(const boat of boats)boat(c,t)
     if(!only || only==='wheel')wheel(c,t)
     c.lineCap='round'

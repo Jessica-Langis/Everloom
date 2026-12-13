@@ -3,7 +3,7 @@ import {plate} from '../study/layers.js'
 
 // All paths use the approved Fold's native 1672 x 941 coordinates.
 const tauCoast=Math.PI*2
-export function coastMotion(source){
+export function coastMotion(source,paintWater){
   const {sin,cos,PI}=Math
   const path=s=>new Path2D(s)
   // Extract once, keeping the source texels and registration point.
@@ -282,7 +282,7 @@ export function coastMotion(source){
     tree:windPatch(crowns,0,'tree'),
     grass:windPatch(grasses,crowns.length,'grass'),
     reed:windPatch(reeds,crowns.length+grasses.length,'reed'),
-    clouds, sails, sea:(c,t)=>currents(c,t,sea,'sea'),
+    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>currents(c,t,sea,'sea'),
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }

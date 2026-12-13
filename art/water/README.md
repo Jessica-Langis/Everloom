@@ -1,0 +1,27 @@
+# Painted water
+
+The two original PNGs came from the owner's December 13 water ZIP. Keep these
+opaque sheets separate from the protected Grove paintings. From the repository
+root run `node art/water/pack.mjs` with FFmpeg on PATH to regenerate water.png.
+Then run `python3 engine/build.py .` to embed the WebP and regenerate the worker.
+Only the packed atlas ships in the offline application.
+
+The packer samples seven rows of water, excluding labels, seams and banks.
+The calm row has eleven painted panels despite its caption. Soft elliptical
+alpha follows pigment contrast, retaining warm reflected light on the pond.
+The source panels vary in composition. At close inspection adjacent strokes
+can dissolve into each other. They aren't a physical fluid simulation.
+
+engine/water.mjs places these strokes in each painting's native coordinates.
+Independent rates and phases derive from world time. Breakers fade before
+reset, two overlapping streams descend across each drop and the river follows
+existing surveyed runs. The packaged Homestead uses the calm row in place of
+sliding strips of the yard. The standalone study retains its original fallback.
+Wildlife, rain contacts and the lifted leaf layers remain separate.
+
+Run `node --test engine/water.test.mjs` for bounds, repeatability and wrap
+checks. Review the packaged application at keys 1–4. Inspect the left ocean
+and inland falls, the lower right puddle and the inlet and sun columns in the
+Grove. Older standalone layer studies omit the shared atlas. Use
+`python3 engine/pacing_test.py index.html` for short local timing samples.
+Target hardware, long sessions and owner acceptance remain open.

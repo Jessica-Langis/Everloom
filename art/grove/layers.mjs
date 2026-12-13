@@ -23,8 +23,8 @@ export const grove={
   }
 }
 
-export function grovePainter(c,base,atlas){
-  const water=woodlandWater(base)
+export function grovePainter(c,base,atlas,paintWater){
+  const water=woodlandWater(base,paintWater)
   const stream=new Path2D(grove.stream),pool=new Path2D(grove.pool)
   const slots=Object.fromEntries(Object.entries(grove.slots).map(([k,v])=>[k,new Path2D(v)]))
   function animal(name,actors){
