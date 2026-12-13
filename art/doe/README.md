@@ -12,6 +12,14 @@ The packed atlas contains upper bodies for the stride, turn and grazing, plus fu
 
 Each 210-second block has a 58% chance of a visit. Of these, 50% pass without stopping, 40% graze and 10% lie down. Rest lasts 14–29 seconds. These are provisional choices for review. The existing world clock, seed and excursion planner determine the visit without new save fields.
 
+## Leg articulation
+
+The sheet includes painted contours and hoof detail. The earlier procedural polygons used flat colour gradients, an oval foot and an unconstrained knee. That lost the coat texture and let the limb lengths vary. The atlas and visit timings are unchanged. Only the old square leg ends are masked at the join.
+
+In legs.mjs the two links measure 22 and 18.5 local units. The foreleg folds forward and the hind hock folds back. A shoulder adjustment accommodates long reaches. The stride compensates for scene scale and keeps the hoof planted through the stance portion of a steady walk. The start, stop and pivot still approximate weight transfer. The hooves have a tapered pastern, split toe and contact shade. Near legs overlap the original coat with feathered edges. Far legs sit behind the body.
+
+The renderer samples the existing shoulder and haunch into eight small reusable segment textures. Deterministic strokes remain in limb coordinates. Tests cover bone lengths, stance travel, mirrored turn exits and exact replay of the same pose. Check the close-up in motion for hoof drift, leg crossings and visible seams. Kneeling and resting still use the original full painted poses.
+
 ## Reproduction and checks
 
 Run from the root with Node, FFmpeg, Python, Playwright and Chromium.

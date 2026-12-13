@@ -27,6 +27,14 @@ window.turnChanges=seed=>{
     paint(ctx,{seed,seconds})
     return ctx.getImageData(0,0,320,320).data
   }
+  // Compare all colour channels after moving to a different pose and back.
+  // A procedural texture that changed with the frame would shimmer here.
+  const stride=turn.start-.32
+  const first=pixels(stride)
+  pixels(turn.start+.65)
+  const replay=pixels(stride)
+  if(!first.some(value=>value) || first.some((value,i)=>value!==replay[i]))
+    throw Error('Doe stride changed on replay')
   return [turn.start,(turn.start+turn.end)/2,turn.end].map(t=>{
     const before=pixels(t-.001),after=pixels(t+.001)
     let delta=0,total=0

@@ -30,7 +30,7 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/paint.mjs','habitat.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','renderer.mjs',entry+'.mjs']:
+               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','habitat.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','renderer.mjs',entry+'.mjs']:
     if module == 'destinations.mjs':
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),

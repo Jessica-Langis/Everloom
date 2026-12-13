@@ -647,51 +647,155 @@ const yardDoe=excursionEngine({
     return {x,y,u,phase,returning}
   }
 })
-
-// Four offset stance cycles. Travel determines phase so a planted foot
-// moves back relative to the shoulder at the same rate the body advances.
-function doeLeg(c,rear,far,travel,amount,width,facing=1,spread=0){
-  const cycle=(travel/48+(rear?.25:0)+(far?.5:0))%1
+// Coordinates in the doe's local painted space. A carpus folds forward,
+// a hock folds back. The shoulder can glide under the coat at full reach.
+function doeJoints(rear,far,distance,amount,facing=1,spread=0){
+  const cycle=(distance/48+(rear ? .25 : 0)+(far ? .5 : 0))%1
   const swing=Math.max(0,(cycle-.6)/.4)
-  const dx=amount*(swing?28.8*(swing-.5):14.4-48*cycle)
-  const lift=amount*9*Math.sin(Math.PI*swing)
-  const hip=(rear?-21:15)*width+(far?3:-2)*facing+(far?1:-1)*spread
-  const foot=hip+dx+(rear?-5:0)*facing,base=(far?-1:0)-lift
-  const knee=hip+dx*.42+(rear?-6:1)*facing+(rear?-1:1)*lift*.6
-  const h=rear?-17:-16
-  const shade=c.createLinearGradient(hip-4,-39,hip+3,-35)
-  shade.addColorStop(0,far?'#563621':'#714221')
-  shade.addColorStop(.55,far?'#855733':'#a26a39')
-  shade.addColorStop(1,far?'#78502e':'#bd8d58')
-  c.beginPath()
-  c.moveTo(hip-3.7,-42)
-  c.quadraticCurveTo(hip-3,-30,knee-1.6,h)
-  c.lineTo(foot-1.3,base-1)
-  c.lineTo(foot+2,base)
-  c.lineTo(foot+1,base-3)
-  c.lineTo(knee+1.6,h)
-  c.quadraticCurveTo(hip+3,-30,hip+3.7,-42)
-  c.closePath()
+  const wave=Math.sin(Math.PI*swing)
+  // Constant ground speed during stance. Match that speed and zero vertical
+  // velocity on both sides of the hoof's roll off and landing.
+  const reach=amount*(14.4-48*cycle+48*(swing-Math.sin(2*Math.PI*swing)/(2*Math.PI)))
+  const lift=amount*(rear ? 6.1 : 6.8)*wave*wave
+  const root=(rear ? -20 : 15)*facing+(far ? 1 : -1)*(3*facing+spread)
+  const hoofX=root+reach+(rear ? -5 : 0)*facing
+  const ground=far ? -1 : 0
+  const hoofY=ground-lift
+  const ankleX=hoofX-1.25*facing
+  const ankleY=hoofY-4.2
+  const hipX=root+.24*reach
+  const dx=ankleX-hipX
+  const upper=22,lower=18.5
+  // Keep a little flex at maximum extension, without scaling either bone.
+  const rootY=Math.max(ground-(rear ? 42.6 : 44.45),ankleY-Math.sqrt(40.32**2-dx*dx))
+  const dy=ankleY-rootY
+  const span=Math.hypot(dx,dy)
+  const along=(upper*upper-lower*lower+span*span)/(2*span)
+  const bend=Math.sqrt(Math.max(0,upper*upper-along*along))*(rear ? -1 : 1)
+  // The bend passes through neutral as the animal pivots. Solve upwards
+  // from the planted hoof so the change of facing cannot stretch a segment.
+  const kneeX=hipX+(along*dx+bend*facing*dy)/span
+  const kneeY=ankleY-Math.sqrt(lower**2-(ankleX-kneeX)**2)
+  const hipY=kneeY-Math.sqrt(upper**2-(kneeX-hipX)**2)
+  return {hipX,hipY,kneeX,kneeY,ankleX,ankleY,hoofX,hoofY,lift}
+}
+
+// Cache pigments in the limb's own coordinates. The same marks rotate with
+// every step, even when the world clock is scrubbed backwards.
+function legPaint(atlas,rear,far,upper){
+  const canvas=document.createElement('canvas')
+  canvas.width=80
+  canvas.height=148
+  const c=canvas.getContext('2d')
+  c.setTransform(4,0,0,4,40,44)
+  const path=new Path2D(!upper ?
+    'M-2 0 Q-2 -2 0 -2 Q2.4 -2 1.9 1 C1.1 6 1 13 1.6 17 Q2 20 0 20 Q-2 20 -1.6 17 C-1 12 -1 6 -2 0Z' : rear ?
+    'M-6 -7 C-9 1 -7 6 -4 11 Q-2 17 -2.3 21 Q-2.5 24 0 24 Q2 24 2 21 Q1 16 4 11 C8 5 9 0 5 -7Z' :
+    'M-4 -8 C-7 -2 -5 5 -3 10 Q-1.8 15 -2 21 Q-2 24 0 24 Q2 24 2 21 Q1.4 16 3 10 C5 5 7 -3 4 -8Z')
+  const w=upper ? (rear ? 7 : 5) : 1.7
+  const shade=c.createLinearGradient(-w,0,w,0)
+  for(const [at,tone] of [[0,'#59361f'],[.2,'#84502c'],[.52,'#a66a37'],[.78,'#c5965c'],[1,'#795130']])
+    shade.addColorStop(at,tone)
   c.fillStyle=shade
-  c.fill()
-  c.lineWidth=.55
-  c.strokeStyle='#63432b'
-  c.stroke()
-  c.beginPath()
-  c.moveTo(knee+1,h)
-  c.lineTo(foot+.5,base-3)
-  c.strokeStyle='#ce995d'
-  c.stroke()
-  c.beginPath()
-  c.ellipse(foot+.5,base-1,2.1,1.2,.26,0,Math.PI*2)
-  c.fillStyle='#443120'
-  c.fill()
+  c.fill(path)
+  c.save()
+  c.clip(path)
+  c.globalAlpha=upper ? .83 : .55
+  // Sample the original haunch or shoulder, avoiding the belly and paper.
+  c.drawImage(atlas,rear ? 11 : 42,30,14,15,-w-1,-8,2*w+2,32)
+  c.globalAlpha=1
+  const light=c.createLinearGradient(0,-4,0,23)
+  light.addColorStop(0,'#5c331d00')
+  light.addColorStop(.52,'#f8ce8430')
+  light.addColorStop(.9,'#48271345')
+  light.addColorStop(1,'#e8bc7c30')
+  c.fillStyle=light
+  c.fill(path)
+  c.lineWidth=.48
+  for(let i=0;i<90;i++){
+    const x=w*Math.sin(i*8.21),y=(i*7.37)%29-6
+    c.strokeStyle=i%3 ? '#ffdda248' : '#47281852'
+    c.beginPath()
+    c.moveTo(x,y)
+    c.quadraticCurveTo(x-.24,y+.8,x*.86,y+1.85)
+    c.stroke()
+  }
+  c.strokeStyle='#45291566'
+  c.lineWidth=.68
+  c.stroke(path)
+  if(far){
+    c.fillStyle='#321e154d'
+    c.fill(path)
+  }
+  c.restore()
+  if(upper){
+    const fade=c.createLinearGradient(0,-8,0,9)
+    fade.addColorStop(0,'transparent')
+    fade.addColorStop(.55,'#0007')
+    fade.addColorStop(1,'black')
+    c.globalCompositeOperation='destination-in'
+    c.fillStyle=fade
+    c.fillRect(-10,-11,20,37)
+  }
+  return canvas
+}
+
+function bone(c,paint,x,y,endX,endY){
+  c.save()
+  c.translate(x,y)
+  c.rotate(Math.atan2(x-endX,endY-y))
+  c.drawImage(paint,-10,-11,20,37)
+  c.restore()
+}
+
+function doeLegPainter(atlas){
+  const paints=new Map()
+  return (c,rear,far,distance,amount,facing=1,spread=0)=>{
+    const key=2*Number(rear)+Number(far)
+    if(!paints.has(key))paints.set(key,[legPaint(atlas,rear,far,true),legPaint(atlas,rear,far,false)])
+    const [upper,lower]=paints.get(key)
+    const j=doeJoints(rear,far,distance,amount,facing,spread)
+    c.save()
+    c.fillStyle='rgba(46,27,13,'+(.5*Math.max(0,1-j.lift/3))+')'
+    c.beginPath()
+    c.ellipse(j.hoofX,j.hoofY+j.lift,4,.86,0,0,Math.PI*2)
+    c.fill()
+    bone(c,lower,j.kneeX,j.kneeY,j.ankleX,j.ankleY)
+    bone(c,upper,j.hipX,j.hipY,j.kneeX,j.kneeY)
+    c.translate(j.hoofX,j.hoofY)
+    // Sloped pastern and short, dark cloven toe with a flat bearing edge.
+    c.fillStyle=far?'#664629':'#966337'
+    c.beginPath()
+    c.moveTo(-1.25*facing-1.4,-4.6)
+    c.lineTo(-1.25*facing+1.4,-4.6)
+    c.lineTo(1.7,-1.4)
+    c.lineTo(-1.7,-1.4)
+    c.fill()
+    c.fillStyle='#3f2c1d'
+    c.beginPath()
+    c.moveTo(-1.7,-2.6)
+    c.lineTo(1.5,-2.6)
+    c.lineTo(2.1+.9*facing,-.25)
+    c.lineTo(-2.1+.9*facing,0)
+    c.fill()
+    c.strokeStyle='#b48b5c'
+    c.lineWidth=.52
+    c.beginPath()
+    c.moveTo(.4*facing,-2.4)
+    c.lineTo(1.7*facing,-.5)
+    c.stroke()
+    c.restore()
+  }
 }
 
 function doePainter(atlas){
+  const doeLeg=doeLegPainter(atlas)
   const poses=doeCells.map(([x,y,r,b,u,v],i)=>
     [i*120,0,r-x,b-y,i*120+u-x,v-y])
   const clip=(ids,ms)=>wildlifeClip(atlas,ids.map((id,i)=>[...poses[id],ms[i]??ms[0]]))
+  // Round off only the two clipped leg ends. Keep the muzzle clear when
+  // browsing, and keep the original plate and the belly between them intact.
+  const joins=new Path2D('M-60 -110H65V12H30L27 -42 Q18 -34 8 -37 L7 -33H-14 L-16 -39 Q-22 -34 -29 -42 H-60Z')
   const stand=clip([0],[1])
   // Keep the face at its painted width. The shoulders follow the gaze,
   // with the two flank layers meeting underneath the forward-facing neck.
@@ -705,10 +809,13 @@ function doePainter(atlas){
     const arc=Math.sin(Math.PI*u)
     const width=.66+.34*heading*heading
     const bob=-1.4*arc*Math.cos(4*Math.PI*u)
-    for(const far of [true,false])for(const rear of [true,false]){
-      const step=1-2*ease((u-(rear ? .24 : .08))/.68)
-      doeLeg(ctx,rear,far,u*72,.42*arc,step,step,(rear?4:7)*(1-step*step))
+    function legs(far){
+      for(const rear of [true,false]){
+        const step=1-2*ease((u-(rear ? .24 : .08))/.68)
+        doeLeg(ctx,rear,far,u*72,.42*arc,step,(rear?4:7)*(1-step*step))
+      }
     }
+    legs(true)
     if(!layer){
       const canvas=document.createElement('canvas')
       canvas.width=240
@@ -753,6 +860,7 @@ function doePainter(atlas){
     }
     c.restore()
     ctx.drawImage(c.canvas,-60,-100,120,80)
+    legs(false)
   }
   const graze=clip([0,1,2,3,4,5,4,5,3,2,1,0],[80,55,60,90,200,140,100,90,55,45,35,50])
   const settle=clip([8,9,10,11,12],[210,150,160,190,290])
@@ -786,11 +894,16 @@ function doePainter(atlas){
     }else if(folding){
       folding.draw(ctx,a.u*folding.duration,0,0,1)
     }else{
-      for(const far of [true,false])for(const rear of [true,false])
-        doeLeg(ctx,rear,far,travel,stride,width)
+      const distance=travel/scale
+      for(const rear of [true,false])doeLeg(ctx,rear,true,distance,stride)
       const motion=a.kind==='graze'?graze:stand
       const bob=stride*1.1*Math.sin(travel*Math.PI/12)
-      motion.draw(ctx,a.u*motion.duration,0,bob,1)
+      ctx.save()
+      ctx.translate(0,bob)
+      ctx.clip(joins)
+      motion.draw(ctx,a.u*motion.duration,0,0,1)
+      ctx.restore()
+      for(const rear of [true,false])doeLeg(ctx,rear,false,distance,stride)
     }
     ctx.restore()
   }
