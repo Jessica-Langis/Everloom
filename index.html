@@ -605,16 +605,58 @@ function departure(ctx,animal){
     mast:Math.max(0,1-Math.abs(phase-.595)/.14)}
 }
 
+// Same seasonal origin as meadow. One departure per brood, even across seeks.
+function nestingCalendar(interval){
+  let cached
+  return (seed,t)=>{
+    const day=86400
+    const year=Math.floor((t/day+seed%7)/28)
+    if(cached?.seed!==seed || cached.year!==year){
+      const start=(28*year-seed%7)*day
+      const offset=((Math.imul(seed^year,2654435761)>>>0)/4294967296)*.55
+      const build=start+(2.3+offset)*day
+      const sit=start+(4.6+offset)*day
+      const feed=start+(7.8+offset)*day
+      // First sheltered-weather break after the young mature.
+      let block=Math.ceil((start+(11+offset)*day)/interval)
+      for(let i=0;i<1400;i++,block++){
+        const time=block*interval+12,h=(time/3600+8)%24
+        if(h>=8 && h<17 && rainfall(seed,time).rain<.22)break
+      }
+      cached={seed,year,build,sit,feed,block}
+    }
+    const {build,sit,feed,block}=cached
+    const launch=block*interval+12
+    const stage=t<build?'empty':t<sit?'build':t<feed?'sit':t<launch?'feed':'empty'
+    const lining=Math.max(0,Math.min(1,(t-build)/(sit-build),(launch+day-t)/day))
+    return {stage,lining,block,launch}
+  }
+}
+
+const oakNest=nestingCalendar(123)
+const lip=[48,130],inside=[41,124]
+
 // Coordinates on the existing 800 x 450 yard survey. One route per
 // crossing, passing in front of the cottage from the old oak.
 const rail=[[212,227.4],[227,227.5],[242,227.7]]
 const stones=[[606,227],[626,225],[645,223]]
 
-function songbirdRoute(home,species,salt,perches){
+function songbirdRoute(home,species,salt,perches,calendar){
   return excursionEngine({
     salt,interval:123,
     plan(ctx){
       const bird=resident(ctx.seed,home,species,salt)
+      const nest=calendar?.(ctx.seed,ctx.time)
+      if(nest && ctx.time===nest.launch-12){
+        ctx.add({hidden:true},12)
+        const young={id:bird.id+'/young/'+nest.block,scale:.88,young:true}
+        ctx.add({...young,kind:'emerge',from:inside,to:lip,arc:0},.66)
+        ctx.add({...young,kind:'look',from:lip,to:lip,arc:0},2.2)
+        ctx.add({...young,kind:'fly',from:lip,to:rail[0],arc:32},1.6)
+        ctx.add({...young,kind:'perch',from:rail[0],to:rail[0],arc:0},4)
+        ctx.add({...young,kind:'fly',from:rail[0],to:[830,112],arc:60},3.2)
+        return
+      }
       if(ctx.random()<.35)return
       ctx.add({hidden:true},3+ctx.random()*85)
       const day=departure(ctx,bird)
@@ -623,12 +665,31 @@ function songbirdRoute(home,species,salt,perches){
       const route=ctx.choose(perches.map(({weight},i)=>[i,weight(day,bird)]))
       const {points,moss}=perches[route]
       let point=[-30,98+ctx.random()*70]
-      let carrying=false
+      let carrying=false,left=false,food=false
+      const stage=calendar?.(ctx.seed,ctx.time).stage
       const action=(kind,time,to=point,arc=0)=>{
-        ctx.add({kind,from:point,to,arc,carrying,route,id:bird.id,scale:bird.scale},time)
+        ctx.add({kind,from:point,to,arc,carrying,left,food,route,id:bird.id,scale:bird.scale},time)
         point=to
       }
       const fly=(to,arc)=>action('fly',.27+(to[0]-point[0])/(227+42*ctx.random()+21*wind),to,arc)
+      const deliver=()=>{
+        action('fly',.32+(point[0]-lip[0])/252,lip,44)
+        action('perch',.72+ctx.random())
+        action('enter',.42,inside)
+        carrying=false
+        left=false
+        ctx.add({hidden:true},stage==='sit'?19:2.2)
+        action('emerge',.5,lip)
+        action('look',.76+ctx.random())
+        fly([830,104],48)
+      }
+      if((stage==='feed' && ctx.random()<.72) || (stage==='sit' && ctx.random()<.33)){
+        point=[830,105+ctx.random()*80]
+        left=true
+        food=carrying=stage==='feed'
+        deliver()
+        return
+      }
       fly(points[0],18+ctx.random()*22)
       const wait=()=>action('perch',.68+ctx.random()*1.8)
       wait()
@@ -639,16 +700,19 @@ function songbirdRoute(home,species,salt,perches){
         action('hop',.19+ctx.random()*.08,points[i],5+ctx.random()*3)
         wait()
       }
-      if(moss && day.nesting && ctx.random()<.67){
+      if(moss && stage==='build' && day.nesting && ctx.random()<.67){
         action('collect',.57)
         carrying=true
+        left=true
         wait()
+        deliver()
+        return
       }else if(ctx.random()<day.hunger)action('peck',.5)
       fly([830,42+ctx.random()*88],39+ctx.random()*29)
     },
     pose(a,u){
       const flying=a.kind==='fly',hop=a.kind==='hop'
-      const arrival=flying && a.from[0]<0
+      const arrival=flying && (a.from[0]<0 || a.left)
       // Constant cruise with a short braking interval or launch ramp.
       const ramp=z=>z<.3?z*z/.51:(z-.15)/.85
       const q=flying?(arrival?1-ramp(1-u):ramp(u)):u
@@ -674,8 +738,9 @@ function songbirdRoute(home,species,salt,perches){
 
 const yardBird=songbirdRoute('homestead','chickadee',54171,[
   {points:rail,weight:(_,bird)=>1+bird.preference},
-  {points:stones,moss:true,weight:day=>day.nesting?2:1}
-])
+  {points:stones,moss:true,weight:day=>day.nesting?2:1},
+  {points:[[444,95],[459,92],[475,89]],weight:day=>day.nesting?0:.25}
+],oakNest)
 
 // Body registration, belly contact and beak tip in each isolated cell.
 // The flight poses pivot about the breast, independently of wing extension.
@@ -688,10 +753,39 @@ const birdCells=[
 function songbirdPainter(sheet,visitor=yardBird){
   return (c,scene)=>{
     const a=visitor.sample(scene.seed,scene.seconds)
+    if(visitor===yardBird){
+      const {lining}=oakNest(scene.seed,scene.seconds)
+      c.save()
+      const shade=c.createRadialGradient(43,122,2,43,122,9)
+      shade.addColorStop(0,'#120e09e8')
+      shade.addColorStop(1,'#29190c00')
+      c.fillStyle=shade
+      c.fillRect(33,112,20,20)
+      for(let i=0;i<19;i++){
+        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
+        if(!c.globalAlpha)break
+        const x=37+8*Math.sin(i*14)**2,y=132-i*.21
+        c.strokeStyle=['#987344','#59442b','#ac9158','#736128'][i%4]
+        c.lineWidth=.56
+        c.beginPath()
+        c.moveTo(x,y)
+        c.quadraticCurveTo(x+3,y+1,x+5,y+Math.sin(i*7)*2)
+        c.stroke()
+      }
+      c.restore()
+    }
     if(!a)return
     const [x,y,belly,beak,height]=birdCells[a.frame]
     c.save()
+    if(a.kind==='enter'||a.kind==='emerge'){
+      const u=a.kind==='enter'?a.u:1-a.u
+      // The near bark hides the bird as it slips behind the lip.
+      c.beginPath()
+      c.ellipse(51+30*u,122,24,20,0,0,Math.PI*2)
+      c.clip()
+    }
     c.translate(a.x,a.y)
+    if(a.left)c.scale(-1,1)
     const scale=.157*a.scale
     c.scale(scale,scale)
     if(!a.airborne){
@@ -724,7 +818,14 @@ function songbirdPainter(sheet,visitor=yardBird){
     c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
     if(a.load){
       c.translate(beak-x-2,height-y)
-      for(let i=0;i<5;i++){
+      if(a.food){
+        c.beginPath()
+        c.strokeStyle='#afac54'
+        c.lineWidth=6
+        c.moveTo(-2,0)
+        c.quadraticCurveTo(10,2,7,15+2*Math.sin(12*t))
+        c.stroke()
+      }else for(let i=0;i<5;i++){
         c.beginPath()
         c.strokeStyle=['#695232','#ceb679','#7b702f','#9d853c','#594927'][i]
         c.lineWidth=2.5
@@ -2551,12 +2652,18 @@ const views=[
     }},
   {id:'homestead',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
     dwell:16,appeal:.49,activity:s=>(s.hare?.to ? .19 : s.hare ? .12 : 0)+
-      (yardBird.sample(s.seed,s.seconds+2.4)?.carrying?.14:0)+
+      birdInterest(s)+
       (s.leaf ? .12 : 0)+(yardCompanion.sample(s.seed,s.seconds+2.4)?.kind==='listen'?.15:0)+.08*s.rain+.06*Number(Boolean(s.insects?.length)),
     evidence:s=>Number(s.growth)+Number(s.roof)},
   {id:'grove',level:3,landmark:'grove',scale:2.41,
     dwell:22,appeal:.51,activity:groveInterest}
 ]
+
+function birdInterest(scene){
+  const visit=yardBird.sample(scene.seed,scene.seconds+2.4)
+  if(visit?.young)return .22
+  return visit?.carrying ? .14 : 0
+}
 
 // A trip has exactly two endpoints. Never interpolate a list index.
 function navigation(destinations=views){

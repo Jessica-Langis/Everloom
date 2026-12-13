@@ -18,7 +18,7 @@ Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The reg
 | Clouds, Seasonal Weather, Wilderness Atmosphere, Water & Reflections | New references pending comparison against shared weather, local lighting and existing flow. |
 | Red Squirrel, Eastern Gray Squirrel | Red used for motion reference. Existing transparent poses now have separate tail motion. Gray needs a separate territory decision. |
 | Buck | Walking profile and antlers in Homestead review. The fawn adapts the doe artwork. See art/doe/README.md. |
-| Chickadee | [Homestead gate and wall](bird/README.md) with seasonal fiber collection. Review perch contact and departures. |
+| Chickadee | [Homestead gate and wall](bird/README.md) plus ridge, oak lining, incubation visits, feeding and first flight. Visual acceptance pending. |
 | Great Blue Heron, Seabird | References only. Keep the existing blue tit distinct, preserve the regional heron and assess wing contours against sky at both broad scales. |
 | American Bullfrog, Monarch, Dragonfly | References only. Check bank, water and flower contacts before replacing any pool pose. |
 | Woodpecker, Great Horned Owl, Red Fox | Deferred until trunk anchors, dusk habitat and prey awareness are verified. |

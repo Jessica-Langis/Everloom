@@ -26,9 +26,15 @@ export const views=[
     }},
   {id:'homestead',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
     dwell:16,appeal:.49,activity:s=>(s.hare?.to ? .19 : s.hare ? .12 : 0)+
-      (yardBird.sample(s.seed,s.seconds+2.4)?.carrying?.14:0)+
+      birdInterest(s)+
       (s.leaf ? .12 : 0)+(yardCompanion.sample(s.seed,s.seconds+2.4)?.kind==='listen'?.15:0)+.08*s.rain+.06*Number(Boolean(s.insects?.length)),
     evidence:s=>Number(s.growth)+Number(s.roof)},
   {id:'grove',level:3,landmark:'grove',scale:2.41,
     dwell:22,appeal:.51,activity:groveInterest}
 ]
+
+function birdInterest(scene){
+  const visit=yardBird.sample(scene.seed,scene.seconds+2.4)
+  if(visit?.young)return .22
+  return visit?.carrying ? .14 : 0
+}

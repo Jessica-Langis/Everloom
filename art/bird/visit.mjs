@@ -2,16 +2,31 @@ import {excursionEngine} from '../../engine/behavior.mjs'
 import {resident,departure} from '../../engine/resident.mjs'
 import {coastalWeather} from '../../study/weather.js'
 
+import {nestingCalendar} from './nest.mjs'
+export const oakNest=nestingCalendar(123)
+const lip=[48,130],inside=[41,124]
+
 // Coordinates on the existing 800 x 450 yard survey. One route per
 // crossing, passing in front of the cottage from the old oak.
 const rail=[[212,227.4],[227,227.5],[242,227.7]]
 const stones=[[606,227],[626,225],[645,223]]
 
-export function songbirdRoute(home,species,salt,perches){
+export function songbirdRoute(home,species,salt,perches,calendar){
   return excursionEngine({
     salt,interval:123,
     plan(ctx){
       const bird=resident(ctx.seed,home,species,salt)
+      const nest=calendar?.(ctx.seed,ctx.time)
+      if(nest && ctx.time===nest.launch-12){
+        ctx.add({hidden:true},12)
+        const young={id:bird.id+'/young/'+nest.block,scale:.88,young:true}
+        ctx.add({...young,kind:'emerge',from:inside,to:lip,arc:0},.66)
+        ctx.add({...young,kind:'look',from:lip,to:lip,arc:0},2.2)
+        ctx.add({...young,kind:'fly',from:lip,to:rail[0],arc:32},1.6)
+        ctx.add({...young,kind:'perch',from:rail[0],to:rail[0],arc:0},4)
+        ctx.add({...young,kind:'fly',from:rail[0],to:[830,112],arc:60},3.2)
+        return
+      }
       if(ctx.random()<.35)return
       ctx.add({hidden:true},3+ctx.random()*85)
       const day=departure(ctx,bird)
@@ -20,12 +35,31 @@ export function songbirdRoute(home,species,salt,perches){
       const route=ctx.choose(perches.map(({weight},i)=>[i,weight(day,bird)]))
       const {points,moss}=perches[route]
       let point=[-30,98+ctx.random()*70]
-      let carrying=false
+      let carrying=false,left=false,food=false
+      const stage=calendar?.(ctx.seed,ctx.time).stage
       const action=(kind,time,to=point,arc=0)=>{
-        ctx.add({kind,from:point,to,arc,carrying,route,id:bird.id,scale:bird.scale},time)
+        ctx.add({kind,from:point,to,arc,carrying,left,food,route,id:bird.id,scale:bird.scale},time)
         point=to
       }
       const fly=(to,arc)=>action('fly',.27+(to[0]-point[0])/(227+42*ctx.random()+21*wind),to,arc)
+      const deliver=()=>{
+        action('fly',.32+(point[0]-lip[0])/252,lip,44)
+        action('perch',.72+ctx.random())
+        action('enter',.42,inside)
+        carrying=false
+        left=false
+        ctx.add({hidden:true},stage==='sit'?19:2.2)
+        action('emerge',.5,lip)
+        action('look',.76+ctx.random())
+        fly([830,104],48)
+      }
+      if((stage==='feed' && ctx.random()<.72) || (stage==='sit' && ctx.random()<.33)){
+        point=[830,105+ctx.random()*80]
+        left=true
+        food=carrying=stage==='feed'
+        deliver()
+        return
+      }
       fly(points[0],18+ctx.random()*22)
       const wait=()=>action('perch',.68+ctx.random()*1.8)
       wait()
@@ -36,16 +70,19 @@ export function songbirdRoute(home,species,salt,perches){
         action('hop',.19+ctx.random()*.08,points[i],5+ctx.random()*3)
         wait()
       }
-      if(moss && day.nesting && ctx.random()<.67){
+      if(moss && stage==='build' && day.nesting && ctx.random()<.67){
         action('collect',.57)
         carrying=true
+        left=true
         wait()
+        deliver()
+        return
       }else if(ctx.random()<day.hunger)action('peck',.5)
       fly([830,42+ctx.random()*88],39+ctx.random()*29)
     },
     pose(a,u){
       const flying=a.kind==='fly',hop=a.kind==='hop'
-      const arrival=flying && a.from[0]<0
+      const arrival=flying && (a.from[0]<0 || a.left)
       // Constant cruise with a short braking interval or launch ramp.
       const ramp=z=>z<.3?z*z/.51:(z-.15)/.85
       const q=flying?(arrival?1-ramp(1-u):ramp(u)):u
@@ -71,5 +108,6 @@ export function songbirdRoute(home,species,salt,perches){
 
 export const yardBird=songbirdRoute('homestead','chickadee',54171,[
   {points:rail,weight:(_,bird)=>1+bird.preference},
-  {points:stones,moss:true,weight:day=>day.nesting?2:1}
-])
+  {points:stones,moss:true,weight:day=>day.nesting?2:1},
+  {points:[[444,95],[459,92],[475,89]],weight:day=>day.nesting?0:.25}
+],oakNest)

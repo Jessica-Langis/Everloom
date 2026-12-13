@@ -1,4 +1,4 @@
-import {yardBird} from './visit.mjs'
+import {yardBird,oakNest} from './visit.mjs'
 
 // Body registration, belly contact and beak tip in each isolated cell.
 // The flight poses pivot about the breast, independently of wing extension.
@@ -11,10 +11,39 @@ const birdCells=[
 export function songbirdPainter(sheet,visitor=yardBird){
   return (c,scene)=>{
     const a=visitor.sample(scene.seed,scene.seconds)
+    if(visitor===yardBird){
+      const {lining}=oakNest(scene.seed,scene.seconds)
+      c.save()
+      const shade=c.createRadialGradient(43,122,2,43,122,9)
+      shade.addColorStop(0,'#120e09e8')
+      shade.addColorStop(1,'#29190c00')
+      c.fillStyle=shade
+      c.fillRect(33,112,20,20)
+      for(let i=0;i<19;i++){
+        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
+        if(!c.globalAlpha)break
+        const x=37+8*Math.sin(i*14)**2,y=132-i*.21
+        c.strokeStyle=['#987344','#59442b','#ac9158','#736128'][i%4]
+        c.lineWidth=.56
+        c.beginPath()
+        c.moveTo(x,y)
+        c.quadraticCurveTo(x+3,y+1,x+5,y+Math.sin(i*7)*2)
+        c.stroke()
+      }
+      c.restore()
+    }
     if(!a)return
     const [x,y,belly,beak,height]=birdCells[a.frame]
     c.save()
+    if(a.kind==='enter'||a.kind==='emerge'){
+      const u=a.kind==='enter'?a.u:1-a.u
+      // The near bark hides the bird as it slips behind the lip.
+      c.beginPath()
+      c.ellipse(51+30*u,122,24,20,0,0,Math.PI*2)
+      c.clip()
+    }
     c.translate(a.x,a.y)
+    if(a.left)c.scale(-1,1)
     const scale=.157*a.scale
     c.scale(scale,scale)
     if(!a.airborne){
@@ -47,7 +76,14 @@ export function songbirdPainter(sheet,visitor=yardBird){
     c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
     if(a.load){
       c.translate(beak-x-2,height-y)
-      for(let i=0;i<5;i++){
+      if(a.food){
+        c.beginPath()
+        c.strokeStyle='#afac54'
+        c.lineWidth=6
+        c.moveTo(-2,0)
+        c.quadraticCurveTo(10,2,7,15+2*Math.sin(12*t))
+        c.stroke()
+      }else for(let i=0;i<5;i++){
         c.beginPath()
         c.strokeStyle=['#695232','#ceb679','#7b702f','#9d853c','#594927'][i]
         c.lineWidth=2.5
