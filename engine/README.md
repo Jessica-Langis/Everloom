@@ -99,3 +99,20 @@ Run `python3 engine/endurance_test.py` from the repository root for a 70-second 
 The 20-second transition, 5-second frame heartbeat and 50-second save checks are conservative test alarms. Review heap samples after warmup for trends. Chromium may bucket these estimates and they omit GPU memory. Check visual integrity, GPU resources and responsiveness separately on the release PC. A short pass cannot establish endurance.
 
 On 2026-12-12, build 0b076db (HTML SHA-256 dcf02a7495ca5686f425d650eb4d4b392be3db9fb0e950ec5b4075eefcf2b008) passed 70.8 seconds locally in headless Chromium 156.0.8078.79. All three views appeared and saves advanced to 30,015 and 60,037 ms. The service worker restored the same world offline. GPU details were not collected.
+
+## Coast pacing investigation · ff70856
+
+Run `python3 -B engine/coast_pacing.py` against the root build. Each round uses the keyboard to travel Tapestry → Coast → Homestead → Coast → Tapestry. The default holds Coast twice for ten seconds each. Boundary samples straddle a view change. The first second after arrival is separate from the remaining hold. The probe measures animation callback intervals, including browser scheduling. It does not measure GPU presentation or isolate draw cost.
+
+Headless Chromium 156.0.8078.79 at 1920 × 1080 gave these results in milliseconds. The separate fixed-depth pacing test gave Coast median 33.2, p95 33.4 and maximum 50.1.
+
+| Phase | Round | Frames | Median | p95 | Max | Above 100 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Transition | 1 | 145 | 66.7 | 83.4 | 400 | 4 |
+| Transition | 2 | 148 | 66.7 | 100 | 166.7 | 3 |
+| Coast after first second | 1 | 542 | 33.3 | 50 | 116.7 | 3 |
+| Coast after first second | 2 | 554 | 33.3 | 50 | 66.7 | 0 |
+
+Both arrival samples peaked at 50 ms. Transitions repeatedly missed the pacing target. Normal trips paint both endpoints and composite a buffer in navigation.mjs. That extra work is a profiling candidate. The historical 166.6 ms interval cannot be attributed retrospectively. Repeat on the target PC with `--rounds 20 --hold 15` and capture a browser trace before changing rendering. Keep the tab foregrounded and avoid competing workloads.
+
+For the 8-hour and 24-hour runs above, log each session separately. Run with an external watchdog such as `timeout 9h python3 engine/endurance_test.py --seconds 28800 > /tmp/everloom-8h.log` and use 25h and 86400 for the second run. Require zero exit and final offline recovery. The cumulative maxGapMs records the longest gap between canvas view writes even if rendering recovers between polls. Compare hourly heap lows after warmup alongside browser process and GPU memory. Investigate sustained growth and inspect transitions visually before release.
