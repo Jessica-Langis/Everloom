@@ -17,7 +17,7 @@ function layers(name,t){
     },
     beginPath(){},moveTo(){},lineTo(){},ellipse(){},stroke(){}
   }
-  paint(c,t,name,name==='cloth'||name==='coast'?[[140,300,90,300]]:undefined)
+  paint(c,t,name,name==='cloth'||name==='coast'?[[140,300,90,300,8]]:undefined)
   assert.equal(c.globalAlpha,.6)
   return marks
 }

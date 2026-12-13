@@ -31,3 +31,8 @@ three staggered ripple sources. The Grove adds a continuous train of broken
 wave fronts from the inlet. A shared travel time bounds the gap between
 fronts while phase offsets vary their spacing. The ambient pond layer runs
 independently of leaf contacts and rain.
+
+The Coast uses the fifth value on each surveyed river segment to constrain
+its width. Staggered calm and sun panels follow the bends with light and
+shadow strokes. They reset at zero opacity. Recheck the narrow sandbars,
+bridge opening and heron margins when adjusting the runs.

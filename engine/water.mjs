@@ -63,7 +63,35 @@ export function waterPainter(atlas){
         stamp(row,x,y+(v-.5)*h*.36,w,h*.93,i+13*j,Math.sin(Math.PI*v)**2)
       }
     })
-    runs?.forEach(([x,y,X,Y],i)=>{
+    runs?.forEach(([x,y,X,Y,spread],i)=>{
+      if(name==='coast' && spread){
+        // Stagger two travelling patches. Each fades before its next bend.
+        const span=Math.abs(X-x)
+        const period=2.7+span*.022+.44*Math.sin(i*3)
+        for(let j=0;j<2;j++){
+          const phase=t/period+i*.618+j*.5
+          const v=phase-Math.floor(phase)
+          const u=.17+.66*v
+          const gain=Math.sin(Math.PI*v)**2
+          const cx=x+(X-x)*u
+          const cy=y+(Y-y)*u+(j-.5)*spread*.28
+          stamp(j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
+          // Broken highlights and their shaded edges follow the water.
+          for(let k=0;k<3;k++){
+            const dx=(k-1)*span*.065
+            const dy=(k-1)*spread*.23+.46*Math.sin(t*2+i+k)
+            const length=Math.min(13,span*.14)*(.75+.25*Math.cos(t*2+k+i))
+            c.globalAlpha=opacity*gain*(.65+.21*Math.sin(i+k+t*1.8))
+            c.lineWidth=spread>9?1.55:1.15
+            c.strokeStyle=k===1?'#405467':'#fff1ce'
+            c.beginPath()
+            c.moveTo(cx+dx-length/2,cy+dy)
+            c.lineTo(cx+dx+length/2,cy+dy+.44*Math.sin(i+t))
+            c.stroke()
+          }
+        }
+        return
+      }
       if(Math.abs(X-x)<16)return
       const progress=t/(4.2+.85*Math.cos(i))+i*.381
       const v=progress-Math.floor(progress),u=.25+.5*v
