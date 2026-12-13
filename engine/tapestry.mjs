@@ -95,15 +95,15 @@ const wovenWater={
     [628,312,584,316],[558,331,534,335],[480,341,449,345],
     [359,374,345,374],[338,383,307,388],[324,400,303,406],
     [252,405,202,400],[194,398,146,392],[137,390,72,381]],
-  estuary:[[236,420,185,425],[173,427,120,433],[119,442,75,448],[76,450,44,454],
+  estuary:[[185,425,236,420],[120,433,173,427],[75,448,119,442],[44,454,76,450],
     [41,459,67,461],[41,481,94,483],[110,487,165,490],[174,497,205,493],
     [178,501,165,505],[168,510,168,527],[162,532,122,534],[157,542,111,545],
     [87,543,49,541],[86,551,131,550],[161,550,207,542],
-    [44,373,73,370],[111,370,137,366],[220,414,177,421],
-    [121,436,92,440],[79,478,120,480],[146,484,209,487],
+    [44,373,73,370],[111,370,137,366],[177,421,220,414],
+    [92,440,121,436],[79,478,120,480],[146,484,209,487],
     [215,487,253,487],[256,491,296,491],[48,478,75,478],
     [52,536,86,535],[113,539,154,539],[153,547,194,546],
-    [95,381,66,378],[156,357,106,350],[113,345,48,345],[126,335,171,330],
+    [95,381,66,378],[156,357,106,350],[48,345,113,345],[171,330,126,335],
     [194,324,144,321],[135,318,63,318]]
 }
 
@@ -115,13 +115,58 @@ const wovenChannels=[...wovenWater.river,...wovenWater.estuary].map(run=>{
   return [...run,width]
 })
 
+// Follow the two streams through the confluence. Carry individual
+// foam flecks past the joins between the short woven reflection runs.
+const clothRaces=[
+  ['river',31,[[353,364],[354,373],[343,381],[317,388],[288,393],[260,401],[237,402]]],
+  ['estuary',26,[[56,455],[98,442],[110,435],[157,429],[207,422],[251,418],[250,410],[221,404]]],
+  ['river',32,[[265,405],[219,402],[167,396],[117,387],[73,382],[40,381]]],
+  ['estuary',24,[[38,371],[63,367],[108,363],[160,356],[130,350],[86,343],[48,342]]],
+  ['estuary',29,[[43,337],[102,333],[157,327],[206,319],[218,315]]]
+].map(([kind,speed,points])=>{
+  let total=0
+  const distances=points.map(([x,y],i)=>{
+    if(i)total+=Math.hypot(x-points[i-1][0],y-points[i-1][1])
+    return total
+  })
+  return {kind,speed,points,distances,total}
+})
+
+function racingThreads(c,t,kind){
+  for(const race of clothRaces){
+    if(race.kind!==kind)continue
+    const {points,distances,total,speed}=race
+    const count=Math.ceil(total/14)
+    for(let i=0;i<count;i++){
+      const seed=i*2.37+total
+      const phase=t*speed/total+(i+.27*Math.sin(seed)+.12*Math.sin(t*1.6+seed))/count
+      const d=(phase-Math.floor(phase))*total
+      let k=1
+      while(distances[k]<d)k++
+      const [x,y]=points[k-1],[X,Y]=points[k]
+      const u=(d-distances[k-1])/(distances[k]-distances[k-1])
+      const a=x+(X-x)*u,b=y+(Y-y)*u+1.45*Math.sin(seed)+.48*Math.sin(t*3+seed)
+      const size=2.8+1.6*Math.sin(seed+t*1.3)
+      c.globalAlpha=Math.min(1,d/11,(total-d)/11)*(.62+.24*Math.sin(t*2+seed))
+      c.strokeStyle='#fff4d8'
+      c.lineWidth=1.15
+      c.beginPath()
+      c.moveTo(a-size,b)
+      c.lineTo(a,b-.35)
+      c.moveTo(a+1.6,b)
+      c.lineTo(a+size*.5+1.6,b+.16)
+      c.stroke()
+    }
+  }
+}
+
 function threadFlow(c,t,kind,runs,wind){
   const breakers=kind==='surf'
   const fast=kind==='falls'
   runs.forEach(([x,y,X,Y],i)=>{
     const vertical=fast && Math.abs(y-Y)>4 && Math.abs(x-X)<7
     const sea=kind==='sea', swell=sea || breakers
-    const rate=vertical?.94:fast?.36:breakers?.19:sea?.13:kind==='river'?.215:.16
+    const rate=vertical?1.28:fast?.61:breakers?.19:sea?.13:kind==='river'?.46:y<460?.34:.16
     const cycle=t*rate*(1+.18*Math.sin(x*.33))+x*.13+y*.07
     const energy=.82+.12*Math.cos(t*.42+y)+.06*wind
     // Overlap two trains. Each fades out before wrapping back upstream.
@@ -295,7 +340,9 @@ export function tapestryMotion(source,paintWater){
     if(!only || only==='wheel')wheel(c,t)
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){
-      if(!only || only===kind)threadFlow(c,t,kind,runs,scene.wind)
+      if(only && only!==kind)continue
+      threadFlow(c,t,kind,runs,scene.wind)
+      if(kind==='river' || kind==='estuary')racingThreads(c,t,kind)
     }
     tips(c,t,weather,only)
     c.restore()

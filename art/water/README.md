@@ -45,3 +45,7 @@ with unchanged timing. Check the tributary at the bridge and reed beds.
 The Homestead horizon reuses the breaker row in the sea beyond the gate.
 A fine broken foam line follows each crest. Sizes decrease from 15 to 6
 yard units toward the horizon. Inspect the sea stacks and headlands at zoom.
+
+On the master, foam now follows continuous routes through the bridge,
+lake outlet and seaward bends. Faster reflection cycles and cascade timing
+apply to those channels. The open sea keeps its previous swell timing.
