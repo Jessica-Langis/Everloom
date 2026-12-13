@@ -13,6 +13,30 @@ const blank=document.createElement('canvas')
 blank.width=art.doe.width
 blank.height=art.doe.height
 const control=renderer(canvas,{...art,doe:blank})
+// Compare silhouette coverage 1 ms either side of each handoff. A whole
+// sprite flip used to change more than 4,700 equivalent opaque pixels.
+window.turnChanges=seed=>{
+  const turn=yardDoe.plan(seed,0).find(a=>a.kind==='turn')
+  const c=document.createElement('canvas')
+  c.width=c.height=320
+  const ctx=c.getContext('2d',{willReadFrequently:true})
+  ctx.setTransform(2.4,0,0,2.4,-380,-540)
+  const paint=doePainter(art.doe)
+  function pixels(seconds){
+    ctx.clearRect(0,0,800,450)
+    paint(ctx,{seed,seconds})
+    return ctx.getImageData(0,0,320,320).data
+  }
+  return [turn.start,(turn.start+turn.end)/2,turn.end].map(t=>{
+    const before=pixels(t-.001),after=pixels(t+.001)
+    let delta=0,total=0
+    for(let i=3;i<after.length;i+=4){
+      delta+=Math.abs(before[i]-after[i])
+      total+=before[i]
+    }
+    return delta/total
+  })
+}
 window.checkDoe=(time,depth,seed=1)=>{
   const scene=observe(advance(createWorld(0,seed),Math.round((time-seed)*1000)))
   const pixels=()=>context.getImageData(0,0,1920,1080).data
@@ -38,6 +62,9 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda error: print(error,flush=True))
     page.set_content(html.split('start().catch(')[0]+probe)
     page.wait_for_function('!!window.checkDoe')
+    for seed in [1,3,8]:
+        changes=page.evaluate('s=>turnChanges(s)',seed)
+        assert all(0<=value<.06 for value in changes),changes
     for seed,t,visible in [(1,120,False),(1,125,True),(1,129,True),(1,133.8,True),(1,136,True),(1,139.9,False),(1,141,False),(3,85,True),(8,122.2,True),(8,130,True),(8,143,True)]:
         count=page.evaluate('([t,s])=>checkDoe(t,2,s)',[t,seed])
         print(t,count,flush=True)

@@ -32,7 +32,7 @@ export const yardDoe=excursionEngine({
   pose(a,u){
     const returning=a.to<a.from
     const x=a.from+(a.to-a.from)*u
-    const phase=a.kind==='turn'?u: returning?1:0
+    const phase=a.kind==='turn'?u*u*(3-2*u): returning?1:0
     const y=355-13*Math.min(1,Math.max(0,(x-95)/100))-34*phase-12*phase*Math.min(1,Math.max(0,(190-x)/100))
     return {x,y,u,phase,returning}
   }

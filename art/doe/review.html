@@ -3,7 +3,7 @@
 <canvas width="1920" height="1080"></canvas>
 <footer>Forgotten Homestead　·　Doe study
 <select aria-label="Encounter"><option value="1">Grazing</option><option value="3">Passing through</option><option value="8">Resting under the oak</option></select>
-<button>Pause</button><input aria-label="Time" type="range" step=".01"><label><input type="checkbox"> Detail</label></footer>
+<button>Pause</button><button id="turn">Replay turn</button><input aria-label="Time" type="range" step=".01"><label><input type="checkbox"> Detail</label></footer>
 <script type="module">
 import {doePainter} from './paint.mjs'
 import {yardDoe} from './visit.mjs'
@@ -35,6 +35,11 @@ function choose(){
 }
 choice.onchange=choose
 button.onclick=()=>toggle(!play)
+document.querySelector("#turn").onclick=()=>{
+  t=yardDoe.plan(seed,0).find(a=>a.kind==="turn").start-.8
+  toggle(true)
+  render()
+}
 seek.oninput=()=>{toggle(false);t=+seek.value;render()}
 detail.onchange=render
 function tick(now){
