@@ -1,5 +1,10 @@
 import {views} from './destinations.mjs'
 
+export function travelSeconds(a,b){
+  if(a===b)return 0
+  return a.landmark && a.landmark===b.landmark && Math.abs(a.level-b.level)>1?3.1:2.4
+}
+
 // A trip has exactly two endpoints. Never interpolate a list index.
 export function navigation(destinations=views){
   let settled=destinations.findIndex(v=>v.ready!==false),trip=null
@@ -13,7 +18,7 @@ export function navigation(destinations=views){
         const aligned=!interrupted && a.landmark && a.landmark===b.landmark
         trip={from:settled,to:target,elapsed:0,interrupted,
           capture:interrupted,aligned:Boolean(aligned),
-          duration:interrupted?1.45:aligned && Math.abs(a.level-b.level)>1?3.1:2.4}
+          duration:interrupted?1.45:travelSeconds(a,b)}
       }
       if(!trip)return settled
       trip.elapsed+=dt

@@ -1,3 +1,4 @@
+import {hareLife} from './hare-life.mjs'
 import {hillHerd} from '../art/doe/herd.mjs'
 import {gateFox} from '../art/fox/visit.mjs'
 import {yardBird} from '../art/bird/visit.mjs'
@@ -8,12 +9,12 @@ import {duskOwl} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 
 const residents=[tit,red,duskOwl,...Object.values(poolLife)]
-function groveInterest(scene){
+function groveInterest(scene,lead=2.4){
   // Ignore visits likely to finish before the dissolve completes.
   let score=0
   for(const species of residents){
-    const visitor=species.sample(scene.seed,scene.seconds+2.4)
-    if(visitor && visitor.end>scene.seconds+3.5)score+=visitor.gather || (species===tit && visitor.frame===2) ? .19 : .115
+    const visitor=species.sample(scene.seed,scene.seconds+lead)
+    if(visitor && visitor.end>scene.seconds+lead+1.1)score+=visitor.gather || (species===tit && visitor.frame===2) ? .19 : .115
   }
   return Math.min(.22,score)+.05*scene.wind+.035*scene.damp
 }
@@ -21,23 +22,26 @@ function groveInterest(scene){
 // Optional shared landmarks define alignment, never a required itinerary.
 export const views=[
   {id:'tapestry',anchor:[446,291],zoom:1.28,level:1,landmark:'fold',scale:1,
-    dwell:21,appeal:.54,activity:s=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+2.4)?.herd.length>=2?.17:0)},
+    dwell:21,appeal:.54,activity:(s,lead=2.4)=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+lead)?.herd.length>=2?.17:0)},
   {id:'coast',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
-    dwell:16,appeal:.53,activity:s=>{
-      const bird=heronPose(s.seconds+2)
+    dwell:16,appeal:.53,activity:(s,lead=2.4)=>{
+      const bird=heronPose(s.seconds+lead)
       return .15*s.rain+.07*s.wind+.04*(1-s.damp)+.19*bird.reach+.15*bird.dip+.1*bird.liftA
     }},
   {id:'homestead',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
-    dwell:16,appeal:.49,activity:s=>(s.hare?.to ? .19 : s.hare ? .12 : 0)+
-      (gateFox.sample(s.seed,s.seconds+2.4)?.frame ? .18 : 0)+birdInterest(s)+
-      (s.leaf ? .12 : 0)+(yardCompanion.sample(s.seed,s.seconds+2.4)?.kind==='listen'?.15:0)+.08*s.rain+.06*Number(Boolean(s.insects?.length)),
+    dwell:16,appeal:.49,activity:(s,lead=2.4)=>{
+      const hare=lead?hareLife.sample(s.seed,s.seconds+lead):s.hare
+      return (hare?.to ? .19 : hare ? .12 : 0)+
+        (gateFox.sample(s.seed,s.seconds+lead)?.frame ? .18 : 0)+birdInterest(s,lead)+
+        (s.leaf ? .12 : 0)+(yardCompanion.sample(s.seed,s.seconds+lead)?.kind==='listen'?.15:0)+.08*s.rain+.06*Number(Boolean(s.insects?.length))
+    },
     evidence:s=>Number(s.growth)+Number(s.roof)},
   {id:'grove',level:3,landmark:'grove',scale:2.41,
     dwell:22,appeal:.51,activity:groveInterest}
 ]
 
-function birdInterest(scene){
-  const visit=yardBird.sample(scene.seed,scene.seconds+2.4)
+function birdInterest(scene,lead){
+  const visit=yardBird.sample(scene.seed,scene.seconds+lead)
   if(visit?.young)return .22
   return visit?.carrying ? .14 : 0
 }

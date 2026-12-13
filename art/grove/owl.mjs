@@ -5,7 +5,8 @@ import {poolLife} from './pool.mjs'
 
 // Visits begin after the squirrel and tit have gone to shelter. Their
 // longest outings are under one minute. Do not interrupt either route.
-const settleAt=1.56,flightTime=3.3
+const settleAt=1.56
+export const owlFlightTime=3.3
 const rootX=666,rootY=498
 const brakeAt=1.275,extendFor=.126
 const smoothOwl=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -22,7 +23,7 @@ export const duskOwl=excursionEngine({
   },
   pose(a,u){
     const duration=a.end-a.start,t=u*duration
-    const leaving=t-(duration-flightTime)
+    const leaving=t-(duration-owlFlightTime)
     if(t<settleAt){
       const v=t/settleAt
       // Brake and bring the feet forward over the root.
@@ -31,7 +32,7 @@ export const duskOwl=excursionEngine({
       return {x,y,phase:'arrive',flight:t,frame:t<brakeAt?8:t<1.46?11:12}
     }
     if(leaving>0){
-      const v=leaving/flightTime
+      const v=leaving/owlFlightTime
       return {x:rootX+1170*v*(.38+.62*v),y:rootY-218*v-66*Math.sin(Math.PI*v),
         phase:'leave',flight:leaving,frame:leaving<extendFor?7:8}
     }
@@ -98,7 +99,7 @@ export function owlActor(image,seed,t){
   // A real frog visit can draw a glance. Never start a second visit.
   const f=poolLife.frog.sample(seed,t)
   const attention=f?smoothOwl(f.elapsed/.65)*smoothOwl((f.end-t)/.55)*
-    smoothOwl((p.elapsed-3.5)/.6)*smoothOwl((p.end-t-flightTime-1)/.6):0
+    smoothOwl((p.elapsed-3.5)/.6)*smoothOwl((p.end-t-owlFlightTime-1)/.6):0
   return c=>{
     c.save()
     const distance=rootY-p.y

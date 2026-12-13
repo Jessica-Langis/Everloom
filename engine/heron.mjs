@@ -6,9 +6,14 @@ export function holdCoast(t,start,rise,hold,fall){
   return rampCoast((t-start)/rise)-rampCoast((t-start-rise-hold)/fall)
 }
 
+export function heronReach(t){
+  const cycle=Math.floor(t/37)
+  return cycle*37+9+2*Math.sin(7.31*cycle)
+}
+
 export function heronPose(t){
   const cycle=Math.floor(t/37), u=t%37
-  const shift=2*Math.sin(7.31*cycle)
+  const shift=heronReach(t)-cycle*37-9
   const watch=holdCoast(u,2.5,1.2,2.7,.9)
   const reach=holdCoast(u,9+shift,2,2.1,1.7)
   const dip=holdCoast(u,12+shift,2.3,2.5,2.9)*(.86+.14*Math.cos(cycle*4))

@@ -2108,9 +2108,14 @@ function holdCoast(t,start,rise,hold,fall){
   return rampCoast((t-start)/rise)-rampCoast((t-start-rise-hold)/fall)
 }
 
+function heronReach(t){
+  const cycle=Math.floor(t/37)
+  return cycle*37+9+2*Math.sin(7.31*cycle)
+}
+
 function heronPose(t){
   const cycle=Math.floor(t/37), u=t%37
-  const shift=2*Math.sin(7.31*cycle)
+  const shift=heronReach(t)-cycle*37-9
   const watch=holdCoast(u,2.5,1.2,2.7,.9)
   const reach=holdCoast(u,9+shift,2,2.1,1.7)
   const dip=holdCoast(u,12+shift,2.3,2.5,2.9)*(.86+.14*Math.cos(cycle*4))
@@ -2728,7 +2733,7 @@ function groveActors(image,turn,seed,t,acorn){
   return actors
 }
 return {tit,red,groveActors}})()
-const {frogPose,paintFrog}=(()=>{
+const {frogPose,paintFrog,frogLaunch}=(()=>{
 // All positions refer to the near eye. Both ends of the arc meet a painted
 // pose at the same point, even on a cold seek into the middle of a visit.
 const tau=2*Math.PI
@@ -2736,11 +2741,12 @@ const frogEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 const eyes=[[89,20],[97,35],[105,24],[111,18],[119,16],[138,16],
             [124,17],[129,17],[129,17],[111,17]]
 const flight=.56
+function frogLaunch({start,end,reverse}){return (end-start)*(reverse?.43:.48)}
 function frogPose({elapsed:t,start,end,offset,reverse,dip}){
   const duration=end-start,dir=reverse?-1:1
   const bank=864+10*offset,ground=695+(bank-864)*.32
   const entry=984+27*offset,line=660-12*offset
-  const launch=duration*(reverse?.43:.48)
+  const launch=frogLaunch({start,end,reverse})
   const air=t-launch
   const contact=reverse?air:air-flight
   const base={dir,bank,ground,entry,line,contact:dip?contact:null}
@@ -2878,7 +2884,7 @@ function paintFrog(c,sheet,p){
   c.restore()
   splash(c,p)
 }
-return {frogPose,paintFrog}})()
+return {frogPose,paintFrog,frogLaunch}})()
 const {dragonflyPose,paintDragonfly}=(()=>{
 // Native Grove coordinates. Track the thorax, with a separate pivot for
 // each wing. The feet sit on a painted reed at the near right margin.
@@ -3033,11 +3039,12 @@ function pondActors(image,seed,t,sheet,dragonfly){
   return actors
 }
 return {poolLife,pondActors}})()
-const {duskOwl,owlActor}=(()=>{
+const {duskOwl,owlActor,owlFlightTime}=(()=>{
 
 // Visits begin after the squirrel and tit have gone to shelter. Their
 // longest outings are under one minute. Do not interrupt either route.
-const settleAt=1.56,flightTime=3.3
+const settleAt=1.56
+const owlFlightTime=3.3
 const rootX=666,rootY=498
 const brakeAt=1.275,extendFor=.126
 const smoothOwl=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -3054,7 +3061,7 @@ const duskOwl=excursionEngine({
   },
   pose(a,u){
     const duration=a.end-a.start,t=u*duration
-    const leaving=t-(duration-flightTime)
+    const leaving=t-(duration-owlFlightTime)
     if(t<settleAt){
       const v=t/settleAt
       // Brake and bring the feet forward over the root.
@@ -3063,7 +3070,7 @@ const duskOwl=excursionEngine({
       return {x,y,phase:'arrive',flight:t,frame:t<brakeAt?8:t<1.46?11:12}
     }
     if(leaving>0){
-      const v=leaving/flightTime
+      const v=leaving/owlFlightTime
       return {x:rootX+1170*v*(.38+.62*v),y:rootY-218*v-66*Math.sin(Math.PI*v),
         phase:'leave',flight:leaving,frame:leaving<extendFor?7:8}
     }
@@ -3130,7 +3137,7 @@ function owlActor(image,seed,t){
   // A real frog visit can draw a glance. Never start a second visit.
   const f=poolLife.frog.sample(seed,t)
   const attention=f?smoothOwl(f.elapsed/.65)*smoothOwl((f.end-t)/.55)*
-    smoothOwl((p.elapsed-3.5)/.6)*smoothOwl((p.end-t-flightTime-1)/.6):0
+    smoothOwl((p.elapsed-3.5)/.6)*smoothOwl((p.end-t-owlFlightTime-1)/.6):0
   return c=>{
     c.save()
     const distance=rootY-p.y
@@ -3152,15 +3159,15 @@ function owlActor(image,seed,t){
     c.restore()
   }
 }
-return {duskOwl,owlActor}})()
+return {duskOwl,owlActor,owlFlightTime}})()
 
 const residents=[tit,red,duskOwl,...Object.values(poolLife)]
-function groveInterest(scene){
+function groveInterest(scene,lead=2.4){
   // Ignore visits likely to finish before the dissolve completes.
   let score=0
   for(const species of residents){
-    const visitor=species.sample(scene.seed,scene.seconds+2.4)
-    if(visitor && visitor.end>scene.seconds+3.5)score+=visitor.gather || (species===tit && visitor.frame===2) ? .19 : .115
+    const visitor=species.sample(scene.seed,scene.seconds+lead)
+    if(visitor && visitor.end>scene.seconds+lead+1.1)score+=visitor.gather || (species===tit && visitor.frame===2) ? .19 : .115
   }
   return Math.min(.22,score)+.05*scene.wind+.035*scene.damp
 }
@@ -3168,25 +3175,33 @@ function groveInterest(scene){
 // Optional shared landmarks define alignment, never a required itinerary.
 const views=[
   {id:'tapestry',anchor:[446,291],zoom:1.28,level:1,landmark:'fold',scale:1,
-    dwell:21,appeal:.54,activity:s=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+2.4)?.herd.length>=2?.17:0)},
+    dwell:21,appeal:.54,activity:(s,lead=2.4)=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+lead)?.herd.length>=2?.17:0)},
   {id:'coast',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
-    dwell:16,appeal:.53,activity:s=>{
-      const bird=heronPose(s.seconds+2)
+    dwell:16,appeal:.53,activity:(s,lead=2.4)=>{
+      const bird=heronPose(s.seconds+lead)
       return .15*s.rain+.07*s.wind+.04*(1-s.damp)+.19*bird.reach+.15*bird.dip+.1*bird.liftA
     }},
   {id:'homestead',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
-    dwell:16,appeal:.49,activity:s=>(s.hare?.to ? .19 : s.hare ? .12 : 0)+
-      (gateFox.sample(s.seed,s.seconds+2.4)?.frame ? .18 : 0)+birdInterest(s)+
-      (s.leaf ? .12 : 0)+(yardCompanion.sample(s.seed,s.seconds+2.4)?.kind==='listen'?.15:0)+.08*s.rain+.06*Number(Boolean(s.insects?.length)),
+    dwell:16,appeal:.49,activity:(s,lead=2.4)=>{
+      const hare=lead?hareLife.sample(s.seed,s.seconds+lead):s.hare
+      return (hare?.to ? .19 : hare ? .12 : 0)+
+        (gateFox.sample(s.seed,s.seconds+lead)?.frame ? .18 : 0)+birdInterest(s,lead)+
+        (s.leaf ? .12 : 0)+(yardCompanion.sample(s.seed,s.seconds+lead)?.kind==='listen'?.15:0)+.08*s.rain+.06*Number(Boolean(s.insects?.length))
+    },
     evidence:s=>Number(s.growth)+Number(s.roof)},
   {id:'grove',level:3,landmark:'grove',scale:2.41,
     dwell:22,appeal:.51,activity:groveInterest}
 ]
 
-function birdInterest(scene){
-  const visit=yardBird.sample(scene.seed,scene.seconds+2.4)
+function birdInterest(scene,lead){
+  const visit=yardBird.sample(scene.seed,scene.seconds+lead)
   if(visit?.young)return .22
   return visit?.carrying ? .14 : 0
+}
+
+function travelSeconds(a,b){
+  if(a===b)return 0
+  return a.landmark && a.landmark===b.landmark && Math.abs(a.level-b.level)>1?3.1:2.4
 }
 
 // A trip has exactly two endpoints. Never interpolate a list index.
@@ -3202,7 +3217,7 @@ function navigation(destinations=views){
         const aligned=!interrupted && a.landmark && a.landmark===b.landmark
         trip={from:settled,to:target,elapsed:0,interrupted,
           capture:interrupted,aligned:Boolean(aligned),
-          duration:interrupted?1.45:aligned && Math.abs(a.level-b.level)>1?3.1:2.4}
+          duration:interrupted?1.45:travelSeconds(a,b)}
       }
       if(!trip)return settled
       trip.elapsed+=dt
@@ -3258,6 +3273,81 @@ function composeTrip(canvas,draw,destinations=views){
   }
 }
 
+// Only called at a decision. Inspect existing plans through six seconds
+// beyond arrival, including the next block if the horizon crosses a seam.
+function encounterAt(id,seed,at){
+  const horizon=at+6
+  let bonus=0,through=at
+  function moment(start,end,weight,notice=.85){
+    if(start>horizon||end<=at)return
+    // Finish an action already in sight. A nearly spent event isn't a
+    // reason to travel. Simultaneous opportunities never stack their votes.
+    if(start<=at+notice)through=Math.max(through,Math.min(end+.5,at+12))
+    if(end-at>1.2)bonus=Math.max(bonus,weight*Math.min(1,(end-at-1.2)/2))
+  }
+  function read(life,visit){
+    const first=Math.floor(at/life.interval),last=Math.floor(horizon/life.interval)
+    for(let i=first;i<=last;i++){
+      for(const a of life.plan(seed,i)){
+        if(!a.hidden && a.start<=horizon && a.end>at)visit(a)
+      }
+    }
+  }
+  if(id==='tapestry'){
+    read(hillHerd,a=>{
+      // Attend to the group entering and the last pair clearing the hill.
+      const last=a.members.at(-1)
+      moment(a.start,a.start+last.lag/a.speed,.16)
+      const exit=a.start+(640+last.lag)/a.speed
+      moment(exit-5,exit,.05)
+    })
+  }else if(id==='coast'){
+    const reach=heronReach(at)
+    moment(reach,reach+10.7,.055)
+  }else if(id==='homestead'){
+    read(yardDoe,a=>{
+      if(['turn','settle','rise'].includes(a.kind))moment(a.start,a.end+.8,.11)
+    })
+    read(yardCompanion,a=>{
+      if(a.kind==='listen'||a.kind==='turn')moment(a.start,a.end+1.4,a.role==='fawn'?.26:.16)
+    })
+    read(gateFox,a=>{
+      if(a.frame>1)moment(a.start,a.end+1,.19)
+    })
+    read(hareLife,a=>{
+      if(a.alarm)moment(a.start,a.end+.55,.35)
+    })
+    read(yardBird,a=>{
+      if(a.young && a.kind==='emerge')moment(a.start,a.start+5.6,.36)
+      if(a.kind==='fly' && (a.young||a.food))moment(a.start,a.end+.5,a.young?.32:.16)
+    })
+  }else if(id==='grove'){
+    read(duskOwl,a=>{
+      moment(a.start,a.start+3,.33)
+      moment(a.end-owlFlightTime-.55,a.end,.32,4)
+      read(poolLife.frog,f=>{
+        const start=Math.max(a.start+3.5,f.start)
+        const end=Math.min(a.end-owlFlightTime-1,f.end)
+        if(end>start)moment(start,Math.min(end,start+4),.31)
+      })
+    })
+    read(poolLife.frog,a=>{
+      if(a.dip){
+        const leap=a.start+frogLaunch(a)
+        moment(leap-.3,leap+2.35,.19)
+      }
+    })
+    read(poolLife.dragonfly,a=>{
+      const mid=(a.start+a.end)/2
+      if(a.dip)moment(mid-.7,mid+1.5,.08)
+    })
+    read(red,a=>{
+      if(a.bury||a.gather||a.bound&&a.travel)moment(a.start,a.end+.55,.12)
+    })
+  }
+  return {bonus,through}
+}
+
 // Read-only attention policy. No world events are scheduled by the observer.
 function director(destinations=views){
   const memory=destinations.map(()=>({seen:null,evidence:undefined}))
@@ -3265,6 +3355,7 @@ function director(destinations=views){
   let target=destinations.findIndex((_,i)=>ready(i))
   if(target<0)throw Error('No ready composition')
   let automatic=true,elapsed=0,next=0,arrived=false,previous=-1
+  let through=null
   function select(i){
     if(!ready(i)||i===target)return
     memory[target].outgoing=i
@@ -3292,6 +3383,7 @@ function director(destinations=views){
       recent.seen=elapsed
       recent.evidence=here.evidence?.(scene)
       if(!arrived){
+        through=null
         arrived=true
         next=elapsed+(here.dwell??16)+Math.floor(now%8)
       }
@@ -3300,6 +3392,15 @@ function director(destinations=views){
         next=elapsed+scene.hare.end-now+.35
         return
       }
+      if(through!==null && now<through)return
+      // One extension per reconsideration. Another event cannot continuously
+      // reset this deadline. World time releases a hold after tab suspension.
+      const local=destinations===views?encounterAt(here.id,scene.seed,now):null
+      if(through===null && local?.through>now){
+        through=local.through
+        return
+      }
+      through=null
       // Bounded novelty never grows into a compulsory visit. A quiet
       // destination must clear both the current view and a switching margin.
       let best=target,high=-Infinity
@@ -3317,7 +3418,9 @@ function director(destinations=views){
           +.047*Math.sin(now*(.253+i*.071)+i)
         const repeated=recent.outgoing===i ? .08 : 0
         const event=destinations===views?environmentalInterest(scene,i):0
-        const score=event+(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
+        const lead=travelSeconds(here,view)
+        const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        const score=event+opportunity+(view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery+
           story+linger-revisit-repeated+variation
         if(score>high){best=i;high=score}
       })

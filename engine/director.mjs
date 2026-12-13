@@ -1,4 +1,6 @@
 import {environmentalInterest} from './environment.mjs'
+import {encounterAt} from './encounters.mjs'
+import {travelSeconds} from './navigation.mjs'
 import {views} from './destinations.mjs'
 
 // Read-only attention policy. No world events are scheduled by the observer.
@@ -8,6 +10,7 @@ export function director(destinations=views){
   let target=destinations.findIndex((_,i)=>ready(i))
   if(target<0)throw Error('No ready composition')
   let automatic=true,elapsed=0,next=0,arrived=false,previous=-1
+  let through=null
   function select(i){
     if(!ready(i)||i===target)return
     memory[target].outgoing=i
@@ -35,6 +38,7 @@ export function director(destinations=views){
       recent.seen=elapsed
       recent.evidence=here.evidence?.(scene)
       if(!arrived){
+        through=null
         arrived=true
         next=elapsed+(here.dwell??16)+Math.floor(now%8)
       }
@@ -43,6 +47,15 @@ export function director(destinations=views){
         next=elapsed+scene.hare.end-now+.35
         return
       }
+      if(through!==null && now<through)return
+      // One extension per reconsideration. Another event cannot continuously
+      // reset this deadline. World time releases a hold after tab suspension.
+      const local=destinations===views?encounterAt(here.id,scene.seed,now):null
+      if(through===null && local?.through>now){
+        through=local.through
+        return
+      }
+      through=null
       // Bounded novelty never grows into a compulsory visit. A quiet
       // destination must clear both the current view and a switching margin.
       let best=target,high=-Infinity
@@ -60,7 +73,9 @@ export function director(destinations=views){
           +.047*Math.sin(now*(.253+i*.071)+i)
         const repeated=recent.outgoing===i ? .08 : 0
         const event=destinations===views?environmentalInterest(scene,i):0
-        const score=event+(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
+        const lead=travelSeconds(here,view)
+        const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        const score=event+opportunity+(view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery+
           story+linger-revisit-repeated+variation
         if(score>high){best=i;high=score}
       })

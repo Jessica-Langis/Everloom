@@ -30,14 +30,14 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','canopy.mjs','renderer.mjs',entry+'.mjs']:
+               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','encounters.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','canopy.mjs','renderer.mjs',entry+'.mjs']:
     if module == 'destinations.mjs':
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),
                               ('layers','grovePainter'),('motion','groveMotion'),
-                              ('visitors','tit,red,groveActors'),('frog','frogPose,paintFrog'),
+                              ('visitors','tit,red,groveActors'),('frog','frogPose,paintFrog,frogLaunch'),
                               ('dragonfly','dragonflyPose,paintDragonfly'),('pool','poolLife,pondActors'),
-                              ('owl','duskOwl,owlActor')]:
+                              ('owl','duskOwl,owlActor,owlFlightTime')]:
             parts.append('const {'+exports+'}=(()=>{')
             parts.extend(line.removeprefix('export ') for line in
                          (grove/(unit+'.mjs')).read_text().splitlines() if not line.startswith('import '))

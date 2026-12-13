@@ -5,11 +5,12 @@ const frogEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 const eyes=[[89,20],[97,35],[105,24],[111,18],[119,16],[138,16],
             [124,17],[129,17],[129,17],[111,17]]
 const flight=.56
+export function frogLaunch({start,end,reverse}){return (end-start)*(reverse?.43:.48)}
 export function frogPose({elapsed:t,start,end,offset,reverse,dip}){
   const duration=end-start,dir=reverse?-1:1
   const bank=864+10*offset,ground=695+(bank-864)*.32
   const entry=984+27*offset,line=660-12*offset
-  const launch=duration*(reverse?.43:.48)
+  const launch=frogLaunch({start,end,reverse})
   const air=t-launch
   const contact=reverse?air:air-flight
   const base={dir,bank,ground,entry,line,contact:dip?contact:null}

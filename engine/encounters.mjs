@@ -1,0 +1,85 @@
+import {hillHerd} from '../art/doe/herd.mjs'
+import {yardDoe,yardCompanion} from '../art/doe/visit.mjs'
+import {yardBird} from '../art/bird/visit.mjs'
+import {gateFox} from '../art/fox/visit.mjs'
+import {hareLife} from './hare-life.mjs'
+import {red} from '../art/grove/visitors.mjs'
+import {duskOwl,owlFlightTime} from '../art/grove/owl.mjs'
+import {poolLife} from '../art/grove/pool.mjs'
+import {frogLaunch} from '../art/grove/frog.mjs'
+import {heronReach} from './heron.mjs'
+
+// Only called at a decision. Inspect existing plans through six seconds
+// beyond arrival, including the next block if the horizon crosses a seam.
+export function encounterAt(id,seed,at){
+  const horizon=at+6
+  let bonus=0,through=at
+  function moment(start,end,weight,notice=.85){
+    if(start>horizon||end<=at)return
+    // Finish an action already in sight. A nearly spent event isn't a
+    // reason to travel. Simultaneous opportunities never stack their votes.
+    if(start<=at+notice)through=Math.max(through,Math.min(end+.5,at+12))
+    if(end-at>1.2)bonus=Math.max(bonus,weight*Math.min(1,(end-at-1.2)/2))
+  }
+  function read(life,visit){
+    const first=Math.floor(at/life.interval),last=Math.floor(horizon/life.interval)
+    for(let i=first;i<=last;i++){
+      for(const a of life.plan(seed,i)){
+        if(!a.hidden && a.start<=horizon && a.end>at)visit(a)
+      }
+    }
+  }
+  if(id==='tapestry'){
+    read(hillHerd,a=>{
+      // Attend to the group entering and the last pair clearing the hill.
+      const last=a.members.at(-1)
+      moment(a.start,a.start+last.lag/a.speed,.16)
+      const exit=a.start+(640+last.lag)/a.speed
+      moment(exit-5,exit,.05)
+    })
+  }else if(id==='coast'){
+    const reach=heronReach(at)
+    moment(reach,reach+10.7,.055)
+  }else if(id==='homestead'){
+    read(yardDoe,a=>{
+      if(['turn','settle','rise'].includes(a.kind))moment(a.start,a.end+.8,.11)
+    })
+    read(yardCompanion,a=>{
+      if(a.kind==='listen'||a.kind==='turn')moment(a.start,a.end+1.4,a.role==='fawn'?.26:.16)
+    })
+    read(gateFox,a=>{
+      if(a.frame>1)moment(a.start,a.end+1,.19)
+    })
+    read(hareLife,a=>{
+      if(a.alarm)moment(a.start,a.end+.55,.35)
+    })
+    read(yardBird,a=>{
+      if(a.young && a.kind==='emerge')moment(a.start,a.start+5.6,.36)
+      if(a.kind==='fly' && (a.young||a.food))moment(a.start,a.end+.5,a.young?.32:.16)
+    })
+  }else if(id==='grove'){
+    read(duskOwl,a=>{
+      moment(a.start,a.start+3,.33)
+      moment(a.end-owlFlightTime-.55,a.end,.32,4)
+      read(poolLife.frog,f=>{
+        const start=Math.max(a.start+3.5,f.start)
+        const end=Math.min(a.end-owlFlightTime-1,f.end)
+        if(end>start)moment(start,Math.min(end,start+4),.31)
+      })
+    })
+    read(poolLife.frog,a=>{
+      if(a.dip){
+        const leap=a.start+frogLaunch(a)
+        moment(leap-.3,leap+2.35,.19)
+      }
+    })
+    read(poolLife.dragonfly,a=>{
+      const mid=(a.start+a.end)/2
+      if(a.dip)moment(mid-.7,mid+1.5,.08)
+    })
+    read(red,a=>{
+      if(a.bury||a.gather||a.bound&&a.travel)moment(a.start,a.end+.55,.12)
+    })
+  }
+  return {bonus,through}
+}

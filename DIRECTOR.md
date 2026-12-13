@@ -4,7 +4,11 @@ The observer chooses where to look. It cannot summon animals, move the weather c
 
 ## Attention and memory
 
-Each destination supplies visual appeal, local activity, minimum observation time and optionally persistent story evidence. The current implementation considers wind, rainfall, drying ground, waterbird activity two seconds ahead, the hare, falling leaves, pollinators and changes to the Homestead. The Grove samples six species at the anticipated end of the dissolve and ignores encounters with less than 1.1 seconds remaining then. An active animal can contribute interest without guaranteeing a visit. The observer lets the current bound finish when already watching it.
+Each destination supplies visual appeal, local activity, minimum observation time and optionally persistent story evidence. Each automatic decision estimates arrival with the same 2.4 or 3.1 second journey used by navigation. Wind, rainfall, drying ground, pollinators, falling leaves and Homestead changes still matter. The Grove checks seven residents and discounts sightings with less than 1.1 seconds left at arrival. The director only reads plans. No actor depends on these scores.
+
+At each decision, engine/encounters.mjs checks up to six seconds beyond arrival for the herd, heron reach, gate alarm, young bird's first flight, deer pauses, squirrel activity, frog leap, dragonfly contact and owl encounters. Only the strongest opportunity adds weight, up to .36. Less than 1.2 seconds left gives no extra reason to travel. A bonus never bypasses readiness, dwell or cooldown.
+
+The observer still lets the current rabbit bound finish. In the current view it can also stay through an action in progress or about to start, with half a second for the aftermath. An owl about to leave gets up to four seconds of notice. This hold runs on world time, lasts at most twelve seconds and cannot renew itself before a fresh comparison. Normal scoring can still choose to stay. Manual selection always takes priority.
 
 On arrival, hold the tapestry for 21–28 seconds, the Grove for 22–29 seconds or the Coast and Homestead for 16–23 seconds before reconsidering. Travel time never consumes this hold. Compare all ready destinations with staying. A switching margin, a 13-second return cooldown, a recent-return penalty and memory of the last outgoing route discourage oscillation. Discovery and neglect contribute a bounded bonus. Small, time-dependent preferences break ties. If staying wins, reconsider after 6–11 seconds. A hold can continue indefinitely. These weights and timings are provisional.
 
@@ -16,4 +20,4 @@ Tap the artwork or press M to reveal controls. Select any destination by name or
 
 ## Verification
 
-Run engine/core.test.mjs with Node and engine/navigation_test.py with Chromium. Check all ordered pairs, quiet holds, unavailable art, repeated routes, cooldowns, interrupted requests, shared scene identity, exact arrivals and manual override. Additional levels and unrelated landmarks use synthetic entries for policy tests until art exists. Long-session observation and artistic acceptance remain separate.
+Run engine/core.test.mjs and engine/encounters.test.mjs with Node and engine/navigation_test.py with Chromium. Check all ordered pairs, quiet holds, unavailable art, repeated routes, cooldowns, interrupted requests, shared scene identity, exact arrivals and manual override. Additional levels and unrelated landmarks use synthetic entries for policy tests until art exists. Long-session observation and artistic acceptance remain separate.
