@@ -46,6 +46,27 @@ export function herdPainter(atlas){
   tile.height=112
   const g=tile.getContext('2d')
   g.translate(55,104)
+  // One gait spans 48 local units. Quantization is under 0.12 display
+  // pixels. Cache on demand so a quiet hillside does no articulation work.
+  const frames=[]
+  function strideFrame(distance){
+    const index=Math.round(distance)%48
+    if(frames[index])return frames[index]
+    g.clearRect(-55,-104,132,112)
+    paint(g,{kind:'walk',x:0,y:0,from:-index,phase:0,u:.5,start:0,end:1})
+    g.globalCompositeOperation='source-atop'
+    g.fillStyle='#361d0d66'
+    g.fillRect(-55,-104,132,112)
+    g.globalCompositeOperation='source-over'
+    const frame=document.createElement('canvas')
+    frame.width=33
+    frame.height=28
+    const small=frame.getContext('2d')
+    small.imageSmoothingQuality='high'
+    small.drawImage(tile,0,0,33,28)
+    frames[index]=frame
+    return frame
+  }
   const clearing=new Path2D('M1200 400H1900V650H1460L1448 630 1434 633 1429 610 1410 615 1406 598 1382 602 1373 582 1354 587 1343 566 1329 570 1310 558 1292 559 1287 550 1273 560 1256 554 1248 565H1200Z')
   return (c,scene)=>{
     const passage=hillHerd.sample(scene.seed,scene.seconds)
@@ -55,18 +76,11 @@ export function herdPainter(atlas){
     c.scale(1/2.4,1/2.4)
     c.clip(clearing)
     c.imageSmoothingEnabled=true
-    c.imageSmoothingQuality='high'
     for(const {x,y,size,distance} of passage.herd){
       c.save()
       c.translate(x,y)
       c.scale(passage.sign*size,size)
-      g.clearRect(-55,-104,132,112)
-      paint(g,{kind:'walk',x:0,y:0,from:-distance,phase:0,u:.5,start:0,end:1})
-      g.globalCompositeOperation='source-atop'
-      g.fillStyle='#361d0d66'
-      g.fillRect(-55,-104,132,112)
-      g.globalCompositeOperation='source-over'
-      c.drawImage(tile,-55,-104)
+      c.drawImage(strideFrame(distance),-55,-104,132,112)
       c.restore()
     }
     c.restore()

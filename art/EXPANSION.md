@@ -90,3 +90,5 @@ The standing stones above the creek identify the requested hillside on the woven
 The Homestead chickadee previously appeared through a moving ellipse. The new motion rises from below a fixed rim, holds a peek, then jumps to the surveyed perch. Nest fibers are drawn in front during the crossing. The same path in reverse takes the adult inside.
 
 Use engine/environment_review.py with #herd, #downhill, #exit and #fledge. Check visibility at ordinary scale and in Detail. The small deer use a shared profile. Individual identity across observation levels is outside this change. Visual acceptance open.
+
+The first six-deer pass redrew articulated legs for each animal. Short 1080p cloud samples at age 6355 seconds showed a 50 ms median versus 33.4 ms in the previous build. The painter now lazily caches up to 48 tiny 33 × 28 gait frames. Repeating with the build order reversed gave 33.4 / 50.0 / 66.7 ms median / p95 / max with the herd and 33.3 / 50.1 / 66.7 ms on the previous build. These 120-interval samples do not establish target PC or endurance performance.
