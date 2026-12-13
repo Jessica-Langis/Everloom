@@ -141,3 +141,5 @@ Run `python3 engine/oak_test.py index.html` to isolate both tree layers
 during 40 gust samples. The creek, hillside and trunk probes must stay
 transparent while crown pixels vary. The review hash #oak opens the same
 area with the rest of the environmental effects running.
+
+The #grass review starts on the lower Master meadow. A second wind ripple increases flex above seven survey units in the foreground only. The seasonal wind clock, terrain pixels and roots stay fixed.

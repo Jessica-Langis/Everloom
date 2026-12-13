@@ -35,6 +35,12 @@ target.write_text(prefix+"""
     pick=location.hash==='#buck'?12:11
     elapsed=samples[pick][1]*1000
   }
+  if(location.hash==='#grass'){
+    level=0
+    pick=1
+    centres[0]=[.63,.785]
+    elapsed=samples[pick][1]*1000
+  }
   if(location.hash==='#oak'){
     level=0
     pick=1
