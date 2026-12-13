@@ -107,13 +107,21 @@ const wovenWater={
     [194,324,144,321],[135,318,63,318]]
 }
 
+// Keep the upper tributary narrow. Give the tidal flats a broader
+// reflection, tapering again where the channel crosses the reeds.
+const wovenChannels=[...wovenWater.river,...wovenWater.estuary].map(run=>{
+  const [x,y,X]=run
+  const width=Math.min(y<370?4:y<400?6:9,Math.abs(X-x)*.27)
+  return [...run,width]
+})
+
 function threadFlow(c,t,kind,runs,wind){
   const breakers=kind==='surf'
   const fast=kind==='falls'
   runs.forEach(([x,y,X,Y],i)=>{
     const vertical=fast && Math.abs(y-Y)>4 && Math.abs(x-X)<7
     const sea=kind==='sea', swell=sea || breakers
-    const rate=vertical?.94:fast?.36:breakers?.19:sea?.13:kind==='river'?.16:.115
+    const rate=vertical?.94:fast?.36:breakers?.19:sea?.13:kind==='river'?.215:.16
     const cycle=t*rate*(1+.18*Math.sin(x*.33))+x*.13+y*.07
     const energy=.82+.12*Math.cos(t*.42+y)+.06*wind
     // Overlap two trains. Each fades out before wrapping back upstream.
@@ -125,7 +133,7 @@ function threadFlow(c,t,kind,runs,wind){
       const length=(vertical?.5:swell?.43:.35)*(.91+.09*Math.sin(i+phase*3))
       const first=(1-length)*u
       // Swells advance toward shore. River reflections follow the channel.
-      const lift=swell?(u-.5)*(sea?5:3):vertical?0:(k-.5)*1.25
+      const lift=swell?(u-.5)*(sea?5.5:3.2):vertical?0:(k-.5)*1.25
       const dx=X-x,dy=Y-y
       if(!vertical){
         c.globalAlpha=light*(breakers?.25:.37)
@@ -136,7 +144,7 @@ function threadFlow(c,t,kind,runs,wind){
         c.lineTo(x+dx*(first+length),y+dy*(first+length)+1.22+lift)
         c.stroke()
       }
-      c.globalAlpha=light*(vertical?.94:breakers?.84:sea?.58:.72)
+      c.globalAlpha=light*(vertical?.94:breakers?.84:sea?.62:.78)
       c.strokeStyle='#fff0cd'
       c.lineWidth=vertical?1.35:breakers?1.26:1.03
       c.beginPath()
@@ -282,7 +290,7 @@ export function tapestryMotion(source,paintWater){
     c.scale(2/3,2/3)
     if(!only || only==='clouds')clouds(c,t)
     c.globalAlpha=1
-    if(!only)paintWater?.(c,t,'cloth',[...wovenWater.river,...wovenWater.estuary])
+    if(!only)paintWater?.(c,t,'cloth',wovenChannels)
     if(!only || only==='sails')for(const boat of boats)boat(c,t)
     if(!only || only==='wheel')wheel(c,t)
     c.lineCap='round'

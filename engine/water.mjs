@@ -55,6 +55,7 @@ export function waterPainter(atlas){
       c.drawImage(atlas,((a+1)%n)*96,row*64,96,64,left,top,w,h)
     }
     patches[name].forEach(([row,x,y,w,h],i)=>{
+      if(name==='cloth' && row===0)return stamp(row,x,y,w,h*1.08,i,1.07)
       if(row<5)return stamp(row,x,y,w,h,i)
       // Two overlapping streams descend past each lip. Reset at zero opacity.
       for(let j=0;j<2;j++){
@@ -64,10 +65,10 @@ export function waterPainter(atlas){
       }
     })
     runs?.forEach(([x,y,X,Y,spread],i)=>{
-      if(name==='coast' && spread){
+      if(spread){
         // Stagger two travelling patches. Each fades before its next bend.
         const span=Math.abs(X-x)
-        const period=2.7+span*.022+.44*Math.sin(i*3)
+        const period=(name==='cloth'?3.1:2.7)+span*.022+.44*Math.sin(i*3)
         for(let j=0;j<2;j++){
           const phase=t/period+i*.618+j*.5
           const v=phase-Math.floor(phase)
@@ -76,6 +77,8 @@ export function waterPainter(atlas){
           const cx=x+(X-x)*u
           const cy=y+(Y-y)*u+(j-.5)*spread*.28
           stamp(j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
+          // The textile already has broken gold threads along each run.
+          if(name==='cloth')continue
           // Broken highlights and their shaded edges follow the water.
           for(let k=0;k<3;k++){
             const dx=(k-1)*span*.065
@@ -92,10 +95,6 @@ export function waterPainter(atlas){
         }
         return
       }
-      if(Math.abs(X-x)<16)return
-      const progress=t/(4.2+.85*Math.cos(i))+i*.381
-      const v=progress-Math.floor(progress),u=.25+.5*v
-      stamp(4,x+(X-x)*u,y+(Y-y)*u,Math.abs(X-x)*.78,name==='cloth'?6:10,i+37,Math.sin(Math.PI*v)**2)
     })
     if(name==='puddle'){
       // Low wavelets break up the reflected branches between ring events.

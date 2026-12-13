@@ -36,3 +36,8 @@ The Coast uses the fifth value on each surveyed river segment to constrain
 its width. Staggered calm and sun panels follow the bends with light and
 shadow strokes. They reset at zero opacity. Recheck the narrow sandbars,
 bridge opening and heron margins when adjusting the runs.
+
+The Master Tapestry uses the same overlapping reflection panels as the
+Coast along its surveyed tributary and estuary. The woven thread highlights
+remain the fine detail. Ocean swell height increases by 8% at this scale
+with unchanged timing. Check the tributary at the bridge and reed beds.
