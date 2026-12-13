@@ -1,0 +1,61 @@
+import {yardBird} from './visit.mjs'
+
+// Body registration, belly contact and beak tip in each isolated cell.
+// The flight poses pivot about the breast, independently of wing extension.
+const birdCells=[
+  [84,98,84,129,24],[86,99,86,116,28],[75,107,96,128,66],
+  [79,87,63,132,33],[78,84,61,132,50],[68,91,67,116,50],
+  [80,92,68,132,43],[78,100,80,131,43],[89,97,82,137,36],
+  [79,96,81,112,96],[46,104,93,80,56],[62,96,81,106,34],[88,108,93,133,58]
+]
+export function songbirdPainter(sheet,visitor=yardBird){
+  return (c,scene)=>{
+    const a=visitor.sample(scene.seed,scene.seconds)
+    if(!a)return
+    const [x,y,belly,beak,height]=birdCells[a.frame]
+    c.save()
+    c.translate(a.x,a.y)
+    const scale=.157*a.scale
+    c.scale(scale,scale)
+    if(!a.airborne){
+      c.fillStyle='#34230e77'
+      c.beginPath()
+      c.ellipse(0,1,33,4,0,0,Math.PI*2)
+      c.fill()
+      c.strokeStyle='#392a20'
+      c.lineCap='round'
+      c.lineWidth=3
+      for(const d of [-11,9]){
+        c.beginPath()
+        c.moveTo(d-6,belly-y-6)
+        c.lineTo(d,0)
+        c.lineTo(d+8,2)
+        c.moveTo(d,0)
+        c.lineTo(d-6,2)
+        c.stroke()
+      }
+    }
+    const t=scene.seconds
+    if(a.kind==='fly'){
+      const angle=a.arrival?.15:-.19
+      c.rotate(angle*Math.sin(Math.PI*a.u))
+      c.translate(0,3*Math.sin(a.elapsed*59))
+    }else if(!a.airborne){
+      const nod=a.kind==='preen'?.09*Math.sin(16*t):.024*Math.sin(t*4)
+      c.rotate(nod*Math.sin(Math.PI*a.u))
+    }
+    c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
+    if(a.load){
+      c.translate(beak-x-2,height-y)
+      for(let i=0;i<5;i++){
+        c.beginPath()
+        c.strokeStyle=['#695232','#ceb679','#7b702f','#9d853c','#594927'][i]
+        c.lineWidth=2.5
+        c.moveTo(-4,-3+i)
+        c.quadraticCurveTo(12,6+i,13+7*Math.sin(i*8)-(a.airborne?26:0),17+i*3+2*Math.sin(t*13+i))
+        c.stroke()
+      }
+    }
+    c.restore()
+  }
+}

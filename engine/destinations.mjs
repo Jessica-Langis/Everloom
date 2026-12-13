@@ -1,3 +1,4 @@
+import {yardBird} from '../art/bird/visit.mjs'
 import {yardCompanion} from '../art/doe/visit.mjs'
 import {heronPose} from './heron.mjs'
 import {tit,red} from '../art/grove/visitors.mjs'
@@ -25,6 +26,7 @@ export const views=[
     }},
   {id:'homestead',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
     dwell:16,appeal:.49,activity:s=>(s.hare?.to ? .19 : s.hare ? .12 : 0)+
+      (yardBird.sample(s.seed,s.seconds+2.4)?.carrying?.14:0)+
       (s.leaf ? .12 : 0)+(yardCompanion.sample(s.seed,s.seconds+2.4)?.kind==='listen'?.15:0)+.08*s.rain+.06*Number(Boolean(s.insects?.length)),
     evidence:s=>Number(s.growth)+Number(s.roof)},
   {id:'grove',level:3,landmark:'grove',scale:2.41,

@@ -57,6 +57,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       ctx.drawImage(yard,0,0,800,450)
       state.paintWater?.(ctx,t,'horizon')
       state.canopy?.(ctx,state.conditions,800,450)
+      state.paintBird?.(ctx,state.conditions)
       state.paintDoe?.(ctx,state.conditions)
       if(state.roof) ctx.drawImage(assets.damage,373,104,80,60)
       if(state.growth) {
