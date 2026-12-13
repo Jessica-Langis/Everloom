@@ -14,7 +14,8 @@ target.write_text(prefix+"""
     ['Spring mist',255720],['Summer wind',878960],['Autumn clearing',1560380],
     ['Winter snow',2062835],['Regrowth',3450395],['Doe visit',129],
     ['Gathering',1375720.9],['Nesting',260336.6],
-    ['Root bound',1375717],['Oak limb',1376382.4],['Burying',1376503.8]
+    ['Root bound',1375717],['Oak limb',1376382.4],['Burying',1376503.8],
+    ['Doe & fawn',511228],['Buck',1043185]
   ]
   const names=['Tapestry','Coast','Homestead','Grove']
   const centres=[[.52,.45],[.45,.44],[.22,.22],[.56,.23]]
@@ -29,6 +30,11 @@ target.write_text(prefix+"""
     pick=8
     elapsed=samples[pick][1]*1000
   }
+  if(['#family','#buck'].includes(location.hash)){
+    level=2
+    pick=location.hash==='#buck'?12:11
+    elapsed=samples[pick][1]*1000
+  }
   let prev=performance.now(),dirty=true
   nav.style.cssText='top:2%;bottom:auto;padding:5px 9px;font-size:14px;max-height:35vh;overflow:auto'
   nav.replaceChildren()
@@ -41,7 +47,7 @@ target.write_text(prefix+"""
     controls.replaceChildren()
     times.replaceChildren()
     dirty=true
-    const [x,y]=level===3 && pick>=6 ? (pick===7?[.215,.23]:pick===9?[.35,.21]:[.32,.594]) : centres[level]
+    const [x,y]=level===2 && pick>=11?[.215,.635]:level===3 && pick>=6 ? (pick===7?[.215,.23]:pick===9?[.35,.21]:[.32,.594]) : centres[level]
     canvas.style.transform=zoom?'translate('+((.5-x)*240)+'%,'+((.5-y)*240)+'%) scale(2.4)':''
     function button(parent,label,on,action){
       const el=document.createElement('button')
@@ -58,8 +64,8 @@ target.write_text(prefix+"""
       pick=i
       elapsed=start*1000
       zoom=i>=6
-      if(i===5)level=2
-      if(i>=6)level=3
+      if(i===5 || i>=11)level=2
+      else if(i>=6)level=3
     }))
   }
   document.addEventListener('keydown',e=>{

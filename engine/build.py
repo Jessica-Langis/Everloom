@@ -19,7 +19,7 @@ for line in (grove/'approved.sha256').read_text().splitlines():
         raise ValueError('Approved Grove image changed: '+name)
     grove_files.append(asset)
 images = {}
-for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',grove/'acorn.png',*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
+for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',grove/'acorn.png',*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     data = path.read_bytes() if path.suffix == '.webp' else subprocess.check_output(['ffmpeg','-v','error','-i',str(path),
         '-c:v','libwebp','-quality','90' if path.parent==grove else '77','-f','webp','pipe:1'])
     images[path.stem] = 'data:image/webp;base64,'+base64.b64encode(data).decode()

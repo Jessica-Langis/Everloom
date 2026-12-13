@@ -7,6 +7,15 @@ from playwright.sync_api import sync_playwright
 probe = """
 loading.hidden=nav.hidden=true
 const art=await loadPaintings()
+// Check facial landmarks after build compression as well as extraction.
+const profile=document.createElement('canvas')
+profile.width=art.buck.width
+profile.height=art.buck.height
+const profileCtx=profile.getContext('2d',{willReadFrequently:true})
+profileCtx.drawImage(art.buck,0,0)
+for(const [x,y] of [[79,26],[82,31],[88,32]]){
+  if(profileCtx.getImageData(x,y,1,1).data[3]<200)throw Error('Missing buck face '+[x,y])
+}
 const draw=renderer(canvas,art)
 const context=canvas.getContext('2d')
 const blank=document.createElement('canvas')

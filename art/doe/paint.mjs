@@ -1,9 +1,39 @@
 import {wildlifeClip} from '../../engine/wildlife-clip.mjs'
-import {yardDoe} from './visit.mjs'
+import {yardDoe,yardCompanion} from './visit.mjs'
 import {doeCells} from './cells.mjs'
 import {doeLegPainter} from './legs.mjs'
 
-export function doePainter(atlas){
+export function doePainter(atlas,buck){
+  const adult=deerPainter(atlas,null,'doe')
+  let young,stag
+  return (ctx,scene)=>{
+    const doe=yardDoe.sample(scene.seed,scene.seconds)
+    if(doe)adult(ctx,doe)
+    if(!buck)return
+    const other=yardCompanion.sample(scene.seed,scene.seconds)
+    if(!other)return
+    const paint=other.role==='buck'?(stag??=deerPainter(atlas,buck,'buck')):
+      (young??=deerPainter(atlas,null,'fawn'))
+    paint(ctx,other)
+  }
+}
+
+function deerPainter(atlas,buck,role){
+  const young=role==='fawn'
+  function dapples(c,back){
+    c.save()
+    c.fillStyle='#fff1c1'
+    for(let i=0;i<(back?10:29);i++){
+      if(i%7===3)continue
+      const x=(back?(i%5)*4-8:i%10*5-26)+1.5*Math.sin(i*13.5)
+      const y=(back?-60:-59)+Math.floor(i/(back?5:10))*4+1.52*Math.sin(i*2.6)
+      c.globalAlpha=.42+.22*Math.cos(i*7)
+      c.beginPath()
+      c.ellipse(x,y,1.19+.34*Math.cos(i*4),.79,.36*Math.sin(i),0,Math.PI*2)
+      c.fill()
+    }
+    c.restore()
+  }
   const doeLeg=doeLegPainter(atlas)
   const poses=doeCells.map(([x,y,r,b,u,v],i)=>
     [i*120,0,r-x,b-y,i*120+u-x,v-y])
@@ -80,6 +110,7 @@ export function doePainter(atlas){
     coat.addColorStop(1,'#80512a')
     patch('M-13 -37 C-19 -57 -12 -65 0 -64 C13 -65 18 -54 13 -37 Q0 -31 -13 -37Z',coat,true)
     for(const far of [true,false])doeLeg(c,true,far,0,0,0,8)
+    if(young)dapples(c,true)
     c.translate(quarter?-7:0,0)
     patch('M-7 -54 Q-8 -46 -5 -40 L0 -36 5 -41 Q8 -47 7 -54 Q0 -61 -7 -54Z','#c3a579')
     patch('M-4 -59 Q0 -63 4 -59 Q4 -49 0 -44 Q-4 -49 -4 -59Z','#956439',true)
@@ -99,15 +130,34 @@ export function doePainter(atlas){
       if(!middle && u>.5)ctx.scale(-1,1)
       const cel=middle?(away??=backCel(false)):(diagonal??=backCel(true))
       ctx.drawImage(cel,-60,-100,120,104)
+      if(buck){
+        // Keep the two beams attached at the crown through both cels.
+        const w=middle?42:36
+        ctx.drawImage(buck,60,0,34,21,(middle?0:22)-w*.46,-107,w,24)
+      }
     }
     ctx.restore()
   }
-  function profile(ctx,motion,time,distance,stride,bob){
+  function profile(ctx,motion,time,distance,stride,bob,listen=0){
     for(const rear of [true,false])doeLeg(ctx,rear,true,distance,stride)
     ctx.save()
     ctx.translate(0,bob)
-    ctx.clip(motion===stand?joins:grazingJoins)
-    motion.draw(ctx,time,0,0,1)
+    if(listen){
+      ctx.translate(-15,-46)
+      ctx.rotate(listen)
+      ctx.translate(15,46)
+    }
+    if(buck){
+      ctx.drawImage(buck,-39,-105,102,69)
+    }else{
+      ctx.clip(motion===stand?joins:grazingJoins)
+      motion.draw(ctx,time,0,0,1)
+      if(young){
+        // Extend the head about the nape without moving the shoulder.
+        ctx.drawImage(atlas,63,0,33,25,28,-92,38,28)
+        dapples(ctx,false)
+      }
+    }
     ctx.restore()
     for(const rear of [true,false])doeLeg(ctx,rear,false,distance,stride)
   }
@@ -116,11 +166,10 @@ export function doePainter(atlas){
   const rise=clip([12,11,10,9,8],[180,180,190,200,250])
   const rest=clip([12,13,12],[420,160,420])
   const oak=new Path2D('M70 160L71 196 80 228 92 245 104 264 115 275 129 294 151 305 165 320H800V160Z')
-  return (ctx,scene)=>{
-    const a=yardDoe.sample(scene.seed,scene.seconds)
-    if(!a)return
+  return (ctx,a)=>{
     const angle=(a.kind==='turn'?a.u:a.phase)*Math.PI
-    const scale=.96-.20*a.phase
+    const scale=(.96-.20*a.phase)*(young?.62:buck?1.075:1)
+    const length=scale*(young?.89:buck?1.04:1)
     const folding={settle,rise,rest}[a.kind]
     const turning=a.kind==='turn'
     const stride=a.kind==='walk'?Math.min(1,(a.end-a.start)*Math.min(a.u,1-a.u)*4):0
@@ -128,7 +177,7 @@ export function doePainter(atlas){
     ctx.save()
     if(a.returning)ctx.clip(oak)
     ctx.translate(a.x+11*Math.sin(angle),a.y)
-    ctx.scale((a.returning?-1:1)*scale,scale)
+    ctx.scale((a.returning?-1:1)*length,scale)
     const width=1-.32*Math.sin(angle)**2
     const shadow=ctx.createRadialGradient(0,0,0,0,0,38)
     shadow.addColorStop(0,'#28170699')
@@ -144,7 +193,9 @@ export function doePainter(atlas){
       folding.draw(ctx,a.u*folding.duration,0,0,1)
     }else{
       const motion=a.kind==='graze'?graze:stand
-      profile(ctx,motion,a.u*motion.duration,travel/scale,stride,stride*1.1*Math.sin(travel*Math.PI/12))
+      const attention=a.kind==='listen'?Math.sin(Math.PI*a.u)**2:0
+      const listen=-attention*(.023+.011*Math.sin(a.u*9))
+      profile(ctx,motion,a.u*motion.duration,travel/length,stride,stride*1.1*Math.sin(travel*Math.PI/12),listen)
     }
     ctx.restore()
   }

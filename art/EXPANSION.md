@@ -17,7 +17,7 @@ Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The reg
 | Oak Branch, Ferns and Understory, Ivy and Climbing Vegetation | New references pending isolation. Current canopy, understory and aging remain active. |
 | Clouds, Seasonal Weather, Wilderness Atmosphere, Water & Reflections | New references pending comparison against shared weather, local lighting and existing flow. |
 | Red Squirrel, Eastern Gray Squirrel | Red used for motion reference. Existing transparent poses now have separate tail motion. Gray needs a separate territory decision. |
-| Buck | Separate stag sheet. No dedicated fawn sheet identified. Check antler clearance and derive distinct juvenile proportions before family routes. |
+| Buck | Walking profile and antlers in Homestead review. The fawn adapts the doe artwork. See art/doe/README.md. |
 | Chickadee, Great Blue Heron, Seabird | References only. Keep the existing blue tit distinct, preserve the regional heron and assess wing contours against sky at both broad scales. |
 | American Bullfrog, Monarch, Dragonfly | References only. Check bank, water and flower contacts before replacing any pool pose. |
 | Woodpecker, Great Horned Owl, Red Fox | Deferred until trunk anchors, dusk habitat and prey awareness are verified. |
@@ -35,7 +35,7 @@ The oak and hollow each have one resident. Seed and home determine identity, sca
 
 1. Review the squirrel bound, paw contacts and nut transfer at television scale. Check the nesting material against the cavity lip. Preserve old sprites until a replacement passes review.
 2. Prepare oak and fern anchors, then extend existing ground litter with bounded deposition and decay. Validate cloud and water changes independently against still banks and structures.
-3. Test buck silhouettes, fawn gait and family spacing away from walls before introducing shared routes. Extend habitat and identity decisions to other species only as geography permits.
+3. Review buck turns and fawn spacing at television scale before expanding behavior. Extend habitat and identity decisions to other species only as geography permits.
 4. Validate ecological renewal, memory and longer travel against offline recovery. Keep species counts bounded. Recheck pacing on the target PC, 8 h and 24 h endurance, television scale and owner acceptance before release.
 
 ## Evidence at the first checkpoint
