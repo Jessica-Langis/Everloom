@@ -263,3 +263,7 @@ Owner approved the red squirrel review with the root bound, oak limb,
 gathering and burying bookmarks. Preserve the proportions, route placement
 and pose treatment as the visual baseline. See art/EXPANSION.md for the
 reference and scope of this checkpoint.
+
+### 2026-12-13 • Master Tapestry grass
+
+Owner approved the foreground sway at 0ce9029. Preserve this strength and the fixed roots.
