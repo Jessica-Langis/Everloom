@@ -18,7 +18,8 @@ target.write_text(prefix+"""
     ['Doe & fawn',511228],['Buck',1043185],
     ['Gate rail',259698.4],['Nest material',259541.7],['Lookout',260300.8],
     ['Oak delivery',259551],['Incubation',341526],['Feeding',617278],
-    ['First flight',893482],['Roof ridge',1152]
+    ['First flight',893482],['Roof ridge',1152],
+    ['Fox at dusk',38142],['Rabbit listens',38142],['Scenting',41402],['Take cover',302014]
   ]
   const names=['Tapestry','Coast','Homestead','Grove']
   const centres=[[.52,.45],[.45,.44],[.22,.22],[.56,.23]]
@@ -61,6 +62,12 @@ target.write_text(prefix+"""
     pick=16+brood
     elapsed=samples[pick][1]*1000
   }
+  const foxMoment=['#fox','#rabbit','#scent','#escape'].indexOf(location.hash)
+  if(foxMoment>=0){
+    level=2
+    pick=21+foxMoment
+    elapsed=samples[pick][1]*1000
+  }
   let prev=performance.now(),dirty=true
   nav.style.cssText='top:2%;bottom:auto;padding:5px 9px;font-size:14px;max-height:35vh;overflow:auto'
   nav.replaceChildren()
@@ -73,9 +80,10 @@ target.write_text(prefix+"""
     controls.replaceChildren()
     times.replaceChildren()
     dirty=true
-    const [x,y]=level===2 && pick>=16?(pick===20?[.57,.195]:[.112,.266]):
+    const [x,y]=level===2 && pick>=21?((pick===22||pick===24)?[.265,.635]:[.283,.537]):
+      level===2 && pick>=16?(pick===20?[.57,.195]:[.112,.266]):
       level===2 && pick>=13?[pick===14?.78:.285,.49]:level===2 && pick>=11?[.215,.635]:level===3 && pick>=6 ? (pick===7?[.215,.23]:pick===9?[.35,.21]:[.32,.594]) : centres[level]
-    const factor=level===2 && pick>=13?4.5:2.4
+    const factor=level===2 && (pick===22||pick===24)?2:level===2 && pick>=13?4.5:2.4
     canvas.style.transform=zoom?'translate('+((.5-x)*100*factor)+'%,'+((.5-y)*100*factor)+'%) scale('+factor+')':''
     function button(parent,label,on,action){
       const el=document.createElement('button')

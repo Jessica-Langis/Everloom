@@ -21,7 +21,8 @@ Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The reg
 | Chickadee | [Homestead gate and wall](bird/README.md) plus ridge, oak lining, incubation visits, feeding and first flight. Visual acceptance pending. |
 | Great Blue Heron, Seabird | References only. Keep the existing blue tit distinct, preserve the regional heron and assess wing contours against sky at both broad scales. |
 | American Bullfrog, Monarch, Dragonfly | References only. Check bank, water and flower contacts before replacing any pool pose. |
-| Woodpecker, Great Horned Owl, Red Fox | Deferred until trunk anchors, dusk habitat and prey awareness are verified. |
+| Red Fox | [Dusk gate encounter](fox/README.md) and rabbit response in review. |
+| Woodpecker, Great Horned Owl | Deferred until trunk anchors, dusk habitat and prey awareness are verified. |
 | Wildlife forest cycles | Deferred pending range and capacity evidence. |
 
 ## Reproducible Grove study

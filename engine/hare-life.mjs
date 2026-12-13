@@ -1,3 +1,4 @@
+import {gateFox} from '../art/fox/visit.mjs'
 import {excursionEngine} from './behavior.mjs'
 import {yardSites,trails} from './habitat.mjs'
 import {rainfall} from './rainfall.mjs'
@@ -43,6 +44,15 @@ function planHare(ctx){
       b,(b===previous ? .12 : 1)*(Math.sign(b.x-site.x)===direction?1:.58)*
         (.1+hunger*b.food+curiosity*random()+(1-safety+rain)*b.cover)]))
     if(exits.includes(site)){travel(move());continue}
+    const fox=site.x<360 && gateFox.sample(seed,ctx.time)
+    if(fox && fox.x>190 && fox.x<263 && last!=='alarm'){
+      ctx.add({kind:'listen',site,direction,listen:2,tempo:1,alarm:true,
+        needs:{hunger,energy,curiosity,alertness:1,safety:0}},2.6)
+      alertness=1
+      last='alarm'
+      if(site.cover<.7)travel(nearby().reduce((a,b)=>a.cover>b.cover?a:b),true)
+      continue
+    }
     const choices=[
       ['graze',hunger*site.food*safety*4],['listen',.17+alertness*1.8],
       ['groom',safety*energy*(1-rain)*.58],['rest',(1-energy)*safety*site.cover*2],
