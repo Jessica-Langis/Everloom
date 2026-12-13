@@ -1,3 +1,6 @@
+import {paintGrass} from './grass.mjs'
+import {waterPainter} from './water.mjs'
+import {doePainter} from '../art/doe/paint.mjs'
 import {views} from './destinations.mjs'
 import {clothInterior,tapestryMotion} from './tapestry.mjs'
 import {fieldHare} from './hare-painter.mjs'
@@ -16,11 +19,11 @@ import {pondActors} from '../art/grove/pool.mjs'
 
 const groveFiles=['hollow','botany','visitors','turn','pool']
 export async function loadPaintings() {
-  const files={forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  const files={water:'water',doe:'doe',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   for(const name of groveFiles)files[name]=name
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
-    const path=groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
+    const path=name==='water'?'../art/water/water.png':name==='doe'?'../art/doe/doe.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
@@ -31,18 +34,26 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
-  const state={fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
+  const paintWater=waterPainter(art.water)
+  const grass=[0,1,2,3].map(paintGrass)
+  const state={yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
-  const hollow=grovePainter(ctx,art.hollow,art.botany)
-  const textile=tapestryMotion(art.coast)
-  const motion=coastMotion(art.fold)
+  const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater,grass[3])
+  const textile=tapestryMotion(art.coast,paintWater)
+  const motion=coastMotion(art.fold,paintWater)
   let transition
   function landscape(index,scene){
     if(index===0){
       ctx.drawImage(art.coast,0,0,800,450)
       textile(ctx,scene)
+      if(!scene.tapestryLayer){
+        ctx.save()
+        clothInterior(ctx)
+        grass[0](ctx,scene.seconds,800,450)
+        ctx.restore()
+      }
       if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
       if(scene.growth) ctx.drawImage(assets.growth,406,297,13,9)
     } else {
@@ -60,6 +71,7 @@ export function renderer(canvas,art) {
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
+      if(!scene.coastLayer)grass[1](target,scene.seconds,800,450)
       if(target!==ctx)ctx.drawImage(target.canvas,0,0,800,450)
       if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
       if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)

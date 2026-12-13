@@ -47,7 +47,12 @@ def run(browser,url,duration):
     # A deliberate hold is healthy while frames keep arriving.
     page.evaluate("""()=>{
       window.lastFrame=performance.now()
-      new MutationObserver(()=>window.lastFrame=performance.now()).observe(
+      window.maxFrameGap=0
+      new MutationObserver(()=>{
+        const now=performance.now()
+        window.maxFrameGap=Math.max(maxFrameGap,now-lastFrame)
+        window.lastFrame=now
+      }).observe(
         document.querySelector('canvas'),{attributes:true,attributeFilter:['data-view']})
     }""")
     start=changed=checkpoint=time.monotonic()
@@ -72,15 +77,16 @@ def run(browser,url,duration):
             changed=now
             view=sample['view']
             seen.add(view)
-        assert page.evaluate('performance.now()-lastFrame')<5000,'renderer stalled'
+        longest=page.evaluate("Math.max(maxFrameGap,performance.now()-lastFrame)")
+        assert longest<5000,'renderer stalled'
         if view=='transition':
             assert now-changed<20,'transition stalled'
         print(json.dumps(dict(seconds=round(now-start,1),view=view,heap=sample['heap'],
-                              age=saved and saved['age'])),flush=True)
+                              maxGapMs=round(longest,1),age=saved and saved['age'])),flush=True)
         if now-start>=duration:
             break
         page.wait_for_timeout(2000)
-    assert world and seen.intersection({'coast','tapestry','homestead'}),seen
+    assert world and seen.intersection({'coast','tapestry','homestead','grove'}),seen
     context.set_offline(True)
     assert page.reload().from_service_worker
     page.wait_for_selector('canvas[data-view=tapestry]')

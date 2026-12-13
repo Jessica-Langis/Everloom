@@ -3,7 +3,7 @@ import {plate} from '../study/layers.js'
 
 // All paths use the approved Fold's native 1672 x 941 coordinates.
 const tauCoast=Math.PI*2
-export function coastMotion(source){
+export function coastMotion(source,paintWater){
   const {sin,cos,PI}=Math
   const path=s=>new Path2D(s)
   // Extract once, keeping the source texels and registration point.
@@ -77,13 +77,20 @@ export function coastMotion(source){
 
   // Thin interrupted highlights follow surveyed flow lines. Endpoints fade
   // before each stroke reaches a bank or the next rock shelf.
+  // Downstream runs. The last value limits the spread of ripples
+  // between reeds, at the bridge piers and along the exposed sandbars.
   const rivers=[
-    [103,703,158,706],[176,699,241,704],[292,723,216,728],[208,737,161,738],
-    [71,684,28,685],[103,689,183,693],[222,716,170,714],[307,714,272,716],
-    [183,752,212,753],[26,768,70,769],[20,630,45,632],[163,575,242,574],
-    [315,552,272,557],[351,524,298,531],[349,511,211,514],[220,512,147,513],
-    [370,492,333,495],[339,501,311,507],[169,432,201,439],[117,460,89,466],
-    [99,405,47,403],[213,369,143,372]]
+    [268,744,171,739,15],[298,722,164,716,17],[235,705,126,694,11],
+    [183,690,111,685,9],[87,683,22,678,7],[70,666,10,658,7],
+    [4,633,49,628,9],[9,589,80,582,8],[111,579,246,573,9],
+    [206,570,293,564,8],[273,557,316,551,9],[272,541,321,542,8],
+    [315,530,343,521,9],[365,502,331,511,9],[365,490,335,497,6],
+    [344,517,237,523,9],[305,510,199,510,8],[245,518,140,514,7],
+    [190,510,123,506,6],[120,502,44,489,6],[86,476,10,469,7],
+    [6,457,45,454,5],[119,450,166,442,6],[139,436,193,433,6],
+    [180,427,109,415,6],[141,418,57,405,6],[23,402,106,394,6],
+    [87,397,169,385,6],[144,382,239,368,7],[251,366,138,364,5],
+    [128,415,84,409,5]]
   const falls=[
     [1244,223,1217,227],[1216,235,1213,244],[1223,236,1220,245],
     [1213,246,1231,251],[1230,251,1236,261],[1240,251,1244,260],
@@ -99,7 +106,7 @@ export function coastMotion(source){
     lines.forEach(([x,y,X,Y],i)=>{
       const vertical=Math.abs(Y-y)>5 && Math.abs(X-x)<13
       const surf=kind==='sea' && i>=8
-      const speed=vertical?.89:kind==='falls'?.4:surf?.083:.072
+      const speed=vertical?.89:kind==='falls'?.4:surf?.083:kind==='river'?.16:.072
       const phase=t*speed*(1+.29*sin(x))+i*.617
       const count=vertical?3:2
       for(let k=0;k<count;k++){
@@ -282,7 +289,7 @@ export function coastMotion(source){
     tree:windPatch(crowns,0,'tree'),
     grass:windPatch(grasses,crowns.length,'grass'),
     reed:windPatch(reeds,crowns.length+grasses.length,'reed'),
-    clouds, sails, sea:(c,t)=>currents(c,t,sea,'sea'),
+    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>currents(c,t,sea,'sea'),
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }

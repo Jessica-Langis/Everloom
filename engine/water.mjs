@@ -1,0 +1,161 @@
+// Centres and extents in each painting's own coordinates. Keep the water
+// between stationary shelves, below the actors and inside the woven border.
+export function waterPainter(atlas){
+  const counts=[16,16,12,16,11,12,12]
+  const periods=[6.4,4.9,5.8,7.7,10.6,1.91,1.33]
+  const patches={
+    cloth:[
+      [0,77,210,83,9],[0,150,218,88,10],[0,99,226,116,10],
+      [0,57,249,46,11],[0,110,243,69,11],[0,78,264,85,13],
+      [1,208,226,45,5],[1,278,234,74,6],[1,69,295,67,7],
+      [2,152,301,89,8],[2,79,326,81,9],
+      [6,825,230,21,10],[6,721,271,25,11],[6,838,241,10,8]
+    ],
+    coast:[
+      [0,51,216,105,14],[0,167,211,115,12],[0,111,230,66,13],
+      [0,24,241,54,12],[0,207,241,80,10],[0,309,248,115,11],
+      [0,122,257,90,15],[0,35,278,95,17],[0,127,282,99,17],
+      [0,66,295,131,15],[1,275,237,61,7],[1,424,251,102,8],
+      [1,52,311,99,12],[1,194,324,74,10],[1,129,337,122,10],
+      [2,77,352,70,8],[2,215,351,91,9],[2,169,378,115,12],
+      [2,57,398,96,11],
+      [6,1217,240,26,13],[6,1238,256,20,14],[6,1102,281,15,9],
+      [6,1055,305,36,16],[5,1050,321,42,9]
+    ],
+    // Distant sea through the gate. Centres avoid stacks and headlands.
+    horizon:[[1,155,156,6,1.4],[1,180,157,8,1.6],[1,166,160,9,2],
+      [1,183,163,9,2],[1,211,167,10,2.2],[1,197,169,11,2.3],
+      [1,224,171,14,2.5],[1,233,174,10,2.6],[1,211,175,13,2.7],
+      [1,256,179,14,2.8],[1,229,181,15,3],[1,218,184,12,3]],
+    puddle:[[4,698,418,42,12],[3,723,421,48,15],[3,770,407,62,20],
+      [4,780,423,56,15],[4,739,412,45,13]],
+    creek:[[5,1043,438,28,6],[5,1005,455,26,13],[5,1014,464,21,8],
+      [5,989,482,36,14],[5,994,492,29,7],[5,1026,505,29,12],
+      [6,1054,532,32,20],[6,1077,533,30,17],[2,1060,545,95,10]],
+    pond:[[4,942,616,114,79],[3,1058,605,113,101],[3,1075,677,94,82],
+      [4,1167,653,123,127],[4,1281,603,128,86],[4,1344,694,133,96],
+      [3,1433,626,87,91],[3,1478,689,115,76],[4,1551,619,101,91],
+      [4,995,694,124,57],[4,1137,744,99,61]]
+  }
+  const strength={horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
+  return (c,t,name,runs)=>{
+    c.save()
+    const opacity=c.globalAlpha*strength[name]
+    function stamp(row,x,y,w,h,i,gain=1){
+      const n=counts[row], phase=i*2.39+row
+      const p=(name==='puddle'?t*1.85:name==='pond'?t*1.6:t)/(periods[row]*(1+.17*Math.sin(phase)))+phase
+      const frame=(p-Math.floor(p))*n, a=Math.floor(frame), f=frame-a
+      const angle=p*Math.PI*2
+      const drift=Math.sin(angle+.36*Math.sin(.73*t+phase))
+      const left=x-w/2+w*(name==='puddle'||name==='pond'?.115:.055)*drift
+      if(row===0)h*=1.42
+      if(row===1)h*=1.28
+      const lift=row===2?.16:row===0?.13:.064
+      const top=y-h/2+h*lift*Math.sin(angle-1.3)
+      // Fade the spent foam before a fresh crest rises.
+      const alpha=gain*opacity*(row===1?Math.sin(Math.PI*frame/n)**2:1)
+      c.globalAlpha=alpha*(1-f)
+      c.drawImage(atlas,a*96,row*64,96,64,left,top,w,h)
+      c.globalAlpha=alpha*f
+      c.drawImage(atlas,((a+1)%n)*96,row*64,96,64,left,top,w,h)
+    }
+    patches[name].forEach(([row,x,y,w,h],i)=>{
+      if(name==='cloth' && row===0)return stamp(row,x,y,w,h*1.08,i,1.07)
+      if(name==='horizon'){
+        // Link the fine foam line to the breaking panel at this distance.
+        stamp(row,x,y,w,h,i)
+        const phase=i*2.39+row
+        const cycle=t/(periods[row]*(1+.17*Math.sin(phase)))+phase
+        const u=cycle-Math.floor(cycle)
+        const crest=Math.sin(Math.PI*u)**2
+        const left=x-w*(.29+.1*u), top=y+h*(u-.5)*.49
+        c.strokeStyle='#fff5dc'
+        c.globalAlpha=opacity*.81*crest
+        c.lineWidth=h*.21
+        c.beginPath()
+        c.moveTo(left,top)
+        c.lineTo(left+w*.29*crest,top-.12)
+        c.moveTo(left+w*.34,top)
+        c.lineTo(left+w*(.34+.19*crest),top+.08)
+        c.stroke()
+        return
+      }
+      if(row<5)return stamp(row,x,y,w,h,i)
+      // Two overlapping streams descend past each lip. Reset at zero opacity.
+      for(let j=0;j<2;j++){
+        const q=t*(name==='cloth'?1.2:1)*(.74+.12*Math.sin(i))+i*.37+j*.5
+        const v=q-Math.floor(q)
+        stamp(row,x,y+(v-.5)*h*.36,w,h*.93,i+13*j,Math.sin(Math.PI*v)**2)
+      }
+    })
+    runs?.forEach(([x,y,X,Y,spread],i)=>{
+      if(spread){
+        // Stagger two travelling patches. Each fades before its next bend.
+        const span=Math.abs(X-x)
+        const swift=name==='cloth' && y<460
+        const period=swift ? 2.08+span*.018+.27*Math.sin(i*3)
+          : (name==='cloth'?3.1:2.7)+span*.022+.44*Math.sin(i*3)
+        for(let j=0;j<2;j++){
+          const phase=t/period+i*.618+j*.5
+          const v=phase-Math.floor(phase)
+          const u=.17+.66*v
+          const gain=Math.sin(Math.PI*v)**2
+          const cx=x+(X-x)*u
+          const cy=y+(Y-y)*u+(j-.5)*spread*.28
+          stamp(j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
+          // The textile already has broken gold threads along each run.
+          if(name==='cloth')continue
+          // Broken highlights and their shaded edges follow the water.
+          for(let k=0;k<3;k++){
+            const dx=(k-1)*span*.065
+            const dy=(k-1)*spread*.23+.46*Math.sin(t*2+i+k)
+            const length=Math.min(13,span*.14)*(.75+.25*Math.cos(t*2+k+i))
+            c.globalAlpha=opacity*gain*(.65+.21*Math.sin(i+k+t*1.8))
+            c.lineWidth=spread>9?1.55:1.15
+            c.strokeStyle=k===1?'#405467':'#fff1ce'
+            c.beginPath()
+            c.moveTo(cx+dx-length/2,cy+dy)
+            c.lineTo(cx+dx+length/2,cy+dy+.44*Math.sin(i+t))
+            c.stroke()
+          }
+        }
+        return
+      }
+    })
+    if(name==='puddle'){
+      // Low wavelets break up the reflected branches between ring events.
+      c.lineCap='round'
+      for(let i=0;i<24;i++){
+        const phase=t/(2.6+.6*Math.cos(i))+i*.618
+        const u=phase-Math.floor(phase)
+        const x=692+(i*37%100)+6*u
+        const y=(x<738?411:402)+(i*13%11)+4*u
+        const span=3+5*Math.sin(Math.PI*u)
+        c.globalAlpha=opacity*.44*Math.sin(Math.PI*u)**2
+        c.lineWidth=.7
+        for(let j=0;j<2;j++){
+          c.strokeStyle=j?'#e4cfab':'#352617'
+          c.beginPath()
+          c.moveTo(x,y+j*.8)
+          c.lineTo(x+span,y+j*.8+.4*Math.sin(i+t))
+          c.stroke()
+        }
+      }
+      for(const [x,y,period,offset] of [[710,418,5.9,0],[772,409,6.7,.41],[749,420,7.8,.76]]){
+        const cycle=t/period+offset
+        const centre=x+4*Math.sin(Math.floor(cycle)*5)
+        for(let j=0;j<2;j++){
+          const u=((cycle-Math.floor(cycle))*period-j*.48)/3.3
+          if(u<=0||u>=1)continue
+          c.globalAlpha=opacity*(j?.43:.72)*Math.sin(Math.PI*u)**2
+          c.lineWidth=.62
+          c.strokeStyle='#f2dfbc'
+          c.beginPath()
+          c.ellipse(centre,y,1+18*u,.3+4*u,0,.35+j,6.1+j)
+          c.stroke()
+        }
+      }
+    }
+    c.restore()
+  }
+}

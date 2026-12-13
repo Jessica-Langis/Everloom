@@ -24,7 +24,8 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
   function pool(t,gust) {
     ctx.save()
     ctx.clip(water)
-    for(let i=0;i<18;i++){
+    if(state.paintWater)state.paintWater(ctx,t,'puddle')
+    else for(let i=0;i<18;i++){
       const y=391+3*i
       const offset = (1+.55*gust)*(1.4*Math.sin(t*2.1+i*.83)+.55*Math.sin(i+t*3.2))
       ctx.drawImage(yard,620*2.09,y*2.09,180*2.09,6.27,620+offset,y,180,3)
@@ -54,6 +55,8 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
     const mix = depth*depth*(3-2*depth)
     if (mix<1) {
       ctx.drawImage(yard,0,0,800,450)
+      state.paintWater?.(ctx,t,'horizon')
+      state.paintDoe?.(ctx,state.conditions)
       if(state.roof) ctx.drawImage(assets.damage,373,104,80,60)
       if(state.growth) {
         ctx.drawImage(assets.growth,262,166,110,110)
@@ -72,6 +75,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       // The occluder includes painted soil. Keep its registration fixed.
       ctx.drawImage(verge,-6,162,812,293)
       ctx.restore()
+      if(front)state.yardGrass?.(ctx,t,800,450)
     }
     if (mix>0) {
       ctx.save()
