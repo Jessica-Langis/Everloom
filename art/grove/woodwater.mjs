@@ -97,6 +97,38 @@ function liftLeaf(base,x,y,w,h,path){
   }
   return {x,y,w,h,leaf:cut(0),bed:cut(17)}
 }
+// Only the down-pool side of each front is visible. Split it into
+// brush marks so the reflected trees show through between crests.
+function inletWaves(c,t){
+  c.save()
+  c.lineCap='round'
+  for(let i=0;i<9;i++){
+    const phase=t/12.7+i/9+.021*Math.sin(i*4+t*.54)
+    const u=fract(phase)
+    const x=1062+7*Math.sin(i*3)+73*u
+    const y=548+99*u
+    const radius=12+232*u
+    const depth=4+63*u
+    const fade=Math.sin(Math.PI*.5*Math.min(1,u/.16)) // brief lift at the lip
+    const gain=fade*(1-u**1.7)
+    for(let j=0;j<17;j++){
+      const angle=.18+j*.164+.025*Math.sin(t*.7+i+j)
+      const glint=.5+.5*Math.sin(i*13+j*7+t*1.36)
+      const width=.036+.091*glint
+      const dy=2.2*Math.sin(6*angle+i+t*.83)
+      for(let k=0;k<2;k++){
+        c.globalAlpha=gain*(.16+.39*glint)*(k?1:.75)
+        c.lineWidth=k?1.56:2.1
+        c.strokeStyle=k?(j>7?'#efd598':'#d4d9bc'):'#1b2418'
+        c.beginPath()
+        c.ellipse(x,y+dy+(k?0:1.75),radius,depth,0,angle,angle+width)
+        c.stroke()
+      }
+    }
+  }
+  c.restore()
+}
+
 export function woodlandWater(base,paintWater){
   const pair=[
     liftLeaf(base,1230,715,54,17,'M1232 721L1245 721Q1243 715 1250 719L1256 723L1262 720L1271 720L1263 723L1281 723L1281 726L1264 726L1266 729L1255 727L1246 730L1249 726L1234 728L1240 724Z'),
@@ -118,7 +150,7 @@ export function woodlandWater(base,paintWater){
     if(!only||only==='surface')paintWater?.(c,t,'pond')
     if(!only||only==='surface')surface(c,t,wind)
     if(paintWater && (!only||only==='surface')){
-      rings(c,1123,630,fract(t/6.83),62)
+      inletWaves(c,t)
       rings(c,1382,675,fract(t/8.71+.43),75)
     }
     if(!only||only==='drift')pair.forEach(({leaf,x,y,w,h},i)=>{

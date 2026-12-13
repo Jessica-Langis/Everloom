@@ -22,7 +22,7 @@ export function waterPainter(atlas){
       [6,1217,240,26,13],[6,1238,256,20,14],[6,1102,281,15,9],
       [6,1055,305,36,16],[5,1050,321,42,9]
     ],
-    puddle:[[4,698,418,42,12],[4,724,424,51,15],[4,770,407,62,20],
+    puddle:[[4,698,418,42,12],[3,723,421,48,15],[3,770,407,62,20],
       [4,780,423,56,15],[4,739,412,45,13]],
     creek:[[5,1043,438,28,6],[5,1005,455,26,13],[5,1014,464,21,8],
       [5,989,482,36,14],[5,994,492,29,7],[5,1026,505,29,12],
@@ -32,17 +32,17 @@ export function waterPainter(atlas){
       [3,1433,626,87,91],[3,1478,689,115,76],[4,1551,619,101,91],
       [4,995,694,124,57],[4,1137,744,99,61]]
   }
-  const strength={cloth:.53,coast:.84,puddle:.54,pond:.64,creek:.72}
+  const strength={cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
   return (c,t,name,runs)=>{
     c.save()
     const opacity=c.globalAlpha*strength[name]
     function stamp(row,x,y,w,h,i,gain=1){
       const n=counts[row], phase=i*2.39+row
-      const p=t/(periods[row]*(1+.17*Math.sin(phase)))+phase
+      const p=(name==='puddle'?t*1.85:name==='pond'?t*1.6:t)/(periods[row]*(1+.17*Math.sin(phase)))+phase
       const frame=(p-Math.floor(p))*n, a=Math.floor(frame), f=frame-a
       const angle=p*Math.PI*2
       const drift=Math.sin(angle+.36*Math.sin(.73*t+phase))
-      const left=x-w/2+w*.055*drift
+      const left=x-w/2+w*(name==='puddle'||name==='pond'?.115:.055)*drift
       if(row===0)h*=1.42
       if(row===1)h*=1.28
       const lift=row===2?.16:row===0?.13:.064
@@ -70,16 +70,37 @@ export function waterPainter(atlas){
       stamp(4,x+(X-x)*u,y+(Y-y)*u,Math.abs(X-x)*.78,name==='cloth'?6:10,i+37,Math.sin(Math.PI*v)**2)
     })
     if(name==='puddle'){
-      for(let i=0;i<2;i++){
-        const cycle=t/(i?11.7:8.3)+i*.41
-        const u=(cycle-Math.floor(cycle))*3
-        if(u>=1)continue
-        c.globalAlpha=opacity*.62*Math.sin(Math.PI*u)**2
-        c.strokeStyle='#eedab0'
-        c.lineWidth=.45
-        c.beginPath()
-        c.ellipse((i?771:714)+6*Math.sin(Math.floor(cycle)*5),i?408:419,1+12*u,.3+2.6*u,0,0,Math.PI*2)
-        c.stroke()
+      // Low wavelets break up the reflected branches between ring events.
+      c.lineCap='round'
+      for(let i=0;i<24;i++){
+        const phase=t/(2.6+.6*Math.cos(i))+i*.618
+        const u=phase-Math.floor(phase)
+        const x=692+(i*37%100)+6*u
+        const y=(x<738?411:402)+(i*13%11)+4*u
+        const span=3+5*Math.sin(Math.PI*u)
+        c.globalAlpha=opacity*.44*Math.sin(Math.PI*u)**2
+        c.lineWidth=.7
+        for(let j=0;j<2;j++){
+          c.strokeStyle=j?'#e4cfab':'#352617'
+          c.beginPath()
+          c.moveTo(x,y+j*.8)
+          c.lineTo(x+span,y+j*.8+.4*Math.sin(i+t))
+          c.stroke()
+        }
+      }
+      for(const [x,y,period,offset] of [[710,418,5.9,0],[772,409,6.7,.41],[749,420,7.8,.76]]){
+        const cycle=t/period+offset
+        const centre=x+4*Math.sin(Math.floor(cycle)*5)
+        for(let j=0;j<2;j++){
+          const u=((cycle-Math.floor(cycle))*period-j*.48)/3.3
+          if(u<=0||u>=1)continue
+          c.globalAlpha=opacity*(j?.43:.72)*Math.sin(Math.PI*u)**2
+          c.lineWidth=.62
+          c.strokeStyle='#f2dfbc'
+          c.beginPath()
+          c.ellipse(centre,y,1+18*u,.3+4*u,0,.35+j,6.1+j)
+          c.stroke()
+        }
       }
     }
     c.restore()

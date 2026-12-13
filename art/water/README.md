@@ -25,3 +25,9 @@ and inland falls, the lower right puddle and the inlet and sun columns in the
 Grove. Older standalone layer studies omit the shared atlas. Use
 `python3 engine/pacing_test.py index.html` for short local timing samples.
 Target hardware, long sessions and owner acceptance remain open.
+
+The Homestead mixes the calm and sun rows with short paired strokes and
+three staggered ripple sources. The Grove adds a continuous train of broken
+wave fronts from the inlet. A shared travel time bounds the gap between
+fronts while phase offsets vary their spacing. The ambient pond layer runs
+independently of leaf contacts and rain.

@@ -15,7 +15,7 @@ function layers(name,t){
       assert.ok([x,y,width,height].every(Number.isFinite))
       marks.push([sx,sy,x,y,this.globalAlpha])
     },
-    beginPath(){},ellipse(){},stroke(){}
+    beginPath(){},moveTo(){},lineTo(){},ellipse(){},stroke(){}
   }
   paint(c,t,name,name==='cloth'||name==='coast'?[[140,300,90,300]]:undefined)
   assert.equal(c.globalAlpha,.6)
