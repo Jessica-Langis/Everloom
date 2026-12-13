@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Forgotten Homestead · Doe study</title>
+<style>body{margin:0;background:#191a14;color:#e3d4ae;font:18px Georgia;text-align:center}canvas{width:min(100%,160vh);display:block;margin:auto}button,input{accent-color:#bd9d60;vertical-align:middle}button{background:#393725;color:inherit;border:1px solid #897b55;padding:6px 16px;font:inherit}input{width:40vw}</style>
+<canvas width="1920" height="1080"></canvas>
+<p>Forgotten Homestead　·　Doe study　<button>Pause</button> <input type="range" min="149" max="167" step=".01" value="149"> <label><input type="checkbox" style="width:auto"> Detail</label></p>
+<script type="module">
+import {doePainter} from './paint.mjs'
+const yard=new Image(),sheet=new Image()
+yard.src='../../study/art/yard.png'
+sheet.src='doe.png'
+await Promise.all([yard.decode(),sheet.decode()])
+const paint=doePainter(sheet),ctx=document.querySelector('canvas').getContext('2d')
+const button=document.querySelector('button'),seek=document.querySelector('input'),detail=document.querySelector('label input')
+let play=true,last=performance.now(),t=149
+function render(){
+  ctx.setTransform(2.4,0,0,2.4,0,0)
+  if(detail.checked){ctx.scale(5,5);ctx.translate(-35,-173)}
+  ctx.drawImage(yard,0,0,800,450)
+  paint(ctx,{seed:1,seconds:t})
+}
+function toggle(value){play=value;button.textContent=play?'Pause':'Play'}
+button.onclick=()=>toggle(!play)
+seek.oninput=()=>{toggle(false);t=+seek.value;render()}
+detail.onchange=render
+function tick(now){
+  if(play){t=149+(t-149+(now-last)/1000)%18;seek.value=t;render()}
+  last=now
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+</script>
