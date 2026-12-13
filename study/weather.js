@@ -6,7 +6,10 @@ export function coastalWeather(t) {
     return Math.pow(Math.max(0,Math.sin(local*.82)+.25*Math.sin(local*.39)),2)
   }
   const cover = (x,y)=>Math.max(0,1-Math.abs(x+.25*y-centre)/450)
-  return {centre,gust,cover}
+  // Prevailing onshore wind veers either side of east.
+  const direction=.24*Math.sin(t/63)+.12*Math.sin(t/21)
+  const strength=.12+.56*gust(552)+.08*Math.sin(.31*t)
+  return {centre,gust,cover,direction,strength}
 }
 
 export function cloudShadow(ctx,centre) {

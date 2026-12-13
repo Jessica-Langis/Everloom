@@ -1,3 +1,4 @@
+import {coastalWeather} from '../study/weather.js'
 import {heronPose,rampCoast,holdCoast} from './heron.mjs'
 import {plate} from '../study/layers.js'
 
@@ -225,7 +226,7 @@ export function coastMotion(source,paintWater){
       g.drawImage(source,0,0)
       sky=g.canvas
     }
-    const drift=11*(1+sin(t*.012-.9))+2*(1+sin(t*.031))
+    const drift=11*(1+sin(t*.012-.9+coastalWeather(t).direction*.24))+2*(1+sin(t*.031))
     c.drawImage(sky,-drift,0)
   }
 

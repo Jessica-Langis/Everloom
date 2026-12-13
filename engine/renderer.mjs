@@ -1,3 +1,5 @@
+import {livingPainter} from './canopy.mjs'
+import {yardDoe} from '../art/doe/visit.mjs'
 import {paintGrass} from './grass.mjs'
 import {waterPainter} from './water.mjs'
 import {doePainter} from '../art/doe/paint.mjs'
@@ -36,7 +38,8 @@ export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
   const paintWater=waterPainter(art.water)
   const grass=[0,1,2,3].map(paintGrass)
-  const state={yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
+  const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>livingPainter(i,source,art.botany))
+  const state={canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
@@ -51,7 +54,8 @@ export function renderer(canvas,art) {
       if(!scene.tapestryLayer){
         ctx.save()
         clothInterior(ctx)
-        grass[0](ctx,scene.seconds,800,450)
+        living[0](ctx,scene,800,450)
+        grass[0](ctx,scene.seconds,800,450,scene)
         ctx.restore()
       }
       if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
@@ -71,7 +75,10 @@ export function renderer(canvas,art) {
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
-      if(!scene.coastLayer)grass[1](target,scene.seconds,800,450)
+      if(!scene.coastLayer){
+        living[1](target,scene,800,450)
+        grass[1](target,scene.seconds,800,450,scene)
+      }
       if(target!==ctx)ctx.drawImage(target.canvas,0,0,800,450)
       if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
       if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)
@@ -80,12 +87,13 @@ export function renderer(canvas,art) {
 
   function draw(depth,scene){
     state.conditions=scene
+    state.doe=depth>1?yardDoe.sample(scene.seed,scene.seconds):null
     const t=scene.seconds
     state.visit=scene.hare
     state.leaf=scene.leaf
     state.roof=scene.roof
     state.growth=scene.growth
-    if(depth===2) return paint(t,0,scene.rain*.42)
+    if(depth===2) return paint(t,0,(scene.environment?.sites[2].rain??scene.rain)*.42)
     const index=Math.floor(depth)
     const u=depth-index
     const mix=u*u*(3-2*u)
@@ -93,7 +101,7 @@ export function renderer(canvas,art) {
     const [nx,ny]=views[index+1].anchor
     const move=Math.min(1,2*mix)
     const scale=1+move*(views[index].zoom-1)
-    if(index===1 && mix>0) paint(t,0,scene.rain*.42)
+    if(index===1 && mix>0) paint(t,0,(scene.environment?.sites[2].rain??scene.rain)*.42)
     ctx.setTransform(2.4,0,0,2.4,0,0)
     ctx.save()
     ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
@@ -106,7 +114,7 @@ export function renderer(canvas,art) {
       clothInterior(ctx)
       ctx.globalAlpha=.32
       cloudShadow(ctx,coastalWeather(t).centre)
-      precipitation(ctx,0,{...scene,rain:scene.rain*.48,damp:scene.damp*.48})
+      precipitation(ctx,0,{...scene,rain:scene.environment?.sites[0].rain??scene.rain*.48,damp:scene.damp*.48})
     }
     ctx.restore()
     if(index===0 && mix>0){
@@ -124,18 +132,27 @@ export function renderer(canvas,art) {
       const scale=Math.max(canvas.width/art.hollow.width,canvas.height/art.hollow.height)
       ctx.save()
       ctx.setTransform(scale,0,0,scale,0,(canvas.height-scale*art.hollow.height)/2)
-      hollow({...groveMotion(t,coastalWeather(t),seed),actors:{
-        ...groveActors(art.visitors,art.turn,seed,t),...pondActors(art.pool,seed,t)
+      const climate=scene.environment
+      const weather=coastalWeather(t)
+      const shelter={...weather,gust:x=>weather.gust(x)*.67}
+      hollow({...groveMotion(t,shelter,seed),scene,canopy:living[3],
+        growth:climate?.history ? .84+.16*climate.history.sapling:1,
+        decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{
+        ...groveActors(art.visitors,art.turn,seed,t,climate),...pondActors(art.pool,seed,t)
       }})
       ctx.restore()
-      precipitation(ctx,2,{...scene,rain:.38*scene.rain,damp:.75*scene.damp})
+      precipitation(ctx,2,{...scene,rain:climate?.sites[3].rain??.38*scene.rain,damp:.75*scene.damp})
       return
     }
     draw(depth,scene)
-    if(depth>=1)precipitation(ctx,depth,scene)
+    if(depth>=1){
+      const sites=scene.environment?.sites
+      const rain=sites?sites[1].rain+(sites[2].rain-sites[1].rain)*(depth-1):scene.rain
+      precipitation(ctx,depth,{...scene,rain})
+    }
     else if(depth>0){
       const mix=depth*depth*(3-2*depth)
-      precipitation(ctx,depth,{...scene,rain:scene.rain*mix,damp:scene.damp*mix})
+      precipitation(ctx,depth,{...scene,rain:(scene.environment?.sites[1].rain??scene.rain)*mix,damp:scene.damp*mix})
     }
   }
 }

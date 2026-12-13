@@ -1,0 +1,50 @@
+"""Check canopy motion and seek stability in the packaged application."""
+from pathlib import Path
+from shutil import which
+import sys
+from playwright.sync_api import sync_playwright
+
+probe="""
+loading.hidden=nav.hidden=true
+const art=await loadPaintings()
+const ctx=canvas.getContext('2d',{willReadFrequently:true})
+const render=renderer(canvas,art)
+const shot=()=>new Uint32Array(ctx.getImageData(0,0,1920,1080).data.buffer)
+const sceneAt=t=>observe(advance(createWorld(0,1),t*1000))
+window.verifySite=i=>{
+  const scene=sceneAt(878960)
+  const canopy=livingPainter(i,[art.coast,art.fold,art.yard,art.hollow][i],art.botany)
+  function marks(sample){
+    ctx.reset()
+    ctx.setTransform(2.4,0,0,2.4,0,0)
+    if(!i)clothInterior(ctx)
+    canopy(ctx,sample,800,450)
+    return shot()
+  }
+  const a=marks(scene),b=marks(sceneAt(878961.4))
+  let moved=0
+  for(let p=0;p<a.length;p++){
+    const x=p%1920,y=Math.floor(p/1920)
+    if(!i && (x<50||y<66||x>1870||y>1014) && (a[p]||b[p]))throw Error('border')
+    if(y<620 && a[p]!==b[p] && (a[p]>>>24)>90)moved++
+  }
+  if(moved<500)throw Error('motion '+moved)
+  ctx.reset()
+  render(i,scene)
+  const before=shot()
+  for(const t of [2062835,255720,1560380,3450395])render((i+1)%4,sceneAt(t))
+  render(i,sceneAt(2062835))
+  render(i,sceneAt(878960))
+  if(shot().some((v,j)=>v!==before[j]))throw Error('seek '+i)
+  return moved
+}
+</script>"""
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=which('chromium'))
+    page=b.new_page(viewport=dict(width=1920,height=1080))
+    page.on('pageerror',lambda e:print(e))
+    page.set_content(Path(sys.argv[1]).read_text().split('start().catch(')[0]+probe)
+    page.wait_for_function('!!window.verifySite')
+    for i in range(4):
+        print(i,page.evaluate('i=>verifySite(i)',i),flush=True)
+    b.close()

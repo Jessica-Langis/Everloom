@@ -168,9 +168,10 @@ export function woodlandWater(base,paintWater){
 }
 
 // One opportunity per minute or so. Some intervals pass without a fall.
-export function shedding(c,t,seed){
+export function shedding(c,t,seed,climate){
   const block=Math.floor(t/71),n=block+seed*31
-  if(noise(n+30)<.35)return
+  const dropChance=climate?.oak
+  if(noise(n+30)<(dropChance ? .35-.27*dropChance.gold+.46*dropChance.bare:.35))return
   const age=t-block*71-3-15*noise(n+49)
   if(age<0||age>49)return
   const flight=6+noise(n+2)*3

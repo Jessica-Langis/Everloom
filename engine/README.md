@@ -1,6 +1,8 @@
-# Everloom · Phase 4 browser slice
+# Everloom · Living environments
 
 The woven coast opens first. The observer can linger when little changes. Tap the painting or press **M** for controls. Select a view, press **1–4** or use **← / →** to take over. **Home** returns to the tapestry. **4** or **End** selects the Ancient Grove. **Observe** or **A** resumes autonomous viewing. **Escape** hides the controls. The world keeps moving in manual mode.
+
+[Shared climate and living environment review](ENVIRONMENT.md) covers the current additions to the browser slice.
 
 ## Run and package
 
@@ -51,7 +53,7 @@ All ten Node checks passed in this iteration. Chromium also passed the offline u
 
 ## Passing Showers · Phase 4
 
-A seeded hourly pattern shifts the likelihood, intensity and duration of showers. Each four-minute window can contain a 52–104 second shower or remain clear. Rain builds for 15 seconds and fades over 20. The ground and pool retain traces for up to 130 more seconds. These accelerated timings are provisional. The two most recent windows completely determine current conditions, even after an extended absence.
+A seeded hourly pattern shifts the likelihood, intensity and duration of showers. Each four-minute window can contain a 52–104 second shower or remain clear. Rain builds for 15 seconds and fades over 20. The ground and pool retain traces for up to 130 more seconds. These accelerated timings are provisional. The two most recent windows determine the immediate shower and dampness, even after an extended absence.
 
 The tapestry uses changes in atmospheric light. Closer views resolve wind-driven drops. In the yard, watch the pool for overlapping rings. Rain affects perceived safety and the chance of leaving cover. A bound already underway keeps its timing. Sound remains off until enabled. A fourth noise band follows the rain and lingers quietly near the wet pool.
 

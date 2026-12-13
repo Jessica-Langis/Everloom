@@ -61,7 +61,7 @@ function wovenSky(source){
   const roll=plate(width+period+2,height)
   for(let x=0;x<roll.canvas.width;x+=period)roll.drawImage(tile.canvas,x,0)
   return (c,t)=>{
-    const drift=1.45*t+4*Math.sin(.047*t)+2*Math.sin(.083*t)
+    const drift=1.45*t+coastalWeather(t).direction*3+4*Math.sin(.047*t)+2*Math.sin(.083*t)
     const offset=(((-drift)%period)+period)%period
     sky.globalCompositeOperation='copy'
     sky.drawImage(roll.canvas,-offset,0)

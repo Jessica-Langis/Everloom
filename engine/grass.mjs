@@ -14,7 +14,7 @@ const grassBands=[
    [385,324,454,310,7,21,21],[521,255,587,225,7,16,20],
    [363,163,411,140,4,6,13],[525,143,588,115,6,7,16],
    [43,219,108,221,3,9,16]],
-  [[112,287,197,301,5,10,16],[297,313,413,308,6,13,23],
+  [[95,267,159,264,2,6,14],[112,287,197,301,5,10,16],[297,313,413,308,6,13,23],
    [447,296,525,280,4,9,16],[531,285,589,280,3,10,13],
    [457,219,554,212,2,6,16]],
   [[539,309,558,303,2,14,7],[549,312,568,302,2,19,6],
@@ -50,21 +50,25 @@ export function paintGrass(view){
   const exposure=[.84,1,.59,.32][view]
   const colors=view===3?['#38391c','#79713a','#a29248','#cdb771','#dac380']:
     ['#503a1b','#887033','#bb9047','#e0ba6d','#f4d499']
-  return (c,t,width,height)=>{
+  return (c,t,width,height,scene,doe)=>{
     const weather=coastalWeather(t)
+    const env=scene?.environment
     const paths=colors.map(()=>new Path2D())
     for(const {a,b,stems,phase,rate} of groups){
       const x=a*4/3+(b-260)*.46
       const local=t-x/205
       const gust=weather.gust(x)
       const wave=local*2.16+.46*Math.sin(local*.83)+.35*Math.sin(phase)
-      const strength=exposure*(.11+.21*gust)
+      const strength=exposure*(.11+.21*gust)*(.91+.23*weather.strength)
+      const distance=doe?Math.hypot(a-doe.x*.75,b-doe.y*.75):Infinity
+      const part=distance<19?.43*Math.tanh((a-doe.x*.75)/5)*(1-distance/19)**2:0
       const bend=strength*(.52+.67*Math.sin(wave)+.25*Math.sin(t*rate+phase))
       const lag=strength*(.52+.67*Math.sin(wave-.35)+.25*Math.sin((t-.16)*rate+phase))
       for(const s of stems){
         const {x,y,h,angle,tone,head,flex}=s
-        const mid=angle*.72+flex*bend*.62
-        const tip=angle*1.28+flex*(bend*.51+lag*.87)
+        const worn=view===2 && b>250 && b<272 && a<166?(env?.track??0)*.27:0
+        const mid=worn+angle*.72+flex*bend*.62+part*.58
+        const tip=worn+angle*1.28+flex*(bend*.51+lag*.87)+part+weather.direction*strength
         const mx=x+h*.5*Math.sin(mid),my=y-h*.5*Math.cos(mid)
         const tx=mx+h*.5*Math.sin(tip),ty=my-h*.5*Math.cos(tip)
         const p=paths[tone]
@@ -90,6 +94,7 @@ export function paintGrass(view){
     c.scale(width/600,height/337.5)
     c.globalAlpha*=[.63,.70,.53,.54][view]
     paths.forEach((p,i)=>{
+      if(i===4 && env)c.globalAlpha*=.69+.31*env.seedheads
       c.fillStyle=colors[i]
       c.fill(p)
     })

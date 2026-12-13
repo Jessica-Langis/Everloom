@@ -1,3 +1,4 @@
+import {environmentalInterest} from './environment.mjs'
 import {views} from './destinations.mjs'
 
 // Read-only attention policy. No world events are scheduled by the observer.
@@ -58,7 +59,8 @@ export function director(destinations=views){
         const variation=.068*Math.sin(now*(.083+i*.019)+i*2.41)
           +.047*Math.sin(now*(.253+i*.071)+i)
         const repeated=recent.outgoing===i ? .08 : 0
-        const score=(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
+        const event=destinations===views?environmentalInterest(scene,i):0
+        const score=event+(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
           story+linger-revisit-repeated+variation
         if(score>high){best=i;high=score}
       })

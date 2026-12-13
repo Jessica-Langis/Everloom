@@ -1,0 +1,109 @@
+import {yardDoe} from '../art/doe/visit.mjs'
+import {coastalWeather} from '../study/weather.js'
+import {rainfall} from './rainfall.mjs'
+
+// All four observations share one maritime air mass. Elevations are
+// representative metres, not new terrain or changes to the camera.
+const habitats=[
+  {height:38,exposure:.88,wet:.48},
+  {height:38,exposure:1,wet:1},
+  {height:92,exposure:.63,wet:.88},
+  {height:164,exposure:.33,wet:.38}
+]
+const boundClimate=x=>Math.min(1,Math.max(0,x))
+function fadeClimate(x){
+  const u=boundClimate(x)
+  return u*u*(3-2*u)
+}
+function lifePulse(phase,centre,radius){
+  const distance=Math.abs(phase-centre)
+  return fadeClimate(1-Math.min(distance,1-distance)/radius)
+}
+
+// A fixed window of showers. Cache only the sampled weather, never camera
+// visits. Before birth there is no accumulated litter or storm damage.
+let weatherArchive
+function traces(seed,t){
+  const block=Math.floor(t/240)
+  if(weatherArchive?.seed!==seed || weatherArchive.block!==block){
+    const events=[]
+    for(let j=block-90;j<=block;j++){
+      const when=j*240+99
+      if(when<seed%997)continue
+      const wet=rainfall(seed,when).rain
+      const stress=wet*coastalWeather(when).gust(552)
+      events.push({when,wet,stress})
+    }
+    weatherArchive={seed,block,events}
+  }
+  let soil=0,storm=0
+  for(const {when,wet,stress} of weatherArchive.events){
+    const age=t-when
+    if(age<0)break
+    const weight=fadeClimate(age/90)*fadeClimate(1-age/21600)
+    soil+=weight*wet
+    storm=Math.max(storm,weight*fadeClimate((stress-.76)/.44))
+  }
+  const days=Math.max(0,(t-seed%997)/86400)
+  return {soil:boundClimate(soil/22),storm,
+    moss:1-Math.exp(-days/19),sapling:fadeClimate((days-3-seed%5)/31),
+    decay:1-Math.exp(-days/34)}
+}
+
+// Derive the worn grass from actual crossings in the preceding 14 minutes.
+// Only scan plans on a change of time block. Cache times, never mutable actors.
+let trackCache
+function recentCrossings(seed,t){
+  const block=Math.floor(t/yardDoe.interval)
+  if(trackCache?.seed!==seed || trackCache.block!==block){
+    const times=[]
+    for(let j=Math.max(0,block-4);j<=block;j++){
+      const crossing=yardDoe.plan(seed,j).find(a=>a.kind==='walk' && a.to>=155)
+      if(crossing && crossing.end>=seed%997)times.push(crossing.end)
+    }
+    trackCache={seed,block,times}
+  }
+  return boundClimate(trackCache.times.reduce((sum,when)=>{
+    const age=t-when
+    return sum+fadeClimate(age/9)*fadeClimate(1-age/840)*.57
+  },0))
+}
+
+export function environmentAt(scene){
+  const {seconds:t,seed,rain,damp}=scene
+  const {phase,winter,seedheads}=scene.plants[0]
+  const front=coastalWeather(t)
+  const tau=2*Math.PI
+  const hour=(t/3600+8)%24
+  const sun=Math.cos(tau*(hour-13)/24)
+  const history=traces(seed,t)
+  const temp=10+11*Math.cos(tau*(phase-.375))+3*sun-3*rain+1.8*Math.sin(t/13703)
+  const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
+  const bright=boundClimate(.63+.34*sun-.55*rain)
+  const species=(offset)=>({
+    bud:lifePulse(phase,.11+offset,.105),flower:lifePulse(phase,.23+offset,.09),
+    leaf:lifePulse(phase,.38+offset,.45),fruit:lifePulse(phase,.56+offset,.14),
+    gold:lifePulse(phase,.665+offset,.136),bare:winter})
+  const oak=species(.035),thorn=species(-.033)
+  const sites=habitats.map(({height,exposure,wet})=>{
+    const temperature=temp-.0065*height
+    const ice=fadeClimate((2-temperature)/3)
+    return {temperature,exposure,wind:front.strength*exposure,
+      rain:rain*wet*(1-ice),snow:rain*wet*ice,
+      frost:ice*(.4+.6*damp),mist:mist*(1-.48*front.strength*exposure)}
+  })
+  return {sites,oak,thorn,history,hour,bright,seedheads,
+    track:recentCrossings(seed,t),runoff:fadeClimate(damp*history.soil*2),
+    direction:front.direction,strength:front.strength,
+    clearing:bright*damp*(1-rain),approach:rainfall(seed,t+24).rain*(1-rain)}
+}
+
+// The observer can favour a transient change without causing it.
+export function environmentalInterest(scene,view){
+  const e=scene.environment
+  if(!e)return 0
+  const local=e.sites[view]
+  return Math.min(.19,local.snow*.15+local.mist*(view===3?.13:.06)+
+    (view<2?.15*e.approach:.13*e.clearing)+
+    (view===3?.09*e.oak.fruit:0)+.07*local.wind*e.bright)
+}

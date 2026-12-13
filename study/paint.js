@@ -56,6 +56,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
     if (mix<1) {
       ctx.drawImage(yard,0,0,800,450)
       state.paintWater?.(ctx,t,'horizon')
+      state.canopy?.(ctx,state.conditions,800,450)
       state.paintDoe?.(ctx,state.conditions)
       if(state.roof) ctx.drawImage(assets.damage,373,104,80,60)
       if(state.growth) {
@@ -63,7 +64,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
         clump(363,290,42,27,t,shadowAt(363,290),gust(363))
       }
       pool(t,gust(740))
-      state.poolRings?.(ctx,state.conditions)
+      state.poolRings?.(ctx,state.conditions?.environment ? {...state.conditions,rain:state.conditions.environment.sites[2].rain}:state.conditions)
       state.paintLeaf?.(ctx,state.leaf)
       if(state.visit!==null) hare(ctx,t,state.rig,shadowAt,state.visit)
       state.paintMeadow?.(ctx,state.conditions,shadowAt)
@@ -75,7 +76,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       // The occluder includes painted soil. Keep its registration fixed.
       ctx.drawImage(verge,-6,162,812,293)
       ctx.restore()
-      if(front)state.yardGrass?.(ctx,t,800,450)
+      if(front)state.yardGrass?.(ctx,t,800,450,state.conditions,state.doe)
     }
     if (mix>0) {
       ctx.save()

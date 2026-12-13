@@ -54,7 +54,7 @@ function stamp(c,image,i,scale){
   const [x,y,w,h,u,v]=frames[i]
   c.drawImage(image,x,y,w,h,(x-u)*scale,(y-v)*scale,w*scale,h*scale)
 }
-export function groveActors(image,turn,seed,t){
+export function groveActors(image,turn,seed,t,climate){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
   if(bird)actors.nest=c=>{
     c.translate(285,224-19*bird.lift)
@@ -62,6 +62,10 @@ export function groveActors(image,turn,seed,t){
     stamp(c,image,bird.frame,.115)
   }
   if(s)actors.squirrel=c=>{
+    // A ground-feeding squirrel uncovers a nut in the autumn litter.
+    // Only expose it during nose-down foraging.
+    const harvest=climate?.oak.fruit??0
+    const feed=harvest && !s.limb && red.plan(seed,Math.floor(t/red.interval)).find(a=>a.frame===5)
     const d=s.distance
     if(s.limb){
       c.translate(s.x+d,103-.69*d)
@@ -83,6 +87,15 @@ export function groveActors(image,turn,seed,t){
       c.globalAlpha=.91
       c.drawImage(turn,-size*.5,-size*.83,size,size)
     }else stamp(c,image,s.frame,s.limb?.166:.19)
+    if(feed && t>feed.start && t<feed.end){
+      c.globalAlpha=harvest*Math.min(1,(t-feed.start)*4,(feed.end-t)*4)
+      c.fillStyle='#a37432'
+      c.beginPath()
+      c.ellipse(38,-4,3.8,2.8,-.5,0,Math.PI*2)
+      c.fill()
+      c.fillStyle='#50361d'
+      c.fillRect(34,-6,3,5)
+    }
   }
   return actors
 }

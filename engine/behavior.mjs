@@ -38,5 +38,5 @@ export function excursionEngine(species){
     const elapsed=seconds-action.start
     return {...action,elapsed,...species.pose(action,elapsed/(action.end-action.start))}
   }
-  return {plan,sample}
+  return {plan,sample,interval:species.interval}
 }

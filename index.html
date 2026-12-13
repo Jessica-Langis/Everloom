@@ -165,7 +165,10 @@ function coastalWeather(t) {
     return Math.pow(Math.max(0,Math.sin(local*.82)+.25*Math.sin(local*.39)),2)
   }
   const cover = (x,y)=>Math.max(0,1-Math.abs(x+.25*y-centre)/450)
-  return {centre,gust,cover}
+  // Prevailing onshore wind veers either side of east.
+  const direction=.24*Math.sin(t/63)+.12*Math.sin(t/21)
+  const strength=.12+.56*gust(552)+.08*Math.sin(.31*t)
+  return {centre,gust,cover,direction,strength}
 }
 
 function cloudShadow(ctx,centre) {
@@ -232,6 +235,7 @@ function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
     if (mix<1) {
       ctx.drawImage(yard,0,0,800,450)
       state.paintWater?.(ctx,t,'horizon')
+      state.canopy?.(ctx,state.conditions,800,450)
       state.paintDoe?.(ctx,state.conditions)
       if(state.roof) ctx.drawImage(assets.damage,373,104,80,60)
       if(state.growth) {
@@ -239,7 +243,7 @@ function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
         clump(363,290,42,27,t,shadowAt(363,290),gust(363))
       }
       pool(t,gust(740))
-      state.poolRings?.(ctx,state.conditions)
+      state.poolRings?.(ctx,state.conditions?.environment ? {...state.conditions,rain:state.conditions.environment.sites[2].rain}:state.conditions)
       state.paintLeaf?.(ctx,state.leaf)
       if(state.visit!==null) hare(ctx,t,state.rig,shadowAt,state.visit)
       state.paintMeadow?.(ctx,state.conditions,shadowAt)
@@ -251,7 +255,7 @@ function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       // The occluder includes painted soil. Keep its registration fixed.
       ctx.drawImage(verge,-6,162,812,293)
       ctx.restore()
-      if(front)state.yardGrass?.(ctx,t,800,450)
+      if(front)state.yardGrass?.(ctx,t,800,450,state.conditions,state.doe)
     }
     if (mix>0) {
       ctx.save()
@@ -578,7 +582,7 @@ function excursionEngine(species){
     const elapsed=seconds-action.start
     return {...action,elapsed,...species.pose(action,elapsed/(action.end-action.start))}
   }
-  return {plan,sample}
+  return {plan,sample,interval:species.interval}
 }
 // Sheet coordinates follow the Grove stamp convention. A scene supplies the
 // ground point and scale. Excursion actions supply elapsed world time in ms.
@@ -1322,9 +1326,128 @@ function ambience(button) {
   return (depth,scene)=>{
     if(!enabled || context.currentTime-last<.1) return
     last=context.currentTime
-    const mix=levels(depth,scene.seconds,scene.wind,scene.rain,scene.damp)
+    // The existing mix already accounts for enclosure. Remove the snow
+    // fraction from rain noise at each endpoint of a camera move.
+    const sites=scene.environment?.sites
+    const liquid=i=>{
+      if(!sites)return scene.rain
+      const {rain,snow}=sites[i]
+      return rain+snow>0?scene.rain*rain/(rain+snow):0
+    }
+    const sample=d=>{
+      const i=Math.floor(d),f=d-i
+      return f?liquid(i)*(1-f)+liquid(i+1)*f:liquid(i)
+    }
+    const rain=typeof depth==='object'?sample(depth.from)*(1-depth.mix)+sample(depth.to)*depth.mix:sample(depth)
+    const mix=levels(depth,scene.seconds,scene.wind,rain,scene.damp)
     voices.forEach((gain,i)=>gain.setTargetAtTime(mix[i],last,.18))
   }
+}
+
+// All four observations share one maritime air mass. Elevations are
+// representative metres, not new terrain or changes to the camera.
+const habitats=[
+  {height:38,exposure:.88,wet:.48},
+  {height:38,exposure:1,wet:1},
+  {height:92,exposure:.63,wet:.88},
+  {height:164,exposure:.33,wet:.38}
+]
+const boundClimate=x=>Math.min(1,Math.max(0,x))
+function fadeClimate(x){
+  const u=boundClimate(x)
+  return u*u*(3-2*u)
+}
+function lifePulse(phase,centre,radius){
+  const distance=Math.abs(phase-centre)
+  return fadeClimate(1-Math.min(distance,1-distance)/radius)
+}
+
+// A fixed window of showers. Cache only the sampled weather, never camera
+// visits. Before birth there is no accumulated litter or storm damage.
+let weatherArchive
+function traces(seed,t){
+  const block=Math.floor(t/240)
+  if(weatherArchive?.seed!==seed || weatherArchive.block!==block){
+    const events=[]
+    for(let j=block-90;j<=block;j++){
+      const when=j*240+99
+      if(when<seed%997)continue
+      const wet=rainfall(seed,when).rain
+      const stress=wet*coastalWeather(when).gust(552)
+      events.push({when,wet,stress})
+    }
+    weatherArchive={seed,block,events}
+  }
+  let soil=0,storm=0
+  for(const {when,wet,stress} of weatherArchive.events){
+    const age=t-when
+    if(age<0)break
+    const weight=fadeClimate(age/90)*fadeClimate(1-age/21600)
+    soil+=weight*wet
+    storm=Math.max(storm,weight*fadeClimate((stress-.76)/.44))
+  }
+  const days=Math.max(0,(t-seed%997)/86400)
+  return {soil:boundClimate(soil/22),storm,
+    moss:1-Math.exp(-days/19),sapling:fadeClimate((days-3-seed%5)/31),
+    decay:1-Math.exp(-days/34)}
+}
+
+// Derive the worn grass from actual crossings in the preceding 14 minutes.
+// Only scan plans on a change of time block. Cache times, never mutable actors.
+let trackCache
+function recentCrossings(seed,t){
+  const block=Math.floor(t/yardDoe.interval)
+  if(trackCache?.seed!==seed || trackCache.block!==block){
+    const times=[]
+    for(let j=Math.max(0,block-4);j<=block;j++){
+      const crossing=yardDoe.plan(seed,j).find(a=>a.kind==='walk' && a.to>=155)
+      if(crossing && crossing.end>=seed%997)times.push(crossing.end)
+    }
+    trackCache={seed,block,times}
+  }
+  return boundClimate(trackCache.times.reduce((sum,when)=>{
+    const age=t-when
+    return sum+fadeClimate(age/9)*fadeClimate(1-age/840)*.57
+  },0))
+}
+
+function environmentAt(scene){
+  const {seconds:t,seed,rain,damp}=scene
+  const {phase,winter,seedheads}=scene.plants[0]
+  const front=coastalWeather(t)
+  const tau=2*Math.PI
+  const hour=(t/3600+8)%24
+  const sun=Math.cos(tau*(hour-13)/24)
+  const history=traces(seed,t)
+  const temp=10+11*Math.cos(tau*(phase-.375))+3*sun-3*rain+1.8*Math.sin(t/13703)
+  const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
+  const bright=boundClimate(.63+.34*sun-.55*rain)
+  const species=(offset)=>({
+    bud:lifePulse(phase,.11+offset,.105),flower:lifePulse(phase,.23+offset,.09),
+    leaf:lifePulse(phase,.38+offset,.45),fruit:lifePulse(phase,.56+offset,.14),
+    gold:lifePulse(phase,.665+offset,.136),bare:winter})
+  const oak=species(.035),thorn=species(-.033)
+  const sites=habitats.map(({height,exposure,wet})=>{
+    const temperature=temp-.0065*height
+    const ice=fadeClimate((2-temperature)/3)
+    return {temperature,exposure,wind:front.strength*exposure,
+      rain:rain*wet*(1-ice),snow:rain*wet*ice,
+      frost:ice*(.4+.6*damp),mist:mist*(1-.48*front.strength*exposure)}
+  })
+  return {sites,oak,thorn,history,hour,bright,seedheads,
+    track:recentCrossings(seed,t),runoff:fadeClimate(damp*history.soil*2),
+    direction:front.direction,strength:front.strength,
+    clearing:bright*damp*(1-rain),approach:rainfall(seed,t+24).rain*(1-rain)}
+}
+
+// The observer can favour a transient change without causing it.
+function environmentalInterest(scene,view){
+  const e=scene.environment
+  if(!e)return 0
+  const local=e.sites[view]
+  return Math.min(.19,local.snow*.15+local.mist*(view===3?.13:.06)+
+    (view<2?.15*e.approach:.13*e.clearing)+
+    (view===3?.09*e.oak.fruit:0)+.07*local.wind*e.bright)
 }
 // World time is independent of rendering, frame rate and camera selection.
 const HOUR = 3600000
@@ -1353,7 +1476,9 @@ function observe(world) {
     growth: age >= (24 + seed % 24) * HOUR,
     roof: age >= (168 + seed % 72) * HOUR
   }
-  return Object.assign(scene,seasonFor(scene,seed,seconds))
+  Object.assign(scene,seasonFor(scene,seed,seconds))
+  scene.environment=environmentAt(scene)
+  return scene
 }
 
 function recover(primary, backup) {
@@ -1605,9 +1730,10 @@ function woodlandWater(base,paintWater){
 }
 
 // One opportunity per minute or so. Some intervals pass without a fall.
-function shedding(c,t,seed){
+function shedding(c,t,seed,climate){
   const block=Math.floor(t/71),n=block+seed*31
-  if(noise(n+30)<.35)return
+  const dropChance=climate?.oak
+  if(noise(n+30)<(dropChance ? .35-.27*dropChance.gold+.46*dropChance.bare:.35))return
   const age=t-block*71-3-15*noise(n+49)
   if(age<0||age>49)return
   const flight=6+noise(n+2)*3
@@ -1738,15 +1864,16 @@ function grovePainter(c,base,atlas,paintWater,grass){
     c.restore()
   }
   return ({ferns=0,leaves=0,growth=1,decay=1,light=0,current=0,ripple=0,
-    environment,actors={},hide=[]}={})=>{
+    environment,scene,canopy,actors={},hide=[]}={})=>{
     c.drawImage(base,0,0)
     animal('deer',actors)
     if(environment){
       const {t,weather,seed,only}=environment
+      if(!only)canopy?.(c,scene,base.width,base.height)
       water(c,t,Math.min(1,weather.gust(566)),only)
       understory(c,atlas,t,weather,only)
-      if(!only)grass?.(c,t,base.width,base.height)
-      if(!only||only==='fall')shedding(c,t,seed)
+      if(!only)grass?.(c,t,base.width,base.height,scene)
+      if(!only||only==='fall')shedding(c,t,seed,scene?.environment)
     }
     if(current){
       c.save()
@@ -1860,7 +1987,7 @@ function stamp(c,image,i,scale){
   const [x,y,w,h,u,v]=frames[i]
   c.drawImage(image,x,y,w,h,(x-u)*scale,(y-v)*scale,w*scale,h*scale)
 }
-function groveActors(image,turn,seed,t){
+function groveActors(image,turn,seed,t,climate){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
   if(bird)actors.nest=c=>{
     c.translate(285,224-19*bird.lift)
@@ -1868,6 +1995,10 @@ function groveActors(image,turn,seed,t){
     stamp(c,image,bird.frame,.115)
   }
   if(s)actors.squirrel=c=>{
+    // A ground-feeding squirrel uncovers a nut in the autumn litter.
+    // Only expose it during nose-down foraging.
+    const harvest=climate?.oak.fruit??0
+    const feed=harvest && !s.limb && red.plan(seed,Math.floor(t/red.interval)).find(a=>a.frame===5)
     const d=s.distance
     if(s.limb){
       c.translate(s.x+d,103-.69*d)
@@ -1889,6 +2020,15 @@ function groveActors(image,turn,seed,t){
       c.globalAlpha=.91
       c.drawImage(turn,-size*.5,-size*.83,size,size)
     }else stamp(c,image,s.frame,s.limb?.166:.19)
+    if(feed && t>feed.start && t<feed.end){
+      c.globalAlpha=harvest*Math.min(1,(t-feed.start)*4,(feed.end-t)*4)
+      c.fillStyle='#a37432'
+      c.beginPath()
+      c.ellipse(38,-4,3.8,2.8,-.5,0,Math.PI*2)
+      c.fill()
+      c.fillStyle='#50361d'
+      c.fillRect(34,-6,3,5)
+    }
   }
   return actors
 }
@@ -2134,7 +2274,8 @@ function director(destinations=views){
         const variation=.068*Math.sin(now*(.083+i*.019)+i*2.41)
           +.047*Math.sin(now*(.253+i*.071)+i)
         const repeated=recent.outgoing===i ? .08 : 0
-        const score=(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
+        const event=destinations===views?environmentalInterest(scene,i):0
+        const score=event+(view.appeal??.5)+(view.activity?.(scene)??0)+discovery+
           story+linger-revisit-repeated+variation
         if(score>high){best=i;high=score}
       })
@@ -2420,7 +2561,7 @@ function coastMotion(source,paintWater){
       g.drawImage(source,0,0)
       sky=g.canvas
     }
-    const drift=11*(1+sin(t*.012-.9))+2*(1+sin(t*.031))
+    const drift=11*(1+sin(t*.012-.9+coastalWeather(t).direction*.24))+2*(1+sin(t*.031))
     c.drawImage(sky,-drift,0)
   }
 
@@ -2562,7 +2703,7 @@ function wovenSky(source){
   const roll=plate(width+period+2,height)
   for(let x=0;x<roll.canvas.width;x+=period)roll.drawImage(tile.canvas,x,0)
   return (c,t)=>{
-    const drift=1.45*t+4*Math.sin(.047*t)+2*Math.sin(.083*t)
+    const drift=1.45*t+coastalWeather(t).direction*3+4*Math.sin(.047*t)+2*Math.sin(.083*t)
     const offset=(((-drift)%period)+period)%period
     sky.globalCompositeOperation='copy'
     sky.drawImage(roll.canvas,-offset,0)
@@ -2845,13 +2986,16 @@ function waterPainter(atlas){
   const strength={horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
   return (c,t,name,runs)=>{
     c.save()
-    const opacity=c.globalAlpha*strength[name]
+    const front=coastalWeather(t)
+    const fetch=name==='pond'||name==='puddle'?.35:1
+    const breeze=fetch*(front.strength-.35)
+    const opacity=c.globalAlpha*strength[name]*(1+.1*breeze)
     function stamp(row,x,y,w,h,i,gain=1){
       const n=counts[row], phase=i*2.39+row
       const p=(name==='puddle'?t*1.85:name==='pond'?t*1.6:t)/(periods[row]*(1+.17*Math.sin(phase)))+phase
       const frame=(p-Math.floor(p))*n, a=Math.floor(frame), f=frame-a
       const angle=p*Math.PI*2
-      const drift=Math.sin(angle+.36*Math.sin(.73*t+phase))
+      const drift=Math.sin(angle+.36*Math.sin(.73*t+phase)+front.direction*fetch)*(1+.22*breeze)
       const left=x-w/2+w*(name==='puddle'||name==='pond'?.115:.055)*drift
       if(row===0)h*=1.42
       if(row===1)h*=1.28
@@ -2979,7 +3123,7 @@ const grassBands=[
    [385,324,454,310,7,21,21],[521,255,587,225,7,16,20],
    [363,163,411,140,4,6,13],[525,143,588,115,6,7,16],
    [43,219,108,221,3,9,16]],
-  [[112,287,197,301,5,10,16],[297,313,413,308,6,13,23],
+  [[95,267,159,264,2,6,14],[112,287,197,301,5,10,16],[297,313,413,308,6,13,23],
    [447,296,525,280,4,9,16],[531,285,589,280,3,10,13],
    [457,219,554,212,2,6,16]],
   [[539,309,558,303,2,14,7],[549,312,568,302,2,19,6],
@@ -3015,21 +3159,25 @@ function paintGrass(view){
   const exposure=[.84,1,.59,.32][view]
   const colors=view===3?['#38391c','#79713a','#a29248','#cdb771','#dac380']:
     ['#503a1b','#887033','#bb9047','#e0ba6d','#f4d499']
-  return (c,t,width,height)=>{
+  return (c,t,width,height,scene,doe)=>{
     const weather=coastalWeather(t)
+    const env=scene?.environment
     const paths=colors.map(()=>new Path2D())
     for(const {a,b,stems,phase,rate} of groups){
       const x=a*4/3+(b-260)*.46
       const local=t-x/205
       const gust=weather.gust(x)
       const wave=local*2.16+.46*Math.sin(local*.83)+.35*Math.sin(phase)
-      const strength=exposure*(.11+.21*gust)
+      const strength=exposure*(.11+.21*gust)*(.91+.23*weather.strength)
+      const distance=doe?Math.hypot(a-doe.x*.75,b-doe.y*.75):Infinity
+      const part=distance<19?.43*Math.tanh((a-doe.x*.75)/5)*(1-distance/19)**2:0
       const bend=strength*(.52+.67*Math.sin(wave)+.25*Math.sin(t*rate+phase))
       const lag=strength*(.52+.67*Math.sin(wave-.35)+.25*Math.sin((t-.16)*rate+phase))
       for(const s of stems){
         const {x,y,h,angle,tone,head,flex}=s
-        const mid=angle*.72+flex*bend*.62
-        const tip=angle*1.28+flex*(bend*.51+lag*.87)
+        const worn=view===2 && b>250 && b<272 && a<166?(env?.track??0)*.27:0
+        const mid=worn+angle*.72+flex*bend*.62+part*.58
+        const tip=worn+angle*1.28+flex*(bend*.51+lag*.87)+part+weather.direction*strength
         const mx=x+h*.5*Math.sin(mid),my=y-h*.5*Math.cos(mid)
         const tx=mx+h*.5*Math.sin(tip),ty=my-h*.5*Math.cos(tip)
         const p=paths[tone]
@@ -3055,11 +3203,263 @@ function paintGrass(view){
     c.scale(width/600,height/337.5)
     c.globalAlpha*=[.63,.70,.53,.54][view]
     paths.forEach((p,i)=>{
+      if(i===4 && env)c.globalAlpha*=.69+.31*env.seedheads
       c.fillStyle=colors[i]
       c.fill(p)
     })
     c.restore()
   }
+}
+
+// Outer foliage only. Locations and crown radii in grass survey coordinates.
+// The final flag selects a flowering hedge instead of the oak cycle.
+const crownSites=[
+  [[250,164,20],[277,140,25],[303,135,24],[331,141,26],[362,159,19],
+   [289,173,26],[326,177,25],[379,175,16],[449,168,18],[479,175,23],
+   [507,197,19],[534,157,14],[182,145,10,1],[383,103,13,1],[210,208,10,1]],
+  [[208,166,23],[222,128,23],[253,109,30],[283,104,25],[310,92,27],
+   [335,121,27],[352,151,19],[289,140,28],[253,162,22],[299,170,23],
+   [464,161,20],[488,147,26],[530,154,24],[562,168,18],[479,181,16],
+   [391,87,15,1],[149,147,14,1],[192,209,10,1],[547,117,12,1]],
+  [[19,32,24],[56,31,27],[100,19,28],[144,20,29],[185,30,22],
+   [110,53,27],[66,76,24],[28,100,22],[86,106,15],[31,136,14],
+   [479,18,25],[524,32,29],[572,25,28],[551,69,26],[589,81,20],
+   [532,117,22],[578,131,24],[484,140,15,1],[212,149,13,1],[131,147,12,1]],
+  [[35,31,27],[129,18,20],[215,33,26],[244,55,27],[267,23,21],
+   [313,47,27],[345,22,22],[382,61,27],[427,37,28],[467,69,23],
+   [514,35,27],[571,52,30],[560,102,21],[198,116,15,1],[298,123,13,1]]
+]
+
+// Build a small transparent atlas once per painter. The feathered masks
+// select pigmented leaves and reject sky, trunk shadows and bare ground.
+function crownAtlas(source,sites,life){
+  const atlas=document.createElement('canvas')
+  atlas.width=128*sites.length
+  atlas.height=128
+  const g=atlas.getContext('2d',{willReadFrequently:true})
+  const sx=source.width/600,sy=source.height/337.5
+  sites.forEach(([x,y,r],i)=>g.drawImage(source,(x-r)*sx,(y-r)*sy,2*r*sx,2*r*sy,i*128,0,128,128))
+  const pixels=g.getImageData(0,0,atlas.width,128),a=pixels.data
+  for(let p=0;p<a.length;p+=4){
+    const x=((p/4)%128-64)/64,y=(Math.floor(p/4/atlas.width)-64)/64
+    const lobes=.13*Math.sin(x*14+y*4)*Math.sin(y*11-x*3)
+    const rim=Math.max(0,Math.min(1,(.84+lobes-x*x-y*y)*3))
+    const color=Math.max(0,Math.min(1,(a[p+1]-a[p+2]-7)/28,(a[p+1]-42)/48))
+    const sky=Math.max(0,Math.min(1,(118-a[p+2])/54,(166-a[p+1])/42))
+    const bark=Math.max(0,Math.min(1,(a[p+1]-58)/34,(66-a[p]+a[p+1])/34))
+    a[p+3]*=rim*color*sky*bark
+    // Stain only cut leaves. Retain the original luminance variation.
+    const frost=life.bare*.35
+    a[p]=a[p]*(1+.23*life.gold-.06*life.bud)+frost*41
+    a[p+1]=a[p+1]*(1-.065*life.gold+.085*life.bud)+frost*60
+    a[p+2]+=frost*86
+  }
+  g.putImageData(pixels,0,0)
+  const tips=sites.map((_,i)=>{
+    const result=[]
+    for(let j=0;j<30 && result.length<5;j++){
+      const x=15+(j*71+i*23)%98,y=15+(j*37+i*17)%98
+      const k=4*(y*atlas.width+i*128+x)
+      if(a[k+3]>175 && a[k+1]<174)result.push([(x-64)/64,(y-64)/64])
+    }
+    return result
+  })
+  return {atlas,tips}
+}
+
+function livingPainter(view,source,botany){
+  const sites=crownSites[view]
+  let cache,key
+  const skyView=view<2
+  return (c,scene,width,height)=>{
+    const env=scene.environment
+    if(!env)return
+    const tones=[env.oak.bud,env.oak.gold,env.oak.bare].map(v=>Math.round(v*72))
+    const season=tones.join('/')
+    if(key!==season){
+      const [bud,gold,bare]=tones.map(v=>v/72)
+      cache=crownAtlas(source,sites,{bud,gold,bare})
+      key=season
+    }
+    const {atlas,tips}=cache
+    const site=env.sites[view],t=scene.seconds,front=coastalWeather(t)
+    c.save()
+    c.scale(width/600,height/337.5)
+    const alpha=c.globalAlpha
+    const air=site.exposure
+    for(let i=0;i<sites.length;i++){
+      const [x,y,r,hedge]=sites[i]
+      const life=hedge?env.thorn:env.oak
+      const local=x*4/3+y*.18
+      const wave=t-local/205
+      const gust=front.gust(local)
+      const sway=air*(.1+.74*gust+.18*site.wind)
+      const turn=sway*(.077+.054*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))
+      // The fork is planted. The tip rotates about the moving elbow.
+      const side=Math.sin(i*9)>.1?1:-1
+      c.save()
+      c.translate(x-side*r*.42,y+r*.88)
+      c.rotate(turn)
+      c.translate(side*r*.24,-r*.48)
+      c.rotate(.55*turn+.016*sway*Math.sin(t*3.1+i))
+      c.translate(side*r*.18,-r*.4)
+      c.globalAlpha=alpha*(view===1?.66*(1-life.bare):.76)
+      c.drawImage(atlas,i*128,0,128,128,-r,-r,2*r,2*r)
+      // Fine branchlets at the intimate scales, with independent petioles.
+      const n=tips[i].length
+      for(let j=0;j<n;j++){
+        const phase=i*17+j*8.39
+        const dx=r*tips[i][j][0],dy=r*tips[i][j][1]
+        const size=r*(skyView?.039:.056)
+        const flutter=.45*sway*Math.sin(t*(3+.6*Math.sin(phase))+phase)
+        const angle=phase+flutter+env.direction
+        c.globalAlpha=alpha*.67*(1-life.bare)
+        c.fillStyle=j%2?'#b59449':'#555026'
+        c.beginPath()
+        c.ellipse(dx+size*Math.cos(angle),dy+size*Math.sin(angle),size*(1+life.leaf*.4),size*.48,angle,0,Math.PI*2)
+        c.fill()
+        const fruit=j%3===0
+        const amount=fruit?life.fruit:Math.max(life.gold,life.bud,life.flower)
+        if(amount>.005){
+          c.globalAlpha=alpha*.87*amount
+          c.fillStyle=fruit?(hedge?'#973b20':'#9b602a'):
+            life.gold>life.bud+life.flower?'#d17726':hedge&&life.flower>life.bud?'#ffe4b7':'#c1be60'
+          c.beginPath()
+          c.ellipse(dx,dy+size*.46,size*(fruit?.73:1.25),size*.67,angle,0,Math.PI*2)
+          c.fill()
+        }
+      }
+      c.restore()
+    }
+    c.globalAlpha=alpha
+    forestFloor(c,view,env,botany)
+    localAir(c,view,scene,front)
+    c.restore()
+  }
+}
+
+// Soft pools of light, distant air and local ground evidence. All marks
+// remain inside the native composition and precede the existing rain pass.
+// Fixed pigment palette. Cache the feathered brushes instead of rebuilding
+// radial gradients for every shaft of light on every frame.
+const lightBrushes=new Map()
+function fieldLight(c,x,y,w,h,colour,opacity){
+  if(opacity<.002)return
+  if(!lightBrushes.has(colour)){
+    const tile=document.createElement('canvas')
+    tile.width=192
+    tile.height=96
+    const g=tile.getContext('2d')
+    g.scale(96,48)
+    const pool=g.createRadialGradient(1,1,0,1,1,1)
+    pool.addColorStop(0,colour)
+    pool.addColorStop(.48,colour+'94')
+    pool.addColorStop(1,colour+'00')
+    g.fillStyle=pool
+    g.fillRect(0,0,2,2)
+    lightBrushes.set(colour,tile)
+  }
+  const alpha=c.globalAlpha
+  c.globalAlpha*=opacity
+  c.drawImage(lightBrushes.get(colour),x-w,y-h,w*2,h*2)
+  c.globalAlpha=alpha
+}
+
+const groundSites=[
+  [[274,225],[390,196],[474,213]],
+  [[252,247],[417,245],[498,223]],
+  [[50,231],[241,210],[451,218]],
+  [[119,205],[202,259],[486,298]]
+]
+function forestFloor(c,view,env,botany){
+  const {storm,soil,moss,sapling,decay}=env.history
+  const close=view>=2
+  const s=close?1:.44
+  const alpha=c.globalAlpha
+  if(view===2){
+    // A shallow hollow briefly holds rain beside the established pool.
+    fieldLight(c,476,303,16,2.2,'#b4b9ac',env.runoff*.38)
+    fieldLight(c,466,304,9,1,'#e1d9b6',env.runoff*.26)
+    for(let j=0;j<8;j++)fieldLight(c,87+j*10,265-j*.88,9,1.6,'#725232',env.track*.24)
+  }
+  groundSites[view].forEach(([x,y],i)=>{
+    c.save()
+    c.translate(x,y)
+    c.scale(s,s)
+    fieldLight(c,0,0,28,7,'#51612a',moss*(.36+.17*soil))
+    // New growth occupies a few fixed pockets of shade.
+    if(i===1 && sapling>0){
+      const size=(view===3?25:14)*sapling
+      c.globalAlpha=alpha*.88
+      c.drawImage(botany,0,627,627,627,-size*.5,-size*.88,size,size)
+    }
+    if(!i && close && decay>0){
+      const size=(9+6*soil)*decay
+      c.globalAlpha=alpha*.85
+      c.drawImage(botany,627,627,627,627,-size*.5,-size*.6,size,size)
+    }
+    c.globalAlpha=alpha
+    if(storm>0){
+      c.globalAlpha*=storm*.7
+      c.strokeStyle='#493421'
+      c.lineWidth=1
+      c.beginPath()
+      c.moveTo(-9,5)
+      c.lineTo(2,2)
+      c.lineTo(8,3)
+      c.moveTo(1,2)
+      c.lineTo(4,-1)
+      c.stroke()
+    }
+    c.globalAlpha=alpha*(.66*env.oak.gold+.23*storm)
+    for(let j=0;j<9;j++){
+      c.fillStyle=j%2?'#a1622a':'#c79847'
+      c.beginPath()
+      c.ellipse(18*Math.sin(31*i+j*2.3),4+4*Math.cos(j*4),1.7,.77,j,0,7)
+      c.fill()
+    }
+    c.restore()
+  })
+}
+function localAir(c,view,scene,front){
+  const {environment:env,seconds:t}=scene
+  const site=env.sites[view],alpha=c.globalAlpha
+  const [x,y]=[[278,260],[320,268],[258,254],[324,151]][view]
+  const clear=1-front.cover(x*4/3,y*4/3)
+  const light=env.bright*(.24+.76*clear)+env.clearing*.42
+  const drift=21*Math.sin(t*.093)+8*Math.sin(t*.24)
+  fieldLight(c,x+drift,y,143,38,'#ffe298',light*.16)
+  if(view>=2){
+    for(let i=0;i<14;i++){
+      const u=x+64*Math.cos(i*8.1)+site.wind*7*Math.sin(i+t)
+      const v=y+16*Math.sin(i*2.73)
+      fieldLight(c,u,v,6+i%5*3,2+i%4,'#ffe3a6',light*(.095+.07*Math.sin(t*1.4+i)))
+    }
+  }
+  const horizon=[100,91,112,150][view]
+  const centre=[166,130,157,374][view]
+  fieldLight(c,centre+drift,horizon,view<2?270:94,42,'#8493a1',.29*env.approach)
+  for(let i=0;i<3;i++){
+    const wave=t*(.045+i*.007)+i*5
+    fieldLight(c,centre+55*Math.sin(wave),horizon+i*9,view<2?224:94,12+i*5,
+      '#eee5cf',site.mist*(.29+.05*Math.cos(wave))+.035*scene.damp)
+  }
+  if(site.frost>0){
+    for(const [a,b] of groundSites[view])fieldLight(c,a,b,64,9,'#d9e3e3',site.frost*.35)
+  }
+  if(site.snow>0){
+    c.globalAlpha=alpha*site.snow*.86
+    c.fillStyle='#fff6e7'
+    c.beginPath()
+    for(let j=0;j<156;j++){
+      const z=t*(.052+.023*Math.sin(j))+j*.618
+      const a=(j*97+z*48+3*Math.sin(j+t))%600,b=(z%1)*342-2
+      c.moveTo(a,b)
+      c.arc(a,b,(view<2?.52:.91)+.21*Math.sin(j),0,Math.PI*2)
+    }
+    c.fill()
+  }
+  c.globalAlpha=alpha
 }
 
 
@@ -3082,7 +3482,8 @@ function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
   const paintWater=waterPainter(art.water)
   const grass=[0,1,2,3].map(paintGrass)
-  const state={yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
+  const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>livingPainter(i,source,art.botany))
+  const state={canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
@@ -3097,7 +3498,8 @@ function renderer(canvas,art) {
       if(!scene.tapestryLayer){
         ctx.save()
         clothInterior(ctx)
-        grass[0](ctx,scene.seconds,800,450)
+        living[0](ctx,scene,800,450)
+        grass[0](ctx,scene.seconds,800,450,scene)
         ctx.restore()
       }
       if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
@@ -3117,7 +3519,10 @@ function renderer(canvas,art) {
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
-      if(!scene.coastLayer)grass[1](target,scene.seconds,800,450)
+      if(!scene.coastLayer){
+        living[1](target,scene,800,450)
+        grass[1](target,scene.seconds,800,450,scene)
+      }
       if(target!==ctx)ctx.drawImage(target.canvas,0,0,800,450)
       if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
       if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)
@@ -3126,12 +3531,13 @@ function renderer(canvas,art) {
 
   function draw(depth,scene){
     state.conditions=scene
+    state.doe=depth>1?yardDoe.sample(scene.seed,scene.seconds):null
     const t=scene.seconds
     state.visit=scene.hare
     state.leaf=scene.leaf
     state.roof=scene.roof
     state.growth=scene.growth
-    if(depth===2) return paint(t,0,scene.rain*.42)
+    if(depth===2) return paint(t,0,(scene.environment?.sites[2].rain??scene.rain)*.42)
     const index=Math.floor(depth)
     const u=depth-index
     const mix=u*u*(3-2*u)
@@ -3139,7 +3545,7 @@ function renderer(canvas,art) {
     const [nx,ny]=views[index+1].anchor
     const move=Math.min(1,2*mix)
     const scale=1+move*(views[index].zoom-1)
-    if(index===1 && mix>0) paint(t,0,scene.rain*.42)
+    if(index===1 && mix>0) paint(t,0,(scene.environment?.sites[2].rain??scene.rain)*.42)
     ctx.setTransform(2.4,0,0,2.4,0,0)
     ctx.save()
     ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
@@ -3152,7 +3558,7 @@ function renderer(canvas,art) {
       clothInterior(ctx)
       ctx.globalAlpha=.32
       cloudShadow(ctx,coastalWeather(t).centre)
-      precipitation(ctx,0,{...scene,rain:scene.rain*.48,damp:scene.damp*.48})
+      precipitation(ctx,0,{...scene,rain:scene.environment?.sites[0].rain??scene.rain*.48,damp:scene.damp*.48})
     }
     ctx.restore()
     if(index===0 && mix>0){
@@ -3170,18 +3576,27 @@ function renderer(canvas,art) {
       const scale=Math.max(canvas.width/art.hollow.width,canvas.height/art.hollow.height)
       ctx.save()
       ctx.setTransform(scale,0,0,scale,0,(canvas.height-scale*art.hollow.height)/2)
-      hollow({...groveMotion(t,coastalWeather(t),seed),actors:{
-        ...groveActors(art.visitors,art.turn,seed,t),...pondActors(art.pool,seed,t)
+      const climate=scene.environment
+      const weather=coastalWeather(t)
+      const shelter={...weather,gust:x=>weather.gust(x)*.67}
+      hollow({...groveMotion(t,shelter,seed),scene,canopy:living[3],
+        growth:climate?.history ? .84+.16*climate.history.sapling:1,
+        decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{
+        ...groveActors(art.visitors,art.turn,seed,t,climate),...pondActors(art.pool,seed,t)
       }})
       ctx.restore()
-      precipitation(ctx,2,{...scene,rain:.38*scene.rain,damp:.75*scene.damp})
+      precipitation(ctx,2,{...scene,rain:climate?.sites[3].rain??.38*scene.rain,damp:.75*scene.damp})
       return
     }
     draw(depth,scene)
-    if(depth>=1)precipitation(ctx,depth,scene)
+    if(depth>=1){
+      const sites=scene.environment?.sites
+      const rain=sites?sites[1].rain+(sites[2].rain-sites[1].rain)*(depth-1):scene.rain
+      precipitation(ctx,depth,{...scene,rain})
+    }
     else if(depth>0){
       const mix=depth*depth*(3-2*depth)
-      precipitation(ctx,depth,{...scene,rain:scene.rain*mix,damp:scene.damp*mix})
+      precipitation(ctx,depth,{...scene,rain:(scene.environment?.sites[1].rain??scene.rain)*mix,damp:scene.damp*mix})
     }
   }
 }

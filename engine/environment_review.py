@@ -1,0 +1,67 @@
+"""Standalone review using reproducible moments. No saves or service worker."""
+from pathlib import Path
+import sys
+
+source,target=map(Path,sys.argv[1:])
+prefix,marker,_=source.read_text().partition('start().catch(')
+if not marker:
+    raise ValueError('Supply the packaged main application')
+target.parent.mkdir(parents=True,exist_ok=True)
+target.write_text(prefix+"""
+{
+  const render=renderer(canvas,await loadPaintings())
+  const samples=[
+    ['Spring mist',255720],['Summer wind',878960],['Autumn clearing',1560380],
+    ['Winter snow',2062835],['Regrowth',3450395],['Doe visit',129]
+  ]
+  const names=['Tapestry','Coast','Homestead','Grove']
+  const centres=[[.52,.45],[.45,.44],[.22,.22],[.56,.23]]
+  let level=1,zoom=false,paused=false,pick=1,elapsed=samples[pick][1]*1000
+  let prev=performance.now(),dirty=true
+  nav.style.cssText='top:2%;bottom:auto;padding:5px 9px;font-size:14px;max-height:35vh;overflow:auto'
+  nav.replaceChildren()
+  const controls=document.createElement('div')
+  const times=document.createElement('div')
+  nav.append(controls,times)
+  const toggle=()=>{nav.hidden=!nav.hidden}
+  canvas.onclick=toggle
+  function refreshReview(){
+    controls.replaceChildren()
+    times.replaceChildren()
+    dirty=true
+    const [x,y]=centres[level]
+    canvas.style.transform=zoom?'translate('+((.5-x)*240)+'%,'+((.5-y)*240)+'%) scale(2.4)':''
+    function button(parent,label,on,action){
+      const el=document.createElement('button')
+      el.textContent=label
+      el.setAttribute('aria-pressed',on)
+      el.onclick=()=>{action();refreshReview()}
+      parent.append(el)
+    }
+    names.forEach((name,i)=>button(controls,name,i===level,()=>{level=i;zoom=false}))
+    button(controls,'Canopy',zoom,()=>zoom=!zoom)
+    button(controls,paused?'Play':'Pause',paused,()=>paused=!paused)
+    button(controls,'Hide · M',false,toggle)
+    samples.forEach(([label,start],i)=>button(times,label,pick===i,()=>{
+      pick=i
+      elapsed=start*1000
+      if(i===5){level=2;zoom=false}
+    }))
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()==='m')toggle()
+    if('1234'.includes(e.key)){level=Number(e.key)-1;zoom=false;refreshReview()}
+  })
+  loading.hidden=true
+  nav.hidden=false
+  refreshReview()
+  function reviewFrame(now){
+    if(!paused)elapsed+=now-prev
+    prev=now
+    if(!paused||dirty)render(level,observe(advance(createWorld(0,1),Math.round(elapsed))))
+    dirty=false
+    requestAnimationFrame(reviewFrame)
+  }
+  requestAnimationFrame(reviewFrame)
+}
+</script>""")

@@ -6,6 +6,8 @@ Everloom is a living historical tapestry in development. Open the standalone [in
 
 For GitHub Pages, use the main branch and / (root). After changing the engine or its assets, run `python3 engine/build.py .` with FFmpeg installed and commit `index.html` and `sw.js` together. The worker verifies the exact HTML bytes, so keep `.nojekyll` in place.
 
+See the [living environment notes](engine/ENVIRONMENT.md) for shared weather, seasonal growth, ecological history and the four-view review.
+
 ## Read in order
 - [VISION](VISION.md): approved product constitution.
 - [WORLD_DESIGN](WORLD_DESIGN.md): founding territory and geography.

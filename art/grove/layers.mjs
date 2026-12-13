@@ -45,15 +45,16 @@ export function grovePainter(c,base,atlas,paintWater,grass){
     c.restore()
   }
   return ({ferns=0,leaves=0,growth=1,decay=1,light=0,current=0,ripple=0,
-    environment,actors={},hide=[]}={})=>{
+    environment,scene,canopy,actors={},hide=[]}={})=>{
     c.drawImage(base,0,0)
     animal('deer',actors)
     if(environment){
       const {t,weather,seed,only}=environment
+      if(!only)canopy?.(c,scene,base.width,base.height)
       water(c,t,Math.min(1,weather.gust(566)),only)
       understory(c,atlas,t,weather,only)
-      if(!only)grass?.(c,t,base.width,base.height)
-      if(!only||only==='fall')shedding(c,t,seed)
+      if(!only)grass?.(c,t,base.width,base.height,scene)
+      if(!only||only==='fall')shedding(c,t,seed,scene?.environment)
     }
     if(current){
       c.save()

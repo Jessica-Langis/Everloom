@@ -73,7 +73,20 @@ export function ambience(button) {
   return (depth,scene)=>{
     if(!enabled || context.currentTime-last<.1) return
     last=context.currentTime
-    const mix=levels(depth,scene.seconds,scene.wind,scene.rain,scene.damp)
+    // The existing mix already accounts for enclosure. Remove the snow
+    // fraction from rain noise at each endpoint of a camera move.
+    const sites=scene.environment?.sites
+    const liquid=i=>{
+      if(!sites)return scene.rain
+      const {rain,snow}=sites[i]
+      return rain+snow>0?scene.rain*rain/(rain+snow):0
+    }
+    const sample=d=>{
+      const i=Math.floor(d),f=d-i
+      return f?liquid(i)*(1-f)+liquid(i+1)*f:liquid(i)
+    }
+    const rain=typeof depth==='object'?sample(depth.from)*(1-depth.mix)+sample(depth.to)*depth.mix:sample(depth)
+    const mix=levels(depth,scene.seconds,scene.wind,rain,scene.damp)
     voices.forEach((gain,i)=>gain.setTargetAtTime(mix[i],last,.18))
   }
 }

@@ -1,3 +1,4 @@
+import {coastalWeather} from '../study/weather.js'
 // Centres and extents in each painting's own coordinates. Keep the water
 // between stationary shelves, below the actors and inside the woven border.
 export function waterPainter(atlas){
@@ -40,13 +41,16 @@ export function waterPainter(atlas){
   const strength={horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
   return (c,t,name,runs)=>{
     c.save()
-    const opacity=c.globalAlpha*strength[name]
+    const front=coastalWeather(t)
+    const fetch=name==='pond'||name==='puddle'?.35:1
+    const breeze=fetch*(front.strength-.35)
+    const opacity=c.globalAlpha*strength[name]*(1+.1*breeze)
     function stamp(row,x,y,w,h,i,gain=1){
       const n=counts[row], phase=i*2.39+row
       const p=(name==='puddle'?t*1.85:name==='pond'?t*1.6:t)/(periods[row]*(1+.17*Math.sin(phase)))+phase
       const frame=(p-Math.floor(p))*n, a=Math.floor(frame), f=frame-a
       const angle=p*Math.PI*2
-      const drift=Math.sin(angle+.36*Math.sin(.73*t+phase))
+      const drift=Math.sin(angle+.36*Math.sin(.73*t+phase)+front.direction*fetch)*(1+.22*breeze)
       const left=x-w/2+w*(name==='puddle'||name==='pond'?.115:.055)*drift
       if(row===0)h*=1.42
       if(row===1)h*=1.28
