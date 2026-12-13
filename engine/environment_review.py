@@ -18,6 +18,12 @@ target.write_text(prefix+"""
   const names=['Tapestry','Coast','Homestead','Grove']
   const centres=[[.52,.45],[.45,.44],[.22,.22],[.56,.23]]
   let level=3,zoom=true,paused=false,pick=6,elapsed=samples[pick][1]*1000
+  if(location.hash==='#mist'||location.hash==='#wind'){
+    pick=location.hash==='#mist'?0:1
+    level=1
+    zoom=false
+    elapsed=samples[pick][1]*1000
+  }
   let prev=performance.now(),dirty=true
   nav.style.cssText='top:2%;bottom:auto;padding:5px 9px;font-size:14px;max-height:35vh;overflow:auto'
   nav.replaceChildren()

@@ -75,7 +75,7 @@ export function livingPainter(view,source,botany){
     c.save()
     c.scale(width/600,height/337.5)
     const alpha=c.globalAlpha
-    const air=site.exposure
+    const air=site.exposure*(1+.36*env.oak.leaf)
     for(let i=0;i<sites.length;i++){
       const [x,y,r,hedge]=sites[i]
       const life=hedge?env.thorn:env.oak
@@ -83,7 +83,7 @@ export function livingPainter(view,source,botany){
       const wave=t-local/205
       const gust=front.gust(local)
       const sway=air*(.1+.74*gust+.18*site.wind)
-      const turn=sway*(.077+.054*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))
+      const turn=sway*(.077+.065*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))
       // The fork is planted. The tip rotates about the moving elbow.
       const side=Math.sin(i*9)>.1?1:-1
       c.save()
@@ -228,11 +228,8 @@ function localAir(c,view,scene,front){
   const horizon=[100,91,112,150][view]
   const centre=[166,130,157,374][view]
   fieldLight(c,centre+drift,horizon,view<2?270:94,42,'#8493a1',.29*env.approach)
-  for(let i=0;i<3;i++){
-    const wave=t*(.045+i*.007)+i*5
-    fieldLight(c,centre+55*Math.sin(wave),horizon+i*9,view<2?224:94,12+i*5,
-      '#eee5cf',site.mist*(.29+.05*Math.cos(wave))+.035*scene.damp)
-  }
+  fieldLight(c,centre+drift,horizon,130,24,'#eee5cf',.075*scene.damp)
+  if(site.mist>.01)morningBanks(c,view,t,site.mist,front.direction)
   if(site.frost>0){
     for(const [a,b] of groundSites[view])fieldLight(c,a,b,64,9,'#d9e3e3',site.frost*.35)
   }
@@ -248,5 +245,45 @@ function localAir(c,view,scene,front){
     }
     c.fill()
   }
+  c.globalAlpha=alpha
+}
+
+// Sheltered pockets in the 600-wide survey. Keep clear of the frame,
+// foreground oak, cottage roof and the nearest bank of the pool.
+const mistPockets=[
+  [[119,109,93,17],[245,146,97,21],[92,183,64,11],[110,238,79,14]],
+  [[95,92,99,17],[221,81,110,15],[89,155,95,19],[70,223,74,13]],
+  [[147,119,86,20],[143,169,72,12],[332,213,159,16],[460,224,105,10]],
+  [[372,125,116,26],[404,151,102,14],[308,183,74,12],[405,212,125,15]]
+]
+const mistBrushes=[]
+function mistBrush(k){
+  if(mistBrushes[k])return mistBrushes[k]
+  const tile=document.createElement('canvas')
+  tile.width=384
+  tile.height=96
+  const g=tile.getContext('2d')
+  for(let j=0;j<88;j++){
+    const q=j*2.399+k*29
+    const x=Math.sin(q)*.97
+    const plume=1-x*x
+    const y=48+plume*(13*Math.cos(q*8.3)+10*Math.sin(6*x+k)+6*Math.cos(12*x))
+    fieldLight(g,192+151*x,y,28+plume*(21+14*Math.cos(q*7)),5+plume*(10+4*Math.sin(q*3.6)),
+      j%3?'#eeeadd':'#cdd9de',(.16+.15*Math.sin(q*9.23))*plume)
+  }
+  return mistBrushes[k]=tile
+}
+function morningBanks(c,view,t,density,direction){
+  const alpha=c.globalAlpha
+  mistPockets[view].forEach(([x,y,w,h],i)=>{
+    for(let j=0;j<3;j++){
+      const phase=t*(.024+.006*i+.013*j)+i*1.73+j*2.1
+      const u=phase-Math.floor(phase)
+      const fade=Math.sin(Math.PI*u)**2
+      const offset=(u-.5)*w*1.24
+      c.globalAlpha=alpha*density*fade*(view===0?.68:.88)
+      c.drawImage(mistBrush((i+j)%4),x+offset-w,y-h+direction*offset*.22+3*Math.sin(phase*5),2*w,2*h)
+    }
+  })
   c.globalAlpha=alpha
 }

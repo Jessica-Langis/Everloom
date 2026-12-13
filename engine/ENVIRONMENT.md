@@ -116,3 +116,16 @@ Final standalone timing run in headless Chromium 156 at 1920 × 1080,
 | Coast | 50.0 | 50.1 | 83.3 |
 | Homestead | 33.3 | 50.0 | 50.1 |
 | Grove | 33.3 | 33.4 | 33.4 |
+
+### Morning banks and summer wind
+
+For a save-free comparison, open the generated review with #mist or #wind.
+Both start on the Coast. Switch views to compare the same world clock.
+Four cached translucent brushes travel through local low points at staggered
+speeds. Each fades at both ends of its route. The existing morning moisture
+signal controls density. The environment browser check measures drift at
+seven seconds, spatial coverage, clear foreground and stable camera returns.
+
+Leaf development increases branch response and grass flex. The extra grass
+response tapers during the strongest gusts. Root coordinates, weather timing,
+site exposure, painted backgrounds and wildlife articulation are unchanged.

@@ -53,6 +53,7 @@ export function paintGrass(view){
   return (c,t,width,height,scene,doe)=>{
     const weather=coastalWeather(t)
     const env=scene?.environment
+    const summer=env?.oak?.leaf??0
     const paths=colors.map(()=>new Path2D())
     for(const {a,b,stems,phase,rate} of groups){
       const x=a*4/3+(b-260)*.46
@@ -60,6 +61,7 @@ export function paintGrass(view){
       const gust=weather.gust(x)
       const wave=local*2.16+.46*Math.sin(local*.83)+.35*Math.sin(phase)
       const strength=exposure*(.11+.21*gust)*(.91+.23*weather.strength)
+        *(1+summer*(.28+.14*exposure)/(1+gust))
       const distance=doe?Math.hypot(a-doe.x*.75,b-doe.y*.75):Infinity
       const part=distance<19?.43*Math.tanh((a-doe.x*.75)/5)*(1-distance/19)**2:0
       const bend=strength*(.52+.67*Math.sin(wave)+.25*Math.sin(t*rate+phase))

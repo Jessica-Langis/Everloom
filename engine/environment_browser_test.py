@@ -21,6 +21,26 @@ window.verifySite=i=>{
     canopy(ctx,sample,800,450)
     return shot()
   }
+  function fog(t){
+    ctx.reset()
+    ctx.scale(3.2,3.2)
+    if(!i){
+      ctx.scale(.75,.75)
+      clothInterior(ctx)
+      ctx.scale(4/3,4/3)
+    }
+    morningBanks(ctx,i,t,.76,0)
+    return shot()
+  }
+  const early=fog(255721),later=fog(255728)
+  let drift=0,extent=0
+  for(let p=0;p<early.length;p++){
+    const density=early[p]>>>24
+    if(density>10)extent++
+    if(Math.abs(density-(later[p]>>>24))>15)drift++
+    if(density && p>=1920*900)throw Error('foreground mist')
+  }
+  if(drift<5000 || extent>early.length*.35)throw Error('mist '+[i,drift,extent])
   const a=marks(scene),b=marks(sceneAt(878961.4))
   let moved=0
   for(let p=0;p<a.length;p++){
