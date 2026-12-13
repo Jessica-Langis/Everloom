@@ -1,5 +1,6 @@
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {coastalWeather} from '../../study/weather.js'
+import {frogPose,paintFrog} from './frog.mjs'
 
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 export const poolLife={}
@@ -27,19 +28,10 @@ function insect(c,image,cell,x,y,size,angle,fold){
   c.scale(cell===1?1:fold,cell===1?fold:1)
   c.drawImage(image,cell===1?627:0,cell===1?0:627,627,627,-size/2,-size/2,size,size)
 }
-export function pondActors(image,seed,t){
+export function pondActors(image,seed,t,sheet){
   const actors={}
   const f=poolLife.frog.sample(seed,t)
-  if(f)actors.frog=c=>{
-    const x=880+f.offset*14,y=698+(x-880)*.42
-    c.clip(new Path2D('M856 655H929V719L858 690Z'))
-    c.translate(x,y+19*(1-f.visibility))
-    c.fillStyle='#251b1288'
-    c.beginPath()
-    c.ellipse(0,0,12,2,0,0,2*Math.PI)
-    c.fill()
-    c.drawImage(image,0,0,627,627,-18,-25-.42*Math.sin(4*t),36,36)
-  }
+  if(f)actors.frog=c=>paintFrog(c,sheet,frogPose(f))
   const d=poolLife.deer.sample(seed,t)
   if(d)actors.deer=c=>{
     // The far bank hides the lower body and feet.

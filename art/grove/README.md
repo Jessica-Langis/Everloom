@@ -14,7 +14,7 @@ The owner approved this visual foundation. The review build checks the approved 
 
 Grove-Visitors.html is an independent wildlife proof. visitors.png is a generated transparent pose sheet referenced to hollow.png. turn.png is a generated front pose referenced to visitors.png. Both are approved for the first wildlife study at 32c45ba. Review bookmarks use seed 13. Free observation selects a fresh seed. The two species reuse the excursion planner with separate salts. The bird stays within the hollow. Squirrel travel is limited to two short paths with a painted turn and simple contact shadow. The two paths are separate sightings. Habitat masks do not yet model every leaf. The test captures native-scale crops for review.
 
-Grove-Pool.html adds the approved pool study visitors from pool.png, generated against hollow.png. Each species samples independent world-time excursions. Seed 13 provides bookmarks. Free observation draws a new seed. Dragonfly dips cause a separate ring from the inlet. These studies use single painted poses, with projected insect wing motion and a grass screen for the doe. No articulated walking or frog jump is represented. Run node --test art/grove/pool.test.mjs from repository root for absence and continuity.
+Grove-Pool.html adds the approved pool study visitors from pool.png, generated against hollow.png. Each species samples independent world-time excursions. Seed 13 provides bookmarks. Free observation draws a new seed. Dragonfly dips cause a separate ring from the inlet. The insects and distant doe retain single painted poses, with projected wing motion and a grass screen for the doe. The frog uses the separate strip below.
 
 ## Grove environment pass
 
@@ -23,3 +23,13 @@ Run `python art/grove/review.py /tmp/wood` for a wildlife-free Root-Hollow-Motio
 woodwater.mjs uses short stream runs, broken light and shade in the reflected canopy, inlet rings and two native leaf silhouettes. The water immediately above each supplies a fixed repair within the silhouette and its two-pixel fringe. Leaves trace bounded eddies. Occasional shedding uses the world seed and time, including quiet intervals. The motion of the reflections is suggested by highlights and dark troughs. No painted shore or reflection is resampled during travel.
 
 understory.mjs attaches selected small atlas specimens at separate pivots. Sedges use fixed roots and flexible tips. Localized pools of light respond to the coastal front. The original static trees and grasses remain underneath. Use the environment's only field to isolate brook, surface, drift, wind, light or fall for inspection.
+
+## Bullfrog at the near root
+
+From the repository root run `node art/grove/pack-frog.mjs` with FFmpeg on the path. Ten hand-traced outlines isolate the resting, crouching, launching, airborne and swimming poses from the supplied American Bullfrog Animation Sheet.png. The original bank and water on that sheet stay out of the scene. Only frog.png is added to the embedded assets. The protected pool.png still contains the original frog.
+
+The existing excursion decides absence, duration, offset, direction and whether the frog enters the water. A visit can stay on the root, leap into the pond and swim away, or swim in and leap to the root. There is one near-bank route. The eye anchors the arc and the waterline conceals the dive. The wake follows the swimmer while the splash rings expand from a fixed point. These are local painter effects. The frog does not change pond flow or saved history.
+
+Run `node --test art/grove/pool.test.mjs art/grove/frog.test.mjs` for timing and contact checks. In the packaged environment review, use #jump, #swim, #bank and #rest. Select the same bookmark to replay, and toggle Detail to compare with normal scale. Grove-Pool.html has separate seed 13 bookmarks. Check the foot contact, return and water entry visually. Poses are discrete and the submerged body is approximate. Owner acceptance remains open.
+
+Two paired 120-interval headless Chromium 156 samples at 1080p from seed 1, age 481 seconds gave 33.3 ms median and 33.4 ms p95 both here and at ed0afd2. Maxima were 100.0 and 83.4 ms here versus 66.6 and 33.4 ms previously. A separate 190-interval diagnostic recorded a 117 ms interval even with frog painting disabled in the same build. The longest measured synchronous frog call took 0.4 ms, excluding deferred raster work. The source of the stalls is unresolved. Target PC and sustained performance remain open.

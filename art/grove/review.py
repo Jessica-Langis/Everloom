@@ -91,7 +91,7 @@ with sync_playwright() as pw:
       check('shade',{light:1},290,615,560,230)
       for(const k in grove.slots)check(k,{actors:{[k]:g=>g.fillRect(0,0,1671,941)}},...({
         deer:[965,330,160,80],nest:[260,145,55,64],squirrel:[175,0,660,695],
-        frog:[850,650,110,90],butterfly:[419,495,358,260],dragonfly:[890,470,570,200]
+        frog:[829,597,382,118],butterfly:[419,495,358,260],dragonfly:[890,470,570,200]
       })[k])
       return counts
     }"""))
@@ -172,16 +172,17 @@ const button=""").replace('paint(groveMotion(t,coastalWeather(t)))','scene(t)').
         p.evaluate('t=>sample(t)',time)
         p.screenshot(path=str(out/f'view{time}.png'),clip=dict(
             x=200 if time==38 else 370,y=100 if time==38 else 440 if time<100 else 0,width=350,height=200))
-    poolcode=(root/'pool.mjs').read_text().split('\n',2)[2]
+    poolcode=(root/'frog.mjs').read_text()+(root/'pool.mjs').read_text().split('\n',3)[3]
     ecology=wildlife.replace('let seed=13',poolcode+"""
 const pond=await load('data:image/png;base64,"""+b64encode((root/'pool.png').read_bytes()).decode()+"""')
+const bullfrog=await load('data:image/png;base64,"""+b64encode((root/'frog.png').read_bytes()).decode()+"""')
 let seed=13""").replace('actors:groveActors(sprites,turn,seed,time,acorn)',
-        'actors:{...groveActors(sprites,turn,seed,time,acorn),...pondActors(pond,seed,time)}').replace(
-        "['Nest',36.8]", "['Frog',124],['Dragonfly',213],['Butterfly',338],['Deer',293],['Nest',36.8]").replace(' t=36.8,last',' t=213,last')
+        'actors:{...groveActors(sprites,turn,seed,time,acorn),...pondActors(pond,seed,time,bullfrog)}').replace(
+        "['Nest',36.8]", "['Frog',131],['Swim',136],['Return',795],['Dragonfly',213],['Butterfly',338],['Deer',293],['Nest',36.8]").replace(' t=36.8,last',' t=213,last')
     (out/'Grove-Pool.html').write_text(ecology)
     p=b.new_page(viewport={"width":1671,"height":1080})
     p.set_content(ecology)
     p.wait_for_function('!!window.sample')
-    for name,t,x,y in [('frog',131,775,590),('butterfly',344,444,560),('deer',299,915,275),('dip',218.63,1080,520),('ring',219.5,1080,520)]:
+    for name,t,x,y in [('frog',131,775,590),('leap',134.56,808,555),('swim',138,930,572),('butterfly',344,444,560),('deer',299,915,275),('dip',218.63,1080,520),('ring',219.5,1080,520)]:
         p.evaluate('t=>sample(t)',t)
         p.screenshot(path=str(out/f'{name}.png'),clip=dict(x=x,y=y,width=256,height=160))
