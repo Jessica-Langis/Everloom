@@ -4,9 +4,10 @@ import {yardBird} from '../art/bird/visit.mjs'
 import {yardCompanion} from '../art/doe/visit.mjs'
 import {heronPose} from './heron.mjs'
 import {tit,red} from '../art/grove/visitors.mjs'
+import {duskOwl} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 
-const residents=[tit,red,...Object.values(poolLife)]
+const residents=[tit,red,duskOwl,...Object.values(poolLife)]
 function groveInterest(scene){
   // Ignore visits likely to finish before the dissolve completes.
   let score=0

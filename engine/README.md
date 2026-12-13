@@ -121,7 +121,7 @@ For the 8-hour and 24-hour runs above, log each session separately. Run with an 
 
 ## Wildlife review and isolated sheet playback
 
-The Homestead hare has registered field poses and timed grooming. The Coast heron has foot placement and weight transfer. Keep both intact. Grove tit and squirrel behavior uses a limited set of poses, including distance-driven running for the squirrel. The pool frog and distant deer each use a single pose moving behind cover. Butterfly and dragonfly wing movement scales the whole painted cell. These limitations matter if the subjects are brought closer. Preserve the approved Grove staging.
+The Homestead hare has registered field poses and timed grooming. The Coast heron has foot placement and weight transfer. Keep both intact. Grove tit and squirrel behavior uses a limited set of poses, including distance-driven running for the squirrel. The distant deer and butterfly each retain a single pose. The [Grove wildlife notes](../art/grove/README.md) cover frog jumps, independent dragonfly wing strokes and the dusk owl. The owl contributes to the existing Grove interest score when a visit will outlast the dissolve. Preserve the approved Grove staging.
 
 The Homestead doe uses the separate owner-supplied sheet in [art/doe](../art/doe/README.md). Its world-time visits do not change the Grove deer, the director or the save format.
 

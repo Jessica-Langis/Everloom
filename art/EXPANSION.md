@@ -24,7 +24,8 @@ Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The reg
 | Dragonfly | [Reed landing, hover and water touch](grove/README.md). Isolated body and wings in review. |
 | Monarch | Reference only. Check flower contacts before replacing the pool pose. |
 | Red Fox | [Dusk gate encounter](fox/README.md) and rabbit response in review. |
-| Woodpecker, Great Horned Owl | Deferred until trunk anchors, dusk habitat and prey awareness are verified. |
+| Great Horned Owl | [Grove dusk visit](grove/README.md). Perch, scanning, pond response and flight in review. |
+| Woodpecker | Deferred pending trunk anchors. |
 | Wildlife forest cycles | Deferred pending range and capacity evidence. |
 
 ## Reproducible Grove study

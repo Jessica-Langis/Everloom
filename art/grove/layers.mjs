@@ -17,6 +17,7 @@ export const grove={
     deer:'M970 332H1122L1094 387L1082 402L1053 405L1026 402L1009 391Z',
     nest:'M272 155L297 149Q318 181 287 202L269 194Z',
     squirrel:'M178 257L360 53L420 0H830V120L541 201L443 267L412 385L487 465L784 573L822 687L341 600Z',
+    owl:'M500 134H1671V548H493L426 454L417 371L441 307L457 250Z',
     frog:'M830 598H1210V688L902 692L900 714H830Z',
     butterfly:'M420 496H775V749H420Z',
     dragonfly:'M690 488H1671V735H828L804 666L769 632L748 621L711 612L690 591Z'
@@ -79,7 +80,7 @@ export function grovePainter(c,base,atlas,paintWater,grass){
       c.stroke()
       c.restore()
     }
-    for(const name of ['nest','squirrel','frog','dragonfly','butterfly'])animal(name,actors)
+    for(const name of ['nest','owl','squirrel','frog','dragonfly','butterfly'])animal(name,actors)
     if(!hide.includes('brackets'))plant('brackets',decay,0)
     if(!hide.includes('seedling'))plant('seedling',growth,ferns*.5)
     if(!hide.includes('fern'))plant('fern',1,ferns)

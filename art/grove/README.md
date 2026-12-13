@@ -41,3 +41,13 @@ Run `node art/grove/pack-dragonfly.mjs` at the repository root with FFmpeg. The 
 The existing weather and world-time plan still controls visits, midpoint and dip probability. One route links the left root to the right edge, with a stop on the near reed. Direction now uses the existing reverse flag. The head touches the pond only on dip visits. Two short ripples remain at that point. These are painted approximations.
 
 Use #reed, #touch, #hover and #return in the packaged environment review. Run `node --test art/grove/dragonfly.test.mjs` for timing and path checks. The Grove browser review sweeps the wings through 672 positions around water contact. Owner acceptance remains open.
+
+## Great horned owl at dusk
+
+The supplied Great Horned Owl Animation Sheet.png contains opaque backgrounds. Run `node art/grove/pack-owl.mjs` with FFmpeg to isolate the torso, head angles, eyelids, takeoff, flight and landing components in owl.png. The eyes and talons have independent registration points. In flight the far wing, body and near wing draw in depth order. The first and last poses disappear behind the trunk and beyond the right edge. No changes to the oak or lighting are needed.
+
+The current review uses one path to the raised root at (666, 498). Visits can start from 19:01 until 21:30 on the simulation clock. The delay after the daytime residents shelter keeps their excursions intact. Each nine-minute window has a seed-dependent chance of a visit, filtered by rainfall at departure. A stay lasts 21–39 seconds including travel. The owl can look toward a visiting frog. The frog and other residents keep their own schedules. The director applies the existing Grove interest rule. The owl does not force a camera change.
+
+Run `node --test art/grove/owl.test.mjs` for dusk timing, resident overlap, landing and seek checks. Use #owl, #watch, #glance and #flight in the packaged environment review. The flight bookmark opens at normal scale. The independent Grove-Pool.html uses a different seed. The landing and launch still use discrete painted poses. Calls, hunting and additional perches are outside this pass. Visual acceptance remains open.
+
+Short 1080p headless Chromium 156 checks used 120 frame intervals after warmup, seed 1. At age 41262 seconds, the combined build measured 16.7 / 33.4 / 50.0 ms median / p95 / max compared with 33.3 / 50.0 / 66.7 in the dragonfly build. At age 15 seconds, the combined build measured 33.3 / 33.4 / 33.4 ms. The earlier dragonfly-only sample at that age gave 33.3 / 50.0 / 50.1. Cloud timing varies, including on the published baseline. No sustained or target PC conclusion.

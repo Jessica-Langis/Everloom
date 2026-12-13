@@ -20,9 +20,10 @@ import {cloudShadow,coastalWeather} from '../study/weather.js'
 import {grovePainter} from '../art/grove/layers.mjs'
 import {groveMotion} from '../art/grove/motion.mjs'
 import {groveActors} from '../art/grove/visitors.mjs'
+import {owlActor} from '../art/grove/owl.mjs'
 import {pondActors} from '../art/grove/pool.mjs'
 
-const groveFiles=['acorn','frog','dragonfly','hollow','botany','visitors','turn','pool']
+const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors','turn','pool']
 export async function loadPaintings() {
   const files={fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   for(const name of groveFiles)files[name]=name
@@ -143,6 +144,7 @@ export function renderer(canvas,art) {
       hollow({...groveMotion(t,shelter,seed),scene,canopy:living[3],
         growth:climate?.history ? .84+.16*climate.history.sapling:1,
         decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{
+        owl:owlActor(art.owl,seed,t),
         ...groveActors(art.visitors,art.turn,seed,t,art.acorn),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
       }})
       ctx.restore()
