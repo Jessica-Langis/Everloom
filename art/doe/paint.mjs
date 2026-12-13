@@ -42,7 +42,7 @@ function jointCoat(atlas,poses){
   return coat
 }
 
-function deerPainter(atlas,buck,role){
+export function deerPainter(atlas,buck,role){
   const young=role==='fawn'
   function dapples(c,back){
     c.save()

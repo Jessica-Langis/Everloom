@@ -1,3 +1,4 @@
+import {hillHerd} from '../art/doe/herd.mjs'
 import {gateFox} from '../art/fox/visit.mjs'
 import {yardBird} from '../art/bird/visit.mjs'
 import {yardCompanion} from '../art/doe/visit.mjs'
@@ -19,7 +20,7 @@ function groveInterest(scene){
 // Optional shared landmarks define alignment, never a required itinerary.
 export const views=[
   {id:'tapestry',anchor:[446,291],zoom:1.28,level:1,landmark:'fold',scale:1,
-    dwell:21,appeal:.54,activity:s=>.16*s.wind+.13*s.damp+.08*(1-s.rain)},
+    dwell:21,appeal:.54,activity:s=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+2.4)?.herd.length>=2?.17:0)},
   {id:'coast',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
     dwell:16,appeal:.53,activity:s=>{
       const bird=heronPose(s.seconds+2)

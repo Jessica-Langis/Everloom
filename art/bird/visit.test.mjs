@@ -47,3 +47,15 @@ test('annual brood leaves once, lining fades and the same oak is reused',()=>{
     }
   }
 })
+
+test('adult and young rise from below the lining, peek, then land on the rim',()=>{
+  for(const t of [259559,893484.4]){
+    const {start,end}=yardBird.sample(1,t)
+    const at=u=>yardBird.sample(1,start+(end-start)*u)
+    assert.equal(at(0).kind,'emerge')
+    assert.ok(at(0).y>146)
+    assert.equal(at(.4).y,at(.6).y)
+    assert.ok(at(.85).y<130)
+    assert.deepEqual([at(1).x,at(1).y],[48,130])
+  }
+})

@@ -635,7 +635,7 @@ function nestingCalendar(interval){
 }
 
 const oakNest=nestingCalendar(123)
-const lip=[48,130],inside=[41,124]
+const lip=[48,130],inside=[41,149]
 
 // Coordinates on the existing 800 x 450 yard survey. One route per
 // crossing, passing in front of the cottage from the old oak.
@@ -651,7 +651,7 @@ function songbirdRoute(home,species,salt,perches,calendar){
       if(nest && ctx.time===nest.launch-12){
         ctx.add({hidden:true},12)
         const young={id:bird.id+'/young/'+nest.block,scale:.88,young:true}
-        ctx.add({...young,kind:'emerge',from:inside,to:lip,arc:0},.66)
+        ctx.add({...young,kind:'emerge',from:inside,to:lip,arc:0},1.24)
         ctx.add({...young,kind:'look',from:lip,to:lip,arc:0},2.2)
         ctx.add({...young,kind:'fly',from:lip,to:rail[0],arc:32},1.6)
         ctx.add({...young,kind:'perch',from:rail[0],to:rail[0],arc:0},4)
@@ -676,11 +676,11 @@ function songbirdRoute(home,species,salt,perches,calendar){
       const deliver=()=>{
         action('fly',.32+(point[0]-lip[0])/252,lip,44)
         action('perch',.72+ctx.random())
-        action('enter',.42,inside)
+        action('enter',.68,inside)
         carrying=false
         left=false
         ctx.add({hidden:true},stage==='sit'?19:2.2)
-        action('emerge',.5,lip)
+        action('emerge',1.06,lip)
         action('look',.76+ctx.random())
         fly([830,104],48)
       }
@@ -712,6 +712,17 @@ function songbirdRoute(home,species,salt,perches,calendar){
       fly([830,42+ctx.random()*88],39+ctx.random()*29)
     },
     pose(a,u){
+      if(a.kind==='enter'||a.kind==='emerge'){
+        // Rise behind the fixed rim, pause with just the head showing,
+        // then spring forward onto the lining. Reverse for the dive in.
+        const v=a.kind==='enter'?1-u:u
+        const ease=t=>t*t*(3-2*t)
+        const rise=ease(Math.min(1,v/.37))
+        const jump=ease(Math.max(0,(v-.63)/.37))
+        const x=inside[0]+(lip[0]-inside[0])*jump
+        const y=inside[1]-12*rise-7*jump-5*Math.sin(Math.PI*jump)
+        return {frame:0,x,y,u,airborne:v<.96,load:a.carrying}
+      }
       const flying=a.kind==='fly',hop=a.kind==='hop'
       const arrival=flying && (a.from[0]<0 || a.left)
       // Constant cruise with a short braking interval or launch ramp.
@@ -752,16 +763,7 @@ const birdCells=[
   [79,96,81,112,96],[46,104,93,80,56],[62,96,81,106,34],[88,108,93,133,58]
 ]
 function songbirdPainter(sheet,visitor=yardBird){
-  return (c,scene)=>{
-    const a=visitor.sample(scene.seed,scene.seconds)
-    if(visitor===yardBird){
-      const {lining}=oakNest(scene.seed,scene.seconds)
-      c.save()
-      const shade=c.createRadialGradient(43,122,2,43,122,9)
-      shade.addColorStop(0,'#120e09e8')
-      shade.addColorStop(1,'#29190c00')
-      c.fillStyle=shade
-      c.fillRect(33,112,20,20)
+  function drawLining(c,lining){
       for(let i=0;i<19;i++){
         c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
         if(!c.globalAlpha)break
@@ -773,16 +775,32 @@ function songbirdPainter(sheet,visitor=yardBird){
         c.quadraticCurveTo(x+3,y+1,x+5,y+Math.sin(i*7)*2)
         c.stroke()
       }
+  }
+  return (c,scene)=>{
+    const a=visitor.sample(scene.seed,scene.seconds)
+    if(visitor===yardBird){
+      const {lining}=oakNest(scene.seed,scene.seconds)
+      c.save()
+      const shade=c.createRadialGradient(43,122,2,43,122,9)
+      shade.addColorStop(0,'#120e09e8')
+      shade.addColorStop(1,'#29190c00')
+      c.fillStyle=shade
+      c.fillRect(33,112,20,20)
+      if(a?.kind!=='enter' && a?.kind!=='emerge')drawLining(c,lining)
       c.restore()
     }
     if(!a)return
     const [x,y,belly,beak,height]=birdCells[a.frame]
     c.save()
     if(a.kind==='enter'||a.kind==='emerge'){
-      const u=a.kind==='enter'?a.u:1-a.u
-      // The near bark hides the bird as it slips behind the lip.
+      // Occlusion stays registered to the same bark during the whole hop.
       c.beginPath()
-      c.ellipse(51+30*u,122,24,20,0,0,Math.PI*2)
+      c.moveTo(24,100)
+      c.lineTo(66,100)
+      c.lineTo(66,132)
+      c.quadraticCurveTo(47,132,36,129)
+      c.lineTo(24,128)
+      c.closePath()
       c.clip()
     }
     c.translate(a.x,a.y)
@@ -836,6 +854,11 @@ function songbirdPainter(sheet,visitor=yardBird){
       }
     }
     c.restore()
+    if(visitor===yardBird && (a.kind==='enter'||a.kind==='emerge')){
+      c.save()
+      drawLining(c,oakNest(scene.seed,scene.seconds).lining)
+      c.restore()
+    }
   }
 }
 // Sheet coordinates follow the Grove stamp convention. A scene supplies the
@@ -1320,6 +1343,77 @@ function deerPainter(atlas,buck,role){
       profile(ctx,motion,a.u*motion.duration,travel/length,stride,stride*1.1*Math.sin(travel*Math.PI/12),listen)
     }
     ctx.restore()
+  }
+}
+
+// Survey in native 1920 x 1080 tapestry coordinates. The path runs
+// between the heather and the lower outcrop, behind the oak at its foot.
+const hillHerd=excursionEngine({
+  salt:271493,interval:480,
+  plan(ctx){
+    if(ctx.random()>.44)return
+    const delay=15+ctx.random()*326
+    if(rainfall(ctx.seed,ctx.time+delay).rain>.55)return
+    ctx.add({hidden:true},delay)
+    const sign=ctx.random()<.5?1:-1
+    const speed=10.5+ctx.random()*3
+    const count=3+Math.floor(ctx.random()*4)
+    const members=[]
+    let lag=0
+    for(let i=0;i<count;i++){
+      const size=(i && ctx.random()<.23 ? .78 : 1)*(.19+.03*ctx.random())
+      members.push({lag,size,lane:ctx.random()*19-9,phase:ctx.random()*6})
+      lag+=30+ctx.random()*25
+    }
+    ctx.add({members,sign,speed},(640+lag)/speed)
+  },
+  pose(a,u){
+    const travel=u*(a.end-a.start)*a.speed
+    const herd=[]
+    for(const m of a.members){
+      const d=travel-m.lag
+      if(d<0 || d>640)continue
+      const x=(a.sign>0?1260:1900)+a.sign*(d+3*Math.sin(m.phase+d/37))
+      const y=568-(x-1400)*.247+24*Math.exp(-(((x-1700)/106)**2))+m.lane+2*Math.sin(x/34)
+      herd.push({x,y,size:m.size,distance:(d+3*Math.sin(m.phase+d/37))/m.size+10})
+    }
+    return {herd:herd.sort((a,b)=>a.y-b.y)}
+  }
+})
+
+function herdPainter(atlas){
+  let paint
+  // Resolve the articulated legs and coat together before reducing them
+  // to a few woven pixels. Reuse this scratch surface across the group.
+  const tile=document.createElement('canvas')
+  tile.width=132
+  tile.height=112
+  const g=tile.getContext('2d')
+  g.translate(55,104)
+  const clearing=new Path2D('M1200 400H1900V650H1460L1448 630 1434 633 1429 610 1410 615 1406 598 1382 602 1373 582 1354 587 1343 566 1329 570 1310 558 1292 559 1287 550 1273 560 1256 554 1248 565H1200Z')
+  return (c,scene)=>{
+    const passage=hillHerd.sample(scene.seed,scene.seconds)
+    if(!passage?.herd.length)return
+    paint??=deerPainter(atlas,null,'doe')
+    c.save()
+    c.scale(1/2.4,1/2.4)
+    c.clip(clearing)
+    c.imageSmoothingEnabled=true
+    c.imageSmoothingQuality='high'
+    for(const {x,y,size,distance} of passage.herd){
+      c.save()
+      c.translate(x,y)
+      c.scale(passage.sign*size,size)
+      g.clearRect(-55,-104,132,112)
+      paint(g,{kind:'walk',x:0,y:0,from:-distance,phase:0,u:.5,start:0,end:1})
+      g.globalCompositeOperation='source-atop'
+      g.fillStyle='#361d0d66'
+      g.fillRect(-55,-104,132,112)
+      g.globalCompositeOperation='source-over'
+      c.drawImage(tile,-55,-104)
+      c.restore()
+    }
+    c.restore()
   }
 }
 // Coordinates are paw contacts on the 800 x 450 Homestead, not sprite centres.
@@ -2719,7 +2813,7 @@ function groveInterest(scene){
 // Optional shared landmarks define alignment, never a required itinerary.
 const views=[
   {id:'tapestry',anchor:[446,291],zoom:1.28,level:1,landmark:'fold',scale:1,
-    dwell:21,appeal:.54,activity:s=>.16*s.wind+.13*s.damp+.08*(1-s.rain)},
+    dwell:21,appeal:.54,activity:s=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+2.4)?.herd.length>=2?.17:0)},
   {id:'coast',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
     dwell:16,appeal:.53,activity:s=>{
       const bird=heronPose(s.seconds+2)
@@ -4131,6 +4225,7 @@ function renderer(canvas,art) {
   const coastFor=woodlandPainter(art)
 
   const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater,grass[3])
+  const paintHerd=herdPainter(art.doe)
   const textile=tapestryMotion(art.coast,paintWater)
   const motion=coastMotion(art.fold,paintWater)
   let transition
@@ -4141,6 +4236,7 @@ function renderer(canvas,art) {
       if(!scene.tapestryLayer){
         ctx.save()
         clothInterior(ctx)
+        paintHerd(ctx,scene)
         living[0](ctx,scene,800,450)
         grass[0](ctx,scene.seconds,800,450,scene)
         ctx.restore()

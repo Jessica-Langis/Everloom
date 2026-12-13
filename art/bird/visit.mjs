@@ -4,7 +4,7 @@ import {coastalWeather} from '../../study/weather.js'
 
 import {nestingCalendar} from './nest.mjs'
 export const oakNest=nestingCalendar(123)
-const lip=[48,130],inside=[41,124]
+const lip=[48,130],inside=[41,149]
 
 // Coordinates on the existing 800 x 450 yard survey. One route per
 // crossing, passing in front of the cottage from the old oak.
@@ -20,7 +20,7 @@ export function songbirdRoute(home,species,salt,perches,calendar){
       if(nest && ctx.time===nest.launch-12){
         ctx.add({hidden:true},12)
         const young={id:bird.id+'/young/'+nest.block,scale:.88,young:true}
-        ctx.add({...young,kind:'emerge',from:inside,to:lip,arc:0},.66)
+        ctx.add({...young,kind:'emerge',from:inside,to:lip,arc:0},1.24)
         ctx.add({...young,kind:'look',from:lip,to:lip,arc:0},2.2)
         ctx.add({...young,kind:'fly',from:lip,to:rail[0],arc:32},1.6)
         ctx.add({...young,kind:'perch',from:rail[0],to:rail[0],arc:0},4)
@@ -45,11 +45,11 @@ export function songbirdRoute(home,species,salt,perches,calendar){
       const deliver=()=>{
         action('fly',.32+(point[0]-lip[0])/252,lip,44)
         action('perch',.72+ctx.random())
-        action('enter',.42,inside)
+        action('enter',.68,inside)
         carrying=false
         left=false
         ctx.add({hidden:true},stage==='sit'?19:2.2)
-        action('emerge',.5,lip)
+        action('emerge',1.06,lip)
         action('look',.76+ctx.random())
         fly([830,104],48)
       }
@@ -81,6 +81,17 @@ export function songbirdRoute(home,species,salt,perches,calendar){
       fly([830,42+ctx.random()*88],39+ctx.random()*29)
     },
     pose(a,u){
+      if(a.kind==='enter'||a.kind==='emerge'){
+        // Rise behind the fixed rim, pause with just the head showing,
+        // then spring forward onto the lining. Reverse for the dive in.
+        const v=a.kind==='enter'?1-u:u
+        const ease=t=>t*t*(3-2*t)
+        const rise=ease(Math.min(1,v/.37))
+        const jump=ease(Math.max(0,(v-.63)/.37))
+        const x=inside[0]+(lip[0]-inside[0])*jump
+        const y=inside[1]-12*rise-7*jump-5*Math.sin(Math.PI*jump)
+        return {frame:0,x,y,u,airborne:v<.96,load:a.carrying}
+      }
       const flying=a.kind==='fly',hop=a.kind==='hop'
       const arrival=flying && (a.from[0]<0 || a.left)
       // Constant cruise with a short braking interval or launch ramp.

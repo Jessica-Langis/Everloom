@@ -82,3 +82,11 @@ Owner approved the red squirrel preview on 2026-12-13. All 49 Node checks,
 byte comparisons passed. A 120-interval Chromium 156 sample during the
 Grove gathering visit measured 33.4 / 66.8 / 150.1 ms median / p95 / max
 in the cloud. Target television performance and long endurance remain open.
+
+## Master Tapestry hillside and Homestead oak
+
+The standing stones above the creek identify the requested hillside on the woven master. Only the master receives the new herd. The Coast pair and Homestead visits retain their own scheduling. Each eight-minute window has a 44% chance before rain screening. Three to six animals share a heading, with staggered spacing, sizes, strides and offsets. The route passes behind the foreground oak and below the outcrop. Reuse the existing doe painter at a small scale with darker coats for distant contrast. World seed and time select the passage independent of navigation. There is no added population record.
+
+The Homestead chickadee previously appeared through a moving ellipse. The new motion rises from below a fixed rim, holds a peek, then jumps to the surveyed perch. Nest fibers are drawn in front during the crossing. The same path in reverse takes the adult inside.
+
+Use engine/environment_review.py with #herd, #downhill, #exit and #fledge. Check visibility at ordinary scale and in Detail. The small deer use a shared profile. Individual identity across observation levels is outside this change. Visual acceptance open.

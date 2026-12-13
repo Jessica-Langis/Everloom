@@ -1,3 +1,4 @@
+import {herdPainter} from '../art/doe/herd.mjs'
 import {foxPainter} from '../art/fox/paint.mjs'
 import {songbirdPainter} from '../art/bird/paint.mjs'
 import {livingPainter} from './canopy.mjs'
@@ -46,6 +47,7 @@ export function renderer(canvas,art) {
   const coastFor=woodlandPainter(art)
 
   const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater,grass[3])
+  const paintHerd=herdPainter(art.doe)
   const textile=tapestryMotion(art.coast,paintWater)
   const motion=coastMotion(art.fold,paintWater)
   let transition
@@ -56,6 +58,7 @@ export function renderer(canvas,art) {
       if(!scene.tapestryLayer){
         ctx.save()
         clothInterior(ctx)
+        paintHerd(ctx,scene)
         living[0](ctx,scene,800,450)
         grass[0](ctx,scene.seconds,800,450,scene)
         ctx.restore()

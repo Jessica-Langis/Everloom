@@ -9,16 +9,7 @@ const birdCells=[
   [79,96,81,112,96],[46,104,93,80,56],[62,96,81,106,34],[88,108,93,133,58]
 ]
 export function songbirdPainter(sheet,visitor=yardBird){
-  return (c,scene)=>{
-    const a=visitor.sample(scene.seed,scene.seconds)
-    if(visitor===yardBird){
-      const {lining}=oakNest(scene.seed,scene.seconds)
-      c.save()
-      const shade=c.createRadialGradient(43,122,2,43,122,9)
-      shade.addColorStop(0,'#120e09e8')
-      shade.addColorStop(1,'#29190c00')
-      c.fillStyle=shade
-      c.fillRect(33,112,20,20)
+  function drawLining(c,lining){
       for(let i=0;i<19;i++){
         c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
         if(!c.globalAlpha)break
@@ -30,16 +21,32 @@ export function songbirdPainter(sheet,visitor=yardBird){
         c.quadraticCurveTo(x+3,y+1,x+5,y+Math.sin(i*7)*2)
         c.stroke()
       }
+  }
+  return (c,scene)=>{
+    const a=visitor.sample(scene.seed,scene.seconds)
+    if(visitor===yardBird){
+      const {lining}=oakNest(scene.seed,scene.seconds)
+      c.save()
+      const shade=c.createRadialGradient(43,122,2,43,122,9)
+      shade.addColorStop(0,'#120e09e8')
+      shade.addColorStop(1,'#29190c00')
+      c.fillStyle=shade
+      c.fillRect(33,112,20,20)
+      if(a?.kind!=='enter' && a?.kind!=='emerge')drawLining(c,lining)
       c.restore()
     }
     if(!a)return
     const [x,y,belly,beak,height]=birdCells[a.frame]
     c.save()
     if(a.kind==='enter'||a.kind==='emerge'){
-      const u=a.kind==='enter'?a.u:1-a.u
-      // The near bark hides the bird as it slips behind the lip.
+      // Occlusion stays registered to the same bark during the whole hop.
       c.beginPath()
-      c.ellipse(51+30*u,122,24,20,0,0,Math.PI*2)
+      c.moveTo(24,100)
+      c.lineTo(66,100)
+      c.lineTo(66,132)
+      c.quadraticCurveTo(47,132,36,129)
+      c.lineTo(24,128)
+      c.closePath()
       c.clip()
     }
     c.translate(a.x,a.y)
@@ -93,5 +100,10 @@ export function songbirdPainter(sheet,visitor=yardBird){
       }
     }
     c.restore()
+    if(visitor===yardBird && (a.kind==='enter'||a.kind==='emerge')){
+      c.save()
+      drawLining(c,oakNest(scene.seed,scene.seconds).lining)
+      c.restore()
+    }
   }
 }
