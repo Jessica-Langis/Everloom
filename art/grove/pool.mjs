@@ -1,6 +1,7 @@
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {coastalWeather} from '../../study/weather.js'
 import {frogPose,paintFrog} from './frog.mjs'
+import {dragonflyPose,paintDragonfly} from './dragonfly.mjs'
 
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 export const poolLife={}
@@ -22,13 +23,13 @@ for(const [id,salt,interval,chance,min,span] of [
   })
 }
 
-function insect(c,image,cell,x,y,size,angle,fold){
+function butterfly(c,image,x,y,size,angle,fold){
   c.translate(x,y)
   c.rotate(angle)
-  c.scale(cell===1?1:fold,cell===1?fold:1)
-  c.drawImage(image,cell===1?627:0,cell===1?0:627,627,627,-size/2,-size/2,size,size)
+  c.scale(fold,1)
+  c.drawImage(image,0,627,627,627,-size/2,-size/2,size,size)
 }
-export function pondActors(image,seed,t,sheet){
+export function pondActors(image,seed,t,sheet,dragonfly){
   const actors={}
   const f=poolLife.frog.sample(seed,t)
   if(f)actors.frog=c=>paintFrog(c,sheet,frogPose(f))
@@ -49,29 +50,9 @@ export function pondActors(image,seed,t,sheet){
     const x=556+248*p+fly*13*Math.sin(3*t)
     const y=664-134*fly+fly*16*Math.sin(t*4.4)
     c.globalAlpha=.85*b.visibility
-    insect(c,image,2,x,y,21,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
+    butterfly(c,image,x,y,21,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
   }
   const a=poolLife.dragonfly.sample(seed,t)
-  if(a)actors.dragonfly=c=>{
-    const dt=a.elapsed-(a.end-a.start)*.5
-    const contactX=1130+a.offset*160,contactY=608+a.offset*28
-    const dip=a.dip?1-smooth(Math.abs(dt)/.94):0
-    const hover=1-dip
-    const perch=smooth((a.u-.07)*10)*smooth((.35-a.u)*10)
-    const x=contactX-9+hover*(-380*(a.u-.5)**3*4+6*Math.sin(4*t))
-    const y=contactY-5-hover*(52+12*Math.sin(t*2.1))
-    if(a.dip && dt>0 && dt<2.6){
-      const u=dt/2.6
-      c.strokeStyle='#ebd7a0'
-      c.globalAlpha=.44*Math.sin(Math.PI*u)*(1-u)
-      c.beginPath()
-      c.ellipse(contactX,contactY,43*u,8*u,0,0,2*Math.PI)
-      c.stroke()
-    }
-    c.globalAlpha=.82*a.visibility
-    insect(c,image,1,x+(1300-x)*perch,y+(523-y)*perch,24,
-      .5*dip+.08*Math.sin(2*t)*hover*(1-perch),
-      .3+.37*Math.abs(Math.sin(69*t))*(1-perch)+.48*perch)
-  }
+  if(a)actors.dragonfly=c=>paintDragonfly(c,dragonfly,dragonflyPose(a))
   return actors
 }

@@ -91,7 +91,7 @@ with sync_playwright() as pw:
       check('shade',{light:1},290,615,560,230)
       for(const k in grove.slots)check(k,{actors:{[k]:g=>g.fillRect(0,0,1671,941)}},...({
         deer:[965,330,160,80],nest:[260,145,55,64],squirrel:[175,0,660,695],
-        frog:[829,597,382,118],butterfly:[419,495,358,260],dragonfly:[890,470,570,200]
+        frog:[829,597,382,118],butterfly:[419,495,358,260],dragonfly:[689,487,982,249]
       })[k])
       return counts
     }"""))
@@ -172,17 +172,40 @@ const button=""").replace('paint(groveMotion(t,coastalWeather(t)))','scene(t)').
         p.evaluate('t=>sample(t)',time)
         p.screenshot(path=str(out/f'view{time}.png'),clip=dict(
             x=200 if time==38 else 370,y=100 if time==38 else 440 if time<100 else 0,width=350,height=200))
-    poolcode=(root/'frog.mjs').read_text()+(root/'pool.mjs').read_text().split('\n',3)[3]
+    poolcode=(root/'frog.mjs').read_text()+(root/'dragonfly.mjs').read_text()+(root/'pool.mjs').read_text().split('\n',4)[4]
     ecology=wildlife.replace('let seed=13',poolcode+"""
 const pond=await load('data:image/png;base64,"""+b64encode((root/'pool.png').read_bytes()).decode()+"""')
+const dragonfly=await load('data:image/png;base64,"""+b64encode((root/'dragonfly.png').read_bytes()).decode()+"""')
 const bullfrog=await load('data:image/png;base64,"""+b64encode((root/'frog.png').read_bytes()).decode()+"""')
 let seed=13""").replace('actors:groveActors(sprites,turn,seed,time,acorn)',
-        'actors:{...groveActors(sprites,turn,seed,time,acorn),...pondActors(pond,seed,time,bullfrog)}').replace(
+        'actors:{...groveActors(sprites,turn,seed,time,acorn),...pondActors(pond,seed,time,bullfrog,dragonfly)}').replace(
         "['Nest',36.8]", "['Frog',131],['Swim',136],['Return',795],['Dragonfly',213],['Butterfly',338],['Deer',293],['Nest',36.8]").replace(' t=36.8,last',' t=213,last')
     (out/'Grove-Pool.html').write_text(ecology)
     p=b.new_page(viewport={"width":1671,"height":1080})
-    p.set_content(ecology)
+    p.set_content(ecology.replace('let seed=13', """
+window.wingClearance=()=>{
+  // Sweep every phase in both directions near the dip, with no body or ring.
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=144
+  const ctx=tile.getContext('2d',{willReadFrequently:true})
+  for(const reverse of [false,true])for(const elapsed of [5.82,5.9,5.98,6,6.05,6.12,6.18]){
+    const pose=dragonflyPose({elapsed,start:0,end:12,reverse,dip:true,offset:.5})
+    ctx.setTransform(2,0,0,2,72,72+2*(pose.y-pose.contactY))
+    for(let k=0;k<48;k++){
+      ctx.clearRect(-36,-72,72,144)
+      pose.beat=k*Math.PI/24
+      dragonWings(ctx,dragonfly,pose,true)
+      dragonWings(ctx,dragonfly,pose,false)
+      const pixels=ctx.getImageData(0,0,144,144).data
+      let bottom=-1
+      for(let i=pixels.length-1;i>=3;i-=4)if(pixels[i]>24){bottom=Math.floor(i/576);break}
+      if(bottom<0 || bottom>72)throw Error('Missing or submerged dragonfly wing')
+    }
+  }
+}
+let seed=13"""))
     p.wait_for_function('!!window.sample')
-    for name,t,x,y in [('frog',131,775,590),('leap',134.56,808,555),('swim',138,930,572),('butterfly',344,444,560),('deer',299,915,275),('dip',218.63,1080,520),('ring',219.5,1080,520)]:
+    p.evaluate('wingClearance()')
+    for name,t,x,y in [('frog',131,775,590),('leap',134.56,808,555),('swim',138,930,572),('butterfly',344,444,560),('deer',299,915,275),('dip',218.63,1140,520),('ring',219.1,1140,520),('reed',221.8,1390,585)]:
         p.evaluate('t=>sample(t)',t)
         p.screenshot(path=str(out/f'{name}.png'),clip=dict(x=x,y=y,width=256,height=160))

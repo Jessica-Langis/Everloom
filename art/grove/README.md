@@ -14,7 +14,7 @@ The owner approved this visual foundation. The review build checks the approved 
 
 Grove-Visitors.html is an independent wildlife proof. visitors.png is a generated transparent pose sheet referenced to hollow.png. turn.png is a generated front pose referenced to visitors.png. Both are approved for the first wildlife study at 32c45ba. Review bookmarks use seed 13. Free observation selects a fresh seed. The two species reuse the excursion planner with separate salts. The bird stays within the hollow. Squirrel travel is limited to two short paths with a painted turn and simple contact shadow. The two paths are separate sightings. Habitat masks do not yet model every leaf. The test captures native-scale crops for review.
 
-Grove-Pool.html adds the approved pool study visitors from pool.png, generated against hollow.png. Each species samples independent world-time excursions. Seed 13 provides bookmarks. Free observation draws a new seed. Dragonfly dips cause a separate ring from the inlet. The insects and distant doe retain single painted poses, with projected wing motion and a grass screen for the doe. The frog uses the separate strip below.
+Grove-Pool.html adds the approved pool study visitors from pool.png, generated against hollow.png. Each species samples independent world-time excursions. Seed 13 provides bookmarks. Free observation draws a new seed. Dragonfly dips cause a separate ring from the inlet. The butterfly and distant doe retain single painted poses, with projected butterfly wing motion and a grass screen for the doe. The frog uses the separate strip below.
 
 ## Grove environment pass
 
@@ -33,3 +33,11 @@ The existing excursion decides absence, duration, offset, direction and whether 
 Run `node --test art/grove/pool.test.mjs art/grove/frog.test.mjs` for timing and contact checks. In the packaged environment review, use #jump, #swim, #bank and #rest. Select the same bookmark to replay, and toggle Detail to compare with normal scale. Grove-Pool.html has separate seed 13 bookmarks. Check the foot contact, return and water entry visually. Poses are discrete and the submerged body is approximate. Owner acceptance remains open.
 
 Two paired 120-interval headless Chromium 156 samples at 1080p from seed 1, age 481 seconds gave 33.3 ms median and 33.4 ms p95 both here and at ed0afd2. Maxima were 100.0 and 83.4 ms here versus 66.6 and 33.4 ms previously. A separate 190-interval diagnostic recorded a 117 ms interval even with frog painting disabled in the same build. The longest measured synchronous frog call took 0.4 ms, excluding deferred raster work. The source of the stalls is unresolved. Target PC and sustained performance remain open.
+
+## Dragonfly at the reed
+
+Run `node art/grove/pack-dragonfly.mjs` at the repository root with FFmpeg. The profile from Rest 1 and two wings from Detail 1 of Dragonfly Animation Sheet in Nature.png form dragonfly.png. The two wing pairs pivot separately, with translucent strokes and a reduced apparent beat to limit flicker. The original pool.png is unchanged.
+
+The existing weather and world-time plan still controls visits, midpoint and dip probability. One route links the left root to the right edge, with a stop on the near reed. Direction now uses the existing reverse flag. The head touches the pond only on dip visits. Two short ripples remain at that point. These are painted approximations.
+
+Use #reed, #touch, #hover and #return in the packaged environment review. Run `node --test art/grove/dragonfly.test.mjs` for timing and path checks. The Grove browser review sweeps the wings through 672 positions around water contact. Owner acceptance remains open.
