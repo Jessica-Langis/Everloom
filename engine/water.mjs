@@ -83,7 +83,7 @@ export function waterPainter(atlas){
       if(row<5)return stamp(row,x,y,w,h,i)
       // Two overlapping streams descend past each lip. Reset at zero opacity.
       for(let j=0;j<2;j++){
-        const q=t*(name==='cloth'?1.45:1)*(.74+.12*Math.sin(i))+i*.37+j*.5
+        const q=t*(name==='cloth'?1.2:1)*(.74+.12*Math.sin(i))+i*.37+j*.5
         const v=q-Math.floor(q)
         stamp(row,x,y+(v-.5)*h*.36,w,h*.93,i+13*j,Math.sin(Math.PI*v)**2)
       }
@@ -93,7 +93,7 @@ export function waterPainter(atlas){
         // Stagger two travelling patches. Each fades before its next bend.
         const span=Math.abs(X-x)
         const swift=name==='cloth' && y<460
-        const period=swift ? 1.22+span*.013+.18*Math.sin(i*3)
+        const period=swift ? 2.08+span*.018+.27*Math.sin(i*3)
           : (name==='cloth'?3.1:2.7)+span*.022+.44*Math.sin(i*3)
         for(let j=0;j<2;j++){
           const phase=t/period+i*.618+j*.5
@@ -102,7 +102,7 @@ export function waterPainter(atlas){
           const gain=Math.sin(Math.PI*v)**2
           const cx=x+(X-x)*u
           const cy=y+(Y-y)*u+(j-.5)*spread*.28
-          stamp(swift && j?2:j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
+          stamp(j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
           // The textile already has broken gold threads along each run.
           if(name==='cloth')continue
           // Broken highlights and their shaded edges follow the water.
