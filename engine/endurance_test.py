@@ -32,7 +32,6 @@ def snapshot(page):
       })
       db.close()
       return {view:document.querySelector('canvas').dataset.view,
-        maxGap:Math.max(maxFrameGap,performance.now()-lastFrame),
         saved, caches:await caches.keys(), heap:performance.memory?.usedJSHeapSize}
     }""")
 
@@ -78,11 +77,12 @@ def run(browser,url,duration):
             changed=now
             view=sample['view']
             seen.add(view)
-        assert sample['maxGap']<5000,'renderer stalled'
+        longest=page.evaluate("Math.max(maxFrameGap,performance.now()-lastFrame)")
+        assert longest<5000,'renderer stalled'
         if view=='transition':
             assert now-changed<20,'transition stalled'
         print(json.dumps(dict(seconds=round(now-start,1),view=view,heap=sample['heap'],
-                              maxGapMs=round(sample['maxGap'],1),age=saved and saved['age'])),flush=True)
+                              maxGapMs=round(longest,1),age=saved and saved['age'])),flush=True)
         if now-start>=duration:
             break
         page.wait_for_timeout(2000)
