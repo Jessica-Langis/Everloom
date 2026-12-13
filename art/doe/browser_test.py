@@ -13,8 +13,8 @@ const blank=document.createElement('canvas')
 blank.width=art.doe.width
 blank.height=art.doe.height
 const control=renderer(canvas,{...art,doe:blank})
-window.checkDoe=(time,depth)=>{
-  const scene=observe(advance(createWorld(0,1),Math.round((time-1)*1000)))
+window.checkDoe=(time,depth,seed=1)=>{
+  const scene=observe(advance(createWorld(0,seed),Math.round((time-seed)*1000)))
   const pixels=()=>context.getImageData(0,0,1920,1080).data
   control(depth,scene)
   const before=pixels()
@@ -24,7 +24,7 @@ window.checkDoe=(time,depth)=>{
   for(let i=0;i<after.length;i+=4){
     if(after[i]===before[i] && after[i+1]===before[i+1] && after[i+2]===before[i+2])continue
     const x=(i/4)%1920,y=Math.floor(i/7680)
-    if(x<170 || x>440 || y<475 || y>565)throw Error('Outside wall gap '+[x,y])
+    if(x>690 || y<515 || y>880)throw Error('Outside oak route '+[x,y])
     count++
   }
   return count
@@ -38,12 +38,12 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda error: print(error,flush=True))
     page.set_content(html.split('start().catch(')[0]+probe)
     page.wait_for_function('!!window.checkDoe')
-    for t in [149,149.7,151.9,154,158,164,166.9,168]:
-        count=page.evaluate('t=>checkDoe(t,2)',t)
+    for seed,t,visible in [(1,120,False),(1,125,True),(1,129,True),(1,133.8,True),(1,136,True),(1,139.9,False),(1,141,False),(3,85,True),(8,122.2,True),(8,130,True),(8,143,True)]:
+        count=page.evaluate('([t,s])=>checkDoe(t,2,s)',[t,seed])
         print(t,count,flush=True)
-        assert (count>0)==(151<=t<=164)
+        assert (count>0)==visible
         if len(sys.argv)>2:
             page.screenshot(path=str(Path(sys.argv[2])/f'doe-{t}.png'))
     for view in [0,1,3]:
-        assert page.evaluate('v=>checkDoe(154,v)',view)==0
+        assert page.evaluate('v=>checkDoe(129,v)',view)==0
     browser.close()

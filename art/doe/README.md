@@ -2,15 +2,15 @@
 
 The owner supplied Everloom Doe Animation Sheet.png in artzip.zip. The original is preserved byte for byte as source.png (SHA-256 583f1534514ede44b381f2f1d9bd87b8713bdf6de0a482a206cf17ffaa02c008). It is independent of the five protected Grove images.
 
-From the repository root, serve with `python3 -m http.server 8042 --bind 127.0.0.1`. Open /art/doe/review.html for the isolated seed 1 visit. Pause and scrub or select Detail for a closer view. The study uses the base yard with no weather, rabbit, sound or saved world. In the full application press 3 and wait. Visiting the Homestead never summons the doe.
+From the repository root, serve with `python3 -m http.server 8042 --bind 127.0.0.1`. Open /art/doe/review.html and choose grazing (seed 1), passing through (3) or resting under the oak (8). Playback starts 3.1 seconds into each visit, then loops the entire encounter. Pause and scrub or select Detail for a closer view. The study uses the base yard with no weather, rabbit, sound or saved world. In the full application press 3 and wait. Visiting the Homestead never summons the doe.
 
 ## Rendering choices under review
 
-The sheet has irregular spacing, parchment, vegetation and type. The atlas uses eight walk, five look and six feeding poses. It contains upper bodies only for the screened path. The wall conceals hoof contact and the lowest part of the grazing motion. Do not use this atlas on open ground. The source still contains the unused poses. The clip player supports independent timing and anchors in other scenes.
+The previous behind-wall placement is superseded. The doe enters from the left in front of the roots, arcs back near the gate and exits behind the oak. The gate stays shut. The route stays within the left third, independently of the director. A fixed mask clips only the returning animal. The existing meadow, rabbit and verge are painted above the doe.
 
-The oak and gatepost frame the path. The mask follows the wall and shrubs without changing the yard or verge. Shoulder registration reduces changes in body position. Some outline shimmer and small pose jumps may remain. A short painted walk cycle follows distance. The turn and browse poses have longer holds than the sheet's suggested 24 fps. Review entry, silhouette, turn, scale, grazing and departure in motion before approval.
+The packed atlas contains upper bodies for the stride, turn and grazing, plus full-body kneeling and resting poses. The original walk row has inconsistent hoof spacing and includes attached grass. Four drawn legs articulate according to distance traveled. They are an approximation, especially during the projected turn. The rest sequence plays the painted lowering poses, holds under the oak with a head change and reverses the poses to rise. Review the turn and discrete changes of posture in motion. No director zoom or camera-triggered hold is used.
 
-The existing excursion planner assigns each 210-second block a 58% chance of a visit. Timing, speed, stopping point and pauses vary by world seed. A visit can end after watching. The timing and placement are provisional engineering choices. There is no new persistent record.
+Each 210-second block has a 58% chance of a visit. Of these, 50% pass without stopping, 40% graze and 10% lie down. Rest lasts 14–29 seconds. These are provisional choices for review. The existing world clock, seed and excursion planner determine the visit without new save fields.
 
 ## Reproduction and checks
 
