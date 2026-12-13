@@ -16,7 +16,7 @@ Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The reg
 | Autumn Leaves and Seeds | First acorn isolated. Seven subsequent poses and other rows unshipped. |
 | Oak Branch, Ferns and Understory, Ivy and Climbing Vegetation | New references pending isolation. Current canopy, understory and aging remain active. |
 | Clouds, Seasonal Weather, Wilderness Atmosphere, Water & Reflections | New references pending comparison against shared weather, local lighting and existing flow. |
-| Red Squirrel, Eastern Gray Squirrel | New sheets pending. Existing red squirrel poses support the first foraging study. Gray needs a separate territory decision. |
+| Red Squirrel, Eastern Gray Squirrel | Red used for motion reference. Existing transparent poses now have separate tail motion. Gray needs a separate territory decision. |
 | Buck | Separate stag sheet. No dedicated fawn sheet identified. Check antler clearance and derive distinct juvenile proportions before family routes. |
 | Chickadee, Great Blue Heron, Seabird | References only. Keep the existing blue tit distinct, preserve the regional heron and assess wing contours against sky at both broad scales. |
 | American Bullfrog, Monarch, Dragonfly | References only. Check bank, water and flower contacts before replacing any pool pose. |
@@ -33,7 +33,7 @@ The oak and hollow each have one resident. Seed and home determine identity, sca
 
 ## Next checkpoints
 
-1. Compare the new squirrel gathering poses against the current three contacts. Inspect the lift in motion for stepping and the nesting material against the cavity lip. Preserve old sprites until a replacement passes review.
+1. Review the squirrel bound, paw contacts and nut transfer at television scale. Check the nesting material against the cavity lip. Preserve old sprites until a replacement passes review.
 2. Prepare oak and fern anchors, then extend existing ground litter with bounded deposition and decay. Validate cloud and water changes independently against still banks and structures.
 3. Test buck silhouettes, fawn gait and family spacing away from walls before introducing shared routes. Extend habitat and identity decisions to other species only as geography permits.
 4. Validate ecological renewal, memory and longer travel against offline recovery. Keep species counts bounded. Recheck pacing on the target PC, 8 h and 24 h endurance, television scale and owner acceptance before release.
@@ -54,3 +54,29 @@ Isolated Chromium 156 on the cloud computer, 120 frame intervals per scene after
 The 76-second endurance smoke on the pre-mask build shared CPU with other suites, reached only Tapestry and a transition, and recovered offline. Heap samples around 22–25 MB are insufficient for a leak conclusion. A loaded run missed the export button before auto-hide. One corrected-build hosted run reported a redundant matching worker. Keep update reliability under review.
 
 A fresh isolated run of the corrected build passed the full hosted suite, including mismatched worker rejection, matching replacement, retained history, backup recovery and future-save protection. Both packaged files matched an independent rebuild.
+
+
+## Red squirrel motion study
+
+Use the packaged environment review with #squirrel. Root bound begins at age
+1375717 s, Gathering at 1375720.9 s, Oak limb at 1376382.4 s and Burying
+at 1376503.8 s, all seed 1. Replay by selecting a bookmark. The controls
+and time seeks are absent from the production build.
+
+The 1536 × 1024 red squirrel reference has eight idle, eight run, eight
+leap, eight climb, eight forage, six carry and four listening poses. Its
+moss, stone and trunk pixels cross paw boundaries. Use the leap and feeding
+progression as movement reference and retain the resident's transparent coat.
+The renderer splits six existing visitor poses into cached plume and body
+layers. A 95 ms transfer between stationary contacts uses two reusable
+256 × 160 canvases. The root fork bounds follow the same arc in both
+directions. Travel remains specific to the upper limb and root, with no
+continuous climb between them. Paw placement is pose-based and may slip.
+Acorn storage is a local action with a disappearing prop. It does not
+create a durable food cache or imply retrieval on a future visit.
+
+Owner approved the red squirrel preview on 2026-12-13. All 49 Node checks,
+12 routes, offline recovery, backup, worker replacement, future save and
+byte comparisons passed. A 120-interval Chromium 156 sample during the
+Grove gathering visit measured 33.4 / 66.8 / 150.1 ms median / p95 / max
+in the cloud. Target television performance and long endurance remain open.

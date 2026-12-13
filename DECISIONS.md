@@ -256,3 +256,10 @@ Add the approved Grove studies as destination 4 at level 3. No new registration 
 ## Ancient Grove environmental refinement · 2026-12-12
 
 Keep the five approved sources unchanged. Replace the live dashed stream and periodic single ring with staggered runs and overlapping ripples. Animate localized changes in reflected light without shifting the base water texture. Lift the two existing leaves at load time and fill only their footprints. Use small anchored cutouts for exposed tips and leave sheltered foliage calm. More details are in art/grove/README.md. The static layer review retains its original calibration controls.
+
+### 2026-12-13 • Ancient Grove red squirrel
+
+Owner approved the red squirrel review with the root bound, oak limb,
+gathering and burying bookmarks. Preserve the proportions, route placement
+and pose treatment as the visual baseline. See art/EXPANSION.md for the
+reference and scope of this checkpoint.

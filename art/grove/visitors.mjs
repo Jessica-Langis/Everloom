@@ -35,14 +35,23 @@ export const red=excursionEngine({
     if(day.shelter)return
     const limb=ctx.random()<.34+.31*squirrel.preference-.42*day.mast*day.hunger
     const x=limb?510+ctx.random()*36:534+ctx.random()*55
-    const site={limb,x}
+    // Root visits can include a bound over the fork. Keep the route fixed
+    // for the whole outing, even when observed after a clock jump.
+    const site={limb,x,bound:!limb && x>549 && x<578}
     dwell(ctx,{...site,travel:1},1.45,.65)
     dwell(ctx,{...site,frame:4},.5,2)
     const gather=!limb && ctx.random()<day.mast*(.4+day.hunger)
     if(gather){
       dwell(ctx,{...site,frame:5,gather},1,1.8)
       dwell(ctx,{...site,frame:4,gather},.32,.15)
-      dwell(ctx,{...site,frame:3,gather},2+day.hunger,3)
+      // Litter within reach of the left end of the root. A squirrel
+      // with less immediate need for food can push its find into cover.
+      const store=x<550 && ctx.random()>day.hunger*.65
+      dwell(ctx,{...site,frame:3,gather,store},store?.6:2+day.hunger,store?.6:3)
+      if(store){
+        dwell(ctx,{...site,frame:4,store},.23,.14)
+        dwell(ctx,{...site,frame:5,bury:true},1.6,1.5)
+      }
     }else{
       const frame=limb?5:ctx.choose([[3,2],[5,2+day.hunger*3]])
       dwell(ctx,{...site,frame},1.4,6)
@@ -53,9 +62,24 @@ export const red=excursionEngine({
     dwell(ctx,{...site,travel:-1},1.25,.52)
   },
   pose(a,u){
-    const p=a.travel?ease(a.travel>0?u:1-u):1
-    const distance=(1-p)*(a.limb?263:161)
-    return {distance,frame:a.frame??[6,7,8,7][Math.floor(distance/12)%4]}
+    if(!a.travel)return {distance:0,lift:0}
+    // The sheet's eight leap beats compress to plant, reach and recovery.
+    // Use distance for stride phase so slower approaches shorten the cadence.
+    const length=a.limb?263:161
+    const distance=length*ease(a.travel===1?1-u:u)
+    // End each approach on a planted beat. No airborne pose at either
+    // end of the leap, at the final short step, or on reversing the route.
+    const jump=a.bound && distance>5 && distance<82
+    const steps=a.limb?8:4
+    const beat=!a.bound?distance/length*steps:
+      distance>=82?2*(distance-82)/(length-82):
+      jump?(distance-5)/77:0
+    const phase=beat%1
+    const progress=a.travel===1?1-phase:phase
+    const flight=Math.min(1,Math.max(0,(progress-.13)/.74))
+    const lift=(jump?20:a.limb?1.5:4)*4*flight*(1-flight)
+    const frame=distance<5?4:progress<.24?7:progress<.57?8:progress<.84?6:7
+    return {distance,frame,lift,pitch:jump?-.27*Math.sin(progress*2*Math.PI):0}
   }
 })
 
@@ -68,6 +92,81 @@ function stamp(c,image,i,scale){
   const [x,y,w,h,u,v]=frames[i]
   c.drawImage(image,x,y,w,h,(x-u)*scale,(y-v)*scale,w*scale,h*scale)
 }
+// Separate the plume from the back on the already transparent visitor
+// sheet. Bounds and pivots are in native pixels relative to the paw anchor.
+// A small overlap under the rump keeps fur continuous at the joint.
+const plumes=[
+  [-48,-82,'M-190 -310H10V-170Q-95 -132 -51 -18L-190 -30Z'],
+  [-92,-72,'M-240 -300H-40V-145Q-116 -120 -86 -27L-240 -20Z'],
+  [-101,-76,'M-240 -300H-50V-159Q-134 -118 -97 -25L-240 -20Z'],
+  ...Array(3).fill([-98,-81,'M-340 -196H-106L-92 -48H-340Z'])
+]
+const plumeCache=new WeakMap()
+function squirrelStamp(c,image,i,scale,t,s){
+  let poses=plumeCache.get(image)
+  if(!poses){poses=[];plumeCache.set(image,poses)}
+  const [x,y,w,h,u,v]=frames[i]
+  const [px,py,path]=plumes[i-3]
+  if(!poses[i]){
+    const mask=new Path2D(path)
+    poses[i]=[true,false].map(tail=>{
+      const tile=document.createElement('canvas')
+      tile.width=w;tile.height=h
+      const g=tile.getContext('2d')
+      g.translate(u-x,v-y)
+      g.drawImage(image,x,y,w,h,x-u,y-v,w,h)
+      g.globalCompositeOperation=tail?'destination-in':'destination-out'
+      if(!tail)g.translate(-10,0)
+      g.fill(mask)
+      return tile
+    })
+  }
+  const [tail,body]=poses[i]
+  const flick=Math.max(0,Math.sin(t*2.31+s.x))**6
+  const turn=s.travel?.045*Math.sin(t*12):.033*Math.sin(t*3.7)+.12*flick*Math.sin(t*13)
+  c.save()
+  c.scale(scale,scale)
+  c.save()
+  c.translate(px,py)
+  c.rotate(turn)
+  c.drawImage(tail,x-u-px,y-v-py)
+  c.restore()
+  c.drawImage(body,x-u,y-v)
+  c.restore()
+}
+
+// Blend only the short weight transfer between stationary painted poses.
+// Compose on transparent pixels so the bark never bleeds through the torso.
+let transferTile,poseTile
+function settle(c,image,s,t,seed){
+  const scale=s.limb?.166:.19
+  const duration=.095
+  const last=!s.travel && s.elapsed<duration && red.sample(seed,s.start-.001)
+  if(!last || last.frame===9 || last.frame===s.frame || last.travel)
+    return squirrelStamp(c,image,s.frame,scale,t,s)
+  if(!transferTile){
+    transferTile=document.createElement('canvas')
+    transferTile.width=256
+    transferTile.height=160
+    poseTile=transferTile.cloneNode()
+  }
+  const g=transferTile.getContext('2d')
+  g.reset()
+  const u=ease(s.elapsed/duration)
+  const layer=poseTile.getContext('2d')
+  // Merge tail and body first. Additive blending of overlapping fur
+  // would otherwise leave a bright seam across the haunch.
+  for(const pose of [last,s]){
+    layer.reset()
+    layer.setTransform(2,0,0,2,128,140)
+    squirrelStamp(layer,image,pose.frame,scale,t,pose)
+    g.globalAlpha=pose===last?1-u:u
+    g.globalCompositeOperation='lighter'
+    g.drawImage(poseTile,0,0)
+  }
+  c.drawImage(transferTile,-64,-70,128,80)
+}
+
 export function groveActors(image,turn,seed,t,acorn){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
   if(bird)actors.nest=c=>{
@@ -78,32 +177,54 @@ export function groveActors(image,turn,seed,t,acorn){
   if(s)actors.squirrel=c=>{
     const d=s.distance
     if(s.limb){
-      c.translate(s.x+d,103-.69*d)
-      c.rotate(-.6)
+      c.translate(s.x+d,140-.72*d)
+      c.rotate(-Math.atan(.72))
     }else{
       // Upper edge of the nearest raised root.
       c.clip(new Path2D('M370 400H716V605L624 581L581 581L525 593L474 580L370 529Z'))
-      c.translate(s.x-d,582+.003*d*d)
+      c.translate(s.x-d,582+5*ease(Math.max(0,(555-s.x)/21))+.003*d*d)
       c.rotate(-Math.atan(.006*d))
     }
     const sign=(s.returning || s.travel===-1?-1:1)*(s.limb?-1:1)
     const sizeFactor=resident(seed,'oak','red',971).scale
     c.scale(sign*sizeFactor,sizeFactor)
-    c.fillStyle='rgba(29,17,6,.46)'
+    c.fillStyle='rgba(29,17,6,'+(.46/(1+s.lift*.18))+')'
     c.beginPath()
     c.ellipse(0,0,24,4,0,0,Math.PI*2)
     c.fill()
+    c.translate(0,-s.lift)
+    const pulse=Math.sin(s.elapsed*16)*Math.sin(s.elapsed*5)
+    // Dip from the haunches for a bite or two short raking strokes.
+    const nod=s.bury?.062*pulse:s.frame===3?.022*pulse:s.frame===5?.028*Math.sin(t*5):0
+    c.rotate((s.pitch||0)+nod)
     if(s.frame===9){
       const size=s.limb?60:69
       c.globalAlpha=.91
       c.drawImage(turn,-size*.5,-size*.83,size,size)
-    }else stamp(c,image,s.frame,s.limb?.166:.19)
-    if(s.gather && acorn){
+    }else settle(c,image,s,t,seed)
+    if((s.gather || s.store || s.bury) && acorn){
       // Muzzle and forepaw contacts relative to each painted ground anchor.
-      const [x,y]=s.frame===5?[37,-4]:s.frame===4?[36,-26]:[16,-23]
-      c.translate(x,y)
+      const reach=ease(Math.min(1,s.elapsed/.095))
+      let x=37,y=-4
+      if(s.frame===4){
+        x=s.store?16+20*reach:37-reach
+        y=s.store?-23-3*reach:-4-22*reach
+      }else if(s.frame===3){
+        x=36-20*reach
+        y=-26+3*reach
+      }else if(s.bury){
+        x=36+reach
+        y=-26+22*reach
+      }
+      const depth=s.bury?ease(Math.min(1,s.elapsed/(s.end-s.start)*1.5)):0
+      if(s.bury){
+        c.beginPath()
+        c.rect(24,-38,26,38)
+        c.clip()
+      }
+      c.translate(x,y+depth*10)
       c.rotate(-.55)
-      c.globalAlpha=s.frame===5?Math.min(1,s.elapsed*4):
+      c.globalAlpha=s.store || s.bury?1:s.frame===5?Math.min(1,s.elapsed*4):
         s.frame===3?Math.min(1,(s.end-t)*3):1
       c.drawImage(acorn,-5.4,-5,11.2,10)
     }

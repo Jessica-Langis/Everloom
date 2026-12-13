@@ -42,3 +42,28 @@ test('year of departures respects shelter, oak fruit, nest season and route capa
   }
   assert.ok(quiet>10000 && nuts>0 && nests>0)
 })
+
+test('root fork bound has grounded ends and reversible lift',()=>{
+  const [out,back]=red.plan(1,10266).filter(a=>a.travel)
+  let highest=0
+  for(let i=1;i<100;i++){
+    const pose=(a,u)=>red.sample(1,a.start+(a.end-a.start)*u)
+    const a=pose(out,i/100),b=pose(back,1-i/100)
+    assert.ok(Math.abs(a.lift-b.lift)<.0001)
+    assert.ok(a.lift>=0 && a.lift<=20)
+    if(a.distance<5)assert.equal(a.lift,0)
+    highest=Math.max(highest,a.lift)
+  }
+  assert.ok(highest>19)
+})
+
+test('only a gathered nut can be buried and the branch remains a climbing route',()=>{
+  const plan=red.plan(1,10272)
+  const i=plan.findIndex(a=>a.bury)
+  assert.ok(i>1 && plan[i-2].gather && plan[i-1].store)
+  assert.equal(plan[i].limb,false)
+  const branch=red.plan(1,10271)
+  assert.ok(branch.some(a=>a.travel && a.limb))
+  assert.ok(branch.every(a=>!a.bury && !a.bound))
+  assert.deepEqual(red.plan(1,10272),plan)
+})

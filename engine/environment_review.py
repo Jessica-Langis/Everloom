@@ -13,7 +13,8 @@ target.write_text(prefix+"""
   const samples=[
     ['Spring mist',255720],['Summer wind',878960],['Autumn clearing',1560380],
     ['Winter snow',2062835],['Regrowth',3450395],['Doe visit',129],
-    ['Gathering',1375717],['Nesting',260336.6]
+    ['Gathering',1375720.9],['Nesting',260336.6],
+    ['Root bound',1375717],['Oak limb',1376382.4],['Burying',1376503.8]
   ]
   const names=['Tapestry','Coast','Homestead','Grove']
   const centres=[[.52,.45],[.45,.44],[.22,.22],[.56,.23]]
@@ -22,6 +23,10 @@ target.write_text(prefix+"""
     pick=location.hash==='#mist'?0:1
     level=1
     zoom=false
+    elapsed=samples[pick][1]*1000
+  }
+  if(location.hash==='#squirrel'){
+    pick=8
     elapsed=samples[pick][1]*1000
   }
   let prev=performance.now(),dirty=true
@@ -36,7 +41,7 @@ target.write_text(prefix+"""
     controls.replaceChildren()
     times.replaceChildren()
     dirty=true
-    const [x,y]=level===3 && pick>=6 ? (pick===6?[.33,.59]:[.215,.23]) : centres[level]
+    const [x,y]=level===3 && pick>=6 ? (pick===7?[.215,.23]:pick===9?[.35,.21]:[.32,.594]) : centres[level]
     canvas.style.transform=zoom?'translate('+((.5-x)*240)+'%,'+((.5-y)*240)+'%) scale(2.4)':''
     function button(parent,label,on,action){
       const el=document.createElement('button')
