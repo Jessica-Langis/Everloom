@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     for seed in [1,3,8]:
         changes=page.evaluate('s=>turnChanges(s)',seed)
         assert all(0<=value<.06 for value in changes),changes
-    for seed,t,visible in [(1,120,False),(1,125,True),(1,129,True),(1,133.8,True),(1,136,True),(1,139.9,False),(1,141,False),(3,85,True),(8,122.2,True),(8,130,True),(8,143,True)]:
+    for seed,t,visible in [(1,120,False),(1,125,True),(1,129,True),(1,133.45,True),(1,133.8,True),(1,136,True),(1,139.9,False),(1,141,False),(3,85,True),(8,122.2,True),(8,130,True),(8,143,True)]:
         count=page.evaluate('([t,s])=>checkDoe(t,2,s)',[t,seed])
         print(t,count,flush=True)
         assert (count>0)==visible

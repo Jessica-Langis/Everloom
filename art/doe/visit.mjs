@@ -26,7 +26,7 @@ export const yardDoe=excursionEngine({
       stay('graze',4+ctx.random()*4)
     }
     move(turn)
-    stay('turn',1.65)
+    stay('turn',.92)
     move(12)
   },
   pose(a,u){

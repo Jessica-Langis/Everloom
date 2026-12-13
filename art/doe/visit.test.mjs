@@ -37,3 +37,15 @@ test('review bookmarks cover a moving pass, grazing and a complete rest',()=>{
   for(const [seed,path] of [[3,'walk turn walk'],[1,'walk graze walk turn walk'],[8,'walk settle rest rise walk turn walk']])
     assert.equal(yardDoe.plan(seed,0).slice(1).map(a=>a.kind).join(' '),path)
 })
+
+test('each visit has one short turn between opposite walking directions',()=>{
+  for(const seed of [1,3,8]){
+    const plan=yardDoe.plan(seed,0)
+    const turns=plan.filter(a=>a.kind==='turn')
+    assert.equal(turns.length,1)
+    const [turn]=turns
+    assert.ok(turn.end-turn.start<1)
+    assert.equal(yardDoe.sample(seed,turn.start-.01).returning,false)
+    assert.equal(yardDoe.sample(seed,turn.end+.01).returning,true)
+  }
+})
