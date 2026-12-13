@@ -1,3 +1,4 @@
+import {paintGrass} from './grass.mjs'
 import {waterPainter} from './water.mjs'
 import {doePainter} from '../art/doe/paint.mjs'
 import {views} from './destinations.mjs'
@@ -34,11 +35,12 @@ export async function loadPaintings() {
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
   const paintWater=waterPainter(art.water)
-  const state={paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
+  const grass=[0,1,2,3].map(paintGrass)
+  const state={yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
-  const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater)
+  const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater,grass[3])
   const textile=tapestryMotion(art.coast,paintWater)
   const motion=coastMotion(art.fold,paintWater)
   let transition
@@ -46,6 +48,12 @@ export function renderer(canvas,art) {
     if(index===0){
       ctx.drawImage(art.coast,0,0,800,450)
       textile(ctx,scene)
+      if(!scene.tapestryLayer){
+        ctx.save()
+        clothInterior(ctx)
+        grass[0](ctx,scene.seconds,800,450)
+        ctx.restore()
+      }
       if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
       if(scene.growth) ctx.drawImage(assets.growth,406,297,13,9)
     } else {
@@ -63,6 +71,7 @@ export function renderer(canvas,art) {
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
+      if(!scene.coastLayer)grass[1](target,scene.seconds,800,450)
       if(target!==ctx)ctx.drawImage(target.canvas,0,0,800,450)
       if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
       if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)

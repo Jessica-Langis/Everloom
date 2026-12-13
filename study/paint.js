@@ -74,6 +74,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       // The occluder includes painted soil. Keep its registration fixed.
       ctx.drawImage(verge,-6,162,812,293)
       ctx.restore()
+      if(front)state.yardGrass?.(ctx,t,800,450)
     }
     if (mix>0) {
       ctx.save()

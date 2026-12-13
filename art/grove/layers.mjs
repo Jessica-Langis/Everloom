@@ -23,7 +23,7 @@ export const grove={
   }
 }
 
-export function grovePainter(c,base,atlas,paintWater){
+export function grovePainter(c,base,atlas,paintWater,grass){
   const water=woodlandWater(base,paintWater)
   const stream=new Path2D(grove.stream),pool=new Path2D(grove.pool)
   const slots=Object.fromEntries(Object.entries(grove.slots).map(([k,v])=>[k,new Path2D(v)]))
@@ -52,6 +52,7 @@ export function grovePainter(c,base,atlas,paintWater){
       const {t,weather,seed,only}=environment
       water(c,t,Math.min(1,weather.gust(566)),only)
       understory(c,atlas,t,weather,only)
+      if(!only)grass?.(c,t,base.width,base.height)
       if(!only||only==='fall')shedding(c,t,seed)
     }
     if(current){
