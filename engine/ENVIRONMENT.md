@@ -129,3 +129,15 @@ seven seconds, spatial coverage, clear foreground and stable camera returns.
 Leaf development increases branch response and grass flex. The extra grass
 response tapers during the strongest gusts. Root coordinates, weather timing,
 site exposure, painted backgrounds and wildlife articulation are unchanged.
+
+### Master Tapestry • pasture above the cottage
+
+The warm grass and sheep behind the oak passed the same pigment selection
+as foliage. The master now samples individual tufts inside the two crowns
+and ridge trees, with smaller woven tips along the open edges. The original
+plate, wind model and other three canopy maps are unchanged.
+
+Run `python3 engine/oak_test.py index.html` to isolate both tree layers
+during 40 gust samples. The creek, hillside and trunk probes must stay
+transparent while crown pixels vary. The review hash #oak opens the same
+area with the rest of the environmental effects running.

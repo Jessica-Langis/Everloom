@@ -35,6 +35,12 @@ target.write_text(prefix+"""
     pick=location.hash==='#buck'?12:11
     elapsed=samples[pick][1]*1000
   }
+  if(location.hash==='#oak'){
+    level=0
+    pick=1
+    centres[0]=[.485,.52]
+    elapsed=samples[pick][1]*1000
+  }
   let prev=performance.now(),dirty=true
   nav.style.cssText='top:2%;bottom:auto;padding:5px 9px;font-size:14px;max-height:35vh;overflow:auto'
   nav.replaceChildren()
