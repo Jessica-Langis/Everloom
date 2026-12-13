@@ -16,6 +16,15 @@ profileCtx.drawImage(art.buck,0,0)
 for(const [x,y] of [[79,26],[82,31],[88,32]]){
   if(profileCtx.getImageData(x,y,1,1).data[3]<200)throw Error('Missing buck face '+[x,y])
 }
+// At four texels per local unit the joint is at (40,44). Feather
+// only the buried top. The load-bearing core must never show terrain.
+for(const coat of [null,art.buck])for(const rear of [true,false])for(const far of [true,false]){
+  const tile=legPaint(art.doe,rear,far,true,coat)
+  const paint=tile.getContext('2d')
+  const alpha=y=>paint.getImageData(40,44+y*4,1,1).data[3]
+  if(alpha(-6)>60 || alpha(-4)>=alpha(-2))throw Error('Hard upper leg edge')
+  for(let y=0;y<19;y++)if(alpha(y)<250)throw Error('Transparent upper leg '+y)
+}
 const draw=renderer(canvas,art)
 const context=canvas.getContext('2d')
 const blank=document.createElement('canvas')

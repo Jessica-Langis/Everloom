@@ -33,7 +33,7 @@ export function doeJoints(rear,far,distance,amount,facing=1,spread=0){
 
 // Cache pigments in the limb's own coordinates. The same marks rotate with
 // every step, even when the world clock is scrubbed backwards.
-function legPaint(atlas,rear,far,upper){
+function legPaint(atlas,rear,far,upper,buck){
   const canvas=document.createElement('canvas')
   canvas.width=80
   canvas.height=148
@@ -53,11 +53,12 @@ function legPaint(atlas,rear,far,upper){
   c.clip(path)
   c.globalAlpha=upper ? .83 : .55
   // Sample the original haunch or shoulder, avoiding the belly and paper.
-  c.drawImage(atlas,rear ? 11 : 42,30,14,15,-w-1,-8,2*w+2,32)
+  if(buck && upper)c.drawImage(buck,rear?9:44,35,14,14,-w-1,-8,2*w+2,32)
+  else c.drawImage(atlas,rear ? 11 : 42,30,14,15,-w-1,-8,2*w+2,32)
   c.globalAlpha=1
   const light=c.createLinearGradient(0,-4,0,23)
   light.addColorStop(0,'#5c331d00')
-  light.addColorStop(.52,'#f8ce8430')
+  light.addColorStop(.52,upper?'#f8ce8416':'#f8ce8430')
   light.addColorStop(.9,'#48271345')
   light.addColorStop(1,'#e8bc7c30')
   c.fillStyle=light
@@ -65,13 +66,15 @@ function legPaint(atlas,rear,far,upper){
   c.lineWidth=.48
   for(let i=0;i<90;i++){
     const x=w*Math.sin(i*8.21),y=(i*7.37)%29-6
+    if(upper)c.globalAlpha=.14+.59*Math.min(1,Math.max(0,y/18))
     c.strokeStyle=i%3 ? '#ffdda248' : '#47281852'
     c.beginPath()
     c.moveTo(x,y)
     c.quadraticCurveTo(x-.24,y+.8,x*.86,y+1.85)
     c.stroke()
   }
-  c.strokeStyle='#45291566'
+  c.globalAlpha=1
+  c.strokeStyle=upper?'#45291528':'#45291566'
   c.lineWidth=.68
   c.stroke(path)
   if(far){
@@ -80,13 +83,25 @@ function legPaint(atlas,rear,far,upper){
   }
   c.restore()
   if(upper){
-    const fade=c.createLinearGradient(0,-8,0,9)
+    // Fade only the portion buried inside the coat. The visible upper
+    // leg must be solid before it crosses the lower edge of the body.
+    const fade=c.createLinearGradient(0,-7,0,0)
     fade.addColorStop(0,'transparent')
-    fade.addColorStop(.55,'#0007')
+    fade.addColorStop(.28,'#0002')
+    fade.addColorStop(.74,'#000d')
     fade.addColorStop(1,'black')
     c.globalCompositeOperation='destination-in'
     c.fillStyle=fade
     c.fillRect(-10,-11,20,37)
+    // A narrow feather around the inside of the joint, tapering away
+    // before the exposed portion. Keep the centre of the leg opaque.
+    for(const side of [-1,1]){
+      const edge=c.createLinearGradient(side*(w-3),-1,side*(w+1),-4)
+      edge.addColorStop(0,'black')
+      edge.addColorStop(1,'transparent')
+      c.fillStyle=edge
+      c.fillRect(-10,-11,20,37)
+    }
   }
   return canvas
 }
@@ -99,11 +114,11 @@ function bone(c,paint,x,y,endX,endY){
   c.restore()
 }
 
-export function doeLegPainter(atlas){
+export function doeLegPainter(atlas,buck=null){
   const paints=new Map()
   return (c,rear,far,distance,amount,facing=1,spread=0)=>{
     const key=2*Number(rear)+Number(far)
-    if(!paints.has(key))paints.set(key,[legPaint(atlas,rear,far,true),legPaint(atlas,rear,far,false)])
+    if(!paints.has(key))paints.set(key,[legPaint(atlas,rear,far,true,buck),legPaint(atlas,rear,far,false)])
     const [upper,lower]=paints.get(key)
     const j=doeJoints(rear,far,distance,amount,facing,spread)
     c.save()

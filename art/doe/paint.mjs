@@ -18,6 +18,30 @@ export function doePainter(atlas,buck){
   }
 }
 
+const jointCoats=new WeakMap()
+function jointCoat(atlas,poses){
+  if(jointCoats.has(atlas))return jointCoats.get(atlas)
+  // Soften the two cut ends over the far legs only. The rest of each
+  // original pose, including the grazing muzzle, remains untouched.
+  const coat=document.createElement('canvas')
+  coat.width=atlas.width
+  coat.height=atlas.height
+  const g=coat.getContext('2d')
+  g.drawImage(atlas,0,0)
+  g.globalCompositeOperation='destination-out'
+  for(const [,,,,u,v] of poses.slice(0,6)){
+    for(const [x,y,r] of [[-17,-40,8],[18,-36,7]]){
+      const blend=g.createRadialGradient(u+x,v+y,1,u+x,v+y,r)
+      blend.addColorStop(0,'#000a')
+      blend.addColorStop(1,'transparent')
+      g.fillStyle=blend
+      g.fillRect(u+x-r,v+y-r,2*r,2*r)
+    }
+  }
+  jointCoats.set(atlas,coat)
+  return coat
+}
+
 function deerPainter(atlas,buck,role){
   const young=role==='fawn'
   function dapples(c,back){
@@ -34,10 +58,11 @@ function deerPainter(atlas,buck,role){
     }
     c.restore()
   }
-  const doeLeg=doeLegPainter(atlas)
+  const doeLeg=doeLegPainter(atlas,buck)
   const poses=doeCells.map(([x,y,r,b,u,v],i)=>
     [i*120,0,r-x,b-y,i*120+u-x,v-y])
-  const clip=(ids,ms)=>wildlifeClip(atlas,ids.map((id,i)=>[...poses[id],ms[i]??ms[0]]))
+  const coat=buck?atlas:jointCoat(atlas,poses)
+  const clip=(ids,ms)=>wildlifeClip(coat,ids.map((id,i)=>[...poses[id],ms[i]??ms[0]]))
   // Round off only the two clipped leg ends. Keep the muzzle clear when
   // browsing, and keep the original plate and the belly between them intact.
   const joins=new Path2D('M-60 -110H65V12H34L32 -47 Q30 -44 27 -42 Q21 -36 10 -37 C-4 -36 -9 -40 -15 -42 Q-22 -38 -29 -42 H-60Z')

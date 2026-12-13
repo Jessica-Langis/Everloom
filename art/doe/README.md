@@ -62,3 +62,13 @@ seasonal year. No additional save fields, births or maturation model.
 Run `node --test art/doe/*.test.mjs` for route and articulation checks.
 This first increment covers walking, listening, turning and following.
 It does not yet include rubbing, nursing, bounding or juvenile rest.
+
+### Shoulder and haunch joins
+
+The upper-leg fade now ends at the joint centre. The earlier fade extended
+nine local units down the leg, exposing the painting through the thigh.
+Side feathering tapers into a solid core. The buck samples its own painted
+shoulder and haunch. The doe and fawn share one cached copy of their atlas
+with soft edges over the far legs in the six standing and grazing crops.
+The original PNGs, stride solver, hoof positions and turn timing are unchanged.
+The packaged browser test checks the opacity ramp and core on both coats.
