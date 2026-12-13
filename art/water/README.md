@@ -41,3 +41,7 @@ The Master Tapestry uses the same overlapping reflection panels as the
 Coast along its surveyed tributary and estuary. The woven thread highlights
 remain the fine detail. Ocean swell height increases by 8% at this scale
 with unchanged timing. Check the tributary at the bridge and reed beds.
+
+The Homestead horizon reuses the breaker row in the sea beyond the gate.
+A fine broken foam line follows each crest. Sizes decrease from 15 to 6
+yard units toward the horizon. Inspect the sea stacks and headlands at zoom.

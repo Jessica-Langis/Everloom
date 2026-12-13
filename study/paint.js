@@ -55,6 +55,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
     const mix = depth*depth*(3-2*depth)
     if (mix<1) {
       ctx.drawImage(yard,0,0,800,450)
+      state.paintWater?.(ctx,t,'horizon')
       state.paintDoe?.(ctx,state.conditions)
       if(state.roof) ctx.drawImage(assets.damage,373,104,80,60)
       if(state.growth) {

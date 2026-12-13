@@ -231,6 +231,7 @@ function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
     const mix = depth*depth*(3-2*depth)
     if (mix<1) {
       ctx.drawImage(yard,0,0,800,450)
+      state.paintWater?.(ctx,t,'horizon')
       state.paintDoe?.(ctx,state.conditions)
       if(state.roof) ctx.drawImage(assets.damage,373,104,80,60)
       if(state.growth) {
@@ -2825,6 +2826,11 @@ function waterPainter(atlas){
       [6,1217,240,26,13],[6,1238,256,20,14],[6,1102,281,15,9],
       [6,1055,305,36,16],[5,1050,321,42,9]
     ],
+    // Distant sea through the gate. Centres avoid stacks and headlands.
+    horizon:[[1,155,156,6,1.4],[1,180,157,8,1.6],[1,166,160,9,2],
+      [1,183,163,9,2],[1,211,167,10,2.2],[1,197,169,11,2.3],
+      [1,224,171,14,2.5],[1,233,174,10,2.6],[1,211,175,13,2.7],
+      [1,256,179,14,2.8],[1,229,181,15,3],[1,218,184,12,3]],
     puddle:[[4,698,418,42,12],[3,723,421,48,15],[3,770,407,62,20],
       [4,780,423,56,15],[4,739,412,45,13]],
     creek:[[5,1043,438,28,6],[5,1005,455,26,13],[5,1014,464,21,8],
@@ -2835,7 +2841,7 @@ function waterPainter(atlas){
       [3,1433,626,87,91],[3,1478,689,115,76],[4,1551,619,101,91],
       [4,995,694,124,57],[4,1137,744,99,61]]
   }
-  const strength={cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
+  const strength={horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
   return (c,t,name,runs)=>{
     c.save()
     const opacity=c.globalAlpha*strength[name]
@@ -2859,6 +2865,25 @@ function waterPainter(atlas){
     }
     patches[name].forEach(([row,x,y,w,h],i)=>{
       if(name==='cloth' && row===0)return stamp(row,x,y,w,h*1.08,i,1.07)
+      if(name==='horizon'){
+        // Link the fine foam line to the breaking panel at this distance.
+        stamp(row,x,y,w,h,i)
+        const phase=i*2.39+row
+        const cycle=t/(periods[row]*(1+.17*Math.sin(phase)))+phase
+        const u=cycle-Math.floor(cycle)
+        const crest=Math.sin(Math.PI*u)**2
+        const left=x-w*(.29+.1*u), top=y+h*(u-.5)*.49
+        c.strokeStyle='#fff5dc'
+        c.globalAlpha=opacity*.81*crest
+        c.lineWidth=h*.21
+        c.beginPath()
+        c.moveTo(left,top)
+        c.lineTo(left+w*.29*crest,top-.12)
+        c.moveTo(left+w*.34,top)
+        c.lineTo(left+w*(.34+.19*crest),top+.08)
+        c.stroke()
+        return
+      }
       if(row<5)return stamp(row,x,y,w,h,i)
       // Two overlapping streams descend past each lip. Reset at zero opacity.
       for(let j=0;j<2;j++){

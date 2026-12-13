@@ -22,7 +22,7 @@ function layers(name,t){
   return marks
 }
 test('painted water samples valid panels and resumes at world time',()=>{
-  for(const name of ['cloth','coast','puddle','creek','pond']){
+  for(const name of ['cloth','coast','horizon','puddle','creek','pond']){
     const first=layers(name,0)
     assert.notDeepEqual(first,layers(name,86400.23))
     for(let i=0;i<75;i++)layers(name,i*.33)
