@@ -1,4 +1,4 @@
-"""Check canopy motion and seek stability in the packaged application."""
+"""Check canopy and atmospheric motion and seek stability in the packaged application."""
 from pathlib import Path
 from shutil import which
 import sys
@@ -32,6 +32,28 @@ window.verifySite=i=>{
     morningBanks(ctx,i,t,.76,0)
     return shot()
   }
+  function air(t){
+    ctx.reset()
+    ctx.scale(2.4,2.4)
+    if(!i)clothInterior(ctx)
+    ctx.scale(4/3,4/3)
+    const s=sceneAt(t)
+    paintAtmosphere(ctx,i,s,coastalWeather(s.seconds))
+    if(!ctx.imageSmoothingEnabled || ctx.globalAlpha!==1 || Math.abs(ctx.getTransform().a-3.2)>.001)throw Error('air state')
+    return shot()
+  }
+  const start=[883084,253834,1499898,875521][i]
+  const lit=air(start),shaded=air(start+10)
+  let changed=0
+  for(let p=0;p<lit.length;p++){
+    const x=p%1920,y=Math.floor(p/1920)
+    if(!i && (x<50||y<66||x>1870||y>1014) && (lit[p]||shaded[p]))throw Error('air border')
+    if(Math.abs((lit[p]>>>24)-(shaded[p]>>>24))>10)changed++
+  }
+  if(changed<5000)throw Error('atmosphere motion '+[i,changed])
+  const wrap=Math.ceil((start+6)/38)*38-6
+  const l=air(wrap-.001),r=air(wrap+.001)
+  if(l.some((v,j)=>Math.abs((v>>>24)-(r[j]>>>24))>6))throw Error('cloud seam '+i)
   const early=fog(255721),later=fog(255728)
   let drift=0,extent=0
   for(let p=0;p<early.length;p++){
@@ -56,7 +78,7 @@ window.verifySite=i=>{
   render(i,sceneAt(2062835))
   render(i,sceneAt(878960))
   if(shot().some((v,j)=>v!==before[j]))throw Error('seek '+i)
-  return moved
+  return {moved,changed}
 }
 </script>"""
 with sync_playwright() as pw:

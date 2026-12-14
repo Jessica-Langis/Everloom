@@ -15,7 +15,7 @@ Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The reg
 | Grove A and B, water ZIP | Archive only. |
 | Autumn Leaves and Seeds | First acorn isolated. Seven subsequent poses and other rows unshipped. |
 | Oak Branch, Ferns and Understory, Ivy and Climbing Vegetation | New references pending isolation. Current canopy, understory and aging remain active. |
-| Clouds, Seasonal Weather, Wilderness Atmosphere, Water & Reflections | New references pending comparison against shared weather, local lighting and existing flow. |
+| Clouds, Seasonal Weather, Wilderness Atmosphere, Water & Reflections | Clouds, Seasonal Weather and Wilderness Atmosphere used as [lighting and mist references](../engine/ENVIRONMENT.md). Water & Reflections remains pending. |
 | Red Squirrel, Eastern Gray Squirrel | Red used for motion reference. Existing transparent poses now have separate tail motion. Gray needs a separate territory decision. |
 | Buck | Walking profile and antlers in Homestead review. The fawn adapts the doe artwork. See art/doe/README.md. |
 | Chickadee | [Homestead gate and wall](bird/README.md) plus ridge, oak lining, incubation visits, feeding and first flight. Visual acceptance pending. |

@@ -1,3 +1,4 @@
+import {paintAtmosphere} from './atmosphere.mjs'
 import {coastalWeather} from '../study/weather.js'
 
 // Outer foliage only. Locations and crown radii in grass survey coordinates.
@@ -218,6 +219,7 @@ function forestFloor(c,view,env,botany){
 function localAir(c,view,scene,front){
   const {environment:env,seconds:t}=scene
   const site=env.sites[view],alpha=c.globalAlpha
+  paintAtmosphere(c,view,scene,front)
   const [x,y]=[[278,260],[320,268],[258,254],[324,151]][view]
   const clear=1-front.cover(x*4/3,y*4/3)
   const light=env.bright*(.24+.76*clear)+env.clearing*.42

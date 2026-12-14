@@ -143,3 +143,69 @@ transparent while crown pixels vary. The review hash #oak opens the same
 area with the rest of the environmental effects running.
 
 The #grass review starts on the lower Master meadow. A second wind ripple increases flex above seven survey units in the foreground only. The seasonal wind clock, terrain pixels and roots stay fixed.
+
+## Atmospheric depth • observation study
+
+The Clouds, Seasonal Weather and Wilderness Atmosphere sheets informed the
+colour and placement of the new light and vapour. The renderer uses three
+cached transparent masks and up to ten tinted brushes. No reference panels or new paintings are
+embedded. The moving masks in atmosphere.mjs use the same 600-unit survey
+as the canopy. The tapestry clips the pass inside the woven border and
+reduces its strength. No ground, trunk or architecture pixels are displaced.
+
+Sunlight filters through selected openings, warming in low light and
+autumn. Three patches of shade per painting follow the shared coastal
+front over surveyed slopes. Each passes out of view before the weather
+clock wraps. Thin strands drift at two speeds near damp ground and water,
+in addition to the existing morning banks. Soil moisture and local wind
+affect density. The winter tint follows the bare oak and local frost.
+These are painted suggestions of depth. The light does not trace individual
+branches or cast physical shadows from animals.
+
+Build the separate study from the portable application.
+
+```sh
+python3 engine/observation_review.py index.html /tmp/everloom/observe/index.html
+```
+
+The Director row starts on the tapestry two seconds before the first
+decision, after advancing the normal opening hold in a seed 1 world.
+The four links #owl, #fox, #frog and #fledge allow autonomous travel.
+The Atmosphere row pins the view while time advances. Try #tapestry for
+moving shade, #mist for the spring estuary, #yard for autumn light,
+#grove for summer sun and #winter for cold pond vapour. Replay resets
+the study clock. M or a tap on the painting toggles the controls. The
+study never starts the application, opens its save or installs a worker.
+
+Use engine/atmosphere.test.mjs for seasonal and clock boundaries and
+engine/environment_browser_test.py for independent layer motion, front
+wrap, border clipping, canvas state and reproducibility after travel.
+
+### Review results
+
+The first atmosphere pass drew separate warm and cool textures with
+filtering. Two samples showed slower median frames on the Tapestry and
+Grove. The final pass tints each mask only on a pigment change and draws
+it once, with nearest sampling confined to these feathered marks. The
+larger masks keep the two-millisecond front seam check within its original
+six alpha levels. The isolated layer measured 1.2–1.8 ms per draw across
+the four views in a warmed software canvas, down from about 4–5 ms.
+
+Short 1080p frame intervals in milliseconds, median / p95 / maximum.
+Use the engine/pacing_test.py sampling procedure with seed 1 and starting
+age 875521000 ms for summer sunlight. Chromium 156, 30 warmup frames and
+120 intervals per view, published build first. The renderer was sampled
+in a fixed view, outside automatic travel.
+
+| View | 3968ffe | Observation build |
+|---|---|---|
+| Tapestry | 50.0 / 100.0 / 200.0 | 50.0 / 50.1 / 83.4 |
+| Coast | 50.1 / 100.0 / 250.0 | 50.0 / 66.6 / 83.3 |
+| Homestead | 33.4 / 50.0 / 66.7 | 33.4 / 50.1 / 83.3 |
+| Grove | 33.3 / 33.4 / 66.7 | 33.3 / 50.0 / 116.7 |
+
+Cloud timing varies. The higher Grove p95 merits a longer target-PC check.
+All 73 Node checks, twelve routes, environmental probes, nine study choices,
+offline reload, save recovery, update protection and byte comparisons passed.
+Side-by-side captures covered all four scenes. Owner review and long
+endurance runs remain open.

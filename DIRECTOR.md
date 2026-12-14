@@ -21,3 +21,7 @@ Tap the artwork or press M to reveal controls. Select any destination by name or
 ## Verification
 
 Run engine/core.test.mjs and engine/encounters.test.mjs with Node and engine/navigation_test.py with Chromium. Check all ordered pairs, quiet holds, unavailable art, repeated routes, cooldowns, interrupted requests, shared scene identity, exact arrivals and manual override. Additional levels and unrelated landmarks use synthetic entries for policy tests until art exists. Long-session observation and artistic acceptance remain separate.
+
+The [observation study](engine/ENVIRONMENT.md#atmospheric-depth--observation-study) replays four decisions in isolation. Try #owl to see the camera reach the Grove before the owl arrives and stay during its departure. Try #fox to watch the gate and the nearby rabbit. These are selected moments from seed 1. The normal application opens on the viewer's own clock.
+
+In a dusk simulation, seeds 1–6 each ran for 7,500 world seconds starting at second 37,500, at half-second steps. The Grove was settled for 50 of 60 airborne owl samples, up from 34 of 60 at 3968ffe. Automatic destination changes rose from 1,425 to 1,492 over the six runs. The sample counts include multiple moments in one flight. Daytime pacing and owner acceptance remain separate checks.
