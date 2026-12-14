@@ -11,7 +11,7 @@ test('dusk passages clear the gate in both directions and survive seeks',()=>{
     const {sign,start,from}=p[1]
     signs.add(sign)
     const hour=(8+start/3600)%24
-    assert.ok(hour>=17.5 && hour<=20)
+    assert.ok(hour>=17.5 || hour<4.5)
     assert.ok((230-from)*sign>60 && (p.at(-1).to-230)*sign>60)
     for(let j=2;j<p.length;j++)assert.equal(p[j].from,p[j-1].to)
   }

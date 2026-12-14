@@ -1,3 +1,4 @@
+import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
 import {wildlife} from './ecology.mjs'
@@ -30,6 +31,7 @@ export function observe(world) {
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.environment=environmentAt(scene)
+  scene.sky=nightSky(scene)
   return scene
 }
 
