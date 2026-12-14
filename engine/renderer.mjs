@@ -1,3 +1,4 @@
+import {groundPainter} from './ground.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
 import {foxPainter} from '../art/fox/paint.mjs'
 import {songbirdPainter} from '../art/bird/paint.mjs'
@@ -42,7 +43,7 @@ export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
   const paintWater=waterPainter(art.water)
   const grass=[0,1,2,3].map(paintGrass)
-  const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>livingPainter(i,source,art.botany))
+  const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>livingPainter(i,source,art.botany,i>=2?groundPainter(i,art):null))
   const state={paintFox:foxPainter(art.fox),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)

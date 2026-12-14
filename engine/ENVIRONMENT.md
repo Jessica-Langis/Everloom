@@ -49,8 +49,9 @@ nearby stems aside and leaves a temporary worn strip near the oak.
 ## Environmental history
 
 World seed, age and the existing deterministic visit plans are sufficient
-to reconstruct the current effects. The sampler reads at most 91 shower
-windows and five doe blocks, even after years away. It does no background
+to reconstruct the current effects. The short-term sampler reads at most 91 shower
+windows and five doe blocks, even after years away. The two close views
+add the separate, bounded history pass described below. It does no background
 drawing or catch-up loop. Recent crossings recover over fourteen minutes.
 Six hours of rainfall samples influence soil moisture, storm litter and
 temporary water. Old weather samples fade out before eviction. Moss,
@@ -209,3 +210,79 @@ All 73 Node checks, twelve routes, environmental probes, nine study choices,
 offline reload, save recovery, update protection and byte comparisons passed.
 Side-by-side captures covered all four scenes. Owner review and long
 endurance runs remain open.
+
+## Persistent environmental evolution
+
+The Homestead and Grove now show the consequences of events that happened
+while the viewer was elsewhere. The additions stay within these two paintings.
+The earlier ivy and roof milestones still appear on all relevant scales.
+The new stages use the v1 seed and elapsed time, including the original
+seed offset and the 28-day calendar. A returning world immediately shows
+the changes appropriate to its age. No migration, event journal or camera
+history is required. Changing a species planner or rainfall sequence in the
+future can change the reconstructed past. Keep the dated examples as tests.
+
+- Each half-day contributes a possible deposit. The leaf and acorn supply
+  follows the season. Rain speeds decay over six to eight days. A strong
+  gust during rain can leave a branch for up to twelve days. Some support
+  shelf fungi as they weather. At most 25 half-day samples are needed.
+- Five days of sampled moisture modulate moss, ferns, fungi and seedlings.
+  The mature plants stay small enough to keep openings and routes clear.
+  Ivy spreads over the right gable and adjoining wall during the 36 days
+  after the original ivy milestone. Four further tile losses develop over
+  42 days after the existing roof break. Both expansions stop.
+- A sample every two hours checks actual doe crossings over four days,
+  up to 49 plans. Wear follows the two legs of the existing path and
+  recedes without traffic. The original fourteen-minute pressure marks
+  and animation timing are unchanged.
+- Every squirrel burial leaves disturbed soil for twelve minutes. At most
+  one acorn per autumn can survive in the root crevice. Check sixteen
+  departure blocks around noon on six days of each of the current and
+  preceding mast seasons. Only an actual burial in a viable window counts.
+  The selected position stays covered through winter. A shoot emerges in
+  spring, then dies back in autumn. It never becomes a second canopy tree.
+  The squirrel has no retrieval behavior or new memory record.
+
+Ground painting uses small cutouts from the existing yard and botany plates,
+the acorn sprite and local brush marks. The references for the foliage and
+deposits are the supplied ivy, fern and autumn sheets. No new image downloads
+or changes to the approved originals. Slow changes are cached in fixed regions
+at one-minute resolution. Paw marks and the crevice shoot use full world time.
+The wildlife, water, weather, foreground and Director continue independently.
+
+### Inspect the same world over time
+
+```sh
+python3 engine/build.py /tmp/everloom/site
+python3 engine/succession_review.py /tmp/everloom/site/index.html /tmp/everloom/history/index.html
+python3 engine/succession_browser_test.py /tmp/everloom/site/index.html
+node --test engine/succession.test.mjs
+```
+
+Serve /tmp/everloom locally. Open /history/#cache and watch for about 16
+seconds. Choose Next spring to see the young oak at the same spot, or use
+#wood, #grove, #path and #yard. The slider explores 70 elapsed days of seed
+1. Before and After freeze the same instant and toggle only the succession
+layer. Replay restores the selected moment. The study opens no save and
+installs no service worker. These controls are absent from ordinary viewing.
+
+The isolated browser checks compare new, autumn, spring and mature world
+coverage, protected openings and exact return after long seeks. Manual
+side-by-side inspection included leaf beds, ivy, the new roof edges and
+the burial site. The full suite passed 77 Node checks, twelve directed
+routes, atmospheric probes, offline reload, save recovery and update checks.
+
+Short Chromium 156 cloud samples at 1080p used the pacing test procedure,
+120 frame intervals after warmup, seed 1. Values are median / p95 / max
+milliseconds. The samples do not cover a minute boundary or establish
+target-PC, long-term performance or owner acceptance.
+
+| Scene and elapsed seconds | 699c8fb | Succession |
+|---|---|---|
+| Homestead 4665660 | 50.0 / 83.3 / 116.6 | 50.0 / 66.7 / 100.0 |
+| Grove 3024060 | 50.0 / 66.7 / 116.6 | 50.0 / 66.7 / 133.4 |
+
+The 71-second smoke run advanced two checkpoints and recovered offline.
+It visited the Tapestry, Grove and Coast. The largest interval between
+canvas view writes was 389.4 ms. This included transitions and some overlap
+with preview testing. Eight-hour and 24-hour endurance checks remain open.

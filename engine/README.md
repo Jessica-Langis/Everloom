@@ -20,7 +20,7 @@ For a portable copy, rename the built index.html to Everloom.html. Art, code and
 ## Behavior and boundaries
 
 - A random 32-bit seed and elapsed milliseconds define one independent world per browser origin and profile. An IndexedDB read/write transaction advances the latest record at launch, on visibility changes and every 30 seconds while visible. Other tabs serialize through the same store. The study's preview switches stay separate.
-- The stored high-water mark prevents a backward system clock from replaying elapsed time. Time resumes when the clock catches up. A large forward change counts as elapsed time. No historical frame loop is required. Provisional study timing places extra ivy at 24–47 hours and roof loss at 7–10 days. Both changes persist. These are the only two durable landscape changes in this slice.
+- The stored high-water mark prevents a backward system clock from replaying elapsed time. Time resumes when the clock catches up. A large forward change counts as elapsed time. No historical frame loop is required. Provisional study timing places extra ivy at 24–47 hours and roof loss at 7–10 days. Both changes persist. The [succession study](ENVIRONMENT.md#persistent-environmental-evolution) continues those changes and reconstructs shorter-lived traces in the Homestead and Grove.
 - The [Director](../DIRECTOR.md) remembers visits during the session, anticipates wildlife at arrival and may linger through a brief encounter. Camera input cannot write the world. All packaged images load before observation begins. This small fixed set avoids loading during dissolves. Larger territories will need bounded streaming.
 - Save a copy exports JSON locally. Recovery automatically uses the previous valid checkpoint if the current one is damaged. Two invalid records or a newer current schema trigger temporary playback without replacing those records. Export import, older schema migrations, advanced ecology and endurance profiling remain open. Clearing browser data can remove both checkpoints.
 - Preserve the approved paintings and renderer comparisons at c98c2ce. The hosted build encodes WebP at quality 77. The study still uses the original PNGs for regression checks.
@@ -33,6 +33,7 @@ Use Node 24, Python 3.12, Playwright 1.62.0 and system Chromium. The browser tes
 node --test engine/*.test.mjs art/*/*.test.mjs
 python3 engine/navigation_test.py /tmp/everloom/site/index.html
 python3 engine/environment_browser_test.py /tmp/everloom/site/index.html
+python3 engine/succession_browser_test.py /tmp/everloom/site/index.html
 python3 engine/browser_test.py /tmp/everloom/site
 python3 engine/standalone_test.py /tmp/everloom/site/index.html
 ```
