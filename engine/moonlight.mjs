@@ -29,7 +29,10 @@ export function paintNight(c,v,s){
   const xMoon=(map.disc?.[0]??515)+arc*(v===2?4:9)
   c.save()
   c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
-  if(!v)clothInterior(c)
+  if(!v){
+    moonlitHem(c,k,t)
+    clothInterior(c)
+  }
   function wash(alpha,stops){
     const g=c.createLinearGradient(0,0,0,450)
     for(const [y,color] of stops)g.addColorStop(y/450,color)
@@ -179,5 +182,56 @@ export function paintNight(c,v,s){
     glow(px,py,3*size,3*size,'#ffdf37',pulse*.89)
     mote(px,py,size,'#fffd9e',pulse)
   }
+  c.restore()
+}
+
+// Use the same inner piping as the landscape, with the clip inverted.
+function moonlitHem(c,k,t){
+  c.save()
+  c.beginPath()
+  c.rect(0,0,800,450)
+  c.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
+  c.clip('evenodd')
+  c.globalAlpha=k.shade
+  c.globalCompositeOperation='multiply'
+  const silk=c.createLinearGradient(0,0,800,170)
+  for(let i=0;i<=12;i++){
+    const glint=(.5+.5*Math.cos(i*1.56-t*.09))**3*k.moon
+    silk.addColorStop(i/12,'rgb('+(71+39*glint)+','+(106+52*glint)+',222)')
+  }
+  c.fillStyle=silk
+  c.fillRect(0,0,800,450)
+  c.globalCompositeOperation='lighter'
+  c.fillStyle='#081435'
+  c.fillRect(0,0,800,450)
+  c.globalCompositeOperation='source-over'
+  c.globalAlpha=k.night
+  c.translate(400,14.5)
+  const pi=Math.PI
+  c.fillStyle='#101e38'
+  c.strokeStyle='#c8b683'
+  c.lineWidth=.7
+  c.beginPath()
+  c.arc(0,0,11.6,0,2*pi)
+  c.fill()
+  c.stroke()
+  for(const sign of [-1,1])for(let i=0;i<3;i++){
+    c.save()
+    c.translate(sign*(19+10*i),0)
+    c.scale(1-i*.24,1-i*.24)
+    c.fillStyle='#efe1b4'
+    c.beginPath()
+    c.moveTo(0,-5)
+    for(const [x,y] of [[1,-1],[4,0],[1,1],[0,5],[-1,1],[-4,0],[-1,-1]])c.lineTo(x,y)
+    c.fill()
+    c.restore()
+  }
+  c.scale(k.phase<.5?1:-1,1)
+  const q=1-2*k.lit
+  c.beginPath()
+  c.arc(0,0,8,-pi/2,pi/2)
+  c.ellipse(0,0,8*Math.abs(q),8,0,pi/2,-pi/2,q>0)
+  c.fillStyle='#e4edff'
+  c.fill()
   c.restore()
 }
