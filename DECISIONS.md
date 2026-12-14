@@ -267,3 +267,11 @@ reference and scope of this checkpoint.
 ### 2026-12-13 • Master Tapestry grass
 
 Owner approved the foreground sway at 0ce9029. Preserve this strength and the fixed roots.
+
+### Living world stabilization · 2026-12-14
+
+Owner direction retains the four-hour light cycle, existing ecological timescales, approved art and geography, saved history and 1920 × 1080 presentation. No major features or publication. The clock audit and television checks are recorded in [Night World](engine/NIGHT.md). Removing work for an invisible transition layer is an engineering change. No new creative approval is inferred.
+
+### Night illumination, wildlife and measurements · 2026-12-14
+
+Owner requested a less uniformly blue night, selective moonlight and improved terrain and water readability, plus light-sensitive wildlife timing and optional local diagnostics. Preserve the four-hour lighting cycle, existing ecological timescales, art, animation quality and 1920 × 1080 canvas. Light filters apply to existing opportunities. The chosen thresholds and silver highlight placements are engineering and artistic proposals for television review. Do not treat cloud timing as target-PC evidence or publish without explicit direction.

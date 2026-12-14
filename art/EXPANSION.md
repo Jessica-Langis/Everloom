@@ -4,7 +4,7 @@ The baseline combines the published art through 03532dc with the local environme
 
 ## Library and production status
 
-Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The register covers tracked PNG, WebP, JPEG and ZIP files with dimensions, exact hashes and duplicate paths. SVG layouts remain design studies. A filename does not establish readiness. Keep large originals out of the embedded application.
+Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The register covers tracked PNG, WebP, JPEG, GIF and ZIP files with dimensions, exact hashes and duplicate paths. SVG layouts remain design studies. A filename does not establish readiness. Keep large originals out of the embedded application.
 
 | Inputs | Status and next verification |
 |---|---|
@@ -96,3 +96,7 @@ The Homestead chickadee previously appeared through a moving ellipse. The new mo
 Use engine/environment_review.py with #herd, #downhill, #exit and #fledge. Check visibility at ordinary scale and in Detail. The small deer use a shared profile. Individual identity across observation levels is outside this change. Visual acceptance open.
 
 The first six-deer pass redrew articulated legs for each animal. Short 1080p cloud samples at age 6355 seconds showed a 50 ms median versus 33.4 ms in the previous build. The painter now lazily caches up to 48 tiny 33 × 28 gait frames. Repeating with the build order reversed gave 33.4 / 50.0 / 66.7 ms median / p95 / max with the herd and 33.3 / 50.1 / 66.7 ms on the previous build. These 120-interval samples do not establish target PC or endurance performance.
+
+## Night reference register • 2026-12-14
+
+The inventory now includes the fifteen lighting PNGs and the Coastal Tapestry GIF (logical screen dimensions). The two Timekeeper paths share one hash. The register has 74 entries, including five duplicate pairs. These are review references, never replacement paintings or runtime dependencies. See [Night review](../engine/NIGHT.md) for observations and open visual checks.

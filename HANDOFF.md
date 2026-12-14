@@ -1,7 +1,19 @@
-# The Night World
+# Night World TV candidate · 2026-12-14
 
-Built on ae52bf0 using the supplied mockups as lighting references. World time starts at 08:00. No save format or artwork changes. engine/night.mjs derives light, lunar phase, cloud cover and rare events from the existing world. engine/moonlight.mjs lights each completed view before camera blending, sharing water locations with the existing painter. The director scores current conditions. Late owl and fox visits are sparse. Pool visitors, meadow insects and rabbit departures respond to time of day.
+Owner authorized publication of the verified build based on afc0ebc on 2026-12-14. Read AGENTS.md, README.md and [TV instructions](engine/TV.md). [Night World](engine/NIGHT.md) retains baseline measurements. Those earlier captures, counts and timing results predate this candidate.
 
-Rebuild with python3 engine/build.py . and generate a separate save-free study with python3 engine/night_review.py index.html /tmp/night/index.html. The study uses seed 1 and real world moments. Keep it separate from production.
+## Current build
 
-77 existing Node tests passed with updated wildlife windows. Inspected browser captures across all four views at night and Coast rare events. Adjusted halo clipping and aurora softness afterward. Rebuilt HTML and worker. Full daylight transition review, navigation, offline and recovery reruns, target PC and TV performance, endurance and owner acceptance remain open. No publication.
+- index.html SHA-256 `65c2d804b613eae5c1d79957f4c5af37e2714f2f6f470ac02a5803ef167b7329`. The matching sw.js must travel with any hosted build. Rebuild with `python3 engine/build.py .`. Preserve both files and the source revisions as a unit. No change to the v1 save contract or persistent history.
+- Owner package in the cloud's shared downloads under Everloom/Everloom-TV-65c2d804.zip. Everloom-TV.html is byte-identical to the root application. Night-Review.html uses the same painter without production startup, storage or the director. Regenerate using `python3 engine/night_review.py index.html /tmp/tv/Night-Review.html`. The separate study opens in moonlight. Never substitute the study for the application.
+- engine/moonlight.mjs retains the approved paintings, adaptive hem, geography, masks and animation. Night terrain and vegetation keep more original color and detail. The new local light treatment follows ridges, roots, roofs and water. No renderer replacement or resolution change.
+- engine/night.mjs exposes visible phase and night intensity. Owl, fox, pond and meadow logic screens existing ecological opportunities. Fireflies also depend on visible darkness. No ecological time acceleration. The revised #glance in engine/environment_review.py restores the actual owl and frog overlap. Existing album and route approvals remain intact.
+- Diagnostics are off at launch. D starts or toggles the overlay. Recording continues while hidden. E exports JSON. Shift+D discards the log. No world or save content is exported by diagnostics. See engine/diagnostics.mjs, engine/main.mjs, engine/build.py and engine/TV.md.
+
+## Validation and next steps
+
+All 84 Node tests passed, preserving the 80-test baseline and adding four tests for light eligibility, measured intervals and bounded diagnostics. All eight browser suites passed on Chromium 156, including environment, succession, all 14 tapestry layer checks and audio. The owner ZIP passed integrity and byte checks.
+
+All 12 directed routes, exact arrivals and interruption continuity passed. Hosted Chromium checks passed shared history, controls, offline reload, 12-day absence, export, backup recovery, worker mismatch rejection and replacement, and newer-save protection. The standalone check passed with external requests blocked. A real diagnostics download covered 101 frames including Tapestry → Coast with the overlay hidden. The 28-day seed-1 audit found 0 of 57 owl and 8 of 204 fox visits starting in full daylight. The three one-year model replays passed. Separate day, dusk, night and event captures were taken at 1920 × 1080. See engine/TV.md for crop measurements and repeatable checks.
+
+Owner acceptance remains open for shadow detail, silver light balance, reflection motion, wildlife visibility, adaptive border and dusk/dawn on the 85-inch television. Collect target-PC JSON across settled scenes, normal and redirected trips, a full lighting cycle and longer sessions. Do not infer target-PC performance from cloud timings. Eight-hour and 24-hour release soaks remain open. Keep unrelated work in BACKLOG.md. Do not expand geography or publish without explicit direction.

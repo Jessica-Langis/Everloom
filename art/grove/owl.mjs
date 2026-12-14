@@ -1,3 +1,4 @@
+import {visibleNight} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {resident} from '../../engine/resident.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
@@ -17,6 +18,9 @@ export const duskOwl=excursionEngine({
     const time=ctx.time+delay,hour=(time/3600+8)%24
     if(hour>=4.5 && hour<19+1/60)return
     if((hour>=21.5||hour<4.5) && ctx.random()>.24)return
+    // Admit a complete visit only in deep twilight or darker. Include
+    // the longest possible hold so dawn never cuts off the departure.
+    if(Math.min(visibleNight(time),visibleNight(time+39))<.35)return
     const owl=resident(ctx.seed,'G','owl',30787)
     if(ctx.random()>.16+.12*owl.preference||rainfall(ctx.seed,time).rain>.42)return
     ctx.add({hidden:true},delay)

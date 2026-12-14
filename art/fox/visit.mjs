@@ -1,3 +1,4 @@
+import {lightOffset,skyHash} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
 
@@ -11,6 +12,8 @@ export const gateFox=excursionEngine({
     if(hour>=4.5 && hour<17.5)return
     if((hour>20||hour<4.5) && ctx.random()>.21)return
     if(rainfall(ctx.seed,t).rain>.46)return
+    // Independent draw keeps retained routes and rabbit cues identical.
+    if(Math.abs(lightOffset(t))>6.5 && skyHash(ctx.seed^73093,Math.floor(ctx.time/330))>.22)return
     ctx.add({hidden:true},delay)
     const sign=ctx.random()<.5?1:-1
     const speed=29+ctx.random()*9

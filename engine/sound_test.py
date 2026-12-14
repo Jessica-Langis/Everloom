@@ -25,19 +25,24 @@ with sync_playwright() as pw:
         return node
       }
     }""")
+    def toggle_sound():
+        # Controls auto-hide while the analyser and browser are busy.
+        page.keyboard.press('m')
+        page.click('#sound')
+
     page.goto('http://127.0.0.1:3017/Everloom.html')
     page.wait_for_selector('canvas[data-view=tapestry]')
     assert page.evaluate('!window.audio')
-    page.click('#sound')
+    toggle_sound()
     page.wait_for_function("""()=>{
       if(!window.meter)return false
       const values=new Float32Array(meter.fftSize)
       meter.getFloatTimeDomainData(values)
       return Math.max(...values)>.001
     }""",timeout=5000)
-    page.click('#sound')
+    toggle_sound()
     page.wait_for_function("audio.state==='suspended'",timeout=4000)
-    page.click('#sound')
+    toggle_sound()
     page.wait_for_function("audio.state==='running'",timeout=4000)
     page.reload()
     page.wait_for_selector('canvas[data-view=tapestry]')

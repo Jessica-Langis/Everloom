@@ -1,3 +1,4 @@
+import {visibleNight} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {coastalWeather} from '../../study/weather.js'
 import {frogPose,paintFrog} from './frog.mjs'
@@ -16,6 +17,7 @@ for(const [id,salt,interval,chance,min,span] of [
       const weather=coastalWeather(ctx.time+delay)
       const exposure=id==='butterfly'?weather.cover(290,330):id==='dragonfly'?weather.gust(580)*.5:0
       const hour=(8+(ctx.time+delay)/3600)%24
+      if((id==='dragonfly'||id==='butterfly') && visibleNight(ctx.time+delay)>0)return
       const activity=hour>=6&&hour<19.5?1:id==="frog"?1.25:id==="deer"?.65:0
       if(ctx.random()>=activity*chance*(1-.65*exposure))return
       ctx.add({hidden:true},delay)

@@ -286,3 +286,9 @@ The 71-second smoke run advanced two checkpoints and recovered offline.
 It visited the Tapestry, Grove and Coast. The largest interval between
 canvas view writes was 389.4 ms. This included transitions and some overlap
 with preview testing. Eight-hour and 24-hour endurance checks remain open.
+
+## Two clocks · 2026-12-14
+
+The four-hour [Night World](NIGHT.md) light pass follows the existing site, weather, vegetation and wildlife passes. The site's brightness and morning mist still follow the ecological day. Read earlier light and dusk descriptions as study-specific. Use the Night World controls to seek by visual hour and the environment study to revisit ecological activity.
+
+The [TV candidate](TV.md) adds a visible-light check to selected wildlife plans. The ecological clock still determines opportunities, seasonal resources and succession. Fireflies, meadow pollinators, pond insects, foxes and owl departures now also respond to the visible sky. Use the seed-1 #glance bookmark at age 558254 in a newly generated environment review.

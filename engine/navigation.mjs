@@ -43,16 +43,20 @@ export function composeTrip(canvas,draw,destinations=views){
   return (frame,scene)=>{
     if(typeof frame==='number')return draw(frame,scene)
     if(!buffer && frame.interrupted && !frame.capture)return draw(frame.to,scene)
+    const {from,to,aligned,interrupted,mix}=frame
+    const inward=!aligned || destinations[from].scale<destinations[to].scale
+    const wide=inward?from:to,near=inward?to:from
+    const blend=inward?mix:1-mix
+    // At the end of the aligned fade the wide layer is fully transparent.
+    // Keep the live near endpoint, avoiding a second render and full-size copy.
+    const fade=aligned?Math.min(1,Math.max(0,(blend-.16)/.74)):blend
+    if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
       const c=document.createElement('canvas')
       c.width=canvas.width
       c.height=canvas.height
       buffer=c.getContext('2d',{alpha:false})
     }
-    const {from,to,aligned,interrupted,mix}=frame
-    const inward=!aligned || destinations[from].scale<destinations[to].scale
-    const wide=inward?from:to,near=inward?to:from
-    const blend=inward?mix:1-mix
     if(!interrupted)draw(wide,scene)
     if(!interrupted || frame.capture)buffer.drawImage(canvas,0,0)
     draw(near,scene)
@@ -67,7 +71,6 @@ export function composeTrip(canvas,draw,destinations=views){
       ctx.scale(scale,scale)
       ctx.translate(-x,-y)
     }
-    const fade=aligned?Math.min(1,Math.max(0,(blend-.16)/.74)):blend
     ctx.globalAlpha=1-(aligned?fade*fade*(3-2*fade):fade)
     ctx.drawImage(buffer.canvas,0,0,800,450)
     ctx.restore()

@@ -8,6 +8,10 @@ For GitHub Pages, use the main branch and / (root). After changing the engine or
 
 See the [living environment notes](engine/ENVIRONMENT.md) for shared weather, seasonal growth, ecological history and the four-view review.
 
+See [Night World validation](engine/NIGHT.md) for the four-hour lighting review and [HANDOFF](HANDOFF.md) for the latest engineering checkpoint.
+
+For the current local test build, read the [85-inch TV instructions and diagnostic controls](engine/TV.md).
+
 ## Read in order
 - [VISION](VISION.md): approved product constitution.
 - [WORLD_DESIGN](WORLD_DESIGN.md): founding territory and geography.

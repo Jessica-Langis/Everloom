@@ -57,3 +57,13 @@ No save migration or new persistence dependency. Viewing history, trips and cool
 ### Ancient Grove integration
 
 Grove and Homestead share level 3. The Grove has its own landmark and uses direct dissolves to all other views. The transient observation exposes the existing world seed. Species plans and local weather sample that seed and world time independently of camera history. The production bundle excludes review clocks and bookmarks. Only active endpoints paint. Grove rain, dampness and sound use canopy attenuation. The save format stays at version 1.
+
+### Lighting and transition cost · 2026-12-14
+
+The existing scene snapshot carries both ecological conditions and sky state. Each endpoint receives light before camera blending. For aligned travel the wide endpoint has zero opacity at a near-view blend of 0.90 or greater. Draw the live near endpoint alone for this interval. No time is cached or skipped. Other dissolves and captured interruptions retain the existing composite. The navigation probe checks which endpoints were drawn and compares fully opaque arrivals at native resolution.
+
+### Night World TV candidate
+
+The visible light offset and night intensity are pure functions of scene seconds in engine/night.mjs. Animal plans can query the sky without generating a scene or observing a camera. Retained routes keep their existing random streams. The atmosphere and water work remains in the existing post-paint light pass, inside the existing textile clip.
+
+The optional performance log in engine/diagnostics.mjs wraps painter submission in the main loop. It has no connection to the persistence or simulation interfaces. The user starts it with D and can hide it, export with E or discard with Shift+D. See [measurement scope](engine/TV.md).

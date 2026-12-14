@@ -7,15 +7,22 @@ export function skyHash(seed,i){
   k=Math.imul(k^(k>>>13),0xc2b2ae35)
   return ((k^(k>>>16))>>>0)/4294967296
 }
+// Pure lighting phase shared by planners and the painter. No clock mutation.
+export function lightOffset(seconds){
+  return (seconds%14400)/600-16
+}
+export function visibleNight(seconds){
+  return duskEase((5.55-Math.abs(lightOffset(seconds)))/1.61)
+}
 export function nightSky(scene){
   const {seconds:t,seed,environment:e}=scene
   // Six light cycles per real day. Keep weather and lunar phase on world time.
-  const day=Math.floor(t/14400),h=(t%14400)/600-16
+  const day=Math.floor(t/14400),h=lightOffset(t)
   const random=i=>skyHash(seed^Math.imul(day+1,7117),i)
   const edge=Math.abs(h)
   const shade=duskEase((7.7-edge)/3.55)
   const amber=duskEase(1-Math.abs(edge-5.87)/1.61)
-  const night=duskEase((5.55-edge)/1.61)
+  const night=visibleNight(t)
   const phase=((t/86400+seed%28+4.4)%28)/28
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
@@ -24,7 +31,7 @@ export function nightSky(scene){
   const clear=1-cloud
   const moon=lit*altitude*clear*shade
   const warmth=duskEase((e.sites[2].temperature-7)/9)
-  const flies=warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)
+  const flies=night*warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)
   const event=(i,chance,width)=>random(i)<chance?duskEase(1-Math.abs(h-(random(i+1)-.5)*6)/width):0
   const aurora=night*clear*event(0,.055,.62)*(1-.66*moon)
   const shower=night*clear*event(2,.075,.42)

@@ -1,3 +1,4 @@
+import {visibleNight} from './night.mjs'
 // Seasonal time is separate from the much faster local weather cycle.
 // A year lasts 28 days. Roots survive winter and regrow the next spring.
 const daySeconds=86400
@@ -30,7 +31,8 @@ export function meadow(seed,seconds) {
 export function visitors(meadow,seconds,rain,wind,hare) {
   const hour=(8+seconds/3600)%24
   const daylight=Math.max(0,Math.min(1,hour-5,20-hour))
-  const activity=daylight*Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
+  const light=1-visibleNight(seconds)
+  const activity=light*daylight*Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
     *Math.max(0,1-3*rain)*Math.max(0,1-.85*wind)
   if(!activity) return []
   const answer=[]

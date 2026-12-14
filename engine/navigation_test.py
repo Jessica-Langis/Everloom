@@ -25,9 +25,15 @@ window.checkPair=(from,to)=>{
     const f=route.advance(.23,to)
     tripDraw(f,frameScene)
     if(painted.some(v=>v!==from&&v!==to))throw Error('Unexpected stop')
-    if(!painted.includes(from)||!painted.includes(to))throw Error('Missing layer')
-    painted.length=0
     const pixels=snap()
+    const near=views[from].scale>views[to].scale?from:to
+    const blend=near===to?f.mix:1-f.mix
+    if(f.aligned && blend>=.9){
+      if(painted.length!==1 || painted[0]!==near)throw Error('Hidden layer painted')
+      real(near,frameScene)
+      if(snap().some((p,i)=>p!==pixels[i]))throw Error('Opaque endpoint differs')
+    }else if(!painted.includes(from)||!painted.includes(to))throw Error('Missing layer')
+    painted.length=0
     for(const at of [0,1919,1920*1079,1920*1080-1]){
       if(pixels[4*at]+pixels[4*at+1]+pixels[4*at+2]===0)throw Error('Blank corner')
     }

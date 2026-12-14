@@ -19,6 +19,13 @@ const nightSurveys=[
   {horizon:182,pools:[[464,133,154,104],[513,208,86,65],[230,322,139,38],[663,209,98,36],[121,376,150,37]],
     fog:[[474,178,110],[521,268,147],[332,257,86]],flies:[[156,318],[321,309],[614,238],[374,195]]}
 ]
+// Local ridge, moss, roof and bank highlights in the same survey space.
+const silverBanks=[
+  [[343,196,156,19,-.21],[581,285,171,32,-.28],[255,330,127,21,-.17]],
+  [[550,199,136,28,-.18],[363,266,113,27,-.16],[594,345,224,36,-.21]],
+  [[376,136,101,36,-.35],[221,252,94,40,0],[400,315,235,25,-.08],[100,370,97,31,.1]],
+  [[156,221,121,33,.29],[309,246,85,24,-.21],[484,226,88,34,0],[655,271,98,29,-.33],[228,340,165,47,.12]]
+]
 export function paintNight(c,v,s){
   const k=s.sky
   if(!k||!k.shade||!Number.isInteger(v)||s.isolate||s.tapestryLayer||s.coastLayer)return
@@ -61,20 +68,31 @@ export function paintNight(c,v,s){
     c.arc(x,y,size,0,2*pi)
     c.fill()
   }
+  // Open the midtones with the original paint underneath. Lighten the
+  // pigments on facing slopes before adding any atmospheric scatter.
   c.globalCompositeOperation='multiply'
-  wash(shade,[[0,'#0d2048'],[map.horizon,'#315498'],[map.horizon+65,'#1c386a'],[450,'#172e52']])
+  wash(shade,[[0,'#142750'],[map.horizon,'#466592'],[map.horizon+65,'#354e70'],[450,'#2b4053']])
+  // Dodge follows the brightness of the source, retaining leaf veins,
+  // stones and dark gaps rather than laying a flat veil over them.
+  if(moon){
+    c.globalCompositeOperation='color-dodge'
+    for(const [x,y,w,h] of map.pools)
+      glow(x,y,w,h,'#a3b4d8',.34*moon,-.10)
+    for(const [x,y,w,h,angle] of silverBanks[v])
+      glow(x,y,w*1.15,h*1.48,'#c3c8db',.42*moon,angle)
+  }
   c.globalCompositeOperation='lighter'
-  wash(shade,[[0,'#01071b'],[map.horizon,'#0c1b39'],[map.horizon+83,'#030b1d'],[450,'#010510']])
+  wash(shade,[[0,'#03091c'],[map.horizon,'#101c32'],[map.horizon+83,'#050b19'],[450,'#030710']])
   const sun=[98,85,219,488][v]
   glow(sun,map.horizon,450,105,'#ff7236',warmth*.58)
   glow(sun,map.horizon-8,113,32,'#ffbc65',warmth*.63)
   for(const [x,y,w,h] of map.pools){
-    glow(x,y,w,h,'#539cff',.24*moon+.065*shade)
+    glow(x,y,w,h,'#adcbd9',.071*moon+.025*shade)
     glow(x,y,w,h,'#ff9c47',warmth*.19)
   }
   if(map.sky&&night){
     const y=map.disc[1]+arc*arc*.65,R=map.disc[2]
-    glow(xMoon,y,R*6,R*5,'#669cff',moon*night*.52)
+    glow(xMoon,y,R*6,R*5,'#91b8e2',moon*night*.39)
     glow(xMoon,y,R*2,R*2,'#c8eeff',moon*night*.69)
     c.save()
     c.clip(new Path2D(map.sky))
@@ -125,14 +143,14 @@ export function paintNight(c,v,s){
   }
   if(v===3){
     for(const [x,w] of [[419,10],[438,26],[493,16],[515,6],[546,28]])
-      glow(x,134,w,151,'#89bdff',moon*(.105+.026*sin(t*.15+x)),.37)
-    glow(186,319,124,42,'#8dd759',moon*.12)
+      glow(x,134,w,151,'#bad6e9',moon*(.082+.026*sin(t*.15+x)),.37)
+    glow(186,319,124,42,'#9eb669',moon*.074)
   }
   for(const [x,y,w] of map.fog){
     for(let j=0;j<6;j++){
       const drift=sin(t*.024+j*9+x)
       glow(x+w*(j/6-.44+.16*drift),y+5*sin(j+t*.085),w*.65,6+7*r(j+x),
-        '#abcfff',(.085*k.mist+.16*k.veil)*(.7+.3*drift),-.035)
+        '#b4c8d0',(.065*k.mist+.16*k.veil)*(.7+.3*drift),-.035)
     }
   }
   // Silver catches only at the existing water stamps. Match the period
@@ -147,15 +165,15 @@ export function paintNight(c,v,s){
       const foam=v===1&&(row===1||row===2)?k.plankton*crest:0
       const centre=name==='puddle'?750:xMoon
       const beam=Math.exp(-(((x-centre)/(v<2?33:42))**2))
-      const a=moon*(.14+.65*beam+(row>=5?.29:0))
-      glow(x,y,w*.74,h*.85,'#91c5ff',a*.34)
+      const a=moon*(.18+.72*beam+(row>=5?.32:0))
+      glow(x,y,w*.74,h*.85,'#adcadd',a*(.23+.09*crest))
       glow(x,y,w*.77,h*1.44,'#08fcee',foam*.67)
       glow(x,y,w*.6,h*.7,'#ff9648',warmth*.28)
       for(let j=0;j<12;j++){
         const id=23*i+j,cycle=t*(.55+r(id+72))+id*9
         const dx=(r(id+31)-.5)*.81+.044*sin(cycle)
         c.globalAlpha=Math.min(1,(a+foam+.21*warmth)*(.5+.5*sin(cycle))**2)
-        c.fillStyle='#c6eeff'
+        c.fillStyle=j%3?'#d6edff':'#fff4d7'
         c.fillRect(x+w*dx,y+h*(r(id+77)-.5)*.74,w*(.024+.14*r(id)),.38+.48*r(id+77))
       }
     })

@@ -318,7 +318,8 @@ function meadow(seed,seconds) {
 function visitors(meadow,seconds,rain,wind,hare) {
   const hour=(8+seconds/3600)%24
   const daylight=Math.max(0,Math.min(1,hour-5,20-hour))
-  const activity=daylight*Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
+  const light=1-visibleNight(seconds)
+  const activity=light*daylight*Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
     *Math.max(0,1-3*rain)*Math.max(0,1-.85*wind)
   if(!activity) return []
   const answer=[]
@@ -1479,6 +1480,8 @@ const gateFox=excursionEngine({
     if(hour>=4.5 && hour<17.5)return
     if((hour>20||hour<4.5) && ctx.random()>.21)return
     if(rainfall(ctx.seed,t).rain>.46)return
+    // Independent draw keeps retained routes and rabbit cues identical.
+    if(Math.abs(lightOffset(t))>6.5 && skyHash(ctx.seed^73093,Math.floor(ctx.time/330))>.22)return
     ctx.add({hidden:true},delay)
     const sign=ctx.random()<.5?1:-1
     const speed=29+ctx.random()*9
@@ -2027,15 +2030,22 @@ function skyHash(seed,i){
   k=Math.imul(k^(k>>>13),0xc2b2ae35)
   return ((k^(k>>>16))>>>0)/4294967296
 }
+// Pure lighting phase shared by planners and the painter. No clock mutation.
+function lightOffset(seconds){
+  return (seconds%14400)/600-16
+}
+function visibleNight(seconds){
+  return duskEase((5.55-Math.abs(lightOffset(seconds)))/1.61)
+}
 function nightSky(scene){
   const {seconds:t,seed,environment:e}=scene
   // Six light cycles per real day. Keep weather and lunar phase on world time.
-  const day=Math.floor(t/14400),h=(t%14400)/600-16
+  const day=Math.floor(t/14400),h=lightOffset(t)
   const random=i=>skyHash(seed^Math.imul(day+1,7117),i)
   const edge=Math.abs(h)
   const shade=duskEase((7.7-edge)/3.55)
   const amber=duskEase(1-Math.abs(edge-5.87)/1.61)
-  const night=duskEase((5.55-edge)/1.61)
+  const night=visibleNight(t)
   const phase=((t/86400+seed%28+4.4)%28)/28
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
@@ -2044,7 +2054,7 @@ function nightSky(scene){
   const clear=1-cloud
   const moon=lit*altitude*clear*shade
   const warmth=duskEase((e.sites[2].temperature-7)/9)
-  const flies=warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)
+  const flies=night*warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)
   const event=(i,chance,width)=>random(i)<chance?duskEase(1-Math.abs(h-(random(i+1)-.5)*6)/width):0
   const aurora=night*clear*event(0,.055,.62)*(1-.66*moon)
   const shower=night*clear*event(2,.075,.42)
@@ -3048,6 +3058,7 @@ for(const [id,salt,interval,chance,min,span] of [
       const weather=coastalWeather(ctx.time+delay)
       const exposure=id==='butterfly'?weather.cover(290,330):id==='dragonfly'?weather.gust(580)*.5:0
       const hour=(8+(ctx.time+delay)/3600)%24
+      if((id==='dragonfly'||id==='butterfly') && visibleNight(ctx.time+delay)>0)return
       const activity=hour>=6&&hour<19.5?1:id==="frog"?1.25:id==="deer"?.65:0
       if(ctx.random()>=activity*chance*(1-.65*exposure))return
       ctx.add({hidden:true},delay)
@@ -3107,6 +3118,9 @@ const duskOwl=excursionEngine({
     const time=ctx.time+delay,hour=(time/3600+8)%24
     if(hour>=4.5 && hour<19+1/60)return
     if((hour>=21.5||hour<4.5) && ctx.random()>.24)return
+    // Admit a complete visit only in deep twilight or darker. Include
+    // the longest possible hold so dawn never cuts off the departure.
+    if(Math.min(visibleNight(time),visibleNight(time+39))<.35)return
     const owl=resident(ctx.seed,'G','owl',30787)
     if(ctx.random()>.16+.12*owl.preference||rainfall(ctx.seed,time).rain>.42)return
     ctx.add({hidden:true},delay)
@@ -3295,16 +3309,20 @@ function composeTrip(canvas,draw,destinations=views){
   return (frame,scene)=>{
     if(typeof frame==='number')return draw(frame,scene)
     if(!buffer && frame.interrupted && !frame.capture)return draw(frame.to,scene)
+    const {from,to,aligned,interrupted,mix}=frame
+    const inward=!aligned || destinations[from].scale<destinations[to].scale
+    const wide=inward?from:to,near=inward?to:from
+    const blend=inward?mix:1-mix
+    // At the end of the aligned fade the wide layer is fully transparent.
+    // Keep the live near endpoint, avoiding a second render and full-size copy.
+    const fade=aligned?Math.min(1,Math.max(0,(blend-.16)/.74)):blend
+    if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
       const c=document.createElement('canvas')
       c.width=canvas.width
       c.height=canvas.height
       buffer=c.getContext('2d',{alpha:false})
     }
-    const {from,to,aligned,interrupted,mix}=frame
-    const inward=!aligned || destinations[from].scale<destinations[to].scale
-    const wide=inward?from:to,near=inward?to:from
-    const blend=inward?mix:1-mix
     if(!interrupted)draw(wide,scene)
     if(!interrupted || frame.capture)buffer.drawImage(canvas,0,0)
     draw(near,scene)
@@ -3319,7 +3337,6 @@ function composeTrip(canvas,draw,destinations=views){
       ctx.scale(scale,scale)
       ctx.translate(-x,-y)
     }
-    const fade=aligned?Math.min(1,Math.max(0,(blend-.16)/.74)):blend
     ctx.globalAlpha=1-(aligned?fade*fade*(3-2*fade):fade)
     ctx.drawImage(buffer.canvas,0,0,800,450)
     ctx.restore()
@@ -5286,6 +5303,13 @@ const nightSurveys=[
   {horizon:182,pools:[[464,133,154,104],[513,208,86,65],[230,322,139,38],[663,209,98,36],[121,376,150,37]],
     fog:[[474,178,110],[521,268,147],[332,257,86]],flies:[[156,318],[321,309],[614,238],[374,195]]}
 ]
+// Local ridge, moss, roof and bank highlights in the same survey space.
+const silverBanks=[
+  [[343,196,156,19,-.21],[581,285,171,32,-.28],[255,330,127,21,-.17]],
+  [[550,199,136,28,-.18],[363,266,113,27,-.16],[594,345,224,36,-.21]],
+  [[376,136,101,36,-.35],[221,252,94,40,0],[400,315,235,25,-.08],[100,370,97,31,.1]],
+  [[156,221,121,33,.29],[309,246,85,24,-.21],[484,226,88,34,0],[655,271,98,29,-.33],[228,340,165,47,.12]]
+]
 function paintNight(c,v,s){
   const k=s.sky
   if(!k||!k.shade||!Number.isInteger(v)||s.isolate||s.tapestryLayer||s.coastLayer)return
@@ -5328,20 +5352,31 @@ function paintNight(c,v,s){
     c.arc(x,y,size,0,2*pi)
     c.fill()
   }
+  // Open the midtones with the original paint underneath. Lighten the
+  // pigments on facing slopes before adding any atmospheric scatter.
   c.globalCompositeOperation='multiply'
-  wash(shade,[[0,'#0d2048'],[map.horizon,'#315498'],[map.horizon+65,'#1c386a'],[450,'#172e52']])
+  wash(shade,[[0,'#142750'],[map.horizon,'#466592'],[map.horizon+65,'#354e70'],[450,'#2b4053']])
+  // Dodge follows the brightness of the source, retaining leaf veins,
+  // stones and dark gaps rather than laying a flat veil over them.
+  if(moon){
+    c.globalCompositeOperation='color-dodge'
+    for(const [x,y,w,h] of map.pools)
+      glow(x,y,w,h,'#a3b4d8',.34*moon,-.10)
+    for(const [x,y,w,h,angle] of silverBanks[v])
+      glow(x,y,w*1.15,h*1.48,'#c3c8db',.42*moon,angle)
+  }
   c.globalCompositeOperation='lighter'
-  wash(shade,[[0,'#01071b'],[map.horizon,'#0c1b39'],[map.horizon+83,'#030b1d'],[450,'#010510']])
+  wash(shade,[[0,'#03091c'],[map.horizon,'#101c32'],[map.horizon+83,'#050b19'],[450,'#030710']])
   const sun=[98,85,219,488][v]
   glow(sun,map.horizon,450,105,'#ff7236',warmth*.58)
   glow(sun,map.horizon-8,113,32,'#ffbc65',warmth*.63)
   for(const [x,y,w,h] of map.pools){
-    glow(x,y,w,h,'#539cff',.24*moon+.065*shade)
+    glow(x,y,w,h,'#adcbd9',.071*moon+.025*shade)
     glow(x,y,w,h,'#ff9c47',warmth*.19)
   }
   if(map.sky&&night){
     const y=map.disc[1]+arc*arc*.65,R=map.disc[2]
-    glow(xMoon,y,R*6,R*5,'#669cff',moon*night*.52)
+    glow(xMoon,y,R*6,R*5,'#91b8e2',moon*night*.39)
     glow(xMoon,y,R*2,R*2,'#c8eeff',moon*night*.69)
     c.save()
     c.clip(new Path2D(map.sky))
@@ -5392,14 +5427,14 @@ function paintNight(c,v,s){
   }
   if(v===3){
     for(const [x,w] of [[419,10],[438,26],[493,16],[515,6],[546,28]])
-      glow(x,134,w,151,'#89bdff',moon*(.105+.026*sin(t*.15+x)),.37)
-    glow(186,319,124,42,'#8dd759',moon*.12)
+      glow(x,134,w,151,'#bad6e9',moon*(.082+.026*sin(t*.15+x)),.37)
+    glow(186,319,124,42,'#9eb669',moon*.074)
   }
   for(const [x,y,w] of map.fog){
     for(let j=0;j<6;j++){
       const drift=sin(t*.024+j*9+x)
       glow(x+w*(j/6-.44+.16*drift),y+5*sin(j+t*.085),w*.65,6+7*r(j+x),
-        '#abcfff',(.085*k.mist+.16*k.veil)*(.7+.3*drift),-.035)
+        '#b4c8d0',(.065*k.mist+.16*k.veil)*(.7+.3*drift),-.035)
     }
   }
   // Silver catches only at the existing water stamps. Match the period
@@ -5414,15 +5449,15 @@ function paintNight(c,v,s){
       const foam=v===1&&(row===1||row===2)?k.plankton*crest:0
       const centre=name==='puddle'?750:xMoon
       const beam=Math.exp(-(((x-centre)/(v<2?33:42))**2))
-      const a=moon*(.14+.65*beam+(row>=5?.29:0))
-      glow(x,y,w*.74,h*.85,'#91c5ff',a*.34)
+      const a=moon*(.18+.72*beam+(row>=5?.32:0))
+      glow(x,y,w*.74,h*.85,'#adcadd',a*(.23+.09*crest))
       glow(x,y,w*.77,h*1.44,'#08fcee',foam*.67)
       glow(x,y,w*.6,h*.7,'#ff9648',warmth*.28)
       for(let j=0;j<12;j++){
         const id=23*i+j,cycle=t*(.55+r(id+72))+id*9
         const dx=(r(id+31)-.5)*.81+.044*sin(cycle)
         c.globalAlpha=Math.min(1,(a+foam+.21*warmth)*(.5+.5*sin(cycle))**2)
-        c.fillStyle='#c6eeff'
+        c.fillStyle=j%3?'#d6edff':'#fff4d7'
         c.fillRect(x+w*dx,y+h*(r(id+77)-.5)*.74,w*(.024+.14*r(id)),.38+.48*r(id+77))
       }
     })
@@ -5646,6 +5681,127 @@ function renderer(canvas,art) {
     paintNight(ctx,depth,scene)
   }
 }
+// Only instantiated on explicit request. Report CPU submission times separately
+// from delivered frame intervals. No GPU readbacks, timers or durable storage.
+function distribution(values){
+  if(!values.length)return null
+  const sorted=values.slice().sort((a,b)=>a-b)
+  const percentile=p=>sorted[Math.ceil(sorted.length*p)-1]
+  return {count:sorted.length,median:percentile(.5),p95:percentile(.95),
+    p99:percentile(.99),max:sorted.at(-1)}
+}
+
+function performanceLog(start){
+  const trends=[],stalls=[]
+  let windowStart=start,prior,previousPhase,frames=[],total=0,stallCount=0
+  function summary(now,heap,samples=frames){
+    const groups=new Map()
+    const intervals=[]
+    for(const frame of samples){
+      if(!groups.has(frame.phase))groups.set(frame.phase,{draw:[],interval:[]})
+      const group=groups.get(frame.phase)
+      group.draw.push(frame.cost)
+      if(frame.dt!=null){
+        intervals.push(frame.dt)
+        if(frame.phase===frame.previousPhase)group.interval.push(frame.dt)
+      }
+    }
+    const phases={}
+    for(const [name,group] of groups)
+      phases[name]={drawMs:distribution(group.draw),intervalMs:distribution(group.interval)}
+    const elapsed=intervals.reduce((sum,value)=>sum+value,0)
+    return {fromMs:windowStart-start,toMs:now-start,frames:samples.length,
+      fps:elapsed?1000*intervals.length/elapsed:null,intervalMs:distribution(intervals),
+      stalls:intervals.filter(dt=>dt>100).length,heapBytes:heap??null,phases}
+  }
+  return {
+    pause(){prior=previousPhase=undefined},
+    record(now,phase,cost,heap){
+      const dt=prior===undefined?null:now-prior
+      frames.push({phase,cost,dt,previousPhase})
+      total++
+      if(dt>100){
+        stallCount++
+        stalls.push({atMs:now-start,intervalMs:dt,previousPhase,phase,drawMs:cost})
+        if(stalls.length>500)stalls.shift()
+      }
+      previousPhase=phase
+      prior=now
+      if(now-windowStart>=60000 || frames.length>=18000){
+        trends.push(summary(now,heap))
+        if(trends.length>1440)trends.shift()
+        frames=[]
+        windowStart=now
+      }
+    },
+    recent(now,heap){
+      return {stats:frames.length?summary(now,heap,frames.slice(-120)):trends.at(-1),stallCount}
+    },
+    report(now,heap){
+      return {elapsedMs:now-start,totalFrames:total,stallCount,stalls:stalls.slice(),
+        windows:frames.length?[...trends,summary(now,heap)]:trends.slice()}
+    }
+  }
+}
+
+function installDiagnostics(canvas,views){
+  let log,panel,started,refreshAt
+  const heap=()=>performance.memory?.usedJSHeapSize
+  function download(){
+    const report={version:1,started,browser:navigator.userAgent,
+      resolution:[canvas.width,canvas.height],...log.report(performance.now(),heap())}
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+    link.download='Everloom-performance-'+Date.now()+'.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.repeat||event.altKey||event.ctrlKey||event.metaKey)return
+    const key=event.key.toLowerCase()
+    if(key==='e' && log)download()
+    if(key!=='d')return
+    if(event.shiftKey){
+      panel?.remove()
+      panel=log=undefined
+      return
+    }
+    if(panel){
+      panel.remove()
+      panel=undefined
+      return
+    }
+    if(!log){
+      log=performanceLog(performance.now())
+      started=new Date().toISOString()
+    }
+    panel=document.createElement('pre')
+    panel.style='position:fixed;left:3%;top:3%;background:#101714ed;color:#fff;padding:14px;font:16px monospace;pointer-events:none'
+    document.body.append(panel)
+    refreshAt=0
+  })
+  document.addEventListener('visibilitychange',()=>log?.pause())
+  return {
+    get active(){return !!log && !document.hidden},
+    record(now,depth,cost){
+      const phase=typeof depth==='number'?views[depth].id:
+        (depth.interrupted?'interrupted':views[depth.from].id)+' → '+views[depth.to].id
+      log.record(now,phase,cost,heap())
+      if(!panel || now<refreshAt)return
+      refreshAt=now+1000
+      const {stats:window,stallCount}=log.recent(now,heap())
+      const stats=window.intervalMs
+      const percentiles=stats?[stats.median,stats.p95,stats.p99].map(x=>x.toFixed(1)).join(' / '):'…'
+      panel.textContent=[
+        phase+'   '+(window.fps?.toFixed(1)??'…')+' FPS',
+        'Median / P95 / P99   '+percentiles+' ms',
+        'Draw median   '+window.phases[phase].drawMs.median.toFixed(1)+' ms',
+        'Stalls >100 ms   '+stallCount+'    Heap   '+(window.heapBytes?(window.heapBytes/1048576).toFixed(1)+' MiB':'unavailable'),
+        'D hide panel   E export JSON'
+      ].join('\n')
+    }
+  }
+}
 
 const canvas=document.querySelector('canvas')
 const nav=document.querySelector('nav')
@@ -5739,6 +5895,7 @@ async function start(){
   enableControls()
   const listen=ambience(byId('sound'))
   loading.hidden=true
+  const diagnostics=installDiagnostics(canvas,views)
   let previous,frame
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
@@ -5748,7 +5905,11 @@ async function start(){
     observer.tick(dt,travel.current,scene)
     if(prior!==observer.target) refresh()
     const depth=travel.advance(dt,observer.target)
-    draw(depth,scene)
+    if(diagnostics.active){
+      const begin=performance.now()
+      draw(depth,scene)
+      diagnostics.record(ms,depth,performance.now()-begin)
+    }else draw(depth,scene)
     listen(depth,scene)
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
     frame=requestAnimationFrame(tick)

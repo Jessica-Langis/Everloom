@@ -4,6 +4,10 @@ The woven coast opens first. The observer can linger when little changes. Tap th
 
 [Shared climate and living environment review](ENVIRONMENT.md) covers the current additions to the browser slice.
 
+[Night World review](NIGHT.md) covers the four-hour lighting cycle, save-free bookmarks, capture checks and ecological timing.
+
+For the current candidate see [TV test procedure and JSON diagnostics](TV.md).
+
 ## Run and package
 
 From the repository root, serve the source for development with `python3 -m http.server 3030 --bind 127.0.0.1` and visit the /engine/ path. For the portable version and hosted offline behavior, use Python 3 and FFmpeg with libwebp. Build to a dedicated output directory. Both output files are replaced on a rebuild.

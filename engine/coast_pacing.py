@@ -11,7 +11,8 @@ from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--rounds', type=int, default=2)
-parser.add_argument('--hold', type=float, default=10, help='seconds per Coast hold')
+parser.add_argument('--hold', type=float, default=10, help='seconds per hold (Coast only by default)')
+parser.add_argument('--all-views', action='store_true', help='hold each destination and separate directed trips')
 args = parser.parse_args()
 if args.rounds < 1 or args.hold < 1:
     parser.error('Use at least one round and one second per hold')
@@ -34,8 +35,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=root)) as 
         const view=canvas.dataset.view
         if(view!==prior)entered=now
         if(last!==undefined){
-          const phase=view!==prior ? 'boundary' : view==='coast' && now-entered<1000 ?
-            'coast-first-second' : view
+          const phase=view!==prior ? 'boundary' :
+            view==='transition' && window.trip ? window.trip :
+            (window.trip || view==='coast') && now-entered<1000 ?
+            view+'-first-second' : view
           ;(framesByPhase[phase]??=[]).push(now-last)
         }
         prior=view
@@ -44,12 +47,19 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=root)) as 
       }
       requestAnimationFrame(record)
     }""")
+    route=[('2','coast'), ('3','homestead'), ('2','coast'), ('1','tapestry')]
+    if args.all_views:
+        route[2]=('4','grove')
+    prior='tapestry'
     for n in range(args.rounds):
-        for key, view in [('2','coast'), ('3','homestead'), ('2','coast'), ('1','tapestry')]:
+        for key, view in route:
+            if args.all_views:
+                page.evaluate('label=>window.trip=label', f'{prior}-{view}')
+            prior=view
             page.keyboard.press(key)
             page.wait_for_selector('canvas[data-view=transition]')
             page.wait_for_selector(f'canvas[data-view={view}]')
-            page.wait_for_timeout(args.hold*1000 if view=='coast' else 1000)
+            page.wait_for_timeout(args.hold*1000 if args.all_views or view=='coast' else 1000)
             assert not errors, errors
         samples = page.evaluate('()=>{const s=framesByPhase; window.framesByPhase={}; return s}')
         for phase, values in samples.items():

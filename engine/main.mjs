@@ -1,3 +1,4 @@
+import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
 import {advance,createWorld,observe} from './world.mjs'
@@ -98,6 +99,7 @@ async function start(){
   enableControls()
   const listen=ambience(byId('sound'))
   loading.hidden=true
+  const diagnostics=installDiagnostics(canvas,views)
   let previous,frame
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
@@ -107,7 +109,11 @@ async function start(){
     observer.tick(dt,travel.current,scene)
     if(prior!==observer.target) refresh()
     const depth=travel.advance(dt,observer.target)
-    draw(depth,scene)
+    if(diagnostics.active){
+      const begin=performance.now()
+      draw(depth,scene)
+      diagnostics.record(ms,depth,performance.now()-begin)
+    }else draw(depth,scene)
     listen(depth,scene)
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
     frame=requestAnimationFrame(tick)

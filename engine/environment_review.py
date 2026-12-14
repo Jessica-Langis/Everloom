@@ -23,7 +23,7 @@ target.write_text(prefix+"""
     ['Uphill herd',6344],['Downhill herd',2120],['Oak exit',259556.2],
     ['Pond leap',479.8],['Swim',484],['Return to bank',675.6],['Resting frog',44],
     ['Reed perch',12.65],['Water touch',16.45],['Hover',336],['Return flight',261.4],
-    ['Owl arrival',41261.4],['Owl watch',41265.1],['Owl flight',41285.1],['Pond glance',129838.6]
+    ['Owl arrival',41261.4],['Owl watch',41265.1],['Owl flight',41285.1],['Pond glance',558254]
   ]
   const names=['Tapestry','Coast','Homestead','Grove']
   const centres=[[.52,.45],[.45,.44],[.22,.22],[.56,.23]]

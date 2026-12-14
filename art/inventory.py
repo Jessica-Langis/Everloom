@@ -11,11 +11,12 @@ print('file\tsize\tsha256\tduplicate of')
 seen={}
 for name in sorted(files):
     p=root/name
-    if p.suffix.lower() not in ('.png','.webp','.jpg','.zip'):continue
+    if p.suffix.lower() not in ('.png','.webp','.jpg','.jpeg','.gif','.zip'):continue
     data=p.read_bytes()
     digest=sha256(data).hexdigest()
     if p.suffix=='.zip':
         with ZipFile(p) as z:size=f'{len(z.infolist())} entries'
+    elif p.suffix.lower()=='.gif':size='%dx%d'%unpack('<HH',data[6:10])
     elif p.suffix=='.png':size='%dx%d'%unpack('>II',data[16:24])
     else:size=check_output(['identify','-ping','-format','%wx%h',str(p)]).decode()
     print(name,size,digest,seen.get(digest,'-'),sep='\t')
