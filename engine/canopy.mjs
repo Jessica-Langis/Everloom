@@ -62,7 +62,7 @@ function crownAtlas(source,sites,life){
   return {atlas,tips}
 }
 
-export function livingPainter(view,source,botany){
+export function livingPainter(view,source,botany,ground){
   const sites=crownSites[view]
   let cache,key
   const skyView=view<2
@@ -128,6 +128,7 @@ export function livingPainter(view,source,botany){
     }
     c.globalAlpha=alpha
     forestFloor(c,view,env,botany)
+    ground?.(c,scene)
     localAir(c,view,scene,front)
     c.restore()
   }

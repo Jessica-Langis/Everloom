@@ -14,7 +14,7 @@ Run `python3 art/inventory.py > art/inventory.tsv` after staging assets. The reg
 | Coast master, Fold, seasonal WebPs | Existing tapestry, regional motion and seasons. Preserve weave and regional masks. |
 | Grove A and B, water ZIP | Archive only. |
 | Autumn Leaves and Seeds | First acorn isolated. Seven subsequent poses and other rows unshipped. |
-| Oak Branch, Ferns and Understory, Ivy and Climbing Vegetation | New references pending isolation. Current canopy, understory and aging remain active. |
+| Oak Branch, Ferns and Understory, Ivy and Climbing Vegetation | Reference for the [succession study](../engine/ENVIRONMENT.md#persistent-environmental-evolution). The renderer samples the yard ivy and transparent Grove specimens. |
 | Clouds, Seasonal Weather, Wilderness Atmosphere, Water & Reflections | Clouds, Seasonal Weather and Wilderness Atmosphere used as [lighting and mist references](../engine/ENVIRONMENT.md). Water & Reflections remains pending. |
 | Red Squirrel, Eastern Gray Squirrel | Red used for motion reference. Existing transparent poses now have separate tail motion. Gray needs a separate territory decision. |
 | Buck | Walking profile and antlers in Homestead review. The fawn adapts the doe artwork. See art/doe/README.md. |
@@ -77,8 +77,9 @@ layers. A 95 ms transfer between stationary contacts uses two reusable
 256 × 160 canvases. The root fork bounds follow the same arc in both
 directions. Travel remains specific to the upper limb and root, with no
 continuous climb between them. Paw placement is pose-based and may slip.
-Acorn storage is a local action with a disappearing prop. It does not
-create a durable food cache or imply retrieval on a future visit.
+The acorn disappears below the paws. The succession layer reconstructs
+disturbed soil and some surviving caches from these visits. The squirrel
+does not yet learn or retrieve a stored inventory.
 
 Owner approved the red squirrel preview on 2026-12-13. All 49 Node checks,
 12 routes, offline recovery, backup, worker replacement, future save and
