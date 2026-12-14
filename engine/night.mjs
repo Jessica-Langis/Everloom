@@ -9,7 +9,8 @@ export function skyHash(seed,i){
 }
 export function nightSky(scene){
   const {seconds:t,seed,environment:e}=scene
-  const day=Math.floor(t/86400),h=(t/3600)%24-16
+  // Six light cycles per real day. Keep weather and lunar phase on world time.
+  const day=Math.floor(t/14400),h=(t%14400)/600-16
   const random=i=>skyHash(seed^Math.imul(day+1,7117),i)
   const edge=Math.abs(h)
   const shade=duskEase((7.7-edge)/3.55)
