@@ -10,7 +10,9 @@ function planHare(ctx){
   let hunger=.24+.7*random(), energy=.27+.66*random(), curiosity=random()
   let alertness=.08+.32*random()
   const delay=3+random()*87
-  if(random()<.1+.24*rainfall(seed,ctx.time+delay).rain)return
+  const hour=(8+(ctx.time+delay)/3600)%24
+  const caution=hour<4.5||hour>21?.22:0
+  if(random()<.1+caution+.24*rainfall(seed,ctx.time+delay).rain)return
   ctx.add({hidden:true},delay)
   let direction=random()<.5?1:-1
   const exits=[yardSites[0],yardSites.at(-1)]

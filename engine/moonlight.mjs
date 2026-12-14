@@ -1,0 +1,183 @@
+import {skyHash} from './night.mjs'
+import {clothInterior} from './tapestry.mjs'
+import {waterPatches} from './water.mjs'
+
+// Survey in 800 x 450. The luminous washes pick out ridges facing the sky.
+// Each endpoint receives its own light before the camera composites a trip.
+const nightSurveys=[
+  {sky:'M24 30H506L395 74L188 108L24 128Z',disc:[87,60,9],horizon:121,
+    pools:[[184,117,222,48],[528,214,239,52],[338,263,80,44],[484,344,255,44]],
+    fog:[[224,162,160],[464,232,145],[156,277,92]],
+    channels:[[62,207,60,6],[73,259,49,5],[169,181,27,4],[294,147,34,5],[68,336,57,12]]},
+  {sky:'M0 0H428L370 31L196 64L155 81L0 88Z',disc:[81,31,11],horizon:84,
+    pools:[[219,75,190,44],[334,170,111,54],[594,137,218,56],[542,355,242,50]],
+    fog:[[167,142,165],[134,274,122],[552,182,161]],
+    channels:[[81,350,49,14],[94,272,46,7],[130,247,45,6],[54,207,55,6]]},
+  {sky:'M112 128L175 116L245 104L259 78L325 74L272 144L125 144Z',disc:[263,109,12],horizon:145,
+    pools:[[205,154,112,44],[436,132,154,66],[328,212,56,51],[544,218,88,55],[398,307,281,42]],
+    fog:[[178,272,99],[492,284,140],[632,337,99]],flies:[[174,297],[538,280],[647,374],[329,351]]},
+  {horizon:182,pools:[[464,133,154,104],[513,208,86,65],[230,322,139,38],[663,209,98,36],[121,376,150,37]],
+    fog:[[474,178,110],[521,268,147],[332,257,86]],flies:[[156,318],[321,309],[614,238],[374,195]]}
+]
+export function paintNight(c,v,s){
+  const k=s.sky
+  if(!k||!k.shade||!Number.isInteger(v)||s.isolate||s.tapestryLayer||s.coastLayer)return
+  const map=nightSurveys[v],t=s.seconds
+  const {moon,shade,night,amber,clear,arc}=k
+  const sin=Math.sin,pi=Math.PI,r=i=>skyHash(s.seed,i)
+  const warmth=amber*(.58+.42*clear)
+  const xMoon=(map.disc?.[0]??515)+arc*(v===2?4:9)
+  c.save()
+  c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+  if(!v)clothInterior(c)
+  function wash(alpha,stops){
+    const g=c.createLinearGradient(0,0,0,450)
+    for(const [y,color] of stops)g.addColorStop(y/450,color)
+    c.globalAlpha=alpha
+    c.fillStyle=g
+    c.fillRect(0,0,800,450)
+  }
+  function glow(x,y,w,h,color,a,angle=0){
+    if(a<.002)return
+    c.save()
+    c.translate(x,y)
+    if(angle)c.rotate(angle)
+    c.scale(w,h)
+    const g=c.createRadialGradient(0,0,0,0,0,1)
+    g.addColorStop(0,color)
+    g.addColorStop(1,color+'00')
+    c.fillStyle=g
+    c.globalAlpha=Math.min(1,a)
+    c.fillRect(-1,-1,2,2)
+    c.restore()
+  }
+  function mote(x,y,size,color,a){
+    c.globalAlpha=Math.min(1,a)
+    c.fillStyle=color
+    c.beginPath()
+    c.arc(x,y,size,0,2*pi)
+    c.fill()
+  }
+  c.globalCompositeOperation='multiply'
+  wash(shade,[[0,'#0d2048'],[map.horizon,'#315498'],[map.horizon+65,'#1c386a'],[450,'#172e52']])
+  c.globalCompositeOperation='lighter'
+  wash(shade,[[0,'#01071b'],[map.horizon,'#0c1b39'],[map.horizon+83,'#030b1d'],[450,'#010510']])
+  const sun=[98,85,219,488][v]
+  glow(sun,map.horizon,450,105,'#ff7236',warmth*.58)
+  glow(sun,map.horizon-8,113,32,'#ffbc65',warmth*.63)
+  for(const [x,y,w,h] of map.pools){
+    glow(x,y,w,h,'#539cff',.24*moon+.065*shade)
+    glow(x,y,w,h,'#ff9c47',warmth*.19)
+  }
+  if(map.sky&&night){
+    const y=map.disc[1]+arc*arc*.65,R=map.disc[2]
+    glow(xMoon,y,R*6,R*5,'#669cff',moon*night*.52)
+    glow(xMoon,y,R*2,R*2,'#c8eeff',moon*night*.69)
+    c.save()
+    c.clip(new Path2D(map.sky))
+    const top=v===0?30:0
+    for(let i=0;i<330;i++){
+      const x=500*r(i+5),y=top+132*r(i+442)
+      const shine=r(i+935)**3
+      const a=night*clear*(.14+.83*shine)*(.85+.15*sin(i+t*(.6+r(i))))
+      if(a<.045)continue
+      mote(x,y,.21+.49*shine,i%4?'#c8ddff':'#ffe4be',a)
+      if(shine>.89)glow(x,y,3,3,'#92bbff',a*.45)
+    }
+    if(v<2){
+      if(k.aurora>.001)for(let i=0;i<190;i++){
+        const u=i/190,x=96+298*u,y=top+38+10*sin(8*u+t*.08)+4*sin(23*u+t*.12)-32*u
+        const a=k.aurora*sin(pi*u)*(.5+.32*sin(i*.31+t*.11)+.18*sin(i*2))
+        glow(x,y,8,32+9*sin(i*.09+t*.09),'#31eda4',a*.145,.23)
+        glow(x+3,y-17,6,25,'#7561df',a*.09,.23)
+      }
+      for(const [period,gain] of [[179,night*clear],[4.7,k.shower]]){
+        const slot=Math.floor(t/period),u=(t%period-r(slot)*(.95*period-1))/.87
+        if(u<=0||u>=1||!gain)continue
+        const x=60+182*r(slot+32)+u*69,y=top+5+17*r(slot+89)+u*27
+        const tail=c.createLinearGradient(x-41,y-16,x,y)
+        tail.addColorStop(0,'#accfff00')
+        tail.addColorStop(1,'#e8fcff')
+        c.globalAlpha=gain*sin(pi*u)
+        c.lineWidth=.86
+        c.strokeStyle=tail
+        c.beginPath()
+        c.moveTo(x-41,y-16)
+        c.lineTo(x,y)
+        c.stroke()
+        glow(x,y,4,4,'#bfeaff',gain*sin(pi*u))
+      }
+    }
+    // Project the terminator along the unlit hemisphere.
+    c.translate(xMoon,y)
+    c.scale(k.phase<.5?1:-1,1)
+    c.beginPath()
+    c.arc(0,0,R,-pi/2,pi/2)
+    const q=1-2*k.lit
+    c.ellipse(0,0,Math.abs(q)*R,R,0,pi/2,-pi/2,q>0)
+    c.fillStyle='#fff6db'
+    c.globalAlpha=k.altitude*clear*night
+    c.fill()
+    c.restore()
+  }
+  if(v===3){
+    for(const [x,w] of [[419,10],[438,26],[493,16],[515,6],[546,28]])
+      glow(x,134,w,151,'#89bdff',moon*(.105+.026*sin(t*.15+x)),.37)
+    glow(186,319,124,42,'#8dd759',moon*.12)
+  }
+  for(const [x,y,w] of map.fog){
+    for(let j=0;j<6;j++){
+      const drift=sin(t*.024+j*9+x)
+      glow(x+w*(j/6-.44+.16*drift),y+5*sin(j+t*.085),w*.65,6+7*r(j+x),
+        '#abcfff',(.085*k.mist+.16*k.veil)*(.7+.3*drift),-.035)
+    }
+  }
+  // Silver catches only at the existing water stamps. Match the period
+  // and phase of breaking crests so plankton flares with the disturbance.
+  function water(name,scale){
+    const list=name==='channels'?map.channels:waterPatches[name]
+    list.forEach((patch,i)=>{
+      const [row,X,Y,W,H]=name==='channels'?[3,...patch]:patch
+      const x=X*scale,y=Y*scale,w=W*scale,h=H*scale
+      const phase=i*2.39+row
+      const crest=sin(pi*(t/((row===1?4.9:5.8)*(1+.17*sin(phase)))+phase))**2
+      const foam=v===1&&(row===1||row===2)?k.plankton*crest:0
+      const centre=name==='puddle'?750:xMoon
+      const beam=Math.exp(-(((x-centre)/(v<2?33:42))**2))
+      const a=moon*(.14+.65*beam+(row>=5?.29:0))
+      glow(x,y,w*.74,h*.85,'#91c5ff',a*.34)
+      glow(x,y,w*.77,h*1.44,'#08fcee',foam*.67)
+      glow(x,y,w*.6,h*.7,'#ff9648',warmth*.28)
+      for(let j=0;j<12;j++){
+        const id=23*i+j,cycle=t*(.55+r(id+72))+id*9
+        const dx=(r(id+31)-.5)*.81+.044*sin(cycle)
+        c.globalAlpha=Math.min(1,(a+foam+.21*warmth)*(.5+.5*sin(cycle))**2)
+        c.fillStyle='#c6eeff'
+        c.fillRect(x+w*dx,y+h*(r(id+77)-.5)*.74,w*(.024+.14*r(id)),.38+.48*r(id+77))
+      }
+    })
+  }
+  if(v<2){
+    water(v?'coast':'cloth',800/1672)
+    water('channels',1)
+  }else if(v===2){
+    water('puddle',1)
+    water('horizon',1)
+  }else{
+    water('creek',800/1671)
+    water('pond',800/1671)
+  }
+  if(k.flies&&map.flies)for(let i=0;i<38;i++){
+    const [x,y]=map.flies[i%4]
+    const u=t*(.29+.36*r(i))+i*67
+    const pulse=k.flies*Math.max(0,sin(u*1.67+.7*sin(.54*u)))**2
+    if(pulse<.012)continue
+    const px=x+118*(r(i+340)-.5)+12*sin(u)+5*sin(2.26*u)
+    const py=y+59*(r(i+778)-.5)+6*sin(1.4*u)+2*sin(u*3.08)
+    const size=.56+.67*r(i+182)
+    glow(px,py,10*size,10*size,'#b5f021',pulse*.35)
+    glow(px,py,3*size,3*size,'#ffdf37',pulse*.89)
+    mote(px,py,size,'#fffd9e',pulse)
+  }
+  c.restore()
+}

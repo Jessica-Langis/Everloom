@@ -28,7 +28,9 @@ export function meadow(seed,seconds) {
 // Tiny visitors move between flowering umbels. A bounding hare briefly
 // scatters them. All movements can be reconstructed from a saved instant.
 export function visitors(meadow,seconds,rain,wind,hare) {
-  const activity=Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
+  const hour=(8+seconds/3600)%24
+  const daylight=Math.max(0,Math.min(1,hour-5,20-hour))
+  const activity=daylight*Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
     *Math.max(0,1-3*rain)*Math.max(0,1-.85*wind)
   if(!activity) return []
   const answer=[]

@@ -1,3 +1,4 @@
+import {paintNight} from './moonlight.mjs'
 import {groundPainter} from './ground.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
 import {foxPainter} from '../art/fox/paint.mjs'
@@ -150,6 +151,7 @@ export function renderer(canvas,art) {
       }})
       ctx.restore()
       precipitation(ctx,2,{...scene,rain:climate?.sites[3].rain??.38*scene.rain,damp:.75*scene.damp})
+      paintNight(ctx,depth,scene)
       return
     }
     draw(depth,scene)
@@ -162,5 +164,6 @@ export function renderer(canvas,art) {
       const mix=depth*depth*(3-2*depth)
       precipitation(ctx,depth,{...scene,rain:(scene.environment?.sites[1].rain??scene.rain)*mix,damp:scene.damp*mix})
     }
+    paintNight(ctx,depth,scene)
   }
 }

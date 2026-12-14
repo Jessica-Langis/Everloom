@@ -8,7 +8,9 @@ export const gateFox=excursionEngine({
     if(ctx.random()>.23)return
     const delay=18+ctx.random()*204
     const t=ctx.time+delay,hour=(8+t/3600)%24
-    if(hour<17.5 || hour>20 || rainfall(ctx.seed,t).rain>.46)return
+    if(hour>=4.5 && hour<17.5)return
+    if((hour>20||hour<4.5) && ctx.random()>.21)return
+    if(rainfall(ctx.seed,t).rain>.46)return
     ctx.add({hidden:true},delay)
     const sign=ctx.random()<.5?1:-1
     const speed=29+ctx.random()*9

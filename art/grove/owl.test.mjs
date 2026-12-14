@@ -11,7 +11,7 @@ test('owl dusk visits leave the daytime residents and storms alone',()=>{
     if(!visit)continue
     seen++
     const hour=(8+visit.start/3600)%24
-    assert.ok(hour>=19+1/60 && hour<21.5)
+    assert.ok(hour>=19+1/60 || hour<4.5)
     assert.ok(rainfall(seed,visit.start).rain<=.42)
     for(const species of [tit,red]){
       for(let i=Math.floor(visit.start/species.interval);i<=Math.floor(visit.end/species.interval);i++){

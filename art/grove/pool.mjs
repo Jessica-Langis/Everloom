@@ -15,7 +15,9 @@ for(const [id,salt,interval,chance,min,span] of [
       const delay=2+ctx.random()*(interval-min-span-4)
       const weather=coastalWeather(ctx.time+delay)
       const exposure=id==='butterfly'?weather.cover(290,330):id==='dragonfly'?weather.gust(580)*.5:0
-      if(ctx.random()>chance*(1-.65*exposure))return
+      const hour=(8+(ctx.time+delay)/3600)%24
+      const activity=hour>=6&&hour<19.5?1:id==="frog"?1.25:id==="deer"?.65:0
+      if(ctx.random()>=activity*chance*(1-.65*exposure))return
       ctx.add({hidden:true},delay)
       ctx.add({offset:ctx.random(),dip:ctx.random()<.65,reverse:ctx.random()<.5},min+span*ctx.random())
     },

@@ -1,0 +1,42 @@
+// The existing world starts at 08:00. Every evening and its following
+// morning share a date. Calendar boundaries fall in full daylight.
+const duskEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+export function skyHash(seed,i){
+  let k=seed^Math.imul(i+1,0x9e3779b1)
+  k=Math.imul(k^(k>>>16),0x85ebca6b)
+  k=Math.imul(k^(k>>>13),0xc2b2ae35)
+  return ((k^(k>>>16))>>>0)/4294967296
+}
+export function nightSky(scene){
+  const {seconds:t,seed,environment:e}=scene
+  const day=Math.floor(t/86400),h=(t/3600)%24-16
+  const random=i=>skyHash(seed^Math.imul(day+1,7117),i)
+  const edge=Math.abs(h)
+  const shade=duskEase((7.7-edge)/3.55)
+  const amber=duskEase(1-Math.abs(edge-5.87)/1.61)
+  const night=duskEase((5.55-edge)/1.61)
+  const phase=((t/86400+seed%28+4.4)%28)/28
+  const lit=.5-.5*Math.cos(phase*Math.PI*2)
+  const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
+  const altitude=duskEase((5.4-Math.abs(arc))/2.4)
+  const cloud=duskEase(.29+.18*Math.sin(t/61)+.13*Math.sin(t/17)+.87*scene.rain+.22*scene.damp)
+  const clear=1-cloud
+  const moon=lit*altitude*clear*shade
+  const warmth=duskEase((e.sites[2].temperature-7)/9)
+  const flies=warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)
+  const event=(i,chance,width)=>random(i)<chance?duskEase(1-Math.abs(h-(random(i+1)-.5)*6)/width):0
+  const aurora=night*clear*event(0,.055,.62)*(1-.66*moon)
+  const shower=night*clear*event(2,.075,.42)
+  const plankton=night*warmth*(1-scene.rain)*event(4,.14,1.3)*(1-.7*moon)
+  const mist=shade*(.15+.62*e.history.soil+.2*scene.damp)*(1-.65*scene.rain)
+  const veil=moon*event(6,.12,.88)*mist
+  return {shade,amber,night,phase,lit,arc,moon,altitude,clear,flies,aurora,shower,plankton,mist,veil}
+}
+
+export function nocturnalInterest(s,i){
+  if(!s.sky)return 0
+  const {amber,moon,flies,night,aurora,plankton,shower,veil}=s.sky
+  const sky=i<2
+  return Math.min(.29,.06*amber+.036*moon+.045*night*(1-night)+
+    (sky?.29*aurora+.25*shower:.086*flies)+(i===1?.37*plankton:0)+.22*veil)
+}
