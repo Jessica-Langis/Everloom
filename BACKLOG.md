@@ -7,13 +7,20 @@
 3. **A World That Remembers** — environmental memory, seasonal ecology, lasting weather consequences and gradual recovery.
 4. **Beyond the Familiar** — Ancient Spring, Sunken Sanctuary, hidden worlds, Kingdom landmarks, Echoes of Time and Western Frontier.
 
+## Assignment 3 — visual acceptance
+
+- Check upper sky join, willow tips, ivy, bridge reflections, foam, the repaired heron rock and chimney origins on the television. Test both directions through the new water perspectives.
+- Inspect horse foot contact, tent edge, follower spacing and turns. Current coats lack true pivot poses. Request consistent transparent side views with a fixed shoulder and hoof baseline, 12–16 walk and trot poses per coat, planted-foot markers, head-down transitions and a three-quarter turn sequence. The wader also needs a multi-step walk and a turn into takeoff.
+- Extend cross-habitat itineraries beyond the rail bird. Dedicated wildlife call recordings, broader storm propagation and a global review of wildlife cover remain open. Review shelf contact and dolphin silhouettes before adding sharks or whales.
+- Retain the supplied grass, coastal and Grove motion boards outside Git.
+
 ## Assignment 2 — Beyond the Visible
 
 Both underwater destinations are implemented for owner review.
 
 - Inspect sampled repairs around fish, turtles, foliage and the Spring bank. Check motion at root and arch edges, leaf seams, frog landing, shaft brightness at night, and both slim frames at TV scale.
-- Replace the two sizes of silver fish with distinct freshwater species when approved trout and minnow poses arrive. Assess optional tadpoles, newts, snails and crayfish.
-- Sanctuary has schooling and reef fish, turtles, rays, jellyfish and seahorses. The starfish stays painted. Assess crab, octopus, dolphin and other visitors only with clean aligned poses and suitable habitat. Skip joined silhouettes and fictional creatures.
+- The spotted fish uses the shared underwater sheet. Review dedicated freshwater trout and minnow poses when available. Assess optional tadpoles, newts, snails and crayfish.
+- Sanctuary has schooling and reef fish, turtles, rays, jellyfish and seahorses. The starfish stays painted. Crab, octopus and dolphin visits were added in Assignment 3. Skip joined silhouettes and fictional creatures.
 - Verify extended TV playback, offline restart and audio balance on the target PC.
 
 ## Earlier ideas

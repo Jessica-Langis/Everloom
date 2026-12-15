@@ -92,7 +92,15 @@ export function environmentAt(scene){
       rain:rain*wet*(1-ice),snow:rain*wet*ice,
       frost:ice*(.4+.6*damp),mist:mist*(1-.48*front.strength*exposure)}
   })
-  return {sites,oak,thorn,history,hour,bright,seedheads,
+  // Sample the same front inland, retaining the original coastal clock
+  // and ecological history. Both pasture scales share this air mass.
+  const lag=18
+  const inland=rainfall(seed,Math.max(0,t-lag))
+  const ahead=rainfall(seed,t+24-lag)
+  const ice=fadeClimate((2-sites[2].temperature)/3)
+  const valley={...sites[2],rain:inland.rain*(1-ice),snow:inland.rain*ice,
+    damp:inland.damp,approach:ahead.rain*(1-inland.rain),wind:coastalWeather(t-4).strength*.82}
+  return {valley,sites,oak,thorn,history,hour,bright,seedheads,
     track:recentCrossings(seed,t),runoff:fadeClimate(damp*history.soil*2),
     direction:front.direction,strength:front.strength,
     clearing:bright*damp*(1-rain),approach:rainfall(seed,t+24).rain*(1-rain)}

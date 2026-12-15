@@ -1,3 +1,4 @@
+import {holdCoast,rampCoast} from './heron.mjs'
 import {meadow} from './meadow.mjs'
 import {deerPainter} from '../art/doe/paint.mjs'
 import {drawFoxPose} from '../art/fox/paint.mjs'
@@ -17,18 +18,24 @@ const railSites={
 const railVisit=excursionEngine({
   salt:5017,interval:123,
   plan(ctx){
-    ctx.add({hidden:true},4+ctx.random()*85)
-    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,ctx.time).rain>.38 || ctx.random()>.68)return
-    ctx.add({kind:'fly',arrival:true},2.8)
+    ctx.add({hidden:true},4+ctx.random()*72)
+    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.38 || ctx.random()>.68)return
+    // The same bird crosses the western meadow before reaching the rail.
+    // Travel between these disjoint habitats is off camera.
+    ctx.add({kind:'cross',individual:'rail-bird'},14)
+    ctx.add({hidden:true},12)
+    ctx.add({kind:'fly',arrival:true,individual:'rail-bird'},2.8)
     ctx.add({kind:'look'},2+ctx.random()*3)
     ctx.add({kind:ctx.random()<.5?'preen':'look'},2+ctx.random()*3)
     ctx.add({kind:'fly',arrival:false},3.2)
   },
   pose(a,u){
+    if(a.kind==='cross')return {x:-20+1390*u,y:235-41*u+9*Math.sin(u*10),
+      frame:[6,5,4,5][Math.floor(a.start*3+u*168)%4],airborne:true,left:false,scale:1}
     const flying=a.kind==='fly',v=flying?(a.arrival?1-u:u):0
     const beat=Math.floor(u*(a.end-a.start)*13)%4
     const frame=flying?(v<.04?8:v<.09?7:[6,5,4,5][beat]):a.kind==='preen'?10:1
-    return {frame,u,airborne:flying,left:false,scale:1,
+    return {individual:'rail-bird',frame,u,airborne:flying,left:false,scale:1,
       x:(a.arrival?-1:1)*v*v*300,y:-v*128-18*Math.sin(Math.PI*v)}
   }
 })
@@ -43,9 +50,17 @@ export function kingdomVisitors(art){
   return (c,s,place)=>{
     const site=railSites[place],t=s.seconds
     if(place==='kingdom')bank(c,s)
-    if(!site)return
     const visit=railVisit.sample(s.seed,t)
-    if(visit){
+    if(place==='panorama' && visit?.kind==='cross'){
+      c.save()
+      c.translate(visit.x,visit.y)
+      c.scale(.28,.28)
+      c.translate(-visit.x,-visit.y)
+      bird(c,s)
+      c.restore()
+    }
+    if(!site)return
+    if(visit && visit.kind!=='cross'){
       c.save()
       c.translate(...site.post)
       c.scale(site.scale,site.scale)
@@ -66,6 +81,9 @@ export function kingdomVisitors(art){
     c.restore()
   }
 }
+export function railCrossing(seed,t){
+  return railVisit.sample(seed,t)?.kind==='cross'
+}
 export function railInterest(s,lead=0){
   const t=s.seconds+lead
   if(visibleNight(t)>0)return 0
@@ -80,7 +98,7 @@ export const bankVisit=excursionEngine({
   salt:21913,interval:212,
   plan(ctx){
     ctx.add({hidden:true},8+ctx.random()*109)
-    const dark=visibleNight(ctx.time),wet=rainfall(ctx.seed,ctx.time).rain
+    const dark=visibleNight(ctx.time),wet=rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain
     if(wet>.62 || ctx.random()<.23)return
     const winter=meadow(ctx.seed,ctx.time).phase>.78
     const species=ctx.choose([['deer',3],['fox',1+dark*4],['hare',(winter?1:3)*(1-dark)],['bird',(winter?1:3)*(1-dark)]])
@@ -125,4 +143,28 @@ function bankPainter(art){
     }else bird(c,s)
     c.restore()
   }
+}
+
+// The rock lies inside the cropped Kingdom aperture (right edge x=736).
+// Keep both flight endpoints beyond it, even with the border disabled.
+export function riverHeron(c,art,s){
+  const age=(s.seconds+37*(s.seed%11))%319
+  if(age>=201)return
+  const landing=age<4,leaving=age>197
+  const u=landing?1-age/4:leaving?(age-197)/4:0
+  const step=holdCoast(age,54,4,66,4)
+  const walking=step>0 && step<1
+  const preen=holdCoast(age,97,1,6,1)
+  const fish=holdCoast(age,142,2,4,2)
+  const frame=u>0?(u<.09?6:[7,8,9,8][Math.floor(age*6)%4]):
+    preen>.45?11:fish>.78?4:fish>.38?3:fish>0?2:walking?(Math.sin(age*6)>0?5:0):
+    Math.sin(age*.41)>.94?1:0
+  const x=689-7*step+88*u
+  const y=376-32*u-13*Math.sin(u*Math.PI)-Number(walking)*.6*Math.abs(Math.sin(age*5))
+  c.save()
+  c.translate(x,y)
+  c.scale(leaving?1:-1,1)
+  c.rotate(u?0:.035*Math.sin(age*.85)+.08*fish)
+  c.drawImage(art.wader,150*frame,0,150,160,-21,-44+13*rampCoast(u/.09),42,44)
+  c.restore()
 }

@@ -6,10 +6,17 @@ export function sunkenSanctuary(){
   const channel='M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z'
   const ruins='M171 64H640L631 106L560 119L547 185L501 210L498 145L471 152L468 218L415 256L184 226Z M487 172L494 167L493 211L484 215Z M596 178Q604 109 633 153L633 177Z'
   const reef='M185 189L418 179L411 243L532 217L632 199L634 270L587 298L515 322L363 333L288 298L188 267Z'
-  function visit(strip,salt,interval,chance,size,lane,openWater,group=1,night=.3){
-    return {...strip,size,lane,openWater,life:aquaticVisit({salt,interval,chance,group,night})}
+  function visit(strip,salt,interval,chance,size,lane,openWater,group=1,night=.3,passage=interval){
+    return {...strip,size,lane,openWater,life:aquaticVisit({salt,interval,chance,group,night,passage})}
   }
   const schools=[
+    visit(swimStrip('dolphin',72,56,4,220),7315,292,.42,60,[84,75,741,118],channel,1,.25,42),
+    visit(swimStrip('speckle',108,46,5,132),7316,117,.62,21,[90,166,710,247],reef,3),
+    {...visit(swimStrip('octopus',112,57,5,300),7317,184,.55,30,[342,307,561,312],
+      'M378 262H503L517 305L482 328H396Z',1,.92),bed:[318,302,312,306]},
+    {...visit(swimStrip('shoreCrab',78,51,5,137),7318,131,.74,14,[400,376,603,376],
+      'M427 336H549L565 371L554 389H442Z',1,.89),bed:[376,388,375,366]},
+
     visit(swimStrip('shoal',72,28,8,107),7183,86,.96,18,[102,92,719,192],ruins,11),
     visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[111,206,702,272],reef,5),
     visit(swimStrip('reefFish',64,49,8,164),7185,132,.8,15,[99,235,684,284],reef,4),

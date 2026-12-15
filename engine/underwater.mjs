@@ -5,7 +5,7 @@ import {pondActors} from '../art/grove/pool.mjs'
 
 // A lane ends outside the viewport or well behind a surveyed foreground
 // mask. All members share an excursion, with their own spacing and tail beat.
-export function aquaticVisit({salt,interval=140,chance=.8,group=1,night=.32}){
+export function aquaticVisit({salt,interval=140,chance=.8,group=1,night=.32,passage=interval}){
   return excursionEngine({
     salt,interval,
     plan(ctx){
@@ -13,7 +13,7 @@ export function aquaticVisit({salt,interval=140,chance=.8,group=1,night=.32}){
       if(ctx.random()>chance*(1-visibleNight(ctx.time)*(1-night)))return
       const count=1+Math.floor(ctx.random()*Math.min(12,group))
       ctx.add({count,reverse:ctx.random()<.5,depth:.22+.56*ctx.random(),
-        phase:ctx.random()*Math.PI*2,linger:ctx.random()<.6},interval*(.4+.29*ctx.random()))
+        phase:ctx.random()*Math.PI*2,linger:ctx.random()<.6 && passage===interval},passage*(.4+.29*ctx.random()))
     },
     pose(a,u){
       // A monotonic crossing with a slow forage or hover near mid-channel.
@@ -49,16 +49,21 @@ export function aquaticSchool(art,profile){
       const z=depth+.11*Math.sin(wave*.64+angle)+.07*Math.sin(angle+wave*1.3)
       const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
       const forage=visit.linger?size*.24*window**6:0
-      const y=y0+(y1-y0)*z+forage+pulse
+      let y=y0+(y1-y0)*z+forage+pulse
+      if(profile.bed){
+        const p=Math.max(0,Math.min(2.999,3*(x-x0)/span)),j=Math.floor(p)
+        y=profile.bed[j]+(profile.bed[j+1]-profile.bed[j])*(p-j)-size*.22
+      }
       if(x+size<50 || x-size>750)continue
       const scale=size/frames[0][2]*(.65+.32*z+.08*Math.sin(angle))
       c.save()
       c.translate(x,y)
       c.scale(dir,1)
-      c.rotate(.11*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
+      if(!profile.bed)c.rotate(.11*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       c.globalAlpha=.6+.36*z
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
-      const time=ms%clip.duration
+      // Bottom dwellers slow their limb cycle while resting on the shelf.
+      const time=(profile.bed?progress*(visit.end-visit.start)*1000:ms)%clip.duration
       const step=frames[0][6],f=(time%step)/step
       // Blend near the pose boundary without changing the excursion clock.
       const blend=Math.max(0,(f-.48)/.52)
@@ -129,8 +134,9 @@ export function aquaticPainter(c,art,water,view){
   const caustics=glints.map(([path,x,y,w,h])=>[new Path2D(path),x,[[4,x,y,w,h]]])
   const shoreSlots=shore?.map(([id,x,y,scale,path])=>[id,x,y,scale,new Path2D(path)])
   return s=>{
-    const t=s.seconds,k=s.sky,light=(1-k.shade)**2*(1-.48*s.rain)
-    const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*s.wind
+    const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
+    const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
+    const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     // Keep masks, wildlife and movement in native survey space. Crop the
@@ -243,6 +249,50 @@ export function waterInterest(schools){
       const visit=p.life.sample(s.seed,t)
       return visit && visit.end>t+4 && visit.progress>.12 && visit.progress<.85
     })
-    return .08*(1-s.sky.shade)*(1-s.rain)+.045*s.damp+(passing?.22:0)
+    // A visitor just outside cover can emerge after the camera settles.
+    const arriving=!passing && schools.some(p=>{
+      const next=p.life.sample(s.seed,t+7)
+      return next && next.end>t+10 && next.progress>.12 && next.progress<.65
+    })
+    return .08*(1-s.sky.shade)*(1-s.rain)+.045*s.damp+(passing?.22:arriving?.14:0)
+  }
+}
+
+// Transient surfaces use the parent's weather and the submerged palette.
+// The pond opens upward into the split view, the coast slips below the surf.
+export function surfacePassage(c,art,water){
+  const pond=[[5,600,115,26,32],[5,652,109,45,49],[6,625,134,91,9],
+    [4,374,174,192,12],[3,551,192,157,14],[4,401,246,218,10],[3,507,307,184,13]]
+  const surf=[[0,210,69,138,26],[0,407,55,214,33],[1,623,68,139,17],
+    [3,344,104,245,12],[4,458,138,163,15]]
+  return (view,s,u)=>{
+    const marine=view.water.marine,t=s.seconds,k=s.sky
+    const site=s.environment.sites[view.climate]
+    const zoom=1+.31*u
+    c.save()
+    c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    c.translate(400,225)
+    c.scale(zoom,zoom)
+    c.translate(-400,-225-u*(marine?48:31))
+    c.drawImage(marine?art.surfApproach:art.pondApproach,0,0,800,450)
+    c.globalAlpha=(.9-.52*k.shade)*(1+.08*site.wind)
+    water(c,t,'submerged',null,marine?surf:pond)
+    c.globalCompositeOperation='screen'
+    for(let i=0;i<6;i++){
+      const phase=t*.46+i*2.87
+      c.globalAlpha=(1-k.shade)**2*(.06+.16*u)*(1-site.rain*.6)
+      c.drawImage(art.caustic,104+i*87+13*Math.sin(phase),158+i*24+6*Math.cos(phase),170,72)
+    }
+    c.globalCompositeOperation='source-over'
+    c.fillStyle=marine?'#03374c':'#123f3c'
+    c.globalAlpha=.23*u+.15*site.rain
+    c.fillRect(0,0,800,450)
+    c.fillStyle='#e29a56'
+    c.globalAlpha=.12*k.amber
+    c.fillRect(0,0,800,450)
+    c.fillStyle='#05152b'
+    c.globalAlpha=k.shade*(.75-.13*k.moon)
+    c.fillRect(0,0,800,450)
+    c.restore()
   }
 }
