@@ -21,6 +21,7 @@ See [Living world inventory and development checkpoints](art/EXPANSION.md) for t
 - Verify the new dark-only owl timing and occasional daylight fox visits at TV scale. Preserve deterministic encounters and the separation of resident schedules.
 
 ## Forgotten Kingdom acceptance
+- Deferred waterwheel refinement — cut out the solid black triangles between the Golden Valley waterwheel spokes so the stationary mill background shows faintly through the gaps. Retain natural shadow, solid wooden spokes and rim, and the fixed stone support.
 
 - Review the Golden Valley crop, painted animals, castle flags, coastal corner joins, windmill pivot and horse strides at television scale. Check the meadow repair at TV scale. The painted heron remains in the original position.
 - Refine transitions into paired and resting poses, independent tail and head movement, and rail masking. Review image-based cloth motion and smoke against the original references. Assess the wider master and the contrast of local lights during dusk.
