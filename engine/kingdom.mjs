@@ -4,7 +4,7 @@ import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
 import {views} from './destinations.mjs'
-import {paintNight,shadeThread,moonEmblem} from './moonlight.mjs'
+import {paintNight,shadeThread} from './moonlight.mjs'
 import {coastalWeather,cloudShadow} from '../study/weather.js'
 import {precipitation} from './showers.mjs'
 import {snowfall} from './canopy.mjs'
@@ -104,7 +104,6 @@ export function framePainter(c,art){
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.globalAlpha=opacity
     c.drawImage(s.sky?.shade?litFrame(clean,v,s.sky):clean,0,0,800,450)
-    if(name==='hem' && s.sky?.night)moonEmblem(c,s.sky,opacity)
     c.restore()
   }
 }
