@@ -1,6 +1,8 @@
 # Forgotten Kingdom TV candidate
 ## Level 4 checkpoint — awaiting original files
 
+The 1280 × 718 Spring reference arrived inline. engine/spring-survey.mjs maps the waterline, falls, lily and reed cutouts, Grove visitor slots and fish passages. It is excluded from the bundle pending source files. Verify against the original before registering it in build.py and destinations.mjs.
+
 Based on f368b75. The cloud library lacks both Hidden World folders and the aquatic wildlife sheets. No destinations were added to the live catalog. Assignment 1 remains playable. No save or clock changes.
 
 engine/underwater.mjs contains shared water lighting, plant motion, bounded particles, school excursions and the Ancient Grove pond entry. Once the Spring artwork arrives, inspect crops and transparency, prepare a clean plate, register optimized inputs in artwork.mjs and append springDestination with measured masks and lanes to views. Use the menu or Down from the Grove and Up to return. Finish the Spring before starting Sanctuary placement.

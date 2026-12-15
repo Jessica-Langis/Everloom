@@ -1,0 +1,43 @@
+// Embroidered Spring, 1280 × 718 mobile reference, mapped to 800 × 450.
+// Preserve the survey when separating the frame. Use a clean background
+// without the painted wildlife, moving reeds or floating lilies.
+import {aquaticVisit,springDestination} from './underwater.mjs'
+
+export function ancientSpringSurvey({minnows,trout}={}){
+  const schools=[]
+  if(minnows)schools.push({
+    ...minnows,life:aquaticVisit({salt:6301,interval:121,group:8,chance:.94}),
+    size:19,lane:[86,220,566,305],
+    // Swim through the central opening behind the diagonal roots.
+    openWater:'M174 205L153 249L208 278L233 314L425 316L451 277L497 231L534 207Z'
+  })
+  if(trout)schools.push({
+    ...trout,life:aquaticVisit({salt:6341,interval:196,group:2,chance:.73}),
+    size:43,lane:[52,231,816,311],
+    openWater:'M177 204L145 250L198 280L235 314L412 317L457 267L508 228L533 209Z M556 280Q604 207 651 262L647 294L614 310L575 297Z M698 230L740 243L715 308L678 320L694 281Z'
+  })
+  return springDestination({
+    surface:197,schools,
+    waterMarks:[
+      [5,397,131,16,22],[5,421,131,25,22],[5,447,132,13,20],
+      [5,479,111,23,15],[5,477,131,35,24],[6,432,144,66,5],
+      [4,368,154,94,8],[3,481,160,116,7],[4,295,178,97,7],
+      [3,390,183,115,8],[4,530,184,128,7],[3,626,174,70,6],
+      [4,141,184,48,5],[3,214,194,188,4],[4,416,194,170,4],[3,614,193,196,4]
+    ],
+    pads:[['springLilies',44,163,87,21],['springPads',226,153,106,23],
+      ['springLily',685,166,82,21]],
+    plants:[['springReeds',354,381,79,84,8],['springRushes',664,397,83,97,6]],
+    // Screen-space clips precede the transform from native Grove coordinates.
+    shore:[
+      ['frog',-84,-71,.29,'M128 96H226V150L211 145L190 146L166 151L128 148Z'],
+      ['dragonfly',-98,-103,.32,'M122 38H445V151H122Z'],
+      ['butterfly',137,-100,.27,'M235 30H340V103H235Z']
+    ],
+    glints:[
+      ['M243 332L296 319L321 344L317 361L269 355Z',284,340,86,26],
+      ['M382 366L486 348L557 363L515 393L395 402Z',470,377,166,43],
+      ['M561 289Q607 305 656 290L623 315L564 311Z',606,302,91,19]
+    ]
+  })
+}
