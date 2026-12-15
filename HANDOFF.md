@@ -1,13 +1,14 @@
-# Forgotten Kingdom TV candidate
-## Level 4 checkpoint — awaiting original files
+# Everloom — Beyond the Visible
 
-The 1280 × 718 Spring reference arrived inline. engine/spring-survey.mjs maps the waterline, falls, lily and reed cutouts, Grove visitor slots and fish passages. It is excluded from the bundle pending source files. Verify against the original before registering it in build.py and destinations.mjs.
+## Level 4 owner review
 
-Based on f368b75. The cloud library lacks both Hidden World folders and the aquatic wildlife sheets. No destinations were added to the live catalog. Assignment 1 remains playable. No save or clock changes.
+Based on 82b62e2. Use Down at Ancient Grove (4) or Untamed Coast (2), then Up to return. The menu, 9 and 0 also open Ancient Spring and Sunken Sanctuary. Parent trips take 9.6 seconds. The director discovers them from their parents only, with a six-minute return cooldown. Underwater sound follows the existing opt-in control.
 
-engine/underwater.mjs contains shared water lighting, plant motion, bounded particles, school excursions and the Ancient Grove pond entry. Once the Spring artwork arrives, inspect crops and transparency, prepare a clean plate, register optimized inputs in artwork.mjs and append springDestination with measured masks and lanes to views. Use the menu or Down from the Grove and Up to return. Finish the Spring before starting Sanctuary placement.
+The split-level Spring uses the surveyed pond, animated lily and reed cutouts, Grove visitors and two sizes of the painted silver fish. Sanctuary uses the measured ruins, reef and open-water lanes. Both share excursion plans, depth shading, moving caustics, particles, currents and adaptive embroidery. No save, ecology, Master Tapestry or clock changes.
 
-Nine targeted checks and packaged startup passed. A temporary Chromium fixture exercised day and night drawing, the 9.6-second transition both ways, audio levels and save immutability. No approved underwater imagery or species verified.
+The 23 WebPs in art/depths are production inputs. Run python3 engine/build.py . without the library. Only re-extraction with art/depths/prepare.py needs Pillow and the approved sibling library. The supplied boards include miscounted or joined frames. The two rails come from the paintings. No original sheets are bundled.
+
+Four targeted core checks passed, including discovery, dwell and recovery. Chromium opened the matched index.html and sw.js build over localhost. Module checks sampled both parent trips halfway and on arrival in both directions, day and night, with unchanged world data. Direct file navigation was blocked by browser policy. No deployment, endurance run or TV acceptance. See BACKLOG.md for review areas.
 
 ## Immersion candidate
 

@@ -1,18 +1,18 @@
-// Embroidered Spring, 1280 × 718 mobile reference, mapped to 800 × 450.
-// Preserve the survey when separating the frame. Use a clean background
-// without the painted wildlife, moving reeds or floating lilies.
-import {aquaticVisit,springDestination} from './underwater.mjs'
+// Measurements in the 800 × 450 survey of the original 1674 × 939 painting.
+import {aquaticVisit,springDestination,swimStrip} from './underwater.mjs'
 
-export function ancientSpringSurvey({minnows,trout}={}){
+export function ancientSpringSurvey(){
+  const minnows=swimStrip('dace',112,56,12,85)
+  const trout=swimStrip('dace',112,56,12,137)
   const schools=[]
-  if(minnows)schools.push({
-    ...minnows,life:aquaticVisit({salt:6301,interval:121,group:8,chance:.94}),
+  schools.push({
+    ...minnows,life:aquaticVisit({salt:6301,interval:83,group:8,chance:.94}),
     size:19,lane:[86,220,566,305],
     // Swim through the central opening behind the diagonal roots.
     openWater:'M174 205L153 249L208 278L233 314L425 316L451 277L497 231L534 207Z'
   })
-  if(trout)schools.push({
-    ...trout,life:aquaticVisit({salt:6341,interval:196,group:2,chance:.73}),
+  schools.push({
+    ...trout,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.73}),
     size:43,lane:[52,231,816,311],
     openWater:'M177 204L145 250L198 280L235 314L412 317L457 267L508 228L533 209Z M556 280Q604 207 651 262L647 294L614 310L575 297Z M698 230L740 243L715 308L678 320L694 281Z'
   })

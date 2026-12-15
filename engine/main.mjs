@@ -87,6 +87,7 @@ function enableControls(){
       manual(views.findIndex(v=>v.id===views[observer.target].parent))
     if(event.key==='Home') manual(0)
     if(event.key==='End') manual(views.length-1)
+    if(event.key==='0' && views[9]?.water)manual(9)
     if(/^[1-9]$/.test(event.key) && Number(event.key)<=views.length)manual(Number(event.key)-1)
     if(event.key.toLowerCase()==='a') byId('auto').click()
     if(event.key==='Tab'||event.key.toLowerCase()==='m') reveal()
