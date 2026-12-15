@@ -7,8 +7,8 @@ export const obstacles=[
   ['pond and muddy rim',557,370,860,450],
   ['right wall rubble',551,273,800,312]
 ]
-export function clearRoute(a,b){
-  return obstacles.every(([,left,top,right,bottom])=>{
+export function clearRoute(a,b,barriers=obstacles){
+  return barriers.every(([,left,top,right,bottom])=>{
     let enter=0,leave=1
     for(const [axis,lo,hi] of [['x',left,right],['y',top,bottom]]){
       const d=b[axis]-a[axis]

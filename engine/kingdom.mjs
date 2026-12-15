@@ -1,4 +1,5 @@
-import {paintHorses} from './horses.mjs'
+import {kingdomVisitors} from './kingdom-life.mjs'
+import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
 import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
@@ -152,12 +153,15 @@ export function framePainter(c,art){
 
 // The printed flag guide includes labels and opaque charcoal between
 // individual poses. Sample just the pennants and hanging standards once.
-function flagStrip(sheet,x,y,step,w,h){
+function flagStrip(sheet,x,y,step,w,h,frames=12){
   const strip=document.createElement('canvas')
   strip.width=12*w
   strip.height=h
   const g=strip.getContext('2d')
-  for(let i=0;i<12;i++)g.drawImage(sheet,Math.round(x+i*step),y,w,h,i*w,0,w,h)
+  for(let i=0;i<12;i++){
+    const pose=frames===12?i:Math.round((frames-1)*(.5-.5*Math.cos(i*Math.PI/6)))
+    g.drawImage(sheet,Math.round(x+pose*step),y,w,h,i*w,0,w,h)
+  }
   const pixels=g.getImageData(0,0,strip.width,h),d=pixels.data
   for(let i=0;i<d.length;i+=4){
     const brightness=Math.max(d[i],d[i+1],d[i+2])
@@ -169,6 +173,7 @@ function flagStrip(sheet,x,y,step,w,h){
 
 export function kingdomPainter(c,art,props,water,herd){
   let meadowPatch,sample
+  const visitors=kingdomVisitors(art)
   const meadow=paintGrass(0,[
     [124,301,226,262,9,14,36],[201,299,435,248,14,15,49],
     [334,302,541,265,11,16,42],[472,252,663,270,9,13,45],
@@ -177,6 +182,7 @@ export function kingdomPainter(c,art,props,water,herd){
   const bank=paintGrass(1,[[242,284,295,301,4,11,18],[190,237,226,249,4,7,14]])
   const verge=paintGrass(2,[[181,305,303,316,8,10,22],[302,293,358,306,5,8,12]])
   const folds={
+    curtain:flagStrip(art.drapes,39,1,108,54,36,8),
     red:flagStrip(art.standards,231,770,51.4,40,24),
     blue:flagStrip(art.standards,1114,277,53.4,40,24),
     lion:flagStrip(art.standards,230,403,53.5,29,44)
@@ -190,13 +196,13 @@ export function kingdomPainter(c,art,props,water,herd){
   }
   function flowers(image,x,y,width,t,front,alpha){
     const cols=image===art.pink?4:6,w=image.width/cols,h=image.height/(12/cols)
-    const f=Math.floor((t*3+x+1.3*front.gust(x))%12)
+    const gust=front.gust(x),phase=t*3+x+.48*gust
     const height=h*width/w
     c.save()
     c.globalAlpha=alpha
     c.translate(x,y)
-    c.transform(1,0,-.05*front.gust(x),1,0,0)
-    c.drawImage(image,f%cols*w,Math.floor(f/cols)*h,w,h,-width/2,-height,width,height)
+    c.transform(1,0,-.045*gust-.018*Math.sin(t*1.7+x)*(1+front.strength),1,0,0)
+    blendPoses(c,phase,12,(g,f)=>g.drawImage(image,f%cols*w,Math.floor(f/cols)*h,w,h,-width/2,-height,width,height))
     c.restore()
   }
   return (v,s,offset=0,span=800)=>{
@@ -231,7 +237,7 @@ export function kingdomPainter(c,art,props,water,herd){
     }
     const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
     water(c,t,place,runs)
-    valleyMotion(c,image,place,s,front,width,folds,offset,span)
+    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume)
     if(master){
       c.save()
       c.translate(-15,39)
@@ -261,9 +267,10 @@ export function kingdomPainter(c,art,props,water,herd){
           c.restore()
         }
         bank(c,t,800,450,s)
-        flowers(art.pink,254,403,47,t,front,bloom)
+        flowers(art.pink,304,356,42,t,front,bloom)
         flowers(art.buttercup,672,333,25,t,front,bloom)
       }
+      visitors(c,s,place,bloom)
     }
     if(env){
       const pigment=c.createLinearGradient(0,100,0,410)

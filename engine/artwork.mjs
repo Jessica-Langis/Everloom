@@ -1,4 +1,6 @@
 export const artwork={
+  "plume": "../art/medieval/plume.png",
+  "drapes": "../art/medieval/folds.png",
   "lights": "../art/medieval/lights.png",
   "shore": "../art/medieval/shore.png",
   "panorama": "../art/Painterly Coastal Castle Valley.png",
