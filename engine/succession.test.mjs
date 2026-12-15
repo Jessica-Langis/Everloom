@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {successionAt,disturbedSoil} from './succession.mjs'
-import {red} from '../art/grove/visitors.mjs'
+import {red} from '../art/animals/visitors.mjs'
 import {createWorld,advance,recover,observe} from './world.mjs'
 const day=86400
 

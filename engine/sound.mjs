@@ -1,3 +1,4 @@
+import {views} from './destinations.mjs'
 // Procedural sound only. No context or samples until the listener opts in.
 export function levels(depth,seconds,wind,rain=0,damp=0) {
   if(typeof depth==='object'){
@@ -5,6 +6,7 @@ export function levels(depth,seconds,wind,rain=0,damp=0) {
     const b=levels(depth.to,seconds,wind,rain,damp)
     return a.map((value,i)=>value+(b[i]-value)*depth.mix)
   }
+  if(depth>=4)depth=depth===4?0:2
   if(depth===3){
     const [,air,leaves,water]=levels(2,seconds,wind,rain,damp)
     return [0,.6*air,.85*leaves,.55*water]
@@ -78,7 +80,7 @@ export function ambience(button) {
     const sites=scene.environment?.sites
     const liquid=i=>{
       if(!sites)return scene.rain
-      const {rain,snow}=sites[i]
+      const {rain,snow}=sites[views[i]?.climate??i]
       return rain+snow>0?scene.rain*rain/(rain+snow):0
     }
     const sample=d=>{

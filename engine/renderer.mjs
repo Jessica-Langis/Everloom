@@ -1,3 +1,5 @@
+import {artwork} from './artwork.mjs'
+import {kingdomPainter,framePainter} from './kingdom.mjs'
 import {paintNight} from './moonlight.mjs'
 import {groundPainter} from './ground.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
@@ -21,18 +23,18 @@ import {cloudShadow,coastalWeather} from '../study/weather.js'
 
 import {grovePainter} from '../art/grove/layers.mjs'
 import {groveMotion} from '../art/grove/motion.mjs'
-import {groveActors} from '../art/grove/visitors.mjs'
+import {groveActors} from '../art/animals/visitors.mjs'
 import {owlActor} from '../art/grove/owl.mjs'
 import {pondActors} from '../art/grove/pool.mjs'
 
 const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors','turn','pool']
 export async function loadPaintings() {
-  const files={fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
-  for(const name of groveFiles)files[name]=name
+  const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  for(const name of groveFiles)files[name]??=name
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
-    const path=name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png'
-    image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[name]
+    const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
+    image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
     return [id,image]
@@ -43,7 +45,7 @@ export async function loadPaintings() {
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
   const paintWater=waterPainter(art.water)
-  const grass=[0,1,2,3].map(paintGrass)
+  const grass=[0,1,2,3].map(i=>paintGrass(i))
   const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>livingPainter(i,source,art.botany,i>=2?groundPainter(i,art):null))
   const state={paintFox:foxPainter(art.fox),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
   const {paint,assets}=createPainter(ctx,state,art)
@@ -134,7 +136,17 @@ export function renderer(canvas,art) {
     ctx.globalAlpha=1
   }
 
-  return (depth,scene)=>{
+  const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd)
+  const border=framePainter(ctx,art)
+  function render(depth,scene,unframed=false,offset=views[depth]?.offset){
+    if((offset!=null && !scene.tapestryLayer) || depth===5 || depth===6)expansion(depth,scene,offset)
+    else original(depth,scene)
+    if(!unframed && !scene.tapestryLayer)border(depth,scene)
+  }
+  render.border=border
+  return render
+
+  function original(depth,scene){
     if(views[depth]?.id==='grove'){
       const {seconds:t,seed}=scene
       const scale=Math.max(canvas.width/art.hollow.width,canvas.height/art.hollow.height)

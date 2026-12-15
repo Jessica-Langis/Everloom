@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {dragonflyPose} from './dragonfly.mjs'
-import {poolLife} from './pool.mjs'
+import {poolLife} from '../grove/pool.mjs'
 
 for(const reverse of [false,true]){
   const at=(u,dip=true)=>dragonflyPose({elapsed:12*u,start:1,end:13,offset:.5,dip,reverse})

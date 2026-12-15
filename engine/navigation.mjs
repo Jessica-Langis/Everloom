@@ -2,6 +2,7 @@ import {views} from './destinations.mjs'
 
 export function travelSeconds(a,b){
   if(a===b)return 0
+  if(a.offset!=null && b.offset!=null)return 9
   return a.landmark && a.landmark===b.landmark && Math.abs(a.level-b.level)>1?3.1:2.4
 }
 
@@ -44,6 +45,9 @@ export function composeTrip(canvas,draw,destinations=views){
     if(typeof frame==='number')return draw(frame,scene)
     if(!buffer && frame.interrupted && !frame.capture)return draw(frame.to,scene)
     const {from,to,aligned,interrupted,mix}=frame
+    const start=destinations[from].offset,end=destinations[to].offset
+    if(!interrupted && start!=null && end!=null)
+      return draw(from,scene,false,start+(end-start)*mix)
     const inward=!aligned || destinations[from].scale<destinations[to].scale
     const wide=inward?from:to,near=inward?to:from
     const blend=inward?mix:1-mix
@@ -57,7 +61,7 @@ export function composeTrip(canvas,draw,destinations=views){
       c.height=canvas.height
       buffer=c.getContext('2d',{alpha:false})
     }
-    if(!interrupted)draw(wide,scene)
+    if(!interrupted)draw(wide,scene,true)
     if(!interrupted || frame.capture)buffer.drawImage(canvas,0,0)
     draw(near,scene)
     ctx.save()
@@ -73,6 +77,8 @@ export function composeTrip(canvas,draw,destinations=views){
     }
     ctx.globalAlpha=1-(aligned?fade*fade*(3-2*fade):fade)
     ctx.drawImage(buffer.canvas,0,0,800,450)
+    const opacity=ctx.globalAlpha
     ctx.restore()
+    if(!interrupted)draw.border?.(wide,scene,opacity)
   }
 }

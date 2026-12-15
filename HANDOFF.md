@@ -1,3 +1,11 @@
+# Forgotten Kingdom source candidate
+
+Based on 2ab6e61. Serve the repository over HTTP and open `engine/index.html` for source review. The root HTML and worker still contain the previous release. Run `python3 engine/build.py .` before packaged acceptance. No deployment.
+
+Keys 1 and 5 pan between two stops on the same master. Keys 6 and 7 enter the Kingdom and tournament. The original four IDs, world clock and save schema remain unchanged. The master uses 450 units of height and a viewport 800 units wide. Its anchors are viewport-relative, with the camera offset added for world positions.
+
+The assembled script parsed and all seven draws plus pan and zoom ran against a simulated canvas. Actual decoding, browser startup and TV acceptance are pending. See BACKLOG.md.
+
 # Night World TV candidate · 2026-12-14
 
 Owner authorized publication of the verified build based on afc0ebc on 2026-12-14. Read AGENTS.md, README.md and [TV instructions](engine/TV.md). [Night World](engine/NIGHT.md) retains baseline measurements. Those earlier captures, counts and timing results predate this candidate.

@@ -241,6 +241,11 @@ function localAir(c,view,scene,front){
   if(site.frost>0){
     for(const [a,b] of groundSites[view])fieldLight(c,a,b,64,9,'#d9e3e3',site.frost*.35)
   }
+  snowfall(c,site,t,view)
+  c.globalAlpha=alpha
+}
+export function snowfall(c,site,t,view){
+  const alpha=c.globalAlpha
   if(site.snow>0){
     c.globalAlpha=alpha*site.snow*.86
     c.fillStyle='#fff6e7'
