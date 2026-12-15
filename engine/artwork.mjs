@@ -11,6 +11,7 @@ export const artwork={
   "palomino": "../art/grove/Palomino Horse Animation Sprite Sheet-2.png",
   "standards": "../art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
   "kingdom": "../art/medieval/Golden Valley Kingdom Panorama.png",
+  "meadowRepair": "../art/medieval/Meadow-repair.png",
   "royalFrame": "../art/medieval/Ornate Medieval Tapestry Frame-1.png",
   "tournament": "../art/medieval/Sunlit Medieval Tournament Valley.png",
   "acorn": "../art/grass/acorn.png",

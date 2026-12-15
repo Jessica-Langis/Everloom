@@ -22,7 +22,7 @@ See [Living world inventory and development checkpoints](art/EXPANSION.md) for t
 
 ## Forgotten Kingdom acceptance
 
-- Review the Golden Valley crop, painted animals, castle flags, coastal corner joins, windmill pivot and horse strides at television scale. Request a clean regional plate before replacing the painted deer, heron and fox. The foreground animals remain part of the painting.
+- Review the Golden Valley crop, painted animals, castle flags, coastal corner joins, windmill pivot and horse strides at television scale. Check the meadow repair at TV scale. The painted heron remains in the original position.
 - Refine transitions into paired and resting poses, independent tail and head movement, and rail masking. Review image-based cloth motion and smoke against the original references. Assess the wider master and the contrast of local lights during dusk.
 - Deferred destinations include Riverside Village, Royal Watermill, Royal Crossing, Mountain Falls, Royal Gardens and Ancient Sanctuary. Western Frontier is outside this release. Human activity, historical tournaments and settlement development remain deferred.
 - Prosperity is metadata only. Future Wilderness, Construction, Decline, Silence and Renewal artwork must retain geographic anchors. Era selection must remain independent of seasons, visible light and save age.

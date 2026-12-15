@@ -104,6 +104,7 @@ function flagStrip(sheet,x,y,step,w,h){
 }
 
 export function kingdomPainter(c,art,props,water,herd){
+  let meadowPatch
   const meadow=paintGrass(0,[
     [124,301,226,262,9,14,36],[201,299,435,248,14,15,49],
     [334,302,541,265,11,16,42],[472,252,663,270,9,13,45],
@@ -157,6 +158,10 @@ export function kingdomPainter(c,art,props,water,herd){
     c.save()
     c.translate(-offset,0)
     c.drawImage(image,0,0,width,450)
+    if(place==='kingdom'){
+      meadowPatch??=restoreMeadow(art.meadowRepair)
+      c.drawImage(meadowPatch,0,422*450/941,480*800/1672,480*450/941)
+    }
     water(c,t,place)
     valleyMotion(c,image,place,s,front,width)
     if(master){
@@ -191,8 +196,6 @@ export function kingdomPainter(c,art,props,water,herd){
           c.restore()
         }
         bank(c,t,800,450,s)
-        flag(red,421,188,12,t,front)
-        flag(blue,534,184,11,t,front)
         flowers(art.pink,254,403,47,t,front,bloom)
         flowers(art.buttercup,672,333,25,t,front,bloom)
       }
@@ -222,4 +225,19 @@ export function kingdomPainter(c,art,props,water,herd){
     valleyLights(c,art,place,s)
     c.restore()
   }
+}
+
+// The original remains the base plate. Feather only the two affected
+// silhouettes in the 480 px study at native source origin (0,422).
+function restoreMeadow(image){
+  const patch=document.createElement('canvas')
+  patch.width=patch.height=480
+  const g=patch.getContext('2d')
+  g.filter='blur(4px)'
+  g.fill(new Path2D('M102 86L166 79L180 36L200 20L264 24L271 97L250 123L333 132L366 190L354 215L293 219L160 199L124 165Z M222 338L242 295L291 251L317 229L359 246L368 286L346 340Z'))
+  g.filter='none'
+  g.globalCompositeOperation='source-in'
+  g.imageSmoothingQuality='high'
+  g.drawImage(image,0,0,480,480)
+  return patch
 }

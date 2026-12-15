@@ -10,7 +10,7 @@ const valleyDetails={
   },
   kingdom:{
     smoke:[[116,188],[199,184],[745,160]],
-    leaves:[[252,226,12,23],[616,201,17,24],[718,313,12,9],[382,245,15,11]],
+    leaves:[[718,313,12,9],[382,245,15,11]],
     sky:[450,43,61,18],
     windows:[[92,214],[127,214],[147,219],[158,182],[186,211],[214,216],[579,114],[591,92],[609,95],[633,107],[652,74],[663,58],[674,54],[690,92],[728,102],[710,211],[710,237]],
     reflections:[[190,281,8],[470,315,17],[508,324,24],[549,310,12],[663,349,12]],
@@ -69,20 +69,10 @@ export function valleyMotion(c,image,place,s,front,width){
   }
   if(place==='panorama')turnSails(c,image,t,front)
   if(place==='kingdom'){
-    // The axle housing is in front of the rotating face.
     c.save()
-    c.translate(691.8,255)
-    c.scale(.82,1)
-    c.beginPath()
-    c.arc(0,0,26,0,2*Math.PI)
-    c.clip()
-    c.rotate(t*.24+.28*Math.sin(t*.13)+.28*s.damp)
-    c.scale(1/.82,1)
-    patch(668,227,48,56,-691.8,-255)
-    c.restore()
-    c.save()
-    c.clip(new Path2D('M677 281L679 259H697L701 281Z'))
-    patch(676,258,26,24,0,0)
+    c.scale(800/image.width,450/image.height)
+    paintedWheel(c,image,t*.24+.28*Math.sin(t*.13)+.28*s.damp)
+    valleyBoughs(c,image,t,front)
     c.restore()
   }
   for(const [x,y] of smoke){
@@ -165,4 +155,113 @@ function turnSails(c,image,t,front){
   c.rotate(.27*t+.15*Math.sin(.5*t)+.12*front.gust(1309))
   c.drawImage(parts.sails,-29,-28)
   c.restore()
+}
+
+// Golden Valley native pixels. Only timber from the unobstructed upper
+// half supplies the turning wheel. The bearing, pier and rear wall stay put.
+const wheelParts=new WeakMap()
+function paintedWheel(c,image,angle){
+  let parts=wheelParts.get(image)
+  if(!parts){
+    const surface=()=>{
+      const tile=document.createElement('canvas')
+      tile.width=tile.height=256
+      const ctx=tile.getContext('2d')
+      ctx.translate(128,128)
+      ctx.scale(128/50,128/66)
+      return ctx
+    }
+    const rim=surface(),back=surface()
+    for(const sign of [1,-1]){
+      rim.save()
+      rim.scale(1,sign)
+      rim.beginPath()
+      rim.ellipse(0,0,50,66,0,Math.PI,2*Math.PI)
+      rim.ellipse(0,0,38,50,0,2*Math.PI,Math.PI,true)
+      rim.closePath()
+      rim.clip()
+      rim.drawImage(image,1401,467,100,66,-50,-66,100,66)
+      rim.restore()
+    }
+    // Repeat the north spoke at equal angles in the wheel's own plane.
+    for(let i=0;i<12;i++){
+      rim.save()
+      rim.scale(1,66/50)
+      rim.rotate(i*Math.PI/6)
+      rim.scale(1,50/66)
+      rim.drawImage(image,1448,470,5,63,-2.5,-63,5,63)
+      rim.restore()
+    }
+    back.beginPath()
+    back.ellipse(0,0,48,62,0,0,2*Math.PI)
+    back.clip()
+    back.drawImage(image,1453,487,9,17,-49,-65,98,130)
+    back.fillStyle='#100b06a6'
+    back.fillRect(-50,-66,100,132)
+    parts={back:back.canvas,rim:rim.canvas}
+    wheelParts.set(image,parts)
+  }
+  c.drawImage(parts.back,1401,467,100,132)
+  c.save()
+  c.translate(1451,533)
+  c.scale(50,66)
+  c.rotate(angle)
+  c.drawImage(parts.rim,-1,-1,2,2)
+  c.restore()
+  c.save()
+  c.clip(new Path2D('M1410 598L1419 540L1434 540Q1427 525 1444 524Q1459 513 1461 539L1467 541L1470 590L1484 590L1490 565L1508 563V603H1410Z'))
+  c.drawImage(image,1408,514,102,90,1408,514,102,90)
+  c.restore()
+}
+
+// Each group follows a hanging spray. The narrow blades within it have
+// their own flutter and a shared gust that arrives later downstream.
+const leafGroups=[
+  [1225,446,32,89],[1251,461,34,86],[1289,435,31,60],[1247,391,38,60],
+  [1291,370,42,54],[1339,353,49,51],[1350,425,29,41],
+  [490,474,28,60],[523,460,34,47],[556,477,25,40],
+  // Broad leaves against the sky, with shorter stems than the willows.
+  [219,84,40,39,10],[355,78,68,46,12],[499,99,65,57,11],
+  [314,108,62,44,9],[224,176,63,46,10],[249,220,49,35,12],
+  [307,161,74,61,10],[319,220,110,38,11]
+]
+const leafCache=new WeakMap()
+function valleyBoughs(c,image,t,front){
+  let groups=leafCache.get(image)
+  if(!groups){
+    groups=leafGroups.map(([x,y,w,h,step=4])=>{
+      const tile=document.createElement('canvas')
+      tile.width=w
+      tile.height=h
+      const g=tile.getContext('2d')
+      g.drawImage(image,x,y,w,h,0,0,w,h)
+      const pixels=g.getImageData(0,0,w,h),d=pixels.data
+      // Keep only the olive and yellow leaves, excluding masonry and sky.
+      for(let i=0;i<d.length;i+=4){
+        const green=Math.min(d[i+1]-d[i+2]-17,d[i+1]-d[i]*.72,d[i+1]-53)
+        const px=(i/4)%w,py=Math.floor(i/4/w)
+        const edge=Math.min(px,w-1-px,py,h-1-py)
+        const tip=Math.sin(Math.PI*((px%step)+.5)/step)
+        d[i+3]*=Math.min(1,edge/3)*(.45+.55*tip)*Math.min(1,Math.max(0,green/24))
+      }
+      g.putImageData(pixels,0,0)
+      return {x,y,w,h,step,tile}
+    })
+    leafCache.set(image,groups)
+  }
+  for(const {x,y,w,h,step,tile} of groups){
+    const gust=.36+front.strength+.66*front.gust(x*.48)
+    const drift=Math.sin(1.57*t-x*.021)*gust
+    for(let i=0;i<w;i+=step){
+      const len=h
+      const phase=x+i*1.37
+      const dx=drift*len*.044+gust*.85*Math.sin(3.9*t+phase)
+      const strip=Math.min(step,w-i)
+      c.save()
+      c.translate(x+i,y)
+      c.transform(1,.07*gust*Math.cos(phase+t*2),dx/len,1,0,0)
+      c.drawImage(tile,i,0,strip,len,0,0,strip,len)
+      c.restore()
+    }
+  }
 }
