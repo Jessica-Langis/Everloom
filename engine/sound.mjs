@@ -6,6 +6,11 @@ export function levels(depth,seconds,wind,rain=0,damp=0) {
     const b=levels(depth.to,seconds,wind,rain,damp)
     return a.map((value,i)=>value+(b[i]-value)*depth.mix)
   }
+  if(views[depth]?.water){
+    const surge=.5+.28*Math.sin(seconds*.31)+.22*Math.sin(seconds*.73)
+    const air=Math.max(0,Math.cos(seconds*.23)*Math.sin(seconds*.57))**8
+    return [.082+.036*surge,.012+.014*surge,0,.004+.009*rain+.017*air]
+  }
   if(views[depth]?.art==='panorama')depth=0
   else if(views[depth]?.territory==='kingdom')depth=2
   if(depth===3){

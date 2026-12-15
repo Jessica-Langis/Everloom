@@ -1842,6 +1842,11 @@ function levels(depth,seconds,wind,rain=0,damp=0) {
     const b=levels(depth.to,seconds,wind,rain,damp)
     return a.map((value,i)=>value+(b[i]-value)*depth.mix)
   }
+  if(views[depth]?.water){
+    const surge=.5+.28*Math.sin(seconds*.31)+.22*Math.sin(seconds*.73)
+    const air=Math.max(0,Math.cos(seconds*.23)*Math.sin(seconds*.57))**8
+    return [.082+.036*surge,.012+.014*surge,0,.004+.009*rain+.017*air]
+  }
   if(views[depth]?.art==='panorama')depth=0
   else if(views[depth]?.territory==='kingdom')depth=2
   if(depth===3){
@@ -2499,6 +2504,201 @@ function bankPainter(art){
       hare(c,s.seconds,true,()=>0,{...a,x:0,y:0,direction:1,to:walking,kind:walking?'hop':'graze',phase:(elapsed*1.6)%1})
     }else bird(c,s)
     c.restore()
+  }
+}
+
+// A lane ends outside the viewport or well behind a surveyed foreground
+// mask. All members share an excursion, with their own spacing and tail beat.
+function aquaticVisit({salt,interval=140,chance=.8,group=1,night=.32}){
+  return excursionEngine({
+    salt,interval,
+    plan(ctx){
+      ctx.add({hidden:true},interval*(.02+.25*ctx.random()))
+      if(ctx.random()>chance*(1-visibleNight(ctx.time)*(1-night)))return
+      const count=1+Math.floor(ctx.random()*Math.min(12,group))
+      ctx.add({count,reverse:ctx.random()<.5,depth:.22+.56*ctx.random(),
+        phase:ctx.random()*Math.PI*2,linger:ctx.random()<.6},interval*(.4+.29*ctx.random()))
+    },
+    pose(a,u){
+      // A monotonic crossing with a slow forage or hover near mid-channel.
+      const progress=u-(a.linger?.92:.31)*Math.sin(2*Math.PI*(u-.5))/(2*Math.PI)
+      return {u,progress}
+    }
+  })
+}
+
+function aquaticSchool(art,profile){
+  const {sheet,frames,size,lane:[x0,y0,x1,y1],life}=profile
+  const clip=wildlifeClip(art[sheet],frames)
+  const water=profile.openWater?new Path2D(profile.openWater):null
+  return (c,s,current)=>{
+    const visit=life.sample(s.seed,s.seconds)
+    if(!visit)return
+    const {reverse,progress,elapsed,phase,depth,count}=visit
+    const dir=reverse?-1:1,span=x1-x0
+    const centre=reverse?x1-progress*span:x0+progress*span
+    const wave=elapsed*.38+phase
+    const window=Math.sin(Math.PI*progress)
+    c.save()
+    if(water)c.clip(water)
+    for(let i=0;i<count;i++){
+      const angle=i*2.4+phase
+      const loose=.67+.24*Math.cos(wave*.58+angle)
+      const x=centre+window*(size*loose*(i%4-1.5)+current*3)
+      const z=depth+.11*Math.sin(wave*.64+angle)+.07*Math.sin(angle+wave*1.3)
+      const y=y0+(y1-y0)*z
+      const scale=size/frames[0][2]*(.65+.32*z+.08*Math.sin(angle))
+      c.save()
+      c.translate(x,y)
+      c.scale(dir,1)
+      c.rotate(.11*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
+      c.globalAlpha=.6+.36*z
+      const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
+      clip.draw(c,(ms+clip.duration)%clip.duration,0,0,scale)
+      c.restore()
+    }
+    c.restore()
+  }
+}
+
+// Render from a transparent cutout. Base paintings must contain a clean
+// plate behind each moving plant. Origins are the lower stem attachments.
+function waterPlant(art,[sheet,x,y,w,h,flex],surface){
+  const image=art[sheet],bands=8
+  const reach=flex*(1-.45*(y-surface)/(450-surface))
+  return (c,t,current)=>{
+    const phase=x*.14+y*.17
+    const sway=reach*(current+.28*Math.sin(.89*t+phase))
+    let last=0
+    for(let i=1;i<=bands;i++){
+      const u=i/bands,dy=h/bands
+      const next=u*u*(sway+.2*reach*Math.sin(1.23*t+phase-3*u))
+      c.save()
+      c.translate(x+next,y-u*h)
+      c.transform(1,0,(last-next)/dy,1,0,0)
+      c.drawImage(image,0,(1-u)*image.height,image.width,image.height/bands,-w/2,0,w,dy)
+      c.restore()
+      last=next
+    }
+  }
+}
+
+function aquaticPainter(c,art,water,view){
+  const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
+  const bed=art[view.art]
+  const foliage=plants.map(p=>waterPlant(art,p,surface))
+  const shoals=schools.map(p=>aquaticSchool(art,p))
+  const pool=new Path2D()
+  pool.rect(0,surface,800,450-surface)
+  const rays=c.createLinearGradient(0,surface,0,450)
+  rays.addColorStop(0,'#fffad2')
+  rays.addColorStop(1,'#91e9db00')
+  const depths=c.createLinearGradient(0,surface,0,450)
+  depths.addColorStop(0,'#06344100')
+  depths.addColorStop(1,marine?'#031b36a0':'#06292288')
+  const shafts=Array.from({length:6},(_,i)=>{
+    const path=new Path2D(),w=6+13*skyHash(71,i)
+    path.moveTo(-w,surface)
+    path.lineTo(w,surface)
+    path.lineTo(112+w*4,450)
+    path.lineTo(82-w*4,450)
+    path.closePath()
+    return path
+  })
+  const caustics=glints.map(([path,x,y,w,h])=>[new Path2D(path),x,[[4,x,y,w,h]]])
+  const shoreSlots=shore?.map(([id,x,y,scale,path])=>[id,x,y,scale,new Path2D(path)])
+  return s=>{
+    const t=s.seconds,k=s.sky,light=(1-k.shade)**2*(1-.48*s.rain)
+    const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*s.wind
+    c.save()
+    c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    c.drawImage(bed,0,0,800,450)
+    c.save()
+    c.globalAlpha=.4+.6*light
+    water(c,t,'submerged',null,waterMarks)
+    c.restore()
+    for(const [sheet,x,y,w,h] of pads){
+      c.drawImage(art[sheet],x+flow,y+.72*Math.sin(t*.83+x),w,h)
+    }
+    if(shore){
+      const actors=pondActors(art.pool,s.seed,t,art.frog,art.dragonfly)
+      for(const [id,x,y,scale,mask] of shoreSlots){
+        if(!actors[id])continue
+        c.save()
+        c.clip(mask)
+        c.translate(x,y)
+        c.scale(scale,scale)
+        actors[id](c)
+        c.restore()
+      }
+    }
+    c.save()
+    c.clip(pool)
+    for(const paint of shoals)paint(c,s,flow)
+    for(const paint of foliage)paint(c,t,flow)
+    c.fillStyle=depths
+    c.fillRect(0,surface,800,450-surface)
+    if(light>.002){
+      c.globalCompositeOperation='screen'
+      c.fillStyle=rays
+      for(let i=0;i<shafts.length;i++){
+        c.save()
+        c.globalAlpha=light*(.083+.027*Math.sin(t*.38+i))
+        c.translate(130*i+38+13*Math.sin(.17*t+i)+7*flow,0)
+        c.fill(shafts[i])
+        c.restore()
+      }
+      for(const [mask,x,marks] of caustics){
+        c.save()
+        c.clip(mask)
+        c.globalAlpha=.23*light
+        marks[0][1]=x+flow*6
+        water(c,t*.72,'submerged',null,marks)
+        c.restore()
+      }
+    }
+    c.restore()
+    c.fillStyle=marine?'#011329':'#071930'
+    c.globalAlpha=k.shade*(.74-.13*k.moon)
+    c.fillRect(0,0,800,450)
+    c.clip(pool)
+    for(let i=0;i<66;i++){
+      const p=skyHash(s.seed,i+301),q=skyHash(s.seed,i+590)
+      const bubble=i<5
+      const u=(t*(bubble?.052+.02*q:.003+.005*q)+p)%1
+      if(bubble && u>.46)continue
+      const x=q*800+flow*11+4*Math.sin(t*.58+i)
+      const y=450-(450-surface)*(bubble?u/.46:u)
+      const glow=marine && i%9===0
+      c.globalAlpha=(glow?.38*k.night:.16+.16*light)*Math.sin(Math.PI*(bubble?u/.46:u))**2
+      if(bubble){
+        c.beginPath()
+        c.arc(x,y,1+p*1.7,0,Math.PI*2)
+        c.lineWidth=.52
+        c.strokeStyle='#c9fff8'
+        c.stroke()
+      }else{
+        c.fillStyle=glow?'#72ffe7':'#d6ecbf'
+        c.fillRect(x,y,.42+p,.42+p)
+      }
+    }
+    c.restore()
+  }
+}
+
+// A registered site supplies its measured waterline and native masks.
+// Keep unregistered art out of navigation, director scores and asset loads.
+function springDestination(survey){
+  const {surface,schools=[]}=survey
+  return {
+    id:'ancientSpring',label:'Ancient Spring',art:'ancientSpring',parent:'grove',
+    territory:'coast',level:4,climate:3,scale:4.6,anchor:[400,surface],
+    border:'groveFrame',water:{entry:[580,306],...survey},dwell:33,appeal:.39,
+    activity(s,lead=0){
+      const t=s.seconds+lead
+      const passing=schools.some(p=>p.life.sample(s.seed,t)?.end>t+4)
+      return .08*(1-s.sky.shade)*(1-s.rain)+.045*s.damp+(passing?.22:0)
+    }
   }
 }
 const {woodlandWater,shedding}=(()=>{
@@ -3596,6 +3796,7 @@ function birdInterest(scene,lead){
 
 function travelSeconds(a,b){
   if(a===b)return 0
+  if(a.water || b.water)return a.parent===b.id || b.parent===a.id?9.6:6.4
   if(a.offset!=null && b.offset!=null)return a.span!==b.span?16:12
   if(a.landmark && a.landmark===b.landmark)return Math.abs(a.level-b.level)>1?6.2:4.8
   return 3.6
@@ -3611,7 +3812,8 @@ function navigation(destinations=views){
       if(trip?target!==trip.to:target!==settled){
         const interrupted=Boolean(trip)
         const a=destinations[settled],b=destinations[target]
-        const aligned=!interrupted && a.landmark && a.landmark===b.landmark
+        const dive=(a.water && a.parent===b.id) || (b.water && b.parent===a.id)
+        const aligned=!interrupted && (dive || (a.landmark && a.landmark===b.landmark))
         trip={from:settled,to:target,elapsed:0,interrupted,
           capture:interrupted,aligned:Boolean(aligned),
           duration:interrupted?1.45:travelSeconds(a,b)}
@@ -3664,7 +3866,7 @@ function composeTrip(canvas,draw,destinations=views){
     ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
     if(aligned){
       const a=destinations[wide],b=destinations[near]
-      const [x,y]=a.anchor,[nx,ny]=b.anchor
+      const [x,y]=b.water?.entry??a.anchor,[nx,ny]=b.anchor
       const move=1-(1-blend)**2.6
       const scale=1+(b.scale/a.scale-1)*move
       ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
@@ -3838,6 +4040,8 @@ function director(destinations=views){
         if(!ready(i))return
         const m=memory[i]
         const age=m.seen===null?Infinity:elapsed-m.seen
+        if(view.water && i!==target && (here.id!==view.parent || age<360))return
+        if(here.water && i!==target && view.id!==here.parent)return
         if(i!==target && age<13)return
         const discovery=m.seen===null ? .26+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
         const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
@@ -3858,7 +4062,8 @@ function director(destinations=views){
           (view.id==='overview'?.19+.09*(scene.sky?.amber??0):0):0
         const wander=wide && here.offset!=null && i!==target?.07*Math.sin(now*.015):0
         const heritage=view.territory==='kingdom'?(history-1)*.26:0
-        const score=event*scenery+opportunity*interest+admire+wander+heritage+
+        const returnToLand=here.water && view.id===here.parent?.42:0
+        const score=returnToLand+event*scenery+opportunity*interest+admire+wander+heritage+
           (view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery*novelty+
           story+linger-revisit-repeated+variation
         if(score>high){best=i;high=score}
@@ -4537,8 +4742,8 @@ function waterPainter(atlas){
   let falls
   // Trace the separated curtains below each rock lip in native pixels.
   const channels='M639 256L646 257L653 329H636Z M678 259L694 261L700 328L673 332Z M1405 316L1410 313L1411 352H1404Z M1416 308L1430 304L1424 355H1413Z M375 529H396L398 553H368Z M411 530L448 526L443 554H400Z'
-  const strength={panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
-  return (c,t,name,runs)=>{
+  const strength={submerged:.74,panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
+  return (c,t,name,runs,marks=patches[name])=>{
     c.save()
     const front=coastalWeather(t)
     const fetch=name==='pond'||name==='puddle'?.35:1
@@ -4562,7 +4767,7 @@ function waterPainter(atlas){
       c.globalAlpha=alpha*f
       c.drawImage(atlas,((a+1)%n)*96,row*64,96,64,left,top,w,h)
     }
-    patches[name].forEach(([row,x,y,w,h],i)=>{
+    marks.forEach(([row,x,y,w,h],i)=>{
       if(name==='cloth' && row===0)return stamp(row,x,y,w,h*1.08,i,1.07)
       if(name==='horizon'){
         // Link the fine foam line to the breaking panel at this distance.
@@ -6627,7 +6832,7 @@ function framePainter(c,art){
     g.fillRect(0,0,layer.width,layer.height)
     g.drawImage(clean,0,0)
     g.scale(layer.width/800,layer.height/450)
-    shadeThread(g,k,v,id)
+    shadeThread(g,k,view.water?view.climate:v,id)
     g.restore()
     g.save()
     g.globalCompositeOperation='destination-in'
@@ -6938,8 +7143,12 @@ function renderer(canvas,art) {
 
   const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd)
   const border=framePainter(ctx,art)
+  const underwater=new Map()
   function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
-    if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
+    if(views[depth]?.water){
+      if(!underwater.has(depth))underwater.set(depth,aquaticPainter(ctx,art,paintWater,views[depth]))
+      underwater.get(depth)(scene)
+    }else if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
     else original(depth,scene)
     if(!unframed && !scene.tapestryLayer)border(depth,scene,1,span)
   }
@@ -7147,6 +7356,13 @@ function enableControls(){
     reveal()
   }
   canvas.onclick=()=>nav.hidden?reveal():nav.hidden=true
+  for(const [index,view] of views.entries()){
+    if(!view.water)continue
+    const button=document.createElement('button')
+    button.dataset.view=index
+    button.textContent=view.label
+    nav.insertBefore(button,byId('border'))
+  }
   nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>manual(Number(b.dataset.view)))
   byId('border').onclick=()=>{
     borders=!borders
@@ -7172,6 +7388,12 @@ function enableControls(){
     if(event.target===style || event.altKey||event.ctrlKey||event.metaKey) return
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
+    if(event.key==='ArrowDown'){
+      const child=views.findIndex(v=>v.water && v.parent===views[observer.target].id)
+      if(child>=0)manual(child)
+    }
+    if(event.key==='ArrowUp' && views[observer.target].water)
+      manual(views.findIndex(v=>v.id===views[observer.target].parent))
     if(event.key==='Home') manual(0)
     if(event.key==='End') manual(views.length-1)
     if(/^[1-9]$/.test(event.key) && Number(event.key)<=views.length)manual(Number(event.key)-1)

@@ -82,6 +82,8 @@ export function director(destinations=views){
         if(!ready(i))return
         const m=memory[i]
         const age=m.seen===null?Infinity:elapsed-m.seen
+        if(view.water && i!==target && (here.id!==view.parent || age<360))return
+        if(here.water && i!==target && view.id!==here.parent)return
         if(i!==target && age<13)return
         const discovery=m.seen===null ? .26+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
         const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
@@ -102,7 +104,8 @@ export function director(destinations=views){
           (view.id==='overview'?.19+.09*(scene.sky?.amber??0):0):0
         const wander=wide && here.offset!=null && i!==target?.07*Math.sin(now*.015):0
         const heritage=view.territory==='kingdom'?(history-1)*.26:0
-        const score=event*scenery+opportunity*interest+admire+wander+heritage+
+        const returnToLand=here.water && view.id===here.parent?.42:0
+        const score=returnToLand+event*scenery+opportunity*interest+admire+wander+heritage+
           (view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery*novelty+
           story+linger-revisit-repeated+variation
         if(score>high){best=i;high=score}

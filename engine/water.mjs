@@ -8,8 +8,8 @@ export function waterPainter(atlas){
   let falls
   // Trace the separated curtains below each rock lip in native pixels.
   const channels='M639 256L646 257L653 329H636Z M678 259L694 261L700 328L673 332Z M1405 316L1410 313L1411 352H1404Z M1416 308L1430 304L1424 355H1413Z M375 529H396L398 553H368Z M411 530L448 526L443 554H400Z'
-  const strength={panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
-  return (c,t,name,runs)=>{
+  const strength={submerged:.74,panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
+  return (c,t,name,runs,marks=patches[name])=>{
     c.save()
     const front=coastalWeather(t)
     const fetch=name==='pond'||name==='puddle'?.35:1
@@ -33,7 +33,7 @@ export function waterPainter(atlas){
       c.globalAlpha=alpha*f
       c.drawImage(atlas,((a+1)%n)*96,row*64,96,64,left,top,w,h)
     }
-    patches[name].forEach(([row,x,y,w,h],i)=>{
+    marks.forEach(([row,x,y,w,h],i)=>{
       if(name==='cloth' && row===0)return stamp(row,x,y,w,h*1.08,i,1.07)
       if(name==='horizon'){
         // Link the fine foam line to the breaking panel at this distance.

@@ -1,4 +1,12 @@
 # Forgotten Kingdom TV candidate
+## Level 4 checkpoint — awaiting original files
+
+Based on f368b75. The cloud library lacks both Hidden World folders and the aquatic wildlife sheets. No destinations were added to the live catalog. Assignment 1 remains playable. No save or clock changes.
+
+engine/underwater.mjs contains shared water lighting, plant motion, bounded particles, school excursions and the Ancient Grove pond entry. Once the Spring artwork arrives, inspect crops and transparency, prepare a clean plate, register optimized inputs in artwork.mjs and append springDestination with measured masks and lanes to views. Use the menu or Down from the Grove and Up to return. Finish the Spring before starting Sanctuary placement.
+
+Nine targeted checks and packaged startup passed. A temporary Chromium fixture exercised day and night drawing, the 9.6-second transition both ways, audio levels and save immutability. No approved underwater imagery or species verified.
+
 ## Immersion candidate
 
 Seven targeted checks passed. Chromium opened the packaged tapestry, overview, Coast, Kingdom and tournament without script errors. Sampled horse and western bank routes returned to cover coordinates. Full visual and endurance testing deferred.
