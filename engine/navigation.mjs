@@ -2,8 +2,9 @@ import {views} from './destinations.mjs'
 
 export function travelSeconds(a,b){
   if(a===b)return 0
-  if(a.offset!=null && b.offset!=null)return 9
-  return a.landmark && a.landmark===b.landmark && Math.abs(a.level-b.level)>1?3.1:2.4
+  if(a.offset!=null && b.offset!=null)return a.span!==b.span?16:12
+  if(a.landmark && a.landmark===b.landmark)return Math.abs(a.level-b.level)>1?6.2:4.8
+  return 3.6
 }
 
 // A trip has exactly two endpoints. Never interpolate a list index.

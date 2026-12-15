@@ -60,7 +60,9 @@ export function paintGrass(view,bands){
       const local=t-x/205
       const gust=weather.gust(x)
       const wave=local*2.16+.46*Math.sin(local*.83)+.35*Math.sin(phase)
-      const strength=exposure*(.11+.21*gust)*(.91+.23*weather.strength)
+      const depth=.72+.56*Math.min(1,Math.max(0,(b-125)/182))
+      const pulse=1+.38*Math.max(0,Math.sin(local*.24+.5*Math.sin(local*.11)))**4
+      const strength=depth*pulse*exposure*(.11+.21*gust)*(.91+.23*weather.strength)
         *(1+summer*(.28+.14*exposure)/(1+gust))
       const distance=doe?Math.hypot(a-doe.x*.75,b-doe.y*.75):Infinity
       const part=distance<19?.43*Math.tanh((a-doe.x*.75)/5)*(1-distance/19)**2:0
@@ -70,7 +72,7 @@ export function paintGrass(view,bands){
       // Let the tallest stems recover farther, with less extra drive
       // when the gust has already laid the seed heads low.
       const roll=view===0 && b>194
-        ?(.095+.09*gust)*Math.sin(wave+.26*Math.sin(phase+local*.62)):0
+        ?(.13+.12*gust)*Math.sin(wave+.26*Math.sin(phase+local*.62)):0
       for(const s of stems){
         const {x,y,h,angle,tone,head,flex}=s
         const worn=view===2 && b>250 && b<272 && a<166?(env?.track??0)*.27:0

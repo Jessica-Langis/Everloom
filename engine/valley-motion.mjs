@@ -1,3 +1,4 @@
+import {mistBrush} from './canopy.mjs'
 // Coordinates in the uncropped painting. Use small masks to move only
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
 const valleyDetails={
@@ -81,12 +82,26 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.rotate(angle)
     c.drawImage(image,347,454,26,34,-1,-1,2,2)
     c.restore()
+    c.save()
+    c.scale(800/image.width,450/image.height)
+    valleyBoughs(c,image,t,front,tournamentSprays)
+    c.restore()
   }
   if(place==='kingdom'){
     c.save()
     c.scale(800/image.width,450/image.height)
     paintedWheel(c,image,angle)
     valleyBoughs(c,image,t,front)
+    c.restore()
+  }
+  const mist=s.environment?.sites[place==='panorama'?0:place==='kingdom'?1:2]?.mist??0
+  if(mist>.01){
+    c.save()
+    for(let i=0;i<3;i++){
+      const u=(t*.014+i/3)%1
+      c.globalAlpha=.41*mist*Math.sin(Math.PI*u)**2
+      c.drawImage(mistBrush(i),width*(.22+.42*u)-130,sky[1]+50+i*17,240,39)
+    }
     c.restore()
   }
   for(const [x,y] of smoke){
@@ -98,7 +113,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.scale(size,size)
     for(let j=0;j<4;j++){
       const u=(t*.16+j/4+x)%1
-      const drift=u*u*(5+front.strength*13+front.gust(x)*6)
+      const drift=u*u*(6+front.strength*14+front.gust(x)*7)+u*2*Math.sin(t*.66+x-u*3)
       const h=10+u*20
       c.globalAlpha=.34*fire*Math.sin(Math.PI*u)**2
       c.drawImage(plumeImage,drift-h*.18+u*Math.sin(t+x+u*4),-u*24-h,h,h)
@@ -144,7 +159,7 @@ export function valleyLights(c,art,place,s){
       valleyGlow(c,x,y+18,w*1.4,6,'#ffb153',k*.21)
     }
     for(const [x,y,torch] of [[75,254,0],[112,255,0],[344,254,0],[546,258,0],[657,266,0],[735,232,1],[268,336,1]]){
-      const glow=k*(.84+.1*Math.sin(6*t+x)+.055*Math.sin(11*t+y))
+      const glow=k*(1-.18*s.rain)*(.84+.1*Math.sin(6*t+x)+.055*Math.sin(11*t+y))
       const phase=t*8+x,frame=Math.floor(phase)%8,mix=phase%1
       c.globalCompositeOperation='source-over'
       for(let i=0;i<2;i++){
@@ -187,7 +202,7 @@ function turnSails(c,image,t,front){
   c.scale(450/724,450/724)
   c.translate(2106,193)
   c.drawImage(parts.base,-29,-28)
-  c.rotate(.27*t+.15*Math.sin(.5*t)+.12*front.gust(1309))
+  c.rotate(.27*t+.15*Math.sin(.5*t)+.04*front.gust(1309))
   c.drawImage(parts.sails,-29,-28)
   c.restore()
 }
@@ -261,10 +276,12 @@ const leafGroups=[
   [307,161,74,61,10],[319,220,110,38,11]
 ]
 const leafCache=new WeakMap()
-function valleyBoughs(c,image,t,front){
+const tournamentSprays=[[162,121,66,58,9],[239,141,78,54,9],[320,101,81,61,10],
+  [365,156,83,68,8],[467,95,70,77,10],[569,123,75,47,9],[137,202,56,65,8]]
+function valleyBoughs(c,image,t,front,sprays=leafGroups){
   let groups=leafCache.get(image)
   if(!groups){
-    groups=leafGroups.map(([x,y,w,h,step=4])=>{
+    groups=sprays.map(([x,y,w,h,step=4])=>{
       const tile=document.createElement('canvas')
       tile.width=w
       tile.height=h
@@ -361,11 +378,11 @@ function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
     const out=buffer.data
     for(const {base,along:u,left,right} of rows){
       const along=rooted?(1-u)**2:u
-      const wave=time-along*(rooted?.55:hanging?2.5:6)
-      const bend=along*amplitude*(.76*Math.sin(wave)+.24*Math.sin(wave*2+phase))
+      const wave=time-along*(rooted?.55:hanging?5.4:7.8)
+      const bend=(rooted?along:along*along*(hanging?.65:1))*amplitude*(.76*Math.sin(wave)+.24*Math.sin(wave*2+phase))
       const shift=Math.floor(bend),mix=bend-shift
       // Keep folds subtle on the heavier banners. Night lighting follows.
-      const fold=rooted?0:.04*along*Math.cos(wave)
+      const fold=rooted?0:.075*along*Math.cos(wave)
       // Only the exposed sliver borrows the neighbouring background.
       // Interpolate between texels so the tips never snap a whole pixel.
       for(let j=left-pad+1;j<=right+pad-1;j++){

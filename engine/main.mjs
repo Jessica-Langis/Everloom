@@ -38,6 +38,14 @@ function manual(i){
 }
 
 function enableControls(){
+  const style=byId('style')
+  try{observer.style=localStorage.getItem('everloom.observation')}catch{}
+  style.value=observer.style
+  style.onchange=()=>{
+    observer.style=style.value
+    try{localStorage.setItem('everloom.observation',observer.style)}catch{}
+    reveal()
+  }
   canvas.onclick=()=>nav.hidden?reveal():nav.hidden=true
   nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>manual(Number(b.dataset.view)))
   byId('border').onclick=()=>{
@@ -61,7 +69,7 @@ function enableControls(){
     setTimeout(()=>URL.revokeObjectURL(link.href),10000)
   }
   document.addEventListener('keydown',event=>{
-    if(event.altKey||event.ctrlKey||event.metaKey) return
+    if(event.target===style || event.altKey||event.ctrlKey||event.metaKey) return
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
     if(event.key==='Home') manual(0)

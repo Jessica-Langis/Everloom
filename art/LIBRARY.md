@@ -4,9 +4,9 @@ Keep Everloom and Everloom Art Library side by side under Documents/Claude Cowor
 
 ## Production
 
-[Inventory](inventory.tsv) lists the 43 required images with hashes. The root index.html embeds the artwork. Its matching sw.js verifies the package. The normal build, including the optional field and almanac bundles, uses repository files alone. Run `python3 engine/build.py .` from the root with FFmpeg. Keep the same tool versions for byte comparisons.
+[Inventory](inventory.tsv) lists the 42 required images with hashes. The root index.html embeds the artwork. Its matching sw.js verifies the package. The normal build, including the optional field and almanac bundles, uses repository files alone. Run `python3 engine/build.py .` from the root with FFmpeg. Keep the same tool versions for byte comparisons.
 
-- engine/artwork.mjs maps 23 direct inputs including full paintings, masks, borders, horses, flowers, lights and cloth. Several original sheets are live dependencies.
+- engine/artwork.mjs maps 22 direct inputs including full paintings, masks, borders, horses, flowers, lights and cloth. Several original sheets are live dependencies.
 - art/grove/approved.sha256 validates five protected images. Botany and visitors are already mapped. The other three are hollow, turn and pool.
 - engine/build.py also includes the water, deer, fox and bird atlases, six study/art images, gallery/fold.png, the meadow and forage images and three seasonal WebPs. Keep study/art even though it has a study name.
 - engine/renderer.mjs uses the same files for unbundled playback. study/package.py also uses the study and gallery images.

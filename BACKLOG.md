@@ -1,5 +1,16 @@
 # Future scope and backlog
 
+## Approved future packages
+
+1. **Connected Living World** — geographic weather continuity, travel between habitats, connected soundscapes and lightweight offscreen activity.
+2. **Life in the Details** — extraordinary ordinary encounters, richer wildlife interactions and living architecture.
+3. **A World That Remembers** — environmental memory, seasonal ecology, lasting weather consequences and gradual recovery.
+4. **Beyond the Familiar** — Ancient Spring, Sunken Sanctuary, hidden worlds, Kingdom landmarks, Echoes of Time and Western Frontier.
+
+Assignment 2 owns underwater destinations and shared underwater architecture. No underwater assets processed here.
+
+## Earlier ideas
+
 Not committed to first release; preserve architectural hooks without implementing speculative systems prematurely.
 
 - Rich nested Ancient Grove, Old River Crossing, Wild Estuary, grasslands and hidden corridors.

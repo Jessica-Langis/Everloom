@@ -75,7 +75,7 @@ export function waterPainter(atlas){
         // Stagger two travelling patches. Each fades before its next bend.
         const span=Math.abs(X-x)
         const swift=name==='cloth' && y<460
-        const period=swift ? 2.08+span*.018+.27*Math.sin(i*3)
+        const period=name==='kingdom' ? (y<280?2.2:y<305?3.5:5.7)+.24*Math.sin(i) : swift ? 2.08+span*.018+.27*Math.sin(i*3)
           : (name==='cloth'?3.1:2.7)+span*.022+.44*Math.sin(i*3)
         for(let j=0;j<2;j++){
           const phase=t/period+i*.618+j*.5
@@ -83,7 +83,7 @@ export function waterPainter(atlas){
           const u=.17+.66*v
           const gain=Math.sin(Math.PI*v)**2
           const cx=x+(X-x)*u
-          const cy=y+(Y-y)*u+(j-.5)*spread*.28
+          const cy=y+(Y-y)*u+(j-.5)*spread*.28+(name==='kingdom'?.12*spread*Math.sin(t*1.8+i)*gain:0)
           stamp(j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
           // The textile already has broken gold threads along each run.
           if(name==='cloth' || name==='kingdom' || name==='panorama' || name==='tournament')continue

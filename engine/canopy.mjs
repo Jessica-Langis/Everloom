@@ -270,7 +270,7 @@ const mistPockets=[
   [[372,125,116,26],[404,151,102,14],[308,183,74,12],[405,212,125,15]]
 ]
 const mistBrushes=[]
-function mistBrush(k){
+export function mistBrush(k){
   if(mistBrushes[k])return mistBrushes[k]
   const tile=document.createElement('canvas')
   tile.width=384
