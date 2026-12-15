@@ -38,7 +38,22 @@ function manual(i){
 }
 
 function enableControls(){
+  const style=byId('style')
+  try{observer.style=localStorage.getItem('everloom.observation')}catch{}
+  style.value=observer.style
+  style.onchange=()=>{
+    observer.style=style.value
+    try{localStorage.setItem('everloom.observation',observer.style)}catch{}
+    reveal()
+  }
   canvas.onclick=()=>nav.hidden?reveal():nav.hidden=true
+  for(const [index,view] of views.entries()){
+    if(!view.water)continue
+    const button=document.createElement('button')
+    button.dataset.view=index
+    button.textContent=view.label
+    nav.insertBefore(button,byId('border'))
+  }
   nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>manual(Number(b.dataset.view)))
   byId('border').onclick=()=>{
     borders=!borders
@@ -61,9 +76,15 @@ function enableControls(){
     setTimeout(()=>URL.revokeObjectURL(link.href),10000)
   }
   document.addEventListener('keydown',event=>{
-    if(event.altKey||event.ctrlKey||event.metaKey) return
+    if(event.target===style || event.altKey||event.ctrlKey||event.metaKey) return
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
+    if(event.key==='ArrowDown'){
+      const child=views.findIndex(v=>v.water && v.parent===views[observer.target].id)
+      if(child>=0)manual(child)
+    }
+    if(event.key==='ArrowUp' && views[observer.target].water)
+      manual(views.findIndex(v=>v.id===views[observer.target].parent))
     if(event.key==='Home') manual(0)
     if(event.key==='End') manual(views.length-1)
     if(/^[1-9]$/.test(event.key) && Number(event.key)<=views.length)manual(Number(event.key)-1)

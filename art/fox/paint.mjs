@@ -12,6 +12,12 @@ export function foxPainter(sheet){
     c.scale(1/3,1/3)
     c.clip(gaps)
     c.translate((a.x-140)*3,201)
+    drawFoxPose(c,sheet,a)
+    c.restore()
+  }
+}
+
+export function drawFoxPose(c,sheet,a){
     c.scale(a.sign*1.19,1.19)
     c.globalAlpha=.91
     if(a.frame){
@@ -30,6 +36,4 @@ export function foxPainter(sheet){
         c.restore()
       }
     }
-    c.restore()
-  }
 }

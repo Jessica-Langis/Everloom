@@ -2,7 +2,7 @@
 
 ![Static plate](hollow.png)
 
-Both PNGs are original image generation outputs. The first adapts studies/grove/A.png using B.png for the far bank. Detail varies from A. The second uses hollow.png as the pigment and botanical reference. Keep both lossless sources and both original studies. The native 1671 × 941 frame fits inside the viewing area without stretching.
+Both PNGs are original image generation outputs. The first adapts the archived Ancient Grove composition A.png using B.png for the far bank. Detail varies from A. The second uses hollow.png as the pigment and botanical reference. Keep both lossless sources and both original studies. The native 1671 × 941 frame fits inside the viewing area without stretching.
 
 Run `python art/grove/review.py /tmp/grove` with Chromium and Python Playwright to build the standalone still and layer review and check bounds and restoration. No changes to the live renderer or saved world.
 
@@ -26,7 +26,7 @@ understory.mjs attaches selected small atlas specimens at separate pivots. Sedge
 
 ## Bullfrog at the near root
 
-From the repository root run `node art/grove/pack-frog.mjs` with FFmpeg on the path. Ten hand-traced outlines isolate the resting, crouching, launching, airborne and swimming poses from the supplied American Bullfrog Animation Sheet.png. The original bank and water on that sheet stay out of the scene. Only frog.png is added to the embedded assets. The protected pool.png still contains the original frog.
+From the repository root run `node art/animals/pack-frog.mjs` with FFmpeg on the path. Ten hand-traced outlines isolate the resting, crouching, launching, airborne and swimming poses from the supplied American Bullfrog Animation Sheet.png. The original bank and water on that sheet stay out of the scene. Only frog.png is added to the embedded assets. The protected pool.png still contains the original frog.
 
 The existing excursion decides absence, duration, offset, direction and whether the frog enters the water. A visit can stay on the root, leap into the pond and swim away, or swim in and leap to the root. There is one near-bank route. The eye anchors the arc and the waterline conceals the dive. The wake follows the swimmer while the splash rings expand from a fixed point. These are local painter effects. The frog does not change pond flow or saved history.
 
@@ -36,7 +36,7 @@ Two paired 120-interval headless Chromium 156 samples at 1080p from seed 1, age 
 
 ## Dragonfly at the reed
 
-Run `node art/grove/pack-dragonfly.mjs` at the repository root with FFmpeg. The profile from Rest 1 and two wings from Detail 1 of Dragonfly Animation Sheet in Nature.png form dragonfly.png. The two wing pairs pivot separately, with translucent strokes and a reduced apparent beat to limit flicker. The original pool.png is unchanged.
+Run `node art/animals/pack-dragonfly.mjs` at the repository root with FFmpeg. The profile from Rest 1 and two wings from Detail 1 of Dragonfly Animation Sheet in Nature.png form dragonfly.png. The two wing pairs pivot separately, with translucent strokes and a reduced apparent beat to limit flicker. The original pool.png is unchanged.
 
 The existing weather and world-time plan still controls visits, midpoint and dip probability. One route links the left root to the right edge, with a stop on the near reed. Direction now uses the existing reverse flag. The head touches the pond only on dip visits. Two short ripples remain at that point. These are painted approximations.
 
@@ -44,7 +44,7 @@ Use #reed, #touch, #hover and #return in the packaged environment review. Run `n
 
 ## Great horned owl at dusk
 
-The supplied Great Horned Owl Animation Sheet.png contains opaque backgrounds. Run `node art/grove/pack-owl.mjs` with FFmpeg to isolate the torso, head angles, eyelids, takeoff, flight and landing components in owl.png. The eyes and talons have independent registration points. In flight the far wing, body and near wing draw in depth order. The first and last poses disappear behind the trunk and beyond the right edge. No changes to the oak or lighting are needed.
+The supplied Great Horned Owl Animation Sheet.png contains opaque backgrounds. Run `node art/animals/pack-owl.mjs` with FFmpeg to isolate the torso, head angles, eyelids, takeoff, flight and landing components in owl.png. The eyes and talons have independent registration points. In flight the far wing, body and near wing draw in depth order. The first and last poses disappear behind the trunk and beyond the right edge. No changes to the oak or lighting are needed.
 
 The current review uses one path to the raised root at (666, 498). Ecological opportunities run from 19:01 to 04:30, with reduced chances after 21:30. The visible sky must also stay at or above 0.35 night intensity for the longest possible visit. The delay after the daytime residents shelter keeps their excursions intact. Each nine-minute window has a seed-dependent chance of a visit, filtered by rainfall at departure. A stay lasts 21–39 seconds including travel. The owl can look toward a visiting frog. The frog and other residents keep their own schedules. The director applies the existing Grove interest rule. The owl does not force a camera change.
 

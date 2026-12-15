@@ -5,6 +5,8 @@
 Everloom is a living historical tapestry in development. Open the standalone [index.html](index.html) after downloading it, or serve the repository root over HTTPS for offline support.
 
 For GitHub Pages, use the main branch and / (root). After changing the engine or its assets, run `python3 engine/build.py .` with FFmpeg installed and commit `index.html` and `sw.js` together. The worker verifies the exact HTML bytes, so keep `.nojekyll` in place.
+See the [artwork library guide](art/LIBRARY.md) for production dependencies and verified export of original sources.
+
 
 See the [living environment notes](engine/ENVIRONMENT.md) for shared weather, seasonal growth, ecological history and the four-view review.
 

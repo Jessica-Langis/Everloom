@@ -1,3 +1,4 @@
+import {mistBrush} from './canopy.mjs'
 import {skyHash} from './night.mjs'
 import {clothInterior} from './tapestry.mjs'
 import {waterPatches} from './water.mjs'
@@ -28,7 +29,7 @@ const silverBanks=[
 ]
 // Artwork coordinates share the camera transform with every moving layer.
 const valleyLight={
-  panorama:{sky:'M0 0H1350V26L946 31L790 49L585 29L410 86L270 99L0 126Z',
+  panorama:{sky:'M0 -160H1350V26L946 31L790 49L585 29L410 86L270 99L0 126Z',
     disc:[221,62,10],sun:162,horizon:108,pools:[[176,144,175,34],[621,224,224,55],[1047,112,119,50],[1055,316,159,38]],
     banks:[[506,249,170,23,-.26],[727,340,203,24,.12],[1052,120,90,20,-.04]],fog:[[336,171,145],[920,187,140],[1093,306,103]]},
   kingdom:{sky:'M182 65L298 80L392 22H553L568 83L425 59L331 87Z',
@@ -49,7 +50,7 @@ function nightWash(c,shade,horizon,scatter,x=0,width=800){
   c.globalCompositeOperation=scatter?'lighter':'multiply'
   c.globalAlpha=shade
   c.fillStyle=g
-  c.fillRect(x,0,width,450)
+  c.fillRect(x,width>800?-160:0,width,width>800?800:450)
 }
 
 export function paintNight(c,v,s,place,offset=0){
@@ -264,5 +265,24 @@ function moonlitHem(c,k){
   c.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
   c.clip('evenodd')
   shadeThread(c,k,0)
+  c.restore()
+}
+
+const skyClips=new Map()
+export function driftingClouds(c,v,s,place,width=800,offset=0,span=800){
+  const map=valleyLight[place]??nightSurveys[v]
+  if(!map?.sky)return
+  if(!skyClips.has(map))skyClips.set(map,new Path2D(map.sky))
+  c.save()
+  c.clip(skyClips.get(map))
+  const t=s.seconds
+  for(let i=0;i<10;i++){
+    const near=i%2,w=near?184:108,h=near?48:27
+    const x=(t*(near?5.4:2.2)+i*379)%(width+w)-w
+    if(x+w<offset||x>offset+span)continue
+    const y=i>=7 && place==='panorama'?-38*(i-6):map.horizon*(.22+.13*(i%5))-h*.65
+    c.globalAlpha=(near?.19:.13)+.09*s.rain
+    c.drawImage(mistBrush(i%4),x,y+4*Math.sin(t*.09+i),w,h)
+  }
   c.restore()
 }

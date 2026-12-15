@@ -5,7 +5,7 @@ from subprocess import run
 root = Path(__file__).parent.parent/'grass'
 # First of eight acorn poses. Exclude the moss, numbering and dark backdrop.
 contour = 'M10,19 C6,9 19,2 25,2 C40,2 49,13 45,25 L42,28 Q36,42 23,42 L21,43 L19,40 Q7,36 10,19 Z'
-run(['convert',str(root/'Autumn Leaves and Seeds Animation Sheet.png'),
+run(['convert',str(root.resolve().parents[2]/'Everloom Art Library/Shared/Vegetation/Animation sheets/Autumn Leaves and Seeds Animation Sheet.png'),
      '-crop','56x50+808+730','+repage','-alpha','off',
      '(', '-size','56x50','xc:black','-fill','white','-draw',f"path '{contour}'",'-alpha','off',')',
      '-compose','CopyOpacity','-composite','-strip','-define','png:exclude-chunks=date,time',

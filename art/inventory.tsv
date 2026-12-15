@@ -1,89 +1,33 @@
 file	size	sha256	duplicate of
 art/Painterly Coastal Castle Valley.png	2172x724	06e8928d34bf405fe300cd0b8e6b8de601c68c0b3327b86cd4bfb238620029fd	-
-art/animals/American Bullfrog Animation Sheet.png	1536x1024	9189993f9edf8ae27e551ccba7343eb0cad98bb35f4eea8ab3bcf08e38c0ff6e	-
-art/animals/Chickadee Woodland Animation Sheet.png	1536x1024	f759f96dd1aa65bf65d713baa38d71cc50bba4b860612e245fe43bfed182e1e5	-
-art/animals/Dragonfly Animation Sheet in Nature.png	1536x1024	aa031ef33393926d359acc10efc852ee4455dfa1edcaf6be931e43f28668aaff	-
-art/animals/Eastern Gray Squirrel Animation Sheet.png	1536x1024	04cf3ccb2d13c8b43ce145080d0fce3b2a244a0517135d8b7bffe59f773b02c7	-
-art/animals/Everloom Buck Animation Sheet.png	1774x887	f1055fe8e418bd92a7948614f5a0733cc17b6aa82b2c6e5e576b79ec4edf7b39	-
-art/animals/Everloom Doe Animation Sheet.png	1774x887	583f1534514ede44b381f2f1d9bd87b8713bdf6de0a482a206cf17ffaa02c008	-
-art/animals/Great Blue Heron Animation Sheet.png	1536x1024	a2b2f4d72ca6aaca16df3bdf1376276c847294b3b8095f19563a460f2a897763	-
-art/animals/Great Horned Owl Animation Sheet.png	1536x1024	530354110cd5f84ff9dcddf21a4207d62b3a815b5655f6e1010931c931a9f92a	-
-art/animals/Monarch Butterfly Animation Reference Sheet.png	1536x1024	23414c7dc9b0a590413fa52131f163eec8256662bb87122f0ffeff66906563f1	-
-art/animals/Red Fox Animation Sheet.png	1536x1024	0bcf72ff12adec43a221f6d0bab846eb792782b6a4dd1473693cf526b86a3881	-
-art/animals/Red Squirrel Animation Sheet.png	1536x1024	9506f655426d91b37a0092bda8ceec03dfe3b57335644bf12448693dc1bf3f49	-
-art/animals/Seabird Animation Sheet_ Gulls and Heron.png	1536x1024	05b690900eca2e1d8b79cdd3de5a8ae295bcd786aac74aebd8a22e74f28a344b	-
-art/animals/Wildlife Animation Sheet_ Forest Motion Cycles.png	1536x1024	64e4c6d8ae1c64537c3683e1194ca4d2ecc5042457be775c25346672c10d4e33	-
-art/animals/Woodpecker Animation Sheet in a Mossy Forest.png	1536x1024	978512dd5dc4c93cc49928b9bb2f51abc3732ee292446f4f051d4e1b1aa5fd36	-
 art/animals/dragonfly.png	120x144	471db936d39795d51cc7d2d8b675fb88911cbf6b2d076aede98a00733f6ab819	-
 art/animals/frog.png	1760x120	ee60f254f0d15f52d20ac28e870bf910ca9a4c429ce4d2de0267c9b57b2d5027	-
 art/animals/owl.png	2800x128	0b1844de0392d5b2713d9e1e0ed0211f49066e72b26e638bca07bef573d7b76c	-
 art/animals/visitors.png	1672x941	897a0014f9f8a71b5e8f2d065bcd9431ca532bd64364de9d8ee3aae5e6e9f9d1	-
 art/bird/chickadee.png	1872x110	3e4c39d0fbc8beeec83296129ac70b71aae6c9708f49bf8f5c52fa8395573d24	-
-art/coastal/Coastal Light_ A Daylong Journey-3.png	1774x887	d0be0ce33fabfda814ce6842a57ffca1d4bfa1e4a6d6c5eb77660d505690fbc9	-
-art/coastal/Coastal Tapestry_ Dusk to Moonlit Night-2.gif	350x354	67bab20dc4634f590161d75e45f8abfee1fbccdfb1be6c61b94c0b73dfa15943	-
-art/coastal/Everloom Coastal Ocean Animation Sheet.png	1774x887	5a05f9d50b4bdfbe432f5df178cade10836b45216565f0188a000769f09a88d0	-
-art/coastal/Moonlit Coastal Cottage and Marshlands-2.png	1666x944	86ee12234da88d08675d84a7590ed1532cbdadf679471ab5a9f640cfd05760fb	-
-art/coastal/Moonlit Coastal Marsh and Stone Bridge-4.png	1666x944	e37184c19c16d21d7f8b87ea8bafc2aa4a5d71c1496c5c5ca5b333b3269e8a8c	-
-art/coastal/Seven Skies Over Coastal Meadows-4.png	2172x724	18afaa1f0d7d87491a4d36b220e6702f38bb3cc2878d67e082713312bf30ce79	-
 art/doe/buck.png	94x61	47e439e7100921b31af4a97e5b328165164af763e7b25e49e0064a3c845cc4c3	-
 art/doe/doe.png	1680x100	1c80aaeacb31c36032bfa3b5f4406488f9f2653152d923b3509b89d5261b10a5	-
-art/doe/source.png	1774x887	583f1534514ede44b381f2f1d9bd87b8713bdf6de0a482a206cf17ffaa02c008	art/animals/Everloom Doe Animation Sheet.png
 art/fox/fox.png	620x110	f31251b979248681ca8a5cf960bb06a71bfa590074d35abf0bdd30408189ae76	-
 art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png	2172x724	59a16982b73123b5385ad33e6610006d05f6ffefe9564b18c36b5dbd009005f1	-
 art/grass/Animated Pink Wildflower Sprite Sheet-1.png	1774x887	5cc409a46a280410234ec984107e7d01fa1b444be4be10bf6487385c688e9408	-
-art/grass/Autumn Leaves and Seeds Animation Sheet.png	1536x1024	d39b28033dd6fbaf972b54bb968418916afccbe80ab1a1a5b20f0dd57800edb5	-
-art/grass/Everloom Grass Animation Reference Sheet.png	1774x887	c3ecbd632e64a9b7a5a701f54476462840e412ec96431b5234b99df549404f61	-
-art/grass/Ferns and Understory Animation Sheet.png	1536x1024	0617a711dd1cb0a3bc5170d675c429c92409af6ff72b14af2754f04601498fe2	-
-art/grass/Ivy and Climbing Vegetation Animation Sheet.png	1536x1024	0150eb3fc2c5016d278d0a9a7db12d14f866e80cc06b1affba3cbef2cea352e6	-
 art/grass/acorn.png	56x50	3f7e8c05c9e72b8bd44422ae7f8504f09508c2aefd3ff5707732a5c4e767271e	-
 art/grass/botany.png	1254x1254	0afda52cc2af3bd045faba197071fbd3699c7e42759c58ccd2821d1221cc6156	-
 art/grove/Ancient Grove Embroidered Tapestry Frame-3.png	1671x941	35507b0c19503933e62f720ad9b9c4d9916a8938210c0f1c56a97fdb2b8a45f6	-
 art/grove/Bay Horse Animation Sprite Sheet-3.png	2172x724	66c5f3abda4621065b8e3b5126fc0b279402c3bd7fed4dae3a2d4f91c7426a28	-
 art/grove/Chestnut Horse Pixel Walk Cycle-1.png	2172x724	bc9801e8126e340061334e1597b882ac0e247657d05dd63fd48035a9b1d62689	-
-art/grove/Clouds Animation Sheet_ Cinematic Sky Studies.png	1536x1024	f0bdaf742aea701813aab8abcd17f77e0a060b64ce43f19fb8db9ada6df55cd3	-
 art/grove/Embroidered Botanical Garland Frame-2.png	1671x941	b9d3a747f0fb7042523afbaf006b7b23eec8b0248f56035d6994541cc836126f	-
-art/grove/Enchanted Forest Pond_ Seven Times of Day-2.png	2172x724	ddd91600a0c863cf751afe157f3c5d374f89bc1201c8dc060f963299c4acaf11	-
-art/grove/Everloom Grass Animation Reference Sheet.png	1774x887	c3ecbd632e64a9b7a5a701f54476462840e412ec96431b5234b99df549404f61	art/grass/Everloom Grass Animation Reference Sheet.png
-art/grove/Everloom Grove Water Animation Sheet.png	1774x887	8744f5c1c850e62a9294a99f2cbf3972ea279187ecc20c143b1d87062c872f06	-
-art/grove/Everloom Grove Water Animation Sheet.zip	3 entries	6d9e3c8973325f5f97cc48c5f8ce9adacde9dd369cf6da50ce47a05d124610ce	-
-art/grove/Everloom_ The Night World.png	1672x941	ba205087fb7efe1d6d44089b7b0448fc5ff332eff571b6fb8d30740c2a936481	-
-art/grove/Moonlit Ancient Grove with Owl and Fawn-3.png	1661x947	f005a1801fdd197faccdf051b0e0bdc011829cbb2e449533c744b85f0f2c8be3	-
-art/grove/Moonlit Cottage by the Cove-1.png	1672x941	f494de05d83c51e66f5e802357a4e254eee710bb1e4cb95baab7a073f3068564	-
-art/grove/Moonlit Enchanted Grove and Waterfall-1.png	1672x941	e3e58bdfd3f7639e43814d4f45f041ebef028e1457868ab808dfeb7ea5068062	-
-art/grove/Moonlit Mountain Valley Tapestry-4.png	1672x941	7dc01f82be5bab28a613520155c10d8fc30477adfded10a15dcbe2028fe68a09	-
-art/grove/Moonlit Tapestry Timekeeper-1.png	1672x941	d731d69ac91f361aab7876431125264508b400784599e9c239d311ac5f526249	-
-art/grove/Moonlit Tapestry Timekeeper.png	1672x941	d731d69ac91f361aab7876431125264508b400784599e9c239d311ac5f526249	art/grove/Moonlit Tapestry Timekeeper-1.png
-art/grove/Moonlit Tidepools and Sea Stacks-3.png	1672x941	63f104a4a462358aeedc8741ce7941c04481b8c1cf2efec470a40c026145c719	-
-art/grove/Oak Branch Wind Animation Sprite Sheet.png	1536x1024	ac39559a5b4a06fe040948cb6148678ab8c26510f79a7b82b0ce2cc56a81c36e	-
 art/grove/Palomino Horse Animation Sprite Sheet-2.png	1536x1024	f9e9e32b7a76a27c1b008d6c640a0b1fe41b5b016c6641be392bd573d6ce31ef	-
-art/grove/Seasonal Weather Animation Reference Sheet.png	1536x1024	292c8954362c9af95b66bece6afef1e2d5b9ce9f0e27e9fe5c6296de1f7786d0	-
-art/grove/Water & Reflections Animation Sheet.png	1536x1024	52c769f082854469d4d87456c005c67e8b70267e8f135bfb154fe11f0e141471	-
-art/grove/Wilderness Atmosphere Animation Sheet.png	1536x1024	c122a7c6ae6dd905df4cb8a00abb31d513f8ffe00b2ec00146308e5d057d9058	-
 art/grove/hollow.png	1671x941	00b33900652e213bd8e19db39a75834dbfb9d9c9d9f9b45440cde3e7c6021377	-
 art/grove/pool.png	1254x1254	7afed3ed34e5be646a2b8daf9b554a437e90816858d306edfa405d5da16d3c23	-
 art/grove/turn.png	1254x1254	26b5a5a6439be25a45637d2d124c9a7357a821b2ff268edadfa43ceee704d9c9	-
-art/homestead/Forgotten Homestead Through the Hours-1.png	2172x724	8f14f72e8c78d3241fb14c4f893a19b663332947b91e2f58a0e1464eed81ca88	-
-art/homestead/Moonlit Cottage Homestead with Fireflies-2.png	1672x941	f70ab150d25d720cd62d26b894a7cf4847f9348394f51ec5048f07e2ca5316d3	-
-art/medieval/Animated Medieval Watermill and Windmill Sprites-3.png	1774x887	34865f772ed269f2fbad52838ae3967440e5f8359a605cff9b0a53a001a7da17	-
-art/medieval/Fantasy Tapestry_ Day to Night Transitions.png	2172x724	ff55908bf4936849bcdb1880112ac82b08afa72080797979541f7a5f793d09f8	-
 art/medieval/Forgotten Kingdom Flag Animation Sheets.png	1774x887	11fd1895fece13c2ba79ef6af2435d7d5f0b639436c2e49e5c729b65d14a8662	-
 art/medieval/Golden Valley Kingdom Panorama.png	1672x941	3e994feb4a4236ed092dd994279abc393db6532cd11f78cb72ab0830941d5f13	-
 art/medieval/Meadow-repair.png	1254x1254	73bddc41cd035204440338a5cced19f21a851bbbb200d821a18df25deda1c3a4	-
-art/medieval/Medieval Tapestry Lighting Studies.png	1536x1024	2ba8d5b446f77f2088196aec2252307c863269ab8286fe592c85b06fc073784b	-
-art/medieval/Medieval Tent and Curtain Animation Sprites-2.png	1774x887	9caba02c30fbe9ee7257f7bb4db29ab413ea066ddcdb8455257d141e90a5f829	-
-art/medieval/Moonlit Medieval Tournament Grounds.png	1672x941	abf7b1f831957d4574824f677527247b64b8e3c6cdf9e78baa75377300359c40	-
-art/medieval/Ornate Kingdom Day-to-Night Tapestry.png	1536x1024	c3c586f43f3c7ebbc96022c48d6a3872a764b74059c27fedd6d6992123e973b7	-
 art/medieval/Ornate Medieval Tapestry Frame-1.png	1671x941	4fcffd937b827302aead79a76f1cdaac8ffd254270d9707c6604ba4ddb5cec26	-
-art/medieval/Pixel Art Chimney Smoke Sprite Sheet-4.png	2172x724	95c61b2561e1426a7451ea5a01b613806ef2ace0de3eb58fac871fc12bc175d7	-
-art/medieval/Pixel Art Lantern and Torch Animation Sheet-1.png	1774x887	d004d05b13f916bda81a3ef73e8ed1927c835a7526bc7b0ded32545061a53c27	-
 art/medieval/Sunlit Medieval Tournament Valley.png	1672x941	d351af12287a57bb1be0d1f9cd686e2a2d4cff189d03023e1ad1f09b5b28f526	-
+art/medieval/folds.png	887x41	63f8310d9e4120967c595e0624cd3d68141b2a3398aa59ac5816200c8493304e	-
 art/medieval/lights.png	887x444	fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697	-
-art/medieval/shore.png	1170x45	c0ebe844dc8206313acc127b17d995d562a5e54ce3d03d5ff2607590698eace3	-
-art/tapestry/Fantasy Tapestry_ Day to Night Transitions.png	1536x1024	660aed7447cd76f973ff31d5ee22adcd2969f61f1a443f19e49d803e7ca5c0b3	-
-art/tapestry/Moonlit Kingdom Tapestry Panorama.png	2172x724	078071205787c966dca2b8b2a483a0da3531f19a0223da1bf63e548938a02712	-
-art/tapestry/Moonlit Painterly Coastal Castle Valley.png	1774x887	30ca0587190cf949797fcd20e912fc782b7772bfb29a2bed8f336a12d86201a4	-
-art/water/Everloom Coastal Ocean Animation Sheet.png	1774x887	5a05f9d50b4bdfbe432f5df178cade10836b45216565f0188a000769f09a88d0	art/coastal/Everloom Coastal Ocean Animation Sheet.png
-art/water/Everloom Grove Water Animation Sheet.png	1774x887	8744f5c1c850e62a9294a99f2cbf3972ea279187ecc20c143b1d87062c872f06	art/grove/Everloom Grove Water Animation Sheet.png
+art/medieval/plume.png	150x143	7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a	-
 art/water/water.png	1536x448	a24f3c4c5fbdd13acdd1f04b1f1545a60272aa936d9fa13052894aebc38a6993	-
 engine/autumn.webp	1671x941	4c57c7ecd84397069c67961ff19924ba359ca2d822272786cf1808120674e882	-
 engine/forage.png	1254x1254	275f200bbad66a19165634f9404f995f6f5105e53f79241a2a7bf97d701cbf22	-
@@ -91,8 +35,6 @@ engine/meadow.png	1774x887	5242efda096d44dcf5f8165239d782732f3458a5e8a31970cfe92
 engine/spring.webp	1672x941	37dc19e927f40fbb9cdbb6a2ee304c2afa5e288854acf8b76661b103a49240c8	-
 engine/winter.webp	1672x941	2794a42d6c3c0b51f3300ec7c9baabccc5914393852b804ac0f6583b4f545769	-
 gallery/fold.png	1672x941	60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160	-
-studies/grove/A.png	1672x941	6c1e76c4a0b45955769cd647b973a53bf6e954fa51163ea6ecc12013f483adf1	-
-studies/grove/B.png	1672x941	f187a20c53ed692b85bf3b15951923d4989bcd61fd4cd63c8c19113963628e3a	-
 study/art/aged.png	1672x941	98a353b444346627f342ad05f799f2679253fc303750852b8b064c8a95c6deb1	-
 study/art/atlas.png	1312x1199	7e22c96997354c9007ac63a7f523bcb9fdea0ff54132c49ae3f98650fd2fb988	-
 study/art/coast.png	1672x941	a92460c0a15ba60a0e88ebc5d79e2668740adb8b6a0ab110580aee8a933ff45a	-

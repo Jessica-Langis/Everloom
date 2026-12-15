@@ -17,7 +17,7 @@ const poses=[
  [480,862,'11 74 40 49 65 29 77 18 88 17 94 20 99 30 106 34 99 35 91 48 91 61 82 77 67 83 49 83 34 74 25 65 12 77'],
  [634,356,'33 108 65 82 50 78 37 65 28 44 40 46 26 32 43 38 29 22 49 33 34 13 54 27 42 9 65 28 53 5 72 27 66 8 77 32 76 18 84 40 94 48 103 44 116 44 125 52 133 58 123 60 111 77 97 90 76 95 66 93 40 109']
 ]
-const src=execFileSync('ffmpeg',['-v','error','-i','art/grove/Chickadee Woodland Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
+const src=execFileSync('ffmpeg',['-v','error','-i','../Everloom Art Library/Shared/Wildlife/Animation sheets/Chickadee Woodland Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
 if(src.length!==1536*1024*4)throw Error('Unexpected chickadee sheet')
 const width=144*poses.length,out=Buffer.alloc(width*110*4)
 poses.forEach(([x,y,path],i)=>{

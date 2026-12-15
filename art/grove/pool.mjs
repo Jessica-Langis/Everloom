@@ -42,9 +42,9 @@ export function pondActors(image,seed,t,sheet,dragonfly){
     // The far bank hides the lower body and feet.
     c.clip(new Path2D('M976 331H1110L1090 372L1084 386L1074 384L1057 390L1044 387L1034 390L1010 383Z'))
     const u=d.reverse?1-d.u:d.u
-    c.translate(963+160*u,383+1.1*Math.sin(42*u))
+    c.translate(946+192*u,383+1.1*Math.sin(42*u))
     c.scale(d.reverse?-1:1,1)
-    c.globalAlpha=.72*d.visibility
+    c.globalAlpha=.72
     c.drawImage(image,627,627,627,627,-24,-24,48,48)
   }
   const b=poolLife.butterfly.sample(seed,t)
@@ -52,8 +52,10 @@ export function pondActors(image,seed,t,sheet,dragonfly){
     const fly=1-smooth((b.u-.26)*6)*smooth((.74-b.u)*6)
     const p=(b.u-.5)*fly
     const x=556+248*p+fly*13*Math.sin(3*t)
-    const y=664-134*fly+fly*16*Math.sin(t*4.4)
-    c.globalAlpha=.85*b.visibility
+    // Fly below the foreground before the excursion ends, at every scale.
+    const edge=1-smooth(Math.min(b.u,1-b.u)/.24)
+    const y=664-134*fly+fly*16*Math.sin(t*4.4)+540*edge
+    c.globalAlpha=.85
     butterfly(c,image,x,y,21,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
   }
   const a=poolLife.dragonfly.sample(seed,t)

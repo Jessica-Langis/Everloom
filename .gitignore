@@ -1,0 +1,8 @@
+# The art library belongs beside the checkout. Guard against accidental copies.
+/Everloom Art Library/
+/art/originals/
+/art/references/
+/art/mockups/
+__pycache__/
+.DS_Store
+Thumbs.db

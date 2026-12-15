@@ -5,7 +5,7 @@ import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
 import {views} from './destinations.mjs'
-import {paintNight,shadeThread} from './moonlight.mjs'
+import {paintNight,shadeThread,driftingClouds} from './moonlight.mjs'
 import {coastalWeather,cloudShadow} from '../study/weather.js'
 import {precipitation} from './showers.mjs'
 import {snowfall} from './canopy.mjs'
@@ -40,35 +40,63 @@ function openMat(image,white){
   return canvas
 }
 
-// The cloth opening and camera share one fit. Leave a pixel of overlap
-// under the piping, including intermediate spans on the way to overview.
-function panoramaFit(span,borders){
-  const left=borders===false?0:21.5*(span-800)/550
-  const zoom=(800-2*left)/span
-  const top=225*(1-zoom)
-  return {left,zoom,top,trim:Math.max(0,top-28)}
+// Keep the original 450-unit survey intact. Reveal more land than sky
+// as the lens opens. Both extension bands reuse only unbuilt terrain.
+function panoramaFit(span){
+  const zoom=800/span
+  const extra=450*(1/zoom-1)
+  return {zoom,sky:extra*.42,ground:extra*.58}
 }
 
-// Extend only the colours along the painted edges beyond the textile.
-// The tiny sample contains the current light and weather, never the hem.
-function panoramaSurround(c,sample,top){
-  const scale=c.canvas.height/450
-  const band=top*scale
-  const depth=48*scale
-  c.save()
-  c.resetTransform()
-  for(const lower of [false,true]){
-    const y=lower?c.canvas.height-band-depth:band
-    sample.drawImage(c.canvas,24*scale,y+scale,752*scale,depth-2*scale,0,0,24,1)
-    const dest=lower?c.canvas.height-band:0
-    c.drawImage(sample.canvas,0,dest,c.canvas.width,band)
-    const shade=c.createLinearGradient(0,dest,0,dest+band)
-    shade.addColorStop(lower?1:0,'#091710a6')
-    shade.addColorStop(lower?0:1,'#09171047')
-    c.fillStyle=shade
-    c.fillRect(0,dest,c.canvas.width,band)
+function paintedMargin(image,width,sky){
+  const fit=panoramaFit(width)
+  const depth=Math.ceil(sky?fit.sky:fit.ground)
+  const layer=document.createElement('canvas')
+  layer.width=Math.ceil(width*1.5)
+  layer.height=Math.ceil((depth+20)*1.5)
+  const g=layer.getContext('2d')
+  g.scale(layer.width/width,layer.height/(depth+20))
+  // Overlap differently sized samples with soft edges. No scene resampling
+  // during playback. Source coordinates use a 960-wide composition survey.
+  const samples=sky?[[0,0,256,46],[119,0,219,45],[48,0,228,44]]:
+    [[218,244,157,66],[353,239,186,76],[461,238,139,80],[273,238,173,72]]
+  // Opaque underpainting prevents seams at the feathered tile junctions.
+  const [sx,sy,w,h]=samples[0],unit=image.width/960
+  const baseScale=Math.max(width/w,(depth+20)/h)
+  g.drawImage(image,sx*unit,sy*unit,w*unit,h*unit,0,0,w*baseScale,h*baseScale)
+  const swatch=document.createElement('canvas')
+  swatch.width=600
+  swatch.height=216
+  const brush=swatch.getContext('2d')
+  let seed=71
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  for(let y=-45;y<depth+25;y+=sky?34:60){
+    for(let x=-160;x<width;x+=146+random()*36){
+      const [sx,sy,w,h]=samples[Math.floor(random()*samples.length)]
+      const scale=sky?1.57:2.12+random()*.42
+      brush.clearRect(0,0,600,216)
+      brush.drawImage(image,sx*image.width/960,sy*image.width/960,w*image.width/960,h*image.width/960,0,0,600,216)
+      brush.globalCompositeOperation='destination-in'
+      for(const axis of [0,1]){
+        const edge=brush.createLinearGradient(0,0,axis?0:600,axis?216:0)
+        edge.addColorStop(0,'#0000')
+        edge.addColorStop(.15,'#000')
+        edge.addColorStop(.85,'#000')
+        edge.addColorStop(1,'#0000')
+        brush.fillStyle=edge
+        brush.fillRect(0,0,600,216)
+      }
+      brush.globalCompositeOperation='source-over'
+      g.drawImage(swatch,x,y,w*scale,h*scale)
+    }
   }
-  c.restore()
+  g.globalCompositeOperation='destination-in'
+  const join=g.createLinearGradient(0,sky?depth+20:0,0,sky?depth:20)
+  join.addColorStop(0,'#0000')
+  join.addColorStop(1,'#000')
+  g.fillStyle=join
+  g.fillRect(0,0,width,depth+20)
+  return (c)=>c.drawImage(layer,0,sky?-depth:430,width,depth+20)
 }
 
 export function framePainter(c,art){
@@ -77,24 +105,41 @@ export function framePainter(c,art){
   // never a scene snapshot. Preserve native thread detail at 1080p.
   const slots=[]
   function mask(name){
-    if(name!=='shore' && name!=='hem')return openMat(art[name],name==='groveFrame')
+    const cloth=name==='hem'?document.createElement('canvas'):openMat(art[name],name==='groveFrame')
+    if(name==='hem'){
+      cloth.width=art.coast.width
+      cloth.height=art.coast.height
+      const hem=cloth.getContext('2d')
+      hem.scale(cloth.width/800,cloth.height/450)
+      hem.beginPath()
+      hem.rect(0,0,800,450)
+      hem.roundRect(22,28,756,394,8)
+      hem.clip('evenodd')
+      hem.drawImage(art.coast,0,0,800,450)
+    }
     const tile=document.createElement('canvas')
-    tile.width=c.canvas.width
-    tile.height=c.canvas.height
+    const W=tile.width=c.canvas.width,H=tile.height=c.canvas.height
     const g=tile.getContext('2d')
-    g.scale(tile.width/800,tile.height/450)
-    if(name==='shore'){
-      for(const length of [800,450,800,450]){
-        g.drawImage(art.shore,0,0,length,13)
-        g.translate(length,0)
-        g.rotate(Math.PI/2)
+    const w=cloth.width,h=cloth.height
+    // Nine slices preserve the corners. Sample only the embroidery, leaving
+    // the opening transparent. The medieval rails skip the central crests.
+    const wide=name==='royalFrame'
+    const cut=Math.round(w*(name==='hem'?.038:wide?.055:.061))
+    const cap=Math.round(W*.023)
+    const xs=[0,cut,w-cut,w],ys=[0,cut,h-cut,h]
+    const dx=[0,cap,W-cap,W],dy=[0,cap,H-cap,H]
+    g.filter='saturate(63%) contrast(87%) brightness(83%)'
+    for(let y=0;y<3;y++)for(let x=0;x<3;x++){
+      if(x===1 && y===1)continue
+      if(wide && x===1){
+        const len=(W-2*cap)/4
+        for(let i=0;i<4;i++){
+          g.drawImage(cloth,cut,ys[y],w*.38,cut,cap+i*len,dy[y],len,cap)
+        }
+      }else{
+        g.drawImage(cloth,xs[x],ys[y],xs[x+1]-xs[x],ys[y+1]-ys[y],
+          dx[x],dy[y],dx[x+1]-dx[x],dy[y+1]-dy[y])
       }
-    }else{
-      g.beginPath()
-      g.rect(0,0,800,450)
-      g.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
-      g.clip('evenodd')
-      g.drawImage(art.coast,0,0,800,450)
     }
     return tile
   }
@@ -120,7 +165,7 @@ export function framePainter(c,art){
     g.fillRect(0,0,layer.width,layer.height)
     g.drawImage(clean,0,0)
     g.scale(layer.width/800,layer.height/450)
-    shadeThread(g,k,v,id)
+    shadeThread(g,k,view.water?view.climate:v,id)
     g.restore()
     g.save()
     g.globalCompositeOperation='destination-in'
@@ -136,17 +181,7 @@ export function framePainter(c,art){
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.globalAlpha=opacity
     const frame=s.sky?.shade?litFrame(clean,v,s.sky):clean
-    const trim=name==='hem' && span>800?panoramaFit(span,true).trim:0
-    if(!trim)c.drawImage(frame,0,0,800,450)
-    else{
-      // Preserve both embroidered rails and corners at native thickness.
-      const scale=frame.height/450,cap=Math.round(50*scale)
-      const cut=Math.round(trim*scale),middle=frame.height-2*cap
-      c.resetTransform()
-      c.drawImage(frame,0,0,frame.width,cap,0,cut,frame.width,cap)
-      c.drawImage(frame,0,cap,frame.width,middle,0,cap+cut,frame.width,middle-2*cut)
-      c.drawImage(frame,0,cap+middle,frame.width,cap,0,frame.height-cap-cut,frame.width,cap)
-    }
+    c.drawImage(frame,0,0,800,450)
     c.restore()
   }
 }
@@ -172,12 +207,17 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
 }
 
 export function kingdomPainter(c,art,props,water,herd){
-  let meadowPatch,sample
+  let meadowPatch,skyMargin,groundMargin
   const visitors=kingdomVisitors(art)
   const meadow=paintGrass(0,[
     [124,301,226,262,9,14,36],[201,299,435,248,14,15,49],
     [334,302,541,265,11,16,42],[472,252,663,270,9,13,45],
     [575,287,783,302,12,16,40],[311,185,485,141,6,7,34]
+  ])
+  const foreground=paintGrass(0,[
+    [490,304,848,294,9,13,63],[755,306,990,315,6,16,44],
+    [20,354,977,360,14,20,115],[82,404,985,390,16,29,138],
+    [30,460,956,440,10,35,92]
   ])
   const bank=paintGrass(1,[[242,284,295,301,4,11,18],[190,237,226,249,4,7,14]])
   const verge=paintGrass(2,[[181,305,303,316,8,10,22],[302,293,358,306,5,8,12]])
@@ -189,7 +229,8 @@ export function kingdomPainter(c,art,props,water,herd){
   }
   // Short runs inside the painted banks, using the shared feathered atlas.
   const currents={
-    kingdom:[[220,237,188,247,4],[179,269,209,272,5],[419,306,489,310,5],
+    kingdom:[[220,237,188,247,4],[179,269,209,272,5],[199,273,248,281,4],
+      [231,280,286,284,4],[285,292,342,302,4],[357,309,421,311,5],[419,306,489,310,5],
       [481,324,550,332,6],[510,345,581,350,5],[568,362,655,371,6]],
     tournament:[[249,225,293,226,3],[155,243,192,244,3]],
     panorama:[[1037,281,1080,290,4],[1072,299,1120,306,5]]
@@ -214,15 +255,10 @@ export function kingdomPainter(c,art,props,water,herd){
     const bloom=env?(.27+.73*env.thorn.flower)*(1-env.oak.bare):.65
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
-    const fit=span>800?panoramaFit(span,s.borders):null
+    const fit=span>800?panoramaFit(span):null
     if(fit){
-      c.fillStyle='#101714'
-      c.fillRect(0,0,800,450)
-      c.translate(fit.left,fit.top)
       c.scale(fit.zoom,fit.zoom)
-      c.beginPath()
-      c.rect(0,0,span,450)
-      c.clip()
+      c.translate(0,fit.sky)
     }
     if(crop){
       c.scale(800/crop[2],800/crop[2])
@@ -231,10 +267,17 @@ export function kingdomPainter(c,art,props,water,herd){
     c.save()
     c.translate(-offset,0)
     c.drawImage(image,0,0,width,450)
+    if(fit){
+      skyMargin??=paintedMargin(image,width,true)
+      groundMargin??=paintedMargin(image,width,false)
+      skyMargin(c)
+      groundMargin(c)
+    }
     if(place==='kingdom'){
       meadowPatch??=restoreMeadow(art.meadowRepair)
       c.drawImage(meadowPatch,0,422*450/941,480*800/1672,480*450/941)
     }
+    driftingClouds(c,v,s,place,width,offset,span)
     const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
     water(c,t,place,runs)
     valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume)
@@ -245,6 +288,12 @@ export function kingdomPainter(c,art,props,water,herd){
       herd(c,s)
       c.restore()
       meadow(c,t,800,450,s)
+      if(offset+span>620 || fit)foreground(c,t,800,450,s)
+      if(fit){
+        flowers(art.pink,295,573,72,t,front,bloom)
+        flowers(art.buttercup,705,588,63,t,front,bloom)
+        flowers(art.pink,1202,583,66,t,front,bloom)
+      }
       if(s.roof)c.drawImage(props.damage,419,298,18,13)
       if(s.growth)c.drawImage(props.growth,398,315,16,11)
       flowers(art.buttercup,631,411,36,t,front,bloom)
@@ -270,7 +319,7 @@ export function kingdomPainter(c,art,props,water,herd){
         flowers(art.pink,304,356,42,t,front,bloom)
         flowers(art.buttercup,672,333,25,t,front,bloom)
       }
-      visitors(c,s,place,bloom)
+      visitors(c,s,place)
     }
     if(env){
       const pigment=c.createLinearGradient(0,100,0,410)
@@ -278,12 +327,12 @@ export function kingdomPainter(c,art,props,water,herd){
       pigment.addColorStop(1,env.oak.bare>env.oak.gold?'#d9e4eb':'#c67a24')
       c.globalAlpha=.3*env.oak.bare+.23*env.oak.gold
       c.fillStyle=pigment
-      c.fillRect(0,0,width,450)
+      c.fillRect(0,0,width,450+(fit?.ground??0))
     }
     c.restore()
     c.save()
     c.globalAlpha=.48
-    cloudShadow(c,front.centre-offset,span)
+    cloudShadow(c,front.centre-offset,span,450+(fit?.ground??0))
     c.restore()
     if(site){
       c.save()
@@ -296,16 +345,7 @@ export function kingdomPainter(c,art,props,water,herd){
     c.translate(-offset,0)
     valleyLights(c,art,place,s)
     c.restore()
-    if(fit && (fit.trim>0 || s.borders===false)){
-      if(!sample){
-        const strip=document.createElement('canvas')
-        strip.width=24
-        strip.height=1
-        sample=strip.getContext('2d',{alpha:false})
-        sample.imageSmoothingQuality='high'
-      }
-      panoramaSurround(c,sample,fit.top)
-    }
+
   }
 }
 

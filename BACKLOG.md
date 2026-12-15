@@ -1,5 +1,21 @@
 # Future scope and backlog
 
+## Approved future packages
+
+1. **Connected Living World** — geographic weather continuity, travel between habitats, connected soundscapes and lightweight offscreen activity.
+2. **Life in the Details** — extraordinary ordinary encounters, richer wildlife interactions and living architecture.
+3. **A World That Remembers** — environmental memory, seasonal ecology, lasting weather consequences and gradual recovery.
+4. **Beyond the Familiar** — Ancient Spring, Sunken Sanctuary, hidden worlds, Kingdom landmarks, Echoes of Time and Western Frontier.
+
+## Assignment 2 — Beyond the Visible
+
+- Obtain Ancient Grove/Hidden World and Ocean/Hidden World under Untamed Coast, plus Shared/Wildlife freshwater and Marine sheets. The cloud archive lacks these sources.
+- First register the split-level Ancient Spring, waterfall, lilies, roots, passage, foreground masks, woodland visitors and surveyed trout and shoal poses. Optional smaller species depend on usable artwork.
+- Then register Sunken Sanctuary beneath the Coast, with ruins, marine embroidery, kelp, coral, reef schools and occasional visitors. Prioritize turtle, ray, dolphin, jellyfish and benthic species. Review larger visitors only with suitable open-water lanes.
+- Verify artwork, night attenuation, current and occlusion at TV scale. No underwater production assets imported yet.
+
+## Earlier ideas
+
 Not committed to first release; preserve architectural hooks without implementing speculative systems prematurely.
 
 - Rich nested Ancient Grove, Old River Crossing, Wild Estuary, grasslands and hidden corridors.

@@ -7,7 +7,7 @@ const poses=[
  [105,54,'9 94 12 82 26 65 49 47 69 39 97 39 105 30 101 11 106 12 114 19 120 19 128 11 130 18 128 25 131 34 128 49 115 72 116 99 123 102 112 103 110 78 106 78 103 100 109 103 99 103 94 71 79 67 68 85 76 99 83 102 73 102 64 86 63 71 49 82 46 100 54 103 43 103 47 77 30 90 9 96'],
  [840,54,'8 98 9 84 26 62 51 44 69 38 92 38 99 27 90 20 90 16 101 17 109 14 115 17 124 12 125 18 119 30 120 52 111 69 107 99 115 103 104 103 100 76 96 76 94 99 101 103 89 103 84 69 72 67 61 86 66 99 73 102 63 102 56 85 56 69 45 82 41 99 47 103 38 103 41 77 32 89 9 99']
 ]
-const src=execFileSync('ffmpeg',['-v','error','-i','art/grove/Red Fox Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
+const src=execFileSync('ffmpeg',['-v','error','-i','../Everloom Art Library/Shared/Wildlife/Animation sheets/Red Fox Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
 if(src.length!==1536*1024*4)throw Error('Unexpected fox sheet')
 const width=155*poses.length,out=Buffer.alloc(width*110*4)
 poses.forEach(([x,y,path],i)=>{

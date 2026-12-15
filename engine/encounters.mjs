@@ -1,3 +1,5 @@
+import {meadowHorses} from './horses.mjs'
+import {bankVisit} from './kingdom-life.mjs'
 import {hillHerd} from '../art/doe/herd.mjs'
 import {yardDoe,yardCompanion} from '../art/doe/visit.mjs'
 import {yardBird} from '../art/bird/visit.mjs'
@@ -29,7 +31,13 @@ export function encounterAt(id,seed,at){
       }
     }
   }
-  if(id==='tapestry'){
+  if(id==='kingdom' || id==='tournament'){
+    read(meadowHorses,a=>{
+      if(a.from===0 || a.to===0)return
+      moment(a.start,a.end,a.social?.22:a.gait==='rest'?.06:.13)
+    })
+    if(id==='kingdom')read(bankVisit,a=>moment(a.start,a.end,a.from===a.to?.24:.12))
+  }else if(id==='tapestry'){
     read(hillHerd,a=>{
       // Attend to the group entering and the last pair clearing the hill.
       const last=a.members.at(-1)

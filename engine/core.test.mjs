@@ -318,7 +318,7 @@ test('quiet holds, readiness and discovery are independent of hierarchy',()=>{
 
 test('route changes use one interruption snapshot and never add a Coast sound peak',()=>{
   const nav=navigation()
-  const first=nav.advance(1.55,2)
+  const first=nav.advance(travelSeconds(views[0],views[2])/2,2)
   const mixed=levels(first,5,0)
   assert.equal(mixed[0],(levels(0,5,0)[0]+levels(2,5,0)[0])/2)
   const redirect=nav.advance(.01,1)
@@ -384,7 +384,7 @@ test('registered places resolve their parent and preserve the world across camer
     if(view.offset!=null)assert.ok(view.offset+(view.span??800)<=1350)
     assert.ok(view.border && view.art)
     assert.ok(scene.environment.sites[view.climate??i])
-    assert.equal(nav.advance(10,i),i)
+    assert.equal(nav.advance(travelSeconds(views[nav.current],view),i),i)
   }
   assert.deepEqual(world,createWorld(0,41))
 })

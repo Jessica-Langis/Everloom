@@ -1,6 +1,7 @@
+import {aquaticPainter} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
-import {paintNight} from './moonlight.mjs'
+import {paintNight,driftingClouds} from './moonlight.mjs'
 import {groundPainter} from './ground.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
 import {foxPainter} from '../art/fox/paint.mjs'
@@ -138,8 +139,12 @@ export function renderer(canvas,art) {
 
   const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd)
   const border=framePainter(ctx,art)
+  const underwater=new Map()
   function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
-    if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
+    if(views[depth]?.water){
+      if(!underwater.has(depth))underwater.set(depth,aquaticPainter(ctx,art,paintWater,views[depth]))
+      underwater.get(depth)(scene)
+    }else if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
     else original(depth,scene)
     if(!unframed && !scene.tapestryLayer)border(depth,scene,1,span)
   }
@@ -167,6 +172,12 @@ export function renderer(canvas,art) {
       return
     }
     draw(depth,scene)
+    if((depth===1 || depth===2) && !scene.coastLayer){
+      ctx.save()
+      ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+      driftingClouds(ctx,depth,scene)
+      ctx.restore()
+    }
     if(depth>=1){
       const sites=scene.environment?.sites
       const rain=sites?sites[1].rain+(sites[2].rain-sites[1].rain)*(depth-1):scene.rain

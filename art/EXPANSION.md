@@ -1,4 +1,6 @@
 # Living world • first wildlife checkpoint
+See [the library guide](LIBRARY.md) for current paths. The checkpoint notes below describe the original intake.
+
 
 The baseline combines the published art through 03532dc with the local environmental work at aa2b3e8. No change to the approved paintings, geography, save format or publishing process. The supplied handoff predates that work and is not present as a tracked file.
 

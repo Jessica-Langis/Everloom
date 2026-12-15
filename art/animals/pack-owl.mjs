@@ -21,7 +21,7 @@ const poses=[
  [260,830,'13 65 27 50 23 51 38 44 34 43 54 38 53 35 57 37 52 32 75 39 88 59 95 55 110 56 116 65 114 75 102 87 97 102 102 108 111 109 108 113 90 110 94 119 86 115 82 109 71 117 54 116 66 91 49 87 38 77 24 81 29 72 13 80 19 69'],
  [662,345,'52 44 69 43 85 55 99 49 124 42 133 51 121 68 105 72 89 64 81 65 66 70 52 60']
 ]
-const src=execFileSync('ffmpeg',['-v','error','-i','art/animals/Great Horned Owl Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
+const src=execFileSync('ffmpeg',['-v','error','-i','../Everloom Art Library/Shared/Wildlife/Animation sheets/Great Horned Owl Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
 if(src.length!==1536*1024*4)throw Error('Unexpected owl sheet')
 const width=200*poses.length,out=Buffer.alloc(width*128*4)
 poses.forEach(([x,y,path],i)=>{

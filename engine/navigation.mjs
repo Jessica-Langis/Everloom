@@ -2,8 +2,10 @@ import {views} from './destinations.mjs'
 
 export function travelSeconds(a,b){
   if(a===b)return 0
-  if(a.offset!=null && b.offset!=null)return 9
-  return a.landmark && a.landmark===b.landmark && Math.abs(a.level-b.level)>1?3.1:2.4
+  if(a.water || b.water)return a.parent===b.id || b.parent===a.id?9.6:6.4
+  if(a.offset!=null && b.offset!=null)return a.span!==b.span?16:12
+  if(a.landmark && a.landmark===b.landmark)return Math.abs(a.level-b.level)>1?6.2:4.8
+  return 3.6
 }
 
 // A trip has exactly two endpoints. Never interpolate a list index.
@@ -16,7 +18,8 @@ export function navigation(destinations=views){
       if(trip?target!==trip.to:target!==settled){
         const interrupted=Boolean(trip)
         const a=destinations[settled],b=destinations[target]
-        const aligned=!interrupted && a.landmark && a.landmark===b.landmark
+        const dive=(a.water && a.parent===b.id) || (b.water && b.parent===a.id)
+        const aligned=!interrupted && (dive || (a.landmark && a.landmark===b.landmark))
         trip={from:settled,to:target,elapsed:0,interrupted,
           capture:interrupted,aligned:Boolean(aligned),
           duration:interrupted?1.45:travelSeconds(a,b)}
@@ -69,7 +72,7 @@ export function composeTrip(canvas,draw,destinations=views){
     ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
     if(aligned){
       const a=destinations[wide],b=destinations[near]
-      const [x,y]=a.anchor,[nx,ny]=b.anchor
+      const [x,y]=b.water?.entry??a.anchor,[nx,ny]=b.anchor
       const move=1-(1-blend)**2.6
       const scale=1+(b.scale/a.scale-1)*move
       ctx.translate(x+(nx-x)*move,y+(ny-y)*move)

@@ -1,4 +1,26 @@
 # Forgotten Kingdom TV candidate
+## Level 4 checkpoint — awaiting original files
+
+The 1280 × 718 Spring reference arrived inline. engine/spring-survey.mjs maps the waterline, falls, lily and reed cutouts, Grove visitor slots and fish passages. It is excluded from the bundle pending source files. Verify against the original before registering it in build.py and destinations.mjs.
+
+Based on f368b75. The cloud library lacks both Hidden World folders and the aquatic wildlife sheets. No destinations were added to the live catalog. Assignment 1 remains playable. No save or clock changes.
+
+engine/underwater.mjs contains shared water lighting, plant motion, bounded particles, school excursions and the Ancient Grove pond entry. Once the Spring artwork arrives, inspect crops and transparency, prepare a clean plate, register optimized inputs in artwork.mjs and append springDestination with measured masks and lanes to views. Use the menu or Down from the Grove and Up to return. Finish the Spring before starting Sanctuary placement.
+
+Nine targeted checks and packaged startup passed. A temporary Chromium fixture exercised day and night drawing, the 9.6-second transition both ways, audio levels and save immutability. No approved underwater imagery or species verified.
+
+## Immersion candidate
+
+Seven targeted checks passed. Chromium opened the packaged tapestry, overview, Coast, Kingdom and tournament without script errors. Sampled horse and western bank routes returned to cover coordinates. Full visual and endurance testing deferred.
+
+Built on the artwork cleanup branch. Key 8 keeps the panorama survey and extends sky and meadow with cached, overlapping samples of the production painting. Embroidered Valley Tapestry Panorama was visible inline as a composition guide. Its actual pixels are not in the library here. Check repetition and joins, particularly where the meadow meets the river. Borders stay viewport-fixed. Coast and Homestead share garland, both Kingdom views use slim rails from the existing heraldic textile. The old maritime strip is archived via art/export_library.py.
+
+Keys 6–7 share longer horse visits and pavilion cover. Check turns, hoof contact, the western riverbank, cloth pins, river masks and wind at TV scale. Observation style is a local preference. Contemplative is the default. Master views share a soft 25% settled-time target, with extra weight for key 8. No world format or clock changes. Target-device performance and visual acceptance remain open.
+
+## Artwork cleanup
+
+From 368b8e8, 43 production images remain tracked. The [library guide](art/LIBRARY.md) describes how to populate the sibling directory with the 61 archived originals and studies. An isolated build without Git or the library reproduced index.html and sw.js byte for byte. Runtime, save format and deployment files are unchanged.
+
 
 Based on merged 0947b87. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
 

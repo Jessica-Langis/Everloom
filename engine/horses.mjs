@@ -6,8 +6,8 @@ import {rainfall} from './rainfall.mjs'
 // Both scales observe the same pasture. Tracks use fractional distance
 // along the clear side of the tournament rail, never the stands or road.
 const paddocks=[
-  {track:[[354,228],[394,226],[443,226],[490,224]],limits:[['tents',330,180,510,222],['rail',330,231,510,245]]},
-  {track:[[110,320],[157,323],[218,326],[273,324]],limits:[['stands',80,240,300,317],['fence',80,331,300,370]]}
+  {track:[[362,216],[398,226],[447,227],[493,226]],limits:[['tent roof',347,180,510,214],['rail',330,231,510,245]]},
+  {track:[[91,297],[158,308],[218,320],[273,324]],limits:[['stands',80,240,300,290],['fence',80,331,300,370]]}
 ]
 function hoofPoint(site,p){
   const n=p*(site.track.length-1),i=Math.min(site.track.length-2,Math.floor(n))
@@ -18,25 +18,35 @@ const pastureOpen=paddocks.every(site=>site.track.slice(1).every((_,i)=>
   clearRoute(hoofPoint(site,i/(site.track.length-1)),hoofPoint(site,(i+1)/(site.track.length-1)),site.limits)))
 
 export const meadowHorses=excursionEngine({
-  salt:7419,interval:156,
+  salt:7419,interval:260,
   plan(ctx){
-    ctx.add({hidden:true},5+ctx.random()*69)
+    ctx.add({hidden:true},6+ctx.random()*66)
     if(!pastureOpen || visibleNight(ctx.time)>.5 || rainfall(ctx.seed,ctx.time).rain>.6)return
     const coat=ctx.choose([['palomino',7],['bay',2],['chestnut',1]])
-    const gait=coat==='chestnut'?'walk':ctx.choose([['walk',7],['trot',coat==='bay'?0:2],['gallop',1]])
-    const duration={walk:12,trot:7,gallop:4.5}[gait]
-    const social=coat==='palomino' && gait==='walk' && ctx.random()<.34
-    const act={coat,gait,reverse:ctx.random()<.5,social}
-    if(coat!=='palomino'||gait!=='walk')return ctx.add({...act,from:0,to:1},duration)
-    // The leader waits at the forage patch while a second horse catches up.
-    const stop=social?.64:.34+ctx.random()*.32
-    const pause=(gait,time)=>ctx.add({...act,gait,from:stop,to:stop},time)
-    ctx.add({...act,from:0,to:stop},duration*stop)
-    pause('alert',2+ctx.random()*3)
-    pause(ctx.choose([['graze',5],['rest',social?0:2]]),15+ctx.random()*24)
-    pause('alert',2+ctx.random()*4)
-    ctx.add({...act,from:stop,to:1},duration*(1-stop))
-    if(social)ctx.add({...act,from:1,to:1.32},duration*.32)
+    const social=coat==='palomino' && ctx.random()<.34
+    let at=0,reverse=false
+    function wait(gait,duration){
+      ctx.add({coat,social,reverse,gait,from:at,to:at},duration)
+    }
+    function travel(to){
+      const gait=coat==='palomino' && ctx.random()<.24?'trot':'walk'
+      ctx.add({coat,social,reverse,gait,from:at,to},Math.abs(to-at)*(gait==='walk'?17:9))
+      at=to
+    }
+    travel((social?.68:.46)+ctx.random()*.14)
+    wait('alert',3+ctx.random()*5)
+    if(coat==='palomino'){
+      wait(social || ctx.random()<.68?'graze':'rest',24+ctx.random()*38)
+      travel(.87+ctx.random()*.12)
+      wait('graze',10+ctx.random()*25)
+    }
+    wait('turn',1.8)
+    reverse=true
+    if(coat==='palomino'){
+      travel(social?.67:.51)
+      wait('alert',4+ctx.random()*9)
+    }
+    travel(0)
   },
   pose(a,u){
     const distance=a.from+(a.to-a.from)*u
@@ -90,17 +100,25 @@ const horseCells={
     [[335,869,286,130],[641,871,276,128],[938,868,278,131],[1238,867,280,132]],
   ],
 }
+let pastureMasks
 export function paintHorses(c,art,s,near){
   const a=meadowHorses.sample(s.seed,s.seconds)
   if(!a)return
+  // Keep the live pavilion in front, including its moving curtains.
+  pastureMasks??=[
+    new Path2D('M390 194H523V231L391 229L385 222Z'),
+    new Path2D('M146 249H306V345L185 339L90 317V305L154 302Z')
+  ]
+  c.save()
+  c.clip(pastureMasks[Number(near)])
   function horse(follower){
     const d=a.distance-(follower?.32:0)
     if(d<=0 || d>=1)return
-    const p=a.reverse?1-d:d
+    const p=d
     const {x,y}=hoofPoint(paddocks[Number(near)],p)
     const {coat,elapsed}=a
     const light=coat==='palomino'
-    const gait=follower && a.gait==='graze' && elapsed<3?'alert':a.gait
+    const gait=a.gait==='turn'?'alert':follower && a.gait==='graze' && elapsed<3?'alert':a.gait
     const row=light?{walk:2,trot:3,gallop:4,graze:1,rest:5,alert:0}[gait]:Number(gait==='gallop')
     const sequence=horseCells[coat][row]
     const time=elapsed-(follower && gait==='graze'?3:0)
@@ -109,12 +127,13 @@ export function paintHorses(c,art,s,near){
     let phase=d*8*(gait==='walk'?8:gait==='trot'?7:5)
     if(gait==='rest')phase=ease*5
     if(gait==='graze')phase=ease*(4+2.8*Math.sin(beat*.53))
-    if(gait==='alert')phase=3+1.9*(1-Math.cos(beat*1.25))
+    if(gait==='alert')phase=light?3+1.9*(1-Math.cos(beat*1.25)):0
+    if(a.reverse && a.from!==a.to)phase=64-phase
     const scale=(near?42:12)/(light?171:250)*(follower?.92:1)
     c.save()
-    c.globalAlpha=Math.min(1,d*9,(1-d)*9)*(1-(s.sky?.night??0))
     c.translate(x,y-(follower?(near?3:1):0))
-    if(a.reverse)c.scale(-1,1)
+    const turn=a.gait==='turn'?Math.max(0,Math.min(1,(a.u-(follower?.24:0))/.76)):0
+    c.scale((a.reverse || turn>.5?-1:1)*(1-.42*Math.sin(Math.PI*turn)),1)
     const span=scale*(light?171:250)
     c.fillStyle='#3f260a66'
     c.beginPath()
@@ -139,9 +158,5 @@ export function paintHorses(c,art,s,near){
   }
   if(a.social)horse(true)
   horse(false)
-  c.save()
-  c.clip(new Path2D(near?'M81 315L176 341L184 331L188 345L269 355L269 340H281V390H81Z':
-    'M313 231L555 226V239H313Z'))
-  c.drawImage(near?art.tournament:art.kingdom,0,0,800,450)
   c.restore()
 }

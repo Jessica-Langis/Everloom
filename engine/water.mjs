@@ -8,8 +8,8 @@ export function waterPainter(atlas){
   let falls
   // Trace the separated curtains below each rock lip in native pixels.
   const channels='M639 256L646 257L653 329H636Z M678 259L694 261L700 328L673 332Z M1405 316L1410 313L1411 352H1404Z M1416 308L1430 304L1424 355H1413Z M375 529H396L398 553H368Z M411 530L448 526L443 554H400Z'
-  const strength={panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
-  return (c,t,name,runs)=>{
+  const strength={submerged:.74,panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
+  return (c,t,name,runs,marks=patches[name])=>{
     c.save()
     const front=coastalWeather(t)
     const fetch=name==='pond'||name==='puddle'?.35:1
@@ -33,7 +33,7 @@ export function waterPainter(atlas){
       c.globalAlpha=alpha*f
       c.drawImage(atlas,((a+1)%n)*96,row*64,96,64,left,top,w,h)
     }
-    patches[name].forEach(([row,x,y,w,h],i)=>{
+    marks.forEach(([row,x,y,w,h],i)=>{
       if(name==='cloth' && row===0)return stamp(row,x,y,w,h*1.08,i,1.07)
       if(name==='horizon'){
         // Link the fine foam line to the breaking panel at this distance.
@@ -75,7 +75,7 @@ export function waterPainter(atlas){
         // Stagger two travelling patches. Each fades before its next bend.
         const span=Math.abs(X-x)
         const swift=name==='cloth' && y<460
-        const period=swift ? 2.08+span*.018+.27*Math.sin(i*3)
+        const period=name==='kingdom' ? (y<280?2.2:y<305?3.5:5.7)+.24*Math.sin(i) : swift ? 2.08+span*.018+.27*Math.sin(i*3)
           : (name==='cloth'?3.1:2.7)+span*.022+.44*Math.sin(i*3)
         for(let j=0;j<2;j++){
           const phase=t/period+i*.618+j*.5
@@ -83,7 +83,7 @@ export function waterPainter(atlas){
           const u=.17+.66*v
           const gain=Math.sin(Math.PI*v)**2
           const cx=x+(X-x)*u
-          const cy=y+(Y-y)*u+(j-.5)*spread*.28
+          const cy=y+(Y-y)*u+(j-.5)*spread*.28+(name==='kingdom'?.12*spread*Math.sin(t*1.8+i)*gain:0)
           stamp(j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
           // The textile already has broken gold threads along each run.
           if(name==='cloth' || name==='kingdom' || name==='panorama' || name==='tournament')continue
