@@ -4,7 +4,7 @@ import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
 import {views} from './destinations.mjs'
-import {paintNight,moonlitHem} from './moonlight.mjs'
+import {paintNight,shadeThread,moonEmblem} from './moonlight.mjs'
 import {coastalWeather,cloudShadow} from '../study/weather.js'
 import {precipitation} from './showers.mjs'
 import {snowfall} from './canopy.mjs'
@@ -40,48 +40,71 @@ function openMat(image,white){
 }
 
 export function framePainter(c,art){
-  const cache={}
+  const masks={}
+  // Two slots cover both ends of a dissolve. Cache only the border,
+  // never a scene snapshot. Preserve native thread detail at 1080p.
+  const slots=[]
+  function mask(name){
+    if(name!=='shore' && name!=='hem')return openMat(art[name],name==='groveFrame')
+    const tile=document.createElement('canvas')
+    tile.width=c.canvas.width
+    tile.height=c.canvas.height
+    const g=tile.getContext('2d')
+    g.scale(tile.width/800,tile.height/450)
+    if(name==='shore'){
+      for(const length of [800,450,800,450]){
+        g.drawImage(art.shore,0,0,length,13)
+        g.translate(length,0)
+        g.rotate(Math.PI/2)
+      }
+    }else{
+      g.beginPath()
+      g.rect(0,0,800,450)
+      g.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
+      g.clip('evenodd')
+      g.drawImage(art.coast,0,0,800,450)
+    }
+    return tile
+  }
+  function litFrame(clean,v,k){
+    const view=views[v]
+    const id=view.art
+    const key=[k.shade,k.moon,k.amber,k.clear].map((x,i)=>Math.round(x*(i?48:255))).join('/')
+    const index=slots.findIndex(slot=>slot.id===id)
+    const slot=index>=0?slots.splice(index,1)[0]:
+      slots.length===2?slots.pop():{canvas:document.createElement('canvas')}
+    slots.unshift(slot)
+    if(slot.id===id && slot.key===key)return slot.canvas
+    slot.id=id
+    slot.key=key
+    const layer=slot.canvas
+    if(layer.width!==clean.width || layer.height!==clean.height){
+      layer.width=clean.width
+      layer.height=clean.height
+    }
+    const g=layer.getContext('2d')
+    g.save()
+    g.fillStyle='#000'
+    g.fillRect(0,0,layer.width,layer.height)
+    g.drawImage(clean,0,0)
+    g.scale(layer.width/800,layer.height/450)
+    shadeThread(g,k,v,id)
+    g.restore()
+    g.save()
+    g.globalCompositeOperation='destination-in'
+    g.drawImage(clean,0,0)
+    g.restore()
+    return layer
+  }
   return (v,s,opacity=1)=>{
     const name=views[v]?.border
-    if(!name||s.borders===false)return
+    if(!name||s.borders===false||opacity<=0)return
+    const clean=masks[name]??=mask(name)
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.globalAlpha=opacity
-    if(name==='shore'){
-      for(const length of [800,450,800,450]){
-        c.drawImage(art.shore,0,0,length,13)
-        if(s.sky?.shade){
-          c.fillStyle='rgba(14,36,76,'+s.sky.shade*.59+')'
-          c.fillRect(0,0,length,13)
-        }
-        c.translate(length,0)
-        c.rotate(Math.PI/2)
-      }
-    }else if(name==='hem'){
-      c.beginPath()
-      c.rect(0,0,800,450)
-      c.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
-      c.clip('evenodd')
-      c.drawImage(art.coast,0,0,800,450)
-      if(s.sky?.shade)moonlitHem(c,s.sky,s.seconds,opacity)
-    }else{
-      const clean=cache[name]??=openMat(art[name],name==='groveFrame')
-      const layer=cache[name+'Tint']??=clean.cloneNode(false)
-      if(s.sky?.shade){
-        // Tint only the supplied thread. Never darken the opening twice.
-        const g=layer.getContext('2d')
-        const key=Math.round(s.sky.shade*32)
-        if(layer.tint!==key){
-          g.globalCompositeOperation='copy'
-          g.drawImage(clean,0,0)
-          g.globalCompositeOperation='source-atop'
-          g.fillStyle='rgba(11,32,67,'+key/50+')'
-          g.fillRect(0,0,layer.width,layer.height)
-          layer.tint=key
-        }
-      }
-      c.drawImage(s.sky?.shade?layer:clean,0,0,800,450)
-    }
+    c.drawImage(s.sky?.shade?litFrame(clean,v,s.sky):clean,0,0,800,450)
+    if(name==='hem' && s.sky?.night)moonEmblem(c,s.sky,opacity)
     c.restore()
   }
 }

@@ -4,6 +4,12 @@ Based on merged 73bc046. Review the root index.html. The matched sw.js is requir
 
 Keys 1 and 5 pan between western and eastern stops. Key 8 fits the full panorama. Keys 2–4 cover the coast and its two close views. Keys 6 and 7 cover Golden Valley and the tournament meadow. M opens controls. Borders is a local preference. A resumes observation. See [TV review](engine/TV.md).
 
+## Night border refinement
+
+The master hem, coastal strip, botanical frames and heraldic frame now use the landscape light gradients with moon and twilight highlights. The border mask keeps the opening clear. Compare the master moon emblem, lower piping and crest detail on the TV. Original artwork and clock are unchanged.
+
+85 Node tests passed. Chromium checks covered all eight borders at noon, dusk, midnight and dawn, plus packaged startup and travel to Golden Valley. HTML SHA-256 bede902cd285bbd1cfd435b070ce053e552bf96b64fb79a7623ad83f3a9a108d.
+
 ## Artwork and motion
 
 - Source inventory in art/inventory.tsv. engine/artwork.mjs maps runtime inputs. Both different Fantasy Tapestry transition sheets are retained. Duplicate studies and previously tracked paintings are stored once. Moonlit paintings, day studies and the ornate transition guide inform light placement only.
@@ -14,7 +20,7 @@ Keys 1 and 5 pan between western and eastern stops. Key 8 fits the full panorama
 
 The original Golden Valley PNG remains intact. The runtime feathers Meadow-repair.png, a generated restoration from a 480 × 480 crop at (0,422), over the deer and fox only. Two unmounted flag overlays were removed. Water now follows the separate falls. Cached leaf masks cover the willows and overhead oak. The wheel uses the unoccluded upper rim and spoke texture with a stationary bearing and pier.
 
-85 tests passed. Chromium opened the packaged Kingdom over local HTTP. Isolated frame differences confirmed motion in the foliage, falls and wheel with no changes in the sampled pier and ridge. Check the meadow blend, leaf edges, water speed and wheel at TV scale. Current HTML SHA-256 is 1f1bad8045675bc953c6396b31886f5e1d99deaeb27c2e14306530b179d88b56.
+85 tests passed. Chromium opened the packaged Kingdom over local HTTP. Isolated frame differences confirmed motion in the foliage, falls and wheel with no changes in the sampled pier and ridge. Check the meadow blend, leaf edges, water speed and wheel at TV scale. The foreground correction build SHA-256 was 1f1bad8045675bc953c6396b31886f5e1d99deaeb27c2e14306530b179d88b56.
 
 ## Previous engineering verification
 
