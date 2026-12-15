@@ -1,4 +1,16 @@
-# Everloom — Living Canvas & Geographic Continuity
+# Everloom — Life in the Details
+
+## Assignment 4 owner review
+
+Based on 7dee798, the merge of 9555edf. Keys 6 and 7 share the existing seeded horse plan. Check the visible side of the tent, loaded hooves, paired spacing, board-derived pivots and changes between side and head-down poses. Only palominos have a separate trot and reclining sequence. Key 6 also has the repaired heron rock, a timed strike and an open-spoke wheel over stationary sampled stone and water. Check the transition from the short walking poses to the detailed wader.
+
+Watch for gray squirrels at the Grove and Homestead, Grove chickadees, kingfishers on Coast, Grove and Kingdom passes, shore crabs and meadow flights. Spring small visitors share a single excursion. Large ocean visitors share the previous dolphin opportunity. Director holds read the same event plans. No new destinations, clock, save or camera changes.
+
+The 1536 × 1024 Living Canvas board remains in Shared/Reference Boards outside Git. art/details/prepare.py extracts two lossless WebP atlases with Pillow, NumPy and SciPy offline. art/journeys/prepare.py supplies the revised bank patch. Production builds need only the checked-in assets. art/inventory.tsv was refreshed, including the two earlier packages.
+
+Ten targeted Node checks passed. Chromium opened the packaged ten-view build over localhost and source checks exercised the new poses and visit slots at 1920 × 1080. Worker digest matches index.html. Only the favicon returned 404. TV, offline restart and endurance review remain open. No deployment.
+
+## Earlier checkpoint — Living Canvas & Geographic Continuity
 
 ## Assignment 3 owner review
 

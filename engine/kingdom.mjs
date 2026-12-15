@@ -220,7 +220,7 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
   return {w,h,data:d}
 }
 
-export function kingdomPainter(c,art,props,water,herd){
+export function kingdomPainter(c,art,props,water,herd,details){
   let meadowPatch,skyMargin,groundMargin
   // Refract only narrow strips of the actual bridge reflection below each pier.
   // Water curtains, upstream pools, three arch openings and downstream
@@ -377,6 +377,7 @@ export function kingdomPainter(c,art,props,water,herd){
       }
       visitors(c,s,place)
     }
+    details?.(c,s,place)
     if(env){
       const pigment=c.createLinearGradient(0,100,0,410)
       pigment.addColorStop(0,'#00000000')

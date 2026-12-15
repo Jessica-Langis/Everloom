@@ -1,3 +1,4 @@
+import {smallVisitorPainter} from './small-visits.mjs'
 import {aquaticPainter,surfacePassage} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
@@ -45,6 +46,7 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   const ctx=canvas.getContext('2d',{alpha:false})
+  const details=smallVisitorPainter(art)
   const paintWater=waterPainter(art.water)
   const grass=[0,1,2,3].map(i=>paintGrass(i))
   const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>livingPainter(i,source,art.botany,i>=2?groundPainter(i,art):null))
@@ -137,7 +139,7 @@ export function renderer(canvas,art) {
     ctx.globalAlpha=1
   }
 
-  const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd)
+  const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd,details)
   const border=framePainter(ctx,art)
   const underwater=new Map()
   function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
@@ -168,6 +170,10 @@ export function renderer(canvas,art) {
         ...groveActors(art.visitors,art.turn,seed,t,art.acorn),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
       }})
       ctx.restore()
+      ctx.save()
+      ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+      details(ctx,scene,'grove')
+      ctx.restore()
       precipitation(ctx,2,{...scene,rain:climate?.sites[3].rain??.38*scene.rain,damp:.75*scene.damp})
       paintNight(ctx,depth,scene)
       return
@@ -176,6 +182,7 @@ export function renderer(canvas,art) {
     if((depth===1 || depth===2) && !scene.coastLayer){
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+      details(ctx,scene,views[depth].id)
       driftingClouds(ctx,depth,scene)
       ctx.restore()
     }

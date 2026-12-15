@@ -120,36 +120,77 @@ export function paintHorses(c,art,s,near){
     const p=d
     const {x,y}=hoofPoint(paddocks[Number(near)],p)
     const {coat,elapsed}=a
-    const light=coat==='palomino'
-    const gait=a.gait==='turn'?'alert':follower && a.gait==='graze' && elapsed<3?'alert':a.gait
-    const row=light?{walk:2,trot:3,gallop:4,graze:1,rest:5,alert:0}[gait]:Number(gait==='gallop')
-    const sequence=horseCells[coat][row]
-    const time=elapsed-(follower && gait==='graze'?3:0)
-    const ease=Math.min(1,time/3,(a.end-s.seconds)/3)
-    const beat=time+(follower?3.7:0)
-    // Both scales share stride distance. Keep the continuous hoof path
-    // independent of the authored eight poses, with no double-exposed legs.
-    const cycles=gait==='trot'?7:11
-    let phase=(a.reverse?1-d:d)*cycles*8
-    if(gait==='rest')phase=ease*5
-    if(gait==='graze')phase=ease*(4+2.8*Math.sin(beat*.53))
-    if(gait==='alert')phase=light?3+1.9*(1-Math.cos(beat*1.25)):0
-    const scale=(near?42:12)/(light?171:250)*(follower?.92:1)
+    const light=coat==='palomino',moving=a.from!==a.to
+    const remaining=a.end-s.seconds
+    const beat=s.seconds+(follower?3.7:0)
+    // The same plan and fractional track are used at both resolutions.
+    // Each partner pivots in place before the return leg.
+    const pivot=a.gait==='turn'?Math.max(0,Math.min(1,(a.u-(follower?.17:0))/.83)):0
+    const arc=Math.min(pivot,1-pivot)*2
+    const turned=a.reverse || pivot>.5
+    const graze=a.gait==='graze' || (!light && a.gait==='alert' && a.end-a.start>5)
+    const lower=graze?Math.max(0,Math.min(1,(elapsed-(follower?2.1:0))/1.35,remaining/1.25)):0
+    const gait=lower>.05?'graze':moving?a.gait:a.gait==='rest'?'rest':'alert'
+    const span=(near?42:12)*(follower?.92:1)
+    const scale=span/(light?171:250)
     c.save()
     c.translate(x,y-(follower?(near?3:1):0))
-    const turn=a.gait==='turn'?Math.max(0,Math.min(1,(a.u-(follower?.24:0))/.76)):0
-    c.scale((a.reverse || turn>.5?-1:1)*(1-.42*Math.sin(Math.PI*turn)),1)
-    const span=scale*(light?171:250)
+    c.scale(turned?-1:1,1)
     c.fillStyle='#3f260a66'
     c.beginPath()
-    c.ellipse(-span*.06,0,span*.45,span*.055,-.04,0,Math.PI*2)
+    c.ellipse(-span*.04,0,span*(.44-.22*arc),span*.05,-.04,0,Math.PI*2)
     c.fill()
-    const [left,top,w,h]=sequence[Math.round(phase)%sequence.length]
-    const moving=a.from!==a.to
+
+    if(arc>.12 || (!light && lower>.55)){
+      const row=light?2:coat==='bay'?0:1
+      const frame=arc>.12?Math.min(4,Math.floor(arc*5)):5+Number(Math.sin(beat*1.15)>.35)
+      const size=span*(arc>.12?.91:1.17)
+      c.drawImage(art.details,frame*64,row*64,64,64,-size/2,-size*62/64,size,size)
+      c.restore()
+      return
+    }
+
+    const row=light?{walk:2,trot:3,graze:1,rest:5,alert:0}[gait]:0
+    const cells=horseCells[coat][row]
+    const stride=(gait==='trot'?7:11)/(follower?.92:1)
+    // Drive the foot cycle by distance, including acceleration and braking.
+    // A short sub-frame correction keeps the loaded foot over its print.
+    let phase=(turned?1-d:d)*stride*cells.length
+    if(!moving){
+      if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
+      else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))
+      else phase=light?3+1.35*(1-Math.cos(beat*.88)):0
+    }
+    const index=Math.round(phase)
+    const [left,top,w,h]=cells[index%cells.length]
     const width=moving?span:w*scale
     const stature=light?(gait==='trot'?106:109):coat==='bay'?171:190
-    const height=moving?scale*stature:h*scale*(1+.009*Math.sin(beat*2))
-    c.drawImage(art[coat],left,top,w,h,-width/2,-height,width,height)
+    const height=moving?scale*stature:h*scale*(1+.006*Math.sin(beat*2))
+    const image=art[coat]
+    if(moving){
+      const hoof=(index-phase)*(near?166:131)/(stride*cells.length)
+      const legs=.32*height
+      c.drawImage(image,left,top,w,h*.68,-width/2,-height,width,height-legs+.05)
+      c.translate(0,-legs)
+      c.transform(1,0,hoof/legs,1,0,0)
+      c.drawImage(image,left,top+h*.68,w,h*.32,-width/2,0,width,legs)
+    }else if(gait==='rest'){
+      c.drawImage(image,left,top,w,h,-width/2,-height,width,height)
+    }else{
+      // Pin the middle and legs. Deflections grow out from the dock and poll.
+      const flick=Math.max(0,Math.cos(beat*.91))**8*Math.sin(beat*6)
+      const ear=Math.max(0,Math.sin(beat*1.17))**12*Math.sin(beat*11)
+      const nod=.033*Math.sin(beat*1.37)+.047*ear+(!light?.57*lower:0)
+      c.drawImage(image,left+w*.14,top,w*.62,h,-width*.36,-height,width*.62+.04,height)
+      c.save()
+      c.translate(-width*.36,0)
+      c.transform(1,.19*flick,0,1,0,0)
+      c.drawImage(image,left,top,w*.14,h,-width*.14,-height,width*.14+.04,height)
+      c.restore()
+      c.translate(width*.26,0)
+      c.transform(1,nod,0,1,0,0)
+      c.drawImage(image,left+w*.76,top,w*.24,h,0,-height,width*.24,height)
+    }
     c.restore()
   }
   if(a.social)horse(true)

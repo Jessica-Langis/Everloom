@@ -27,7 +27,7 @@ for(const [id,salt,interval,chance,min,span] of [
   })
 }
 
-function butterfly(c,image,x,y,size,angle,fold){
+export function butterfly(c,image,x,y,size,angle,fold){
   c.translate(x,y)
   c.rotate(angle)
   c.scale(fold,1)
