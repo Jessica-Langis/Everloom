@@ -1,8 +1,16 @@
 # Forgotten Kingdom TV candidate
 
-Based on merged 42f1ab8. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
+Based on merged 0947b87. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
 
 Keys 1 and 5 pan between western and eastern stops. Key 8 fits the full panorama. Keys 2–4 cover the coast and its two close views. Keys 6 and 7 cover Golden Valley and the tournament meadow. M opens controls. Borders is a local preference. A resumes observation. See [TV review](engine/TV.md).
+
+## Kingdom life
+
+Keys 6 and 7 share seeded horse visits on two surveyed rail paths. Palominos graze, rest, watch and travel in pairs. Bay and chestnut horses use their available travel poses. The director scores these visits, rail birds and seasonal butterflies. No new save fields or destinations.
+
+The local medieval sheets supply curtain folds and chimney smoke via art/medieval/prepare.sh. New effects run before seasonal and night shading, with lamp pools after darkening. Key 7 turns only the recessed mill spokes. Keep the earlier wheel transparency task deferred.
+
+85 fast tests passed. The root build opened keys 5–7 in Chromium without script errors. Owner visual acceptance pending. Matched HTML and worker digest 5ed105bdeaf3d479c42beddf9991461dbd9d50d7164c4c49d6f867493c884c59.
 
 ## Kingdom motion
 

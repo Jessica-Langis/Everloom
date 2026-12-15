@@ -2,7 +2,7 @@
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
 const valleyDetails={
   panorama:{
-    smoke:[[878,165],[927,232]],
+    smoke:[[880,171],[845,184],[927,232]],
     leaves:[[359,282,24,16],[540,285,26,19],[745,74,24,14],[1216,347,22,25]],
     sky:[268,59,180,26],
     windows:[[1028,117],[1044,106],[1053,96],[1065,119],[1079,122],[847,199],[865,201],[891,198],[917,193],[883,250],[905,254],[1004,194],[1061,199]],
@@ -16,7 +16,7 @@ const valleyDetails={
     reflections:[[190,281,8],[470,315,17],[508,324,24],[549,310,12],[663,349,12]],
   },
   tournament:{
-    smoke:[[205,183],[240,187]],
+    smoke:[[116,188],[201,187]],
     leaves:[[427,195,21,12],[672,143,12,16],[751,121,14,12],[155,67,18,13]],
     sky:[506,32,66,21],
     windows:[[156,216],[174,212],[187,221],[240,210],[514,101],[526,100],[548,112],[584,101],[603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]],
@@ -40,7 +40,7 @@ function valleyGlow(c,x,y,w,h,color,alpha){
   c.restore()
 }
 
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
   const {smoke,leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   function patch(x,y,w,h,dx,dy){
@@ -67,25 +67,51 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span){
     c.restore()
   }
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
-  if(place==='panorama')turnSails(c,image,t,front)
+  if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
+  const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
+  if(place==='tournament'){
+    // Rotate only the recessed spokes inside the painted iron rim.
+    c.save()
+    c.scale(800/image.width,450/image.height)
+    c.translate(360,471)
+    c.scale(13,17)
+    c.beginPath()
+    c.arc(0,0,1,0,2*Math.PI)
+    c.clip()
+    c.rotate(angle)
+    c.drawImage(image,347,454,26,34,-1,-1,2,2)
+    c.restore()
+  }
   if(place==='kingdom'){
     c.save()
     c.scale(800/image.width,450/image.height)
-    paintedWheel(c,image,t*.24+.28*Math.sin(t*.13)+.28*s.damp)
+    paintedWheel(c,image,angle)
     valleyBoughs(c,image,t,front)
     c.restore()
   }
   for(const [x,y] of smoke){
-    const plume=Math.max(0,Math.sin(t*.052+x))*(1-s.rain)
-    if(!plume)continue
-    for(let j=0;j<9;j++){
-      const u=(t*.123+j/9+x)%1
-      const drift=u*u*(7+front.strength*17)+Math.sin(t+u*7+x)*u
-      valleyGlow(c,x+drift,y-29*u,1.5+u*6,3+u*6,'#ece5d6',plume*.28*(1-u)*Math.min(1,u*10))
+    if(x+55<offset || x-16>offset+span)continue
+    const fire=(.44+.36*Math.sin(t*.052+x))*(1-.66*s.rain)
+    const size=place==='panorama'?.52:place==='kingdom'?.74:1
+    c.save()
+    c.translate(x,y)
+    c.scale(size,size)
+    for(let j=0;j<4;j++){
+      const u=(t*.16+j/4+x)%1
+      const drift=u*u*(5+front.strength*13+front.gust(x)*6)
+      const h=10+u*20
+      c.globalAlpha=.34*fire*Math.sin(Math.PI*u)**2
+      c.drawImage(plumeImage,drift-h*.18+u*Math.sin(t+x+u*4),-u*24-h,h,h)
     }
+    c.restore()
   }
 }
 
+const lampPools={
+  panorama:[[1020,144,4],[1112,199,3],[1157,198,3]],
+  kingdom:[[364,219,5],[435,213,4],[543,208,5],[120,223,6]],
+  tournament:[[604,132,8],[696,114,9],[465,258,6]]
+}
 export function valleyLights(c,art,place,s){
   if(!s.sky?.shade)return
   const {windows,reflections}=valleyDetails[place]
@@ -94,7 +120,8 @@ export function valleyLights(c,art,place,s){
   c.save()
   c.globalCompositeOperation='lighter'
   for(const [x,y] of windows){
-    const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*(.81+.09*Math.sin(t*.47+y))
+    const flicker=.82+.07*Math.sin(t*.47+y)+.035*Math.sin(5.2*t+x)+.02*Math.cos(8.7*t+y)
+    const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker
     valleyGlow(c,x,y,8*size,10*size,'#ff7922',a*.51)
     valleyGlow(c,x,y,1.55*size,2.6*size,'#ffbc50',a)
   }
@@ -105,6 +132,12 @@ export function valleyLights(c,art,place,s){
         k*(.28+.17*Math.cos(phase))*(1-u))
     }
   }
+  for(const [x,y,r] of lampPools[place]){
+    const flame=k*(.76+.12*Math.sin(5*t+x)+.06*Math.sin(12*t+y))
+    valleyGlow(c,x,y,r,r*.79,'#fa7826',flame*.47)
+    valleyGlow(c,x,y,r*.14,r*.27,'#ffca69',flame)
+    valleyGlow(c,x,y+r*.72,r*.86,r*.18,'#ffad4f',flame*.24)
+  }
   if(place==='tournament'){
     for(const [x,y,w] of [[95,274,44],[369,262,38],[540,272,30],[637,277,20]]){
       valleyGlow(c,x,y,w,19,'#fa671c',k*.57)
@@ -112,10 +145,12 @@ export function valleyLights(c,art,place,s){
     }
     for(const [x,y,torch] of [[75,254,0],[112,255,0],[344,254,0],[546,258,0],[657,266,0],[735,232,1],[268,336,1]]){
       const glow=k*(.84+.1*Math.sin(6*t+x)+.055*Math.sin(11*t+y))
-      const frame=Math.floor(t*8+x)%8
+      const phase=t*8+x,frame=Math.floor(phase)%8,mix=phase%1
       c.globalCompositeOperation='source-over'
-      c.globalAlpha=k
-      c.drawImage(art.lights,frame*110.875,torch?228:0,110.875,torch?215:220,x-4,y-(torch?6:12),8,16)
+      for(let i=0;i<2;i++){
+        c.globalAlpha=k*(i?mix:(1-mix)/(1-k*mix))
+        c.drawImage(art.lights,(frame+i)%8*110.875,torch?228:0,110.875,torch?215:220,x-4,y-(torch?6:12),8,16)
+      }
       c.globalCompositeOperation='lighter'
       valleyGlow(c,x,y,19,20,'#fc7018',glow*.57)
       valleyGlow(c,x,y,4,6,'#ffbd4a',glow*.74)
@@ -411,6 +446,16 @@ const valleyFabric={
   }
 }
 
+// Thin scallops and hanging panels. Keep every attachment row stationary.
+const pavilionCloth={
+  panorama:[[298,1790,1798,17],[298,1857,1865,18]],
+  kingdom:[[458,738,751,32],[458,772,786,28],[458,795,801,26],
+    [445,887,893,19],[441,1102,1110,22],[440,1146,1155,22]],
+  tournament:[[533,178,235,70,22],[538,113,130,61],[537,296,318,59],
+    [518,664,723,14],[517,737,786,15],[517,815,857,13],[517,875,939,14],
+    [517,959,1006,13],[542,1050,1067,34],[542,1102,1118,32],
+    [536,1161,1181,38],[536,1229,1246,39],[548,1296,1307,24],[548,1339,1351,24]]
+}
 const valleyTileCache=new WeakMap()
 function valleyTiles(c,image,place,t,front,width,folds,offset,span){
   const scale=width/image.width
@@ -423,18 +468,21 @@ function valleyTiles(c,image,place,t,front,width,folds,offset,span){
       const [anchor,,sections,key]=spec
       const left=hanging?Math.min(...sections.map(a=>a[1])):anchor
       const right=hanging?Math.max(...sections.map(a=>a[2])):anchor+sections.at(-1)[0]
-      const sheet=rooted?null:folds[hanging?'lion':key||'red']
+      const sheet=rooted?null:folds[key||(hanging?'lion':'red')]
       tiles.push({left:(left-5)*scale,right:(right+5)*scale,rooted,
         bake:()=>clothTile(image,spec,hanging,sheet,rooted)})
     }
     for(const flag of flags)add(flag,false)
     for(const banner of banners)add(banner,true)
     for(const tip of tips)add(tip,true,true)
+    for(const [y,l,r,h,taper=0] of pavilionCloth[place]){
+      add([y,Math.min(2.7,h*.067),[[0,l,r],[h,l+taper,r-taper]],'curtain'],true)
+    }
     valleyTileCache.set(image,tiles)
   }
   c.save()
   c.scale(scale,450/image.height)
-  const clock=Math.floor(t*10)/10
+  const clock=t
   for(const tile of tiles){
     if(tile.right<offset || tile.left>offset+span || (span>800 && tile.rooted))continue
     tile.paint??=tile.bake()

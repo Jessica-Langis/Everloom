@@ -1,5 +1,7 @@
 # Forgotten Kingdom TV candidate
 
+For Kingdom life, check hoof contact during pauses and paired travel on 6 and 7. Watch for fixed tent rods, flower roots and mill hubs. Check the rail bird landing and butterfly scale in daylight, then compare smoke drift and pools of lantern light as dusk settles. In automatic mode, watch whether the director arrives before a visit ends.
+
 Open the new standalone index.html in a browser for a separate test or serve the HTML and matching worker together. Press M for controls, A to resume observation and D for diagnostics. Check 1 → 5 → 8 for the west, east and whole panorama. Compare 6 and 7 during the same horse visit, and inspect the meadow rail, mills, smoke, lanterns and castle reflections. Toggle Borders at each level. Review the original destinations on 1–4. The previous release notes below describe older review files.
 
 # Night World • owner TV check
