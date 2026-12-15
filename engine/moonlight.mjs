@@ -32,11 +32,11 @@ const valleyLight={
     disc:[221,62,10],sun:162,horizon:108,pools:[[176,144,175,34],[621,224,224,55],[1047,112,119,50],[1055,316,159,38]],
     banks:[[506,249,170,23,-.26],[727,340,203,24,.12],[1052,120,90,20,-.04]],fog:[[336,171,145],[920,187,140],[1093,306,103]]},
   kingdom:{sky:'M182 65L298 80L392 22H553L568 83L425 59L331 87Z',
-    disc:[468,39,10],sun:440,horizon:94,pools:[[374,86,170,38],[620,102,140,57],[455,218,138,36],[511,330,174,48]],
+    disc:[468,57,10],sun:440,horizon:94,pools:[[374,86,170,38],[620,102,140,57],[455,218,138,36],[511,330,174,48]],
     banks:[[607,130,119,20,-.26],[487,255,114,16,-.08],[547,375,143,19,.1]],
     fog:[[309,157,139],[534,299,113]],flies:[[206,338],[315,354],[628,311],[383,216]]},
   tournament:{sky:'M329 81L433 1H599L585 66L494 93L402 77Z',
-    disc:[480,41,11],sun:442,horizon:107,pools:[[329,116,166,37],[597,92,120,60],[327,311,204,44]],
+    disc:[480,53,11],sun:442,horizon:107,pools:[[329,116,166,37],[597,92,120,60],[327,311,204,44]],
     banks:[[549,166,146,23,-.24],[443,326,170,22,-.14]],fog:[[286,195,139]],flies:[[148,271],[361,372],[577,348],[696,279]]}
 }
 export function paintNight(c,v,s,place,offset=0){
@@ -48,7 +48,7 @@ export function paintNight(c,v,s,place,offset=0){
   const warmth=amber*(.58+.42*clear)
   const xMoon=(map.disc?.[0]??515)+arc*(v===2?4:9)
   c.save()
-  c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+  if(!place)c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
   c.translate(-offset,0)
   if(!v && !place){
     moonlitHem(c,k,t)
@@ -59,7 +59,7 @@ export function paintNight(c,v,s,place,offset=0){
     for(const [y,color] of stops)g.addColorStop(y/450,color)
     c.globalAlpha=alpha
     c.fillStyle=g
-    c.fillRect(offset,0,800,450)
+    c.fillRect(offset,0,place==='panorama'?1350:800,450)
   }
   function glow(x,y,w,h,color,a,angle=0){
     if(a<.002)return

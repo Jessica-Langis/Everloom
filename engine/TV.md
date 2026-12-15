@@ -1,3 +1,7 @@
+# Forgotten Kingdom TV candidate
+
+Open the new standalone index.html in a browser for a separate test or serve the HTML and matching worker together. Press M for controls, A to resume observation and D for diagnostics. Check 1 → 5 → 8 for the west, east and whole panorama. Compare 6 and 7 during the same horse visit, and inspect the meadow rail, mills, smoke, lanterns and castle reflections. Toggle Borders at each level. Review the original destinations on 1–4. The previous release notes below describe older review files.
+
 # Night World • owner TV check
 
 Owner-authorized Pages build dated 2026-12-14, based on the stabilization checkpoint over afc0ebc. The packaged application and the study render at 1920 × 1080. Use the target PC, normal TV picture mode and usual seating distance. Record browser, graphics hardware, display refresh rate, picture mode and any browser scaling with observations.

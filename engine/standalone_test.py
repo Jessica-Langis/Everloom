@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('nav',state='hidden',timeout=12000)
     # Automatic dwell can extend indefinitely. Exercise manual motion here
     # and test autonomous scoring with a controlled clock in the Node suite.
-    page.keyboard.press('End')
+    page.keyboard.press('4')
     page.wait_for_selector('canvas[data-view=transition]',timeout=3000)
     page.wait_for_selector('canvas[data-view=grove]',timeout=12000)
     print('Direct manual departure, hidden controls and arrival verified')

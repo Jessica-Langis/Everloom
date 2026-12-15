@@ -22,6 +22,7 @@ See [Living world inventory and development checkpoints](art/EXPANSION.md) for t
 
 ## Forgotten Kingdom acceptance
 
-- Await the Kingdom night reference and a borderless Golden Valley regional painting. Keep the painted animals and regional hem until isolated replacements are approved.
-- Confirm botanical garland assignment to Homestead and the medieval frame on Tournament. Inspect corner masks, tower flags, rail occlusion, horse strides, deer grounding, flower loops and both master anchors on the TV.
-- Review the flag guide's remaining rows and Palomino rest poses before additional use. Preserve the night-aware Grove owl implementation over the older uploaded duplicate. Age of Silence and further territories remain deferred.
+- Review the Golden Valley crop, painted animals, castle flags, coastal corner joins, windmill pivot and horse strides at television scale. Request a clean regional plate before replacing the painted deer, heron and fox. The foreground animals remain part of the painting.
+- Refine transitions into paired and resting poses, independent tail and head movement, and rail masking. Review image-based cloth motion and smoke against the original references. Assess the wider master and the contrast of local lights during dusk.
+- Deferred destinations include Riverside Village, Royal Watermill, Royal Crossing, Mountain Falls, Royal Gardens and Ancient Sanctuary. Western Frontier is outside this release. Human activity, historical tournaments and settlement development remain deferred.
+- Prosperity is metadata only. Future Wilderness, Construction, Decline, Silence and Renewal artwork must retain geographic anchors. Era selection must remain independent of seasons, visible light and save age.

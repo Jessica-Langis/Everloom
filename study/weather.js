@@ -12,12 +12,12 @@ export function coastalWeather(t) {
   return {centre,gust,cover,direction,strength}
 }
 
-export function cloudShadow(ctx,centre) {
+export function cloudShadow(ctx,centre,width=800) {
   // Gradient projection is x + y/4, matching the local cast-shadow sampler.
   const wash=ctx.createLinearGradient(centre-450,0,centre-450+900*16/17,900*4/17)
   wash.addColorStop(0,'#1b304700')
   wash.addColorStop(.5,'#1b304757')
   wash.addColorStop(1,'#1b304700')
   ctx.fillStyle=wash
-  ctx.fillRect(0,0,800,450)
+  ctx.fillRect(0,0,width,450)
 }

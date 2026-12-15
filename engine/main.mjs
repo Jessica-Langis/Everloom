@@ -14,7 +14,10 @@ const byId=id=>document.getElementById(id)
 const observer=director()
 let world,db,storage='',offline='',hideTimer
 
+let borders=true
+try{borders=localStorage.getItem('everloom.borders')!=='off'}catch{}
 function refresh(){
+  byId('border').setAttribute('aria-pressed',String(borders))
   for(const button of nav.querySelectorAll('[data-view]')){
     button.setAttribute('aria-pressed',String(Number(button.dataset.view)===observer.target))
   }
@@ -37,6 +40,11 @@ function manual(i){
 function enableControls(){
   canvas.onclick=()=>nav.hidden?reveal():nav.hidden=true
   nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>manual(Number(b.dataset.view)))
+  byId('border').onclick=()=>{
+    borders=!borders
+    try{localStorage.setItem('everloom.borders',borders?'on':'off')}catch{}
+    reveal()
+  }
   byId('hide').onclick=()=>nav.hidden=true
   byId('auto').onclick=()=>{observer.resume(); reveal()}
   byId('full').onclick=async()=>{
@@ -105,6 +113,7 @@ async function start(){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
     const scene=observe(advance(world,Date.now()))
+    scene.borders=borders
     const prior=observer.target
     observer.tick(dt,travel.current,scene)
     if(prior!==observer.target) refresh()

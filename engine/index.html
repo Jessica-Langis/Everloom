@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Everloom · The Sheltered Fold</title>
+<title>Everloom · The Forgotten Kingdom</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#f4e6c8;background:#101714;font:16px Georgia,serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
@@ -14,16 +14,18 @@ button:hover,button:focus-visible{border-color:#dbbe8d}
 button[aria-pressed=true]{background:#dfcda9;color:#1b211c}
 output{display:block;font:12px system-ui;color:#d1bea0;margin-top:9px}
 </style>
-<main id="loading"><h1>Everloom</h1><span>Opening the Sheltered Fold…</span></main>
-<canvas width="1920" height="1080" aria-label="The Sheltered Fold. Tap to reveal controls or use arrow keys to explore."></canvas>
+<main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
+<canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
 <nav hidden aria-label="Explore">
 <button data-view="0">Tapestry</button>
-<button data-view="1">Coast</button>
-<button data-view="2">Homestead</button>
+<button data-view="1">Untamed Coast</button>
+<button data-view="2">Forgotten Homestead</button>
 <button data-view="3">Ancient Grove</button>
 <button data-view="4">Eastern Tapestry</button>
 <button data-view="5">Forgotten Kingdom</button>
-<button data-view="6">Tournament</button>
+<button data-view="6">Castle &amp; Tournament Grounds</button>
+<button data-view="7">Whole tapestry</button>
+<button id="border" aria-pressed="true">Borders</button>
 <button id="auto">Observe</button>
 <button id="sound" aria-pressed="false">Sound off</button>
 <button id="export">Save a copy</button>

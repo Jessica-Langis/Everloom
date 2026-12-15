@@ -67,3 +67,9 @@ The existing scene snapshot carries both ecological conditions and sky state. Ea
 The visible light offset and night intensity are pure functions of scene seconds in engine/night.mjs. Animal plans can query the sky without generating a scene or observing a camera. Retained routes keep their existing random streams. The atmosphere and water work remains in the existing post-paint light pass, inside the existing textile clip.
 
 The optional performance log in engine/diagnostics.mjs wraps painter submission in the main loop. It has no connection to the persistence or simulation interfaces. The user starts it with D and can hide it, export with E or discard with Shift+D. See [measurement scope](engine/TV.md).
+
+## Kingdom integration
+
+The live Canvas 2D renderer uses the ordered registry in `engine/destinations.mjs`. Stable IDs link parents, territories, artwork, climate, frames and director scoring. The two master stops and overview share a 1350 × 450 painting with an 800 × 450 observation area. Pan endpoints interpolate the origin and visible width together. The regional crop and all local effects use the same painting transform. Frames are composited in viewport space.
+
+The Kingdom is in the Age of Prosperity. Horse visits are deterministic excursions shared between regional and close-up views. Wind, sky and ecology still derive from world time. The border preference uses a separate local storage key. Neither it nor era metadata modifies IndexedDB history.

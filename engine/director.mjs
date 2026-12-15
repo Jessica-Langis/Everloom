@@ -65,7 +65,7 @@ export function director(destinations=views){
         const m=memory[i]
         const age=m.seen===null?Infinity:elapsed-m.seen
         if(i!==target && age<13)return
-        const discovery=m.seen===null ? .26 : .126*Math.min(1,age/78)
+        const discovery=m.seen===null ? .26+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
         const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
         const story=changed ? .38 : 0
         const linger=i===target ? .111 : 0
