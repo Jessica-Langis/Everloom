@@ -21,11 +21,11 @@ const grassBands=[
    [561,197,591,193,2,14,10],[351,144,383,143,1,4,8]]
 ]
 
-export function grassField(view){
+export function grassField(view,bands=grassBands[view]){
   const groups=[]
   let seed=117+view
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  for(const [x,y,X,Y,depth,length,count] of grassBands[view]){
+  for(const [x,y,X,Y,depth,length,count] of bands){
     for(let i=0;i<count;i++){
       const u=(i+rand())/count
       const a=x+(X-x)*u,b=y+(Y-y)*u+(rand()*2-1)*depth
@@ -45,8 +45,8 @@ export function grassField(view){
 
 // Continuous bend and recovery. The travelling envelope uses the same
 // inland gust as the clouds and meadow, with a small delay across depth.
-export function paintGrass(view){
-  const groups=grassField(view)
+export function paintGrass(view,bands){
+  const groups=grassField(view,bands)
   const exposure=[.84,1,.59,.32][view]
   const colors=view===3?['#38391c','#79713a','#a29248','#cdb771','#dac380']:
     ['#503a1b','#887033','#bb9047','#e0ba6d','#f4d499']

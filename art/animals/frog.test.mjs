@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {frogPose} from './frog.mjs'
-import {poolLife} from './pool.mjs'
+import {poolLife} from '../grove/pool.mjs'
 
 test('frog can stay on the bank, leap out or return without changing visit times',()=>{
   const variants=new Set()

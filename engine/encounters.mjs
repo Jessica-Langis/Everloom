@@ -3,10 +3,10 @@ import {yardDoe,yardCompanion} from '../art/doe/visit.mjs'
 import {yardBird} from '../art/bird/visit.mjs'
 import {gateFox} from '../art/fox/visit.mjs'
 import {hareLife} from './hare-life.mjs'
-import {red} from '../art/grove/visitors.mjs'
+import {red} from '../art/animals/visitors.mjs'
 import {duskOwl,owlFlightTime} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
-import {frogLaunch} from '../art/grove/frog.mjs'
+import {frogLaunch} from '../art/animals/frog.mjs'
 import {heronReach} from './heron.mjs'
 
 // Only called at a decision. Inspect existing plans through six seconds

@@ -1,8 +1,8 @@
 import {visibleNight} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {coastalWeather} from '../../study/weather.js'
-import {frogPose,paintFrog} from './frog.mjs'
-import {dragonflyPose,paintDragonfly} from './dragonfly.mjs'
+import {frogPose,paintFrog} from '../animals/frog.mjs'
+import {dragonflyPose,paintDragonfly} from '../animals/dragonfly.mjs'
 
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 export const poolLife={}

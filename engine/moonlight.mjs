@@ -26,17 +26,31 @@ const silverBanks=[
   [[376,136,101,36,-.35],[221,252,94,40,0],[400,315,235,25,-.08],[100,370,97,31,.1]],
   [[156,221,121,33,.29],[309,246,85,24,-.21],[484,226,88,34,0],[655,271,98,29,-.33],[228,340,165,47,.12]]
 ]
-export function paintNight(c,v,s){
+// Artwork coordinates share the camera transform with every moving layer.
+const valleyLight={
+  panorama:{sky:'M0 0H1350V26L946 31L790 49L585 29L410 86L270 99L0 126Z',
+    disc:[221,62,10],sun:162,horizon:108,pools:[[176,144,175,34],[621,224,224,55],[1047,112,119,50],[1055,316,159,38]],
+    banks:[[506,249,170,23,-.26],[727,340,203,24,.12],[1052,120,90,20,-.04]],fog:[[336,171,145],[920,187,140],[1093,306,103]]},
+  kingdom:{sky:'M182 65L298 80L392 22H553L568 83L425 59L331 87Z',
+    disc:[468,39,10],sun:440,horizon:94,pools:[[374,86,170,38],[620,102,140,57],[455,218,138,36],[511,330,174,48]],
+    banks:[[607,130,119,20,-.26],[487,255,114,16,-.08],[547,375,143,19,.1]],
+    fog:[[309,157,139],[534,299,113]],flies:[[206,338],[315,354],[628,311],[383,216]]},
+  tournament:{sky:'M329 81L433 1H599L585 66L494 93L402 77Z',
+    disc:[480,41,11],sun:442,horizon:107,pools:[[329,116,166,37],[597,92,120,60],[327,311,204,44]],
+    banks:[[549,166,146,23,-.24],[443,326,170,22,-.14]],fog:[[286,195,139]],flies:[[148,271],[361,372],[577,348],[696,279]]}
+}
+export function paintNight(c,v,s,place,offset=0){
   const k=s.sky
   if(!k||!k.shade||!Number.isInteger(v)||s.isolate||s.tapestryLayer||s.coastLayer)return
-  const map=nightSurveys[v],t=s.seconds
+  const map=valleyLight[place]??nightSurveys[v],t=s.seconds
   const {moon,shade,night,amber,clear,arc}=k
   const sin=Math.sin,pi=Math.PI,r=i=>skyHash(s.seed,i)
   const warmth=amber*(.58+.42*clear)
   const xMoon=(map.disc?.[0]??515)+arc*(v===2?4:9)
   c.save()
   c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
-  if(!v){
+  c.translate(-offset,0)
+  if(!v && !place){
     moonlitHem(c,k,t)
     clothInterior(c)
   }
@@ -45,7 +59,7 @@ export function paintNight(c,v,s){
     for(const [y,color] of stops)g.addColorStop(y/450,color)
     c.globalAlpha=alpha
     c.fillStyle=g
-    c.fillRect(0,0,800,450)
+    c.fillRect(offset,0,800,450)
   }
   function glow(x,y,w,h,color,a,angle=0){
     if(a<.002)return
@@ -78,12 +92,12 @@ export function paintNight(c,v,s){
     c.globalCompositeOperation='color-dodge'
     for(const [x,y,w,h] of map.pools)
       glow(x,y,w,h,'#a3b4d8',.34*moon,-.10)
-    for(const [x,y,w,h,angle] of silverBanks[v])
+    for(const [x,y,w,h,angle] of map.banks??silverBanks[v])
       glow(x,y,w*1.15,h*1.48,'#c3c8db',.42*moon,angle)
   }
   c.globalCompositeOperation='lighter'
   wash(shade,[[0,'#03091c'],[map.horizon,'#101c32'],[map.horizon+83,'#050b19'],[450,'#030710']])
-  const sun=[98,85,219,488][v]
+  const sun=map.sun??[98,85,219,488][v]
   glow(sun,map.horizon,450,105,'#ff7236',warmth*.58)
   glow(sun,map.horizon-8,113,32,'#ffbc65',warmth*.63)
   for(const [x,y,w,h] of map.pools){
@@ -96,9 +110,9 @@ export function paintNight(c,v,s){
     glow(xMoon,y,R*2,R*2,'#c8eeff',moon*night*.69)
     c.save()
     c.clip(new Path2D(map.sky))
-    const top=v===0?30:0
+    const top=v===0&&!place?30:0
     for(let i=0;i<330;i++){
-      const x=500*r(i+5),y=top+132*r(i+442)
+      const x=(place==='panorama'?1350:place?800:500)*r(i+5),y=top+132*r(i+442)
       const shine=r(i+935)**3
       const a=night*clear*(.14+.83*shine)*(.85+.15*sin(i+t*(.6+r(i))))
       if(a<.045)continue
@@ -178,7 +192,8 @@ export function paintNight(c,v,s){
       }
     })
   }
-  if(v<2){
+  if(place)water(place,1)
+  else if(v<2){
     water(v?'coast':'cloth',800/1672)
     water('channels',1)
   }else if(v===2){
@@ -204,13 +219,13 @@ export function paintNight(c,v,s){
 }
 
 // Use the same inner piping as the landscape, with the clip inverted.
-function moonlitHem(c,k,t){
+export function moonlitHem(c,k,t,opacity=1){
   c.save()
   c.beginPath()
   c.rect(0,0,800,450)
   c.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
   c.clip('evenodd')
-  c.globalAlpha=k.shade
+  c.globalAlpha=k.shade*opacity
   c.globalCompositeOperation='multiply'
   const silk=c.createLinearGradient(0,0,800,170)
   for(let i=0;i<=12;i++){
@@ -223,7 +238,7 @@ function moonlitHem(c,k,t){
   c.fillStyle='#081435'
   c.fillRect(0,0,800,450)
   c.globalCompositeOperation='source-over'
-  c.globalAlpha=k.night
+  c.globalAlpha=k.night*opacity
   c.translate(400,14.5)
   const pi=Math.PI
   c.fillStyle='#101e38'

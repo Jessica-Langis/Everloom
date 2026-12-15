@@ -73,7 +73,7 @@ export function director(destinations=views){
         const variation=.068*Math.sin(now*(.083+i*.019)+i*2.41)
           +.047*Math.sin(now*(.253+i*.071)+i)
         const repeated=recent.outgoing===i ? .08 : 0
-        const event=destinations===views?environmentalInterest(scene,i)+nocturnalInterest(scene,i):0
+        const event=destinations===views?environmentalInterest(scene,view.climate??i)+nocturnalInterest(scene,view.offset!=null?0:i):0
         const lead=travelSeconds(here,view)
         const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
         const score=event+opportunity+(view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery+

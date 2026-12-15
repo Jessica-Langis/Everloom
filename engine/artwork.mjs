@@ -1,0 +1,20 @@
+export const artwork={
+  "panorama": "../art/Painterly Coastal Castle Valley.png",
+  "buttercup": "../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
+  "pink": "../art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
+  "groveFrame": "../art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
+  "bay": "../art/grove/Bay Horse Animation Sprite Sheet-3.png",
+  "chestnut": "../art/grove/Chestnut Horse Pixel Walk Cycle-1.png",
+  "garland": "../art/grove/Embroidered Botanical Garland Frame-2.png",
+  "palomino": "../art/grove/Palomino Horse Animation Sprite Sheet-2.png",
+  "standards": "../art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
+  "kingdom": "../art/medieval/Golden Valley Kingdom Panorama.png",
+  "royalFrame": "../art/medieval/Ornate Medieval Tapestry Frame-1.png",
+  "tournament": "../art/medieval/Sunlit Medieval Tournament Valley.png",
+  "acorn": "../art/grass/acorn.png",
+  "botany": "../art/grass/botany.png",
+  "visitors": "../art/animals/visitors.png",
+  "frog": "../art/animals/frog.png",
+  "dragonfly": "../art/animals/dragonfly.png",
+  "owl": "../art/animals/owl.png"
+}

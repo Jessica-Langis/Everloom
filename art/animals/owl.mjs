@@ -1,7 +1,7 @@
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {resident} from '../../engine/resident.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
-import {poolLife} from './pool.mjs'
+import {poolLife} from '../grove/pool.mjs'
 
 // Visits begin after the squirrel and tit have gone to shelter. Their
 // longest outings are under one minute. Do not interrupt either route.

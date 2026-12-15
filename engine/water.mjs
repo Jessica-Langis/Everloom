@@ -5,7 +5,7 @@ export function waterPainter(atlas){
   const counts=[16,16,12,16,11,12,12]
   const periods=[6.4,4.9,5.8,7.7,10.6,1.91,1.33]
   const patches=waterPatches
-  const strength={horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
+  const strength={panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
   return (c,t,name,runs)=>{
     c.save()
     const front=coastalWeather(t)
@@ -132,6 +132,13 @@ export function waterPainter(atlas){
 }
 
 export const waterPatches={
+    panorama:[[0,48,150,75,6],[1,57,183,45,4],[3,105,276,70,6],[3,73,336,86,7],
+      [5,479,189,11,9],[5,546,154,10,6],[3,967,230,35,4],[3,1061,285,52,6],
+      [3,1104,302,81,9],[3,1031,331,90,7],[3,1092,322,74,6]],
+    kingdom:[[5,322,142,11,34],[5,681,162,12,29],[5,195,257,32,12],[3,217,277,56,5],
+      [3,388,321,85,6],[3,491,313,116,9],[3,529,335,122,8],[3,620,353,81,8],
+      [2,559,377,85,11],[2,630,389,71,7],[3,712,402,59,7]],
+    tournament:[[3,175,243,53,4],[3,270,226,66,3]],
     cloth:[
       [0,77,210,83,9],[0,150,218,88,10],[0,99,226,116,10],
       [0,57,249,46,11],[0,110,243,69,11],[0,78,264,85,13],

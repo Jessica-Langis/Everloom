@@ -35,7 +35,7 @@ paint()
 window.review={paint,c,grove}
 </script>"""
 for key,file in [('BASE','hollow'),('ATLAS','botany')]:
-    html=html.replace("'"+key+"'", "'data:image/png;base64,"+b64encode((root/(file+'.png')).read_bytes()).decode()+"'")
+    html=html.replace("'"+key+"'", "'data:image/png;base64,"+b64encode(((root.parent/'grass' if file=='botany' else root)/(file+'.png')).read_bytes()).decode()+"'")
 page=out/'Root-Hollow.html'
 page.write_text(html)
 motion=html[:html.index('const fields=')]+(root/'../../study/weather.js').read_text()+(root/'motion.mjs').read_text()+"""
@@ -148,9 +148,9 @@ with sync_playwright() as pw:
         'const {meadow,rainfall}=(()=>{'+(root/'../../engine/meadow.mjs').read_text().replace('export ','')+
         (root/'../../engine/rainfall.mjs').read_text().replace('export ','')+';return {meadow,rainfall}})();'+
         (root/'../../engine/resident.mjs').read_text().split('\n',2)[2]+
-        (root/'visitors.mjs').read_text().split('\n',2)[2]+"""
-const acorn=await load('data:image/png;base64,"""+b64encode((root/'acorn.png').read_bytes()).decode()+"""')
-const sprites=await load('data:image/png;base64,"""+b64encode((root/'visitors.png').read_bytes()).decode()+"""')
+        (root.parent/'animals'/'visitors.mjs').read_text().split('\n',2)[2]+"""
+const acorn=await load('data:image/png;base64,"""+b64encode((root.parent/'grass'/'acorn.png').read_bytes()).decode()+"""')
+const sprites=await load('data:image/png;base64,"""+b64encode((root.parent/'animals'/'visitors.png').read_bytes()).decode()+"""')
 const turn=await load('data:image/png;base64,"""+b64encode((root/'turn.png').read_bytes()).decode()+"""')
 let seed=13
 function scene(time){
@@ -172,13 +172,13 @@ const button=""").replace('paint(groveMotion(t,coastalWeather(t)))','scene(t)').
         p.evaluate('t=>sample(t)',time)
         p.screenshot(path=str(out/f'view{time}.png'),clip=dict(
             x=200 if time==38 else 370,y=100 if time==38 else 440 if time<100 else 0,width=350,height=200))
-    poolcode=(root/'frog.mjs').read_text()+(root/'dragonfly.mjs').read_text()+(root/'pool.mjs').read_text().split('\n',4)[4]
+    poolcode=(root.parent/'animals'/'frog.mjs').read_text()+(root.parent/'animals'/'dragonfly.mjs').read_text()+(root/'pool.mjs').read_text().split('\n',5)[5]
     poolcode+=''.join(line for line in (root/'owl.mjs').read_text().splitlines(True) if not line.startswith('import '))
     ecology=wildlife.replace('let seed=13',poolcode+"""
 const pond=await load('data:image/png;base64,"""+b64encode((root/'pool.png').read_bytes()).decode()+"""')
-const owl=await load('data:image/png;base64,"""+b64encode((root/'owl.png').read_bytes()).decode()+"""')
-const dragonfly=await load('data:image/png;base64,"""+b64encode((root/'dragonfly.png').read_bytes()).decode()+"""')
-const bullfrog=await load('data:image/png;base64,"""+b64encode((root/'frog.png').read_bytes()).decode()+"""')
+const owl=await load('data:image/png;base64,"""+b64encode((root.parent/'animals'/'owl.png').read_bytes()).decode()+"""')
+const dragonfly=await load('data:image/png;base64,"""+b64encode((root.parent/'animals'/'dragonfly.png').read_bytes()).decode()+"""')
+const bullfrog=await load('data:image/png;base64,"""+b64encode((root.parent/'animals'/'frog.png').read_bytes()).decode()+"""')
 let seed=13""").replace('actors:groveActors(sprites,turn,seed,time,acorn)',
         'actors:{owl:owlActor(owl,seed,time),...groveActors(sprites,turn,seed,time,acorn),...pondActors(pond,seed,time,bullfrog,dragonfly)}').replace(
         "['Nest',36.8]", "['Owl',45493],['Frog',131],['Swim',136],['Return',795],['Dragonfly',213],['Butterfly',338],['Deer',293],['Nest',36.8]").replace(' t=36.8,last',' t=213,last')

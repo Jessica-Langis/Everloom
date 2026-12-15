@@ -4,7 +4,7 @@ import {gateFox} from '../art/fox/visit.mjs'
 import {yardBird} from '../art/bird/visit.mjs'
 import {yardCompanion} from '../art/doe/visit.mjs'
 import {heronPose} from './heron.mjs'
-import {tit,red} from '../art/grove/visitors.mjs'
+import {tit,red} from '../art/animals/visitors.mjs'
 import {duskOwl} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 
@@ -21,7 +21,7 @@ function groveInterest(scene,lead=2.4){
 // The list orders manual arrow navigation only. All entries are selectable.
 // Optional shared landmarks define alignment, never a required itinerary.
 export const views=[
-  {id:'tapestry',anchor:[446,291],zoom:1.28,level:1,landmark:'fold',scale:1,
+  {id:'tapestry',offset:0,anchor:[432,307],zoom:1.28,level:1,landmark:'fold',scale:1,
     dwell:21,appeal:.54,activity:(s,lead=2.4)=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+lead)?.herd.length>=2?.17:0)},
   {id:'coast',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
     dwell:16,appeal:.53,activity:(s,lead=2.4)=>{
@@ -37,7 +37,13 @@ export const views=[
     },
     evidence:s=>Number(s.growth)+Number(s.roof)},
   {id:'grove',level:3,landmark:'grove',scale:2.41,
-    dwell:22,appeal:.51,activity:groveInterest}
+    dwell:22,appeal:.51,activity:groveInterest},
+  {id:'east',offset:550,anchor:[502,110],level:1,landmark:'keep',scale:1,
+    climate:0,dwell:21,appeal:.51,activity:s=>.13*s.wind+.1*s.damp},
+  {id:'kingdom',anchor:[641,88],level:2,landmark:'keep',scale:1.4,
+    climate:1,dwell:19,appeal:.52,activity:(s,lead=0)=>.12*s.wind+.11*s.damp+(poolLife.dragonfly.sample((s.seed^781)>>>0,s.seconds+lead)?.dip?.14:0)},
+  {id:'tournament',anchor:[617,76],level:3,landmark:'keep',scale:2.4,
+    climate:2,dwell:16,appeal:.5,activity:s=>.14*s.wind+.1*(1-s.rain)}
 ]
 
 function birdInterest(scene,lead){

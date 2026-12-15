@@ -11,18 +11,20 @@ out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 study = root.parent/'study'
 grove = root.parent/'art/grove'
+artwork = json.loads((root/'artwork.mjs').read_text().split('=',1)[1])
+sources = {root/path:key for key,path in artwork.items()}
 grove_files = []
 for line in (grove/'approved.sha256').read_text().splitlines():
     digest, name = line.split()
-    asset = grove/name
+    asset = root/artwork[Path(name).stem] if Path(name).stem in artwork else grove/name
     if hashlib.sha256(asset.read_bytes()).hexdigest() != digest:
         raise ValueError('Approved Grove image changed: '+name)
-    grove_files.append(asset)
+    if asset not in sources: grove_files.append(asset)
 images = {}
-for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',grove/'acorn.png',grove/'frog.png',grove/'dragonfly.png',grove/'owl.png',*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
+for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     data = path.read_bytes() if path.suffix == '.webp' else subprocess.check_output(['ffmpeg','-v','error','-i',str(path),
-        '-c:v','libwebp','-quality','90' if path.parent==grove else '77','-f','webp','pipe:1'])
-    images[path.stem] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
+        '-c:v','libwebp','-quality','95' if path in sources else '90' if path.parent==grove else '77','-f','webp','pipe:1'])
+    images[sources.get(path,path.stem)] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
 
 # Local modules use named exports and single-line imports only.
 parts = ['const embedded = '+json.dumps(images)]
@@ -30,7 +32,7 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','world.mjs','history.mjs','heron.mjs','destinations.mjs','navigation.mjs','encounters.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','ground.mjs','canopy.mjs','moonlight.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
+               'meadow.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','destinations.mjs','navigation.mjs','encounters.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','ground.mjs','canopy.mjs','moonlight.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
     if module == 'destinations.mjs':
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),
@@ -40,7 +42,7 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
                               ('owl','duskOwl,owlActor,owlFlightTime')]:
             parts.append('const {'+exports+'}=(()=>{')
             parts.extend(line.removeprefix('export ') for line in
-                         (grove/(unit+'.mjs')).read_text().splitlines() if not line.startswith('import '))
+                         ((grove if unit not in ('visitors','frog','dragonfly') else grove.parent/'animals')/(unit+'.mjs')).read_text().splitlines() if not line.startswith('import '))
             parts.append('return {'+exports+'}})()')
     lines = (root/module).read_text().splitlines()
     parts.extend(line.removeprefix('export ') for line in lines if not line.startswith('import '))

@@ -13,7 +13,7 @@ const poses=[
  [437,440,'8 88 32 60 56 59 40 38 7 51 36 35 43 36 65 51 91 34 113 26 124 12 134 10 143 13 152 24 132 31 121 49 111 60 112 51 81 60 60 70 34 64 14 88 18 79'],
  [645,440,'0 94 22 67 43 60 52 42 99 27 104 15 111 11 121 13 134 23 113 40 106 49 85 55 68 55 44 68 24 70 4 99 8 86']
 ]
-const src=execFileSync('ffmpeg',['-v','error','-i','art/grove/American Bullfrog Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
+const src=execFileSync('ffmpeg',['-v','error','-i','art/animals/American Bullfrog Animation Sheet.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
 if(src.length!==1536*1024*4)throw Error('Unexpected frog sheet')
 const width=176*poses.length,out=Buffer.alloc(width*120*4)
 poses.forEach(([x,y,path],i)=>{
@@ -33,4 +33,4 @@ poses.forEach(([x,y,path],i)=>{
     out[j+3]=Math.round(n*255/4)
   }
 })
-writeFileSync('art/grove/frog.png',execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s',width+'x120','-i','pipe:0','-c:v','png','-f','image2pipe','pipe:1'],{input:out}))
+writeFileSync('art/animals/frog.png',execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s',width+'x120','-i','pipe:0','-c:v','png','-f','image2pipe','pipe:1'],{input:out}))

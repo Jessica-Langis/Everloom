@@ -1,5 +1,5 @@
 import {meadow} from './meadow.mjs'
-import {red} from '../art/grove/visitors.mjs'
+import {red} from '../art/animals/visitors.mjs'
 import {yardDoe} from '../art/doe/visit.mjs'
 import {resident} from './resident.mjs'
 import {rainfall} from './rainfall.mjs'
