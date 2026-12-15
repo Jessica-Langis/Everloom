@@ -39,6 +39,37 @@ function openMat(image,white){
   return canvas
 }
 
+// The cloth opening and camera share one fit. Leave a pixel of overlap
+// under the piping, including intermediate spans on the way to overview.
+function panoramaFit(span,borders){
+  const left=borders===false?0:21.5*(span-800)/550
+  const zoom=(800-2*left)/span
+  const top=225*(1-zoom)
+  return {left,zoom,top,trim:Math.max(0,top-28)}
+}
+
+// Extend only the colours along the painted edges beyond the textile.
+// The tiny sample contains the current light and weather, never the hem.
+function panoramaSurround(c,sample,top){
+  const scale=c.canvas.height/450
+  const band=top*scale
+  const depth=48*scale
+  c.save()
+  c.resetTransform()
+  for(const lower of [false,true]){
+    const y=lower?c.canvas.height-band-depth:band
+    sample.drawImage(c.canvas,24*scale,y+scale,752*scale,depth-2*scale,0,0,24,1)
+    const dest=lower?c.canvas.height-band:0
+    c.drawImage(sample.canvas,0,dest,c.canvas.width,band)
+    const shade=c.createLinearGradient(0,dest,0,dest+band)
+    shade.addColorStop(lower?1:0,'#091710a6')
+    shade.addColorStop(lower?0:1,'#09171047')
+    c.fillStyle=shade
+    c.fillRect(0,dest,c.canvas.width,band)
+  }
+  c.restore()
+}
+
 export function framePainter(c,art){
   const masks={}
   // Two slots cover both ends of a dissolve. Cache only the border,
@@ -96,14 +127,25 @@ export function framePainter(c,art){
     g.restore()
     return layer
   }
-  return (v,s,opacity=1)=>{
+  return (v,s,opacity=1,span=views[v]?.span)=>{
     const name=views[v]?.border
     if(!name||s.borders===false||opacity<=0)return
     const clean=masks[name]??=mask(name)
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.globalAlpha=opacity
-    c.drawImage(s.sky?.shade?litFrame(clean,v,s.sky):clean,0,0,800,450)
+    const frame=s.sky?.shade?litFrame(clean,v,s.sky):clean
+    const trim=name==='hem' && span>800?panoramaFit(span,true).trim:0
+    if(!trim)c.drawImage(frame,0,0,800,450)
+    else{
+      // Preserve both embroidered rails and corners at native thickness.
+      const scale=frame.height/450,cap=Math.round(50*scale)
+      const cut=Math.round(trim*scale),middle=frame.height-2*cap
+      c.resetTransform()
+      c.drawImage(frame,0,0,frame.width,cap,0,cut,frame.width,cap)
+      c.drawImage(frame,0,cap,frame.width,middle,0,cap+cut,frame.width,middle-2*cut)
+      c.drawImage(frame,0,cap+middle,frame.width,cap,0,frame.height-cap-cut,frame.width,cap)
+    }
     c.restore()
   }
 }
@@ -126,7 +168,7 @@ function flagStrip(sheet,x,y,step,w,h){
 }
 
 export function kingdomPainter(c,art,props,water,herd){
-  let meadowPatch
+  let meadowPatch,sample
   const meadow=paintGrass(0,[
     [124,301,226,262,9,14,36],[201,299,435,248,14,15,49],
     [334,302,541,265,11,16,42],[472,252,663,270,9,13,45],
@@ -162,13 +204,12 @@ export function kingdomPainter(c,art,props,water,herd){
     const bloom=env?(.27+.73*env.thorn.flower)*(1-env.oak.bare):.65
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
-    if(span>800){
-      const inset=s.borders===false?0:24*(span-800)/550
-      const zoom=(800-2*inset)/span
+    const fit=span>800?panoramaFit(span,s.borders):null
+    if(fit){
       c.fillStyle='#101714'
       c.fillRect(0,0,800,450)
-      c.translate(inset,225*(1-zoom))
-      c.scale(zoom,zoom)
+      c.translate(fit.left,fit.top)
+      c.scale(fit.zoom,fit.zoom)
       c.beginPath()
       c.rect(0,0,span,450)
       c.clip()
@@ -246,6 +287,16 @@ export function kingdomPainter(c,art,props,water,herd){
     c.translate(-offset,0)
     valleyLights(c,art,place,s)
     c.restore()
+    if(fit && (fit.trim>0 || s.borders===false)){
+      if(!sample){
+        const strip=document.createElement('canvas')
+        strip.width=24
+        strip.height=1
+        sample=strip.getContext('2d',{alpha:false})
+        sample.imageSmoothingQuality='high'
+      }
+      panoramaSurround(c,sample,fit.top)
+    }
   }
 }
 

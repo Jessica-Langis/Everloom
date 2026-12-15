@@ -141,7 +141,7 @@ export function renderer(canvas,art) {
   function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
     if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
     else original(depth,scene)
-    if(!unframed && !scene.tapestryLayer)border(depth,scene)
+    if(!unframed && !scene.tapestryLayer)border(depth,scene,1,span)
   }
   render.border=border
   return render
