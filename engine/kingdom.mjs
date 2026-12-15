@@ -1,8 +1,10 @@
+import {paintHorses} from './horses.mjs'
+import {valleyMotion,valleyLights} from './valley-motion.mjs'
 import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
 import {views} from './destinations.mjs'
-import {paintNight,moonlitHem} from './moonlight.mjs'
+import {paintNight,shadeThread,moonEmblem} from './moonlight.mjs'
 import {coastalWeather,cloudShadow} from '../study/weather.js'
 import {precipitation} from './showers.mjs'
 import {snowfall} from './canopy.mjs'
@@ -38,46 +40,71 @@ function openMat(image,white){
 }
 
 export function framePainter(c,art){
-  const frames={2:'garland',3:'groveFrame',6:'royalFrame'}
-  const cache={}
+  const masks={}
+  // Two slots cover both ends of a dissolve. Cache only the border,
+  // never a scene snapshot. Preserve native thread detail at 1080p.
+  const slots=[]
+  function mask(name){
+    if(name!=='shore' && name!=='hem')return openMat(art[name],name==='groveFrame')
+    const tile=document.createElement('canvas')
+    tile.width=c.canvas.width
+    tile.height=c.canvas.height
+    const g=tile.getContext('2d')
+    g.scale(tile.width/800,tile.height/450)
+    if(name==='shore'){
+      for(const length of [800,450,800,450]){
+        g.drawImage(art.shore,0,0,length,13)
+        g.translate(length,0)
+        g.rotate(Math.PI/2)
+      }
+    }else{
+      g.beginPath()
+      g.rect(0,0,800,450)
+      g.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
+      g.clip('evenodd')
+      g.drawImage(art.coast,0,0,800,450)
+    }
+    return tile
+  }
+  function litFrame(clean,v,k){
+    const view=views[v]
+    const id=view.art
+    const key=[k.shade,k.moon,k.amber,k.clear].map((x,i)=>Math.round(x*(i?48:255))).join('/')
+    const index=slots.findIndex(slot=>slot.id===id)
+    const slot=index>=0?slots.splice(index,1)[0]:
+      slots.length===2?slots.pop():{canvas:document.createElement('canvas')}
+    slots.unshift(slot)
+    if(slot.id===id && slot.key===key)return slot.canvas
+    slot.id=id
+    slot.key=key
+    const layer=slot.canvas
+    if(layer.width!==clean.width || layer.height!==clean.height){
+      layer.width=clean.width
+      layer.height=clean.height
+    }
+    const g=layer.getContext('2d')
+    g.save()
+    g.fillStyle='#000'
+    g.fillRect(0,0,layer.width,layer.height)
+    g.drawImage(clean,0,0)
+    g.scale(layer.width/800,layer.height/450)
+    shadeThread(g,k,v,id)
+    g.restore()
+    g.save()
+    g.globalCompositeOperation='destination-in'
+    g.drawImage(clean,0,0)
+    g.restore()
+    return layer
+  }
   return (v,s,opacity=1)=>{
-    const master=views[v]?.offset!=null
-    const name=frames[v]
-    if(!name&&!master&&v!==5)return
+    const name=views[v]?.border
+    if(!name||s.borders===false||opacity<=0)return
+    const clean=masks[name]??=mask(name)
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.globalAlpha=opacity
-    if(master || v===5){
-      c.beginPath()
-      c.rect(0,0,800,450)
-      if(master)c.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
-      else c.roundRect(13,14,774,417,53)
-      c.clip('evenodd')
-      c.drawImage(master?art.coast:art.kingdom,0,0,800,450)
-      if(master && s.sky?.shade)moonlitHem(c,s.sky,s.seconds,opacity)
-      if(!master && s.sky?.shade){
-        c.globalAlpha=opacity*s.sky.shade*.64
-        c.fillStyle='#0b2043'
-        c.fillRect(0,0,800,450)
-      }
-    }else{
-      const clean=cache[name]??=openMat(art[name],v===3)
-      const layer=cache[name+'Tint']??=clean.cloneNode(false)
-      if(s.sky?.shade){
-        // Tint only the supplied thread. Never darken the opening twice.
-        const g=layer.getContext('2d')
-        const key=Math.round(s.sky.shade*32)
-        if(layer.tint!==key){
-          g.globalCompositeOperation='copy'
-          g.drawImage(clean,0,0)
-          g.globalCompositeOperation='source-atop'
-          g.fillStyle='rgba(11,32,67,'+key/50+')'
-          g.fillRect(0,0,layer.width,layer.height)
-          layer.tint=key
-        }
-      }
-      c.drawImage(s.sky?.shade?layer:clean,0,0,800,450)
-    }
+    c.drawImage(s.sky?.shade?litFrame(clean,v,s.sky):clean,0,0,800,450)
+    if(name==='hem' && s.sky?.night)moonEmblem(c,s.sky,opacity)
     c.restore()
   }
 }
@@ -100,6 +127,7 @@ function flagStrip(sheet,x,y,step,w,h){
 }
 
 export function kingdomPainter(c,art,props,water,herd){
+  let meadowPatch
   const meadow=paintGrass(0,[
     [124,301,226,262,9,14,36],[201,299,435,248,14,15,49],
     [334,302,541,265,11,16,42],[472,252,663,270,9,13,45],
@@ -126,49 +154,39 @@ export function kingdomPainter(c,art,props,water,herd){
     c.drawImage(image,f%cols*w,Math.floor(f/cols)*h,w,h,-width/2,-height,width,height)
     c.restore()
   }
-  function procession(s,near){
-    const period=near?132:164
-    const time=s.seconds+s.seed%period
-    const pass=Math.floor(time/period)
-    const u=time%period/(near?13:22)
-    if(u>=1||s.rain>.65||s.sky?.night>.94)return
-    const horse=[art.bay,art.chestnut,art.palomino][pass%3]
-    const small=horse===art.palomino
-    const stride=small?190:270
-    const bottom=small?141:horse===art.bay?300:291
-    const width=near?56:15,height=width*.69
-    const x=near?79+217*u:343+194*u,y=near?330+5*u:228-4*u
-    const frame=Math.floor(8*x/(width*.86))%8
-    c.save()
-    c.globalAlpha=Math.min(1,u*10,(1-u)*10)*(1-(s.sky?.night??0))*.94
-    c.fillStyle='#3f260a66'
-    c.beginPath()
-    c.ellipse(x-width*.09,y,width*.44,width*.06,-.05,0,Math.PI*2)
-    c.fill()
-    c.drawImage(horse,frame*stride+(small?14:2),small?2:bottom-194,stride,small?140:196,
-      x-width/2,y-height,width,height)
-    c.restore()
-    // Restore foreground fence posts and rail from the same painting.
-    c.save()
-    c.clip(new Path2D(near?'M42 287L86 314L93 311L94 326L177 341L184 330L188 345L269 355L269 342L281 340V390H41Z':
-      'M313 231L555 226V239H313Z'))
-    c.drawImage(near?art.tournament:art.kingdom,0,0,800,450)
-    c.restore()
-  }
-
-  return (v,s,offset=0)=>{
-    const master=views[v].offset!=null,near=v===6
-    const place=master?'panorama':views[v].id
+  return (v,s,offset=0,span=800)=>{
+    const {art:place,crop}=views[v]
+    const master=place==='panorama',near=place==='tournament'
     const image=art[place],width=master?450*image.width/image.height:800
     const t=s.seconds,front=coastalWeather(t),siteIndex=views[v].climate??0
     const env=s.environment,site=env?.sites[siteIndex]
     const bloom=env?(.27+.73*env.thorn.flower)*(1-env.oak.bare):.65
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    if(span>800){
+      const inset=s.borders===false?0:24*(span-800)/550
+      const zoom=(800-2*inset)/span
+      c.fillStyle='#101714'
+      c.fillRect(0,0,800,450)
+      c.translate(inset,225*(1-zoom))
+      c.scale(zoom,zoom)
+      c.beginPath()
+      c.rect(0,0,span,450)
+      c.clip()
+    }
+    if(crop){
+      c.scale(800/crop[2],800/crop[2])
+      c.translate(-crop[0],-crop[1])
+    }
     c.save()
     c.translate(-offset,0)
     c.drawImage(image,0,0,width,450)
+    if(place==='kingdom'){
+      meadowPatch??=restoreMeadow(art.meadowRepair)
+      c.drawImage(meadowPatch,0,422*450/941,480*800/1672,480*450/941)
+    }
     water(c,t,place)
+    valleyMotion(c,image,place,s,front,width)
     if(master){
       c.save()
       c.translate(-15,39)
@@ -182,7 +200,7 @@ export function kingdomPainter(c,art,props,water,herd){
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
-      procession(s,near)
+      paintHorses(c,art,s,near)
       if(near){
         verge(c,t,800,450,s)
         flag(blue,351,217,21,t,front)
@@ -201,8 +219,6 @@ export function kingdomPainter(c,art,props,water,herd){
           c.restore()
         }
         bank(c,t,800,450,s)
-        flag(red,421,188,12,t,front)
-        flag(blue,534,184,11,t,front)
         flowers(art.pink,254,403,47,t,front,bloom)
         flowers(art.buttercup,672,333,25,t,front,bloom)
       }
@@ -218,7 +234,7 @@ export function kingdomPainter(c,art,props,water,herd){
     c.restore()
     c.save()
     c.globalAlpha=.48
-    cloudShadow(c,front.centre-offset)
+    cloudShadow(c,front.centre-offset,span)
     c.restore()
     if(site){
       c.save()
@@ -228,6 +244,23 @@ export function kingdomPainter(c,art,props,water,herd){
     }
     precipitation(c,views[v].level-1,{...s,rain:site?.rain??s.rain})
     paintNight(c,master?0:v,s,place,offset)
+    c.translate(-offset,0)
+    valleyLights(c,art,place,s)
     c.restore()
   }
+}
+
+// The original remains the base plate. Feather only the two affected
+// silhouettes in the 480 px study at native source origin (0,422).
+function restoreMeadow(image){
+  const patch=document.createElement('canvas')
+  patch.width=patch.height=480
+  const g=patch.getContext('2d')
+  g.filter='blur(4px)'
+  g.fill(new Path2D('M102 86L166 79L180 36L200 20L264 24L271 97L250 123L333 132L366 190L354 215L293 219L160 199L124 165Z M222 338L242 295L291 251L317 229L359 246L368 286L346 340Z'))
+  g.filter='none'
+  g.globalCompositeOperation='source-in'
+  g.imageSmoothingQuality='high'
+  g.drawImage(image,0,0,480,480)
+  return patch
 }

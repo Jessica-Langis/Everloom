@@ -6,7 +6,8 @@ export function levels(depth,seconds,wind,rain=0,damp=0) {
     const b=levels(depth.to,seconds,wind,rain,damp)
     return a.map((value,i)=>value+(b[i]-value)*depth.mix)
   }
-  if(depth>=4)depth=depth===4?0:2
+  if(views[depth]?.art==='panorama')depth=0
+  else if(views[depth]?.territory==='kingdom')depth=2
   if(depth===3){
     const [,air,leaves,water]=levels(2,seconds,wind,rain,damp)
     return [0,.6*air,.85*leaves,.55*water]

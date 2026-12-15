@@ -267,7 +267,7 @@ test('heron rests, dips and steps without raising both feet',()=>{
   assert.equal(heronPose(0).watch,0)
 })
 
-import {navigation} from './navigation.mjs'
+import {navigation,travelSeconds} from './navigation.mjs'
 import {views} from './destinations.mjs'
 
 test('every pair is a single trip, including future levels and unrelated landmarks',()=>{
@@ -276,7 +276,7 @@ test('every pair is a single trip, including future levels and unrelated landmar
   for(let from=0;from<catalog.length;from++)for(let to=0;to<catalog.length;to++){
     if(from===to)continue
     const nav=navigation(catalog)
-    nav.advance(5,from)
+    nav.advance(travelSeconds(catalog[0],catalog[from]),from)
     const frame=nav.advance(.1,to)
     assert.equal(nav.current,null)
     assert.equal(frame.from,from)
@@ -331,7 +331,7 @@ test('automatic routes include skips, revisits and varied holds with no forced c
   const routes=new Set()
   const jumps=new Set()
   let lingered=false
-  for(let seed=0;seed<16;seed++){
+  for(let seed=0;seed<views.length**2;seed++){
     const world=createWorld(0,seed),d=director(),nav=navigation()
     let prior=0,route='',since=0
     for(let t=0;t<900;t++){
@@ -369,4 +369,22 @@ test('face wash advances at 1.25x and always enters and exits paws down',()=>{
       assert.equal(faceWash(t/(1.25*tempo),9,tempo).from,pose)
     }
   }
+})
+
+test('registered places resolve their parent and preserve the world across camera stops',()=>{
+  const world=Object.freeze(createWorld(0,41))
+  const scene=observe(world),nav=navigation()
+  assert.equal(new Set(views.map(v=>v.id)).size,views.length)
+  for(const [i,view] of views.entries()){
+    if(view.level>1){
+      const parent=views.find(v=>v.id===view.parent)
+      assert.equal(parent.level,view.level-1)
+      assert.equal(parent.territory,view.territory)
+    }
+    if(view.offset!=null)assert.ok(view.offset+(view.span??800)<=1350)
+    assert.ok(view.border && view.art)
+    assert.ok(scene.environment.sites[view.climate??i])
+    assert.equal(nav.advance(10,i),i)
+  }
+  assert.deepEqual(world,createWorld(0,41))
 })

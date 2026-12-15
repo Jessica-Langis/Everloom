@@ -1,10 +1,30 @@
-# Forgotten Kingdom source candidate
+# Forgotten Kingdom TV candidate
 
-Based on 2ab6e61. Serve the repository over HTTP and open `engine/index.html` for source review. The root HTML and worker still contain the previous release. Run `python3 engine/build.py .` before packaged acceptance. No deployment.
+Based on merged 73bc046. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
 
-Keys 1 and 5 pan between two stops on the same master. Keys 6 and 7 enter the Kingdom and tournament. The original four IDs, world clock and save schema remain unchanged. The master uses 450 units of height and a viewport 800 units wide. Its anchors are viewport-relative, with the camera offset added for world positions.
+Keys 1 and 5 pan between western and eastern stops. Key 8 fits the full panorama. Keys 2–4 cover the coast and its two close views. Keys 6 and 7 cover Golden Valley and the tournament meadow. M opens controls. Borders is a local preference. A resumes observation. See [TV review](engine/TV.md).
 
-The assembled script parsed and all seven draws plus pan and zoom ran against a simulated canvas. Actual decoding, browser startup and TV acceptance are pending. See BACKLOG.md.
+## Night border refinement
+
+The master hem, coastal strip, botanical frames and heraldic frame now use the landscape light gradients with moon and twilight highlights. The border mask keeps the opening clear. Compare the master moon emblem, lower piping and crest detail on the TV. Original artwork and clock are unchanged.
+
+85 Node tests passed. Chromium checks covered all eight borders at noon, dusk, midnight and dawn, plus packaged startup and travel to Golden Valley. HTML SHA-256 bede902cd285bbd1cfd435b070ce053e552bf96b64fb79a7623ad83f3a9a108d.
+
+## Artwork and motion
+
+- Source inventory in art/inventory.tsv. engine/artwork.mjs maps runtime inputs. Both different Fantasy Tapestry transition sheets are retained. Duplicate studies and previously tracked paintings are stored once. Moonlit paintings, day studies and the ornate transition guide inform light placement only.
+- Run sh art/medieval/prepare.sh to regenerate the coastal strip and light atlas. The clothing, mill and smoke studies guide local painted masks and procedural plumes. The same heraldic frame covers both Kingdom views. Golden Valley is cropped inside its painted trim, so some peripheral detail is lost.
+- engine/valley-motion.mjs covers sails, wheel, smoke, fabric, foliage and illuminated windows, tents and river. The Homestead stays abandoned. engine/horses.mjs shares scheduled visits between the two views. Inspect changes into paired or stationary poses, hoof contact, foreground cover, illuminated fixtures and corner seams. The painted heron remains fixed. See BACKLOG.md.
+
+## Golden Valley foreground and motion correction
+
+The original Golden Valley PNG remains intact. The runtime feathers Meadow-repair.png, a generated restoration from a 480 × 480 crop at (0,422), over the deer and fox only. Two unmounted flag overlays were removed. Water now follows the separate falls. Cached leaf masks cover the willows and overhead oak. The wheel uses the unoccluded upper rim and spoke texture with a stationary bearing and pier.
+
+85 tests passed. Chromium opened the packaged Kingdom over local HTTP. Isolated frame differences confirmed motion in the foliage, falls and wheel with no changes in the sampled pier and ridge. Check the meadow blend, leaf edges, water speed and wheel at TV scale. The foreground correction build SHA-256 was 1f1bad8045675bc953c6396b31886f5e1d99deaeb27c2e14306530b179d88b56.
+
+## Previous engineering verification
+
+85 Node tests passed, including expanded registration and routing. Two builds produced byte-identical HTML and workers. HTML SHA-256 bf2e3a41b1a32c9ce26770f3eb78ed512492f6f2faad944663679f34a3c44122. Chromium source smoke covered eight views with representative daylight and midnight samples. A local upgrade from the previous worker verified packaged navigation, offline reload, seed continuity, nondecreasing age and retained border preference. Close all old tabs and allow activation before reopening. Immediate reopening can serve the previous version. TV, long-duration and target performance acceptance are pending.
 
 # Night World TV candidate · 2026-12-14
 

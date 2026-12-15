@@ -138,8 +138,8 @@ export function renderer(canvas,art) {
 
   const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd)
   const border=framePainter(ctx,art)
-  function render(depth,scene,unframed=false,offset=views[depth]?.offset){
-    if((offset!=null && !scene.tapestryLayer) || depth===5 || depth===6)expansion(depth,scene,offset)
+  function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
+    if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
     else original(depth,scene)
     if(!unframed && !scene.tapestryLayer)border(depth,scene)
   }

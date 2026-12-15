@@ -1,4 +1,6 @@
 export const artwork={
+  "lights": "../art/medieval/lights.png",
+  "shore": "../art/medieval/shore.png",
   "panorama": "../art/Painterly Coastal Castle Valley.png",
   "buttercup": "../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
   "pink": "../art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
@@ -9,6 +11,7 @@ export const artwork={
   "palomino": "../art/grove/Palomino Horse Animation Sprite Sheet-2.png",
   "standards": "../art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
   "kingdom": "../art/medieval/Golden Valley Kingdom Panorama.png",
+  "meadowRepair": "../art/medieval/Meadow-repair.png",
   "royalFrame": "../art/medieval/Ornate Medieval Tapestry Frame-1.png",
   "tournament": "../art/medieval/Sunlit Medieval Tournament Valley.png",
   "acorn": "../art/grass/acorn.png",

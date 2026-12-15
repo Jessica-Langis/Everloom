@@ -47,7 +47,8 @@ export function composeTrip(canvas,draw,destinations=views){
     const {from,to,aligned,interrupted,mix}=frame
     const start=destinations[from].offset,end=destinations[to].offset
     if(!interrupted && start!=null && end!=null)
-      return draw(from,scene,false,start+(end-start)*mix)
+      return draw(from,scene,false,start+(end-start)*mix,
+        (destinations[from].span??800)*(1-mix)+(destinations[to].span??800)*mix)
     const inward=!aligned || destinations[from].scale<destinations[to].scale
     const wide=inward?from:to,near=inward?to:from
     const blend=inward?mix:1-mix

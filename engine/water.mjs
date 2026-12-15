@@ -5,6 +5,9 @@ export function waterPainter(atlas){
   const counts=[16,16,12,16,11,12,12]
   const periods=[6.4,4.9,5.8,7.7,10.6,1.91,1.33]
   const patches=waterPatches
+  let falls
+  // Trace the separated curtains below each rock lip in native pixels.
+  const channels='M639 256L646 257L653 329H636Z M678 259L694 261L700 328L673 332Z M1405 316L1410 313L1411 352H1404Z M1416 308L1430 304L1424 355H1413Z M375 529H396L398 553H368Z M411 530L448 526L443 554H400Z'
   const strength={panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
   return (c,t,name,runs)=>{
     c.save()
@@ -52,12 +55,20 @@ export function waterPainter(atlas){
         return
       }
       if(row<5)return stamp(row,x,y,w,h,i)
+      if(name==='kingdom'){
+        falls??=new Path2D(channels)
+        c.save()
+        c.scale(800/1672,450/941)
+        c.clip(falls)
+        c.scale(1672/800,941/450)
+      }
       // Two overlapping streams descend past each lip. Reset at zero opacity.
       for(let j=0;j<2;j++){
         const q=t*(name==='cloth'?1.2:1)*(.74+.12*Math.sin(i))+i*.37+j*.5
         const v=q-Math.floor(q)
         stamp(row,x,y+(v-.5)*h*.36,w,h*.93,i+13*j,Math.sin(Math.PI*v)**2)
       }
+      if(name==='kingdom')c.restore()
     })
     runs?.forEach(([x,y,X,Y,spread],i)=>{
       if(spread){
@@ -135,7 +146,7 @@ export const waterPatches={
     panorama:[[0,48,150,75,6],[1,57,183,45,4],[3,105,276,70,6],[3,73,336,86,7],
       [5,479,189,11,9],[5,546,154,10,6],[3,967,230,35,4],[3,1061,285,52,6],
       [3,1104,302,81,9],[3,1031,331,90,7],[3,1092,322,74,6]],
-    kingdom:[[5,322,142,11,34],[5,681,162,12,29],[5,195,257,32,12],[3,217,277,56,5],
+    kingdom:[[5,308,139,5,27],[5,328,140,10,32],[5,673.5,159,4,18],[5,680,157,7,24],[5,184,258,10,9],[5,204,258,16,9],[3,217,277,56,5],
       [3,388,321,85,6],[3,491,313,116,9],[3,529,335,122,8],[3,620,353,81,8],
       [2,559,377,85,11],[2,630,389,71,7],[3,712,402,59,7]],
     tournament:[[3,175,243,53,4],[3,270,226,66,3]],
