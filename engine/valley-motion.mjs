@@ -17,7 +17,7 @@ const valleyDetails={
     reflections:[[190,281,8],[470,315,17],[508,324,24],[549,310,12],[663,349,12]],
   },
   tournament:{
-    smoke:[[116,188],[201,187]],
+    smoke:[[111,184],[180,185],[199,187]],
     leaves:[[427,195,21,12],[672,143,12,16],[751,121,14,12],[155,67,18,13]],
     sky:[506,32,66,21],
     windows:[[156,216],[174,212],[187,221],[240,210],[514,101],[526,100],[548,112],[584,101],[603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]],
@@ -106,17 +106,17 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   }
   for(const [x,y] of smoke){
     if(x+55<offset || x-16>offset+span)continue
-    const fire=(.44+.36*Math.sin(t*.052+x))*(1-.66*s.rain)
+    const fire=(.78+.18*Math.sin(t*.052+x))*(1-.66*s.rain)
     const size=place==='panorama'?.52:place==='kingdom'?.74:1
     c.save()
     c.translate(x,y)
     c.scale(size,size)
-    for(let j=0;j<4;j++){
-      const u=(t*.16+j/4+x)%1
-      const drift=u*u*(6+front.strength*14+front.gust(x)*7)+u*2*Math.sin(t*.66+x-u*3)
-      const h=10+u*20
-      c.globalAlpha=.34*fire*Math.sin(Math.PI*u)**2
-      c.drawImage(plumeImage,drift-h*.18+u*Math.sin(t+x+u*4),-u*24-h,h,h)
+    for(let j=0;j<6;j++){
+      const u=(t*.15+j/6+x*.37)%1
+      const drift=u*u*(7+front.strength*14+front.gust(x)*7+front.direction*12)+u*2*Math.sin(t*.66+x-u*3)
+      const h=5+u*17
+      c.globalAlpha=.51*fire*(1-u)**.8
+      c.drawImage(plumeImage,drift-h*.48+u*Math.sin(t+x+u*4),-u*29-h*.87,h,h)
     }
     c.restore()
   }
@@ -273,7 +273,8 @@ const leafGroups=[
   // Broad leaves against the sky, with shorter stems than the willows.
   [219,84,40,39,10],[355,78,68,46,12],[499,99,65,57,11],
   [314,108,62,44,9],[224,176,63,46,10],[249,220,49,35,12],
-  [307,161,74,61,10],[319,220,110,38,11]
+  [307,161,74,61,10],[319,220,110,38,11],
+  [876,531,45,45,7],[1148,518,44,44,6],[1293,460,27,67],[1232,399,36,57]
 ]
 const leafCache=new WeakMap()
 const tournamentSprays=[[162,121,66,58,9],[239,141,78,54,9],[320,101,81,61,10],
@@ -306,13 +307,24 @@ function valleyBoughs(c,image,t,front,sprays=leafGroups){
     const drift=Math.sin(1.57*t-x*.021)*gust
     for(let i=0;i<w;i+=step){
       const len=h
-      const phase=x+i*1.37
-      const dx=drift*len*.044+gust*.85*Math.sin(3.9*t+phase)
+      const phase=x*.08+i*.13
+      const dx=drift*len*.065+gust*1.3*Math.sin(3.1*t+phase)
       const strip=Math.min(step,w-i)
       c.save()
       c.translate(x+i,y)
-      c.transform(1,.07*gust*Math.cos(phase+t*2),dx/len,1,0,0)
-      c.drawImage(tile,i,0,strip,len,0,0,strip,len)
+      // Carry the wave down flexible willow sprays. The top stays pinned.
+      const count=len>55?3:2,dy=len/count
+      let last=0
+      for(let j=1;j<=count;j++){
+        const u=j/count
+        const tip=u*u*(dx+gust*1.9*Math.sin(t*2.2+phase-u*2))
+        c.save()
+        c.translate(last,(j-1)*dy)
+        c.transform(1,0,(tip-last)/dy,1,0,0)
+        c.drawImage(tile,i,(j-1)*dy,strip,dy,0,0,strip,dy+.15)
+        c.restore()
+        last=tip
+      }
       c.restore()
     }
   }

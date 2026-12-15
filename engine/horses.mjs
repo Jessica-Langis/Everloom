@@ -7,7 +7,7 @@ import {rainfall} from './rainfall.mjs'
 // along the clear side of the tournament rail, never the stands or road.
 const paddocks=[
   {track:[[362,216],[398,226],[447,227],[493,226]],limits:[['tent roof',347,180,510,214],['rail',330,231,510,245]]},
-  {track:[[91,297],[158,308],[218,320],[273,324]],limits:[['stands',80,240,300,290],['fence',80,331,300,370]]}
+  {track:[[107,296],[164,302],[220,310],[273,319]],limits:[['stands',80,240,300,290],['fence',80,331,300,370]]}
 ]
 function hoofPoint(site,p){
   const n=p*(site.track.length-1),i=Math.min(site.track.length-2,Math.floor(n))
@@ -21,7 +21,7 @@ export const meadowHorses=excursionEngine({
   salt:7419,interval:260,
   plan(ctx){
     ctx.add({hidden:true},6+ctx.random()*66)
-    if(!pastureOpen || visibleNight(ctx.time)>.5 || rainfall(ctx.seed,ctx.time).rain>.6)return
+    if(!pastureOpen || visibleNight(ctx.time)>.5 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.6)return
     const coat=ctx.choose([['palomino',7],['bay',2],['chestnut',1]])
     const social=coat==='palomino' && ctx.random()<.34
     let at=0,reverse=false
@@ -30,7 +30,7 @@ export const meadowHorses=excursionEngine({
     }
     function travel(to){
       const gait=coat==='palomino' && ctx.random()<.24?'trot':'walk'
-      ctx.add({coat,social,reverse,gait,from:at,to},Math.abs(to-at)*(gait==='walk'?17:9))
+      ctx.add({coat,social,reverse,gait,from:at,to},Math.abs(to-at)*(gait==='walk'?12.8:7.5))
       at=to
     }
     travel((social?.68:.46)+ctx.random()*.14)
@@ -49,8 +49,11 @@ export const meadowHorses=excursionEngine({
     travel(0)
   },
   pose(a,u){
-    const distance=a.from+(a.to-a.from)*u
-    return {distance,u}
+    // Ease into each stop without resetting the stride at a frame boundary.
+    const ramp=.12
+    const q=u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2
+    const distance=a.from+(a.to-a.from)*q/(1-ramp)
+    return {distance,u,individual:'pasture-'+a.coat}
   }
 })
 export function horseInterest(s,lead=0){
@@ -107,13 +110,13 @@ export function paintHorses(c,art,s,near){
   // Keep the live pavilion in front, including its moving curtains.
   pastureMasks??=[
     new Path2D('M390 194H523V231L391 229L385 222Z'),
-    new Path2D('M146 249H306V345L185 339L90 317V305L154 302Z')
+    new Path2D('M160 256H306V328L185 324L163 308L157 300L158 280Z')
   ]
   c.save()
   c.clip(pastureMasks[Number(near)])
   function horse(follower){
     const d=a.distance-(follower?.32:0)
-    if(d<=0 || d>=1)return
+    if(d<0)return
     const p=d
     const {x,y}=hoofPoint(paddocks[Number(near)],p)
     const {coat,elapsed}=a
@@ -124,11 +127,13 @@ export function paintHorses(c,art,s,near){
     const time=elapsed-(follower && gait==='graze'?3:0)
     const ease=Math.min(1,time/3,(a.end-s.seconds)/3)
     const beat=time+(follower?3.7:0)
-    let phase=d*8*(gait==='walk'?8:gait==='trot'?7:5)
+    // Both scales share stride distance. Keep the continuous hoof path
+    // independent of the authored eight poses, with no double-exposed legs.
+    const cycles=gait==='trot'?7:11
+    let phase=(a.reverse?1-d:d)*cycles*8
     if(gait==='rest')phase=ease*5
     if(gait==='graze')phase=ease*(4+2.8*Math.sin(beat*.53))
     if(gait==='alert')phase=light?3+1.9*(1-Math.cos(beat*1.25)):0
-    if(a.reverse && a.from!==a.to)phase=64-phase
     const scale=(near?42:12)/(light?171:250)*(follower?.92:1)
     c.save()
     c.translate(x,y-(follower?(near?3:1):0))
@@ -139,21 +144,12 @@ export function paintHorses(c,art,s,near){
     c.beginPath()
     c.ellipse(-span*.06,0,span*.45,span*.055,-.04,0,Math.PI*2)
     c.fill()
-    // Ease through the upright key pose at changes of posture.
-    const transition=light && a.from===a.to?Math.min(1,ease*8):1
-    blendPoses(c,phase,sequence.length,(g,i)=>{
-      const [left,top,w,h]=sequence[i]
-      const width=w*scale,height=h*scale*(a.from===a.to?1+.009*Math.sin(beat*2):1)
-      if(transition<1){
-        const [sx,sy,sw,sh]=horseCells.palomino[0][3]
-        g.save()
-        g.globalAlpha*=1-transition
-        g.drawImage(art[coat],sx,sy,sw,sh,-sw*scale/2,-sh*scale,sw*scale,sh*scale)
-        g.restore()
-        g.globalAlpha*=transition
-      }
-      g.drawImage(art[coat],left,top,w,h,-width/2,-height,width,height)
-    })
+    const [left,top,w,h]=sequence[Math.round(phase)%sequence.length]
+    const moving=a.from!==a.to
+    const width=moving?span:w*scale
+    const stature=light?(gait==='trot'?106:109):coat==='bay'?171:190
+    const height=moving?scale*stature:h*scale*(1+.009*Math.sin(beat*2))
+    c.drawImage(art[coat],left,top,w,h,-width/2,-height,width,height)
     c.restore()
   }
   if(a.social)horse(true)

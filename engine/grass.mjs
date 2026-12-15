@@ -51,18 +51,19 @@ export function paintGrass(view,bands){
   const colors=view===3?['#38391c','#79713a','#a29248','#cdb771','#dac380']:
     ['#503a1b','#887033','#bb9047','#e0ba6d','#f4d499']
   return (c,t,width,height,scene,doe)=>{
-    const weather=coastalWeather(t)
+    const clock=t-(scene?.inland?4:0)
+    const weather=coastalWeather(clock)
     const env=scene?.environment
     const summer=env?.oak?.leaf??0
     const paths=colors.map(()=>new Path2D())
     for(const {a,b,stems,phase,rate} of groups){
       const x=a*4/3+(b-260)*.46
-      const local=t-x/205
+      const local=clock-x/205
       const gust=weather.gust(x)
       const wave=local*2.16+.46*Math.sin(local*.83)+.35*Math.sin(phase)
       const depth=.72+.56*Math.min(1,Math.max(0,(b-125)/182))
-      const pulse=1+.38*Math.max(0,Math.sin(local*.24+.5*Math.sin(local*.11)))**4
-      const strength=depth*pulse*exposure*(.11+.21*gust)*(.91+.23*weather.strength)
+      const pulse=1+.52*Math.max(0,Math.sin(local*.24+.5*Math.sin(local*.11)))**4
+      const strength=depth*pulse*exposure*(.16+.25*gust)*(.91+.23*weather.strength)
         *(1+summer*(.28+.14*exposure)/(1+gust))
       const distance=doe?Math.hypot(a-doe.x*.75,b-doe.y*.75):Infinity
       const part=distance<19?.43*Math.tanh((a-doe.x*.75)/5)*(1-distance/19)**2:0
@@ -72,7 +73,7 @@ export function paintGrass(view,bands){
       // Let the tallest stems recover farther, with less extra drive
       // when the gust has already laid the seed heads low.
       const roll=view===0 && b>194
-        ?(.13+.12*gust)*Math.sin(wave+.26*Math.sin(phase+local*.62)):0
+        ?(.19+.16*gust)*Math.sin(wave+.26*Math.sin(phase+local*.62)):0
       for(const s of stems){
         const {x,y,h,angle,tone,head,flex}=s
         const worn=view===2 && b>250 && b<272 && a<166?(env?.track??0)*.27:0
@@ -102,7 +103,7 @@ export function paintGrass(view,bands){
     }
     c.save()
     c.scale(width/600,height/337.5)
-    c.globalAlpha*=[.63,.70,.53,.54][view]
+    c.globalAlpha*=[.73,.76,.65,.61][view]
     paths.forEach((p,i)=>{
       if(i===4 && env)c.globalAlpha*=.69+.31*env.seedheads
       c.fillStyle=colors[i]

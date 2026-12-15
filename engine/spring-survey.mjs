@@ -3,7 +3,7 @@ import {aquaticVisit,springDestination,swimStrip} from './underwater.mjs'
 
 export function ancientSpringSurvey(){
   const minnows=swimStrip('dace',112,56,12,85)
-  const trout=swimStrip('dace',112,56,12,137)
+  const trout=swimStrip('speckle',108,46,5,172)
   const schools=[]
   schools.push({
     ...minnows,life:aquaticVisit({salt:6301,interval:83,group:8,chance:.94}),
@@ -30,6 +30,7 @@ export function ancientSpringSurvey(){
     plants:[['springReeds',354,381,79,84,8],['springRushes',664,397,83,97,6]],
     // Screen-space clips precede the transform from native Grove coordinates.
     shore:[
+      ['deer',182,-32,.33,'M500 65H549V96H500Z'],
       ['frog',-84,-71,.29,'M128 96H226V150L211 145L190 146L166 151L128 148Z'],
       ['dragonfly',-98,-103,.32,'M122 38H445V151H122Z'],
       ['butterfly',137,-100,.27,'M235 30H340V103H235Z']

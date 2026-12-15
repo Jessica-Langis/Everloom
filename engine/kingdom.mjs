@@ -1,4 +1,4 @@
-import {kingdomVisitors} from './kingdom-life.mjs'
+import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
 import {paintGrass} from './grass.mjs'
@@ -56,42 +56,46 @@ function paintedMargin(image,width,sky){
   layer.height=Math.ceil((depth+20)*1.5)
   const g=layer.getContext('2d')
   g.scale(layer.width/width,layer.height/(depth+20))
-  // Overlap differently sized samples with soft edges. No scene resampling
-  // during playback. Source coordinates use a 960-wide composition survey.
-  const samples=sky?[[0,0,256,46],[119,0,219,45],[48,0,228,44]]:
-    [[218,244,157,66],[353,239,186,76],[461,238,139,80],[273,238,173,72]]
-  // Opaque underpainting prevents seams at the feathered tile junctions.
-  const [sx,sy,w,h]=samples[0],unit=image.width/960
-  const baseScale=Math.max(width/w,(depth+20)/h)
-  g.drawImage(image,sx*unit,sy*unit,w*unit,h*unit,0,0,w*baseScale,h*baseScale)
-  const swatch=document.createElement('canvas')
-  swatch.width=600
-  swatch.height=216
-  const brush=swatch.getContext('2d')
-  let seed=71
-  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  for(let y=-45;y<depth+25;y+=sky?34:60){
-    for(let x=-160;x<width;x+=146+random()*36){
-      const [sx,sy,w,h]=samples[Math.floor(random()*samples.length)]
-      const scale=sky?1.57:2.12+random()*.42
-      brush.clearRect(0,0,600,216)
-      brush.drawImage(image,sx*image.width/960,sy*image.width/960,w*image.width/960,h*image.width/960,0,0,600,216)
-      brush.globalCompositeOperation='destination-in'
-      for(const axis of [0,1]){
-        const edge=brush.createLinearGradient(0,0,axis?0:600,axis?216:0)
-        edge.addColorStop(0,'#0000')
-        edge.addColorStop(.15,'#000')
-        edge.addColorStop(.85,'#000')
-        edge.addColorStop(1,'#0000')
-        brush.fillStyle=edge
-        brush.fillRect(0,0,600,216)
+  if(sky){
+    // One uninterrupted cloud bank from the approved expanded textile.
+    g.drawImage(image,0,0,width,depth+20)
+  }else{
+    // Overlap differently sized samples with soft edges. No scene resampling
+    // during playback. Source coordinates use a 960-wide composition survey.
+    const samples=[[218,244,157,66],[353,239,186,76],[461,238,139,80],[273,238,173,72]]
+    // Opaque underpainting prevents seams at the feathered tile junctions.
+    const [sx,sy,w,h]=samples[0],unit=image.width/960
+    const baseScale=Math.max(width/w,(depth+20)/h)
+    g.drawImage(image,sx*unit,sy*unit,w*unit,h*unit,0,0,w*baseScale,h*baseScale)
+    const swatch=document.createElement('canvas')
+    swatch.width=600
+    swatch.height=216
+    const brush=swatch.getContext('2d')
+    let seed=71
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    for(let y=-45;y<depth+25;y+=60){
+      for(let x=-160;x<width;x+=146+random()*36){
+        const [sx,sy,w,h]=samples[Math.floor(random()*samples.length)]
+        const scale=2.12+random()*.42
+        brush.clearRect(0,0,600,216)
+        brush.drawImage(image,sx*image.width/960,sy*image.width/960,w*image.width/960,h*image.width/960,0,0,600,216)
+        brush.globalCompositeOperation='destination-in'
+        for(const axis of [0,1]){
+          const edge=brush.createLinearGradient(0,0,axis?0:600,axis?216:0)
+          edge.addColorStop(0,'#0000')
+          edge.addColorStop(.15,'#000')
+          edge.addColorStop(.85,'#000')
+          edge.addColorStop(1,'#0000')
+          brush.fillStyle=edge
+          brush.fillRect(0,0,600,216)
+        }
+        brush.globalCompositeOperation='source-over'
+        g.drawImage(swatch,x,y,w*scale,h*scale)
       }
-      brush.globalCompositeOperation='source-over'
-      g.drawImage(swatch,x,y,w*scale,h*scale)
     }
   }
   g.globalCompositeOperation='destination-in'
-  const join=g.createLinearGradient(0,sky?depth+20:0,0,sky?depth:20)
+  const join=g.createLinearGradient(0,sky?depth+20:0,0,sky?depth+1:20)
   join.addColorStop(0,'#0000')
   join.addColorStop(1,'#000')
   g.fillStyle=join
@@ -218,6 +222,26 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
 
 export function kingdomPainter(c,art,props,water,herd){
   let meadowPatch,skyMargin,groundMargin
+  // Refract only narrow strips of the actual bridge reflection below each pier.
+  // Water curtains, upstream pools, three arch openings and downstream
+  // shallows. Leave the island, wader rock and bridge piers untouched.
+  const riverMask=new Path2D('M300 110H341V164H300Z M665 136H692V174H665Z M163 243L234 234L220 260L206 269L249 285L312 290L350 305L435 300V289H461V302H478V289H496V315H529V290H554V315H584V292H607L600 309L556 320L590 327L625 339L681 347L669 358L732 352V373L664 372L657 393L508 389L522 370L493 359L468 347L400 337L352 328L254 309L210 281L178 267Z')
+  const ripples=[[437,318,41],[474,322,50],[488,327,67],[502,332,53],
+    [499,339,60],[528,344,52],[565,348,51],[581,354,62],[612,359,43]]
+  function reflect(t){
+    const image=art.kingdom
+    c.save()
+    for(const [x,y,w] of ripples){
+      for(let i=0;i<3;i++){
+        const phase=t*(1.4+i*.23)+x*.08+i*1.3
+        const dy=y+i*1.25
+        c.globalAlpha=.42+.18*Math.sin(phase)
+        c.drawImage(image,x*image.width/800,dy*image.height/450,w*image.width/800,2,
+          x+1.35*Math.sin(phase),dy+.45*Math.cos(phase),w,1)
+      }
+    }
+    c.restore()
+  }
   const visitors=kingdomVisitors(art)
   const meadow=paintGrass(0,[
     [124,301,226,262,9,14,36],[201,299,435,248,14,15,49],
@@ -241,7 +265,13 @@ export function kingdomPainter(c,art,props,water,herd){
   const currents={
     kingdom:[[220,237,188,247,4],[179,269,209,272,5],[199,273,248,281,4],
       [231,280,286,284,4],[285,292,342,302,4],[357,309,421,311,5],[419,306,489,310,5],
-      [481,324,550,332,6],[510,345,581,350,5],[568,362,655,371,6]],
+      [481,324,550,332,6],[510,345,581,350,5],[563,358,644,362,5],
+      [203,245,183,248,3],[198,266,217,268,4],[258,293,321,306,5],
+      [333,312,414,317,6],[390,323,470,330,7],[453,299,489,305,4],
+      [491,313,555,321,6],[507,301,535,311,5],[554,306,590,312,4],
+      [419,339,509,351,7],[486,337,561,350,6],[531,351,594,359,5],
+      [583,367,638,375,5],[646,359,672,363,4],[703,363,730,367,4],
+      [501,317,529,320,3],[558,316,586,319,3]],
     tournament:[[249,225,293,226,3],[155,243,192,244,3]],
     panorama:[[1037,281,1080,290,4],[1072,299,1120,306,5]]
   }
@@ -252,7 +282,7 @@ export function kingdomPainter(c,art,props,water,herd){
     c.save()
     c.globalAlpha=alpha
     c.translate(x,y)
-    c.transform(1,0,-.045*gust-.018*Math.sin(t*1.7+x)*(1+front.strength),1,0,0)
+    c.transform(1,0,-.081*gust-.038*Math.sin(t*1.7+x)*(1+front.strength),1,0,0)
     blendPoses(c,phase,12,(g,f)=>g.drawImage(image,f%cols*w,Math.floor(f/cols)*h,w,h,-width/2,-height,width,height))
     c.restore()
   }
@@ -260,8 +290,9 @@ export function kingdomPainter(c,art,props,water,herd){
     const {art:place,crop}=views[v]
     const master=place==='panorama',near=place==='tournament'
     const image=art[place],width=master?450*image.width/image.height:800
-    const t=s.seconds,front=coastalWeather(t),siteIndex=views[v].climate??0
-    const env=s.environment,site=env?.sites[siteIndex]
+    const t=s.seconds,front=coastalWeather(master?t:t-4),siteIndex=views[v].climate??0
+    const env=s.environment,site=master?env?.sites[siteIndex]:env?.valley??env?.sites[siteIndex]
+    if(!master && env?.valley)s={...s,inland:true,rain:site.rain,damp:site.damp,wind:site.wind}
     const bloom=env?(.27+.73*env.thorn.flower)*(1-env.oak.bare):.65
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
@@ -278,7 +309,7 @@ export function kingdomPainter(c,art,props,water,herd){
     c.translate(-offset,0)
     c.drawImage(image,0,0,width,450)
     if(fit){
-      skyMargin??=paintedMargin(image,width,true)
+      skyMargin??=paintedMargin(art.westernSky,width,true)
       groundMargin??=paintedMargin(image,width,false)
       skyMargin(c)
       groundMargin(c)
@@ -287,9 +318,23 @@ export function kingdomPainter(c,art,props,water,herd){
       meadowPatch??=restoreMeadow(art.meadowRepair)
       c.drawImage(meadowPatch,0,422*450/941,480*800/1672,480*450/941)
     }
+    if(!master){
+      c.save()
+      c.scale(800/1672,450/941)
+      if(near)c.drawImage(art.villageAir,214,316)
+      else c.drawImage(art.waderBank,1386,698)
+      c.restore()
+    }
     driftingClouds(c,v,s,place,width,offset,span)
     const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
+    if(place==='kingdom'){
+      c.save()
+      c.clip(riverMask)
+      reflect(t)
+    }
     water(c,t,place,runs)
+    if(place==='kingdom')c.restore()
+    if(place==='kingdom')riverHeron(c,art,s)
     valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume)
     if(master){
       c.save()
@@ -297,6 +342,7 @@ export function kingdomPainter(c,art,props,water,herd){
       c.scale(.85,.85)
       herd(c,s)
       c.restore()
+      visitors(c,s,place)
       meadow(c,t,800,450,s)
       if(offset+span>620 || fit)foreground(c,t,800,450,s)
       if(fit){

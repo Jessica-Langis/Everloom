@@ -1,4 +1,4 @@
-import {aquaticPainter} from './underwater.mjs'
+import {aquaticPainter,surfacePassage} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
 import {paintNight,driftingClouds} from './moonlight.mjs'
@@ -148,6 +148,7 @@ export function renderer(canvas,art) {
     else original(depth,scene)
     if(!unframed && !scene.tapestryLayer)border(depth,scene,1,span)
   }
+  render.passage=surfacePassage(ctx,art,paintWater)
   render.border=border
   return render
 

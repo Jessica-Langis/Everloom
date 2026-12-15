@@ -12,7 +12,11 @@ export function levels(depth,seconds,wind,rain=0,damp=0) {
     return [.082+.036*surge,.012+.014*surge,0,.004+.009*rain+.017*air]
   }
   if(views[depth]?.art==='panorama')depth=0
-  else if(views[depth]?.territory==='kingdom')depth=2
+  else if(views[depth]?.territory==='kingdom'){
+    const bank=views[depth].id==='kingdom'
+    const rush=.82+.12*Math.sin(seconds*.61)+.06*Math.sin(seconds*1.13)
+    return [bank?.065:.032,.038+.039*wind,.009+.012*wind,(bank?.046:.017)*rush+.056*rain]
+  }
   if(depth===3){
     const [,air,leaves,water]=levels(2,seconds,wind,rain,damp)
     return [0,.6*air,.85*leaves,.55*water]
@@ -29,12 +33,15 @@ export function levels(depth,seconds,wind,rain=0,damp=0) {
 }
 
 export function ambience(button) {
-  let context,master,voices,sleepTimer,enabled=false,last=-1
+  let context,master,muffle,voices,sleepTimer,enabled=false,last=-1
   function setup() {
     context=new AudioContext()
     master=context.createGain()
     master.gain.value=0
-    master.connect(context.destination)
+    muffle=context.createBiquadFilter()
+    muffle.type='lowpass'
+    muffle.frequency.value=18000
+    master.connect(muffle).connect(context.destination)
     voices=[185,560,3200,1650].map((hz,i)=>{
       const source=context.createBufferSource()
       const buffer=context.createBuffer(2,context.sampleRate*(5+i),context.sampleRate)
@@ -86,15 +93,23 @@ export function ambience(button) {
     const sites=scene.environment?.sites
     const liquid=i=>{
       if(!sites)return scene.rain
+      if(views[i]?.territory==='kingdom' && views[i].level>1 && scene.environment.valley)
+        return scene.environment.valley.rain
       const {rain,snow}=sites[views[i]?.climate??i]
       return rain+snow>0?scene.rain*rain/(rain+snow):0
     }
-    const sample=d=>{
-      const i=Math.floor(d),f=d-i
-      return f?liquid(i)*(1-f)+liquid(i+1)*f:liquid(i)
+    function endpoint(i){
+      const site=views[i]?.territory==='kingdom' && views[i].level>1?scene.environment?.valley:sites?.[views[i]?.climate??i]
+      return levels(i,scene.seconds,site?.wind??scene.wind,liquid(i),site?.damp??scene.damp)
     }
-    const rain=typeof depth==='object'?sample(depth.from)*(1-depth.mix)+sample(depth.to)*depth.mix:sample(depth)
-    const mix=levels(depth,scene.seconds,scene.wind,rain,scene.damp)
+    const a=depth.from??depth,b=depth.to??depth,u=depth.mix??0
+    const mix=endpoint(a)
+    if(a!==b){
+      const end=endpoint(b)
+      for(let i=0;i<mix.length;i++)mix[i]+=(end[i]-mix[i])*u
+    }
+    const cutoff=i=>views[i]?.water?(views[i].water.marine?660:2400):18000
+    muffle.frequency.setTargetAtTime(cutoff(a)**(1-u)*cutoff(b)**u,last,.21)
     voices.forEach((gain,i)=>gain.setTargetAtTime(mix[i],last,.18))
   }
 }

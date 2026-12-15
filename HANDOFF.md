@@ -1,4 +1,18 @@
-# Everloom — Beyond the Visible
+# Everloom — Living Canvas & Geographic Continuity
+
+## Assignment 3 owner review
+
+Eleven targeted checks passed. Chromium opened the packaged ten-view build. Source rendering sampled both directions of the Grove, Spring and Sanctuary routes at 1920 × 1080, plus Kingdom, tournament and overview. Owner TV review, offline restart and endurance testing remain open.
+
+Based on 9b32232. Key 1 is now Western Realm (ID tapestry). Inspect the whole sky on 8, the river and wader on 6 and tent cover, strides and village smoke on 7. No changes to saves, lighting cycle, destinations or framing. The older checkpoints below describe prior builds.
+
+Try 1 → 4 and return for the ten-second ridge approach. Try Down and Up at Grove and Coast for the reversible fourteen-second pond and ocean journeys. Both intermediate paintings are transient. Sound remains opt-in. Inspect the surface angles, stationary hems and timing in daylight and darkness.
+
+The Kingdom and tournament share a delayed weather front. A scheduled meadow bird can reach the tournament rail. Excursions remain seed and time based. The Spring adds a spotted fish and a view of the Grove deer. The Sanctuary adds occasional dolphins, spotted fish, octopuses and crabs.
+
+Production uses ten WebPs in art/journeys. Optional re-extraction uses prepare.py, Pillow and the sibling library. The supplied motion sheets are references. The runtime reuses the existing water and grass systems. Build with python3 engine/build.py . and keep index.html and sw.js together.
+
+## Earlier checkpoint — Beyond the Visible
 
 ## Level 4 owner review
 

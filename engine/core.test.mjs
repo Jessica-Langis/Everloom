@@ -281,7 +281,10 @@ test('every pair is a single trip, including future levels and unrelated landmar
     assert.equal(nav.current,null)
     assert.equal(frame.from,from)
     assert.equal(frame.to,to)
-    assert.equal(frame.aligned,catalog[from].landmark===catalog[to].landmark)
+    const a=catalog[from],b=catalog[to]
+    const route=[a.id,b.id].sort().join('/')
+    const surveyed=['grove/tapestry','grove/overview','coast/grove','ancientSpring/grove','coast/sunkenSanctuary']
+    assert.equal(frame.aligned,surveyed.includes(route)||Boolean(a.landmark && a.landmark===b.landmark))
     let last=0
     while(nav.current===null){
       const f=nav.advance(.1,to)
@@ -378,7 +381,8 @@ test('registered places resolve their parent and preserve the world across camer
   for(const [i,view] of views.entries()){
     if(view.level>1){
       const parent=views.find(v=>v.id===view.parent)
-      assert.equal(parent.level,view.level-1)
+      if(view.id==='sunkenSanctuary')assert.equal(parent.id,'coast')
+      else assert.equal(parent.level,view.level-1)
       assert.equal(parent.territory,view.territory)
     }
     if(view.offset!=null)assert.ok(view.offset+(view.span??800)<=1350)

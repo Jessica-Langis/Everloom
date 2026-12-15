@@ -43,5 +43,15 @@ export const artwork={
   "shoal": "../art/depths/shoal.webp",
   "sunkenSanctuary": "../art/depths/sunkenSanctuary.webp",
   "turtle": "../art/depths/turtle.webp",
-  "caustic": "../art/depths/caustic.webp"
+  "caustic": "../art/depths/caustic.webp",
+  "villageAir": "../art/journeys/villageAir.webp",
+  "wader": "../art/journeys/wader.webp",
+  "waderBank": "../art/journeys/waderBank.webp",
+  "westernSky": "../art/journeys/westernSky.webp",
+  "pondApproach": "../art/journeys/pondApproach.webp",
+  "surfApproach": "../art/journeys/surfApproach.webp",
+  "dolphin": "../art/journeys/dolphin.webp",
+  "octopus": "../art/journeys/octopus.webp",
+  "shoreCrab": "../art/journeys/shoreCrab.webp",
+  "speckle": "../art/journeys/speckle.webp"
 }
