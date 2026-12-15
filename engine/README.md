@@ -1,6 +1,6 @@
 # Everloom · Living environments
 
-The woven coast opens first. The observer can linger when little changes. Tap the painting or press **M** for controls. Select a view, press **1–8** or use **← / →** to take over. **Home** returns to the tapestry. **4** selects Ancient Grove. **5** pans east from the western tapestry. **6** visits Forgotten Kingdom and **7** visits Castle & Tournament Grounds. **8** or **End** fits the whole panorama with letterboxing. **Borders** toggles all frames and remembers the preference locally. **Observe** or **A** resumes autonomous viewing. **Escape** hides the controls. The world keeps moving in manual mode.
+The woven coast opens first. The observer can linger when little changes. Tap the painting or press **M** for controls. Select a view, press **1–8** or use **← / →** to take over. **Home** returns to the tapestry. **4** selects Ancient Grove. **5** pans east from the western tapestry. **6** visits Forgotten Kingdom and **7** visits Castle & Tournament Grounds. **8** or **End** fits the whole panorama with its hem against the painting and soft edge colors outside. **Borders** toggles all frames and remembers the preference locally. **Observe** or **A** resumes autonomous viewing. **Escape** hides the controls. The world keeps moving in manual mode.
 
 [Shared climate and living environment review](ENVIRONMENT.md) covers the current additions to the browser slice.
 

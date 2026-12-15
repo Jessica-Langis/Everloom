@@ -1,10 +1,14 @@
 # Forgotten Kingdom TV candidate
 
-Based on merged 42bd56e. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
+Based on merged fdd27c9. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
 
 Keys 1 and 5 pan between western and eastern stops. Key 8 fits the full panorama. Keys 2–4 cover the coast and its two close views. Keys 6 and 7 cover Golden Valley and the tournament meadow. M opens controls. Borders is a local preference. A resumes observation. See [TV review](engine/TV.md).
 
-## Emerald night borders
+## Whole tapestry frame fit
+
+Key 8 now fits the hem to the painting throughout the zoom. The top and bottom rails keep their thickness. Soft sky and ground colours fill the remaining screen outside the native-aspect panorama. The previous emblem removal is included. Verify the surround on the TV with borders on and off. All 85 tests passed. Chromium checks covered day, night, intermediate spans and borderless viewing. Packaged HTML and worker digest 00024ac972e529a00f63f5496778c98668d029565a2c6cb602f307bf96738003.
+
+## Previous emerald night borders
 
 All six scenes use the shared threadPalette in engine/moonlight.mjs. The master hem is continuous without a medallion or decorative stars. Landscape sky, daytime artwork, border controls and saves remain unchanged. The external library was empty in this workspace. The written palette guided the change. Compare against the approved mockups and check muted embroidery at TV distance.
 
