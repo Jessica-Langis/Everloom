@@ -1,6 +1,6 @@
 # Forgotten Homestead · doe study
 
-The owner supplied Everloom Doe Animation Sheet.png in artzip.zip. The original is preserved byte for byte as source.png (SHA-256 583f1534514ede44b381f2f1d9bd87b8713bdf6de0a482a206cf17ffaa02c008). It is independent of the five protected Grove images.
+The owner supplied Everloom Doe Animation Sheet.png in artzip.zip. The original is preserved byte for byte in the sibling library as Shared/Wildlife/Deer originals/source.png (SHA-256 583f1534514ede44b381f2f1d9bd87b8713bdf6de0a482a206cf17ffaa02c008). It is independent of the five protected Grove images.
 
 From the repository root, serve with `python3 -m http.server 8042 --bind 127.0.0.1`. Open /art/doe/review.html and choose grazing (seed 1), passing through (3) or resting under the oak (8). Playback starts 3.1 seconds into each visit, then loops the entire encounter. Choose Replay turn to start 0.8 seconds before the pivot. Pause and scrub or select Detail for a closer view. The study uses the base yard with no weather, rabbit, sound or saved world. In the full application press 3 and wait. Visiting the Homestead never summons the doe.
 

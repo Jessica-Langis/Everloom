@@ -27,7 +27,7 @@ Both sketches look north from above. They compare 16:9 regional framing at the s
 
 ## A · The sheltered fold
 
-![West coast with a river descending from the north and a farm behind the southern ridge](layout-a.svg)
+West coast with a river descending from the north and a farm behind the southern ridge — external library, `World/Master Tapestry/Layout studies/layout-a.svg`
 
 Start with the hooked headland above the sandy cove. Follow the widening mouth inland to the bridge. The old pass road crosses here, then disappears into long grass. A broken line of fence posts gives away the farm before the roof does. Keep the eastern pasture quiet enough to see a herd emerge from behind the near ridge.
 
@@ -37,7 +37,7 @@ Start with the hooked headland above the sandy cove. Follow the widening mouth i
 
 ## B · The open bay
 
-![Southern bay with an eastern river inlet and a farm on the eastern shoulder](layout-b.svg)
+Southern bay with an eastern river inlet and a farm on the eastern shoulder — external library, `World/Master Tapestry/Layout studies/layout-b.svg`
 
 Begin at the sand crescent west of the mouth. Birds can disappear behind a low spit and return over the flats. The river bends almost level at the mill before turning toward the sea. Across the bridge the lane runs east to an exposed roof. The ridge hides the orchard wall and the hollow behind it.
 

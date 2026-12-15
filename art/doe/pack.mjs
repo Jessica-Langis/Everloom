@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process'
 import {writeFileSync} from 'node:fs'
 import {doeCells} from './cells.mjs'
 
-const source=execFileSync('ffmpeg',['-v','error','-i','art/doe/source.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:8000000})
+const source=execFileSync('ffmpeg',['-v','error','-i','../Everloom Art Library/Shared/Wildlife/Deer originals/source.png','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:8000000})
 if(source.length!==1774*887*4)throw Error('Unexpected sheet dimensions')
 const width=120*doeCells.length
 const atlas=Buffer.alloc(width*100*4)

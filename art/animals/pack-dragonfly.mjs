@@ -2,7 +2,7 @@
 // nature sheet is opaque. Keep the perch and painted backdrop out.
 import {execFileSync} from 'node:child_process'
 import {writeFileSync} from 'node:fs'
-const source=execFileSync('ffmpeg',['-v','error','-i','art/animals/Dragonfly Animation Sheet in Nature.png',
+const source=execFileSync('ffmpeg',['-v','error','-i','../Everloom Art Library/Shared/Wildlife/Animation sheets/Dragonfly Animation Sheet in Nature.png',
   '-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:7000000})
 if(source.length!==1536*1024*4)throw Error('Unexpected dragonfly sheet')
 const width=120,height=144,atlas=Buffer.alloc(width*height*4)

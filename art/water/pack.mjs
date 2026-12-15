@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const raw=['Coastal Ocean','Grove Water'].map(name=>execFileSync('ffmpeg',
-  ['-loglevel','error','-i','Everloom '+name+' Animation Sheet.png','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:8000000}))
+  ['-loglevel','error','-i','../../../Everloom Art Library/Shared/Water/Animation sheets/Everloom '+name+' Animation Sheet.png','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:8000000}))
 // source, left/right panel boundaries, count, vertical crop, horizontal inset
 const rows=[
  [0,31,1746,16,165,222,7], // rolling ridges

@@ -1,4 +1,8 @@
 # Forgotten Kingdom TV candidate
+## Artwork cleanup
+
+From 368b8e8, 43 production images remain tracked. The [library guide](art/LIBRARY.md) describes how to populate the sibling directory with the 61 archived originals and studies. An isolated build without Git or the library reproduced index.html and sw.js byte for byte. Runtime, save format and deployment files are unchanged.
+
 
 Based on merged 0947b87. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
 
