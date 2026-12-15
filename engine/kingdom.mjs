@@ -105,6 +105,16 @@ export function framePainter(c,art){
   // never a scene snapshot. Preserve native thread detail at 1080p.
   const slots=[]
   function mask(name){
+    // Hidden-world rails were isolated during asset preparation.
+    if(name==='springTrim'||name==='reefTrim'){
+      const tile=document.createElement('canvas')
+      tile.width=c.canvas.width
+      tile.height=c.canvas.height
+      const g=tile.getContext('2d')
+      g.filter='saturate(58%) contrast(85%) brightness(79%)'
+      g.drawImage(art[name],0,0,tile.width,tile.height)
+      return tile
+    }
     const cloth=name==='hem'?document.createElement('canvas'):openMat(art[name],name==='groveFrame')
     if(name==='hem'){
       cloth.width=art.coast.width

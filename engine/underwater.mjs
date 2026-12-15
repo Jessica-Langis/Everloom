@@ -23,6 +23,11 @@ export function aquaticVisit({salt,interval=140,chance=.8,group=1,night=.32}){
   })
 }
 
+export function swimStrip(sheet,w,h,count,ms){
+  const frames=Array.from({length:count},(_,i)=>[i*w,0,w,h,i*w+w/2,h/2,ms])
+  return {sheet,frames}
+}
+
 export function aquaticSchool(art,profile){
   const {sheet,frames,size,lane:[x0,y0,x1,y1],life}=profile
   const clip=wildlifeClip(art[sheet],frames)
@@ -33,7 +38,7 @@ export function aquaticSchool(art,profile){
     const {reverse,progress,elapsed,phase,depth,count}=visit
     const dir=reverse?-1:1,span=x1-x0
     const centre=reverse?x1-progress*span:x0+progress*span
-    const wave=elapsed*.38+phase
+    const wave=elapsed*(profile.size>60?.15:.38)+phase
     const window=Math.sin(Math.PI*progress)
     c.save()
     if(water)c.clip(water)
@@ -42,7 +47,10 @@ export function aquaticSchool(art,profile){
       const loose=.67+.24*Math.cos(wave*.58+angle)
       const x=centre+window*(size*loose*(i%4-1.5)+current*3)
       const z=depth+.11*Math.sin(wave*.64+angle)+.07*Math.sin(angle+wave*1.3)
-      const y=y0+(y1-y0)*z
+      const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
+      const forage=visit.linger?size*.24*window**6:0
+      const y=y0+(y1-y0)*z+forage+pulse
+      if(x+size<50 || x-size>750)continue
       const scale=size/frames[0][2]*(.65+.32*z+.08*Math.sin(angle))
       c.save()
       c.translate(x,y)
@@ -50,7 +58,17 @@ export function aquaticSchool(art,profile){
       c.rotate(.11*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       c.globalAlpha=.6+.36*z
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
-      clip.draw(c,(ms+clip.duration)%clip.duration,0,0,scale)
+      const time=ms%clip.duration
+      const step=frames[0][6],f=(time%step)/step
+      // Blend near the pose boundary without changing the excursion clock.
+      const blend=Math.max(0,(f-.48)/.52)
+      const opacity=c.globalAlpha
+      c.globalAlpha=opacity*(1-blend*blend)
+      clip.draw(c,time,0,0,scale)
+      if(blend){
+        c.globalAlpha=opacity*blend
+        clip.draw(c,(time+step)%clip.duration,0,0,scale)
+      }
       c.restore()
     }
     c.restore()
@@ -65,16 +83,23 @@ function waterPlant(art,[sheet,x,y,w,h,flex],surface){
   return (c,t,current)=>{
     const phase=x*.14+y*.17
     const sway=reach*(current+.28*Math.sin(.89*t+phase))
-    let last=0
-    for(let i=1;i<=bands;i++){
-      const u=i/bands,dy=h/bands
-      const next=u*u*(sway+.2*reach*Math.sin(1.23*t+phase-3*u))
-      c.save()
-      c.translate(x+next,y-u*h)
-      c.transform(1,0,(last-next)/dy,1,0,0)
-      c.drawImage(image,0,(1-u)*image.height,image.width,image.height/bands,-w/2,0,w,dy)
-      c.restore()
-      last=next
+    // Left and right leaf tips move independently, sharing one rooted base.
+    const split=sheet==='springReeds'||sheet==='springRushes'||sheet==='reefGrass'
+    const sections=split?2:1
+    for(let part=0;part<sections;part++){
+      const leaf=split?.21*reach*Math.sin(1.1*t+phase+part*2):0
+      let last=0
+      for(let i=1;i<=bands;i++){
+        const u=i/bands,dy=h/bands
+        const next=u*u*(sway+leaf+.2*reach*Math.sin(1.23*t+phase-3*u))
+        c.save()
+        c.translate(x+next,y-u*h)
+        c.transform(1,0,(last-next)/dy,1,0,0)
+        c.drawImage(image,part*image.width/sections,(1-u)*image.height,image.width/sections,image.height/bands,
+          -w/2+part*w/sections,0,w/sections,dy+.15)
+        c.restore()
+        last=next
+      }
     }
   }
 }
@@ -108,6 +133,11 @@ export function aquaticPainter(c,art,water,view){
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*s.wind
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    // Keep masks, wildlife and movement in native survey space. Crop the
+    // sewn outer rails evenly and paint them separately in viewport space.
+    c.translate(400,225)
+    c.scale(1.16,1.16)
+    c.translate(-400,-225)
     c.drawImage(bed,0,0,800,450)
     c.save()
     c.globalAlpha=.4+.6*light
@@ -119,7 +149,7 @@ export function aquaticPainter(c,art,water,view){
     if(shore){
       const actors=pondActors(art.pool,s.seed,t,art.frog,art.dragonfly)
       for(const [id,x,y,scale,mask] of shoreSlots){
-        if(!actors[id])continue
+        if(!actors[id] || (id!=='frog' && k.night>.98))continue
         c.save()
         c.clip(mask)
         c.translate(x,y)
@@ -150,10 +180,22 @@ export function aquaticPainter(c,art,water,view){
         c.globalAlpha=.23*light
         marks[0][1]=x+flow*6
         water(c,t*.72,'submerged',null,marks)
+        const [[,cx,cy,w,h]]=marks
+        for(let j=0;j<2;j++){
+          const phase=t*.39+x+j*2.7
+          c.globalAlpha=light*(.10+.06*Math.sin(phase))
+          c.drawImage(art.caustic,cx+w*(j*.35-.56+.09*Math.sin(phase)),
+            cy-h*(.76+.18*Math.cos(phase)),w*.8,h*1.55)
+        }
         c.restore()
       }
     }
     c.restore()
+    if(k.amber){
+      c.globalAlpha=.105*k.amber
+      c.fillStyle='#cf8547'
+      c.fillRect(0,0,800,450)
+    }
     c.fillStyle=marine?'#011329':'#071930'
     c.globalAlpha=k.shade*(.74-.13*k.moon)
     c.fillRect(0,0,800,450)
@@ -188,12 +230,19 @@ export function springDestination(survey){
   const {surface,schools=[]}=survey
   return {
     id:'ancientSpring',label:'Ancient Spring',art:'ancientSpring',parent:'grove',
-    territory:'coast',level:4,climate:3,scale:4.6,anchor:[400,surface],
-    border:'groveFrame',water:{entry:[580,306],...survey},dwell:33,appeal:.39,
-    activity(s,lead=0){
-      const t=s.seconds+lead
-      const passing=schools.some(p=>p.life.sample(s.seed,t)?.end>t+4)
-      return .08*(1-s.sky.shade)*(1-s.rain)+.045*s.damp+(passing?.22:0)
-    }
+    territory:'coast',level:4,climate:3,scale:4.6,anchor:[400,225+(surface-225)*1.16],
+    border:'springTrim',water:{entry:[580,306],...survey},dwell:33,appeal:.39,
+    activity:waterInterest(schools)
+  }
+}
+
+export function waterInterest(schools){
+  return (s,lead=0)=>{
+    const t=s.seconds+lead
+    const passing=schools.some(p=>{
+      const visit=p.life.sample(s.seed,t)
+      return visit && visit.end>t+4 && visit.progress>.12 && visit.progress<.85
+    })
+    return .08*(1-s.sky.shade)*(1-s.rain)+.045*s.damp+(passing?.22:0)
   }
 }

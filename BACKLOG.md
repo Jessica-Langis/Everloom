@@ -9,10 +9,12 @@
 
 ## Assignment 2 — Beyond the Visible
 
-- Obtain Ancient Grove/Hidden World and Ocean/Hidden World under Untamed Coast, plus Shared/Wildlife freshwater and Marine sheets. The cloud archive lacks these sources.
-- First register the split-level Ancient Spring, waterfall, lilies, roots, passage, foreground masks, woodland visitors and surveyed trout and shoal poses. Optional smaller species depend on usable artwork.
-- Then register Sunken Sanctuary beneath the Coast, with ruins, marine embroidery, kelp, coral, reef schools and occasional visitors. Prioritize turtle, ray, dolphin, jellyfish and benthic species. Review larger visitors only with suitable open-water lanes.
-- Verify artwork, night attenuation, current and occlusion at TV scale. No underwater production assets imported yet.
+Both underwater destinations are implemented for owner review.
+
+- Inspect sampled repairs around fish, turtles, foliage and the Spring bank. Check motion at root and arch edges, leaf seams, frog landing, shaft brightness at night, and both slim frames at TV scale.
+- Replace the two sizes of silver fish with distinct freshwater species when approved trout and minnow poses arrive. Assess optional tadpoles, newts, snails and crayfish.
+- Sanctuary has schooling and reef fish, turtles, rays, jellyfish and seahorses. The starfish stays painted. Assess crab, octopus, dolphin and other visitors only with clean aligned poses and suitable habitat. Skip joined silhouettes and fictional creatures.
+- Verify extended TV playback, offline restart and audio balance on the target PC.
 
 ## Earlier ideas
 
