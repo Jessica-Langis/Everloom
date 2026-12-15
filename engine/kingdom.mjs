@@ -177,8 +177,6 @@ export function kingdomPainter(c,art,props,water,herd){
   const bank=paintGrass(1,[[242,284,295,301,4,11,18],[190,237,226,249,4,7,14]])
   const verge=paintGrass(2,[[181,305,303,316,8,10,22],[302,293,358,306,5,8,12]])
   const red=flagStrip(art.standards,223,759,51.4,50,70)
-  const blue=flagStrip(art.standards,1103,262,53.4,52,63)
-  const lion=flagStrip(art.standards,218,381,53.5,52,76)
   function flag(strip,x,y,height,t,wind){
     const w=strip.width/12,h=strip.height
     const i=Math.floor((t*6+x+.7*wind.gust(x)*Math.sin(t*2))%12)
@@ -243,8 +241,6 @@ export function kingdomPainter(c,art,props,water,herd){
       paintHorses(c,art,s,near)
       if(near){
         verge(c,t,800,450,s)
-        flag(blue,351,217,21,t,front)
-        flag(lion,368,288,29,t,front)
         flowers(art.pink,310,386,54,t,front,bloom)
         flowers(art.buttercup,416,412,48,t,front,bloom)
       }else{

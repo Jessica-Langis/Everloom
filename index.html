@@ -5728,7 +5728,7 @@ const valleyDetails={
     sky:[506,32,66,21],
     windows:[[156,216],[174,212],[187,221],[240,210],[514,101],[526,100],[548,112],[584,101],[603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]],
     reflections:[[166,246,5],[255,226,3]],
-    cloth:[[61,180,9,52],[695,188,11,49],[572,102,4,24],[314,295,5,27],
+    cloth:[[572,102,4,24],
       [84,257,6,30],[106,256,5,31],[127,260,9,9],[359,252,12,6],[543,259,10,12],[579,255,8,11],[629,266,6,13]]
   }
 }
@@ -5773,6 +5773,7 @@ function valleyMotion(c,image,place,s,front,width){
     patch(x-w-4,y-h,2*w+8,2*h+2,0,0)
     c.restore()
   }
+  if(place==='tournament')tournamentCloth(c,image,t,front)
   if(place==='panorama')turnSails(c,image,t,front)
   if(place==='kingdom'){
     c.save()
@@ -5972,6 +5973,104 @@ function valleyBoughs(c,image,t,front){
   }
 }
 
+// Native Tournament pixels. Each section traces the two edges of the
+// painted cloth at a distance from its fixed attachment. Poles, rope,
+// crossbars and the spectator canopy are outside the moving sections.
+const tournamentPennants=[
+  // Castle, pavilion, grandstand and the three eastern tents.
+  [1087,5,[[0,124,136],[10,124,136],[23,129,138],[36,130,139],[52,135,143]]],
+  [1282,5,[[0,21,38],[13,21,38],[30,29,39],[43,30,42],[59,36,43]]],
+  [194,6,[[0,369,394],[13,371,393],[31,382,397],[48,384,400],[66,392,404]]],
+  [734,2,[[0,470,478],[10,474,481],[23,479,485]]],
+  [791,5,[[0,440,459],[12,444,460],[30,452,463],[45,454,466],[61,459,469]]],
+  [864,3,[[0,462,478],[14,469,482],[29,475,483],[44,479,485]]],
+  [951,3,[[0,470,483],[12,473,486],[27,478,486],[43,483,489]]],
+  [1097,2,[[0,472,481],[12,477,483],[25,481,487]]],
+  [1204,4,[[0,455,471],[13,459,471],[25,465,472],[41,471,477]]],
+  [1325,2,[[0,485,496],[12,489,498],[22,492,499]]]
+]
+const tournamentBanners=[
+  // Large hanging standards, then the alternating rail colours.
+  [378,6,[[0,110,159],[85,110,159],[116,109,159],[135,109,157]]],
+  [389,6,[[0,1422,1489],[71,1423,1488],[92,1427,1486],[116,1445,1467],[131,1453,1459]]],
+  [610,3,[[0,642,675],[44,642,673],[74,644,671]]],
+  [600,3,[[0,849,876],[42,850,875],[62,852,873]]],
+  [594,2.6,[[0,983,1003],[38,983,1002],[56,984,1000]]],
+  [589,2.3,[[0,1109,1128],[30,1110,1126],[51,1112,1124]]],
+  [581,2,[[0,1202,1218],[30,1203,1217],[47,1205,1216]]],
+  [577,1.6,[[0,1289,1302],[40,1291,1301]]]
+]
+
+// Read the fabric once. Keep a narrow margin of stationary scenery on
+// either side to reveal behind a lifting edge. No full-frame pixel reads.
+function clothTile(image,[anchor,amplitude,sections],hanging){
+  const length=sections.at(-1)[0]
+  const pad=Math.ceil(amplitude)+1
+  const low=Math.min(...sections.map(p=>p[1]))-pad
+  const breadth=Math.max(...sections.map(p=>p[2]))+pad-low+1
+  const x=hanging?low:anchor,y=hanging?anchor:low
+  const tile=document.createElement('canvas')
+  const w=tile.width=hanging?breadth:length
+  const h=tile.height=hanging?length:breadth
+  const g=tile.getContext('2d')
+  g.drawImage(image,x,y,w,h,0,0,w,h)
+  const source=g.getImageData(0,0,w,h).data
+  const buffer=g.createImageData(w,h)
+  const stride=hanging?4:w*4
+  const rows=Array.from({length},(_,i)=>{
+    const j=sections.findIndex(p=>p[0]>i)
+    const [a,l,r]=sections[j-1],[b,L,R]=sections[j]
+    const u=(i-a)/(b-a)
+    return {base:i*(hanging?w*4:4),along:i/length,
+      left:Math.round(l+(L-l)*u)-low,right:Math.round(r+(R-r)*u)-low}
+  })
+  const phase=x*.071+y*.037
+  return (c,t,front)=>{
+    const gust=front.gust(x*800/image.width)
+    const strength=amplitude*Math.min(1,.4+.26*front.strength+.36*gust)
+    const time=phase+t*((hanging?1.8:4.4)+.28*Math.sin(phase))
+    const out=buffer.data
+    for(const {base,along,left,right} of rows){
+      const wave=time-along*(hanging?2.5:6)
+      const bend=along*strength*(.76*Math.sin(wave)+.24*Math.sin(wave*1.82+phase))
+      const shift=Math.floor(bend),mix=bend-shift
+      // Keep folds subtle on the heavier banners. Night lighting follows.
+      const fold=hanging?.052*along*strength/amplitude*Math.cos(wave):0
+      // Only the exposed sliver borrows the neighbouring background.
+      // Interpolate between texels so the tips never snap a whole pixel.
+      for(let j=left-pad+1;j<=right+pad-1;j++){
+        const dest=base+j*stride
+        const pos=j-shift
+        if((j<left || j>right) && (pos<left || pos>right+1)){
+          out[dest+3]=0
+          continue
+        }
+        const a=base+Math.max(left-1,Math.min(right+1,pos))*stride
+        const b=base+Math.max(left-1,Math.min(right+1,pos-1))*stride
+        const light=pos>left && pos<right?1+fold:1
+        for(let ch=0;ch<3;ch++)out[dest+ch]=(source[a+ch]*(1-mix)+source[b+ch]*mix)*light
+        out[dest+3]=255
+      }
+    }
+    g.putImageData(buffer,0,0)
+    c.drawImage(tile,x,y)
+  }
+}
+
+const tournamentTiles=new WeakMap()
+function tournamentCloth(c,image,t,front){
+  let tiles=tournamentTiles.get(image)
+  if(!tiles){
+    tiles=[...tournamentPennants.map(p=>clothTile(image,p,false)),
+      ...tournamentBanners.map(p=>clothTile(image,p,true))]
+    tournamentTiles.set(image,tiles)
+  }
+  c.save()
+  c.scale(800/image.width,450/image.height)
+  for(const paint of tiles)paint(c,t,front)
+  c.restore()
+}
+
 // The owner's RGB frame sheets have solid presentation mats. Remove only
 // the connected centre, retaining dark embroidery and light thread outside.
 function openMat(image,white){
@@ -6140,8 +6239,6 @@ function kingdomPainter(c,art,props,water,herd){
   const bank=paintGrass(1,[[242,284,295,301,4,11,18],[190,237,226,249,4,7,14]])
   const verge=paintGrass(2,[[181,305,303,316,8,10,22],[302,293,358,306,5,8,12]])
   const red=flagStrip(art.standards,223,759,51.4,50,70)
-  const blue=flagStrip(art.standards,1103,262,53.4,52,63)
-  const lion=flagStrip(art.standards,218,381,53.5,52,76)
   function flag(strip,x,y,height,t,wind){
     const w=strip.width/12,h=strip.height
     const i=Math.floor((t*6+x+.7*wind.gust(x)*Math.sin(t*2))%12)
@@ -6206,8 +6303,6 @@ function kingdomPainter(c,art,props,water,herd){
       paintHorses(c,art,s,near)
       if(near){
         verge(c,t,800,450,s)
-        flag(blue,351,217,21,t,front)
-        flag(lion,368,288,29,t,front)
         flowers(art.pink,310,386,54,t,front,bloom)
         flowers(art.buttercup,416,412,48,t,front,bloom)
       }else{
