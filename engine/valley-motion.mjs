@@ -158,13 +158,19 @@ export function valleyLights(c,art,place,s){
       valleyGlow(c,x,y,w,19,'#fa671c',k*.57)
       valleyGlow(c,x,y+18,w*1.4,6,'#ffb153',k*.21)
     }
-    for(const [x,y,torch] of [[75,254,0],[112,255,0],[344,254,0],[546,258,0],[657,266,0],[735,232,1],[268,336,1]]){
+    for(const [pin,y,torch] of [[75,254,0],[112,255,0],[344,254,0],[546,258,0],[657,266,0],[735,232,1],[268,336,1]]){
+      const sway=(.28+.85*s.wind)*Math.sin(t*1.96+pin*.025+.35*Math.sin(t*.8))
+      const x=pin+(torch?0:sway)
       const glow=k*(1-.18*s.rain)*(.84+.1*Math.sin(6*t+x)+.055*Math.sin(11*t+y))
       const phase=t*8+x,frame=Math.floor(phase)%8,mix=phase%1
       c.globalCompositeOperation='source-over'
       for(let i=0;i<2;i++){
         c.globalAlpha=k*(i?mix:(1-mix)/(1-k*mix))
-        c.drawImage(art.lights,(frame+i)%8*110.875,torch?228:0,110.875,torch?215:220,x-4,y-(torch?6:12),8,16)
+        c.save()
+        c.translate(pin,y-(torch?6:12))
+        if(!torch)c.transform(1,0,sway/12,1,0,0)
+        c.drawImage(art.lights,(frame+i)%8*110.875,torch?228:0,110.875,torch?215:220,-4,0,8,16)
+        c.restore()
       }
       c.globalCompositeOperation='lighter'
       valleyGlow(c,x,y,19,20,'#fc7018',glow*.57)
@@ -245,8 +251,22 @@ function paintedWheel(c,image,angle){
     back.beginPath()
     back.ellipse(0,0,48,62,0,0,2*Math.PI)
     back.clip()
-    back.drawImage(image,1453,487,9,17,-49,-65,98,130)
-    back.fillStyle='#100b06a6'
+    // The original wheel is baked into the plate. Borrow the adjacent
+    // shaded blocks and tailrace at native height, under the open spokes.
+    // This layer never rotates. The pier and bearing are restored last.
+    for(let i=0;i<4;i++){
+      back.save()
+      back.translate(-50+25*i+(i%2?25:0),0)
+      back.scale(i%2?-1:1,1)
+      back.drawImage(image,1377,467+i%2*5,25,112,0,-66,25,112)
+      back.restore()
+    }
+    back.drawImage(image,1355,575,47,21,-50,46,100,21)
+    const shadow=back.createRadialGradient(0,3,5,0,0,61)
+    shadow.addColorStop(0,'#23170dd4')
+    shadow.addColorStop(.56,'#190e08a0')
+    shadow.addColorStop(1,'#100b06db')
+    back.fillStyle=shadow
     back.fillRect(-50,-66,100,132)
     parts={back:back.canvas,rim:rim.canvas}
     wheelParts.set(image,parts)
@@ -425,7 +445,7 @@ function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
     const gust=front.gust(worldX)
     const power=Math.min(1,.48+.28*front.strength+.32*gust)
     const rate=(rooted?1.36:hanging?1.85:4.4)+.26*Math.sin(phase)
-    const pose=(phase+t*rate+.38*gust+.23*Math.sin(t*.83+phase))*6/Math.PI
+    const pose=(phase+t*rate+.45*gust+.23*Math.sin(t*.83+phase)+.12*Math.sin(t*1.7-worldX*.013))*6/Math.PI
     const i=Math.floor(pose),f=pose-i
     const alpha=c.globalAlpha
     // Blend adjacent poses over the stationary painting in calm weather.

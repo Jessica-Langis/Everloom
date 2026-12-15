@@ -1,21 +1,33 @@
 // Measurements in the 800 × 450 survey of the original 1674 × 939 painting.
-import {aquaticVisit,springDestination,swimStrip} from './underwater.mjs'
+import {aquaticVisit,springDestination,swimStrip,boardStrip} from './underwater.mjs'
 
 export function ancientSpringSurvey(){
   const minnows=swimStrip('dace',112,56,12,85)
-  const trout=swimStrip('speckle',108,46,5,172)
+  const trout=boardStrip(0,7,143,48,17)
   const schools=[]
   schools.push({
-    ...minnows,life:aquaticVisit({salt:6301,interval:83,group:8,chance:.94}),
+    ...minnows,life:aquaticVisit({salt:6301,interval:83,group:6,chance:.94}),
     size:19,lane:[86,220,566,305],
     // Swim through the central opening behind the diagonal roots.
     openWater:'M174 205L153 249L208 278L233 314L425 316L451 277L497 231L534 207Z'
   })
   schools.push({
-    ...trout,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.73}),
+    ...trout,upstream:true,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.73}),
     size:43,lane:[52,231,816,311],
     openWater:'M177 204L145 250L198 280L235 314L412 317L457 267L508 228L533 209Z M556 280Q604 207 651 262L647 294L614 310L575 297Z M698 230L740 243L715 308L678 320L694 281Z'
   })
+  // One small visitor at most, always entering behind a root or rock.
+  schools.push({life:aquaticVisit({salt:6441,interval:128,chance:.75,group:3,night:.7}),
+    alternates:[
+      {...boardStrip(1,4,164,30,11),size:7,lane:[137,211,312,243],
+        openWater:'M173 208L267 209L227 249L155 243Z'},
+      {...boardStrip(2,6,190,42,16),size:16,lane:[314,316,495,363],limit:1,
+        openWater:'M367 292H457V373L373 369Z'},
+      {...boardStrip(3,6,263,45,21,true),size:13,lane:[329,359,482,368],limit:1,
+        bed:[376,365,365,355],openWater:'M365 325H452V387H365Z'},
+      {...boardStrip(4,6,880,33,19,true),size:7,lane:[377,398,437,399],limit:1,
+        bed:[403,397,398,400],openWater:'M393 376H426V408H393Z'}
+    ]})
   return springDestination({
     surface:197,schools,
     waterMarks:[

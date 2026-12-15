@@ -1,4 +1,4 @@
-import {aquaticVisit,swimStrip,waterInterest} from './underwater.mjs'
+import {aquaticVisit,swimStrip,waterInterest,boardStrip} from './underwater.mjs'
 
 export function sunkenSanctuary(){
   // The school passes behind the columns. Larger visitors cross in front
@@ -9,15 +9,20 @@ export function sunkenSanctuary(){
   function visit(strip,salt,interval,chance,size,lane,openWater,group=1,night=.3,passage=interval){
     return {...strip,size,lane,openWater,life:aquaticVisit({salt,interval,chance,group,night,passage})}
   }
+  const distant='M184 57H633L579 103L559 149H454L393 176L217 144Z'
+  const dolphin={...swimStrip('dolphin',72,56,4,220),size:60,lane:[84,75,741,118],openWater:channel,glide:true}
+  const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[103,103,718,147],openWater:distant,glide:true,haze:.69}
+  const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[65,80,757,116],openWater:distant,glide:true,haze:.51}
   const schools=[
-    visit(swimStrip('dolphin',72,56,4,220),7315,292,.42,60,[84,75,741,118],channel,1,.25,42),
+    {life:aquaticVisit({salt:7315,interval:292,chance:.42,group:2,night:.25,passage:72}),
+      alternates:[dolphin,dolphin,dolphin,dolphin,dolphin,shark,shark,whale]},
     visit(swimStrip('speckle',108,46,5,132),7316,117,.62,21,[90,166,710,247],reef,3),
     {...visit(swimStrip('octopus',112,57,5,300),7317,184,.55,30,[342,307,561,312],
       'M378 262H503L517 305L482 328H396Z',1,.92),bed:[318,302,312,306]},
     {...visit(swimStrip('shoreCrab',78,51,5,137),7318,131,.74,14,[400,376,603,376],
-      'M427 336H549L565 371L554 389H442Z',1,.89),bed:[376,388,375,366]},
+      'M427 336H549L565 371L554 389H442Z',1,.89),sideways:true,bed:[376,388,375,366]},
 
-    visit(swimStrip('shoal',72,28,8,107),7183,86,.96,18,[102,92,719,192],ruins,11),
+    visit(swimStrip('shoal',72,28,8,107),7183,86,.96,18,[102,92,719,192],ruins,9),
     visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[111,206,702,272],reef,5),
     visit(swimStrip('reefFish',64,49,8,164),7185,132,.8,15,[99,235,684,284],reef,4),
     visit(swimStrip('turtle',176,100,8,280),7200,251,.58,85,[51,117,758,193],channel),

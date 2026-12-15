@@ -1,5 +1,7 @@
 import {meadowHorses} from './horses.mjs'
-import {bankVisit} from './kingdom-life.mjs'
+import {smallVisits} from './small-visits.mjs'
+import {views} from './destinations.mjs'
+import {bankVisit,waderVisit,wingVisit} from './kingdom-life.mjs'
 import {hillHerd} from '../art/doe/herd.mjs'
 import {yardDoe,yardCompanion} from '../art/doe/visit.mjs'
 import {yardBird} from '../art/bird/visit.mjs'
@@ -31,8 +33,36 @@ export function encounterAt(id,seed,at){
       }
     }
   }
+  const site=id==='tapestry'||id==='overview'?'panorama':id
+  if(smallVisits[site])read(smallVisits[site],a=>{
+    const focus=a.start+(a.end-a.start)*.5
+    moment(focus-1.7,focus+1.8,a.kind==='kingfisher'?.12:.075)
+  })
+  if(id==='kingdom'){
+    const heron=waderVisit(seed,at)
+    const strike=heron.start+heron.strike
+    if(heron.fishing)moment(strike-3,strike+2.5,.23)
+    moment(heron.start+196,heron.start+201,.12)
+  }
+  const water=views.find(v=>v.id===id)?.water
+  if(water)for(const school of water.schools){
+    read(school.life,a=>{
+      const options=school.alternates
+      const visitor=options?options[Math.floor(a.phase/(2*Math.PI)*options.length)]:school
+      const focus=a.start+(a.end-a.start)*.5
+      const weight=visitor.glide?(visitor.limit===1?.27:a.count>1?.2:.14):visitor.bed?.1:.055
+      moment(focus-3,focus+4,weight)
+    })
+  }
   if(id==='kingdom' || id==='tournament'){
+    if(wingVisit({seed},at)){
+      const wings=poolLife.butterfly.sample((seed^1039)>>>0,at)
+      const mid=(wings.start+wings.end)/2
+      moment(mid-1.4,mid+1.4,.095)
+    }
     read(meadowHorses,a=>{
+      if(a.social && a.gait==='graze')moment(a.start+1,a.start+6,.25)
+      if(a.gait==='turn')moment(a.start-.5,a.end,.17)
       if(a.from===0 || a.to===0)return
       moment(a.start,a.end,a.social?.22:a.gait==='rest'?.06:.13)
     })
@@ -86,6 +116,7 @@ export function encounterAt(id,seed,at){
       if(a.dip)moment(mid-.7,mid+1.5,.08)
     })
     read(red,a=>{
+      if(a.limb && a.travel===1)moment(a.start,a.end+1,.1)
       if(a.bury||a.gather||a.bound&&a.travel)moment(a.start,a.end+.55,.12)
     })
   }

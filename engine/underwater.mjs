@@ -1,5 +1,7 @@
+import {rampCoast} from './heron.mjs'
 import {excursionEngine} from './behavior.mjs'
 import {visibleNight,skyHash} from './night.mjs'
+import {blendPoses} from './horses.mjs'
 import {wildlifeClip} from './wildlife-clip.mjs'
 import {pondActors} from '../art/grove/pool.mjs'
 
@@ -28,52 +30,92 @@ export function swimStrip(sheet,w,h,count,ms){
   return {sheet,frames}
 }
 
+// Reuse one excursion slot for alternate visitors. Select once for the
+// entire passage, even if the observer leaves and comes back later.
+export function boardStrip(row,count,ms,width,height,base=false){
+  const y=64*row+(base?62-height:Math.floor((64-height)/2))
+  return {sheet:'visiting',frames:Array.from({length:count},(_,i)=>{
+    const x=i*64+Math.floor((64-width)/2)
+    return [x,y,width,height,x+width/2,y+height/2,ms]
+  })}
+}
 export function aquaticSchool(art,profile){
+  if(profile.alternates){
+    const choices=profile.alternates.map(p=>aquaticSchool(art,{...p,life:profile.life}))
+    return (c,s,current)=>{
+      const a=profile.life.sample(s.seed,s.seconds)
+      if(a)choices[Math.floor(a.phase/(Math.PI*2)*choices.length)](c,s,current,a)
+    }
+  }
   const {sheet,frames,size,lane:[x0,y0,x1,y1],life}=profile
   const clip=wildlifeClip(art[sheet],frames)
   const water=profile.openWater?new Path2D(profile.openWater):null
-  return (c,s,current)=>{
-    const visit=life.sample(s.seed,s.seconds)
+  return (c,s,current,visit=life.sample(s.seed,s.seconds))=>{
     if(!visit)return
-    const {reverse,progress,elapsed,phase,depth,count}=visit
+    const {elapsed,phase,depth,u}=visit
+    const reverse=profile.upstream?true:visit.reverse
+    const count=Math.min(visit.count,profile.limit??12)
+    // Creep between two rests. Anchor both feet and the animation clock
+    // through each pause, instead of sliding a cycling sprite along a rock.
+    const progress=profile.bed?
+      .32*rampCoast(u/.26)+.36*rampCoast((u-.36)/.29)+.32*rampCoast((u-.75)/.25):
+      profile.glide?u:visit.progress
     const dir=reverse?-1:1,span=x1-x0
     const centre=reverse?x1-progress*span:x0+progress*span
-    const wave=elapsed*(profile.size>60?.15:.38)+phase
+    const wave=elapsed*(profile.glide?.15:.38)+phase
     const window=Math.sin(Math.PI*progress)
     c.save()
     if(water)c.clip(water)
     for(let i=0;i<count;i++){
       const angle=i*2.4+phase
-      const loose=.67+.24*Math.cos(wave*.58+angle)
-      const x=centre+window*(size*loose*(i%4-1.5)+current*3)
-      const z=depth+.11*Math.sin(wave*.64+angle)+.07*Math.sin(angle+wave*1.3)
+      const loose=.78+.36*Math.cos(wave*.58+angle)+.28*Math.sin(wave*.26)
+      const spacing=profile.glide?1.12:loose
+      const x=centre+(profile.bed?0:window*(size*spacing*(count===1?0:i%4-(Math.min(count,4)-1)/2)+current*3))
+      const z=profile.bed?depth:depth+.11*Math.sin(wave*.64+angle)+.07*Math.sin(angle+wave*1.3)
       const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
-      const forage=visit.linger?size*.24*window**6:0
+      const forage=visit.linger && !profile.glide?size*.24*window**6:0
       let y=y0+(y1-y0)*z+forage+pulse
+      const scale=size/frames[0][2]*(.65+.32*z+.08*Math.sin(angle))
       if(profile.bed){
         const p=Math.max(0,Math.min(2.999,3*(x-x0)/span)),j=Math.floor(p)
-        y=profile.bed[j]+(profile.bed[j+1]-profile.bed[j])*(p-j)-size*.22
+        y=profile.bed[j]+(profile.bed[j+1]-profile.bed[j])*(p-j)-scale*(frames[0][3]/2-1)
       }
       if(x+size<50 || x-size>750)continue
-      const scale=size/frames[0][2]*(.65+.32*z+.08*Math.sin(angle))
       c.save()
       c.translate(x,y)
-      c.scale(dir,1)
-      if(!profile.bed)c.rotate(.11*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
-      c.globalAlpha=.6+.36*z
+      c.scale(profile.sideways?1:dir,1)
+      if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
+      const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
+      c.globalAlpha=(.6+.36*z-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Bottom dwellers slow their limb cycle while resting on the shelf.
-      const time=(profile.bed?progress*(visit.end-visit.start)*1000:ms)%clip.duration
+      const time=(profile.bed?progress*(visit.end-visit.start)*1000+(sheet==='octopus'?elapsed*110:0):ms)%clip.duration
       const step=frames[0][6],f=(time%step)/step
-      // Blend near the pose boundary without changing the excursion clock.
-      const blend=Math.max(0,(f-.48)/.52)
-      const opacity=c.globalAlpha
-      c.globalAlpha=opacity*(1-blend*blend)
-      clip.draw(c,time,0,0,scale)
-      if(blend){
-        c.globalAlpha=opacity*blend
-        clip.draw(c,(time+step)%clip.duration,0,0,scale)
-      }
+      // Premultiplied mixing keeps the silhouette opaque through a beat.
+      // Small schooling fish use the native cells without a scratch pass.
+      if(profile.glide && profile.sheet==='visiting'){
+        // Keep the head on course and pass a shallow beat down the tail.
+        const [sx,sy,w,h]=frames[Math.floor(time/step)]
+        const length=w*scale,high=h*scale
+        const beat=elapsed*(size>90?1.1:2.4)+phase
+        let last=0
+        for(let part=0;part<5;part++){
+          const v=(part+1)/5
+          const dy=v*v*high*.14*Math.sin(beat-v*2.5)
+          c.save()
+          c.translate(length*(.5-part/5),last)
+          c.transform(1,(last-dy)*5/length,0,1,0,0)
+          c.drawImage(art.visiting,sx+(4-part)*w/5,sy,w/5,h,-length/5,-high/2,length/5+.08,high)
+          c.restore()
+          last=dy
+        }
+      }else if(size>20 && f>.5){
+        const unit=frames[0][2]*scale/40
+        c.scale(unit,unit)
+        c.translate(0,32)
+        blendPoses(c,Math.floor(time/step)+2*f-1,frames.length,
+          (g,j)=>clip.draw(g,j*step,0,-32,40/frames[0][2]))
+      }else clip.draw(c,time,0,0,scale)
       c.restore()
     }
     c.restore()

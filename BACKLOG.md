@@ -7,10 +7,16 @@
 3. **A World That Remembers** — environmental memory, seasonal ecology, lasting weather consequences and gradual recovery.
 4. **Beyond the Familiar** — Ancient Spring, Sunken Sanctuary, hidden worlds, Kingdom landmarks, Echoes of Time and Western Frontier.
 
+## Assignment 4 — owner review
+
+- Review scale changes between the five usable turn angles per coat and the larger side poses. For all coats request transparent matching profiles, 12–16 unique walk and trot poses with planted-foot markers and fixed shoulder height, side-to-front quarter turns and continuous lowering and raising of the head. Bay and chestnut still need distinct trot and reclining poses. Keep palomino rest and trot.
+- Check the heron step, beak contact, frontal turn, feet and shoreline repair. Request a single-scale transparent strip with planted foot coordinates, intermediate neck extensions, preen and braking wing poses without grass. Coastal heron retains its established animation.
+- Check microfauna scale, slow snail contact, octopus concealment, crab stops and distant shark and whale beats. The board gives little tail variation. Request separated broadside humpback and shark sequences with full flukes and a registered head, plus a true lateral newt swimming cycle. Further reef and bottom species, coastal offshore passes, extra tournament visitors, drinking deer and shutters await suitable art or masks.
+- Inspect the stationary masonry and water sampled behind the wheel for repetition. An unobstructed mill wall and tailrace plate would permit exact background recovery.
+
 ## Assignment 3 — visual acceptance
 
 - Check upper sky join, willow tips, ivy, bridge reflections, foam, the repaired heron rock and chimney origins on the television. Test both directions through the new water perspectives.
-- Inspect horse foot contact, tent edge, follower spacing and turns. Current coats lack true pivot poses. Request consistent transparent side views with a fixed shoulder and hoof baseline, 12–16 walk and trot poses per coat, planted-foot markers, head-down transitions and a three-quarter turn sequence. The wader also needs a multi-step walk and a turn into takeoff.
 - Extend cross-habitat itineraries beyond the rail bird. Dedicated wildlife call recordings, broader storm propagation and a global review of wildlife cover remain open. Review shelf contact and dolphin silhouettes before adding sharks or whales.
 - Retain the supplied grass, coastal and Grove motion boards outside Git.
 
@@ -19,7 +25,7 @@
 Both underwater destinations are implemented for owner review.
 
 - Inspect sampled repairs around fish, turtles, foliage and the Spring bank. Check motion at root and arch edges, leaf seams, frog landing, shaft brightness at night, and both slim frames at TV scale.
-- The spotted fish uses the shared underwater sheet. Review dedicated freshwater trout and minnow poses when available. Assess optional tadpoles, newts, snails and crayfish.
+- Spring trout and small stream visitors now use the Living Canvas board. The smaller schooling fish retain the existing painted source.
 - Sanctuary has schooling and reef fish, turtles, rays, jellyfish and seahorses. The starfish stays painted. Crab, octopus and dolphin visits were added in Assignment 3. Skip joined silhouettes and fictional creatures.
 - Verify extended TV playback, offline restart and audio balance on the target PC.
 
@@ -46,9 +52,8 @@ See [Living world inventory and development checkpoints](art/EXPANSION.md) for t
 - Verify the new dark-only owl timing and occasional daylight fox visits at TV scale. Preserve deterministic encounters and the separation of resident schedules.
 
 ## Forgotten Kingdom acceptance
-- Deferred waterwheel refinement — cut out the solid black triangles between the Golden Valley waterwheel spokes so the stationary mill background shows faintly through the gaps. Retain natural shadow, solid wooden spokes and rim, and the fixed stone support.
 
-- Review the Golden Valley crop, painted animals, castle flags, coastal corner joins, windmill pivot and horse strides at television scale. Check the meadow repair at TV scale. The painted heron remains in the original position.
+- Review the Golden Valley crop, painted animals, castle flags, coastal corner joins, windmill pivot and horse strides at television scale. Check the meadow repair at TV scale. The heron now visits the original rock independently.
 - Refine transitions into paired and resting poses, independent tail and head movement, and rail masking. Review image-based cloth motion and smoke against the original references. Assess the wider master and the contrast of local lights during dusk.
 - Deferred destinations include Riverside Village, Royal Watermill, Royal Crossing, Mountain Falls, Royal Gardens and Ancient Sanctuary. Western Frontier is outside this release. Human activity, historical tournaments and settlement development remain deferred.
 - Prosperity is metadata only. Future Wilderness, Construction, Decline, Silence and Renewal artwork must retain geographic anchors. Era selection must remain independent of seasons, visible light and save age.
