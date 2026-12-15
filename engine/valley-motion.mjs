@@ -14,7 +14,6 @@ const valleyDetails={
     sky:[450,43,61,18],
     windows:[[92,214],[127,214],[147,219],[158,182],[186,211],[214,216],[579,114],[591,92],[609,95],[633,107],[652,74],[663,58],[674,54],[690,92],[728,102],[710,211],[710,237]],
     reflections:[[190,281,8],[470,315,17],[508,324,24],[549,310,12],[663,349,12]],
-    cloth:[[665,93,6,27],[505,247,6,22],[485,193,3,19],[323,198,3,16]]
   },
   tournament:{
     smoke:[[205,183],[240,187]],
@@ -41,7 +40,7 @@ function valleyGlow(c,x,y,w,h,color,alpha){
   c.restore()
 }
 
-export function valleyMotion(c,image,place,s,front,width){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span){
   const {smoke,leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   function patch(x,y,w,h,dx,dy){
@@ -67,7 +66,7 @@ export function valleyMotion(c,image,place,s,front,width){
     patch(x-w-4,y-h,2*w+8,2*h+2,0,0)
     c.restore()
   }
-  if(place==='tournament')tournamentCloth(c,image,t,front)
+  valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama')turnSails(c,image,t,front)
   if(place==='kingdom'){
     c.save()
@@ -297,14 +296,15 @@ const tournamentBanners=[
 
 // Read the fabric once. Keep a narrow margin of stationary scenery on
 // either side to reveal behind a lifting edge. No full-frame pixel reads.
-function clothTile(image,[anchor,amplitude,sections],hanging){
+function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
   const length=sections.at(-1)[0]
   const pad=Math.ceil(amplitude)+1
   const low=Math.min(...sections.map(p=>p[1]))-pad
   const breadth=Math.max(...sections.map(p=>p[2]))+pad-low+1
   const x=hanging?low:anchor,y=hanging?anchor:low
   const tile=document.createElement('canvas')
-  const w=tile.width=hanging?breadth:length
+  const w=hanging?breadth:length
+  tile.width=12*w
   const h=tile.height=hanging?length:breadth
   const g=tile.getContext('2d')
   g.drawImage(image,x,y,w,h,0,0,w,h)
@@ -319,17 +319,18 @@ function clothTile(image,[anchor,amplitude,sections],hanging){
       left:Math.round(l+(L-l)*u)-low,right:Math.round(r+(R-r)*u)-low}
   })
   const phase=x*.071+y*.037
-  return (c,t,front)=>{
-    const gust=front.gust(x*800/image.width)
-    const strength=amplitude*Math.min(1,.4+.26*front.strength+.36*gust)
-    const time=phase+t*((hanging?1.8:4.4)+.28*Math.sin(phase))
+  // Bake all twelve poses once. Borrow only fold shading from the guide
+  // so its poles, colours and printed symbols never replace painted details.
+  for(let frame=0;frame<12;frame++){
+    const time=frame*Math.PI/6
     const out=buffer.data
-    for(const {base,along,left,right} of rows){
-      const wave=time-along*(hanging?2.5:6)
-      const bend=along*strength*(.76*Math.sin(wave)+.24*Math.sin(wave*1.82+phase))
+    for(const {base,along:u,left,right} of rows){
+      const along=rooted?(1-u)**2:u
+      const wave=time-along*(rooted?.55:hanging?2.5:6)
+      const bend=along*amplitude*(.76*Math.sin(wave)+.24*Math.sin(wave*2+phase))
       const shift=Math.floor(bend),mix=bend-shift
       // Keep folds subtle on the heavier banners. Night lighting follows.
-      const fold=hanging?.052*along*strength/amplitude*Math.cos(wave):0
+      const fold=rooted?0:.04*along*Math.cos(wave)
       // Only the exposed sliver borrows the neighbouring background.
       // Interpolate between texels so the tips never snap a whole pixel.
       for(let j=left-pad+1;j<=right+pad-1;j++){
@@ -341,26 +342,103 @@ function clothTile(image,[anchor,amplitude,sections],hanging){
         }
         const a=base+Math.max(left-1,Math.min(right+1,pos))*stride
         const b=base+Math.max(left-1,Math.min(right+1,pos-1))*stride
-        const light=pos>left && pos<right?1+fold:1
+        let light=1
+        if(sheet && pos>left && pos<right){
+          const v=(pos-left)/(right-left)
+          const col=Math.floor((hanging?v:u)*sheet.w)
+          const row=Math.floor((hanging?u:v)*sheet.h)
+          const k=4*((12*row+frame)*sheet.w+col)
+          const d=sheet.data
+          light+=fold+along*d[k+3]/255*((d[k]+d[k+1]+d[k+2])/765-.35)*.12
+        }
         for(let ch=0;ch<3;ch++)out[dest+ch]=(source[a+ch]*(1-mix)+source[b+ch]*mix)*light
         out[dest+3]=255
       }
     }
-    g.putImageData(buffer,0,0)
-    c.drawImage(tile,x,y)
+    g.putImageData(buffer,frame*w,0)
+  }
+  return (c,t,front,worldX)=>{
+    const gust=front.gust(worldX)
+    const power=Math.min(1,.48+.28*front.strength+.32*gust)
+    const rate=(rooted?1.36:hanging?1.85:4.4)+.26*Math.sin(phase)
+    const pose=(phase+t*rate+.38*gust+.23*Math.sin(t*.83+phase))*6/Math.PI
+    const i=Math.floor(pose),f=pose-i
+    const alpha=c.globalAlpha
+    // Blend adjacent poses over the stationary painting in calm weather.
+    c.globalAlpha=alpha*power*(1-f)/(1-power*f)
+    c.drawImage(tile,i%12*w,0,w,h,x,y,w,h)
+    c.globalAlpha=alpha*power*f
+    c.drawImage(tile,(i+1)%12*w,0,w,h,x,y,w,h)
+    c.globalAlpha=alpha
   }
 }
 
-const tournamentTiles=new WeakMap()
-function tournamentCloth(c,image,t,front){
-  let tiles=tournamentTiles.get(image)
+// Native painting coordinates. Each section follows a free edge away
+// from the pole or crossbar. Foliage is measured from tip down to root.
+function valleyPennant(x,y,w,h,drop,blue=false){
+  return [x,Math.min(2.4,w*.075),[[0,y,y+h],[w*.43,y+drop*.45,y+h+drop*.5],
+    [w,y+drop,y+drop+h*.54]],blue?'blue':'red']
+}
+function valleyTip(x,y,r,h,lean=0){
+  return [y,Math.min(2.6,h*.031),[[0,x-1,x+1],[h*.48,x+lean*.48-r*.74,x+lean*.48+r*.74],
+    [h,x+lean-r,x+lean+r]]]
+}
+const valleyFabric={
+  panorama:{
+    flags:[[1662,133,12,3,2],[1604,155,11,3,1],[1719,152,11,3,2],[1791,274,12,3,1]].map(a=>valleyPennant(...a)),
+    banners:[[280,1,[[0,1757,1766],[24,1757,1765]]]],
+    tips:[[1791,191,4,38],[1822,199,5,37],[1559,190,4,39]].map(a=>valleyTip(...a))
+  },
+  kingdom:{
+    flags:[[1236,123,25,9,7,true],[1393,56,27,10,11,true],[1537,131,24,8,9],
+      [1107,197,15,6,6],[769,396,16,6,6],[795,393,20,8,7,true],
+      [898,407,13,5,4],[919,406,12,5,3],[1111,383,14,6,3],[1139,378,23,8,7]].map(a=>valleyPennant(...a)),
+    banners:[
+      [191,2,[[0,1376,1401],[51,1376,1402],[63,1388,1391]]],
+      [415,1.7,[[0,665,680],[43,665,680]]],
+      [396,1.7,[[0,836,851],[46,836,851]]],
+      [397,2,[[0,1008,1026],[56,1008,1026]]],
+      [393,2,[[0,1074,1091],[54,1074,1091]]],
+      [518,2.2,[[0,1043,1069],[42,1044,1069],[56,1055,1059]]]
+    ],
+    tips:[[1067,216,6,50],[1080,205,6,55],[1121,180,6,57],[1139,178,7,61],
+      [714,679,3,63,-20],[732,695,3,66,-18],[768,710,3,57,8],
+      [813,679,3,82,-22],[836,697,3,69,-27]].map(a=>valleyTip(...a))
+  },
+  tournament:{
+    flags:tournamentPennants,banners:tournamentBanners,
+    tips:[[904,267,6,39],[965,256,7,42]].map(a=>valleyTip(...a))
+  }
+}
+
+const valleyTileCache=new WeakMap()
+function valleyTiles(c,image,place,t,front,width,folds,offset,span){
+  const scale=width/image.width
+  if(place==='panorama' && offset+span<1530*scale)return
+  let tiles=valleyTileCache.get(image)
   if(!tiles){
-    tiles=[...tournamentPennants.map(p=>clothTile(image,p,false)),
-      ...tournamentBanners.map(p=>clothTile(image,p,true))]
-    tournamentTiles.set(image,tiles)
+    const {flags,banners,tips}=valleyFabric[place]
+    tiles=[]
+    function add(spec,hanging,rooted=false){
+      const [anchor,,sections,key]=spec
+      const left=hanging?Math.min(...sections.map(a=>a[1])):anchor
+      const right=hanging?Math.max(...sections.map(a=>a[2])):anchor+sections.at(-1)[0]
+      const sheet=rooted?null:folds[hanging?'lion':key||'red']
+      tiles.push({left:(left-5)*scale,right:(right+5)*scale,rooted,
+        bake:()=>clothTile(image,spec,hanging,sheet,rooted)})
+    }
+    for(const flag of flags)add(flag,false)
+    for(const banner of banners)add(banner,true)
+    for(const tip of tips)add(tip,true,true)
+    valleyTileCache.set(image,tiles)
   }
   c.save()
-  c.scale(800/image.width,450/image.height)
-  for(const paint of tiles)paint(c,t,front)
+  c.scale(scale,450/image.height)
+  const clock=Math.floor(t*10)/10
+  for(const tile of tiles){
+    if(tile.right<offset || tile.left>offset+span || (span>800 && tile.rooted))continue
+    tile.paint??=tile.bake()
+    tile.paint(c,clock,front,tile.left)
+  }
   c.restore()
 }

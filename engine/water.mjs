@@ -86,7 +86,7 @@ export function waterPainter(atlas){
           const cy=y+(Y-y)*u+(j-.5)*spread*.28
           stamp(j?4:3,cx,cy,span*.54,spread,i+17*j,gain)
           // The textile already has broken gold threads along each run.
-          if(name==='cloth')continue
+          if(name==='cloth' || name==='kingdom' || name==='panorama' || name==='tournament')continue
           // Broken highlights and their shaded edges follow the water.
           for(let k=0;k<3;k++){
             const dx=(k-1)*span*.065
