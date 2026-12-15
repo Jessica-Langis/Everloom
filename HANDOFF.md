@@ -1,14 +1,14 @@
 # Forgotten Kingdom TV candidate
 
-Based on merged 73bc046. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
+Based on merged 42bd56e. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
 
 Keys 1 and 5 pan between western and eastern stops. Key 8 fits the full panorama. Keys 2–4 cover the coast and its two close views. Keys 6 and 7 cover Golden Valley and the tournament meadow. M opens controls. Borders is a local preference. A resumes observation. See [TV review](engine/TV.md).
 
-## Night border refinement
+## Emerald night borders
 
-The master hem, coastal strip, botanical frames and heraldic frame now use the landscape light gradients with moon and twilight highlights. The border mask keeps the opening clear. Compare the master moon emblem, lower piping and crest detail on the TV. Original artwork and clock are unchanged.
+All six scenes use the shared threadPalette in engine/moonlight.mjs. The master hem is continuous without a medallion or decorative stars. Landscape sky, daytime artwork, border controls and saves remain unchanged. The external library was empty in this workspace. The written palette guided the change. Compare against the approved mockups and check muted embroidery at TV distance.
 
-85 Node tests passed. Chromium checks covered all eight borders at noon, dusk, midnight and dawn, plus packaged startup and travel to Golden Valley. HTML SHA-256 bede902cd285bbd1cfd435b070ce053e552bf96b64fb79a7623ad83f3a9a108d.
+85 Node tests passed. Chromium checks covered eight views at noon, dusk, midnight and dawn, including hidden borders and the clear opening. Packaged daytime and nighttime samples covered the master and Golden Valley. HTML and worker SHA-256 match at 255182fe4418acfa9bce3892ef5d23c173fed9d1ac208d1bedb81d0273ad7b65.
 
 ## Artwork and motion
 

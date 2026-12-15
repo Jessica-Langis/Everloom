@@ -23,7 +23,7 @@ For seed 1, inspect the first visible action in each duskOwl and gateFox plan ov
 
 ## Visual review
 
-Compared the existing Night World, Timekeeper, Moonlit and Daylong sheets in art/grove against sampled browser frames. The master keeps a continuous botanical hem and inner piping. Gold cools to blue with a phase medallion and stars. The medallion reads more sharply than the weave. Coast retains a bright water path, Homestead silhouettes the roof and highlights insects, and Grove uses canopy light and a pool reflection. The current midnight washes look more uniformly blue than the references. Check shadow detail at the gate, hillside, owl root and foreground fern, plus the brightness of the disc, shafts and mist bands. The references have more separated highlights and local green and warm accents. No palette adjustment or artwork replacement was made.
+Compared the existing Night World, Timekeeper, Moonlit and Daylong sheets in art/grove against sampled browser frames. The master keeps a continuous botanical hem and inner piping. The earlier blue hem and phase emblem have been superseded by the emerald treatment. Coast retains a bright water path, Homestead silhouettes the roof and highlights insects, and Grove uses canopy light and a pool reflection. The current midnight washes look more uniformly blue than the references. Check shadow detail at the gate, hillside, owl root and foreground fern, plus the brightness of the disc, shafts and mist bands. The references have more separated highlights and local green and warm accents. No palette adjustment or artwork replacement was made.
 
 These are sampled comparisons, not a continuous four-hour viewing or owner approval. Review motion through dusk and dawn and the legibility of the border at television scale before changing the grade.
 
@@ -84,3 +84,8 @@ The Node suite also checks turn joints, shelter timing, owl footing, gate cleara
 Both saw Tapestry, Coast, Homestead and transitions, maintained one cache and advanced the same seed. Grove was covered separately by directed navigation. The smoke checks use a five-second stall guard. Neither run establishes sustained performance, long-term heap stability or TV readiness.
 
 Environment and succession browser regressions passed, including return after seeking. Grooming cadence and all 14 isolated tapestry cases passed with zero changed border or rigid pixels in the layer checks. The adaptive night hem is assessed separately. Standalone playback with external requests blocked passed manual departure, arrival and a 21-second hold. The first audio run lost access to the hidden button on the third click. The harness now presses M before each click, leaving the production auto-hide timer unchanged. The rerun passed silent startup, measurable sound, suspend, resume and silent reload.
+
+
+## Emerald thread lighting
+
+The shared frame painter retains each original mask. The threadPalette settings in moonlight.mjs control forest dye, emerald shadows, sage and olive thread, and silver and gold reflection strength. The existing shade curve controls dye and attenuation. Moonlight and amber light modulate raised details. Daylight bypasses the tint. Only the frame receives this treatment, and the moon and stars remain in the sky.

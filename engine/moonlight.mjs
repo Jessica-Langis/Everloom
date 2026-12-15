@@ -39,8 +39,7 @@ const valleyLight={
     disc:[480,53,11],sun:442,horizon:107,pools:[[329,116,166,37],[597,92,120,60],[327,311,204,44]],
     banks:[[549,166,146,23,-.24],[443,326,170,22,-.14]],fog:[[286,195,139]],flies:[[148,271],[361,372],[577,348],[696,279]]}
 }
-// Both paint and embroidery share the same dusk curve, sky light and
-// darker ground bounce. Coordinates are local to the painted surface.
+// Landscape lighting stays independent of the woven frame palette.
 function nightWash(c,shade,horizon,scatter,x=0,width=800){
   const stops=scatter
     ? [[0,'#03091c'],[horizon,'#101c32'],[horizon+83,'#050b19'],[450,'#030710']]
@@ -223,29 +222,39 @@ export function paintNight(c,v,s,place,offset=0){
   c.restore()
 }
 
-// Shade the thread in isolation. The caller restores its original alpha
-// mask before compositing, so no sky wash leaks into the opening.
+// Shared thread colours. The colour blend preserves the luminance of
+// each stitch and retains a fraction of the original heraldic pigments.
+const threadPalette={
+  forest:'#18392b',emerald:'#030e0b',sage:'#575852',olive:'#454934',
+  silver:'#a6afa7',gold:'#bc843e',
+  dye:.74,moonGain:.19,amberGain:.14
+}
+
 export function shadeThread(c,k,v,place){
+  const p=threadPalette
   const {horizon}=valleyLight[place]??nightSurveys[v]
-  nightWash(c,k.shade,horizon,false)
-  nightWash(c,k.shade,horizon,true)
-  // A little direct light catches raised thread without lifting dark gaps.
+  function coat(mode,paint,amount){
+    c.globalCompositeOperation=mode
+    c.globalAlpha=amount
+    c.fillStyle=paint
+    c.fillRect(0,0,800,450)
+  }
   const silk=c.createLinearGradient(0,0,0,450)
-  silk.addColorStop(0,'#c0d4ff')
-  silk.addColorStop(.36,'#738caa')
-  silk.addColorStop(1,'#34475c')
-  c.globalCompositeOperation='color-dodge'
-  c.globalAlpha=.24*k.moon
-  c.fillStyle=silk
-  c.fillRect(0,0,800,450)
-  c.globalCompositeOperation='lighter'
-  c.globalAlpha=.18*k.amber*(.58+.42*k.clear)
+  silk.addColorStop(0,p.sage)
+  silk.addColorStop(1,p.olive)
+  coat('color',p.forest,p.dye*k.shade)
+  coat('multiply',silk,k.shade)
+  coat('screen',p.emerald,k.shade)
+  // Reflect light on raised embroidery without a glow in the shadows.
+  const metal=c.createLinearGradient(0,0,0,450)
+  metal.addColorStop(0,p.silver)
+  metal.addColorStop(1,p.olive)
+  coat('color-dodge',metal,p.moonGain*k.moon)
   const sunset=c.createLinearGradient(0,0,0,450)
-  sunset.addColorStop(0,'#ff883300')
-  sunset.addColorStop(horizon/450,'#ff984e')
-  sunset.addColorStop(1,'#ff883300')
-  c.fillStyle=sunset
-  c.fillRect(0,0,800,450)
+  sunset.addColorStop(0,p.gold+'00')
+  sunset.addColorStop(horizon/450,p.gold)
+  sunset.addColorStop(1,p.gold+'00')
+  coat('color-dodge',sunset,p.amberGain*k.amber*(.58+.42*k.clear))
 }
 
 function moonlitHem(c,k){
@@ -255,40 +264,5 @@ function moonlitHem(c,k){
   c.roundRect(34*2/3,44*2/3,1132*2/3,587*2/3,9)
   c.clip('evenodd')
   shadeThread(c,k,0)
-  c.restore()
-  moonEmblem(c,k)
-}
-
-export function moonEmblem(c,k,opacity=1){
-  c.save()
-  c.globalCompositeOperation='source-over'
-  c.globalAlpha=k.night*opacity*(.53+.29*k.moon)
-  c.translate(400,14.5)
-  const pi=Math.PI
-  c.fillStyle='#101e38'
-  c.strokeStyle='#8292a8'
-  c.lineWidth=.7
-  c.beginPath()
-  c.arc(0,0,11.6,0,2*pi)
-  c.fill()
-  c.stroke()
-  for(const sign of [-1,1])for(let i=0;i<3;i++){
-    c.save()
-    c.translate(sign*(19+10*i),0)
-    c.scale(1-i*.24,1-i*.24)
-    c.fillStyle='#b0b9c8'
-    c.beginPath()
-    c.moveTo(0,-5)
-    for(const [x,y] of [[1,-1],[4,0],[1,1],[0,5],[-1,1],[-4,0],[-1,-1]])c.lineTo(x,y)
-    c.fill()
-    c.restore()
-  }
-  c.scale(k.phase<.5?1:-1,1)
-  const q=1-2*k.lit
-  c.beginPath()
-  c.arc(0,0,8,-pi/2,pi/2)
-  c.ellipse(0,0,8*Math.abs(q),8,0,pi/2,-pi/2,q>0)
-  c.fillStyle='#c2d4ef'
-  c.fill()
   c.restore()
 }

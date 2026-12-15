@@ -24,7 +24,7 @@ For a representative run, hide the panel after starting, hold each view for at l
 
 ## Art and timing
 
-The painting, water masks and woven hem are unchanged. The night pass retains more of the paint's green and warm midtones. Silver light follows surveyed slopes, roofs, exposed roots and banks. The source brightness controls highlights, preserving shadow gaps and painted texture. Mist, canopy shafts and luminous water crests share the existing weather, moon and wave motion. Review the balance of the Coast grass against the sea, roof against gate, Grove shafts against the pool, and the Tapestry medallion against its hem. Check foliage edges and the legibility of moving animals in deep shade. TV acceptance is open.
+The painting, water masks and woven hem are unchanged. The night pass retains more of the paint's green and warm midtones. Silver light follows surveyed slopes, roofs, exposed roots and banks. The source brightness controls highlights, preserving shadow gaps and painted texture. Mist, canopy shafts and luminous water crests share the existing weather, moon and wave motion. Review the balance of the Coast grass against the sea, roof against gate, Grove shafts against the pool, and the uninterrupted emerald hem against the sky and grass. Check foliage edges and the legibility of moving animals in deep shade. TV acceptance is open.
 
 Matched seed-1 Moonlight JPEG captures at scene second 730800, crop x 80–1839, y 450–979, same 1080p canvas. Values are mean 8-bit luma and blue as a share of the summed RGB channels. They quantify the direction of change only.
 
