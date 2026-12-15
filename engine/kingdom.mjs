@@ -164,7 +164,7 @@ function flagStrip(sheet,x,y,step,w,h){
     d[i+3]*=Math.max(0,Math.min(1,(brightness-32)/42))
   }
   g.putImageData(pixels,0,0)
-  return strip
+  return {w,h,data:d}
 }
 
 export function kingdomPainter(c,art,props,water,herd){
@@ -176,13 +176,17 @@ export function kingdomPainter(c,art,props,water,herd){
   ])
   const bank=paintGrass(1,[[242,284,295,301,4,11,18],[190,237,226,249,4,7,14]])
   const verge=paintGrass(2,[[181,305,303,316,8,10,22],[302,293,358,306,5,8,12]])
-  const red=flagStrip(art.standards,223,759,51.4,50,70)
-  const blue=flagStrip(art.standards,1103,262,53.4,52,63)
-  const lion=flagStrip(art.standards,218,381,53.5,52,76)
-  function flag(strip,x,y,height,t,wind){
-    const w=strip.width/12,h=strip.height
-    const i=Math.floor((t*6+x+.7*wind.gust(x)*Math.sin(t*2))%12)
-    c.drawImage(strip,i*w,0,w,h,x,y,w*height/h,height)
+  const folds={
+    red:flagStrip(art.standards,231,770,51.4,40,24),
+    blue:flagStrip(art.standards,1114,277,53.4,40,24),
+    lion:flagStrip(art.standards,230,403,53.5,29,44)
+  }
+  // Short runs inside the painted banks, using the shared feathered atlas.
+  const currents={
+    kingdom:[[220,237,188,247,4],[179,269,209,272,5],[419,306,489,310,5],
+      [481,324,550,332,6],[510,345,581,350,5],[568,362,655,371,6]],
+    tournament:[[249,225,293,226,3],[155,243,192,244,3]],
+    panorama:[[1037,281,1080,290,4],[1072,299,1120,306,5]]
   }
   function flowers(image,x,y,width,t,front,alpha){
     const cols=image===art.pink?4:6,w=image.width/cols,h=image.height/(12/cols)
@@ -225,8 +229,9 @@ export function kingdomPainter(c,art,props,water,herd){
       meadowPatch??=restoreMeadow(art.meadowRepair)
       c.drawImage(meadowPatch,0,422*450/941,480*800/1672,480*450/941)
     }
-    water(c,t,place)
-    valleyMotion(c,image,place,s,front,width)
+    const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
+    water(c,t,place,runs)
+    valleyMotion(c,image,place,s,front,width,folds,offset,span)
     if(master){
       c.save()
       c.translate(-15,39)
@@ -236,15 +241,12 @@ export function kingdomPainter(c,art,props,water,herd){
       meadow(c,t,800,450,s)
       if(s.roof)c.drawImage(props.damage,419,298,18,13)
       if(s.growth)c.drawImage(props.growth,398,315,16,11)
-      flag(red,1070,96,9,t,front)
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
       paintHorses(c,art,s,near)
       if(near){
         verge(c,t,800,450,s)
-        flag(blue,351,217,21,t,front)
-        flag(lion,368,288,29,t,front)
         flowers(art.pink,310,386,54,t,front,bloom)
         flowers(art.buttercup,416,412,48,t,front,bloom)
       }else{

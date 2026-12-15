@@ -1,8 +1,18 @@
 # Forgotten Kingdom TV candidate
 
-Based on merged fdd27c9. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
+Based on merged 42f1ab8. Review the root index.html. The matched sw.js is required for hosted updates. No deployment. The earlier Night World notes below are historical.
 
 Keys 1 and 5 pan between western and eastern stops. Key 8 fits the full panorama. Keys 2–4 cover the coast and its two close views. Keys 6 and 7 cover Golden Valley and the tournament meadow. M opens controls. Borders is a local preference. A resumes observation. See [TV review](engine/TV.md).
+
+## Kingdom motion
+
+Keys 5–7 use native painting coordinates and cached 12-pose strips for flags, standards and rooted foliage. The flag guide supplies fold shading. Short river runs reuse the water atlas. Check pole alignment, reed tips, bridge heraldry and riverbanks in wind and at dusk on the TV.
+
+## Tournament flags
+
+Key 7. Removed the extra blue grandstand and lion rail sprites. The original ten painted pennants and eight hanging standards now follow the shared wind using cached local cloth samples in engine/valley-motion.mjs. Check free edges and the heavier banners on the TV. Original painting unchanged.
+
+85 fast tests passed. Chromium day and night samples and isolated motion checks covered all 18 fabrics, the two cleared spots and a fixed tower pole. HTML and worker digest b88fdaf1646f34d44edbbb00283199e7ab32f578cd9c0a5887a8bf18b26cbbad.
 
 ## Whole tapestry frame fit
 
