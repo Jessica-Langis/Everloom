@@ -1,5 +1,21 @@
 # Future scope and backlog
 
+## Assignment 5B owner review and deferrals
+
+- Owner: watch storms build and clear, rainbows after showers, halos on veiled moonlit nights and lightning on the TV. Check that wind and fog strength read well. Check whether the director's framing choices and longer holds feel patient rather than busy. All thresholds and frequencies are provisional.
+- Codex:
+  - Lightning, the rainbow and the halo draw at fixed sky positions per view. Grove and underwater views show no sky events.
+  - Grass and canopy motion read `coastalWeather` gusts directly, so storm and calm wind scaling reaches sites, sound, rain slant and insects but not foliage motion.
+  - Fix the pre-existing `engine/navigation_test.py` "Missing layer" failure.
+  - Rebuild with the original FFmpeg to confirm the spliced package.
+- Deferred:
+  - Thunder: needs a new audio voice, which would mean redesigning the audio engine.
+  - Moving storms between regions beyond the shared 18-second valley lag.
+  - Wildlife travel beyond the existing shared plans.
+  - Surface-to-underwater weather coupling beyond the existing rain input.
+  - Director weighting toward hidden worlds.
+  - Persistent weather consequences, which belong to Assignment 6.
+
 ## Assignment 5C owner review
 
 Check TV sharpness and frame pacing at 11–19% magnification, foreground flower registration, night reflections, underwater dissolves, PNG export and keyboard focus. Redirects retain a captured outgoing painting with a small push while the destination animates. Fully live multi-way blends and broader parallax need additional layers. Dedicated feather motion deferred.

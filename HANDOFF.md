@@ -1,3 +1,54 @@
+# Assignment 5B — Environmental Intelligence
+
+Branch `claude/assignment-5b` from main 1040202, which contains 5A and 5C (c4d7605). Simulation and director only. No artwork, rendering, camera, UI, geography or save-format changes. No deployment.
+
+**Weather** (`engine/weather.mjs`, new). One synoptic air mass computed from the seed and world time. It has no stored state. Moisture drifts on irregular two-hour and forty-minute noise, passing through clear, cloudy, overcast, rain and storm states. Spells last from minutes to hours. The season biases moisture: wetter in autumn and winter, drier in early summer. Storms are separate episodes that build, mature and decay over 40–70 minutes. Each three-hour epoch has at most one storm, and an epoch never follows another storm epoch, so calm always follows. The season sets the storm chance, which is higher in summer and autumn. Cloud cover rises ahead of a storm and clears after it.
+
+**Weather consumers.** `rainfall.mjs` keeps its four-minute shower windows, but the air mass now decides whether showers form and how strong and long they are. Storm showers overlap windows to give sustained rain. Wildlife plans, ground history and sound follow automatically. Across 28 days and five seeds:
+
+- Rain falls about 9% of the time, compared with roughly every second window before.
+- Dry spells reach 12–17 hours.
+- There are 14–23 storms per 28 days.
+
+`environment.mjs` adds `weather` and per-site `cover`, `visibility` and regional fog. Fog is strongest on the coast and in the Grove hollow, and the valley pools mist. Wind is scaled by the air mass: 0.8× when calm, up to about 1.5× in storms, capped. The inland valley samples the same air 18 seconds later, as before, so adjacent destinations never contradict each other. `night.mjs` takes its mean cloud from cover. Without a weather input it falls back to the old mean.
+
+**Sky events** (`engine/phenomena.mjs`, new). `world.observe` now fills the optional `scene.sky` inputs `lightning`, `rainbow`, `doubleRainbow` and `halo` from the conditions actually present:
+
+- **Lightning:** only in a mature storm with rain. At most one strike per 17-second slot, with flashes at least 9 seconds apart.
+- **Rainbows:** the trailing edge of a passing shower, with daylight, a low or moderate sun and broken cloud. About 22% of qualifying showers produce one, more often in spring and summer. A quarter of those have a fading secondary bow.
+- **Lunar halos:** a bright, high moon behind thin cloud, more likely as a front approaches. At most every other night.
+- **Aurora, meteors and fireflies.** Aurora keeps its year-round chance and gains extra winter chance. Meteor showers add late-summer and early-winter windows. Both may span consecutive nights. Fireflies now need early-summer, calm, humid nights.
+
+No new effects were added for unsupported phenomena.
+
+**Director** (`engine/director.mjs`, `engine/framing.mjs`, new):
+
+- Scores visible sky events and maturing storms (bounded at 0.24). Grove and underwater views have no open sky.
+- Holds up to 18 seconds for an event already in view, using the existing single-extension rule.
+- Stays longer when the moment is beautiful, up to 1.5× the arrival hold.
+- Varies arrival holds by 1–1.22×. The launch hold is unchanged.
+- Balances neglected and over-watched destinations by up to ±0.07, and gives related paintings a small 0.03 journey bonus.
+- In automatic mode only, chooses among the existing 5C framings on arrival, and may change framing after 30 seconds of a continued stay. The choice uses wind, bloom, wetness, low sun, heron strike, pool life, butterflies, recent framings and observation style. Sky events or wildlife at an unknown position keep the original view.
+
+`observer.framing()` returns a one-shot index (0 or one-based). `main.mjs` passes it only when `scene.composition` is absent, so "Next framing" and manual viewing are unaffected. All state is session-local and bounded: four framings per destination.
+
+**Wildlife.** Grove dragonflies fly at season phase 0.2–0.72 and butterflies at 0.12–0.78; both shelter in rain above 0.3. Frogs are mostly dormant in midwinter. Meadow butterflies also wait for spring. Poses and routes are unchanged.
+
+**Saves.** The v1 save is unchanged and no migration is needed. As in earlier weather work, reconstructed history differs on the first load of this version: showers, damp ground and rain-gated visits are recomputed under the new rules. The owner's seed-1 Owl · Grove review bookmark moved from 672916 to 2918988 (`engine/night_review.py`) because the old moment is now an overcast night. The TV.md moonlight crop at 730800 may measure slightly differently under the new cloud cover.
+
+**Build.** I spliced the package because this container's FFmpeg 6.1.1 encoded a WebP with a zero RIFF size when piped, and it re-encoded 33 images differently. I ran `engine/build.py`, then restored the committed embedded-artwork line byte-for-byte and recomputed the worker digest. Applied to main, this reproduces main's `index.html` and `sw.js` exactly. Running `python3 engine/build.py .` with the FFmpeg used for main should give the same output. index.html SHA-256 `077b9d67a96ddcdf37740582a4abb474e32ae61dcfc5bb0124a8aa17cd7a10b6`.
+
+**Validation.**
+
+- `node --test engine/*.test.mjs art/*/*.test.mjs`: 98/98 passed. That is 85 existing tests plus 13 in `engine/intelligence.test.mjs`, covering weather continuity and states, storm spacing, seasons, geographic consistency, lightning, rainbow and halo eligibility and cooldowns, invalid inputs, framing validity, one-shot automatic-only framing, a two-day unattended session and save reproducibility.
+- I changed existing tests:
+  - Two director tests already failed on main and were stale. One predated the Contemplative hold; the other expected routes into hidden worlds, which the approved rules forbid. I rewrote both without loosening what they check.
+  - Three seed-specific weather moments were re-surveyed.
+  - The shower-boundary tolerance moved from 1e-4 to 1e-3 over 0.002 seconds, because storm showers now overlap window boundaries.
+- In Chromium the packaged build ran manual navigation through all ten views and an automatic run with the clock at 900×, with no page errors. `engine/environment_browser_test.py` passed.
+- `engine/navigation_test.py` fails with "Missing layer" on both this build and unmodified main. That is a renderer-probe issue predating this branch and is left for Codex.
+- I did no visual, TV, offline-restart or endurance acceptance.
+
 # Assignment 5C — The Finishing Touches
 
 Built on 78c8f42. Fifteen framing presets across seven destinations use the existing live scene before the fixed border. Automatic arrivals cycle presets and the original view. Manual arrivals start wide. Next framing cycles locally. The three panorama views retain their existing geographic framing.

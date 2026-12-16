@@ -386,6 +386,104 @@ function seasonFor(scene,seed,seasonSeconds){
   return {plants,insects:visitors(plants[0],scene.seconds,scene.rain,scene.wind,scene.hare)}
 }
 
+// Synoptic weather shared by every destination. A pure function of seed and
+// world time: no stored state, catch-up loop or camera input. The existing
+// four-minute shower schedule in rainfall.mjs reads it, so wildlife plans,
+// ground history, sound and painting all follow the same air mass.
+//
+// Moisture drifts through irregular smooth weatherNoise on two timescales (about two
+// hours and forty minutes), giving clear, cloudy, overcast and rainy spells of
+// varying length without a repeating cycle. Storms are separate rare episodes:
+// at most one in a three-hour epoch and never in consecutive epochs, so each
+// storm is followed by calm. Season shifts moisture and storm likelihood.
+// All timings are provisional, like the other accelerated clocks.
+const stormEpoch=10800
+const weatherSlowKnot=7200,weatherFastKnot=2100
+
+function weatherHash(seed,i){
+  let x=(seed>>>0)^Math.imul(i+1,0x9e3779b1)
+  x=Math.imul(x^(x>>>16),0x85ebca6b)
+  x=Math.imul(x^(x>>>13),0xc2b2ae35)
+  return ((x^(x>>>16))>>>0)/4294967296
+}
+const weatherClamp=x=>x<0?0:x>1?1:x
+const weatherEase=x=>{const u=weatherClamp(x);return u*u*(3-2*u)}
+const weatherBump=(phase,centre,width)=>{
+  const d=Math.abs(phase-centre),wrap=Math.min(d,1-d)
+  return weatherEase(1-wrap/width)
+}
+
+// Catmull-Rom through hashed knots: continuous slope, no plateaus at knots.
+function weatherNoise(seed,x){
+  const i=Math.floor(x),f=x-i
+  const p0=weatherHash(seed,i-1),p1=weatherHash(seed,i),p2=weatherHash(seed,i+1),p3=weatherHash(seed,i+2)
+  return .5*(2*p1+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f*f+(-p0+3*p1-3*p2+p3)*f*f*f)
+}
+
+// Season: 0 early spring, .375 midsummer, .625 autumn, .875 midwinter,
+// matching the temperature curve in environment.mjs.
+function seasonalClimate(phase){
+  return {
+    // Wetter autumn and winter, drier early summer.
+    moisture:.015+.09*Math.cos(2*Math.PI*(phase-.7)),
+    // Summer convection and autumn gales. Winter storms are uncommon.
+    storm:.05+.13*weatherBump(phase,.42,.2)+.14*weatherBump(phase,.68,.14),
+    // Still, humid autumn and winter air favours fog.
+    fog:.55+.45*weatherBump(phase,.8,.3)
+  }
+}
+
+function stormIn(seed,epoch){
+  const mid=(epoch+.5)*stormEpoch
+  const chance=seasonalClimate(meadow(seed,mid).phase).storm
+  return weatherHash(seed^0x5f0d,epoch)<chance
+}
+
+// The episode for one epoch, or null. Never two epochs in a row.
+function stormEpisode(seed,epoch){
+  if(!stormIn(seed,epoch) || stormIn(seed,epoch-1))return null
+  const r=i=>weatherHash(seed^0x2c1b,epoch*8+i)
+  const start=epoch*stormEpoch+1200+4800*r(0)
+  const build=900+600*r(1),mature=600+900*r(2),decay=900+300*r(3)
+  return {start,build,mature,decay,end:start+build+mature+decay,peak:.7+.3*r(4)}
+}
+
+function stormLevel(seed,t){
+  const epoch=Math.floor(t/stormEpoch)
+  let storm=0,after=0,front=0
+  for(const e of [epoch-1,epoch]){
+    const s=stormEpisode(seed,e)
+    if(!s)continue
+    const age=t-s.start
+    const level=weatherEase(age/s.build)*weatherEase((s.end-t)/s.decay)*s.peak
+    storm=Math.max(storm,level)
+    // The front's cloud and moisture arrive before the storm and linger
+    // after it, so overcast skies form and break gradually.
+    front=Math.max(front,weatherEase((age+900)/(s.build+900))*weatherEase((s.end+1800-t)/(s.decay+1800)))
+    // Clearer air follows the front for about forty minutes.
+    const since=t-(s.end-s.decay*.5)
+    if(since>0)after=Math.max(after,weatherEase(1-since/2400)*weatherEase(since/1200))
+  }
+  return {storm,after,front}
+}
+
+function synoptic(seed,t){
+  const phase=meadow(seed,t).phase
+  const climate=seasonalClimate(phase)
+  const raw=.62*weatherNoise(seed^0x41c3,t/weatherSlowKnot)+.38*weatherNoise(seed^0x1d8f,t/weatherFastKnot)
+  const {storm,after,front}=stormLevel(seed,t)
+  let moisture=weatherClamp(raw+climate.moisture-.2*after)
+  // An approaching storm draws the air mass towards saturation, continuously.
+  moisture=Math.max(moisture,moisture+(.6+.4*storm-moisture)*front)
+  const cover=weatherEase((moisture-.2)/.5)
+  const precipitation=weatherEase((moisture-.5)/.28)
+  // Humid but not raining, mostly in calm spells. Storm winds clear it.
+  const fog=climate.fog*weatherEase(1-Math.abs(moisture-.55)/.16)*(1-storm)
+  const wind=.8+.25*weatherEase((moisture-.35)/.45)+.5*storm
+  const state=storm>.45?'storm':precipitation>.45?'rain':cover>.68?'overcast':cover>.32?'cloudy':'clear'
+  return {moisture,cover,precipitation,storm,after,fog,wind,state,phase}
+}
+
 // Cache the four transparent studies at display scale, including their shadows.
 function meadowPainter(sheet){
   const tufts=Array.from({length:4},(_,i)=>{
@@ -471,8 +569,11 @@ function meadowPainter(sheet){
     }
   }
 }
+
 // Each four-minute interval has space for a shower and a dry margin.
-// A wetter or drier air mass persists across many intervals.
+// A wetter or drier air mass persists across many intervals. The shared
+// synoptic state decides whether showers form at all, so calm spells last
+// hours and storms bring sustained, heavier rain that overlaps windows.
 function chance(seed,index) {
   let x=seed ^ Math.imul(index+1,0x9e3779b1)
   x=Math.imul(x^(x>>>16),0x85ebca6b)
@@ -485,15 +586,20 @@ function ease(x) {
   return x*x*(3-2*x)
 }
 
+// Every window ends its rain and wet margin before the window after next,
+// so two windows always suffice: start <= 78, duration <= 214, wet <= 344.
 function shower(seed,index) {
   const hour=index/15
   const band=Math.floor(hour)
-  const wet=chance(seed^3571,band)*(1-ease(hour-band))
+  const local=chance(seed^3571,band)*(1-ease(hour-band))
     +chance(seed^3571,band+1)*ease(hour-band)
+  const air=synoptic(seed,index*240+120)
+  const wet=Math.min(1,.45*local+.55*air.precipitation+.3*air.storm)
   const start=index*240+20+chance(seed,index)*58
-  const duration=52+wet*52
-  const strength=chance(seed^817,index)<.28+.62*wet ? .42+.58*wet : 0
-  return {start,duration,strength}
+  const duration=52+wet*52+110*air.storm
+  const likely=Math.min(.97,air.precipitation*(.45+.55*local)+.95*air.storm)
+  const strength=chance(seed^817,index)<likely ? Math.min(1,.42+.58*wet+.2*air.storm) : 0
+  return {start,duration,strength,storm:air.storm}
 }
 
 function rainfall(seed,seconds) {
@@ -505,7 +611,7 @@ function rainfall(seed,seconds) {
     rain+=strength*ease(age/15)*ease((duration-age)/20)
     damp=Math.max(damp,strength*ease(age/38)*ease((duration+130-age)/130))
   }
-  return {rain,damp}
+  return {rain:Math.min(1,rain),damp}
 }
 // A fixed field of strokes, sampled by time rather than regenerated each frame.
 const drops=Array.from({length:340},(_,i)=>({
@@ -1806,7 +1912,8 @@ function wildlife(seed,seconds) {
     ...rainfall(seed,seconds),
     leaf:fallingLeaf(seed,seconds),
     hare,
-    wind:coastalWeather(seconds).gust(552)
+    // The shared gust, scaled by the air mass and kept within its old range.
+    wind:Math.min(1.56,coastalWeather(seconds).gust(552)*synoptic(seed,seconds).wind)
   }
 }
 
@@ -1980,11 +2087,13 @@ function ambience(button) {
 
 // All four observations share one maritime air mass. Elevations are
 // representative metres, not new terrain or changes to the camera.
+// Fog is regional: sea fog reaches the open coast first and settles in
+// the sheltered woodland hollow; the yard and broad view see less of it.
 const habitats=[
-  {height:38,exposure:.88,wet:.48},
-  {height:38,exposure:1,wet:1},
-  {height:92,exposure:.63,wet:.88},
-  {height:164,exposure:.33,wet:.38}
+  {height:38,exposure:.88,wet:.48,fog:.8},
+  {height:38,exposure:1,wet:1,fog:1},
+  {height:92,exposure:.63,wet:.88,fog:.75},
+  {height:164,exposure:.33,wet:.38,fog:.9}
 ]
 const boundClimate=x=>Math.min(1,Math.max(0,x))
 function fadeClimate(x){
@@ -2049,24 +2158,30 @@ function environmentAt(scene){
   const {seconds:t,seed,rain,damp}=scene
   const {phase,winter,seedheads}=scene.plants[0]
   const front=coastalWeather(t)
+  const weather=synoptic(seed,t)
   const tau=2*Math.PI
   const hour=(t/3600+8)%24
   const sun=Math.cos(tau*(hour-13)/24)
   const history=traces(seed,t)
   const temp=10+11*Math.cos(tau*(phase-.375))+3*sun-3*rain+1.8*Math.sin(t/13703)
   const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
-  const bright=boundClimate(.63+.34*sun-.55*rain)
+  const bright=boundClimate(.63+.34*sun-.55*rain-.24*weather.cover)
   const species=(offset)=>({
     bud:lifePulse(phase,.11+offset,.105),flower:lifePulse(phase,.23+offset,.09),
     leaf:lifePulse(phase,.38+offset,.45),fruit:lifePulse(phase,.56+offset,.14),
     gold:lifePulse(phase,.665+offset,.136),bare:winter})
   const oak=species(.035),thorn=species(-.033)
-  const sites=habitats.map(({height,exposure,wet})=>{
+  // Calm spells soften the shared gusts; fronts and storms strengthen them.
+  const gale=x=>Math.min(1.2,x*weather.wind)
+  const sites=habitats.map(({height,exposure,wet,fog})=>{
     const temperature=temp-.0065*height
     const ice=fadeClimate((2-temperature)/3)
-    return {temperature,exposure,wind:front.strength*exposure,
+    const wind=gale(front.strength*exposure)
+    return {temperature,exposure,wind,
       rain:rain*wet*(1-ice),snow:rain*wet*ice,
-      frost:ice*(.4+.6*damp),mist:mist*(1-.48*front.strength*exposure)}
+      frost:ice*(.4+.6*damp),
+      mist:boundClimate(mist+.38*weather.fog*fog)*(1-.48*Math.min(1,wind))*(1-.5*rain),
+      cover:weather.cover,visibility:boundClimate(1-.55*weather.fog*fog-.35*rain*wet)}
   })
   // Sample the same front inland, retaining the original coastal clock
   // and ecological history. Both pasture scales share this air mass.
@@ -2074,9 +2189,14 @@ function environmentAt(scene){
   const inland=rainfall(seed,Math.max(0,t-lag))
   const ahead=rainfall(seed,t+24-lag)
   const ice=fadeClimate((2-sites[2].temperature)/3)
+  const air=synoptic(seed,Math.max(0,t-lag))
+  // Valley mist pools in the river bottom on calm, humid spells.
   const valley={...sites[2],rain:inland.rain*(1-ice),snow:inland.rain*ice,
-    damp:inland.damp,approach:ahead.rain*(1-inland.rain),wind:coastalWeather(t-4).strength*.82}
-  return {valley,sites,oak,thorn,history,hour,bright,seedheads,
+    damp:inland.damp,approach:ahead.rain*(1-inland.rain),
+    wind:Math.min(1.2,coastalWeather(t-4).strength*.82*air.wind),
+    mist:boundClimate(sites[2].mist+.2*air.fog*(1-inland.rain)),cover:air.cover,
+    storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
+  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,
     track:recentCrossings(seed,t),runoff:fadeClimate(damp*history.soil*2),
     direction:front.direction,strength:front.strength,
     clearing:bright*damp*(1-rain),approach:rainfall(seed,t+24).rain*(1-rain)}
@@ -2120,14 +2240,28 @@ function nightSky(scene){
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
   const altitude=duskEase((5.4-Math.abs(arc))/2.4)
-  const cloud=duskEase(.29+.18*Math.sin(t/61)+.13*Math.sin(t/17)+.87*scene.rain+.22*scene.damp)
+  // Synoptic cover sets the mean. A missing air mass reproduces the old mean.
+  const cover=e.weather?.cover??.48
+  const cloud=duskEase(.06+.48*cover+.18*Math.sin(t/61)+.13*Math.sin(t/17)+.87*scene.rain+.22*scene.damp)
   const clear=1-cloud
   const moon=lit*altitude*clear*shade
   const warmth=duskEase((e.sites[2].temperature-7)/9)
-  const flies=night*warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)
+  // Fireflies: warm early-summer nights, humid and calm, never in rain.
+  const season=scene.plants?.[0]?.phase??.375
+  const summer=duskEase(1-Math.abs(season-.4)/.2)
+  const calm=1-.55*Math.min(1,e.sites[2].wind)
+  const flies=night*warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)*
+    summer*calm*(.75+.25*Math.min(1,scene.damp+e.history.soil))
+  // Each night draws its own events. Aurora and meteor showers may span
+  // consecutive nights, as real geomagnetic storms and showers do.
   const event=(i,chance,width)=>random(i)<chance?duskEase(1-Math.abs(h-(random(i+1)-.5)*6)/width):0
-  const aurora=night*clear*event(0,.055,.62)*(1-.66*moon)
-  const shower=night*clear*event(2,.075,.42)
+  // Aurora favours the long nights either side of midwinter. Meteor
+  // showers favour two annual windows, late summer and early winter.
+  // The earlier year-round chances remain the baseline.
+  const dark=.055+.035*duskEase(1-Math.abs(season-.875)/.3)
+  const meteors=.075+.2*duskEase(1-Math.abs(season-.55)/.05)+.16*duskEase(1-Math.abs(season-.93)/.04)
+  const aurora=night*clear*event(0,dark,.62)*(1-.66*moon)
+  const shower=night*clear*event(2,meteors,.42)
   const plankton=night*warmth*(1-scene.rain)*event(4,.14,1.3)*(1-.7*moon)
   const mist=shade*(.15+.62*e.history.soil+.2*scene.damp)*(1-.65*scene.rain)
   const veil=moon*event(6,.12,.88)*mist
@@ -2140,6 +2274,110 @@ function nocturnalInterest(s,i){
   const sky=i<2
   return Math.min(.29,.06*amber+.036*moon+.045*night*(1-night)+
     (sky?.29*aurora+.25*shower:.086*flies)+(i===1?.37*plankton:0)+.22*veil)
+}
+
+// Optional Assignment 5 sky envelopes (lightning, rainbow, doubleRainbow,
+// halo) derived from the weather actually present. Pure functions of seed and
+// world time: nothing is stored, queued or replayed, so long sessions, tab
+// suspension and offline absence need no catch-up. Eligibility is necessary
+// but never sufficient: a seeded draw keeps each event a discovery.
+
+// Sun height from the visible light clock: 0 at the dawn and dusk edges of
+// full daylight, 1 at midday. Day spans light offsets 7.7 → 8 → -16 → -7.7.
+function sunElevation(seconds){
+  const clock=(lightOffset(seconds)-7.7+24)%24
+  return clock<8.6?Math.sin(Math.PI*clock/8.6):0
+}
+
+// Lightning: only in a mature storm. One possible strike in each 17-second
+// slot at an offset of 1-9 seconds, so two flashes are at least 9 s apart.
+const lightningSlot=17
+function lightningAt(seed,t,storm){
+  const level=weatherEase((storm-.5)/.35)
+  if(!level)return 0
+  const n=Math.floor(t/lightningSlot)
+  let flash=0
+  for(const slot of [n-1,n]){
+    if(skyHash(seed^0x6c17,slot)>=.55*level)continue
+    const dt=t-(slot*lightningSlot+1+8*skyHash(seed^0x3a51,slot))
+    if(dt<0||dt>.9)continue
+    // A bright return stroke and a weaker restrike, as in a real flash.
+    const pulse=Math.exp(-dt/.08)+(dt>.17?.7*Math.exp(-(dt-.17)/.11):0)
+    flash=Math.max(flash,Math.min(1,pulse)*(.55+.45*level)*weatherEase((.9-dt)/.2))
+  }
+  return flash
+}
+
+// Rainbows: the trailing edge of a passing shower while a low or moderate sun
+// breaks through. Only some showers are drawn to produce one; a quarter of
+// those carry a faint secondary bow. Spring and summer showers favour them.
+function bowFrom(seed,index,t){
+  const s=shower(seed,index)
+  if(!s.strength)return null
+  const phase=synoptic(seed,s.start).phase
+  const season=.6+.6*weatherEase(1-Math.abs(phase-.3)/.3)
+  if(skyHash(seed^0x7b0e,index)>=.22*season)return null
+  const age=t-s.start
+  const trailing=weatherEase((age-(s.duration-30))/14)*weatherEase((s.duration+50-age)/22)
+  if(!trailing)return null
+  return {level:trailing*(.55+.45*s.strength),double:skyHash(seed^0x0d0b,index)<.25}
+}
+function rainbowAt(seed,t,rain,cover,shade){
+  const elevation=sunElevation(t)
+  const sun=(1-shade)*weatherEase((elevation-.05)/.12)*weatherEase((.72-elevation)/.15)
+  // The observer needs sunlight: heavy rain overhead or full cloud hides it.
+  const light=sun*weatherEase((.6-rain)/.3)*weatherEase((1.02-cover)/.22)
+  if(light<=0)return {rainbow:0,doubleRainbow:false}
+  const index=Math.floor(t/240)
+  let rainbow=0,double=false
+  for(const i of [index-1,index]){
+    const bow=bowFrom(seed,i,t)
+    if(!bow)continue
+    const level=bow.level*light
+    if(level>rainbow){rainbow=level;double=bow.double}
+  }
+  return {rainbow:Math.min(1,rainbow),doubleRainbow:rainbow>0&&double}
+}
+
+// Lunar halo: a bright, high moon seen through thin high cloud, usually as a
+// front approaches. At most every other night; most eligible nights pass.
+const haloDay=14400
+function haloNight(seed,day){
+  return skyHash(seed^0x4a10,day)<.3
+}
+function haloAt(seed,t,sky,rain,cover){
+  const day=Math.floor(t/haloDay)
+  if(!haloNight(seed,day)||haloNight(seed,day-1))return 0
+  const veil=weatherEase(1-Math.abs(cover-.52)/.24)
+  if(!veil||!sky.night)return 0
+  const rising=weatherEase((synoptic(seed,t+1800).moisture-synoptic(seed,t).moisture)/.05)
+  return Math.min(1,sky.night*weatherEase((sky.lit-.35)/.25)*weatherEase(sky.altitude/.5)*
+    veil*(.45+.55*rising)*weatherEase((.04-rain)/.04))
+}
+
+function skyEvents(scene){
+  const {seed,seconds:t,rain=0,sky,environment:e}=scene
+  const weather=e?.weather
+  if(!sky||!weather||!Number.isFinite(t))return {lightning:0,rainbow:0,doubleRainbow:false,halo:0}
+  const lightning=lightningAt(seed,t,weather.storm)*weatherEase(rain/.2)
+  return {lightning,...rainbowAt(seed,t,rain,weather.cover,sky.shade),
+    halo:haloAt(seed,t,sky,rain,weather.cover)}
+}
+
+// Destinations whose paintings show these events. Grove and underwater
+// views have no open sky; only a distant lightning flash reaches the Grove.
+function showsSky(view){
+  return Boolean(view) && !view.water && view.id!=='grove'
+}
+
+// Bounded observer interest in an event under way. Lightning counts the storm,
+// not individual flashes, so the observer watches weather rather than chasing.
+function phenomenonInterest(scene,view){
+  const k=scene.sky,w=scene.environment?.weather
+  if(!k||!w)return 0
+  if(!showsSky(view))return view?.id==='grove'?.05*w.storm:0
+  return Math.min(.24,.22*(k.rainbow??0)+(k.doubleRainbow?.05:0)+.16*(k.halo??0)+
+    .1*weatherEase((w.storm-.4)/.4))
 }
 // World time is independent of rendering, frame rate and camera selection.
 const HOUR = 3600000
@@ -2171,6 +2409,8 @@ function observe(world) {
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.environment=environmentAt(scene)
   scene.sky=nightSky(scene)
+  // Assignment 5 optional sky envelopes, from the weather actually present.
+  Object.assign(scene.sky,skyEvents(scene))
   return scene
 }
 
@@ -3395,6 +3635,14 @@ for(const [id,salt,interval,chance,min,span] of [
       const exposure=id==='butterfly'?weather.cover(290,330):id==='dragonfly'?weather.gust(580)*.5:0
       const hour=(8+(ctx.time+delay)/3600)%24
       if((id==='dragonfly'||id==='butterfly') && visibleNight(ctx.time+delay)>0)return
+      // Seasonal and weather availability (Assignment 5B). Insects fly from
+      // late spring to early autumn and shelter from rain; frogs mostly lie
+      // dormant through midwinter. Existing poses and routes are unchanged.
+      const season=meadow(ctx.seed,ctx.time+delay).phase
+      if(id==='dragonfly' && (season<.2 || season>.72))return
+      if(id==='butterfly' && (season<.12 || season>.78))return
+      if((id==='dragonfly'||id==='butterfly') && rainfall(ctx.seed,ctx.time+delay).rain>.3)return
+      if(id==='frog' && season>.78 && season<.97 && ctx.random()<.85)return
       const activity=hour>=6&&hour<19.5?1:id==="frog"?1.25:id==="deer"?.65:0
       if(ctx.random()>=activity*chance*(1-.65*exposure))return
       ctx.add({hidden:true},delay)
@@ -3583,7 +3831,11 @@ for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
       if(kind==='gray' && place==='grove'){
         for(const dt of [0,5,10])if(red.sample(ctx.seed,ctx.time+dt))return
       }
-      if(kind==='butterfly' && meadow(ctx.seed,ctx.time).phase>.8)return
+      // Butterflies wait for spring as well as leaving with autumn.
+      if(kind==='butterfly'){
+        const season=meadow(ctx.seed,ctx.time).phase
+        if(season>.8 || season<.1)return
+      }
       ctx.add({kind},kind==='kingfisher'?6:kind==='crab'?23:10)
     },
     pose(a,u){return {u}}
@@ -4669,6 +4921,77 @@ function encounterAt(id,seed,at){
   return {bonus,through}
 }
 
+// Director choice among the established Assignment 5C framings. Returns 0
+// (original) or a one-based index into compositions[id]; never a new preset.
+// Each named framing lists what it shows well. Unknown names score neutrally,
+// so a renamed or added preset stays valid without changes here.
+const traits={
+  'Cliff breakers':{wind:.32,sky:true},
+  'Mill and estuary':{calm:.22,built:true,low:.12},
+  'Meadow flowers':{bloom:.34},
+  'Pond edge':{wet:.3,leaf:.2},
+  'Woodland pool':{pool:.42},
+  'Falls through the leaves':{autumn:.24,wet:.12},
+  'Mill race':{built:true,wet:.14},
+  'Heron bank':{heron:.55},
+  'Oak and pasture':{calm:.14},
+  'Castle roofs':{built:true,sky:true,low:.26},
+  'Flowering verge':{bloom:.26,wings:.3},
+  'Lily roots':{calm:.12},
+  'Spring bed':{},
+  'Open channel':{calm:.08},
+  'Sunken arches':{built:true}
+}
+
+// The heron's strike at the bank, with time to settle into the framing.
+function heronFishing(seed,t){
+  const h=waderVisit(seed,t)
+  return h.fishing && h.age>h.strike-25 && h.age<h.strike+6
+}
+
+// context: {scene, encounter (bonus of unlocated wildlife), style, history, visit}
+function chooseFraming(id,{scene,encounter=0,style='Contemplative',history=[],visit=0}){
+  const options=compositions[id]
+  if(!options?.length)return undefined
+  const e=scene.environment,k=scene.sky??{}
+  const t=scene.seconds,seed=scene.seed>>>0
+  const local=e?.sites?.[id==='grove'?3:id==='homestead'?2:1]
+  const wind=Math.min(1,local?.wind??scene.wind??0)
+  const bloom=Math.max(scene.plants?.[0]?.bloom??0,e?.thorn?.flower??0)
+  const wet=Math.min(1,(scene.rain??0)+.5*(scene.damp??0))
+  const lowSun=k.amber??0
+  // An event in the sky, or wildlife at an unknown spot, keeps the whole view.
+  const skyEvent=Math.max(k.rainbow??0,k.halo??0,k.aurora??0,k.shower??0,
+    Math.min(1,Math.max(0,((e?.weather?.storm??0)-.45)*3)))
+  const located={
+    heron:id==='kingdom'&&heronFishing(seed,t)?1:0,
+    pool:id==='grove'&&(poolLife.frog.sample(seed,t)||poolLife.dragonfly.sample(seed,t))?1:0,
+    wings:(id==='tournament'||id==='kingdom')&&wingVisit({seed},t)?1:0,
+    leaf:id==='homestead'&&scene.leaf?1:0
+  }
+  const wide=(style==='Contemplative'?.06:0)+(encounter>.12?.4*Math.min(1,encounter/.3):0)+.5*skyEvent
+  let best=0,high=-Infinity
+  for(let i=0;i<=options.length;i++){
+    const f=i?traits[options[i-1][0]]??{}:null
+    let score=i?.24:.3+wide
+    if(f){
+      score+=(f.wind??0)*wind+(f.calm??0)*(1-wind)*(1-wet)+(f.bloom??0)*bloom+(f.wet??0)*wet+
+        (f.autumn??0)*(e?.oak?.gold??0)+(f.low??0)*lowSun+
+        (f.heron??0)*located.heron+(f.pool??0)*located.pool+(f.wings??0)*located.wings+(f.leaf??0)*located.leaf
+      if(f.sky)score+=.25*skyEvent
+      if(style==='Historian'&&f.built)score+=.1
+      if(style==='Naturalist'&&(f.heron||f.pool||f.wings||f.bloom))score+=.08
+      if(style==='Curious')score+=.06
+    }
+    // Recent framings of this destination are less likely to repeat.
+    const last=history.lastIndexOf(i)
+    if(last>=0)score-=last===history.length-1?.22:.1
+    score+=.14*skyHash(seed^0x1f7a,visit*7+i)
+    if(score>high){high=score;best=i}
+  }
+  return best
+}
+
 // Patience, discovery, encounter, scenery and historic detail.
 const observerStyles={
   Contemplative:[1.55,1,.92,1.25,1],
@@ -4679,14 +5002,39 @@ const observerStyles={
 }
 const panoramaShare=.25
 
+// Bounded measure of how beautiful the current moment is. It lengthens
+// holds; it never summons or changes anything in the world.
+function beautyOf(scene,view){
+  const k=scene.sky
+  if(!k)return 0
+  const e=scene.environment
+  const mist=e?.sites?.[view.climate??0]?.mist??0
+  return Math.min(1,.55*(k.amber??0)+.3*(k.moon??0)*(k.night??0)+.35*mist+
+    4*phenomenonInterest(scene,view)+.8*Math.max(k.aurora??0,k.shower??0))
+}
+
 // Read-only attention policy. No world events are scheduled by the observer.
 function director(destinations=views){
-  const memory=destinations.map(()=>({seen:null,evidence:undefined}))
+  const memory=destinations.map(()=>({seen:null,evidence:undefined,settled:0,visits:0,framings:[]}))
   const ready=i=>Boolean(destinations[i]) && destinations[i].ready!==false
   let target=destinations.findIndex((_,i)=>ready(i))
   if(target<0)throw Error('No ready composition')
   let automatic=true,elapsed=0,next=0,arrived=false,previous=-1
-  let through=null,style='Contemplative',watched=0,wideTime=0
+  let through=null,style='Contemplative',watched=0,wideTime=0,framing
+  const live=destinations===views
+  const surface=Math.max(1,destinations.filter(v=>!v.water).length)
+  function frame(view,scene,arrival=false){
+    const m=memory[destinations.indexOf(view)]
+    const choice=chooseFraming(view.id,{scene,style,history:m.framings,visit:m.visits,
+      encounter:encounterAt(view.id,scene.seed,scene.seconds).bonus})
+    if(choice===undefined)return
+    if(arrival||m.framings.at(-1)!==choice){
+      m.framings.push(choice)
+      if(m.framings.length>4)m.framings.shift()
+      framing=choice
+    }
+    m.framedAt=elapsed
+  }
   function select(i){
     if(!ready(i)||i===target)return
     memory[target].outgoing=i
@@ -4706,6 +5054,13 @@ function director(destinations=views){
       select(index)
     },
     resume(){automatic=true;arrived=false},
+    // One-shot Assignment 5C framing request: 0 or a one-based preset index.
+    // Undefined keeps the existing rotation. Only automatic observation asks.
+    framing(){
+      const value=framing
+      framing=undefined
+      return automatic?value:undefined
+    },
     tick(dt,current,scene){
       elapsed+=dt
       if(!ready(target))select(ready(current)?current:destinations.findIndex((_,i)=>ready(i)))
@@ -4716,6 +5071,7 @@ function director(destinations=views){
       if(automatic){
         watched+=dt
         if(here.offset!=null)wideTime+=dt
+        memory[target].settled+=dt
       }
       const recent=memory[target]
       recent.seen=elapsed
@@ -4724,7 +5080,13 @@ function director(destinations=views){
         through=null
         arrived=true
         const hold=previous<0?1:patience
-        next=elapsed+(here.dwell??16)*hold*(here.id==='overview'?1.55:1)+Math.floor(now%8)
+        recent.visits++
+        // Beauty and natural variation lengthen a stay, never shorten it.
+        // The opening hold at launch keeps its established length.
+        const beauty=live&&previous>=0?beautyOf(scene,here):0
+        const vary=previous<0?1:1+.22*skyHash(scene.seed>>>0^0x51a7,recent.visits*31+target)
+        next=elapsed+(here.dwell??16)*hold*(here.id==='overview'?1.55:1)*vary*(1+.5*beauty)+Math.floor(now%8)
+        if(live&&automatic)frame(here,scene,true)
       }
       if(!automatic||elapsed<next)return
       if(here.id==='homestead' && scene.hare?.to){
@@ -4734,9 +5096,12 @@ function director(destinations=views){
       if(through!==null && now<through)return
       // One extension per reconsideration. Another event cannot continuously
       // reset this deadline. World time releases a hold after tab suspension.
-      const local=destinations===views?encounterAt(here.id,scene.seed,now):null
-      if(through===null && local?.through>now){
-        through=local.through
+      const local=live?encounterAt(here.id,scene.seed,now):null
+      // Hold briefly for a rainbow, halo or maturing storm already in view.
+      const admiring=live&&phenomenonInterest(scene,here)>.09?Math.min(now+18,now+40*phenomenonInterest(scene,here)):now
+      const hold=Math.max(local?.through??now,admiring)
+      if(through===null && hold>now){
+        through=hold
         return
       }
       through=null
@@ -4758,7 +5123,14 @@ function director(destinations=views){
         const variation=.068*Math.sin(now*(.083+i*.019)+i*2.41)
           +.047*Math.sin(now*(.253+i*.071)+i)
         const repeated=recent.outgoing===i ? .08 : 0
-        const event=destinations===views?environmentalInterest(scene,view.climate??i)+nocturnalInterest(scene,view.offset!=null?0:i):0
+        const event=live?environmentalInterest(scene,view.climate??i)+nocturnalInterest(scene,view.offset!=null?0:i)+
+          phenomenonInterest(scene,view):0
+        // Balance familiar and neglected places over the session, bounded.
+        const fair=watched>300&&!view.water?Math.max(-.07,Math.min(.07,
+          (1/surface-m.settled/Math.max(1,watched))*.6)):0
+        // Short journeys between related paintings read as one world.
+        const related=i!==target&&(view.parent===here.id||here.parent===view.id||
+          (view.landmark&&view.landmark===here.landmark))?.03:0
         const lead=travelSeconds(here,view)
         const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
         // A soft time budget includes both panorama stops. Only count
@@ -4775,11 +5147,15 @@ function director(destinations=views){
         const follow=inland && here.id==='tapestry' && railCrossing(scene.seed,now)?.13:0
         const score=.1*approaching*scenery+follow*interest+returnToLand+event*scenery+opportunity*interest+admire+wander+heritage+
           (view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery*novelty+
-          story+linger-revisit-repeated+variation
+          story+linger-revisit-repeated+variation+fair+related
         if(score>high){best=i;high=score}
       })
-      if(best===target)next=elapsed+8*patience+Math.floor(now%6)
-      else select(best)
+      if(best===target){
+        const beauty=live?beautyOf(scene,here):0
+        next=elapsed+8*patience*(1+.6*beauty)+Math.floor(now%6)
+        // A long stay may settle on a different established framing.
+        if(live&&automatic&&elapsed-(recent.framedAt??0)>30)frame(here,scene)
+      }else select(best)
     }
   }
 }
@@ -8583,7 +8959,7 @@ async function start(){
     if(prior!==observer.target) refresh()
     const depth=travel.advance(dt,observer.target)
     const settled=Number.isInteger(depth)
-    scene.lens=lensFor(depth,dt,observer.automatic,requestAngle?'next':scene.composition)
+    scene.lens=lensFor(depth,dt,observer.automatic,requestAngle?'next':scene.composition??observer.framing())
     requestAngle=false
     if(settled&&capturePending)scene.capture=capturePainting
     if(arrivedAt!==(settled?depth:null)){

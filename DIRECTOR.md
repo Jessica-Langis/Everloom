@@ -12,6 +12,10 @@ The observer still lets the current rabbit bound finish. In the current view it 
 
 On arrival, hold the tapestry for 21–28 seconds, the Grove for 22–29 seconds or the Coast and Homestead for 16–23 seconds before reconsidering. Travel time never consumes this hold. Compare all ready destinations with staying. A switching margin, a 13-second return cooldown, a recent-return penalty and memory of the last outgoing route discourage oscillation. Discovery and neglect contribute a bounded bonus. Small, time-dependent preferences break ties. If staying wins, reconsider after 6–11 seconds. A hold can continue indefinitely. These weights and timings are provisional.
 
+### Environmental awareness · Assignment 5B
+
+The observer reads the sky events in `engine/phenomena.mjs` (rainbow, halo, maturing storm, aurora and meteors). It may hold up to 18 seconds for one already in view, under the same single-extension rule. Beautiful moments lengthen arrival and stay holds. Arrival holds also vary naturally by 1–1.22×. A bounded session balance favours neglected places, and related paintings get a small journey bonus. In automatic mode it selects an established 5C framing on arrival through `observer.framing()`, and occasionally on a long stay. It keeps the original view for sky events or unlocated wildlife. Manual viewing and "Next framing" are never overridden.
+
 ## Travel and manual control
 
 One request chooses one endpoint. Aligned paintings ease toward their common landmark and dissolve directly. Unrelated places dissolve without invented geographic travel. The world continues behind every view. A manual selection overrides automatic timing immediately and holds until Observe or A. A second selection during travel continues from the visible composite. Unavailable destinations cannot replace a ready painting.

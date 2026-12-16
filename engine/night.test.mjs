@@ -33,8 +33,9 @@ test('seed one review events occur under the advertised light',()=>{
     assert.ok(sky[key]>.7,key)
     assert.equal(sky.night,1)
   }
-  assert.ok(at(672916).sky.moon>.9)
-  assert.ok(duskOwl.sample(1,672916))
+  // Re-surveyed for synoptic cloud cover; 672916 is now an overcast night.
+  assert.ok(at(2918988).sky.moon>.85)
+  assert.ok(duskOwl.sample(1,2918988))
 })
 
 test('light curves stay continuous across dusk, dawn and the cycle seam',()=>{

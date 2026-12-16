@@ -1,6 +1,8 @@
 import {visibleNight} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {coastalWeather} from '../../study/weather.js'
+import {meadow} from '../../engine/meadow.mjs'
+import {rainfall} from '../../engine/rainfall.mjs'
 import {frogPose,paintFrog} from '../animals/frog.mjs'
 import {dragonflyPose,paintDragonfly} from '../animals/dragonfly.mjs'
 
@@ -18,6 +20,14 @@ for(const [id,salt,interval,chance,min,span] of [
       const exposure=id==='butterfly'?weather.cover(290,330):id==='dragonfly'?weather.gust(580)*.5:0
       const hour=(8+(ctx.time+delay)/3600)%24
       if((id==='dragonfly'||id==='butterfly') && visibleNight(ctx.time+delay)>0)return
+      // Seasonal and weather availability (Assignment 5B). Insects fly from
+      // late spring to early autumn and shelter from rain; frogs mostly lie
+      // dormant through midwinter. Existing poses and routes are unchanged.
+      const season=meadow(ctx.seed,ctx.time+delay).phase
+      if(id==='dragonfly' && (season<.2 || season>.72))return
+      if(id==='butterfly' && (season<.12 || season>.78))return
+      if((id==='dragonfly'||id==='butterfly') && rainfall(ctx.seed,ctx.time+delay).rain>.3)return
+      if(id==='frog' && season>.78 && season<.97 && ctx.random()<.85)return
       const activity=hour>=6&&hour<19.5?1:id==="frog"?1.25:id==="deer"?.65:0
       if(ctx.random()>=activity*chance*(1-.65*exposure))return
       ctx.add({hidden:true},delay)
