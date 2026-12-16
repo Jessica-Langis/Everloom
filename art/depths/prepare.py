@@ -88,6 +88,9 @@ for name,x,y,w,h,dx,dy,points in [
  ('archAlgae',535,240,32,36,-21,1,[(527,239),(521,213),(535,229),(542,206),(546,236)])]:
     lift(points,(dx,dy),name,(x-w/2,y-h,x+w/2,y))
 save(plate,'sunkenSanctuary')
+# Assignment 6C: the turtle painted near (480,445) is removed afterwards by
+# repair_turtle.py, a localized patch from adjacent open water. Copy this
+# output to originals/sunkenSanctuary.pre-6c.webp before re-running it.
 
 marine=coast.parent/'Shared/Wildlife/Marine'
 # Measured bounds, including partial-alpha edges. Normalize the body width

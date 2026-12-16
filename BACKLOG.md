@@ -1,5 +1,27 @@
 # Future scope and backlog
 
+## Assignment 6C owner review and deferrals (→ 6D)
+
+- **Owner review on PC and TV:**
+  - snow patchiness and brightness;
+  - puddle look;
+  - print and trail legibility;
+  - water-edge bands;
+  - panorama water strength;
+  - storm vegetation response;
+  - Homestead reclamation;
+  - the turtle repair.
+- **Performance (6D).** Software-rendered frames remain about 5–25 ms slower than main, depending on the view. Candidates:
+  - cheaper panorama shimmer;
+  - fewer per-frame print marks;
+  - lower-resolution history surfaces at overview scale;
+  - spreading the first-visit preparation further.
+- **Validation (6D):**
+  - Correct `engine/navigation_test.py` for the grove and dive routes, which intentionally skip invisible layers.
+  - Re-run `engine/browser_test.py` on owner hardware.
+  - Run an endurance session.
+- **Not implemented from the 6C list:** berries and seedheads (#9), seasonal expression multipliers and tints (#10), nest cues (#12), and all P2 items.
+
 ## Assignment 6B owner review and deferrals
 
 - Owner, once Codex draws it: judge whether these feel natural and stay beautiful:

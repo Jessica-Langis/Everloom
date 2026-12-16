@@ -1,4 +1,5 @@
 import {waterWeather} from './water.mjs'
+import {panoramaWater} from './panorama-water.mjs'
 import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
@@ -8,6 +9,7 @@ import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
 import {views} from './destinations.mjs'
 import {paintNight,shadeThread,driftingClouds} from './moonlight.mjs'
 import {coastalWeather,cloudShadow} from '../study/weather.js'
+import {windDrive} from './weather.mjs'
 import {precipitation} from './showers.mjs'
 import {snowfall} from './canopy.mjs'
 
@@ -221,7 +223,9 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
   return {w,h,data:d}
 }
 
-export function kingdomPainter(c,art,props,water,herd,details){
+export function kingdomPainter(c,art,props,water,herd,details,traces){
+  // Assignment 6C: sea, river, lake and falls across the whole panorama.
+  const panWater=panoramaWater(art.panorama)
   let meadowPatch,skyMargin,groundMargin
   // Refract only narrow strips of the actual bridge reflection below each pier.
   // Water curtains, upstream pools, three arch openings and downstream
@@ -299,8 +303,11 @@ export function kingdomPainter(c,art,props,water,herd,details){
     const {art:place,crop}=views[v]
     const master=place==='panorama',near=place==='tournament'
     const image=art[place],width=master?450*image.width/image.height:800
-    const t=s.seconds,front=coastalWeather(master?t:t-4),siteIndex=views[v].climate??0
+    const t=s.seconds,siteIndex=views[v].climate??0
     const env=s.environment,site=master?env?.sites[siteIndex]:env?.valley??env?.sites[siteIndex]
+    // Weather-adjusted gusts reach foliage, flags and flowers (6C).
+    const air=coastalWeather(master?t:t-4),drive=windDrive(env?.weather)
+    const front={...air,gust:x=>air.gust(x)*drive}
     if(!master && env?.valley)s={...s,inland:true,rain:site.rain,damp:site.damp,wind:site.wind}
     const bloom=env?(.27+.73*env.thorn.flower)*(1-env.oak.bare):.65
     c.save()
@@ -335,6 +342,9 @@ export function kingdomPainter(c,art,props,water,herd,details){
       c.restore()
     }
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
+    if(master)panWater(c,t,s,offset,fit?width:span)
+    // Memory and ecology traces (6C), beneath animals and moving foliage.
+    traces?.(c,s,views[v].id)
     const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
     if(place==='kingdom'){
       c.save()

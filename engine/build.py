@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import subprocess
+import tempfile
 import sys
 
 root = Path(__file__).resolve().parent
@@ -22,8 +23,19 @@ for line in (grove/'approved.sha256').read_text().splitlines():
     if asset not in sources: grove_files.append(asset)
 images = {}
 for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
-    data = path.read_bytes() if path.suffix == '.webp' else subprocess.check_output(['ffmpeg','-v','error','-i',str(path),
-        '-c:v','libwebp','-quality','95' if path in sources else '90' if path.parent==grove else '77','-f','webp','pipe:1'])
+    if path.suffix == '.webp':
+        data = path.read_bytes()
+    else:
+        # Encode to a seekable file. FFmpeg's WebP muxer back-patches the RIFF
+        # size by seeking, which fails on a pipe once the output outgrows its
+        # buffer and leaves a zero RIFF size in every larger image.
+        with tempfile.TemporaryDirectory() as scratch:
+            encoded = Path(scratch)/'image.webp'
+            subprocess.check_call(['ffmpeg','-v','error','-i',str(path),
+                '-c:v','libwebp','-quality','95' if path in sources else '90' if path.parent==grove else '77','-f','webp',str(encoded)])
+            data = encoded.read_bytes()
+    if data[:4] != b'RIFF' or int.from_bytes(data[4:8],'little') != len(data)-8 or data[8:12] != b'WEBP':
+        raise ValueError('Invalid WebP container: '+str(path))
     images[sources.get(path,path.stem)] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
 
 # Local modules use named exports and single-line imports only.
@@ -32,7 +44,7 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','small-visits.mjs','kingdom-life.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','moonlight.mjs','valley-motion.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
+               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','small-visits.mjs','kingdom-life.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','moonlight.mjs','valley-motion.mjs','panorama-water.mjs','traces.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
     if module == 'small-visits.mjs':
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),

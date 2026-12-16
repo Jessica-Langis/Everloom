@@ -1,3 +1,62 @@
+# Assignment 6C — Visible History
+
+Branch `claude/assignment-6c` from main ba1caa5 (contains 6B bfe2691). Not merged, not deployed. Owner visual, TV and performance acceptance is still open. Simulation, memory and ecology values are unchanged: no simulation file was edited.
+
+**Delivered (rendering only):**
+
+- **Sunken Sanctuary static turtle (P0).** Removed with a localized, reproducible repair (`art/depths/repair_turtle.py`): it covers the turtle with nearby open water, matches the tone to the surrounding ring and leaves the animated turtles untouched. The original plate is kept at `art/depths/originals/sunkenSanctuary.pre-6c.webp` as the repair input and rollback. Re-encoding at quality 95 shifts pixels outside the patch slightly (mean 1.8/255, PSNR 39 dB). Lossless would add about 2.3 MB to the package.
+- **Whole Tapestry water (P0)** (`engine/panorama-water.mjs`): tapestry, east and Key 8 overview.
+  - Western sea swell and surf.
+  - Downstream currents on the estuary and stream.
+  - Still-lake ripple rings and glints.
+  - Falls and rapids.
+  
+  Each region is masked by the painting's own water pigment, so shorelines, banks and bridges never move. Motion is a pure function of world time and refreshes at most 30 times a second.
+- **Storm-responsive vegetation (P0).** `windDrive(weather)` in `engine/weather.mjs` maps the 5B synoptic wind to a gust multiplier: calm about 0.75, rain 1.0, storm up to 1.6. The existing grass, canopy, flowers, Homestead (`study/paint.js`) and Grove shelter wind reuse it. Trunks and roots stay anchored by the existing painters.
+- **Memory and ecology traces (P0/P1)** (`engine/traces.mjs`). Reads `memoryFor` and `ecologyFor` only and repeats no environmental calculation. Appears in tapestry, east, overview, coast, homestead, grove, kingdom and tournament:
+  - uneven ground wetness and sheen;
+  - puddles in the painted hollows that fill, freeze and show rain rings or a calm wrinkle, extending the Homestead hollow puddle;
+  - patchy snow that thins under shelter, with slush while melting, on ground and the cottage roof only;
+  - water-level edges (wet banks when high, exposed bank when low) that read the same level in every view of a water body;
+  - litter and storm wood by decomposition stage, with fungi on wood and enrichment;
+  - acorns;
+  - trails, with mud and trampled snow;
+  - grazing and foraging marks;
+  - footprints by species stride and pattern, ageing, rain-softened and snow-filled, drawn only behind the animal;
+  - Homestead reclamation at small scale.
+- **Homestead reclamation and development (P0/P1)**, in `engine/ground.mjs` and `traces.mjs`:
+  - ivy fullness only along the existing ivy routes;
+  - moss on the lower roof courses, wall foot, doorstep and garden wall top;
+  - grass at the lane edges, reduced by the doe trail's intensity;
+  - seedling slots that grow to small shrubs in the existing pockets;
+  - multi-year moss, fern and fungi development within the pockets.
+  
+  Durable values come from `continuityDurable(seed, minute)`, so the cached ground stays deterministic. Cover is bounded by `architectureVisible`.
+- **Packaging.**
+  - `engine/build.py` encodes to a seekable temp file. Piping FFmpeg's WebP output wrote RIFF size 0 for large images; that was the root cause of the earlier splice workaround. Any invalid container now stops the build.
+  - `engine/keep_embedded.py` copies the committed artwork bytes back for unchanged images, because libwebp versions differ across machines, and rewrites the worker digest.
+  - Package: index.html SHA-256 `9c52b1e43cdb310930daeb511c325316afaaced7e80fec20c0e81e26b53f2a06`, matching `sw.js`. Only the `sunkenSanctuary` image differs from main's embedded artwork, and it is byte-identical to the repaired file.
+
+**Performance design:**
+
+- Surveys, masks and water regions are prepared once per painting as generators. They run in idle slices of about 8 ms, never inside a frame. A layer appears once it is ready, a moment after the first arrival at a view.
+- Everything except prints and puddle ripples is painted into one combined surface per painting (2 px per unit, at most two kept). It is rebuilt in idle slices only when quantised memory, water levels or the world minute change.
+- Frames only blit the occupied bands of that surface.
+
+**Validation run:**
+
+- Node suite: 125/125 passed in one final run, including the new `engine/visible-history.test.mjs` (wind mapping, water geometry).
+- `engine/browser_test.py`: fixed a stale step (Save a copy now lives in Settings). It passed 3/3 in a scratch Python Playwright environment against the same code packaged with freshly encoded artwork. It was not re-run after restoring the committed artwork bytes, which changes only image data.
+- Worker digest verified.
+
+**Known limitations (for 6D):**
+
+- **Per-frame cost.** Headless software rendering at 1920 × 1080 is still slower than main: roughly +15–25 ms in tapestry, overview and east; +10–20 ms in homestead, kingdom and tournament; +5–10 ms in coast and grove; no change in spring and sanctuary. Measurements are noisy (about ±10–15 ms) and none were taken on GPU or TV hardware. Benchmarking stopped at the owner's request; TV and PC measurement is open.
+- **History layers lag.** They appear about a second after the first visit to a view, and can lag a slowly changing value by one idle rebuild.
+- **Navigation test.** `engine/navigation_test.py` still fails "Missing layer" on main and on this branch. The tapestry→grove route intentionally skips the near layer while its reveal is 0, so the test's assertion predates that route. Correction deferred to 6D.
+- **Not implemented.** Berries and seedheads (forage), seasonal expression tints (fern bronze, ivy flush, winter tint), nest cues, and all P2 items. Thunder remains deferred.
+- **Provisional appearance.** The look of snow, puddles, prints and trails is provisional pending owner review.
+
 # Assignment 6B — Ecological Continuity
 
 Branch `claude/assignment-6b` from main 013d94c, which contains Assignment 6A (8595b37). This assignment changes simulation and the rendering contract only. It makes no artwork, rendering-system, animation, UI, camera, director, destination, species, plan-schedule or save-format changes, and it is not deployed.

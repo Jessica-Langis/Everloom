@@ -81,6 +81,16 @@ function stormLevel(seed,t){
   return {storm,after,front}
 }
 
+// Assignment 6C: how strongly foliage answers the shared gusts. Synoptic
+// wind runs from 0.8 in clear calm spells through 1.05 in rainy air to
+// about 1.55 at a storm's peak. The drive is 0.75 (gentle), 1 (the motion
+// tuned before 6C) and 1.6 (gale). Bounded, so nothing whips or flips.
+export function windDrive(weather){
+  const w=weather?.wind
+  if(!Number.isFinite(w))return 1
+  return w<1.05?.75+(Math.max(.8,w)-.8):1+1.2*Math.min(.5,w-1.05)
+}
+
 export function synoptic(seed,t){
   const phase=meadow(seed,t).phase
   const climate=seasonalClimate(phase)
