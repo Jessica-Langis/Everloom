@@ -1,3 +1,7 @@
+# Adaptive border colors
+
+Daylight now uses cached warm gold embroidery and blends into the existing emerald night treatment through the shared shade curve. Ancient Spring uses moss, muted turquoise and gold. Sunken Sanctuary uses teal, ocean blue and sea green. Border masks, dimensions and settings are unchanged. Syntax, build and worker digest passed. Owner visual review pending.
+
 # Untamed Coast ↔ Sunken Sanctuary
 
 Based on Spring commit 237c8db. The 7.4-second route uses the same entry anchor and transition buffer in both directions. The shoreline leads through a moving clipped crest into surfApproach and the live Sanctuary. Golden-Hour Coastal Sea Arch.png was the only PNG in the supplied ZIP and serves as Shoreline Approach. Only shorelineApproach.webp was added to production.

@@ -8593,7 +8593,9 @@ function paintNight(c,v,s,place,offset=0){
 // each stitch and retains a fraction of the original heraldic pigments.
 const threadPalette={
   forest:'#18392b',emerald:'#030e0b',sage:'#575852',olive:'#454934',
-  silver:'#a6afa7',gold:'#bc843e',
+  silver:'#a6afa7',gold:'#bc843e',dayGold:'#dfaa4e',
+  ancientSpring:{upper:'#788848',lower:'#43968b',thread:'#d5b46b',shadow:'#345750'},
+  sunkenSanctuary:{upper:'#175965',lower:'#24598a',thread:'#75aa92',shadow:'#143b52'},
   dye:.74,moonGain:.19,amberGain:.14
 }
 
@@ -8606,6 +8608,22 @@ function shadeThread(c,k,v,place){
     c.fillStyle=paint
     c.fillRect(0,0,800,450)
   }
+  const water=p[place]
+  if(water){
+    // Keep the two submerged textiles in their own hues through the night.
+    const dye=c.createLinearGradient(0,0,0,450)
+    dye.addColorStop(0,water.upper)
+    dye.addColorStop(1,water.lower)
+    coat('color',dye,.93)
+    coat('multiply',water.shadow,.76*k.shade)
+    coat('color-dodge',water.thread,.19*(1-k.shade)+.12*k.moon)
+    return
+  }
+  // Lift the muted base threads in daylight. At full shade the original
+  // emerald treatment receives exactly the same source pixels as before.
+  const day=1-k.shade
+  coat('color',p.dayGold,.79*day)
+  coat('screen',p.gold,.19*day)
   const silk=c.createLinearGradient(0,0,0,450)
   silk.addColorStop(0,p.sage)
   silk.addColorStop(1,p.olive)
@@ -10541,10 +10559,11 @@ function framePainter(c,art){
     }
     return tile
   }
+  const daylight={shade:0,moon:0,amber:0,clear:1}
   function litFrame(clean,v,k){
     const view=views[v]
     const id=view.art
-    const key=[k.shade,k.moon,k.amber,k.clear].map((x,i)=>Math.round(x*(i?48:255))).join('/')
+    const key=!k.shade&&!k.amber?'day':[k.shade,k.moon,k.amber,k.clear].map((x,i)=>Math.round(x*(i?48:255))).join('/')
     const index=slots.findIndex(slot=>slot.id===id)
     const slot=index>=0?slots.splice(index,1)[0]:
       slots.length===2?slots.pop():{canvas:document.createElement('canvas')}
@@ -10578,7 +10597,7 @@ function framePainter(c,art){
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.globalAlpha=opacity
-    const frame=s.sky?.shade?litFrame(clean,v,s.sky):clean
+    const frame=litFrame(clean,v,s.sky??daylight)
     c.drawImage(frame,0,0,800,450)
     c.restore()
   }

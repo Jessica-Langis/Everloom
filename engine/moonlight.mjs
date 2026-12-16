@@ -238,7 +238,9 @@ export function paintNight(c,v,s,place,offset=0){
 // each stitch and retains a fraction of the original heraldic pigments.
 const threadPalette={
   forest:'#18392b',emerald:'#030e0b',sage:'#575852',olive:'#454934',
-  silver:'#a6afa7',gold:'#bc843e',
+  silver:'#a6afa7',gold:'#bc843e',dayGold:'#dfaa4e',
+  ancientSpring:{upper:'#788848',lower:'#43968b',thread:'#d5b46b',shadow:'#345750'},
+  sunkenSanctuary:{upper:'#175965',lower:'#24598a',thread:'#75aa92',shadow:'#143b52'},
   dye:.74,moonGain:.19,amberGain:.14
 }
 
@@ -251,6 +253,22 @@ export function shadeThread(c,k,v,place){
     c.fillStyle=paint
     c.fillRect(0,0,800,450)
   }
+  const water=p[place]
+  if(water){
+    // Keep the two submerged textiles in their own hues through the night.
+    const dye=c.createLinearGradient(0,0,0,450)
+    dye.addColorStop(0,water.upper)
+    dye.addColorStop(1,water.lower)
+    coat('color',dye,.93)
+    coat('multiply',water.shadow,.76*k.shade)
+    coat('color-dodge',water.thread,.19*(1-k.shade)+.12*k.moon)
+    return
+  }
+  // Lift the muted base threads in daylight. At full shade the original
+  // emerald treatment receives exactly the same source pixels as before.
+  const day=1-k.shade
+  coat('color',p.dayGold,.79*day)
+  coat('screen',p.gold,.19*day)
   const silk=c.createLinearGradient(0,0,0,450)
   silk.addColorStop(0,p.sage)
   silk.addColorStop(1,p.olive)
