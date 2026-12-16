@@ -2,6 +2,7 @@ import {yardDoe} from '../art/doe/visit.mjs'
 import {coastalWeather} from '../study/weather.js'
 import {rainfall} from './rainfall.mjs'
 import {synoptic} from './weather.mjs'
+import {memoryAt,airTemperature} from './memory.mjs'
 
 // All four observations share one maritime air mass. Elevations are
 // representative metres, not new terrain or changes to the camera.
@@ -81,7 +82,9 @@ export function environmentAt(scene){
   const hour=(t/3600+8)%24
   const sun=Math.cos(tau*(hour-13)/24)
   const history=traces(seed,t)
-  const temp=10+11*Math.cos(tau*(phase-.375))+3*sun-3*rain+1.8*Math.sin(t/13703)
+  const temp=airTemperature(seed,t,rain)
+  // Seasonal environmental memory (Assignment 6A); see engine/ENVIRONMENT.md.
+  const memory=memoryAt(seed,t)
   const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
   const bright=boundClimate(.63+.34*sun-.55*rain-.24*weather.cover)
   const species=(offset)=>({
@@ -91,13 +94,15 @@ export function environmentAt(scene){
   const oak=species(.035),thorn=species(-.033)
   // Calm spells soften the shared gusts; fronts and storms strengthen them.
   const gale=x=>Math.min(1.2,x*weather.wind)
-  const sites=habitats.map(({height,exposure,wet,fog})=>{
+  const sites=habitats.map(({height,exposure,wet,fog},i)=>{
     const temperature=temp-.0065*height
     const ice=fadeClimate((2-temperature)/3)
     const wind=gale(front.strength*exposure)
     return {temperature,exposure,wind,
       rain:rain*wet*(1-ice),snow:rain*wet*ice,
-      frost:ice*(.4+.6*damp),
+      // Frost now builds and thaws through memory rather than tracking
+      // the current air temperature.
+      frost:memory.sites[i].frost,
       mist:boundClimate(mist+.38*weather.fog*fog)*(1-.48*Math.min(1,wind))*(1-.5*rain),
       cover:weather.cover,visibility:boundClimate(1-.55*weather.fog*fog-.35*rain*wet)}
   })
@@ -112,10 +117,12 @@ export function environmentAt(scene){
   const valley={...sites[2],rain:inland.rain*(1-ice),snow:inland.rain*ice,
     damp:inland.damp,approach:ahead.rain*(1-inland.rain),
     wind:Math.min(1.2,coastalWeather(t-4).strength*.82*air.wind),
-    mist:boundClimate(sites[2].mist+.2*air.fog*(1-inland.rain)),cover:air.cover,
+    mist:boundClimate(sites[2].mist+.2*air.fog*(1-inland.rain)),cover:air.cover,frost:memory.valley.frost,
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
-  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,
-    track:recentCrossings(seed,t),runoff:fadeClimate(damp*history.soil*2),
+  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,
+    track:recentCrossings(seed,t),
+    // The existing Homestead hollow now holds standing water after rain.
+    runoff:Math.max(fadeClimate(damp*history.soil*2),memory.sites[2].standing),
     direction:front.direction,strength:front.strength,
     clearing:bright*damp*(1-rain),approach:rainfall(seed,t+24).rain*(1-rain)}
 }

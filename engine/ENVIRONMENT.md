@@ -292,3 +292,126 @@ with preview testing. Eight-hour and 24-hour endurance checks remain open.
 The four-hour [Night World](NIGHT.md) light pass follows the existing site, weather, vegetation and wildlife passes. The site's brightness and morning mist still follow the ecological day. Read earlier light and dusk descriptions as study-specific. Use the Night World controls to seek by visual hour and the environment study to revisit ecological activity.
 
 The [TV candidate](TV.md) adds a visible-light check to selected wildlife plans. The ecological clock still determines opportunities, seasonal resources and succession. Fireflies, meadow pollinators, pond insects, foxes and owl departures now also respond to the visible sky. Use the seed-1 #glance bookmark at age 558254 in a newly generated environment review.
+
+## Environmental memory · Assignment 6A
+
+`engine/memory.mjs` gives every scene a deterministic record of recent
+weather consequences. `environmentAt` returns it as `environment.memory`.
+Like every other environmental effect it is reconstructed from the seed
+and v1 world seconds. It adds no save field, ledger or migration.
+
+### How it is computed
+
+- **Fast pass:** every 240-second shower window over the last 3 days
+  (1080 windows). It covers soil moisture, puddles, puddle ice, frost
+  and recovery.
+- **Slow pass:** every world hour over the last 28 days (672 hours, one
+  seasonal year). It covers snowpack, coarse soil water, leaf litter,
+  storm debris and the five connected water stores.
+- Both passes start at the lookback edge or at the world's birth. Water
+  stores start at their long-run typical levels.
+- Inputs are the existing synoptic weather, showers, air temperature,
+  visible-night light and sun elevation. They are cached per window and
+  per hour. The caches are pruned to the lookback span, about 11,000
+  small entries at most.
+- Values are interpolated within each window and hour, so every field
+  changes continuously. Measured boundary jumps are at most 0.0004.
+- Cost (measured in Node on this container):
+  - About 0.3 ms per new window and about 1.2 ms per new world hour.
+  - A cold reconstruction after any absence takes about 55 ms, whether
+    the absence lasted days or years.
+- Only the most recent window and hour are recomputed. There is no
+  all-world per-frame simulation.
+
+Air temperature now has one source, `airTemperature(seed,t,rain)`. It is
+the same formula `environmentAt` already used.
+
+### Habitats
+
+There are six habitats. The first four, `sites[0..3]`, match the
+existing environment sites tapestry, coast, homestead and grove. `valley`
+serves Kingdom views below the overview, and `highlands` is the snowy
+upland that feeds the valley river.
+
+Each habitat has fixed parameters (documented in the source):
+
+- height
+- wind exposure
+- precipitation catch
+- shade
+- drainage
+- puddle-holding hollows
+- leaf supply
+- litter retention
+- branch supply
+- for the Grove, extra canopy drip
+
+### Rendering contract
+
+Codex reads `memoryFor(scene.environment.memory, view)`. It returns:
+
+- `{site, water}` for every destination, so nested views of one place
+  read the same state;
+- `null` when either input is missing.
+
+Destination mapping:
+
+- **Water:** tapestry, overview, coast and Sunken Sanctuary read the coast
+  river; homestead reads the pool; grove reads the brook; Kingdom views
+  read the valley river; Ancient Spring reads the spring.
+- **Ground:** the climate index picks the site; Kingdom views below the
+  overview read `valley`.
+
+| Field | Range | Meaning and suggested reading |
+|---|---|---|
+| `moisture` | 0–1 | Soil wetness. Darker, glossier ground and moss above about 0.6. |
+| `saturation` | 0–1 | How waterlogged the soil is. Sheen in hollows and on paths. |
+| `standing` | 0–1 | Share of the habitat's puddle extent that holds water. Puddles grow from the lowest point. |
+| `ice` | 0–1 | Share of the puddle extent frozen, never more than `standing`. |
+| `frost` | 0–1 | Hoar frost on exposed ground, hidden by snow. |
+| `snow` | cm | Lying snow. Lowlands reach about 18 cm at most; the highlands about 75 cm in deep winter. |
+| `snowCover` | 0–1 | Ground hidden by snow, `1-exp(-snow/4)`. Read this for coverage. |
+| `melt` | 0–1 | Melt rate. Drips, slush and darkened snow edges. |
+| `litter` | 0–1 | Fallen leaf cover. Peaks after autumn, highest in the Grove. |
+| `debris` | 0–1 | Fresh storm branches and twigs. Weathers over about a week. |
+| `recovery` | 0–1 | 1 means undisturbed or recovered. It falls after a soaking or flooding and climbs back as the ground drains. |
+| `water.*` | −1 to 1 | Level relative to normal. 0 is typical; about ±0.9 is the edge of the believable range. |
+
+Timing: the fast fields change within minutes, snow and litter within
+hours, and water levels within hours to days.
+
+### Already wired
+
+These are existing inputs; no new drawing was added.
+
+- **Site frost:** `sites[i].frost` and `valley.frost` now come from
+  memory, so frost forms on cold clear nights and lasts until sun,
+  warmth or rain clears it. It replaces the instantaneous
+  `ice*(.4+.6*damp)`.
+- **Homestead hollow puddle:** `runoff` takes the larger of the old value
+  and the Homestead `standing`.
+
+### Durable milestones
+
+Ivy, roof damage, tiles, succession, growth and deposit history keep
+their existing age-based rules. Tests pin them to values recorded on main
+before 6A.
+
+### Calibration
+
+Calibration is provisional, surveyed across seeds 1, 7, 42 and 99.
+
+- **Homestead hollow:** it holds water about half the time. Wet spells
+  can keep it filled for days, but 12 dry hours always empty it.
+- **Snow and frost:** snow lies only in late autumn and winter, and never
+  in midsummer. Frost never forms above 12 °C air temperature.
+- **Waters:** the brook, pool and river rise after wet days. The valley
+  river follows highland snowmelt with a four-hour lag. The coast river
+  receives the brook three hours late.
+
+### Reconstruction limits
+
+- Events older than one seasonal year do not affect memory.
+- Durable consequences outside memory remain age-based.
+- Changing the weather, shower or memory rules recomputes the past on the
+  next load, as with earlier weather work.
