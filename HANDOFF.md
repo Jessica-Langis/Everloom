@@ -1,3 +1,13 @@
+# Assignment 5 — The Art of Immersion
+
+Development branch `codex/assignment-5` starts at 706bae6, the latest merged Assignment 4 baseline. All earlier remote topic branches were already integrated. No deployment or changes to simulation, history or destination definitions.
+
+The panorama extension uses Golden Clouds Over Snowy Peaks-1.png from the coastal atlas archive. The committed westernSky.webp also supplies the cached cloud cutouts. Regenerate with art/journeys/prepare.py against the external library. No composite sheets added. The coast uses six surveyed surf sites. Kingdom foliage, seasonal accents and weather use existing site and wind inputs. Horse, heron and marine pose changes use existing cells.
+
+Claude can supply optional envelopes on scene.sky in the range 0–1 for lightning (brief flash), rainbow and halo (moonlight dependent), plus a doubleRainbow boolean. Absent values disable these effects. Existing shower, aurora and firefly inputs remain intact.
+
+Changed module syntax, package build, worker digest and first tapestry frame passed. Chromium loaded the packaged HTML via set_content because direct file navigation was blocked. Local file startup, offline recovery, TV performance, UI and visual acceptance are unverified. Rebuild the pair with `python3 engine/build.py .`.
+
 # Everloom — Life in the Details
 
 ## Assignment 4 owner review

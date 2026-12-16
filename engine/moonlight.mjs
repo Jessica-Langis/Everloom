@@ -114,7 +114,16 @@ export function paintNight(c,v,s,place,offset=0){
     glow(xMoon,y,R*6,R*5,'#91b8e2',moon*night*.39)
     glow(xMoon,y,R*2,R*2,'#c8eeff',moon*night*.69)
     c.save()
-    c.clip(new Path2D(map.sky))
+    c.clip(skyClips.get(map)??new Path2D(map.sky))
+    if(k.halo>0){
+      const ring=c.createRadialGradient(xMoon,y,R*2.4,xMoon,y,R*4.4)
+      ring.addColorStop(0,"#c5edff00")
+      ring.addColorStop(.55,"#dfebff")
+      ring.addColorStop(1,"#94baff00")
+      c.fillStyle=ring
+      c.globalAlpha=.19*k.halo*night*moon
+      c.fillRect(xMoon-5*R,y-5*R,10*R,10*R)
+    }
     const top=v===0&&!place?30:0
     for(let i=0;i<330;i++){
       const x=(place==='panorama'?1350:place?800:500)*r(i+5),y=top+132*r(i+442)
@@ -269,20 +278,91 @@ function moonlitHem(c,k){
 }
 
 const skyClips=new Map()
-export function driftingClouds(c,v,s,place,width=800,offset=0,span=800){
+let vaporTiles
+// Recover illuminated cloud edges from blue sky once at native resolution.
+// Survey positions are relative to the 850-wide reference.
+function vaporTile(image,x,y,w,h){
+  const tile=document.createElement('canvas')
+  tile.width=w*2
+  tile.height=h*2
+  const g=tile.getContext('2d'),scale=image.width/850
+  g.drawImage(image,x*scale,y*scale,w*scale,h*scale,0,0,w*2,h*2)
+  const pixels=g.getImageData(0,0,w*2,h*2),d=pixels.data
+  for(let p=0;p<d.length;p+=4){
+    const u=(p/4%(2*w)-w)/w,v=(Math.floor(p/(8*w))-h)/h
+    const rim=Math.max(0,Math.min(1,(1-u*u-v*v)*3))
+    d[p+3]=255*rim*Math.max(0,Math.min(1,(d[p]-d[p+2]+76)/79,(d[p]-80)/100))
+  }
+  g.putImageData(pixels,0,0)
+  return tile
+}
+export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   const map=valleyLight[place]??nightSurveys[v]
   if(!map?.sky)return
+  vaporTiles??=[[12,3,205,94],[399,64,116,57],[474,33,208,138],[677,85,173,79],
+    [143,52,144,79],[259,9,193,73],[271,120,146,68]].map(box=>vaporTile(image,...box))
   if(!skyClips.has(map))skyClips.set(map,new Path2D(map.sky))
   c.save()
   c.clip(skyClips.get(map))
-  const t=s.seconds
-  for(let i=0;i<10;i++){
-    const near=i%2,w=near?184:108,h=near?48:27
-    const x=(t*(near?5.4:2.2)+i*379)%(width+w)-w
+  weatherLight(c,s.sky,map)
+  const t=s.seconds,wide=place==='panorama'
+  const storm=Math.min(1,(s.rain??0)+.75*((s.inland?s.environment?.valley:s.environment)?.approach??0))
+  const left=place==='tournament'?305:place==='kingdom'?164:v===2?96:0
+  const extent=wide?width:place?304:v===2?246:438
+  for(let i=0;i<(wide?15:7);i++){
+    const far=i%3===1,w=(far?84:148)+i*53%76,h=w*(.19+.045*(i%4))
+    const cycle=(t*((far?3.2:6.8)+i*.37)+i*313)/(extent+w)
+    const u=cycle%1,x=left+u*(extent+w)-w
     if(x+w<offset||x>offset+span)continue
-    const y=i>=7 && place==='panorama'?-38*(i-6):map.horizon*(.22+.13*(i%5))-h*.65
-    c.globalAlpha=(near?.19:.13)+.09*s.rain
-    c.drawImage(mistBrush(i%4),x,y+4*Math.sin(t*.09+i),w,h)
+    if(wide&&i>=7&&span<=800)continue
+    const y=(wide&&i>=7?-34-((i*43)%108):map.horizon*(far?.66:.13+.09*(i%5)))-h*.5+4*Math.sin(t*.09+i)
+    const fade=Math.min(1,u*9,(1-u)*9)*(.78+.22*Math.sin(t*.13+3*i))
+    c.globalAlpha=fade*((far?.27:.49)+storm*.12)
+    c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
+    if(storm>.01){
+      c.globalAlpha=storm*fade*.68
+      c.globalCompositeOperation='multiply'
+      c.drawImage(mistBrush(i%4),x,y+h*.25,w,h)
+      c.globalCompositeOperation='source-over'
+    }
   }
   c.restore()
+}
+
+// Event envelopes arrive with the observed sky. No local event clock.
+const bowColors=['#ff8260','#ffbb63','#f6ea8e','#95d880','#79cbea','#8681da']
+function weatherLight(c,k,map){
+  if(!k)return
+  const [x,y]=map.disc
+  if(k.rainbow>0){
+    c.save()
+    c.translate(x,map.horizon+18)
+    for(let j=0;j<(k.doubleRainbow?2:1);j++){
+      c.globalAlpha=k.rainbow*(j?.08:.19)
+      c.lineWidth=2.5
+      for(let i=0;i<6;i++){
+        c.strokeStyle=bowColors[j?5-i:i]
+        c.beginPath()
+        c.arc(0,0,77+22*j-i*2.2,Math.PI,Math.PI*2)
+        c.stroke()
+      }
+    }
+    c.restore()
+  }
+  if(k.lightning>0){
+    c.save()
+    c.translate(x+22,y-14)
+    c.globalAlpha=.85*k.lightning
+    c.strokeStyle='#efeaff'
+    c.lineWidth=1
+    c.beginPath()
+    c.moveTo(0,0)
+    c.lineTo(-6,11)
+    c.lineTo(-2,10)
+    c.lineTo(-10,23)
+    c.lineTo(-7,21)
+    c.lineTo(-16,39)
+    c.stroke()
+    c.restore()
+  }
 }

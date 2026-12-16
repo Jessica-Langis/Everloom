@@ -1,3 +1,4 @@
+import {blendPoses} from './horses.mjs'
 import {holdCoast,rampCoast} from './heron.mjs'
 import {meadow} from './meadow.mjs'
 import {deerPainter} from '../art/doe/paint.mjs'
@@ -170,8 +171,8 @@ export function riverHeron(c,art,s){
   const preen=holdCoast(age,96,1.3,6,1.1)
   const fish=fishing?holdCoast(age,strike-3,2.9,.18,1.2):0
   const pivot=holdCoast(age,180,.95,.3,.95)
-  const x=689-2.6*(step+swing)+88*u
-  const y=376-32*u-13*Math.sin(u*Math.PI)-.42*Math.sin(Math.PI*swing)
+  const x=689-2.6*(step+swing)+88*u*(.44+.56*u)
+  const y=376-32*u-7*Math.sin(u*Math.PI)-.42*Math.sin(Math.PI*swing)
   c.save()
   if(fishing && age>strike && age<strike+2.5){
     const q=(age-strike)/2.5
@@ -196,8 +197,9 @@ export function riverHeron(c,art,s){
     const pose=pivot>.58?6:u?7:[0,1,2,4,5,3][Math.min(5,Math.floor(swing*6))]
     c.drawImage(art.details,pose*64,192,64,64,-21,-40.7,42,42)
   }else if(u){
-    const frame=u<.13?6:[7,8,9,10,7,8][Math.floor(age*7)%6]
-    c.drawImage(art.wader,frame*150,0,150,160,-21,-43+12*rampCoast(u/.16),42,44)
+    const phase=u<.13?0:age*7
+    const wings=[7,8,9,10,9,8]
+    blendPoses(c,phase,6,(g,j)=>g.drawImage(art.wader,(u<.13?6:wings[j])*150,0,150,160,-21,-43+12*rampCoast(u/.16),42,44))
   }else{
     const watch=holdCoast(age,25,1.1,3,1)+holdCoast(age,113,.85,2,1)
     const frame=preen>.5?11:fish>.96?4:fish>.54?3:fish>.12||pivot>.1?2:watch>.54?1:0
@@ -208,7 +210,7 @@ export function riverHeron(c,art,s){
     c.scale(.28,.275)
     c.translate(-75,-158)
     c.drawImage(art.wader,frame*150+left,110,right-left,50,left,110,right-left,50)
-    const lean=.083*watch+.09*fish+.045*preen*Math.sin(age*4)
+    const lean=.007*Math.sin(age*1.8)+.083*watch+.12*fish+.045*preen*Math.sin(age*4)
     c.transform(1,0,-lean,1,110*lean,0)
     c.drawImage(art.wader,frame*150,0,150,110,0,0,150,110)
   }

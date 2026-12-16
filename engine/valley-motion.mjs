@@ -47,14 +47,6 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   function patch(x,y,w,h,dx,dy){
     c.drawImage(image,x*image.width/width,y*image.height/450,w*image.width/width,h*image.height/450,x+dx,y+dy,w,h)
   }
-  const [cx,cy,rx,ry]=sky
-  c.save()
-  c.beginPath()
-  c.ellipse(cx,cy,rx,ry,0,0,2*Math.PI)
-  c.clip()
-  c.globalAlpha=.21
-  patch(cx-rx-10,cy-ry,rx*2+20,ry*2,9*Math.sin(t*.043),0)
-  c.restore()
   for(const group of [leaves,cloth])for(const [x,y,w,h] of group){
     const isLeaf=group===leaves
     const pivot=isLeaf?y+h:y
@@ -85,6 +77,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.save()
     c.scale(800/image.width,450/image.height)
     valleyBoughs(c,image,t,front,tournamentSprays)
+    valleySeasons(c,tournamentSprays,s,front)
     c.restore()
   }
   if(place==='kingdom'){
@@ -92,13 +85,14 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.scale(800/image.width,450/image.height)
     paintedWheel(c,image,angle)
     valleyBoughs(c,image,t,front)
+    valleySeasons(c,leafGroups,s,front)
     c.restore()
   }
-  const mist=s.environment?.sites[place==='panorama'?0:place==='kingdom'?1:2]?.mist??0
+  const mist=(place==="panorama"?s.environment?.sites[0]:s.environment?.valley)?.mist??0
   if(mist>.01){
     c.save()
     for(let i=0;i<3;i++){
-      const u=(t*.014+i/3)%1
+      const u=(t*(.012+i*.003)+i/3)%1
       c.globalAlpha=.41*mist*Math.sin(Math.PI*u)**2
       c.drawImage(mistBrush(i),width*(.22+.42*u)-130,sky[1]+50+i*17,240,39)
     }
@@ -115,7 +109,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
       const u=(t*.15+j/6+x*.37)%1
       const drift=u*u*(7+front.strength*14+front.gust(x)*7+front.direction*12)+u*2*Math.sin(t*.66+x-u*3)
       const h=5+u*17
-      c.globalAlpha=.51*fire*(1-u)**.8
+      c.globalAlpha=.61*fire*Math.min(1,u*9)*(1-u)**1.18
       c.drawImage(plumeImage,drift-h*.48+u*Math.sin(t+x+u*4),-u*29-h*.87,h,h)
     }
     c.restore()
@@ -148,7 +142,7 @@ export function valleyLights(c,art,place,s){
     }
   }
   for(const [x,y,r] of lampPools[place]){
-    const flame=k*(.76+.12*Math.sin(5*t+x)+.06*Math.sin(12*t+y))
+    const flame=k*(.76+(.09+.06*s.wind)*Math.sin(5*t+x+.4*Math.sin(t*1.3+y))+.06*Math.sin(12*t+y))
     valleyGlow(c,x,y,r,r*.79,'#fa7826',flame*.47)
     valleyGlow(c,x,y,r*.14,r*.27,'#ffca69',flame)
     valleyGlow(c,x,y+r*.72,r*.86,r*.18,'#ffad4f',flame*.24)
@@ -297,7 +291,10 @@ const leafGroups=[
   [876,531,45,45,7],[1148,518,44,44,6],[1293,460,27,67],[1232,399,36,57]
 ]
 const leafCache=new WeakMap()
-const tournamentSprays=[[162,121,66,58,9],[239,141,78,54,9],[320,101,81,61,10],
+const tournamentSprays=[[102,25,113,68,15],[202,8,108,91,14],[324,12,120,95,15],
+  [437,16,101,72,14],[547,13,106,74,14],[665,4,100,67,14],[757,0,96,54,15],
+  [85,149,88,76,11],[207,182,109,62,12],[285,181,68,65,10],[533,86,95,61,11],
+  [162,121,66,58,9],[239,141,78,54,9],[320,101,81,61,10],
   [365,156,83,68,8],[467,95,70,77,10],[569,123,75,47,9],[137,202,56,65,8]]
 function valleyBoughs(c,image,t,front,sprays=leafGroups){
   let groups=leafCache.get(image)
@@ -315,7 +312,7 @@ function valleyBoughs(c,image,t,front,sprays=leafGroups){
         const px=(i/4)%w,py=Math.floor(i/4/w)
         const edge=Math.min(px,w-1-px,py,h-1-py)
         const tip=Math.sin(Math.PI*((px%step)+.5)/step)
-        d[i+3]*=Math.min(1,edge/3)*(.45+.55*tip)*Math.min(1,Math.max(0,green/24))
+        d[i+3]*=Math.min(1,edge/9)*(.45+.55*tip)*Math.min(1,Math.max(0,green/24))
       }
       g.putImageData(pixels,0,0)
       return {x,y,w,h,step,tile}
@@ -323,12 +320,12 @@ function valleyBoughs(c,image,t,front,sprays=leafGroups){
     leafCache.set(image,groups)
   }
   for(const {x,y,w,h,step,tile} of groups){
-    const gust=.36+front.strength+.66*front.gust(x*.48)
-    const drift=Math.sin(1.57*t-x*.021)*gust
+    const gust=.45+.58*front.strength+.94*front.gust(x*.48)
+    const drift=Math.sin(1.57*(t-x*.48/205)+.46*Math.sin(t*.72+y))*gust
     for(let i=0;i<w;i+=step){
       const len=h
-      const phase=x*.08+i*.13
-      const dx=drift*len*.065+gust*1.3*Math.sin(3.1*t+phase)
+      const phase=x*.08+i*.13+y*.051
+      const dx=drift*len*.082+gust*1.3*Math.sin(3.1*t+phase)
       const strip=Math.min(step,w-i)
       c.save()
       c.translate(x+i,y)
@@ -536,6 +533,33 @@ function valleyTiles(c,image,place,t,front,width,folds,offset,span){
     if(tile.right<offset || tile.left>offset+span || (span>800 && tile.rooted))continue
     tile.paint??=tile.bake()
     tile.paint(c,clock,front,tile.left)
+  }
+  c.restore()
+}
+
+// Match shedding to the moving crowns in the native painting survey.
+function valleySeasons(c,groups,s,front){
+  const env=s.environment
+  if(!env)return
+  const t=s.seconds,gold=env.oak.gold,flower=env.thorn.flower
+  const frost=env.valley?.frost??0
+  if(Math.max(gold,flower,frost)<.025)return
+  c.save()
+  for(let i=0;i<36;i++){
+    const [x,y,w,h]=groups[i%groups.length]
+    const phase=i*7.314
+    const px=x+w*(.5+.35*Math.sin(phase)),py=y+h*(.5+.3*Math.cos(phase))
+    const wind=front.gust(px*.48)
+    c.fillStyle=frost>gold&&frost>flower?'#e3eef3':gold>flower?(i%2?'#e6a343':'#c36926'):'#ffe6cd'
+    c.globalAlpha=.64*Math.max(frost,gold,flower)
+    c.fillRect(px+wind,py,4,2)
+    if(i>=16||Math.max(gold,flower)<.04)continue
+    const u=(t*(.12+.017*Math.sin(phase))+i*.618)%1
+    c.globalAlpha=.85*Math.max(gold,flower)*Math.sin(Math.PI*u)
+    c.beginPath()
+    c.ellipse(px+u*(42+18*front.strength)+14*Math.sin(phase+u*12),py+u*205,
+      3.7,1.5+.95*Math.sin(t*5+i),phase+u*9,0,Math.PI*2)
+    c.fill()
   }
   c.restore()
 }

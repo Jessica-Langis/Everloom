@@ -1,3 +1,4 @@
+import {mistBrush} from './canopy.mjs'
 import {coastalWeather} from '../study/weather.js'
 // Centres and extents in each painting's own coordinates. Keep the water
 // between stationary shelves, below the actors and inside the woven border.
@@ -22,12 +23,12 @@ export function waterPainter(atlas){
       const angle=p*Math.PI*2
       const drift=Math.sin(angle+.36*Math.sin(.73*t+phase)+front.direction*fetch)*(1+.22*breeze)
       const left=x-w/2+w*(name==='puddle'||name==='pond'?.115:.055)*drift
-      if(row===0)h*=1.42
+      if(row===0)h*=1.57
       if(row===1)h*=1.28
-      const lift=row===2?.16:row===0?.13:.064
-      const top=y-h/2+h*lift*Math.sin(angle-1.3)
+      const lift=row===2?.34:row===0?.13:.064
+      const top=y-h/2+h*lift*Math.sin(angle-1.3)+(row===0?h*.24*Math.sin(angle):0)
       // Fade the spent foam before a fresh crest rises.
-      const alpha=gain*opacity*(row===1?Math.sin(Math.PI*frame/n)**2:1)
+      const alpha=gain*opacity*(row===1?Math.sin(Math.PI*frame/n)**2:row===0?.5+.5*Math.sin(Math.PI*frame/n)**2:1)
       c.globalAlpha=alpha*(1-f)
       c.drawImage(atlas,a*96,row*64,96,64,left,top,w,h)
       c.globalAlpha=alpha*f
@@ -66,7 +67,7 @@ export function waterPainter(atlas){
       for(let j=0;j<2;j++){
         const q=t*(name==='cloth'?1.2:1)*(.74+.12*Math.sin(i))+i*.37+j*.5
         const v=q-Math.floor(q)
-        stamp(row,x,y+(v-.5)*h*.36,w,h*.93,i+13*j,Math.sin(Math.PI*v)**2)
+        stamp(row,x,y+(v-.5)*h*.49,w,h*.93,i+13*j,Math.sin(Math.PI*v)**2)
       }
       if(name==='kingdom' && row===5)c.restore()
     })
@@ -186,3 +187,32 @@ export const waterPatches={
       [3,1433,626,87,91],[3,1478,689,115,76],[4,1551,619,101,91],
       [4,995,694,124,57],[4,1137,744,99,61]]
   }
+
+// Reuse surveyed channels for rain contact. No impacts on waterfall faces.
+export function waterWeather(c,s,name,site){
+  const rain=site?.rain??s.rain,wet=site?.damp??s.damp,mist=site?.mist??0
+  if(!(rain||wet||mist>.08))return
+  const marks=waterPatches[name],t=s.seconds
+  c.save()
+  c.lineWidth=name==='coast'?.93:.5
+  c.strokeStyle=s.sky?.amber>.35?'#ffde96':'#e3f3f4'
+  for(let i=0;i<marks.length;i++){
+    const [row,x,y,w,h]=marks[i]
+    if(row>=5||w<17)continue
+    if(mist>.08&&w>=60){
+      c.globalAlpha=.29*mist
+      c.drawImage(mistBrush(i%4),x-w*.7+w*.18*Math.sin(.19*t+i),y-h*1.3,w*1.4,h*1.6)
+    }
+    for(let j=0;j<4;j++){
+      const tick=t*(.82+j*.19)+i*.71+j*.382,age=tick%1
+      const px=x+w*.36*Math.sin(Math.floor(tick)*31+i*8+j)
+      const py=y+h*.27*Math.cos(Math.floor(tick)*13+j*7)
+      const r=Math.min(h*.76,w*.12)*Math.sqrt(age)
+      c.globalAlpha=(1-age)*(.65*rain+.095*wet)
+      c.beginPath()
+      c.ellipse(px,py,r,r*.23,0,0,Math.PI*2)
+      c.stroke()
+    }
+  }
+  c.restore()
+}

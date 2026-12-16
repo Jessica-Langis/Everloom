@@ -126,7 +126,8 @@ export function paintHorses(c,art,s,near){
     // The same plan and fractional track are used at both resolutions.
     // Each partner pivots in place before the return leg.
     const pivot=a.gait==='turn'?Math.max(0,Math.min(1,(a.u-(follower?.17:0))/.83)):0
-    const arc=Math.min(pivot,1-pivot)*2
+    const turn=Math.min(pivot,1-pivot)*2
+    const arc=turn*turn*(3-2*turn)
     const turned=a.reverse || pivot>.5
     const graze=a.gait==='graze' || (!light && a.gait==='alert' && a.end-a.start>5)
     const lower=graze?Math.max(0,Math.min(1,(elapsed-(follower?2.1:0))/1.35,remaining/1.25)):0
@@ -143,19 +144,22 @@ export function paintHorses(c,art,s,near){
 
     if(arc>.12 || (!light && lower>.55)){
       const row=light?2:coat==='bay'?0:1
-      const frame=arc>.12?Math.min(4,Math.floor(arc*5)):5+Number(Math.sin(beat*1.15)>.35)
+      const frame=arc>.12?4*arc:5.5+.5*Math.sin(beat*1.15)
       const size=span*(arc>.12?.91:1.17)
-      c.drawImage(art.details,frame*64,row*64,64,64,-size/2,-size*62/64,size,size)
+      blendPoses(c,frame,7,(g,j)=>g.drawImage(art.details,j*64,row*64,64,64,-size/2,-size*62/64,size,size))
       c.restore()
       return
     }
 
     const row=light?{walk:2,trot:3,graze:1,rest:5,alert:0}[gait]:0
     const cells=horseCells[coat][row]
-    const stride=(gait==='trot'?7:11)/(follower?.92:1)
+    // Measure the actual painted rail, including its unequal segments.
+    const run=near?166:131
+    const trackX=Math.max(0,Math.min(run,x-paddocks[Number(near)].track[0][0]))
+    const stride=run*(follower?.92:1)/(gait==='trot'?7:11)
     // Drive the foot cycle by distance, including acceleration and braking.
     // A short sub-frame correction keeps the loaded foot over its print.
-    let phase=(turned?1-d:d)*stride*cells.length
+    let phase=(turned?run-trackX:trackX)/stride*cells.length
     if(!moving){
       if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
       else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))
@@ -168,12 +172,20 @@ export function paintHorses(c,art,s,near){
     const height=moving?scale*stature:h*scale*(1+.006*Math.sin(beat*2))
     const image=art[coat]
     if(moving){
-      const hoof=(index-phase)*(near?166:131)/(stride*cells.length)
-      const legs=.32*height
-      c.drawImage(image,left,top,w,h*.68,-width/2,-height,width,height-legs+.05)
-      c.translate(0,-legs)
-      c.transform(1,0,hoof/legs,1,0,0)
-      c.drawImage(image,left,top+h*.68,w,h*.32,-width/2,0,width,legs)
+      // Both adjacent poses land on the same print during the dissolve.
+      const base=Math.floor(phase),f=phase-base
+      const mix=Math.min(1,Math.max(0,(f-.32)/.36))
+      blendPoses(c,base+mix,cells.length,(g,j)=>{
+        const [sx,sy,sw,sh]=cells[j]
+        const hoof=((j===base%cells.length?0:1)-f)*stride/cells.length
+        const legs=.32*height
+        g.save()
+        g.drawImage(image,sx,sy,sw,sh*.68,-width/2,-height,width,height-legs+.05)
+        g.translate(0,-legs)
+        g.transform(1,0,hoof/legs,1,0,0)
+        g.drawImage(image,sx,sy+sh*.68,sw,sh*.32,-width/2,0,width,legs)
+        g.restore()
+      })
     }else if(gait==='rest'){
       c.drawImage(image,left,top,w,h,-width/2,-height,width,height)
     }else{

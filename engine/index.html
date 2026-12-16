@@ -8,12 +8,16 @@ body{margin:0;color:#f4e6c8;background:#101714;font:16px Georgia,serif;display:g
 canvas{width:min(100vw,177.77778dvh);aspect-ratio:16/9;touch-action:manipulation}
 #loading{position:fixed;text-align:center;max-width:80%;line-height:1.6}
 h1{font-size:clamp(28px,5vw,60px);font-weight:normal;margin:.2em}
-nav{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(95vw,1180px);max-height:86dvh;overflow:auto;font-size:clamp(13px,.82vw,15px);background:#101a16e6;padding:5px 7px;border:1px solid #8d795880;border-radius:8px;text-align:center}
+nav{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(95vw,1180px);max-height:86dvh;overflow:auto;font-size:clamp(13px,.82vw,15px);background:#0c211bd9;padding:5px 7px;border:1px solid #8d795880;border-radius:8px;text-align:center}
 button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid transparent;padding:5px 7px;border-radius:4px}
 button:hover,button:focus-visible{border-color:#dbbe8d}
-button[aria-pressed=true]{background:#dfcda9;color:#1b211c}
+button[aria-pressed=true]{background:#304b3c;color:#f1dbac;border-color:#ab9364}
 output{display:block;font:12px system-ui;color:#d1bea0;margin-top:3px}
 @media(pointer:coarse){button{min-height:36px}nav{padding:4px}}
+body:has(nav[hidden]) canvas{cursor:none}
+nav:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:2px;align-items:center;max-width:min(94vw,1040px)}
+output{flex-basis:100%}output:empty{display:none}
+#border{border-left-color:#9f865f80}button:focus-visible,select:focus-visible{outline:2px solid #e5d1a2}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>

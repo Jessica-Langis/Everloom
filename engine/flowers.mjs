@@ -34,9 +34,9 @@ export function meadowPainter(sheet){
     for(const [i,{x,y,w,h}] of patches.entries()){
       const {foliage,bloom,seedheads,winter}=scene.plants[i]
       const stages=[foliage,bloom,seedheads,winter]
-      const wind=motion*stemSlope(scene.seconds,x,front.gust(x),i===1?.22:1)
+      const wind=1.26*motion*stemSlope(scene.seconds,x,front.gust(x),i===1?.22:1)
       const offset=i===0?w*.32:-w*.26
-      const companion=motion*stemSlope(scene.seconds,x+offset,front.gust(x+offset),.72)
+      const companion=1.26*motion*stemSlope(scene.seconds,x+offset,front.gust(x+offset),.72)
       ctx.save()
       ctx.translate(x,y)
       ctx.save()

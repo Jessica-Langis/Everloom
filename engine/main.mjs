@@ -28,8 +28,13 @@ function refresh(){
 function reveal(){
   refresh()
   nav.hidden=false
+  scheduleHide()
+}
+function scheduleHide(){
   clearTimeout(hideTimer)
-  hideTimer=setTimeout(()=>{if(!nav.matches(':focus-visible, :has(:focus-visible)')) nav.hidden=true},5500)
+  hideTimer=setTimeout(()=>{
+    if(!nav.matches(":focus-visible, :has(:focus-visible)"))nav.hidden=true
+  },document.fullscreenElement?3200:4600)
 }
 
 function manual(i){
@@ -47,6 +52,13 @@ function enableControls(){
     reveal()
   }
   canvas.onclick=()=>nav.hidden?reveal():nav.hidden=true
+  nav.addEventListener("pointermove",scheduleHide)
+  nav.addEventListener("focusout",()=>{if(!nav.hidden)reveal()})
+  document.addEventListener("fullscreenchange",()=>{
+    byId("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen"
+    if(document.fullscreenElement)nav.hidden=true
+    else reveal()
+  })
   for(const [index,view] of views.entries()){
     if(!view.water)continue
     const button=document.createElement('button')

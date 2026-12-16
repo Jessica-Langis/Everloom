@@ -1,3 +1,4 @@
+import {waterWeather} from './water.mjs'
 import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
@@ -57,8 +58,8 @@ function paintedMargin(image,width,sky){
   const g=layer.getContext('2d')
   g.scale(layer.width/width,layer.height/(depth+20))
   if(sky){
-    // One uninterrupted cloud bank from the approved expanded textile.
-    g.drawImage(image,0,0,width,depth+20)
+    // Continuous upper sky from Golden Clouds Over Snowy Peaks.
+    g.drawImage(image,0,0,image.width,Math.round(image.width*(depth+20)/width),0,0,width,depth+20)
   }else{
     // Overlap differently sized samples with soft edges. No scene resampling
     // during playback. Source coordinates use a 960-wide composition survey.
@@ -282,7 +283,7 @@ export function kingdomPainter(c,art,props,water,herd,details){
     c.save()
     c.globalAlpha=alpha
     c.translate(x,y)
-    c.transform(1,0,-.081*gust-.038*Math.sin(t*1.7+x)*(1+front.strength),1,0,0)
+    c.transform(1,0,-.116*gust-.052*Math.sin(t*1.7+x)*(1+front.strength),1,0,0)
     blendPoses(c,phase,12,(g,f)=>g.drawImage(image,f%cols*w,Math.floor(f/cols)*h,w,h,-width/2,-height,width,height))
     c.restore()
   }
@@ -325,7 +326,7 @@ export function kingdomPainter(c,art,props,water,herd,details){
       else c.drawImage(art.waderBank,1386,698)
       c.restore()
     }
-    driftingClouds(c,v,s,place,width,offset,span)
+    driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
     const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
     if(place==='kingdom'){
       c.save()
@@ -333,6 +334,7 @@ export function kingdomPainter(c,art,props,water,herd,details){
       reflect(t)
     }
     water(c,t,place,runs)
+    waterWeather(c,s,place,site)
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
     valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume)

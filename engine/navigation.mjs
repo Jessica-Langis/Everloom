@@ -45,7 +45,7 @@ export function navigation(destinations=views){
         trip=null
         return settled
       }
-      const frame={...trip,mix:u*u*(3-2*u)}
+      const frame={...trip,mix:u*u*u*(10+u*(6*u-15))}
       trip.capture=false
       return frame
     }
@@ -73,7 +73,7 @@ export function composeTrip(canvas,draw,destinations=views){
     const dive=aligned && b.water && draw.passage
     // At the end of the aligned fade the wide layer is fully transparent.
     // Keep the live near endpoint, avoiding a second render and full-size copy.
-    const fade=dive?journeyEase((blend-.59)/.28):grove?journeyEase((blend-.39)/.34):aligned?Math.min(1,Math.max(0,(blend-.16)/.74)):blend
+    const fade=dive?journeyEase((blend-.59)/.28):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
       const c=document.createElement('canvas')

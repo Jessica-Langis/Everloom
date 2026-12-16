@@ -252,7 +252,7 @@ export function snowfall(c,site,t,view){
     c.beginPath()
     for(let j=0;j<156;j++){
       const z=t*(.052+.023*Math.sin(j))+j*.618
-      const a=(j*97+z*48+3*Math.sin(j+t))%600,b=(z%1)*342-2
+      const a=(j*97+z*48+5*Math.sin(j+t)+76*(site.wind??0)*(z%1)+600)%600,b=(z%1)*342-2
       c.moveTo(a,b)
       c.arc(a,b,(view<2?.52:.91)+.21*Math.sin(j),0,Math.PI*2)
     }
