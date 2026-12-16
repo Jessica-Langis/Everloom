@@ -1,3 +1,71 @@
+# Assignment 6A — Environmental Memory
+
+Branch `claude/assignment-6a` from main 506fbb0, which contains 5A, 5B and 5C. This assignment changes simulation only. It makes no artwork, rendering-system, animation, UI, camera, director, destination, species or save-format changes, and it is not deployed.
+
+**Memory** (`engine/memory.mjs`, new) gives every scene `environment.memory`. It is a deterministic record of recent weather consequences for six habitats: the four existing sites, the Kingdom valley and the highlands. It also tracks five connected water stores.
+
+- Temporary memory: soil moisture and saturation, puddles that form, persist and drain, puddle ice, frost and thaw.
+- Seasonal memory: snowpack accumulation and melt, leaf litter, storm debris, and brook, pool, river, valley and spring levels.
+- Recovery measures how far each site has come back from its last soaking or flooding.
+- Upstream influence: the Grove brook feeds the coast river three hours later, and highland melt reaches the valley river four hours later.
+
+The full rendering contract, units and destination mapping are in `engine/ENVIRONMENT.md` under "Environmental memory".
+
+**How it is computed.** Two bounded forward passes run over cached weather inputs:
+
+- Every 240-second window over the last 3 days.
+- Every world hour over the last 28 days (one seasonal year).
+
+Values interpolate within each window and hour. Measured boundary jumps are at most 0.0004. A new hour costs about 1.2 ms and a cold reconstruction about 55 ms, whatever the absence. Caches are pruned to the lookback.
+
+I lengthened the hourly lookback from 14 to 28 days. With 14 days, leaf litter, which barely decays in cold weather, jumped up to 0.012 when old hours left the window.
+
+**Calibration fix found by the new tests.** The first snow calibration piled 2.6 m on the highlands and 90 cm at the Homestead. I reduced snowfall to 5 cm per unit of precipitation and halved melt rates. Melt-water yields were scaled so water balance and level centring are unchanged (re-surveyed). Deep-winter maxima are now about 75 cm on the highlands and 18 cm at the Homestead.
+
+**Already wired** (existing inputs only):
+
+- Site and valley `frost` now come from memory instead of the instantaneous `ice*(.4+.6*damp)`. Frost now forms on clear cold nights and lasts until sun, warmth or rain clears it.
+- The Homestead hollow puddle (`runoff`) also reads remembered standing water.
+- `airTemperature` is now the single temperature formula, unchanged.
+
+All other fields await Codex rendering (see BACKLOG).
+
+**Persistence and compatibility.** The v1 save `{version, seed, age, through}` is unchanged; no migration.
+
+- Memory is reconstructed from seed and age. Returning after days, months or years gives exactly the same result as watching continuously; tests cover this, and recovered saves too.
+- Durable milestones keep their age-based rules: ivy, roof, tiles, growth and succession. Tests pin them to values recorded on main.
+- `memoryAt` falls back to the birth state for invalid or pre-birth times and to seed 0 for invalid seeds.
+- As with earlier weather work, frost and the Homestead puddle may look different on the first load of this version.
+
+**Build.** I used the 5B splice workaround:
+
+- This container's FFmpeg 6.1.1 writes a zero-size RIFF WebP when piped.
+- I ran `engine/build.py` (now including `memory.mjs`), restored the committed embedded-artwork line byte-for-byte (verified identical) and recomputed the worker digest.
+- index.html SHA-256 is `6c8ea1add84b1de92282fdb35cfc25597fc338cdf99bb3a6337f654de5a0a072`, matching `sw.js`.
+
+**Validation.**
+
+- `node --test engine/*.test.mjs art/*/*.test.mjs`: 112/112 passed. That is the 98 existing tests, unchanged, plus 14 in `engine/memory.test.mjs`, covering:
+  - ranges and invalid input;
+  - rain wetting the ground and dry spells drying it;
+  - puddle lifecycles, including draining after 12 dry hours;
+  - recovery;
+  - snow and frost by temperature and season;
+  - litter and debris seasons and decay;
+  - water response to rain;
+  - nested-destination consistency;
+  - boundary continuity;
+  - deterministic reconstruction after 2 days to 5 years offline, and recovered saves;
+  - bounded cost and caches;
+  - durable milestones and the v1 save.
+- Thresholds were set from measured behaviour; none were loosened to pass. My first drafts wrongly assumed long rain-free gaps, and wrongly assumed that freezing precipitation wets the soil.
+- Python browser suites:
+  - `engine/environment_browser_test.py`, `engine/succession_browser_test.py` and `engine/standalone_test.py` passed against the packaged page.
+  - `engine/browser_test.py` times out waiting for an element to become visible, and fails the same way on unmodified main.
+  - `engine/navigation_test.py` has a known "Missing layer" failure on main; it was not re-run.
+- A Chromium smoke run of the package showed no page errors.
+- No visual, TV or endurance acceptance was done.
+
 # Assignment 5B — Environmental Intelligence
 
 Branch `claude/assignment-5b` from main 1040202, which contains 5A and 5C (c4d7605). Simulation and director only. No artwork, rendering, camera, UI, geography or save-format changes. No deployment.

@@ -1,5 +1,28 @@
 # Future scope and backlog
 
+## Assignment 6A owner review and deferrals
+
+- Owner: once Codex draws it, judge whether the puddle frequency (Homestead hollow wet about half the time), snow depths, frost and litter seasons and water-level swings feel right. All calibration is provisional.
+- Codex (6C rendering) should read `memoryFor(scene.environment.memory, view)`, per `engine/ENVIRONMENT.md`:
+  - Puddles: puddle extent from `standing`, frozen from `ice`.
+  - Ground: darkening and sheen from `moisture` and `saturation`.
+  - Snow: lying snow from `snowCover`/`snow`, with melt slush from `melt`.
+  - Ground cover: leaf litter, and storm branches from `debris`.
+  - Water: river, pond, brook and spring edges from `water` levels.
+  - Existing frost highlights now follow remembered frost; check they still read well.
+- Dependencies for 6B and later:
+  - Footprints and trails can read `moisture` and `snow`.
+  - Habitat retention and succession can read `litter` and `recovery`.
+  - Flooding and erosion would need levels beyond the ±1 soft limit.
+- Deferred:
+  - Footprints and trails, nesting, migration and population modelling.
+  - Expanded succession and major structural deterioration.
+  - Eras, fires, flooding and erosion.
+  - Per-destination regional configuration beyond the six habitats.
+  - 5B visual deferrals, technical-debt cleanup and deployment.
+- Known limit: weather older than one seasonal year (28 days) does not shape memory.
+- Pre-existing, unrelated: `engine/browser_test.py` times out waiting for an element to become visible on main too.
+
 ## Assignment 5B owner review and deferrals
 
 - Owner: watch storms build and clear, rainbows after showers, halos on veiled moonlit nights and lightning on the TV. Check that wind and fog strength read well. Check whether the director's framing choices and longer holds feel patient rather than busy. All thresholds and frequencies are provisional.
