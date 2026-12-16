@@ -50,7 +50,9 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
   function paint(t,depth,shade) {
     ctx.setTransform(2.4,0,0,2.4,0,0)
     const front=state.weather ? coastalWeather(t) : null
-    const gust=x=>front?.gust(x) ?? 0
+    // Weather-adjusted wind (Assignment 6C); 1 without an environment.
+    const drive=state.windDrive?.(state.conditions?.environment?.weather) ?? 1
+    const gust=x=>(front?.gust(x) ?? 0)*drive
     const shadowAt=(x,y)=>shade+(1-shade)*(front?.cover(x,y) ?? 0)
     const mix = depth*depth*(3-2*depth)
     if (mix<1) {
@@ -78,6 +80,8 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       // The occluder includes painted soil. Keep its registration fixed.
       ctx.drawImage(verge,-6,162,812,293)
       ctx.restore()
+      // Wet ground and snow continue across the foreground verge (6C).
+      state.traceVerge?.(ctx,state.conditions)
       if(front)state.yardGrass?.(ctx,t,800,450,state.conditions,state.doe)
     }
     if (mix>0) {

@@ -1,5 +1,6 @@
 import {paintAtmosphere} from './atmosphere.mjs'
 import {coastalWeather} from '../study/weather.js'
+import {windDrive} from './weather.mjs'
 
 // Outer foliage only. Locations and crown radii in grass survey coordinates.
 // The final flag selects a flowering hedge instead of the oak cycle.
@@ -82,12 +83,13 @@ export function livingPainter(view,source,botany,ground){
     c.scale(width/600,height/337.5)
     const alpha=c.globalAlpha
     const air=site.exposure*(1+.36*env.oak.leaf)
+    const drive=windDrive(env.weather)
     for(let i=0;i<sites.length;i++){
       const [x,y,r,hedge]=sites[i]
       const life=hedge?env.thorn:env.oak
       const local=x*4/3+y*.18
       const wave=t-local/205
-      const gust=front.gust(local)
+      const gust=front.gust(local)*drive
       const sway=air*(.1+.74*gust+.18*site.wind)
       const turn=sway*(.077+.065*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))
       // The fork is planted. The tip rotates about the moving elbow.

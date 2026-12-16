@@ -1,3 +1,4 @@
+import {windDrive} from './weather.mjs'
 import {stemSlope} from '../study/paint.js'
 import {coastalWeather} from '../study/weather.js'
 import {patches} from './meadow.mjs'
@@ -29,7 +30,8 @@ export function meadowPainter(sheet){
   contact.fillStyle=falloff
   contact.fillRect(0,0,2,2)
   return (ctx,scene,shade)=>{
-    const front=coastalWeather(scene.seconds)
+    const air=coastalWeather(scene.seconds),drive=windDrive(scene.environment?.weather)
+    const front={...air,gust:x=>air.gust(x)*drive}
     const motion=scene.plantMotion ?? 1
     for(const [i,{x,y,w,h}] of patches.entries()){
       const {foliage,bloom,seedheads,winter}=scene.plants[i]

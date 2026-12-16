@@ -1,4 +1,5 @@
 import {coastalWeather} from '../study/weather.js'
+import {windDrive} from './weather.mjs'
 
 // Root bands on a 600 x 337.5 survey grid. Endpoints, depth, culm
 // length and cluster count. Leave gaps for rocks, flowers and paths.
@@ -55,11 +56,12 @@ export function paintGrass(view,bands){
     const weather=coastalWeather(clock)
     const env=scene?.environment
     const summer=env?.oak?.leaf??0
+    const drive=windDrive(env?.weather)
     const paths=colors.map(()=>new Path2D())
     for(const {a,b,stems,phase,rate} of groups){
       const x=a*4/3+(b-260)*.46
       const local=clock-x/205
-      const gust=weather.gust(x)
+      const gust=weather.gust(x)*drive
       const wave=local*2.16+.46*Math.sin(local*.83)+.53*Math.sin(phase+t*.39)
       const depth=.72+.56*Math.min(1,Math.max(0,(b-125)/182))
       const pulse=1+.52*Math.max(0,Math.sin(local*.24+.5*Math.sin(local*.11)))**4

@@ -6,6 +6,7 @@ import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
 import {paintNight,driftingClouds} from './moonlight.mjs'
 import {groundPainter} from './ground.mjs'
+import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
 import {foxPainter} from '../art/fox/paint.mjs'
 import {songbirdPainter} from '../art/bird/paint.mjs'
@@ -24,6 +25,7 @@ import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
 import {createPainter} from '../study/paint.js'
 import {cloudShadow,coastalWeather} from '../study/weather.js'
+import {windDrive} from './weather.mjs'
 
 import {grovePainter} from '../art/grove/layers.mjs'
 import {groveMotion} from '../art/grove/motion.mjs'
@@ -51,8 +53,23 @@ export function renderer(canvas,art) {
   const details=smallVisitorPainter(art)
   const paintWater=waterPainter(art.water)
   const grass=[0,1,2,3].map(i=>paintGrass(i))
-  const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>livingPainter(i,source,art.botany,i>=2?groundPainter(i,art):null))
-  const state={paintFox:foxPainter(art.fox),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings}
+  // Visible history (6C) rides in the ground slot: after the painted ground
+  // and before any animal. Its units are the painting's 800 x 450.
+  const traces=tracePainter(art)
+  const traceIds=[null,'coast','homestead','grove']
+  const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>{
+    const ground=i>=2?groundPainter(i,art):null
+    const id=traceIds[i]
+    return livingPainter(i,source,art.botany,id?(c,scene)=>{
+      ground?.(c,scene)
+      c.save()
+      c.scale(.75,.75)
+      traces(c,scene,id)
+      c.restore()
+    }:null)
+  })
+  const state={paintFox:foxPainter(art.fox),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
+    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge')}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
@@ -146,7 +163,7 @@ export function renderer(canvas,art) {
     ctx.globalAlpha=1
   }
 
-  const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd,details)
+  const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd,details,traces)
   const border=framePainter(ctx,art)
   const underwater=new Map()
   function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
@@ -186,7 +203,8 @@ export function renderer(canvas,art) {
       ctx.setTransform(scale,0,0,scale,0,(canvas.height-scale*art.hollow.height)/2)
       const climate=scene.environment
       const weather=coastalWeather(t)
-      const shelter={...weather,gust:x=>weather.gust(x)*.67}
+      const drive=windDrive(climate?.weather)
+      const shelter={...weather,gust:x=>weather.gust(x)*.67*drive}
       hollow({...groveMotion(t,shelter,seed),scene,canopy:living[3],
         growth:climate?.history ? .84+.16*climate.history.sapling:1,
         decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{

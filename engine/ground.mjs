@@ -1,5 +1,6 @@
 import {meadow} from './meadow.mjs'
 import {successionAt,disturbedSoil,oakRecruit,groundNoise,settleOver} from './succession.mjs'
+import {continuityDurable} from './continuity.mjs'
 
 // All placements use the 800 x 450 study grid. Stamps are cut from existing
 // transparent specimens and from the living ivy beside the cottage door.
@@ -121,9 +122,26 @@ const ivyRoutes=[
   [[675,275],[657,258],[665,235],[694,226],[713,229]],
   [[457,195],[461,170],[486,161],[497,153],[487,141]]
 ]
-function reclaimWall(c,palette,s){
+function reclaimWall(c,palette,s,rec){
+  // Durable reclamation thickens the ivy only along stems that already
+  // grew; the leaves stay close to the stem, so the reach never changes.
+  const full=rec?Math.round(rec.ivyDensity*8):0
   ivyRoutes.forEach((route,i)=>{
     const progress=settleOver((s.ivy-i*.09)/.72)*(route.length-1)
+    for(let j=0;j<route.length-1&&full;j++){
+      const [x,y]=route[j],[u,v]=route[j+1]
+      for(let k=0;k<full;k++){
+        const t=(k+.5)/full
+        const growth=settleOver((progress-j-t)*1.6)
+        if(!growth)continue
+        const n=211*j+97*i+k+5000
+        const w=(9+groundNoise(9,n)*12)*growth
+        const angle=(groundNoise(11,n)-.5)*1.4
+        const px=x+(u-x)*t+(groundNoise(12,n)-.5)*7
+        const py=y+(v-y)*t+(groundNoise(13,n)-.5)*5
+        groundStamp(c,palette.ivy[(j+k+1)%2],px,py,w,w*(1.2+.4*groundNoise(10,n)),angle,.8,k%2===0)
+      }
+    }
     for(let j=0;j<route.length-1;j++){
       const [x,y]=route[j],[u,v]=route[j+1]
       for(let k=0;k<4;k++){
@@ -191,7 +209,11 @@ function wornLane(c,wear,seed){
   c.restore()
 }
 
-function regeneration(c,art,palette,s,grove,seed,season){
+function regeneration(c,art,palette,s,grove,seed,season,durable){
+  // Multi-year development deepens what each pocket already grows.
+  const dev=durable?.development[grove?'grove':'homestead']
+  const moss=Math.min(1,s.moss*(1+.6*(dev?.moss??0)))
+  const fern=s.fern*(1+.3*(dev?.fern??0)),fungi=s.fungi*(1+.4*(dev?.fungi??0))
   const pockets=grove?
     [[99,303,37],[156,348,46],[336,392,57],[621,218,25],[704,406,45]]:
     [[83,309,29],[313,285,16],[513,289,35],[610,287,23],[720,280,19]]
@@ -201,11 +223,11 @@ function regeneration(c,art,palette,s,grove,seed,season){
       const px=x+size*(r(j)+r(j+173)-1)*1.6
       const py=y+size*(r(j+87)-.64)*.5
       const w=size*(.08+r(j+242)*.32)
-      groundStamp(c,palette.moss,px,py,w,w*.5,r(j+303)*.6-.3,s.moss*.68)
+      groundStamp(c,palette.moss,px,py,w,w*.5,r(j+303)*.6-.3,moss*.68)
     }
     if(i!==1 && i!==3){
       for(let j=0;j<7;j++){
-        const length=size*(.66+r(j+42)*.98)*settleOver(s.fern*1.46-j*.068)
+        const length=size*(.66+r(j+42)*.98)*settleOver(fern*1.46-j*.068)
         groundPlant(c,art.botany,0,x+(j-3)*1.5,y,length*(1-.36*season.winter),
           (j<3?1:-1)*(.12+r(84+j)*.47)+.22*Math.sin(i*2),.94,j<3)
       }
@@ -216,10 +238,19 @@ function regeneration(c,art,palette,s,grove,seed,season){
       groundPlant(c,art.botany,2,x-4,y+1,scale*.74,-.43,.83-.38*season.winter,true)
     }
   })
+  // Seedling slots: a seedling, a young plant, then a small shrub; never a
+  // tree, and never in a pocket that already holds the original saplings.
+  for(const slot of durable?.slots[grove?'grove':'homestead']??[]){
+    if(!slot.size||slot.existingSapling)continue
+    const r=n=>groundNoise(seed^0x51ed,slot.pocket*13+n)
+    const size=slot.radius*slot.size*1.5
+    groundPlant(c,art.botany,2,slot.x+(r(1)-.5)*slot.radius*.8,slot.y+2,size,r(2)*.4-.2,
+      .9-.38*season.winter,r(3)>.5)
+  }
   const shelves=grove?[[135,279,42],[162,296,32],[366,345,26]]:[[39,259,26],[58,282,18]]
   for(const [x,y,size] of shelves){
-    groundPlant(c,art.botany,3,x,y,size*s.fungi,.08,.93)
-    groundPlant(c,art.botany,3,x-4,y-5,size*s.fungi*.58,-.11,.91,true)
+    groundPlant(c,art.botany,3,x,y,size*fungi,.08,.93)
+    groundPlant(c,art.botany,3,x-4,y-5,size*fungi*.58,-.11,.91,true)
   }
 }
 
@@ -260,15 +291,16 @@ export function groundPainter(view,art){
       stamp=sample
       const s=successionAt(seed,sample,view)
       const season=meadow(seed,sample)
+      const durable=continuityDurable(seed,sample)
       for(const {x,y,w,h,g} of tiles){
         g.setTransform(2.4,0,0,2.4,-2.4*x,-2.4*y)
         g.clearRect(x,y,w,h)
         if(!grove){
-          if(x)reclaimWall(g,palette,s)
+          if(x)reclaimWall(g,palette,s,durable.reclamation)
           else wornLane(g,s.wear,seed)
         }
         groundFall(g,art,palette,s,grove,seed)
-        regeneration(g,art,palette,s,grove,seed,season)
+        regeneration(g,art,palette,s,grove,seed,season,durable)
       }
     }
     c.save()

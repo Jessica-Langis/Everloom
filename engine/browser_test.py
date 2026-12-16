@@ -70,6 +70,8 @@ def exercise(browser, url, site):
     ready(page)
     advanced=json.loads(store(page,'current'))
     assert advanced['age']>=12*86400000 and advanced['seed']==first['seed']
+    # Saving a copy lives in the Settings group.
+    page.click('#settings')
     with page.expect_download() as download:
         page.click('#export')
     saved=json.loads(download.value.path().read_text())
