@@ -1,3 +1,4 @@
+import {localMotes} from './atmosphere.mjs'
 import {waterWeather} from './water.mjs'
 import {smallVisitorPainter} from './small-visits.mjs'
 import {aquaticPainter,surfacePassage} from './underwater.mjs'
@@ -154,6 +155,23 @@ export function renderer(canvas,art) {
       underwater.get(depth)(scene)
     }else if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
     else original(depth,scene)
+    if(!scene.isolate && !scene.tapestryLayer && !scene.coastLayer){
+      ctx.save()
+      ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+      localMotes(ctx,scene,views[depth]?.id)
+      ctx.restore()
+    }
+    const lens=scene.lens
+    if(lens?.view===depth && lens.zoom>.00001){
+      // Reframe the live painting alone. Embroidery remains at display scale.
+      const {x,y,zoom}=lens
+      ctx.save()
+      ctx.setTransform(1,0,0,1,0,0)
+      ctx.drawImage(canvas,-x*zoom*canvas.width/800,-y*zoom*canvas.height/450,
+        canvas.width*(1+zoom),canvas.height*(1+zoom))
+      ctx.restore()
+    }
+    if(!unframed && scene.capture)scene.capture(canvas)
     if(!unframed && !scene.tapestryLayer)border(depth,scene,1,span)
   }
   render.passage=surfacePassage(ctx,art,paintWater)

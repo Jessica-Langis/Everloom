@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Everloom · The Forgotten Kingdom</title>
+<title>Everloom</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#f4e6c8;background:#101714;font:16px Georgia,serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
@@ -17,11 +17,21 @@ output{display:block;font:12px system-ui;color:#d1bea0;margin-top:3px}
 body:has(nav[hidden]) canvas{cursor:none}
 nav:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:2px;align-items:center;max-width:min(94vw,1040px)}
 output{flex-basis:100%}output:empty{display:none}
-#border{border-left-color:#9f865f80}button:focus-visible,select:focus-visible{outline:2px solid #e5d1a2}
+button:focus-visible,select:focus-visible{outline:2px solid #e5d1a2}
+nav{padding:8px 12px;box-shadow:0 6px 28px #06100855}
+#places,#preferences{flex-basis:100%;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+#preferences[hidden]{display:none}
+#places{border-bottom:1px solid #bfa87555;padding-bottom:6px;margin-bottom:4px}
+#preferences{border-top:1px solid #bfa87555;padding-top:8px;margin-top:4px}
+select{font:inherit;background:#182c24;color:inherit;border:1px solid #aa9266;border-radius:4px;padding:5px}
+svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:none;stroke:#d6bb86;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#caption{pointer-events:none;position:fixed;bottom:11%;color:#fff2cd;text-shadow:0 2px 7px #102116,0 0 18px #000;font-size:clamp(18px,2vw,38px);letter-spacing:.08em;opacity:0}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
+<div id="caption"></div>
 <nav hidden aria-label="Explore">
+<div id="places" role="group" aria-label="Destinations">
 <button data-view="0">Western Realm</button>
 <button data-view="1">Untamed Coast</button>
 <button data-view="2">Forgotten Homestead</button>
@@ -30,15 +40,22 @@ output{flex-basis:100%}output:empty{display:none}
 <button data-view="5">Forgotten Kingdom</button>
 <button data-view="6">Castle &amp; Tournament Grounds</button>
 <button data-view="7">Whole tapestry</button>
-<button id="border" aria-pressed="true">Borders</button>
+</div>
 <button id="auto">Observe</button>
-<select id="style" aria-label="Observation style" style="font:inherit;background:#191e19;color:inherit;padding:5px">
+<button id="angle">Next framing</button>
+<button id="capture">Capture</button>
+<button id="full">Full screen</button>
+<button id="settings" aria-expanded="false" aria-controls="preferences">Settings</button>
+<button id="hide">Hide</button>
+<div hidden id="preferences" role="group" aria-label="Settings">
+<label>Observation <select id="style">
 <option>Contemplative</option><option>Balanced</option><option>Curious</option><option>Naturalist</option><option>Historian</option>
-</select>
+</select></label>
+<button id="border" aria-pressed="true">Borders</button>
+<button id="titles" aria-pressed="false">Destination titles</button>
 <button id="sound" aria-pressed="false">Sound off</button>
 <button id="export">Save a copy</button>
-<button id="full">Full screen</button>
-<button id="hide">Hide</button>
 <output></output>
+</div>
 </nav>
 <script type="module" src="main.mjs"></script></html>

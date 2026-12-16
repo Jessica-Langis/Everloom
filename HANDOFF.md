@@ -1,3 +1,13 @@
+# Assignment 5C — The Finishing Touches
+
+Built on 78c8f42. Fifteen framing presets across seven destinations use the existing live scene before the fixed border. Automatic arrivals cycle presets and the original view. Manual arrivals start wide. Next framing cycles locally. The three panorama views retain their existing geographic framing.
+
+Claude may set scene.composition to 0 for the original or a one-based index from compositions[views[depth].id] in engine/navigation.mjs. Omit for the default rotation. Supply a choice on arrival or when it changes. No director, event, clock or world storage changes. Assignment 5 weather inputs below still apply.
+
+Capture saves the next settled painting as a 1920 × 1080 PNG before embroidery and controls. Settings groups observation style, borders, optional titles (off by default), sound and save export. Titles use everloom.titles in local storage. Observe hides controls immediately.
+
+Changed modules passed node --check. python3 engine/build.py . rebuilt the pair. Digest verified and packaged HTML reached its first tapestry frame in Chromium via set_content. No UI, visual, offline or endurance acceptance performed.
+
 # Assignment 5 — The Art of Immersion
 
 Development branch `codex/assignment-5` starts at 706bae6, the latest merged Assignment 4 baseline. All earlier remote topic branches were already integrated. No deployment or changes to simulation, history or destination definitions.

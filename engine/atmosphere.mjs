@@ -145,3 +145,38 @@ export function paintAtmosphere(c,view,scene,front){
   }
   c.restore()
 }
+
+// Sparse foreground flecks in existing meadow and hanging canopy openings.
+// The paths are fixed in painting coordinates and vanish before wrapping.
+const motesByView={
+  coast:[380,360,320],homestead:[91,368,418],grove:[173,181,382],
+  kingdom:[138,316,190],tournament:[64,118,220]
+}
+export function localMotes(c,scene,id){
+  const area=motesByView[id],env=scene.environment
+  if(!area||!env)return
+  const [x,y,w]=area,t=scene.seconds
+  const hanging=id==='grove'||id==='tournament'
+  const drops=hanging?scene.damp*(1-scene.rain):0
+  const bloom=env.thorn.flower,seed=env.seedheads
+  const drift=(1-scene.rain)*Math.max(bloom,seed)*(.32+.52*scene.wind)
+  const light=1-.78*scene.sky.shade
+  if(Math.max(drops,drift)*light<.035)return
+  c.save()
+  for(let i=0;i<14;i++){
+    const drop=i<4&&hanging
+    const u=(t*(drop?.23+i*.019:.064+.017*Math.sin(i))+i*.618)%1
+    if(drop&&u>.24)continue
+    const age=drop?u/.24:u
+    const strength=drop?drops:drift
+    if(strength<.025)continue
+    const px=x+w*((i*.38197)%1)+(drop?2:58)*age+Math.sin(7*age+i)*(drop?.6:9)
+    const py=y+(drop?68*age*age:(hanging?84:-39)*age+9*Math.cos(10*age+i))
+    c.globalAlpha=light*strength*Math.sin(Math.PI*age)*.82
+    c.fillStyle=drop?'#daebef':bloom>seed?'#ffe1c3':'#fff2bb'
+    c.beginPath()
+    c.ellipse(px,py,drop?.57:1.44,drop?1+age:.64,drop?-.06:t*1.6+i,0,Math.PI*2)
+    c.fill()
+  }
+  c.restore()
+}

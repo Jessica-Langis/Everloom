@@ -125,9 +125,11 @@ export function paintNight(c,v,s,place,offset=0){
       c.fillRect(xMoon-5*R,y-5*R,10*R,10*R)
     }
     const top=v===0&&!place?30:0
+    const range=place==='panorama'?260:132
+    glow(xMoon,map.horizon,178,28,'#a5bada',.12*moon+.07*night*k.mist)
     for(let i=0;i<330;i++){
-      const x=(place==='panorama'?1350:place?800:500)*r(i+5),y=top+132*r(i+442)
-      const shine=r(i+935)**3
+      const x=(place==='panorama'?1350:place?800:500)*r(i+5),y=(range===260?-130:top)+range*r(i+442)
+      const shine=r(i+935)**3*(1-.54*Math.max(0,y/map.horizon)**2)
       const a=night*clear*(.14+.83*shine)*(.85+.15*sin(i+t*(.6+r(i))))
       if(a<.045)continue
       mote(x,y,.21+.49*shine,i%4?'#c8ddff':'#ffe4be',a)
@@ -191,7 +193,7 @@ export function paintNight(c,v,s,place,offset=0){
       const phase=i*2.39+row
       const crest=sin(pi*(t/((row===1?4.9:5.8)*(1+.17*sin(phase)))+phase))**2
       const foam=v===1&&(row===1||row===2)?k.plankton*crest:0
-      const centre=name==='puddle'?750:xMoon
+      const centre=name==='puddle'?750:xMoon+3.4*sin(y*.26+t*.76)+1.6*sin(y*.58-t*1.2)
       const beam=Math.exp(-(((x-centre)/(v<2?33:42))**2))
       const a=moon*(.18+.72*beam+(row>=5?.32:0))
       glow(x,y,w*.74,h*.85,'#adcadd',a*(.23+.09*crest))
@@ -199,7 +201,7 @@ export function paintNight(c,v,s,place,offset=0){
       glow(x,y,w*.6,h*.7,'#ff9648',warmth*.28)
       for(let j=0;j<12;j++){
         const id=23*i+j,cycle=t*(.55+r(id+72))+id*9
-        const dx=(r(id+31)-.5)*.81+.044*sin(cycle)
+        const dx=(r(id+31)-.5)*.78+(.039+.044*s.wind)*sin(cycle)
         c.globalAlpha=Math.min(1,(a+foam+.21*warmth)*(.5+.5*sin(cycle))**2)
         c.fillStyle=j%3?'#d6edff':'#fff4d7'
         c.fillRect(x+w*dx,y+h*(r(id+77)-.5)*.74,w*(.024+.14*r(id)),.38+.48*r(id+77))
@@ -260,6 +262,14 @@ export function shadeThread(c,k,v,place){
   metal.addColorStop(0,p.silver)
   metal.addColorStop(1,p.olive)
   coat('color-dodge',metal,p.moonGain*k.moon)
+  // Only the cached thread layer receives the glancing light.
+  const gleam=c.createLinearGradient(0,0,800,180)
+  gleam.addColorStop(0,'#b4c6df00')
+  gleam.addColorStop(.26,'#dac9a2')
+  gleam.addColorStop(.53,'#c3d5ea00')
+  gleam.addColorStop(.88,'#b4c6df')
+  gleam.addColorStop(1,'#b4c6df00')
+  coat('color-dodge',gleam,.095*k.moon+.08*k.amber)
   const sunset=c.createLinearGradient(0,0,0,450)
   sunset.addColorStop(0,p.gold+'00')
   sunset.addColorStop(horizon/450,p.gold)

@@ -35,7 +35,7 @@ export function navigation(destinations=views){
         const aligned=!interrupted && (dive || groveRoute(a,b) || (a.landmark && a.landmark===b.landmark))
         trip={from:settled,to:target,elapsed:0,interrupted,
           capture:interrupted,aligned:Boolean(aligned),
-          duration:interrupted?1.45:travelSeconds(a,b)}
+          duration:interrupted?1.85:travelSeconds(a,b)}
       }
       if(!trip)return settled
       trip.elapsed+=dt
@@ -73,7 +73,7 @@ export function composeTrip(canvas,draw,destinations=views){
     const dive=aligned && b.water && draw.passage
     // At the end of the aligned fade the wide layer is fully transparent.
     // Keep the live near endpoint, avoiding a second render and full-size copy.
-    const fade=dive?journeyEase((blend-.59)/.28):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
+    const fade=dive?journeyEase((blend-.55)/.34):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
       const c=document.createElement('canvas')
@@ -84,7 +84,7 @@ export function composeTrip(canvas,draw,destinations=views){
     if(dive || grove){
       // Use the existing transition buffer. Never composite all three
       // paintings at once. Reverse travel samples exactly the same path.
-      const reveal=dive?journeyEase((blend-.18)/.23):fade
+      const reveal=dive?journeyEase((blend-.14)/.29):fade
       if(reveal<1){
         draw(wide,scene,true)
         buffer.drawImage(canvas,0,0)
@@ -94,7 +94,7 @@ export function composeTrip(canvas,draw,destinations=views){
           draw(near,scene,true)
           buffer.drawImage(canvas,0,0)
         }
-        draw.passage(b,scene,journeyEase((blend-.18)/.69))
+        draw.passage(b,scene,journeyEase((blend-.14)/.75))
       }else if(grove && reveal>0)draw(near,scene,true)
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
@@ -109,11 +109,11 @@ export function composeTrip(canvas,draw,destinations=views){
         ctx.globalAlpha=1-reveal
         ctx.drawImage(buffer.canvas,0,0,800,450)
       }else if(fade>0){
-        const scale=1+.13*(1-fade)
+        const scale=1+.095*(1-fade)
         ctx.globalAlpha=fade
         ctx.translate(400,225)
         ctx.scale(scale,scale)
-        ctx.drawImage(buffer.canvas,-400,-225+(b.water.marine?-27:25)*(1-fade),800,450)
+        ctx.drawImage(buffer.canvas,-400,-225+(b.water.marine?-16:16)*(1-fade),800,450)
       }
       ctx.restore()
       const hem=grove?fade:journeyEase((blend-.32)/.36)
@@ -126,7 +126,13 @@ export function composeTrip(canvas,draw,destinations=views){
     draw(near,scene)
     ctx.save()
     ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
-    if(aligned){
+    if(interrupted){
+      // Keep the last composite registered at the instant of a redirect.
+      // A small continuing push carries it through the short dissolve.
+      const drift=.012*mix
+      ctx.translate(-400*drift,-225*drift)
+      ctx.scale(1+drift,1+drift)
+    }else if(aligned){
       const [x,y]=b.water?.entry??a.anchor,[nx,ny]=b.anchor
       const move=1-(1-blend)**2.6
       const scale=1+(b.scale/a.scale-1)*move
@@ -139,5 +145,63 @@ export function composeTrip(canvas,draw,destinations=views){
     const opacity=ctx.globalAlpha
     ctx.restore()
     if(!interrupted)draw.border?.(wide,scene,opacity)
+  }
+}
+
+// Fixed points of a modest push-in, measured in the final 800 × 450 view.
+// A point inside the painting guarantees that all four edges remain covered.
+export const compositions={
+  coast:[['Cliff breakers',95,112,.17],['Mill and estuary',225,267,.19]],
+  homestead:[['Meadow flowers',195,380,.16],['Pond edge',695,389,.17]],
+  grove:[['Woodland pool',544,314,.18],['Falls through the leaves',429,173,.19]],
+  kingdom:[['Mill race',92,277,.12],['Heron bank',725,388,.13]],
+  tournament:[['Oak and pasture',124,294,.19],['Castle roofs',637,67,.16],['Flowering verge',315,403,.17]],
+  ancientSpring:[['Lily roots',274,115,.12],['Spring bed',545,355,.11]],
+  sunkenSanctuary:[['Open channel',339,74,.12],['Sunken arches',533,279,.12]]
+}
+
+// Presentation only. Cycle framings on actual arrivals, without timers,
+// destination changes, persistent state or influence on director scoring.
+export function observationLens(){
+  const visits=new Uint32Array(views.length)
+  let at=-1,index=0,elapsed=0,duration=10,departure=0
+  const lens={view:-1,zoom:0,x:400,y:225}
+  let x=0,y=0,z=0
+  return (frame,dt,automatic,request)=>{
+    if(typeof frame!=='number'){
+      if(frame.interrupted){at=-1;return null}
+      lens.zoom=departure*(1-journeyEase(frame.mix/.58))
+      at=-1
+      return lens
+    }
+    const options=compositions[views[frame].id]
+    if(frame!==at){
+      at=frame
+      index=options&&automatic?++visits[frame]%(options.length+1):0
+      lens.view=frame
+      x=y=z=elapsed=departure=0
+      duration=10
+    }
+    if(!options)return null
+    const next=request==='next'?(index+1)%(options.length+1):
+      Number.isInteger(request)&&request>=0&&request<=options.length?request:index
+    if(next!==index){
+      x=lens.x*lens.zoom
+      y=lens.y*lens.zoom
+      z=lens.zoom
+      index=next
+      duration=6
+      elapsed=0
+    }
+    elapsed+=dt
+    const preset=options[index-1]
+    const u=journeyEase(elapsed/duration)
+    const target=preset?.[3]??0
+    departure=lens.zoom=z*(1-u)+target*u
+    if(lens.zoom>0){
+      lens.x=(x*(1-u)+(preset?.[1]??400)*target*u)/lens.zoom
+      lens.y=(y*(1-u)+(preset?.[2]??225)*target*u)/lens.zoom
+    }
+    return lens
   }
 }

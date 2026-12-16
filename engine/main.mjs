@@ -4,7 +4,7 @@ import {openHistory,checkpoint} from './history.mjs'
 import {advance,createWorld,observe} from './world.mjs'
 import {director} from './director.mjs'
 import {views} from './destinations.mjs'
-import {navigation,composeTrip} from './navigation.mjs'
+import {navigation,composeTrip,compositions,observationLens} from './navigation.mjs'
 import {renderer,loadPaintings} from './renderer.mjs'
 
 const canvas=document.querySelector('canvas')
@@ -14,6 +14,36 @@ const byId=id=>document.getElementById(id)
 const observer=director()
 let world,db,storage='',offline='',hideTimer
 
+let titles=false,requestAngle=false,capturePending=false,arrivedAt=null
+const lensFor=observationLens()
+try{titles=localStorage.getItem('everloom.titles')==='on'}catch{}
+function showTitle(view){
+  const caption=byId('caption')
+  caption.getAnimations().forEach(a=>a.cancel())
+  if(!titles||!nav.hidden)return
+  caption.textContent=byId('places').querySelector('[data-view="'+view+'"]').textContent
+  caption.animate([{opacity:0},{opacity:.92,offset:.24},{opacity:.92,offset:.58},{opacity:0}],{duration:4100})
+}
+function capturePainting(surface){
+  capturePending=false
+  byId('capture').lastChild.textContent='Capture'
+  surface.toBlob(blob=>{
+    if(!blob){reveal();byId('capture').lastChild.textContent='Retry capture';return}
+    const link=document.createElement('a')
+    link.download='Everloom-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png'
+    link.href=URL.createObjectURL(blob)
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+  },'image/png')
+}
+function settings(open){
+  byId('preferences').hidden=!open
+  byId('settings').setAttribute('aria-expanded',String(open))
+}
+function hideControls(){
+  nav.hidden=true
+  settings(false)
+}
 let borders=true
 try{borders=localStorage.getItem('everloom.borders')!=='off'}catch{}
 function refresh(){
@@ -27,13 +57,14 @@ function refresh(){
 
 function reveal(){
   refresh()
+  byId("caption").getAnimations().forEach(a=>a.cancel())
   nav.hidden=false
   scheduleHide()
 }
 function scheduleHide(){
   clearTimeout(hideTimer)
   hideTimer=setTimeout(()=>{
-    if(!nav.matches(":focus-visible, :has(:focus-visible)"))nav.hidden=true
+    if(!nav.matches(":focus-visible, :has(:focus-visible)"))hideControls()
   },document.fullscreenElement?3200:4600)
 }
 
@@ -43,6 +74,31 @@ function manual(i){
 }
 
 function enableControls(){
+  const paths={
+    auto:'M2 12Q12 -2 22 12Q12 26 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12',
+    angle:'M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15M9 12H15M12 9V15',
+    capture:'M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
+    full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
+    settings:'M3 7H7M11 7H21M3 17H13M17 17H21M7 5H11V9H7ZM13 15H17V19H13Z',
+    hide:'M5 9L12 16L19 9'
+  }
+  for(const [id,path] of Object.entries(paths)){
+    byId(id).insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
+  }
+  byId('settings').onclick=()=>{settings(byId('preferences').hidden);scheduleHide()}
+  byId('titles').setAttribute('aria-pressed',String(titles))
+  byId('titles').onclick=()=>{
+    titles=!titles
+    byId('titles').setAttribute('aria-pressed',String(titles))
+    try{localStorage.setItem('everloom.titles',titles?'on':'off')}catch{}
+    scheduleHide()
+  }
+  byId('angle').onclick=()=>{requestAngle=true;hideControls()}
+  byId('capture').onclick=()=>{
+    capturePending=true
+    byId('capture').lastChild.textContent='Capture pending'
+    scheduleHide()
+  }
   const style=byId('style')
   try{observer.style=localStorage.getItem('everloom.observation')}catch{}
   style.value=observer.style
@@ -51,12 +107,12 @@ function enableControls(){
     try{localStorage.setItem('everloom.observation',observer.style)}catch{}
     reveal()
   }
-  canvas.onclick=()=>nav.hidden?reveal():nav.hidden=true
+  canvas.onclick=()=>nav.hidden?reveal():hideControls()
   nav.addEventListener("pointermove",scheduleHide)
   nav.addEventListener("focusout",()=>{if(!nav.hidden)reveal()})
   document.addEventListener("fullscreenchange",()=>{
-    byId("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen"
-    if(document.fullscreenElement)nav.hidden=true
+    byId("full").lastChild.textContent=document.fullscreenElement?"Exit full screen":"Full screen"
+    if(document.fullscreenElement)hideControls()
     else reveal()
   })
   for(const [index,view] of views.entries()){
@@ -64,7 +120,7 @@ function enableControls(){
     const button=document.createElement('button')
     button.dataset.view=index
     button.textContent=view.label
-    nav.insertBefore(button,byId('border'))
+    byId('places').append(button)
   }
   nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>manual(Number(b.dataset.view)))
   byId('border').onclick=()=>{
@@ -72,8 +128,8 @@ function enableControls(){
     try{localStorage.setItem('everloom.borders',borders?'on':'off')}catch{}
     reveal()
   }
-  byId('hide').onclick=()=>nav.hidden=true
-  byId('auto').onclick=()=>{observer.resume(); reveal()}
+  byId('hide').onclick=hideControls
+  byId('auto').onclick=()=>{observer.resume(); refresh();hideControls()}
   byId('full').onclick=async()=>{
     try {
       if(document.fullscreenElement) await document.exitFullscreen()
@@ -103,7 +159,7 @@ function enableControls(){
     if(/^[1-9]$/.test(event.key) && Number(event.key)<=views.length)manual(Number(event.key)-1)
     if(event.key.toLowerCase()==='a') byId('auto').click()
     if(event.key==='Tab'||event.key.toLowerCase()==='m') reveal()
-    if(event.key==='Escape') nav.hidden=true
+    if(event.key==='Escape')hideControls()
   })
 }
 
@@ -152,6 +208,17 @@ async function start(){
     observer.tick(dt,travel.current,scene)
     if(prior!==observer.target) refresh()
     const depth=travel.advance(dt,observer.target)
+    const settled=Number.isInteger(depth)
+    scene.lens=lensFor(depth,dt,observer.automatic,requestAngle?'next':scene.composition)
+    requestAngle=false
+    if(settled&&capturePending)scene.capture=capturePainting
+    if(arrivedAt!==(settled?depth:null)){
+      const previousView=arrivedAt
+      arrivedAt=settled?depth:null
+      byId('angle').hidden=!settled||!compositions[views[depth].id]
+      if(settled&&previousView===null&&dt>0)showTitle(depth)
+      else byId('caption').getAnimations().forEach(a=>a.cancel())
+    }
     if(diagnostics.active){
       const begin=performance.now()
       draw(depth,scene)

@@ -137,8 +137,8 @@ export function valleyLights(c,art,place,s){
   for(const [x,y,h] of reflections){
     for(let j=0;j<12;j++){
       const u=j/12,phase=t*1.7+x+j*4
-      valleyGlow(c,x+1.7*Math.sin(phase),y+u*h,2+u*5,.68,'#ffae52',
-        k*(.28+.17*Math.cos(phase))*(1-u))
+      valleyGlow(c,x+(1.3+s.wind*1.7)*Math.sin(phase)+u*2*Math.sin(t*.9+y),y+u*h,2+u*5,.68,'#ffae52',
+        k*(.29+.16*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
     }
   }
   for(const [x,y,r] of lampPools[place]){

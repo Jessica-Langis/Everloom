@@ -312,12 +312,12 @@ export function surfacePassage(c,art,water){
   return (view,s,u)=>{
     const marine=view.water.marine,t=s.seconds,k=s.sky
     const site=s.environment.sites[view.climate]
-    const zoom=1+.31*u
+    const zoom=1+.29*u
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.translate(400,225)
     c.scale(zoom,zoom)
-    c.translate(-400,-225-u*(marine?48:31))
+    c.translate(-400,-225-u*(marine?38:28))
     c.drawImage(marine?art.surfApproach:art.pondApproach,0,0,800,450)
     c.globalAlpha=(.9-.52*k.shade)*(1+.08*site.wind)
     water(c,t,'submerged',null,marine?surf:pond)

@@ -229,7 +229,7 @@ export function kingdomPainter(c,art,props,water,herd,details){
   const riverMask=new Path2D('M300 110H341V164H300Z M665 136H692V174H665Z M163 243L234 234L220 260L206 269L249 285L312 290L350 305L435 300V289H461V302H478V289H496V315H529V290H554V315H584V292H607L600 309L556 320L590 327L625 339L681 347L669 358L732 352V373L664 372L657 393L508 389L522 370L493 359L468 347L400 337L352 328L254 309L210 281L178 267Z')
   const ripples=[[437,318,41],[474,322,50],[488,327,67],[502,332,53],
     [499,339,60],[528,344,52],[565,348,51],[581,354,62],[612,359,43]]
-  function reflect(t){
+  function reflect(t,s){
     const image=art.kingdom
     c.save()
     for(const [x,y,w] of ripples){
@@ -240,6 +240,14 @@ export function kingdomPainter(c,art,props,water,herd,details){
         c.drawImage(image,x*image.width/800,dy*image.height/450,w*image.width/800,2,
           x+1.35*Math.sin(phase),dy+.45*Math.cos(phase),w,1)
       }
+      // Narrow broken echoes of sky and riverbank below the arches.
+      const wave=t*1.32+x*.17
+      const cloud=x<510
+      const source=cloud?art.westernSky:image
+      const sx=cloud?(source.width-225)*(.5+.48*Math.sin(t*.046+x*.004)):x*image.width/800
+      c.globalAlpha=(.09+.06*Math.sin(wave))*(1-.68*s.rain)
+      c.drawImage(source,sx,cloud?232:Math.floor((298-(y-310))*image.height/450),
+        cloud?220:88,6,x+Math.sin(wave)*2,y+3.6,w*.84,1.4)
     }
     c.restore()
   }
@@ -331,7 +339,7 @@ export function kingdomPainter(c,art,props,water,herd,details){
     if(place==='kingdom'){
       c.save()
       c.clip(riverMask)
-      reflect(t)
+      reflect(t,s)
     }
     water(c,t,place,runs)
     waterWeather(c,s,place,site)
@@ -359,9 +367,13 @@ export function kingdomPainter(c,art,props,water,herd,details){
     }else{
       paintHorses(c,art,s,near)
       if(near){
+        // Only detached foreground flowers move against the rooted meadow.
         verge(c,t,800,450,s)
+        c.save()
+        if(s.lens?.view===v)c.translate((400-s.lens.x)*s.lens.zoom*.062,s.lens.zoom*6)
         flowers(art.pink,310,386,54,t,front,bloom)
         flowers(art.buttercup,416,412,48,t,front,bloom)
+        c.restore()
       }else{
         // Map contact and perch to open water and the right bank.
         const flight=poolLife.dragonfly.sample((s.seed^781)>>>0,t)
