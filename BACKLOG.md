@@ -1,5 +1,13 @@
 # Future scope and backlog
 
+## Assignment 5C owner review
+
+Check TV sharpness and frame pacing at 11–19% magnification, foreground flower registration, night reflections, underwater dissolves, PNG export and keyboard focus. Redirects retain a captured outgoing painting with a small push while the destination animates. Fully live multi-way blends and broader parallax need additional layers. Dedicated feather motion deferred.
+
+## Assignment 5 owner review
+
+Check sky blend at full width, oak edges, cliff spray scale, surf timing and seasonal accents on the TV. Check hoof contact at stops, heron pose changes and marine silhouettes. Existing limited turn and grazing cells can still show pose changes. Interrupted manual transitions retain the captured outgoing image. Review fullscreen focus and sustained frame pacing. Claude owns optional sky event inputs listed in HANDOFF.md.
+
 ## Approved future packages
 
 1. **Connected Living World** — geographic weather continuity, travel between habitats, connected soundscapes and lightweight offscreen activity.

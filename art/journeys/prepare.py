@@ -9,7 +9,7 @@ def save(im,name):
 def source(name):
     return Image.open(next(library.rglob(name+'*.png')))
 
-save(source('Embroidered Valley Tapestry Panorama').crop((621,58,1480,210)),'westernSky')
+save(source('Golden Clouds Over Snowy Peaks').crop((0,0,2171,482)),'westernSky')
 # Measured harbor sheet. Exclude perches, adjacent wings and printed terrain.
 sheet=source('Medieval Harbor Bird').convert('RGBA')
 strip=Image.new('RGBA',(150*12,160))

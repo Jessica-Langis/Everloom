@@ -1,3 +1,4 @@
+import {mistBrush} from './canopy.mjs'
 import {coastalWeather} from '../study/weather.js'
 import {heronPose,rampCoast,holdCoast} from './heron.mjs'
 import {plate} from '../study/layers.js'
@@ -267,11 +268,12 @@ export function coastMotion(source,paintWater){
   function windPatch(items,start,kind){
     return (c,t,base,season)=>{
       if(!tips || stamp!==season)extract(base,season)
+      const front=coastalWeather(t)
       items.forEach(([x,y,r],i)=>{
         const k=start+i
         const wave=t-x/(kind==='grass'?158:230)
         const shelter=kind==='tree' && (y<150 || x>1500)?.42:1
-        const gust=rampCoast((sin(wave*.55)+.55*sin(wave*.27+.3)+.55)*.62)
+        const gust=.64*front.gust(x*.48)+.36*rampCoast(.5+.5*sin(wave*1.2))
         const lean=shelter*(.15+.85*gust)*(.74+.18*sin(k*9))*
           (.64+.36*sin(t*1.9+k)+.22*sin(t*2.7+k*.3))
         if(lean<.035)return
@@ -279,7 +281,7 @@ export function coastMotion(source,paintWater){
         c.globalAlpha*=Math.min(1,lean*3)
         const root=r??21
         c.translate(x,y+root)
-        c.rotate(lean*(kind==='tree'?.067:kind==='reed'?.059:.086))
+        c.transform(1,0,-lean*(kind==='tree'?.086:kind==='reed'?.114:.128),1,0,0)
         c.drawImage(tips,k*48,0,48,48,-24,-24-root,48,48)
         c.restore()
       })
@@ -290,7 +292,7 @@ export function coastMotion(source,paintWater){
     tree:windPatch(crowns,0,'tree'),
     grass:windPatch(grasses,crowns.length,'grass'),
     reed:windPatch(reeds,crowns.length+grasses.length,'reed'),
-    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>currents(c,t,sea,'sea'),
+    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>{currents(c,t,sea,'sea');headlandSurf(c,t)},
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
@@ -306,4 +308,45 @@ export function coastMotion(source,paintWater){
     }
     c.restore()
   }
+}
+
+// Native toe of the cliff and offshore stacks. Inland channels never break.
+const impactSites=[[276,239,28],[324,244,36],[383,248,23],[461,253,21],[153,315,18],[102,313,13]]
+function headlandSurf(c,t){
+  const front=coastalWeather(t)
+  c.save()
+  c.fillStyle='#fff9df'
+  c.strokeStyle='#e7f4f0'
+  for(let i=0;i<impactSites.length;i++){
+    const [x,y,size]=impactSites[i]
+    const cycle=(t-x*.012)/(5.8+.38*Math.sin(i*3))+i*.17
+    const u=cycle%1,force=.68+.22*Math.sin(Math.floor(cycle)*4+i)+.32*front.strength
+    const run=rampCoast(u/.33),back=rampCoast((u-.34)/.66)
+    const toe=x-43*(1-run)-17*back,base=y+6*(1-run)+4*back
+    const wash=Math.sin(Math.PI*u)**.8
+    for(let j=0;j<3;j++){
+      c.globalAlpha=wash*(.53-.12*j)
+      c.lineWidth=1.6-j*.38
+      c.beginPath()
+      for(let k=0;k<=16;k++){
+        const v=k/16
+        c.lineTo(toe+size*(v-.74)-j*4,base+j*1.7+2*Math.sin(4*v+i)+.7*Math.sin(k*2+t*3)-5*(1-run)*v)
+      }
+      c.stroke()
+    }
+    const age=(u-.27)/.54
+    if(age<=0||age>=1)continue
+    const lift=size*force,fan=rampCoast(age*5)*(1-age)
+    c.globalAlpha=.71*fan
+    c.drawImage(mistBrush(i%4),x-size*.83+age*15,y-lift*fan*1.47,size*(1.4+age),lift*fan*1.6)
+    for(let j=0;j<30;j++){
+      const q=age*1.7-(j%7)*.037
+      if(q<=0||q>=1)continue
+      const h=lift*(.55+.42*Math.sin(j*7.4))
+      c.globalAlpha=.87*(1-q)
+      const dx=Math.cos(j*3.7)*size
+      c.fillRect(x+dx*(.25+.45*q)+front.strength*q*9,y-4*h*q*(1-q),1.1+j%3*.48,1.3+2*(1-q))
+    }
+  }
+  c.restore()
 }

@@ -114,11 +114,22 @@ export function paintNight(c,v,s,place,offset=0){
     glow(xMoon,y,R*6,R*5,'#91b8e2',moon*night*.39)
     glow(xMoon,y,R*2,R*2,'#c8eeff',moon*night*.69)
     c.save()
-    c.clip(new Path2D(map.sky))
+    c.clip(skyClips.get(map)??new Path2D(map.sky))
+    if(k.halo>0){
+      const ring=c.createRadialGradient(xMoon,y,R*2.4,xMoon,y,R*4.4)
+      ring.addColorStop(0,"#c5edff00")
+      ring.addColorStop(.55,"#dfebff")
+      ring.addColorStop(1,"#94baff00")
+      c.fillStyle=ring
+      c.globalAlpha=.19*k.halo*night*moon
+      c.fillRect(xMoon-5*R,y-5*R,10*R,10*R)
+    }
     const top=v===0&&!place?30:0
+    const range=place==='panorama'?260:132
+    glow(xMoon,map.horizon,178,28,'#a5bada',.12*moon+.07*night*k.mist)
     for(let i=0;i<330;i++){
-      const x=(place==='panorama'?1350:place?800:500)*r(i+5),y=top+132*r(i+442)
-      const shine=r(i+935)**3
+      const x=(place==='panorama'?1350:place?800:500)*r(i+5),y=(range===260?-130:top)+range*r(i+442)
+      const shine=r(i+935)**3*(1-.54*Math.max(0,y/map.horizon)**2)
       const a=night*clear*(.14+.83*shine)*(.85+.15*sin(i+t*(.6+r(i))))
       if(a<.045)continue
       mote(x,y,.21+.49*shine,i%4?'#c8ddff':'#ffe4be',a)
@@ -182,7 +193,7 @@ export function paintNight(c,v,s,place,offset=0){
       const phase=i*2.39+row
       const crest=sin(pi*(t/((row===1?4.9:5.8)*(1+.17*sin(phase)))+phase))**2
       const foam=v===1&&(row===1||row===2)?k.plankton*crest:0
-      const centre=name==='puddle'?750:xMoon
+      const centre=name==='puddle'?750:xMoon+3.4*sin(y*.26+t*.76)+1.6*sin(y*.58-t*1.2)
       const beam=Math.exp(-(((x-centre)/(v<2?33:42))**2))
       const a=moon*(.18+.72*beam+(row>=5?.32:0))
       glow(x,y,w*.74,h*.85,'#adcadd',a*(.23+.09*crest))
@@ -190,7 +201,7 @@ export function paintNight(c,v,s,place,offset=0){
       glow(x,y,w*.6,h*.7,'#ff9648',warmth*.28)
       for(let j=0;j<12;j++){
         const id=23*i+j,cycle=t*(.55+r(id+72))+id*9
-        const dx=(r(id+31)-.5)*.81+.044*sin(cycle)
+        const dx=(r(id+31)-.5)*.78+(.039+.044*s.wind)*sin(cycle)
         c.globalAlpha=Math.min(1,(a+foam+.21*warmth)*(.5+.5*sin(cycle))**2)
         c.fillStyle=j%3?'#d6edff':'#fff4d7'
         c.fillRect(x+w*dx,y+h*(r(id+77)-.5)*.74,w*(.024+.14*r(id)),.38+.48*r(id+77))
@@ -251,6 +262,14 @@ export function shadeThread(c,k,v,place){
   metal.addColorStop(0,p.silver)
   metal.addColorStop(1,p.olive)
   coat('color-dodge',metal,p.moonGain*k.moon)
+  // Only the cached thread layer receives the glancing light.
+  const gleam=c.createLinearGradient(0,0,800,180)
+  gleam.addColorStop(0,'#b4c6df00')
+  gleam.addColorStop(.26,'#dac9a2')
+  gleam.addColorStop(.53,'#c3d5ea00')
+  gleam.addColorStop(.88,'#b4c6df')
+  gleam.addColorStop(1,'#b4c6df00')
+  coat('color-dodge',gleam,.095*k.moon+.08*k.amber)
   const sunset=c.createLinearGradient(0,0,0,450)
   sunset.addColorStop(0,p.gold+'00')
   sunset.addColorStop(horizon/450,p.gold)
@@ -269,20 +288,91 @@ function moonlitHem(c,k){
 }
 
 const skyClips=new Map()
-export function driftingClouds(c,v,s,place,width=800,offset=0,span=800){
+let vaporTiles
+// Recover illuminated cloud edges from blue sky once at native resolution.
+// Survey positions are relative to the 850-wide reference.
+function vaporTile(image,x,y,w,h){
+  const tile=document.createElement('canvas')
+  tile.width=w*2
+  tile.height=h*2
+  const g=tile.getContext('2d'),scale=image.width/850
+  g.drawImage(image,x*scale,y*scale,w*scale,h*scale,0,0,w*2,h*2)
+  const pixels=g.getImageData(0,0,w*2,h*2),d=pixels.data
+  for(let p=0;p<d.length;p+=4){
+    const u=(p/4%(2*w)-w)/w,v=(Math.floor(p/(8*w))-h)/h
+    const rim=Math.max(0,Math.min(1,(1-u*u-v*v)*3))
+    d[p+3]=255*rim*Math.max(0,Math.min(1,(d[p]-d[p+2]+76)/79,(d[p]-80)/100))
+  }
+  g.putImageData(pixels,0,0)
+  return tile
+}
+export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   const map=valleyLight[place]??nightSurveys[v]
   if(!map?.sky)return
+  vaporTiles??=[[12,3,205,94],[399,64,116,57],[474,33,208,138],[677,85,173,79],
+    [143,52,144,79],[259,9,193,73],[271,120,146,68]].map(box=>vaporTile(image,...box))
   if(!skyClips.has(map))skyClips.set(map,new Path2D(map.sky))
   c.save()
   c.clip(skyClips.get(map))
-  const t=s.seconds
-  for(let i=0;i<10;i++){
-    const near=i%2,w=near?184:108,h=near?48:27
-    const x=(t*(near?5.4:2.2)+i*379)%(width+w)-w
+  weatherLight(c,s.sky,map)
+  const t=s.seconds,wide=place==='panorama'
+  const storm=Math.min(1,(s.rain??0)+.75*((s.inland?s.environment?.valley:s.environment)?.approach??0))
+  const left=place==='tournament'?305:place==='kingdom'?164:v===2?96:0
+  const extent=wide?width:place?304:v===2?246:438
+  for(let i=0;i<(wide?15:7);i++){
+    const far=i%3===1,w=(far?84:148)+i*53%76,h=w*(.19+.045*(i%4))
+    const cycle=(t*((far?3.2:6.8)+i*.37)+i*313)/(extent+w)
+    const u=cycle%1,x=left+u*(extent+w)-w
     if(x+w<offset||x>offset+span)continue
-    const y=i>=7 && place==='panorama'?-38*(i-6):map.horizon*(.22+.13*(i%5))-h*.65
-    c.globalAlpha=(near?.19:.13)+.09*s.rain
-    c.drawImage(mistBrush(i%4),x,y+4*Math.sin(t*.09+i),w,h)
+    if(wide&&i>=7&&span<=800)continue
+    const y=(wide&&i>=7?-34-((i*43)%108):map.horizon*(far?.66:.13+.09*(i%5)))-h*.5+4*Math.sin(t*.09+i)
+    const fade=Math.min(1,u*9,(1-u)*9)*(.78+.22*Math.sin(t*.13+3*i))
+    c.globalAlpha=fade*((far?.27:.49)+storm*.12)
+    c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
+    if(storm>.01){
+      c.globalAlpha=storm*fade*.68
+      c.globalCompositeOperation='multiply'
+      c.drawImage(mistBrush(i%4),x,y+h*.25,w,h)
+      c.globalCompositeOperation='source-over'
+    }
   }
   c.restore()
+}
+
+// Event envelopes arrive with the observed sky. No local event clock.
+const bowColors=['#ff8260','#ffbb63','#f6ea8e','#95d880','#79cbea','#8681da']
+function weatherLight(c,k,map){
+  if(!k)return
+  const [x,y]=map.disc
+  if(k.rainbow>0){
+    c.save()
+    c.translate(x,map.horizon+18)
+    for(let j=0;j<(k.doubleRainbow?2:1);j++){
+      c.globalAlpha=k.rainbow*(j?.08:.19)
+      c.lineWidth=2.5
+      for(let i=0;i<6;i++){
+        c.strokeStyle=bowColors[j?5-i:i]
+        c.beginPath()
+        c.arc(0,0,77+22*j-i*2.2,Math.PI,Math.PI*2)
+        c.stroke()
+      }
+    }
+    c.restore()
+  }
+  if(k.lightning>0){
+    c.save()
+    c.translate(x+22,y-14)
+    c.globalAlpha=.85*k.lightning
+    c.strokeStyle='#efeaff'
+    c.lineWidth=1
+    c.beginPath()
+    c.moveTo(0,0)
+    c.lineTo(-6,11)
+    c.lineTo(-2,10)
+    c.lineTo(-10,23)
+    c.lineTo(-7,21)
+    c.lineTo(-16,39)
+    c.stroke()
+    c.restore()
+  }
 }

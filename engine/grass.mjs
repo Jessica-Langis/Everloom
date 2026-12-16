@@ -60,10 +60,10 @@ export function paintGrass(view,bands){
       const x=a*4/3+(b-260)*.46
       const local=clock-x/205
       const gust=weather.gust(x)
-      const wave=local*2.16+.46*Math.sin(local*.83)+.35*Math.sin(phase)
+      const wave=local*2.16+.46*Math.sin(local*.83)+.53*Math.sin(phase+t*.39)
       const depth=.72+.56*Math.min(1,Math.max(0,(b-125)/182))
       const pulse=1+.52*Math.max(0,Math.sin(local*.24+.5*Math.sin(local*.11)))**4
-      const strength=depth*pulse*exposure*(.16+.25*gust)*(.91+.23*weather.strength)
+      const strength=depth*pulse*exposure*(.19+.33*gust)*(.91+.23*weather.strength)
         *(1+summer*(.28+.14*exposure)/(1+gust))
       const distance=doe?Math.hypot(a-doe.x*.75,b-doe.y*.75):Infinity
       const part=distance<19?.43*Math.tanh((a-doe.x*.75)/5)*(1-distance/19)**2:0

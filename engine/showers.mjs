@@ -30,10 +30,15 @@ export function poolRings(ctx,{seconds,rain,damp}){
   ctx.restore()
 }
 
-export function precipitation(ctx,depth,{seconds,rain,damp,wind}){
-  if(!rain && !damp) return
+export function precipitation(ctx,depth,{seconds,rain,damp,wind,sky}){
+  if(!rain && !damp && !sky?.lightning) return
   ctx.save()
   ctx.setTransform(2.4,0,0,2.4,0,0)
+  if(sky?.lightning>0){
+    ctx.globalAlpha=.28*sky.lightning
+    ctx.fillStyle="#dedfff"
+    ctx.fillRect(0,0,800,450)
+  }
   // Distant cliffs lose contrast first. The ground retains moisture longer.
   const air=ctx.createLinearGradient(0,0,0,450)
   air.addColorStop(0,'#b2c3cc')
@@ -55,12 +60,13 @@ export function precipitation(ctx,depth,{seconds,rain,damp,wind}){
     ctx.strokeStyle='#f0efdf'
     ctx.lineWidth=.4+.19*depth
     ctx.beginPath()
-    for(const drop of drops){
-      const cycle=seconds*drop.speed+drop.offset
+    for(let i=0;i<drops.length*(.28+.72*Math.min(1,rain));i++){
+      const drop=drops[i]
+      const cycle=seconds*drop.speed*(.78+drop.size*.045)+drop.offset
       const y=480*(cycle%1)-15
-      const slant=.09+.087*wind
+      const slant=.07+.17*wind+.024*Math.sin(seconds*1.8-y*.005)
       const x=(drop.x+Math.floor(cycle)*173+y*slant+800)%800
-      const length=drop.size*(.28+.42*depth)
+      const length=drop.size*(.28+.42*depth+.41*rain)
       ctx.moveTo(x,y)
       ctx.lineTo(x+slant*length,y+length)
     }

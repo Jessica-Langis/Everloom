@@ -84,6 +84,7 @@ export function aquaticSchool(art,profile){
       c.save()
       c.translate(x,y)
       c.scale(profile.sideways?1:dir,1)
+      if(sheet==='dolphin')c.rotate(.075*Math.sin(elapsed*7.14+angle))
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
       c.globalAlpha=(.6+.36*z-conceal)*(profile.haze??1)
@@ -97,11 +98,11 @@ export function aquaticSchool(art,profile){
         // Keep the head on course and pass a shallow beat down the tail.
         const [sx,sy,w,h]=frames[Math.floor(time/step)]
         const length=w*scale,high=h*scale
-        const beat=elapsed*(size>90?1.1:2.4)+phase
+        const beat=elapsed*(size>90?1.32:2.7)+phase+.28*Math.sin(wave)
         let last=0
         for(let part=0;part<5;part++){
           const v=(part+1)/5
-          const dy=v*v*high*.14*Math.sin(beat-v*2.5)
+          const dy=v*v*high*(size>90?.17:.065)*Math.sin(beat-v*2.5)
           c.save()
           c.translate(length*(.5-part/5),last)
           c.transform(1,(last-dy)*5/length,0,1,0,0)
@@ -129,7 +130,7 @@ function waterPlant(art,[sheet,x,y,w,h,flex],surface){
   const reach=flex*(1-.45*(y-surface)/(450-surface))
   return (c,t,current)=>{
     const phase=x*.14+y*.17
-    const sway=reach*(current+.28*Math.sin(.89*t+phase))
+    const sway=reach*(current+.38*Math.sin(.89*t+phase))
     // Left and right leaf tips move independently, sharing one rooted base.
     const split=sheet==='springReeds'||sheet==='springRushes'||sheet==='reefGrass'
     const sections=split?2:1
@@ -217,8 +218,9 @@ export function aquaticPainter(c,art,water,view){
       c.fillStyle=rays
       for(let i=0;i<shafts.length;i++){
         c.save()
-        c.globalAlpha=light*(.083+.027*Math.sin(t*.38+i))
+        c.globalAlpha=light*(.102+.041*Math.sin(t*.38+i))
         c.translate(130*i+38+13*Math.sin(.17*t+i)+7*flow,0)
+        c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
         c.fill(shafts[i])
         c.restore()
       }
@@ -233,7 +235,7 @@ export function aquaticPainter(c,art,water,view){
           const phase=t*.39+x+j*2.7
           c.globalAlpha=light*(.10+.06*Math.sin(phase))
           c.drawImage(art.caustic,cx+w*(j*.35-.56+.09*Math.sin(phase)),
-            cy-h*(.76+.18*Math.cos(phase)),w*.8,h*1.55)
+            cy-h*(.76+.18*Math.cos(phase)),w*(.82+.09*Math.cos(phase)),h*(1.54+.15*Math.sin(phase)))
         }
         c.restore()
       }
@@ -250,16 +252,16 @@ export function aquaticPainter(c,art,water,view){
     c.clip(pool)
     for(let i=0;i<66;i++){
       const p=skyHash(s.seed,i+301),q=skyHash(s.seed,i+590)
-      const bubble=i<5
+      const bubble=i<9
       const u=(t*(bubble?.052+.02*q:.003+.005*q)+p)%1
       if(bubble && u>.46)continue
-      const x=q*800+flow*11+4*Math.sin(t*.58+i)
+      const x=q*800+flow*(7+9*p)+(bubble?6:3)*Math.sin(t*(.58+.4*p)+i)
       const y=450-(450-surface)*(bubble?u/.46:u)
       const glow=marine && i%9===0
       c.globalAlpha=(glow?.38*k.night:.16+.16*light)*Math.sin(Math.PI*(bubble?u/.46:u))**2
       if(bubble){
         c.beginPath()
-        c.arc(x,y,1+p*1.7,0,Math.PI*2)
+        c.arc(x,y,.74+p*1.48+u*1.4,0,Math.PI*2)
         c.lineWidth=.52
         c.strokeStyle='#c9fff8'
         c.stroke()
@@ -310,12 +312,12 @@ export function surfacePassage(c,art,water){
   return (view,s,u)=>{
     const marine=view.water.marine,t=s.seconds,k=s.sky
     const site=s.environment.sites[view.climate]
-    const zoom=1+.31*u
+    const zoom=1+.29*u
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.translate(400,225)
     c.scale(zoom,zoom)
-    c.translate(-400,-225-u*(marine?48:31))
+    c.translate(-400,-225-u*(marine?38:28))
     c.drawImage(marine?art.surfApproach:art.pondApproach,0,0,800,450)
     c.globalAlpha=(.9-.52*k.shade)*(1+.08*site.wind)
     water(c,t,'submerged',null,marine?surf:pond)

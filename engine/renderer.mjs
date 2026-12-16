@@ -1,3 +1,5 @@
+import {localMotes} from './atmosphere.mjs'
+import {waterWeather} from './water.mjs'
 import {smallVisitorPainter} from './small-visits.mjs'
 import {aquaticPainter,surfacePassage} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
@@ -89,6 +91,11 @@ export function renderer(canvas,art) {
       target.drawImage(base,0,0,800,450)
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
       if(!scene.coastLayer){
+        target.save()
+        target.scale(800/1672,450/941)
+        waterWeather(target,scene,"coast",scene.environment?.sites[1])
+        target.restore()
+        driftingClouds(target,1,scene,art.westernSky)
         living[1](target,scene,800,450)
         grass[1](target,scene.seconds,800,450,scene)
       }
@@ -148,6 +155,23 @@ export function renderer(canvas,art) {
       underwater.get(depth)(scene)
     }else if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)
     else original(depth,scene)
+    if(!scene.isolate && !scene.tapestryLayer && !scene.coastLayer){
+      ctx.save()
+      ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+      localMotes(ctx,scene,views[depth]?.id)
+      ctx.restore()
+    }
+    const lens=scene.lens
+    if(lens?.view===depth && lens.zoom>.00001){
+      // Reframe the live painting alone. Embroidery remains at display scale.
+      const {x,y,zoom}=lens
+      ctx.save()
+      ctx.setTransform(1,0,0,1,0,0)
+      ctx.drawImage(canvas,-x*zoom*canvas.width/800,-y*zoom*canvas.height/450,
+        canvas.width*(1+zoom),canvas.height*(1+zoom))
+      ctx.restore()
+    }
+    if(!unframed && scene.capture)scene.capture(canvas)
     if(!unframed && !scene.tapestryLayer)border(depth,scene,1,span)
   }
   render.passage=surfacePassage(ctx,art,paintWater)
@@ -183,7 +207,7 @@ export function renderer(canvas,art) {
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       details(ctx,scene,views[depth].id)
-      driftingClouds(ctx,depth,scene)
+      if(depth===2)driftingClouds(ctx,depth,scene,art.westernSky)
       ctx.restore()
     }
     if(depth>=1){

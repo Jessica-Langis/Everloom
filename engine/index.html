@@ -1,23 +1,37 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Everloom · The Forgotten Kingdom</title>
+<title>Everloom</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#f4e6c8;background:#101714;font:16px Georgia,serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
 canvas{width:min(100vw,177.77778dvh);aspect-ratio:16/9;touch-action:manipulation}
 #loading{position:fixed;text-align:center;max-width:80%;line-height:1.6}
 h1{font-size:clamp(28px,5vw,60px);font-weight:normal;margin:.2em}
-nav{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(95vw,1180px);max-height:86dvh;overflow:auto;font-size:clamp(13px,.82vw,15px);background:#101a16e6;padding:5px 7px;border:1px solid #8d795880;border-radius:8px;text-align:center}
+nav{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(95vw,1180px);max-height:86dvh;overflow:auto;font-size:clamp(13px,.82vw,15px);background:#0c211bd9;padding:5px 7px;border:1px solid #8d795880;border-radius:8px;text-align:center}
 button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid transparent;padding:5px 7px;border-radius:4px}
 button:hover,button:focus-visible{border-color:#dbbe8d}
-button[aria-pressed=true]{background:#dfcda9;color:#1b211c}
+button[aria-pressed=true]{background:#304b3c;color:#f1dbac;border-color:#ab9364}
 output{display:block;font:12px system-ui;color:#d1bea0;margin-top:3px}
 @media(pointer:coarse){button{min-height:36px}nav{padding:4px}}
+body:has(nav[hidden]) canvas{cursor:none}
+nav:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:2px;align-items:center;max-width:min(94vw,1040px)}
+output{flex-basis:100%}output:empty{display:none}
+button:focus-visible,select:focus-visible{outline:2px solid #e5d1a2}
+nav{padding:8px 12px;box-shadow:0 6px 28px #06100855}
+#places,#preferences{flex-basis:100%;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+#preferences[hidden]{display:none}
+#places{border-bottom:1px solid #bfa87555;padding-bottom:6px;margin-bottom:4px}
+#preferences{border-top:1px solid #bfa87555;padding-top:8px;margin-top:4px}
+select{font:inherit;background:#182c24;color:inherit;border:1px solid #aa9266;border-radius:4px;padding:5px}
+svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:none;stroke:#d6bb86;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#caption{pointer-events:none;position:fixed;bottom:11%;color:#fff2cd;text-shadow:0 2px 7px #102116,0 0 18px #000;font-size:clamp(18px,2vw,38px);letter-spacing:.08em;opacity:0}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
+<div id="caption"></div>
 <nav hidden aria-label="Explore">
+<div id="places" role="group" aria-label="Destinations">
 <button data-view="0">Western Realm</button>
 <button data-view="1">Untamed Coast</button>
 <button data-view="2">Forgotten Homestead</button>
@@ -26,15 +40,22 @@ output{display:block;font:12px system-ui;color:#d1bea0;margin-top:3px}
 <button data-view="5">Forgotten Kingdom</button>
 <button data-view="6">Castle &amp; Tournament Grounds</button>
 <button data-view="7">Whole tapestry</button>
-<button id="border" aria-pressed="true">Borders</button>
+</div>
 <button id="auto">Observe</button>
-<select id="style" aria-label="Observation style" style="font:inherit;background:#191e19;color:inherit;padding:5px">
+<button id="angle">Next framing</button>
+<button id="capture">Capture</button>
+<button id="full">Full screen</button>
+<button id="settings" aria-expanded="false" aria-controls="preferences">Settings</button>
+<button id="hide">Hide</button>
+<div hidden id="preferences" role="group" aria-label="Settings">
+<label>Observation <select id="style">
 <option>Contemplative</option><option>Balanced</option><option>Curious</option><option>Naturalist</option><option>Historian</option>
-</select>
+</select></label>
+<button id="border" aria-pressed="true">Borders</button>
+<button id="titles" aria-pressed="false">Destination titles</button>
 <button id="sound" aria-pressed="false">Sound off</button>
 <button id="export">Save a copy</button>
-<button id="full">Full screen</button>
-<button id="hide">Hide</button>
 <output></output>
+</div>
 </nav>
 <script type="module" src="main.mjs"></script></html>

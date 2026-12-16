@@ -1,3 +1,4 @@
+import {waterWeather} from './water.mjs'
 import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
@@ -57,8 +58,8 @@ function paintedMargin(image,width,sky){
   const g=layer.getContext('2d')
   g.scale(layer.width/width,layer.height/(depth+20))
   if(sky){
-    // One uninterrupted cloud bank from the approved expanded textile.
-    g.drawImage(image,0,0,width,depth+20)
+    // Continuous upper sky from Golden Clouds Over Snowy Peaks.
+    g.drawImage(image,0,0,image.width,Math.round(image.width*(depth+20)/width),0,0,width,depth+20)
   }else{
     // Overlap differently sized samples with soft edges. No scene resampling
     // during playback. Source coordinates use a 960-wide composition survey.
@@ -228,7 +229,7 @@ export function kingdomPainter(c,art,props,water,herd,details){
   const riverMask=new Path2D('M300 110H341V164H300Z M665 136H692V174H665Z M163 243L234 234L220 260L206 269L249 285L312 290L350 305L435 300V289H461V302H478V289H496V315H529V290H554V315H584V292H607L600 309L556 320L590 327L625 339L681 347L669 358L732 352V373L664 372L657 393L508 389L522 370L493 359L468 347L400 337L352 328L254 309L210 281L178 267Z')
   const ripples=[[437,318,41],[474,322,50],[488,327,67],[502,332,53],
     [499,339,60],[528,344,52],[565,348,51],[581,354,62],[612,359,43]]
-  function reflect(t){
+  function reflect(t,s){
     const image=art.kingdom
     c.save()
     for(const [x,y,w] of ripples){
@@ -239,6 +240,14 @@ export function kingdomPainter(c,art,props,water,herd,details){
         c.drawImage(image,x*image.width/800,dy*image.height/450,w*image.width/800,2,
           x+1.35*Math.sin(phase),dy+.45*Math.cos(phase),w,1)
       }
+      // Narrow broken echoes of sky and riverbank below the arches.
+      const wave=t*1.32+x*.17
+      const cloud=x<510
+      const source=cloud?art.westernSky:image
+      const sx=cloud?(source.width-225)*(.5+.48*Math.sin(t*.046+x*.004)):x*image.width/800
+      c.globalAlpha=(.09+.06*Math.sin(wave))*(1-.68*s.rain)
+      c.drawImage(source,sx,cloud?232:Math.floor((298-(y-310))*image.height/450),
+        cloud?220:88,6,x+Math.sin(wave)*2,y+3.6,w*.84,1.4)
     }
     c.restore()
   }
@@ -282,7 +291,7 @@ export function kingdomPainter(c,art,props,water,herd,details){
     c.save()
     c.globalAlpha=alpha
     c.translate(x,y)
-    c.transform(1,0,-.081*gust-.038*Math.sin(t*1.7+x)*(1+front.strength),1,0,0)
+    c.transform(1,0,-.116*gust-.052*Math.sin(t*1.7+x)*(1+front.strength),1,0,0)
     blendPoses(c,phase,12,(g,f)=>g.drawImage(image,f%cols*w,Math.floor(f/cols)*h,w,h,-width/2,-height,width,height))
     c.restore()
   }
@@ -325,14 +334,15 @@ export function kingdomPainter(c,art,props,water,herd,details){
       else c.drawImage(art.waderBank,1386,698)
       c.restore()
     }
-    driftingClouds(c,v,s,place,width,offset,span)
+    driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
     const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
     if(place==='kingdom'){
       c.save()
       c.clip(riverMask)
-      reflect(t)
+      reflect(t,s)
     }
     water(c,t,place,runs)
+    waterWeather(c,s,place,site)
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
     valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume)
@@ -357,9 +367,13 @@ export function kingdomPainter(c,art,props,water,herd,details){
     }else{
       paintHorses(c,art,s,near)
       if(near){
+        // Only detached foreground flowers move against the rooted meadow.
         verge(c,t,800,450,s)
+        c.save()
+        if(s.lens?.view===v)c.translate((400-s.lens.x)*s.lens.zoom*.062,s.lens.zoom*6)
         flowers(art.pink,310,386,54,t,front,bloom)
         flowers(art.buttercup,416,412,48,t,front,bloom)
+        c.restore()
       }else{
         // Map contact and perch to open water and the right bank.
         const flight=poolLife.dragonfly.sample((s.seed^781)>>>0,t)
