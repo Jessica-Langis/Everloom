@@ -1,3 +1,9 @@
+# Ancient Spring immersion
+
+Based on main bfce800. Grove ↔ Ancient Spring now takes eight seconds in either direction. The existing pondApproach and live Spring share the transition buffer. The painted waterline rises as the camera descends. Waterfall ripples, surface refraction and shaft motion accompany a daylight-filtered glimmer in the tunnel. No new assets or simulation changes.
+
+Both edited modules passed node --check. The packaged build and worker digest passed. Owner visual review remains open for shoreline blending, wave visibility and tunnel intensity.
+
 # Assignment 6C — Visible History
 
 Branch `claude/assignment-6c` from main ba1caa5 (contains 6B bfe2691). Not merged, not deployed. Owner visual, TV and performance acceptance is still open. Simulation, memory and ecology values are unchanged: no simulation file was edited.

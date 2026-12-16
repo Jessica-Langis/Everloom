@@ -152,9 +152,61 @@ function waterPlant(art,[sheet,x,y,w,h,flex],surface){
   }
 }
 
+// Coordinates follow the Spring survey. The wake broadens and separates
+// as it approaches the viewer. Reuse the original pigments at the meniscus.
+function springCurrent(c,bed,surface){
+  const tunnel=c.createRadialGradient(611,279,1,611,279,27)
+  tunnel.addColorStop(0,'#fff5b2')
+  tunnel.addColorStop(.48,'#a6f8cd88')
+  tunnel.addColorStop(1,'#74ecc200')
+  const sx=bed.width/800,sy=bed.height/450
+  return (t,light,phase)=>{
+    c.save()
+    c.lineCap='round'
+    for(let i=0;i<6;i++){
+      const u=(t/5.4+i/6)%1
+      const y=145+49*u*(.48+.52*u)
+      const w=32+208*u
+      const alpha=Math.sin(Math.PI*u)*(.22+.46*light)
+      for(let j=-4;j<=4;j++){
+        const v=j/5,x=432+v*w
+        const crest=y-v*v*(3+10*u)+.8*Math.sin(t*2+j)
+        const r=w*(.052+.03*Math.sin(3*j+t))
+        c.globalAlpha=alpha*(1-v*v)
+        c.beginPath()
+        c.moveTo(x-r,crest+v*1.2)
+        c.quadraticCurveTo(x,crest+.72,x+r,crest-v*1.2)
+        c.strokeStyle='#235951'
+        c.lineWidth=1.3
+        c.stroke()
+        c.strokeStyle='#fff5bc'
+        c.lineWidth=.48+.55*u
+        c.stroke()
+      }
+    }
+    // Feather at the roots and bend only a narrow strip of painted water.
+    c.globalAlpha=1
+    for(let x=64;x<736;x+=12){
+      const dy=Math.sin(Math.PI*(x-64)/672)*(.99*Math.sin(phase+x*.034)+.43*Math.sin(t*2.35-x*.075))
+      for(let j=-1;j<=0;j++){
+        const y=surface+j*6
+        c.drawImage(bed,x*sx,y*sy,12*sx,6*sy,x,y+(j?0:dy),12.08,6+(j?dy:-dy))
+      }
+    }
+    if(light>.002){
+      c.globalCompositeOperation='screen'
+      c.globalAlpha=light*(.136+.047*Math.sin(t*1.31+.58*Math.sin(t*.74))+.033*Math.sin(t*2.19)+.019*Math.sin(t*3.86))
+      c.fillStyle=tunnel
+      c.fillRect(584,252,54,54)
+    }
+    c.restore()
+  }
+}
+
 export function aquaticPainter(c,art,water,view){
   const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
   const bed=art[view.art]
+  const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
   const foliage=plants.map(p=>waterPlant(art,p,surface))
   const shoals=schools.map(p=>aquaticSchool(art,p))
   const pool=new Path2D()
@@ -192,6 +244,8 @@ export function aquaticPainter(c,art,water,view){
     c.globalAlpha=.4+.6*light
     water(c,t,'submerged',null,waterMarks)
     c.restore()
+    const wavePhase=t*(2*Math.PI*2/5.4)
+    if(current)current(t,light,wavePhase)
     for(const [sheet,x,y,w,h] of pads){
       c.drawImage(art[sheet],x+flow,y+.72*Math.sin(t*.83+x),w,h)
     }
@@ -218,8 +272,9 @@ export function aquaticPainter(c,art,water,view){
       c.fillStyle=rays
       for(let i=0;i<shafts.length;i++){
         c.save()
-        c.globalAlpha=light*(.102+.041*Math.sin(t*.38+i))
-        c.translate(130*i+38+13*Math.sin(.17*t+i)+7*flow,0)
+        const ripple=current?Math.sin(wavePhase+(130*i+38)*.034):0
+        c.globalAlpha=light*(.102+.041*Math.sin(t*.38+i)+.021*ripple)
+        c.translate(130*i+38+13*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
         c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
         c.fill(shafts[i])
         c.restore()
@@ -312,12 +367,12 @@ export function surfacePassage(c,art,water){
   return (view,s,u)=>{
     const marine=view.water.marine,t=s.seconds,k=s.sky
     const site=s.environment.sites[view.climate]
-    const zoom=1+.29*u
+    const zoom=1+(marine?.29:.54)*u
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.translate(400,225)
     c.scale(zoom,zoom)
-    c.translate(-400,-225-u*(marine?38:28))
+    c.translate(-400,-225-u*(marine?38:69))
     c.drawImage(marine?art.surfApproach:art.pondApproach,0,0,800,450)
     c.globalAlpha=(.9-.52*k.shade)*(1+.08*site.wind)
     water(c,t,'submerged',null,marine?surf:pond)

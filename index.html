@@ -4585,9 +4585,61 @@ function waterPlant(art,[sheet,x,y,w,h,flex],surface){
   }
 }
 
+// Coordinates follow the Spring survey. The wake broadens and separates
+// as it approaches the viewer. Reuse the original pigments at the meniscus.
+function springCurrent(c,bed,surface){
+  const tunnel=c.createRadialGradient(611,279,1,611,279,27)
+  tunnel.addColorStop(0,'#fff5b2')
+  tunnel.addColorStop(.48,'#a6f8cd88')
+  tunnel.addColorStop(1,'#74ecc200')
+  const sx=bed.width/800,sy=bed.height/450
+  return (t,light,phase)=>{
+    c.save()
+    c.lineCap='round'
+    for(let i=0;i<6;i++){
+      const u=(t/5.4+i/6)%1
+      const y=145+49*u*(.48+.52*u)
+      const w=32+208*u
+      const alpha=Math.sin(Math.PI*u)*(.22+.46*light)
+      for(let j=-4;j<=4;j++){
+        const v=j/5,x=432+v*w
+        const crest=y-v*v*(3+10*u)+.8*Math.sin(t*2+j)
+        const r=w*(.052+.03*Math.sin(3*j+t))
+        c.globalAlpha=alpha*(1-v*v)
+        c.beginPath()
+        c.moveTo(x-r,crest+v*1.2)
+        c.quadraticCurveTo(x,crest+.72,x+r,crest-v*1.2)
+        c.strokeStyle='#235951'
+        c.lineWidth=1.3
+        c.stroke()
+        c.strokeStyle='#fff5bc'
+        c.lineWidth=.48+.55*u
+        c.stroke()
+      }
+    }
+    // Feather at the roots and bend only a narrow strip of painted water.
+    c.globalAlpha=1
+    for(let x=64;x<736;x+=12){
+      const dy=Math.sin(Math.PI*(x-64)/672)*(.99*Math.sin(phase+x*.034)+.43*Math.sin(t*2.35-x*.075))
+      for(let j=-1;j<=0;j++){
+        const y=surface+j*6
+        c.drawImage(bed,x*sx,y*sy,12*sx,6*sy,x,y+(j?0:dy),12.08,6+(j?dy:-dy))
+      }
+    }
+    if(light>.002){
+      c.globalCompositeOperation='screen'
+      c.globalAlpha=light*(.136+.047*Math.sin(t*1.31+.58*Math.sin(t*.74))+.033*Math.sin(t*2.19)+.019*Math.sin(t*3.86))
+      c.fillStyle=tunnel
+      c.fillRect(584,252,54,54)
+    }
+    c.restore()
+  }
+}
+
 function aquaticPainter(c,art,water,view){
   const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
   const bed=art[view.art]
+  const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
   const foliage=plants.map(p=>waterPlant(art,p,surface))
   const shoals=schools.map(p=>aquaticSchool(art,p))
   const pool=new Path2D()
@@ -4625,6 +4677,8 @@ function aquaticPainter(c,art,water,view){
     c.globalAlpha=.4+.6*light
     water(c,t,'submerged',null,waterMarks)
     c.restore()
+    const wavePhase=t*(2*Math.PI*2/5.4)
+    if(current)current(t,light,wavePhase)
     for(const [sheet,x,y,w,h] of pads){
       c.drawImage(art[sheet],x+flow,y+.72*Math.sin(t*.83+x),w,h)
     }
@@ -4651,8 +4705,9 @@ function aquaticPainter(c,art,water,view){
       c.fillStyle=rays
       for(let i=0;i<shafts.length;i++){
         c.save()
-        c.globalAlpha=light*(.102+.041*Math.sin(t*.38+i))
-        c.translate(130*i+38+13*Math.sin(.17*t+i)+7*flow,0)
+        const ripple=current?Math.sin(wavePhase+(130*i+38)*.034):0
+        c.globalAlpha=light*(.102+.041*Math.sin(t*.38+i)+.021*ripple)
+        c.translate(130*i+38+13*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
         c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
         c.fill(shafts[i])
         c.restore()
@@ -4745,12 +4800,12 @@ function surfacePassage(c,art,water){
   return (view,s,u)=>{
     const marine=view.water.marine,t=s.seconds,k=s.sky
     const site=s.environment.sites[view.climate]
-    const zoom=1+.29*u
+    const zoom=1+(marine?.29:.54)*u
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.translate(400,225)
     c.scale(zoom,zoom)
-    c.translate(-400,-225-u*(marine?38:28))
+    c.translate(-400,-225-u*(marine?38:69))
     c.drawImage(marine?art.surfApproach:art.pondApproach,0,0,800,450)
     c.globalAlpha=(.9-.52*k.shade)*(1+.08*site.wind)
     water(c,t,'submerged',null,marine?surf:pond)
@@ -4942,8 +4997,13 @@ function journeyEase(x){
   return u*u*(3-2*u)
 }
 
+function springRoute(a,b){
+  return a.id==='grove'&&b.id==='ancientSpring'||b.id==='grove'&&a.id==='ancientSpring'
+}
+
 function travelSeconds(a,b){
   if(a===b)return 0
+  if(springRoute(a,b))return 8
   if(groveRoute(a,b))return 10
   if(a.water || b.water)return a.parent===b.id || b.parent===a.id?14:6.4
   if(a.offset!=null && b.offset!=null)return a.span!==b.span?16:12
@@ -4975,7 +5035,8 @@ function navigation(destinations=views){
         trip=null
         return settled
       }
-      const frame={...trip,mix:u*u*u*(10+u*(6*u-15))}
+      const spring=!trip.interrupted&&springRoute(destinations[trip.from],destinations[trip.to])
+      const frame={...trip,mix:spring?journeyEase(u):u*u*u*(10+u*(6*u-15))}
       trip.capture=false
       return frame
     }
@@ -5003,7 +5064,8 @@ function composeTrip(canvas,draw,destinations=views){
     const dive=aligned && b.water && draw.passage
     // At the end of the aligned fade the wide layer is fully transparent.
     // Keep the live near endpoint, avoiding a second render and full-size copy.
-    const fade=dive?journeyEase((blend-.55)/.34):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
+    const spring=dive&&springRoute(a,b)
+    const fade=spring?journeyEase((blend-.39)/.61):dive?journeyEase((blend-.55)/.34):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
       const c=document.createElement('canvas')
@@ -5014,7 +5076,7 @@ function composeTrip(canvas,draw,destinations=views){
     if(dive || grove){
       // Use the existing transition buffer. Never composite all three
       // paintings at once. Reverse travel samples exactly the same path.
-      const reveal=dive?journeyEase((blend-.14)/.29):fade
+      const reveal=spring?journeyEase((blend-.07)/.29):dive?journeyEase((blend-.14)/.29):fade
       if(reveal<1){
         draw(wide,scene,true)
         buffer.drawImage(canvas,0,0)
@@ -5024,20 +5086,44 @@ function composeTrip(canvas,draw,destinations=views){
           draw(near,scene,true)
           buffer.drawImage(canvas,0,0)
         }
-        draw.passage(b,scene,journeyEase((blend-.14)/.75))
+        draw.passage(b,scene,spring?journeyEase((blend-.07)/.93):journeyEase((blend-.14)/.75))
       }else if(grove && reveal>0)draw(near,scene,true)
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       if(reveal<1){
         const [x,y,max]=grove || b.water.entry
         const move=journeyEase(blend/(grove?.74:.45))
-        const zoom=1+((max??2.36)-1)*move
+        const zoom=1+((spring?1.83:max??2.36)-1)*move
         // Clamp the focus pan to the painting bounds at every scale.
         const pan=(size,point,goal)=>Math.max(size*(1-zoom),Math.min(0,(goal-point)*move-point*(zoom-1)))
         ctx.translate(pan(800,x,400),pan(450,y,grove?182:190))
         ctx.scale(zoom,zoom)
         ctx.globalAlpha=1-reveal
         ctx.drawImage(buffer.canvas,0,0,800,450)
+      }else if(spring&&fade>0){
+        // Align the live Spring image by its painted waterline. The submerged
+        // half rises into view first, while the distant shores dissolve.
+        const line=b.anchor[1]
+        const surface=line+(455-line)*(1-fade)
+        const top=surface-line
+        const unit=canvas.height/450
+        // Translate the shore without stretching trees. Feather its leading
+        // edge into the approach until it reaches the top of the screen.
+        const feather=Math.min(54,top*3)
+        const shore=journeyEase((fade-.21)/.79)
+        if(shore>0){
+          for(let i=0;i<12;i++){
+            const h=feather/12,y=i*h
+            ctx.globalAlpha=shore*journeyEase((i+.5)/12)
+            ctx.drawImage(buffer.canvas,0,y*unit,canvas.width,h*unit,0,top+y,800,h)
+          }
+          ctx.globalAlpha=shore
+          ctx.drawImage(buffer.canvas,0,feather*unit,canvas.width,(line-feather)*unit,
+            0,top+feather,800,line-feather)
+        }
+        ctx.globalAlpha=1
+        ctx.drawImage(buffer.canvas,0,line*unit,canvas.width,canvas.height-line*unit,
+          0,surface,800,450-line)
       }else if(fade>0){
         const scale=1+.095*(1-fade)
         ctx.globalAlpha=fade

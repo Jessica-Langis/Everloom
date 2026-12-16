@@ -12,8 +12,13 @@ function journeyEase(x){
   return u*u*(3-2*u)
 }
 
+function springRoute(a,b){
+  return a.id==='grove'&&b.id==='ancientSpring'||b.id==='grove'&&a.id==='ancientSpring'
+}
+
 export function travelSeconds(a,b){
   if(a===b)return 0
+  if(springRoute(a,b))return 8
   if(groveRoute(a,b))return 10
   if(a.water || b.water)return a.parent===b.id || b.parent===a.id?14:6.4
   if(a.offset!=null && b.offset!=null)return a.span!==b.span?16:12
@@ -45,7 +50,8 @@ export function navigation(destinations=views){
         trip=null
         return settled
       }
-      const frame={...trip,mix:u*u*u*(10+u*(6*u-15))}
+      const spring=!trip.interrupted&&springRoute(destinations[trip.from],destinations[trip.to])
+      const frame={...trip,mix:spring?journeyEase(u):u*u*u*(10+u*(6*u-15))}
       trip.capture=false
       return frame
     }
@@ -73,7 +79,8 @@ export function composeTrip(canvas,draw,destinations=views){
     const dive=aligned && b.water && draw.passage
     // At the end of the aligned fade the wide layer is fully transparent.
     // Keep the live near endpoint, avoiding a second render and full-size copy.
-    const fade=dive?journeyEase((blend-.55)/.34):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
+    const spring=dive&&springRoute(a,b)
+    const fade=spring?journeyEase((blend-.39)/.61):dive?journeyEase((blend-.55)/.34):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
       const c=document.createElement('canvas')
@@ -84,7 +91,7 @@ export function composeTrip(canvas,draw,destinations=views){
     if(dive || grove){
       // Use the existing transition buffer. Never composite all three
       // paintings at once. Reverse travel samples exactly the same path.
-      const reveal=dive?journeyEase((blend-.14)/.29):fade
+      const reveal=spring?journeyEase((blend-.07)/.29):dive?journeyEase((blend-.14)/.29):fade
       if(reveal<1){
         draw(wide,scene,true)
         buffer.drawImage(canvas,0,0)
@@ -94,20 +101,44 @@ export function composeTrip(canvas,draw,destinations=views){
           draw(near,scene,true)
           buffer.drawImage(canvas,0,0)
         }
-        draw.passage(b,scene,journeyEase((blend-.14)/.75))
+        draw.passage(b,scene,spring?journeyEase((blend-.07)/.93):journeyEase((blend-.14)/.75))
       }else if(grove && reveal>0)draw(near,scene,true)
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       if(reveal<1){
         const [x,y,max]=grove || b.water.entry
         const move=journeyEase(blend/(grove?.74:.45))
-        const zoom=1+((max??2.36)-1)*move
+        const zoom=1+((spring?1.83:max??2.36)-1)*move
         // Clamp the focus pan to the painting bounds at every scale.
         const pan=(size,point,goal)=>Math.max(size*(1-zoom),Math.min(0,(goal-point)*move-point*(zoom-1)))
         ctx.translate(pan(800,x,400),pan(450,y,grove?182:190))
         ctx.scale(zoom,zoom)
         ctx.globalAlpha=1-reveal
         ctx.drawImage(buffer.canvas,0,0,800,450)
+      }else if(spring&&fade>0){
+        // Align the live Spring image by its painted waterline. The submerged
+        // half rises into view first, while the distant shores dissolve.
+        const line=b.anchor[1]
+        const surface=line+(455-line)*(1-fade)
+        const top=surface-line
+        const unit=canvas.height/450
+        // Translate the shore without stretching trees. Feather its leading
+        // edge into the approach until it reaches the top of the screen.
+        const feather=Math.min(54,top*3)
+        const shore=journeyEase((fade-.21)/.79)
+        if(shore>0){
+          for(let i=0;i<12;i++){
+            const h=feather/12,y=i*h
+            ctx.globalAlpha=shore*journeyEase((i+.5)/12)
+            ctx.drawImage(buffer.canvas,0,y*unit,canvas.width,h*unit,0,top+y,800,h)
+          }
+          ctx.globalAlpha=shore
+          ctx.drawImage(buffer.canvas,0,feather*unit,canvas.width,(line-feather)*unit,
+            0,top+feather,800,line-feather)
+        }
+        ctx.globalAlpha=1
+        ctx.drawImage(buffer.canvas,0,line*unit,canvas.width,canvas.height-line*unit,
+          0,surface,800,450-line)
       }else if(fade>0){
         const scale=1+.095*(1-fade)
         ctx.globalAlpha=fade
