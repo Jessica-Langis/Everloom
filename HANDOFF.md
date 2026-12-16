@@ -1,3 +1,7 @@
+# Ocean journey correction
+
+Based on 5697ad4. Coast ↔ Sanctuary uses a reversible 7.4-second zoom through the surveyed entry, shallows, surf and ruins. Soft openings blend the adjacent paintings. Only the waterline mask rises. Foam and nearby foliage have small depth offsets. Spring retains its existing path. Syntax, packaged build and worker digest passed. Owner visual review remains open for alignment and momentum in both directions.
+
 # Adaptive border colors
 
 Daylight now uses cached warm gold embroidery and blends into the existing emerald night treatment through the shared shade curve. Ancient Spring uses moss, muted turquoise and gold. Sunken Sanctuary uses teal, ocean blue and sea green. Border masks, dimensions and settings are unchanged. Syntax, build and worker digest passed. Owner visual review pending.

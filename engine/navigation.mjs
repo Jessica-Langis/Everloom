@@ -67,7 +67,26 @@ export function navigation(destinations=views){
 // dissolve in place. Only an interrupted manual move freezes the outgoing mix.
 export function composeTrip(canvas,draw,destinations=views){
   const ctx=canvas.getContext('2d')
-  let buffer
+  let buffer,masked=false
+  // Keep only one transition buffer. The ocean needs alpha for the soft
+  // opening through the shallows and the second opening around the ruins.
+  function oceanLayer(progress,x,y,z,dx,dy){
+    buffer.save()
+    buffer.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+    buffer.drawImage(canvas,dx,dy,800*z,450*z)
+    if(progress>0){
+      const radius=progress*850
+      const opening=buffer.createRadialGradient(x,y,0,x,y,radius)
+      opening.addColorStop(0,'#000')
+      opening.addColorStop(.32,'#000')
+      opening.addColorStop(1,'#0000')
+      buffer.globalCompositeOperation='destination-out'
+      buffer.globalAlpha=journeyEase(progress*3)
+      buffer.fillStyle=opening
+      buffer.fillRect(0,0,800,450)
+    }
+    buffer.restore()
+  }
   return (frame,scene)=>{
     if(typeof frame==='number')return draw(frame,scene)
     if(!buffer && frame.interrupted && !frame.capture)return draw(frame.to,scene)
@@ -92,16 +111,46 @@ export function composeTrip(canvas,draw,destinations=views){
       :grove?journeyEase((blend-.39)/.34)
       :aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
-    if(!buffer){
+    if(!buffer || (sea&&!masked)){
       const c=document.createElement('canvas')
       c.width=canvas.width
       c.height=canvas.height
-      buffer=c.getContext('2d',{alpha:false})
+      masked=Boolean(sea)
+      buffer=c.getContext('2d',{alpha:masked})
+    }
+    if(sea){
+      // Both directions sample the same eased distance. Each adjacent pair
+      // expands concurrently, with the nearer image opening at the landmark.
+      const shore=journeyEase((blend-.065)/.26)
+      if(shore<1){
+        draw(wide,scene,true)
+        const [x,y]=b.water.entry
+        const q=blend/.325,z=1+1.24*q
+        const dx=Math.min(0,Math.max(800*(1-z),q*(342-x)-x*(z-1)))
+        const dy=Math.min(0,Math.max(450*(1-z),q*(222-y)-y*(z-1)))
+        oceanLayer(shore,x*z+dx,y*z+dy,z,dx,dy)
+      }
+      if(shore>0)draw.passage(b,scene,blend)
+      if(fade>0){
+        oceanLayer(fade,500,151,1,0,0)
+        draw(near,{...scene,reefArrival:fade},true)
+      }
+      if(shore<1||fade>0){
+        ctx.save()
+        ctx.setTransform(1,0,0,1,0,0)
+        ctx.globalAlpha=1-(shore<1?shore:fade)**3
+        ctx.drawImage(buffer.canvas,0,0)
+        ctx.restore()
+      }
+      const hem=journeyEase((blend-.46)/.28)
+      draw.border?.(wide,scene,1-hem)
+      draw.border?.(near,scene,hem)
+      return
     }
     if(dive || grove){
       // Use the existing transition buffer. Never composite all three
       // paintings at once. Reverse travel samples exactly the same path.
-      const reveal=sea?journeyEase((blend-.045)/.225):spring?journeyEase((blend-.07)/.29):dive?journeyEase((blend-.14)/.29):fade
+      const reveal=spring?journeyEase((blend-.07)/.29):dive?journeyEase((blend-.14)/.29):fade
       if(reveal<1){
         draw(wide,scene,true)
         buffer.drawImage(canvas,0,0)
@@ -111,14 +160,14 @@ export function composeTrip(canvas,draw,destinations=views){
           draw(near,scene,true)
           buffer.drawImage(canvas,0,0)
         }
-        draw.passage(b,scene,sea?blend:spring?journeyEase((blend-.07)/.93):journeyEase((blend-.14)/.75))
+        draw.passage(b,scene,spring?journeyEase((blend-.07)/.93):journeyEase((blend-.14)/.75))
       }else if(grove && reveal>0)draw(near,scene,true)
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       if(reveal<1){
         const [x,y,max]=grove || b.water.entry
-        const move=journeyEase(blend/(sea?.32:grove?.74:.45))
-        const zoom=1+((spring?1.83:sea?2.04:max??2.36)-1)*move
+        const move=journeyEase(blend/(grove?.74:.45))
+        const zoom=1+((spring?1.83:max??2.36)-1)*move
         // Clamp the focus pan to the painting bounds at every scale.
         const pan=(size,point,goal)=>Math.max(size*(1-zoom),Math.min(0,(goal-point)*move-point*(zoom-1)))
         ctx.translate(pan(800,x,400),pan(450,y,grove?182:190))
@@ -157,7 +206,7 @@ export function composeTrip(canvas,draw,destinations=views){
         ctx.drawImage(buffer.canvas,-400,-225+(b.water.marine?-16:16)*(1-fade),800,450)
       }
       ctx.restore()
-      const hem=sea?journeyEase((blend-.46)/.28):grove?fade:journeyEase((blend-.32)/.36)
+      const hem=grove?fade:journeyEase((blend-.32)/.36)
       draw.border?.(wide,scene,1-hem)
       draw.border?.(near,scene,hem)
       return
