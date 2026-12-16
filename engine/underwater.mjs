@@ -237,7 +237,12 @@ export function aquaticPainter(c,art,water,view){
     // Keep masks, wildlife and movement in native survey space. Crop the
     // sewn outer rails evenly and paint them separately in viewport space.
     c.translate(400,225)
-    c.scale(1.16,1.16)
+    // Use only the clean inner margin of the marine painting for the
+    // final push. The destination transform is exact at arrival.
+    const remaining=marine?1-(s.reefArrival??1):0
+    const scale=1.16-.022*remaining
+    if(remaining)c.translate(2*remaining,.7*remaining)
+    c.scale(scale,scale)
     c.translate(-400,-225)
     c.drawImage(bed,0,0,800,450)
     c.save()
@@ -264,7 +269,9 @@ export function aquaticPainter(c,art,water,view){
     c.save()
     c.clip(pool)
     for(const paint of shoals)paint(c,s,flow)
+    if(remaining){c.save();c.translate(-2*remaining,-1.5*remaining)}
     for(const paint of foliage)paint(c,t,flow)
+    if(remaining)c.restore()
     c.fillStyle=depths
     c.fillRect(0,surface,800,450-surface)
     if(light>.002){
@@ -368,14 +375,18 @@ export function surfacePassage(c,art,water){
   const shallows=[[0,522,157,160,12],[0,679,170,160,13],[1,509,207,138,21],
     [1,631,214,145,18],[2,255,263,125,13],[2,298,324,124,18],[3,493,279,182,12]]
   function shoreline(t,u,k,site){
-    const push=rampCoast((u-.04)/.64),scale=1+.61*push
+    const push=(u-.065)/.65,scale=1+.91*push
     c.save()
     c.translate(400,225)
     c.scale(scale,scale)
-    c.translate(-400-54*push,-225-65*push)
+    c.translate(-400-38*push,-225-56*push)
     c.drawImage(art.shorelineApproach,0,0,800,450)
     c.globalAlpha=.84+.12*site.wind
+    c.save()
+    // Foreground foam passes faster than the rocky horizon.
+    c.translate(-5*push,7*push)
     water(c,t,'submerged',null,shallows)
+    c.restore()
     c.fillStyle='#546881'
     c.globalAlpha=.26*site.rain
     c.fillRect(0,0,800,450)
@@ -436,29 +447,31 @@ export function surfacePassage(c,art,water){
     const site=s.environment.sites[view.climate]
     const progress=u
     const line=marine?470-510*rampCoast((u-.36)/.35):0
-    if(marine)u=rampCoast((progress-.36)/.64)
-    const zoom=marine?1.07+.34*u:1+.54*u
+    if(marine)u=Math.max(0,(progress-.36)/.64)
+    const zoom=marine?1.06+.67*u:1+.54*u
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
-    let rim,lift=0
+    let rim
     if(marine){
       if(line>-10)shoreline(t,progress,k,site)
       if(line>460){c.restore();return}
       if(line>-10)rim=crossing(t,line)
       c.save()
-      // Lift the underwater plate with the crest. Ease out the vertical
-      // offset before the final approach to the arch.
-      lift=.5*(line+Math.sqrt(line*line+144))
-      c.translate(0,lift)
+      // The moving mask alone crosses the lens. Aim into the arch
+      // while keeping the submerged painting fixed in world space.
+      c.translate(400,225)
+      c.scale(zoom,zoom)
+      c.translate(-400-93*u,-225-28*u)
+    }else{
+      c.translate(400,225)
+      c.scale(zoom,zoom)
+      c.translate(-400,-225-u*69)
     }
-    c.translate(400,225)
-    c.scale(zoom,zoom)
-    c.translate(-400,-225-u*(marine?38:69))
     c.drawImage(marine?art.surfApproach:art.pondApproach,0,0,800,450)
     if(rim){
       // Refract the same painted pixels in a shallow band under the crest.
       const image=art.surfApproach
-      const y0=(line-lift-225)/zoom+225+38*u
+      const y0=(line-225)/zoom+225+28*u
       for(let i=0;i<9;i++){
         const y=y0-6+i*4
         c.globalAlpha=.68*(1-i/9)
