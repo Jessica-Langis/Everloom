@@ -68,7 +68,7 @@ export const yardCompanion=excursionEngine({
   pose:yardStep
 })
 
-function yardStep(a,u){
+export function yardStep(a,u){
     const returning=a.to<a.from
     const x=a.from+(a.to-a.from)*u
     const phase=a.kind==='turn'?u*u*(3-2*u):returning?1:0

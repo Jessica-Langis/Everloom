@@ -5,11 +5,11 @@ import {rainfall} from './rainfall.mjs'
 
 // Both scales observe the same pasture. Tracks use fractional distance
 // along the clear side of the tournament rail, never the stands or road.
-const paddocks=[
+export const paddocks=[
   {track:[[362,216],[398,226],[447,227],[493,226]],limits:[['tent roof',347,180,510,214],['rail',330,231,510,245]]},
   {track:[[107,296],[164,302],[220,310],[273,319]],limits:[['stands',80,240,300,290],['fence',80,331,300,370]]}
 ]
-function hoofPoint(site,p){
+export function hoofPoint(site,p){
   const n=p*(site.track.length-1),i=Math.min(site.track.length-2,Math.floor(n))
   const [x,y]=site.track[i],[X,Y]=site.track[i+1]
   return {x:x+(X-x)*(n-i),y:y+(Y-y)*(n-i)}

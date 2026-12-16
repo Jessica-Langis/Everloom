@@ -1,5 +1,46 @@
 # Future scope and backlog
 
+## Assignment 6B owner review and deferrals
+
+- Owner, once Codex draws it: judge whether these feel natural and stay beautiful:
+  - footprint frequency and how long prints last;
+  - trail strength through the seasons;
+  - grazed pasture;
+  - fungi and fern seasons;
+  - the slow Homestead reclamation.
+
+  All thresholds and caps are provisional.
+- Deferred or partial:
+  - Seasonal wildlife movement and habitat fidelity are metadata only. Changing plans would move 5B scheduling and the owner's review bookmarks. Plans also cannot read memory cheaply.
+  - The Grove tit nest stages are provisional.
+  - No tracks for birds, the Grove deer (feet hidden) or small visitors.
+  - New species, populations, migration, predator–prey, fires, floods, erosion, eras, structural collapse, UI and deployment remain out of scope.
+- Known limits:
+  - Seasonal ecology forgets weather older than 28 days.
+  - Durable growth is age-only by design.
+  - The hourly ecology recompute costs about 9 ms. Spread it across frames if TV pacing shows it.
+- Pre-existing, unrelated: `engine/navigation_test.py` "Missing layer" (fails on main too); `engine/browser_test.py` timeout.
+
+## Assignment 6C — combined rendering requirements (6A memory + 6B ecology)
+
+Read `memoryFor(scene.environment.memory, view)` and `ecologyFor(scene.environment.ecology, view)`. Field ranges, units, coordinates and update rates are in `engine/ENVIRONMENT.md` under "Environmental memory" and "Ecological continuity". Reuse the existing ground, canopy and water painters and their masks. Draw nothing outside the existing pockets, routes and ivy paths.
+
+1. **Ground wetness (6A):** darkening and sheen from `moisture` and `saturation`.
+2. **Puddles (6A):** puddle extent from `standing`, frozen from `ice`.
+3. **Snow (6A):** lying snow from `snowCover` and `snow`, slush from `melt`. Frost highlights already follow memory frost; check they read well.
+4. **Water edges (6A):** river, pond, brook and spring edges from `water`.
+5. **Litter and storm wood (6A + 6B):** amounts from memory `litter` and `debris`; colour and break-up from ecology `decomposition.litterStage` and `woodStage`; brackets from `fungiOnWood`; greener recovery around old beds from `enrichment`.
+6. **Footprints (6B):** draw `tracks` along `paths[view]` with `stride`, `print`, `pattern` and `direction`.
+   - Opacity comes from `legibility`, depth or shading from `depth` and `surface`.
+   - Use `rainSince` for softened edges and `snowSince`/`concealed` for filled prints.
+   - Clip prints to the visible animal's current pose while a pass is in progress.
+7. **Trails (6B):** strengthen worn ground along `trails.paths[view]` by `intensity`, with bare or muddy patches from `disturbance` and trampled snow from `snowTrampled`. Keep the existing Homestead worn lane as the base.
+8. **Grazing (6B):** shorter, sparser grass at `grazing.at[view]` by `density`, plus fresh bites and hare scrapes from `foraging`.
+9. **Forage (6B):** acorns on the ground (`forage.acorns`), berries on the existing thorn (`forage.berries`) and seedheads (`forage.seeds`) where the paintings already carry them.
+10. **Vegetation (6B):** multiply existing moss, fern, fungi and sapling strength by `habitat.expression`, including fern bronze, ivy flush and winter tint. Extend multi-year coverage within the existing pockets by `habitat.development`. Grow `slots` from seedling to young to small shrub.
+11. **Homestead reclamation (6B):** ivy fullness within the existing routes (`ivyDensity`), moss on roof, wall and steps, and grass at yard margins (`yardReclaim`, kept off active trails). Respect `architectureVisible`. Keep it consistent across tapestry, overview, east, coast and homestead.
+12. **Nests (6B):** nest lining and occupancy cues from `nest` (for example `activity` for visit frequency). Grove stages are provisional.
+
 ## Assignment 6A owner review and deferrals
 
 - Owner: once Codex draws it, judge whether the puddle frequency (Homestead hollow wet about half the time), snow depths, frost and litter seasons and water-level swings feel right. All calibration is provisional.

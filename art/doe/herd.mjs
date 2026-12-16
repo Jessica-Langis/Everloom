@@ -29,13 +29,20 @@ export const hillHerd=excursionEngine({
     for(const m of a.members){
       const d=travel-m.lag
       if(d<0 || d>640)continue
-      const x=(a.sign>0?1260:1900)+a.sign*(d+3*Math.sin(m.phase+d/37))
-      const y=568-(x-1400)*.247+24*Math.exp(-(((x-1700)/106)**2))+m.lane+2*Math.sin(x/34)
+      const {x,y}=herdGround(a.sign,d,m)
       herd.push({x,y,size:m.size,distance:(d+3*Math.sin(m.phase+d/37))/m.size+10})
     }
     return {herd:herd.sort((a,b)=>a.y-b.y)}
   }
 })
+
+// Ground contact of a member d units along the hillside path (tapestry
+// 1920 x 1080). Shared by the pose above and ecological tracks.
+export function herdGround(sign,d,m){
+  const x=(sign>0?1260:1900)+sign*(d+3*Math.sin(m.phase+d/37))
+  const y=568-(x-1400)*.247+24*Math.exp(-(((x-1700)/106)**2))+m.lane+2*Math.sin(x/34)
+  return {x,y}
+}
 
 export function herdPainter(atlas){
   let paint

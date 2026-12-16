@@ -118,10 +118,12 @@ export const bankVisit=excursionEngine({
   pose(a,u){
     const walking=a.from!==a.to,back=a.to<a.from
     const x=a.from+(a.to-a.from)*u
-    const y=262+(x-33)*.19-(walking && a.species==='bird'?48*Math.sin(Math.PI*u):0)
+    const y=bankGround(x)-(walking && a.species==='bird'?48*Math.sin(Math.PI*u):0)
     return {x,y,u,walking,back}
   }
 })
+// Ground line of the western bank route, Kingdom painting coordinates.
+export function bankGround(x){return 262+(x-33)*.19}
 function bankPainter(art){
   let deer,hare
   const bird=songbirdPainter(art.chickadee,{sample(seed,t){

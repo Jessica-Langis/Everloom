@@ -415,3 +415,260 @@ Calibration is provisional, surveyed across seeds 1, 7, 42 and 99.
 - Durable consequences outside memory remain age-based.
 - Changing the weather, shower or memory rules recomputes the past on the
   next load, as with earlier weather work.
+
+## Ecological continuity · Assignment 6B
+
+`engine/continuity.mjs` records the traces living things leave and how
+the ground recovers. `environmentAt` returns it as `environment.ecology`
+(`ecologyAt(seed,t)`). Like memory, it is a pure function of the v1 seed
+and world seconds. It adds no save field, ledger or migration, and it
+draws nothing. Codex reads it for Assignment 6C.
+
+### Sources (nothing is invented)
+
+- **Wildlife:** the existing plans and routes. These are the Homestead
+  doe with her fawn and buck companions, the hare, the gate fox, the
+  tapestry hill herd, the pasture horses and the Kingdom bank visitors.
+  Birds, the Grove deer (feet hidden by the bank) and small visitors
+  leave no ground traces.
+- **Ground and weather:** Assignment 6A memory. `memory.mjs` now also
+  exports `memoryRecord(seed,t)`, the hourly record of its slow pass:
+  soil, snow, rain, snowfall, melt, temperature, sun, litter, debris,
+  leaf drop, branch fall and rot. It is read-only; memory values are
+  bit-identical to main.
+- **Durable growth:** seed and world age only, under frozen version-1
+  rules (`continuityVersion`).
+
+### Memory categories and windows
+
+| Category | What | Window | How |
+|---|---|---|---|
+| Temporary | Footprints, fresh grazing and dig marks | 24 h of prints, 6 h of marks | Every plan block, newest first, at most 9 passes per lane |
+| Seasonal | Trail wear, grazing, forage, habitat use, nests, seasonal growth, decomposition | 28 days (memory's lookback) | One sampled plan block per hour (every 2 h for the hare), plus the hourly record |
+| Durable | Multi-year vegetation development, seedling slots, Homestead reclamation | Unbounded, closed form | Vigour-weighted seasonal years since day 35 (growth) or day 56 (reclamation) |
+
+Regrowth runs in *growth hours* rather than clock time. One growth hour
+is an hour warmer than 4 °C with moist soil and no snow. So grazed grass
+and worn trails recover in spring and summer and stay marked through
+winter. A clock-time decay is added (10 days for trails, 14 for
+grazing), and a fade at 28 days, so nothing is permanent.
+
+### Rendering contract
+
+Read `ecologyFor(scene.environment.ecology, view)`. It returns `null`
+when either input is missing; otherwise it returns:
+
+- `habitat`: seasonal and developmental state for the view's habitat.
+- `tracks`, `trails`, `grazing`, `foraging`: the entries this view draws.
+  Each carries coordinates for the requesting view in `paths[view.id]`
+  or `at[view.id]`.
+- `nest`: the nest for Homestead and Grove, otherwise `null`.
+- `reclamation`: Homestead reclamation for every view that shows the
+  cottage (tapestry, overview, east, coast, homestead), otherwise `null`.
+
+Parent and nested views of one place receive the *same objects*.
+Kingdom and Tournament share the pasture trail, tracks and grazing.
+Grove and Ancient Spring share one habitat. The cottage scales share one
+reclamation. "Western Realm" and "Untamed Coast" are not view ids in the
+code: the Kingdom views read the valley habitat, and coast and Sunken
+Sanctuary read the coast habitat.
+
+**Coordinates.** Each route uses the coordinates its wildlife module
+already uses:
+
+- `homestead`: 800 × 450 yard ground contacts.
+- `tapestry`: the 1920 × 1080 native survey of the hill herd.
+- `kingdom` and `tournament`: the paddock coordinates in `horses.mjs`
+  (`paddocks[0]` and `paddocks[1]`), plus the bank line
+  (`bankGround`) for Kingdom.
+- Ground pockets (`slots`): ground-layer units from `ground.mjs`.
+  Multiply by 0.75 for 800 × 450 painting units.
+
+**Update frequency.**
+
+- Tracks and foraging marks: every 0.5 s of world time. For the visible
+  animal, draw prints up to its current pose, not to `extent`.
+- Seasonal fields: computed at each world-hour boundary and blended in
+  15-second steps.
+- Durable fields: 15-second steps.
+- The result object is shared and cached. Do not modify it.
+
+#### Footprints · `tracks` (temporary)
+
+There are up to 8 per route, most legible first. Each is one pass along a
+route: a herd counts as one pass with `count` members.
+
+| Field | Range / unit | Meaning |
+|---|---|---|
+| `species` | deer, fawn, buck, hare, fox, horse | From the plan. |
+| `id` | string | Stable identity: `homestead/doe`, `pasture-palomino`, `tapestry/herd`, … |
+| `route`, `key` | string | Route id. The lane key also distinguishes the doe's outbound and return lanes and each hare edge. |
+| `start`, `end` | world s | The planned action. |
+| `direction` | ±1 | Sign of travel along the route's x (or distance). |
+| `extent` | route units | Portion walked so far. For in-progress passes this is linear in time. |
+| `paths[view]` | polyline | Ground points for `extent`. |
+| `surface` | mud, damp, snow, dry | Mud means soil ≥ 0.7; damp means soil ≥ 0.48; snow means ≥ 1 cm lying snow. Dry is horses only, a faint scuff. Frozen bare ground takes no prints. |
+| `depth` | 0–1 | Impression depth at the time of passage. |
+| `legibility` | 0.04–1 | Overall opacity. It falls with age (mud τ 30 h, damp 12 h, frozen ground ×4 slower), with rain since the pass (`exp(-rain/0.35)`) and with snowfall since. Snow prints soften with melt and vanish when the snow goes. Each newer pass on the same lane weakens older prints by ×0.6. All prints fade out by 24 h. |
+| `age` | s | Since the pass ended (0 while walking). |
+| `rainSince`, `snowSince` | memory units, cm | Rain or snowfall since the pass. Use for washed edges or filled prints. |
+| `concealed` | 0–1 | Share of a mud or damp print hidden by new snow. |
+| `stride`, `print`, `body` | m, cm, m | Species spacing and print length, plus body length, so pixels per metre can come from the drawn sprite. |
+| `pattern`, `gait`, `count`, `complete` | | Paired slots, bounding groups of four, single file or paired hoofprints; walk or fast; herd size; whether the pass has finished. |
+
+#### Trails · `trails` (seasonal)
+
+There is one entry per route. The hare has one per existing edge of
+`habitat.mjs` trails. Paths follow the route geometry. The doe lane has
+both lanes, like the existing worn lane.
+
+| Field | Range | Meaning |
+|---|---|---|
+| `intensity` | 0–0.8 | How established the trail is. Busy lanes (doe, herd, pasture) range from about 0.3 in summer to 0.7 in late winter. Hare edges stay under about 0.1; the fox lane is near 0. |
+| `vegetation` | 0.4–1 | Remaining cover along the line, `1-0.75·intensity`. |
+| `disturbance` | 0–intensity | Visible bare or muddy ground: wear × wetness, hidden by snow. |
+| `snowTrampled` | 0–1 | Trampled snow from recent traffic. |
+| `traffic` | footfall per day | Recent (2-day) footfall, weighted by species. |
+| `recovery` | 0–1 | 0 means traffic is as usual; 1 means untrodden for the last two days. |
+| `load` | ≥0 | Raw decayed footfall, for diagnostics. |
+
+The existing Homestead `successionAt().wear` lane and its drawing are
+unchanged. `intensity` is a separate, seasonal measure that 6C may add
+to it.
+
+#### Grazing · `grazing` (seasonal) and `foraging` (temporary)
+
+The grazing places are the doe's glade stop, the hare's food sites in
+`habitat.mjs`, five bins along the horse track and the Kingdom bank.
+
+| Field | Range | Meaning |
+|---|---|---|
+| `pressure` | 0–1 | Recent feeding, recovering in growth hours. The far pasture reaches 0.5–0.85; the near bins are always 0 because horses never stop there. Homestead sites stay light (0.02–0.12). |
+| `density` | 0.45–1 | Grass height and density relative to ungrazed ground. It never goes bare. |
+| `available` | 0–1 | `density` × the habitat's seasonal grass. |
+
+`foraging` holds up to 12 fresh marks from the last 6 hours: graze stops
+and hare digs. Each has `kind`, `species`, `place`, `at[view]` and
+`freshness` (0–1, half-life about 1.4 h, washed by rain). Squirrel
+burials stay in `disturbedSoil` and `oakRecruit`.
+
+#### Habitat · `habitat` (seasonal and durable)
+
+There are five habitats: tapestry, coast, homestead, grove and valley.
+Each has `snowCover`, `soil` and the groups below.
+
+- **`forage`** (0–1)
+  - `grass`: grows with the season and moisture; hidden by snow.
+  - `seeds`: the meadow's seedheads.
+  - `berries`: around the thorn's fruit phase. Drought and frost reduce them.
+  - `acorns`: on the ground. They build with mast and wind and are taken or buried within about 6 days.
+  - `acornsOnTree`
+  - Habitat weights differ; for example, the Grove has the most acorns and the coast none.
+- **`expression`** (0–1)
+  - A seasonal multiplier for existing or developed plants: `moss`,
+    `fern`, `fernBronze`, `fungi` (autumn fruiting when moist and warm),
+    `seedlings` (spring flush), `shrubLeaf` (deciduous leaf-out),
+    `ivyFlush`, `ivyTint` (winter bronze), `groundCover` and `growth`
+    (7-day growth index).
+  - Grove values run highest for moss, fern and fungi, the Homestead for
+    ivy, and the open habitats for ground cover.
+- **`decomposition`**, consuming memory `debris` and `litter`:
+  - `wood` and `litter`: the amounts, which are memory's own values.
+  - `woodStage` and `litterStage`: 0 is fresh, 1 is crumbling. The stage
+    is the decay progress of the material still lying, faster when warm
+    and wet and slow in winter.
+  - `rate`: the current decay rate.
+  - `fungiOnWood`: brackets on part-decayed wood in moist, mild weather.
+  - `enrichment`: the 28-day decomposed total. It is local vegetation
+    recovery around old debris and litter beds.
+- **`development`** (durable, 0 to a habitat cap)
+  - `moss`, `fern`, `fungi`, `shrubs`, `groundCover`: multi-year extent
+    beyond the existing 35-day succession. The caps (for example Grove
+    moss 0.9, Homestead shrubs 0.5) prevent excess cover.
+  - `years`: growing years.
+- **`slots`** (Homestead and Grove only): the five existing ground pockets.
+  - Each has `stage` (none → seedling → young → shrub) and `size`
+    (≤ 0.6 of the pocket radius).
+  - About 70% of slots establish within 0.4–7.4 growing years.
+  - Pockets 1 and 3 hold the existing saplings (`existingSapling`). Their
+    stage continues that sapling. Nothing becomes a tree.
+
+#### Nests · `nest`
+
+- **Homestead** (oak hollow, the existing chickadee calendar):
+  - `stage`: build, sit, feed, fledged (one day after launch) or empty.
+  - `progress`, `lining`, `occupancy` (0–1).
+  - `activity`: occupancy reduced by rain and cold.
+  - `eligible`: the nesting window.
+  - `vacant`, `seasons` and `reuse`: the hollow is reused every year.
+- **Grove** (tit hollow): the same fields. Its stages are provisional
+  thirds of the nesting window (`provisional:true`), because the tit plan
+  only shows a nesting-material pose.
+
+#### Reclamation · `reclamation` (durable)
+
+Reclamation begins on day 56, after both existing milestones are
+complete for every seed: ivy by day 38 and tiles by day 52. The existing
+ivy routes, tile losses, `scene.growth` and `scene.roof` are unchanged.
+
+| Field | Range | Meaning |
+|---|---|---|
+| `stage`, `stageName` | 0–5 | new, weathering (existing milestones), reclaiming (first growing year), softening (≤ 4 years), established (≤ 10 years), mature (after 10 years; stays). |
+| `years`, `progress` | ≥0, 0–1 | Growing years since day 56, `1-exp(-years/5)`. |
+| `ivyDensity` | 0–0.7 | Fullness *within* the existing ivy routes. No new reach. |
+| `mossRoof`, `mossWall`, `mossSteps` | 0–0.55, 0–0.5, 0–0.6 | Slow moss on suitable surfaces. |
+| `yardReclaim` | 0–0.5 | Grass at path edges and neglected yard margins. Keep wildlife trails open (subtract `trails.intensity`). |
+| `architectureVisible` | ≥0.88 | Upper bound on how much of the cottage the reclamation may cover. |
+| `yearVariation` | ±0.3 | The year's seeded vigour, for subtle year-to-year difference. |
+| `seedlings` | slots | Same as the Homestead `slots`. |
+
+#### Habitat use · `regulars` and `resting` (seasonal metadata)
+
+- `regulars`: per stable identity, `perDay3`, `perDay28` and `trend`
+  (`perDay3/perDay28`, 0–3). Above 1 means visits are arriving or more
+  frequent; below 1 means departing or sheltering.
+- `resting`: each `place` with its share of `use` among resting and
+  hiding spots (the doe's lie, the horses' rest, the hare's cover sites).
+
+### Durable rules
+
+`continuityDurable(seed,t)` reads only seed and age. It uses
+`continuityVigor(seed,year)` (0.7–1.3 per seasonal year) and fixed
+curves. Weather, memory and wildlife never enter it, so later changes to
+those rules cannot rewrite reclamation or development. Tests pin the v1
+values.
+
+To change these rules, keep the v1 result for every age already reached,
+gate the new behaviour on age, and bump `continuityVersion`. Only the
+last 48 seasonal years are summed individually; earlier years count at
+the mean vigour, so cost is constant at any age.
+
+### Cost (this container)
+
+| | Node | Chromium 156 |
+|---|---|---|
+| Cold reconstruction | ≈80 ms | ≈70 ms |
+| Each new world hour | ≈8–12 ms | ≈9 ms |
+| Each frame | ≈0.01 ms (cached per half second) | ≈0.008 ms |
+
+For comparison, memory takes ≈37–50 ms cold and ≈2–4 ms per hour. Cold
+and hourly costs do not grow with absence.
+
+The caches are bounded:
+
+- about 6,300 plan blocks;
+- about 5,000 hourly samples;
+- one result.
+
+Output size is about 40 KB of JSON.
+
+### Limits
+
+- Trails and grazing are reconstructed from sampled plans (one block per
+  hour), not every crossing. Footprints use every block.
+- Weather older than 28 days does not shape seasonal ecology. Durable
+  growth is age-only by design and does not remember a particular wet
+  or dry year.
+- Changing a wildlife plan changes its reconstructed tracks, trails and
+  grazing on the next load, as with earlier history. Durable fields are
+  unaffected.

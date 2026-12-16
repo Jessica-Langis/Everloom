@@ -3,6 +3,7 @@ import {coastalWeather} from '../study/weather.js'
 import {rainfall} from './rainfall.mjs'
 import {synoptic} from './weather.mjs'
 import {memoryAt,airTemperature} from './memory.mjs'
+import {ecologyAt} from './continuity.mjs'
 
 // All four observations share one maritime air mass. Elevations are
 // representative metres, not new terrain or changes to the camera.
@@ -119,7 +120,10 @@ export function environmentAt(scene){
     wind:Math.min(1.2,coastalWeather(t-4).strength*.82*air.wind),
     mist:boundClimate(sites[2].mist+.2*air.fog*(1-inland.rain)),cover:air.cover,frost:memory.valley.frost,
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
-  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,
+  // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
+  // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
+  const ecology=ecologyAt(seed,t)
+  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.
     runoff:Math.max(fadeClimate(damp*history.soil*2),memory.sites[2].standing),
