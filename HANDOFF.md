@@ -1,3 +1,96 @@
+# Assignment 6B — Ecological Continuity
+
+Branch `claude/assignment-6b` from main 013d94c, which contains Assignment 6A (8595b37). This assignment changes simulation and the rendering contract only. It makes no artwork, rendering-system, animation, UI, camera, director, destination, species, plan-schedule or save-format changes, and it is not deployed.
+
+**Continuity** (`engine/continuity.mjs`, new) gives every scene `environment.ecology` through `ecologyAt(seed,t)`. Views read it with `ecologyFor(ecology,view)`. The full contract, ranges, coordinates and update rates are in `engine/ENVIRONMENT.md` under "Ecological continuity".
+
+Delivered:
+
+- **Footprints (P0, temporary).** Each print is a real pass from the existing plans: doe, fawn and buck, hare, gate fox, hill herd, pasture horses and Kingdom bank visitors. Prints form only in mud, damp ground or lying snow; horses also leave faint scuffs on dry ground.
+  - Each print carries direction, species stride, print and body size, surface, depth, age, legibility, rain or snow since, concealment and polylines per view.
+  - Prints fade with time (slower when frozen), with rain and snowfall, with melt for snow prints, and with overprinting by later passes. All are gone by 24 h.
+  - At most 8 per route are kept, from 9 candidates per lane.
+- **Trails (P0, seasonal).** Wear builds on the existing routes and on the existing hare edges in `habitat.mjs`. It recovers in growth hours, so recovery is fast in a moist summer and paused under snow, with a slower clock decay and a 28-day fade.
+  - Outputs: intensity (capped at 0.8), remaining vegetation, wetness-scaled disturbance, trampled snow, traffic and recovery.
+  - The existing doe-lane `wear` and its drawing are unchanged.
+- **Grazing and forage (P0).** Pressure comes from actual graze stops: the doe glade, hare food sites, pasture bins and the bank. It regrows in growth hours, and density never falls below 0.45. Horses never stop on the near pasture, so it stays ungrazed.
+  - Seasonal grass, seeds, berries, acorns on the tree and on the ground per habitat.
+  - Fresh graze and dig marks from the last 6 hours.
+- **Vegetation (P0).** Seasonal expression multipliers (moss, fern and fern bronze, fungi, seedlings, shrub leaf, ivy flush and tint, ground cover) come from the 28-day record of moisture, warmth, frost and snow, and differ per habitat.
+  - Durable multi-year development uses capped curves.
+  - Seedling slots in the five existing ground pockets per Homestead and Grove grow to small shrubs at most. Nothing becomes a tree.
+- **Homestead reclamation (P0, durable).** It starts at day 56, after both existing milestones are complete for every seed. Stages run from reclaiming to softening, established and mature.
+  - Ivy density stays within the existing routes. Moss grows on roof, wall and steps, and grass returns at yard margins.
+  - Each year has seeded vigour, so years differ slightly.
+  - `architectureVisible` never drops below 0.88.
+  - Ivy, tiles, growth and roof milestones are unchanged; tests pin them.
+- **Decomposition (P1).** It consumes 6A `debris` and `litter` and adds no second debris system. Outputs: wood and leaf decay stage, current rate, fungi on part-decayed wood, and the local enrichment that follows decay.
+- **Nesting (P1).** The existing Homestead chickadee calendar now also returns its stage times. Outputs: stage and progress, occupancy, weather-reduced activity, fledging, vacancy and yearly reuse. The Grove tit stages are provisional metadata.
+- **Habitat fidelity and seasonal movement (P1).** Metadata only: visits per day over 3 and 28 days per stable identity, a trend, and resting-place use. I changed no plans, because this preserves the 5B scheduling and the owner's review bookmarks. Plans also cannot read memory without defeating its single-entry cache.
+- **Geographic consistency.** Kingdom and Tournament share the same pasture objects, with coordinates for each. Grove and Ancient Spring share a habitat. Every view that shows the cottage gets the same reclamation object.
+
+**Reused, not duplicated.**
+
+- 6A memory now exports `memoryRecord(seed,t)`, the hourly record its slow pass already computed. Memory values are bit-identical to main.
+- Existing plans and route geometry. Small exports keep the arithmetic identical: `yardStep`, `paddocks` and `hoofPoint`, `herdGround` (extracted from the herd pose), `bankGround`, and the nest calendar's `build`, `sit` and `feed` times.
+- Bit-identical to main across 24,060 samples: memory, succession, nest stage, and the herd, bank, doe and horse poses.
+
+**Persistence.** No save change and no migration; the v1 save is unchanged.
+
+- Temporary and seasonal state is reconstructed from seed and age. Tests show continuous viewing and returning after 2 hours to 2 years give deep-equal results, including recovered saves.
+- Durable state is a closed-form function of seed and age under frozen v1 rules (`continuityVersion` 1). Weather, memory and wildlife rules never enter it. Pinned tests protect it.
+- A future rule change must keep v1 values for ages already reached.
+- An unbounded event ledger was not needed.
+
+**Engineering decisions and assumptions.**
+
+- Surfaces are read from memory's hourly coarse soil. Mud means soil ≥ 0.7, damp means ≥ 0.48, snow means ≥ 1 cm.
+- Wear and grazing scales were set from loads surveyed on seeds 1, 7 and 42. Busy lanes swing between about 0.3 and 0.7 through the year.
+- Trails and grazing use one sampled plan block per hour (every second hour for the costlier hare planner). Footprints use every block.
+- Results are quantised to 0.5 s; this aligns with memory's windows, so the shared cache is never thrashed. Seasonal blends use 15 s steps.
+- Hour-boundary changes in seasonal fields come from memory's own record shift and are of the same order as 6A's boundary jumps.
+- All calibration is provisional pending owner review once Codex draws it.
+
+**Performance.** Measured on this container:
+
+| | Ecology (Node) | Ecology (Chromium 156) | Memory (Chromium) |
+|---|---|---|---|
+| Cold reconstruction | ≈80 ms | ≈70 ms | ≈37 ms |
+| Each new world hour | ≈8–12 ms | ≈9 ms | ≈1.7 ms |
+| Per frame | ≈0.01 ms | ≈0.008 ms | |
+
+Costs do not grow with absence. Caches are bounded: about 6,300 plan blocks, about 5,000 hourly samples and one result.
+
+The hourly spike is the main increase over 6A's budget. It is about 9 ms once per world hour, under one frame, and negligible on average. If TV pacing shows it, the seasonal pass can be spread across frames.
+
+**Build.** I used the 5B and 6A splice workaround, because this container's FFmpeg 6.1.1 writes zero-size RIFF WebP when piped.
+
+- I ran `engine/build.py` (now including `continuity.mjs`), restored the committed embedded-artwork line byte-for-byte and recomputed the worker digest.
+- The same procedure applied to main reproduces main's `index.html` and `sw.js` exactly.
+- index.html SHA-256 is `1cd73b1405149b95235a6493f2edfdc78c8a8f85f9b02852bc1d36ce7fe209cf`, matching `sw.js`.
+
+**Validation.**
+
+- `node --test engine/*.test.mjs art/*/*.test.mjs`: 123/123 passed. That is the 112 existing tests, unchanged, plus 11 in `engine/continuity.test.mjs`, covering:
+  - tracks tied to actual plan actions and to surface conditions;
+  - fading under time, rain, snow and overprinting;
+  - trail accumulation, bounds, seasonal swing and recovery across a quiet pasture interval;
+  - grazing tied to real stops, regrowth and minimum density;
+  - seasonal ferns, fungi, forage and nest stages;
+  - bounded growth, decay and reclamation to about 110 years, with architecture kept legible;
+  - pinned durable values;
+  - parent and nested consistency;
+  - continuous and offline equivalence and recovered saves;
+  - invalid input;
+  - bounded cost and caches.
+- Thresholds were set from measurement. No existing test was changed or weakened.
+- Python browser suites, run with Playwright 1.63 installed in a scratch virtualenv:
+  - `engine/environment_browser_test.py`, `engine/succession_browser_test.py` and `engine/standalone_test.py` passed against the package.
+  - `engine/navigation_test.py` fails with "Missing layer" both on this package and on main's, so the failure predates this branch.
+  - `engine/browser_test.py` was not re-run (known timeout on main).
+- A Chromium run of the served package reached the tapestry with no page errors; only the favicon returned 404.
+- No visual, TV or endurance acceptance was done.
+
 # Assignment 6A — Environmental Memory
 
 Branch `claude/assignment-6a` from main 506fbb0, which contains 5A, 5B and 5C. This assignment changes simulation only. It makes no artwork, rendering-system, animation, UI, camera, director, destination, species or save-format changes, and it is not deployed.

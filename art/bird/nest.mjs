@@ -24,6 +24,6 @@ export function nestingCalendar(interval){
     const launch=block*interval+12
     const stage=t<build?'empty':t<sit?'build':t<feed?'sit':t<launch?'feed':'empty'
     const lining=Math.max(0,Math.min(1,(t-build)/(sit-build),(launch+day-t)/day))
-    return {stage,lining,block,launch}
+    return {stage,lining,block,launch,build,sit,feed}
   }
 }

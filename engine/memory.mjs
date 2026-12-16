@@ -15,7 +15,7 @@ import {sunElevation} from './phenomena.mjs'
 //
 // Two passes share cached per-window inputs:
 //   fast: 240 s steps (one shower window) over 3 days  - moisture, puddles, frost
-//   slow: 1 h steps over 14 days                       - snow, litter, debris, water
+//   slow: 1 h steps over 28 days                       - snow, litter, debris, water
 // A pass starts from a dry, bare state at its lookback edge or at the
 // world's birth, whichever is later. Memories decay well within each span.
 export const memoryWindow=240
@@ -94,6 +94,11 @@ function hourInput(seed,h){
   return hour
 }
 
+// Per-habitat columns of the hourly record. Units as in the slow pass:
+// soil 0-1, snow cm, rain and snowfall (fall, cm) per hour, melt cm,
+// temp degC at the habitat height, sun 0-1, litter and debris 0-1, and
+// this hour's leaf drop, branch fall and litter rot (fractions).
+export const memoryRecordFields=['soil','snow','rain','fall','melt','temp','sun','litter','debris','drop','branch','rot']
 const iceAt=temp=>memoryEase((1.5-temp)/2.5)
 const leafFall=phase=>.06+memoryEase(1-Math.abs(phase-.68)/.13)
 // Seasonal baseline for water levels: high after winter, low late summer.
@@ -108,9 +113,15 @@ function slowPass(seed,hour,birth){
   const water={brook:.08,pool:.58,river:.415,valley:.88,spring:.556}
   const brookLag=new Float64Array(4),uplandLag=new Float64Array(5)
   const melts=new Map()
+  // Hourly record of the pass for ecological continuity (Assignment 6B).
+  // Read-only output: recording never changes the values above or below.
+  const record={start,end:hour,data:new Float32Array((hour-start+1)*memoryHabitats.length*memoryRecordFields.length),
+    phase:new Float32Array(hour-start+1),wind:new Float32Array(hour-start+1),storm:new Float32Array(hour-start+1)}
   let states=[]
   for(let h=start;h<=hour;h++){
     const v=hourInput(seed,h)
+    const row=(h-start)*memoryHabitats.length*memoryRecordFields.length
+    record.phase[h-start]=v.phase;record.wind[h-start]=v.wind;record.storm[h-start]=v.storm
     memoryHabitats.forEach((p,j)=>{
       const s=sites[j]
       const temp=v.temp-.0065*p.height
@@ -134,10 +145,15 @@ function slowPass(seed,hour,birth){
       const drop=p.canopy*leafFall(v.phase)*.022*(1+1.6*v.wind*p.exposure+3*v.storm)
       const rot=.006*(.25+s.soil)*(.15+Math.max(0,temp)/14)*(1-.8*cover)
       const blown=.012*v.wind*p.exposure*(1-p.hold)*(1-cover)
-      s.litter=memoryClamp(s.litter+drop*(1-s.litter)-(rot+blown)*s.litter)
+      const added=drop*(1-s.litter)
+      s.litter=memoryClamp(s.litter+added-(rot+blown)*s.litter)
       // Branches come down in storms and weather away over about a week.
-      s.debris=memoryClamp(s.debris+p.trees*v.storm**2*v.wind*.22*(1-s.debris)-
-        .0042*(1+s.soil)*s.debris)
+      const fallen=p.trees*v.storm**2*v.wind*.22*(1-s.debris)
+      s.debris=memoryClamp(s.debris+fallen-.0042*(1+s.soil)*s.debris)
+      const r=row+j*memoryRecordFields.length
+      // soil snow rain fall melt temp sun litter debris drop branch rot
+      record.data.set([s.soil,s.snow,v.precip*p.wet*(1-ice),fall,melt,temp,sunlit,s.litter,s.debris,
+        added,fallen,rot],r)
     })
     // Connected waterways. Grove brook feeds the coast river three hours
     // later; highland snowmelt reaches the valley river after four.
@@ -153,7 +169,7 @@ function slowPass(seed,hour,birth){
     if(h>=hour-1)states.push({sites:sites.map(s=>({...s})),water:{...water},phase:v.phase})
   }
   if(states.length<2)states.unshift(states[0])
-  return {before:states[0],after:states.at(-1),melts}
+  return {before:states[0],after:states.at(-1),melts,record}
 }
 
 // Window pass: soil moisture, standing water, frozen puddles, frost and a
@@ -260,6 +276,15 @@ export function memoryAt(seed,t){
     valley:level(w.valley,.88,.3),spring:level(w.spring,.556,3.6)
   }
   return {sites:sites.slice(0,4),valley:sites[4],highlands:sites[5],water}
+}
+
+// The hourly record behind memoryAt(seed,t), for consumers that need recent
+// history rather than the present state (engine/continuity.mjs). Entries
+// run from the lookback edge (or birth) through the current world hour.
+// Shared and cached: callers must not modify it.
+export function memoryRecord(seed,t){
+  memoryAt(seed,t)
+  return memoryCache.slow.record
 }
 
 // Which memory a destination reads. Nested views of one place share state.
