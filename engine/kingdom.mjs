@@ -160,10 +160,11 @@ export function framePainter(c,art){
     }
     return tile
   }
+  const daylight={shade:0,moon:0,amber:0,clear:1}
   function litFrame(clean,v,k){
     const view=views[v]
     const id=view.art
-    const key=[k.shade,k.moon,k.amber,k.clear].map((x,i)=>Math.round(x*(i?48:255))).join('/')
+    const key=!k.shade&&!k.amber?'day':[k.shade,k.moon,k.amber,k.clear].map((x,i)=>Math.round(x*(i?48:255))).join('/')
     const index=slots.findIndex(slot=>slot.id===id)
     const slot=index>=0?slots.splice(index,1)[0]:
       slots.length===2?slots.pop():{canvas:document.createElement('canvas')}
@@ -197,7 +198,7 @@ export function framePainter(c,art){
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.globalAlpha=opacity
-    const frame=s.sky?.shade?litFrame(clean,v,s.sky):clean
+    const frame=litFrame(clean,v,s.sky??daylight)
     c.drawImage(frame,0,0,800,450)
     c.restore()
   }
