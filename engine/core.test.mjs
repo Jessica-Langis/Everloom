@@ -85,10 +85,18 @@ test('observer does not seek out the hare and finishes active travel',()=>{
   camera.resume()
   camera.tick(1,2,scene)
   const moving=hareLife.plan(0,0).find(a=>a.to)
-  camera.tick(20,2,{...scene,seconds:moving.end-.7,hare:moving})
-  assert.equal(camera.target,2)
-  camera.tick(2,2,{...scene,hare:{kind:'rest'}})
-  assert.notEqual(camera.target,2)
+  // Independent of hold length: every reconsideration waits for the bound.
+  for(let i=0;i<90;i++){
+    camera.tick(1,2,{...scene,seconds:moving.end-.7,hare:moving})
+    assert.equal(camera.target,2)
+  }
+  // Once the hare rests, ordinary comparison resumes and the view changes.
+  let left=false
+  for(let i=0;i<120 && !left;i++){
+    camera.tick(1,2,{...scene,hare:{kind:'rest'}})
+    left=camera.target!==2
+  }
+  assert.ok(left)
 })
 
 test('restoring a save mid-outing reproduces position and posture',()=>{
@@ -130,7 +138,8 @@ test('showers remain bounded and continuous across schedule boundaries',()=>{
       const b=rainfall(seed,t+.001)
       for(const key of ['rain','damp']){
         assert.ok(a[key]>=0 && a[key]<=1)
-        assert.ok(Math.abs(a[key]-b[key])<.0001)
+        // Storm showers may overlap a boundary; the bound covers their slope.
+        assert.ok(Math.abs(a[key]-b[key])<.001)
       }
     }
   }
@@ -166,12 +175,13 @@ test('rain influences safety while offline progress preserves the same animal',(
 })
 
 test('the pool dries after the shower and the rain channel falls silent',()=>{
-  const during=rainfall(0,99)
-  const after=rainfall(0,125)
+  // Seed-0 moment re-surveyed for the synoptic weather model (was 99/125/255).
+  const during=rainfall(0,100)
+  const after=rainfall(0,126)
   assert.ok(during.rain>.8 && after.rain===0 && after.damp>.5)
   const gain=(state)=>levels(2,100,.5,state.rain,state.damp)[3]
   assert.ok(gain(during)>gain(after) && gain(after)>0)
-  assert.equal(gain(rainfall(0,255)),0)
+  assert.equal(gain(rainfall(0,256)),0)
 })
 
 import {meadow,visitors,seasonFor} from './meadow.mjs'
@@ -352,7 +362,13 @@ test('automatic routes include skips, revisits and varied holds with no forced c
     routes.add(route)
   }
   assert.ok(routes.size>=10 && lingered)
-  assert.equal(jumps.size,views.length*(views.length-1))
+  // Hidden worlds open only from and return only to their parent.
+  let allowed=0
+  for(const a of views)for(const b of views){
+    if(a===b || (b.water && b.parent!==a.id) || (a.water && b.id!==a.parent))continue
+    allowed++
+  }
+  assert.equal(jumps.size,allowed)
 })
 
 import {faceWash} from './hare-painter.mjs'

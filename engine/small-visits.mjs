@@ -25,7 +25,11 @@ for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
       if(kind==='gray' && place==='grove'){
         for(const dt of [0,5,10])if(red.sample(ctx.seed,ctx.time+dt))return
       }
-      if(kind==='butterfly' && meadow(ctx.seed,ctx.time).phase>.8)return
+      // Butterflies wait for spring as well as leaving with autumn.
+      if(kind==='butterfly'){
+        const season=meadow(ctx.seed,ctx.time).phase
+        if(season>.8 || season<.1)return
+      }
       ctx.add({kind},kind==='kingfisher'?6:kind==='crab'?23:10)
     },
     pose(a,u){return {u}}

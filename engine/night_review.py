@@ -36,7 +36,7 @@ target.write_text(prefix+"""
    ['Midnight',base+9600],['Predawn',base+12500],['Sunrise',base+13200],
    ['Next morning',base+cycle],['Aurora · Coast',1246320,1],
    ['Meteors · Coast',615119.476,1],['Sea glow · Coast',844080,1],
-   ['Owl · Grove',672916,3]
+   ['Owl · Grove',2918988,3]
  ]
  for(const [name,at] of stops)moments.add(new Option(name,at))
  const seek=document.createElement('input')

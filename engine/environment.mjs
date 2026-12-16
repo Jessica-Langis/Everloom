@@ -1,14 +1,17 @@
 import {yardDoe} from '../art/doe/visit.mjs'
 import {coastalWeather} from '../study/weather.js'
 import {rainfall} from './rainfall.mjs'
+import {synoptic} from './weather.mjs'
 
 // All four observations share one maritime air mass. Elevations are
 // representative metres, not new terrain or changes to the camera.
+// Fog is regional: sea fog reaches the open coast first and settles in
+// the sheltered woodland hollow; the yard and broad view see less of it.
 const habitats=[
-  {height:38,exposure:.88,wet:.48},
-  {height:38,exposure:1,wet:1},
-  {height:92,exposure:.63,wet:.88},
-  {height:164,exposure:.33,wet:.38}
+  {height:38,exposure:.88,wet:.48,fog:.8},
+  {height:38,exposure:1,wet:1,fog:1},
+  {height:92,exposure:.63,wet:.88,fog:.75},
+  {height:164,exposure:.33,wet:.38,fog:.9}
 ]
 const boundClimate=x=>Math.min(1,Math.max(0,x))
 function fadeClimate(x){
@@ -73,24 +76,30 @@ export function environmentAt(scene){
   const {seconds:t,seed,rain,damp}=scene
   const {phase,winter,seedheads}=scene.plants[0]
   const front=coastalWeather(t)
+  const weather=synoptic(seed,t)
   const tau=2*Math.PI
   const hour=(t/3600+8)%24
   const sun=Math.cos(tau*(hour-13)/24)
   const history=traces(seed,t)
   const temp=10+11*Math.cos(tau*(phase-.375))+3*sun-3*rain+1.8*Math.sin(t/13703)
   const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
-  const bright=boundClimate(.63+.34*sun-.55*rain)
+  const bright=boundClimate(.63+.34*sun-.55*rain-.24*weather.cover)
   const species=(offset)=>({
     bud:lifePulse(phase,.11+offset,.105),flower:lifePulse(phase,.23+offset,.09),
     leaf:lifePulse(phase,.38+offset,.45),fruit:lifePulse(phase,.56+offset,.14),
     gold:lifePulse(phase,.665+offset,.136),bare:winter})
   const oak=species(.035),thorn=species(-.033)
-  const sites=habitats.map(({height,exposure,wet})=>{
+  // Calm spells soften the shared gusts; fronts and storms strengthen them.
+  const gale=x=>Math.min(1.2,x*weather.wind)
+  const sites=habitats.map(({height,exposure,wet,fog})=>{
     const temperature=temp-.0065*height
     const ice=fadeClimate((2-temperature)/3)
-    return {temperature,exposure,wind:front.strength*exposure,
+    const wind=gale(front.strength*exposure)
+    return {temperature,exposure,wind,
       rain:rain*wet*(1-ice),snow:rain*wet*ice,
-      frost:ice*(.4+.6*damp),mist:mist*(1-.48*front.strength*exposure)}
+      frost:ice*(.4+.6*damp),
+      mist:boundClimate(mist+.38*weather.fog*fog)*(1-.48*Math.min(1,wind))*(1-.5*rain),
+      cover:weather.cover,visibility:boundClimate(1-.55*weather.fog*fog-.35*rain*wet)}
   })
   // Sample the same front inland, retaining the original coastal clock
   // and ecological history. Both pasture scales share this air mass.
@@ -98,9 +107,14 @@ export function environmentAt(scene){
   const inland=rainfall(seed,Math.max(0,t-lag))
   const ahead=rainfall(seed,t+24-lag)
   const ice=fadeClimate((2-sites[2].temperature)/3)
+  const air=synoptic(seed,Math.max(0,t-lag))
+  // Valley mist pools in the river bottom on calm, humid spells.
   const valley={...sites[2],rain:inland.rain*(1-ice),snow:inland.rain*ice,
-    damp:inland.damp,approach:ahead.rain*(1-inland.rain),wind:coastalWeather(t-4).strength*.82}
-  return {valley,sites,oak,thorn,history,hour,bright,seedheads,
+    damp:inland.damp,approach:ahead.rain*(1-inland.rain),
+    wind:Math.min(1.2,coastalWeather(t-4).strength*.82*air.wind),
+    mist:boundClimate(sites[2].mist+.2*air.fog*(1-inland.rain)),cover:air.cover,
+    storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
+  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,
     track:recentCrossings(seed,t),runoff:fadeClimate(damp*history.soil*2),
     direction:front.direction,strength:front.strength,
     clearing:bright*damp*(1-rain),approach:rainfall(seed,t+24).rain*(1-rain)}

@@ -27,14 +27,28 @@ export function nightSky(scene){
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
   const altitude=duskEase((5.4-Math.abs(arc))/2.4)
-  const cloud=duskEase(.29+.18*Math.sin(t/61)+.13*Math.sin(t/17)+.87*scene.rain+.22*scene.damp)
+  // Synoptic cover sets the mean. A missing air mass reproduces the old mean.
+  const cover=e.weather?.cover??.48
+  const cloud=duskEase(.06+.48*cover+.18*Math.sin(t/61)+.13*Math.sin(t/17)+.87*scene.rain+.22*scene.damp)
   const clear=1-cloud
   const moon=lit*altitude*clear*shade
   const warmth=duskEase((e.sites[2].temperature-7)/9)
-  const flies=night*warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)
+  // Fireflies: warm early-summer nights, humid and calm, never in rain.
+  const season=scene.plants?.[0]?.phase??.375
+  const summer=duskEase(1-Math.abs(season-.4)/.2)
+  const calm=1-.55*Math.min(1,e.sites[2].wind)
+  const flies=night*warmth*(1-scene.rain)*duskEase((6.1-edge)/1.6)*duskEase((2.4-h)/3.4)*
+    summer*calm*(.75+.25*Math.min(1,scene.damp+e.history.soil))
+  // Each night draws its own events. Aurora and meteor showers may span
+  // consecutive nights, as real geomagnetic storms and showers do.
   const event=(i,chance,width)=>random(i)<chance?duskEase(1-Math.abs(h-(random(i+1)-.5)*6)/width):0
-  const aurora=night*clear*event(0,.055,.62)*(1-.66*moon)
-  const shower=night*clear*event(2,.075,.42)
+  // Aurora favours the long nights either side of midwinter. Meteor
+  // showers favour two annual windows, late summer and early winter.
+  // The earlier year-round chances remain the baseline.
+  const dark=.055+.035*duskEase(1-Math.abs(season-.875)/.3)
+  const meteors=.075+.2*duskEase(1-Math.abs(season-.55)/.05)+.16*duskEase(1-Math.abs(season-.93)/.04)
+  const aurora=night*clear*event(0,dark,.62)*(1-.66*moon)
+  const shower=night*clear*event(2,meteors,.42)
   const plankton=night*warmth*(1-scene.rain)*event(4,.14,1.3)*(1-.7*moon)
   const mist=shade*(.15+.62*e.history.soil+.2*scene.damp)*(1-.65*scene.rain)
   const veil=moon*event(6,.12,.88)*mist

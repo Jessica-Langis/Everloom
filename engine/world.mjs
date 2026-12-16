@@ -2,6 +2,7 @@ import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
 import {wildlife} from './ecology.mjs'
+import {skyEvents} from './phenomena.mjs'
 // World time is independent of rendering, frame rate and camera selection.
 const HOUR = 3600000
 const LIMIT = 100000000000000
@@ -32,6 +33,8 @@ export function observe(world) {
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.environment=environmentAt(scene)
   scene.sky=nightSky(scene)
+  // Assignment 5 optional sky envelopes, from the weather actually present.
+  Object.assign(scene.sky,skyEvents(scene))
   return scene
 }
 

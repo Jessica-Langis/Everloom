@@ -209,7 +209,7 @@ async function start(){
     if(prior!==observer.target) refresh()
     const depth=travel.advance(dt,observer.target)
     const settled=Number.isInteger(depth)
-    scene.lens=lensFor(depth,dt,observer.automatic,requestAngle?'next':scene.composition)
+    scene.lens=lensFor(depth,dt,observer.automatic,requestAngle?'next':scene.composition??observer.framing())
     requestAngle=false
     if(settled&&capturePending)scene.capture=capturePainting
     if(arrivedAt!==(settled?depth:null)){

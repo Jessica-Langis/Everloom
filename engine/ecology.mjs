@@ -1,6 +1,7 @@
 import {hareLife} from './hare-life.mjs'
 import {rainfall} from './rainfall.mjs'
 import {coastalWeather} from '../study/weather.js'
+import {synoptic} from './weather.mjs'
 
 function variation(seed,window) {
   let v=seed ^ Math.imul(window+1,0x9e3779b1)
@@ -15,7 +16,8 @@ export function wildlife(seed,seconds) {
     ...rainfall(seed,seconds),
     leaf:fallingLeaf(seed,seconds),
     hare,
-    wind:coastalWeather(seconds).gust(552)
+    // The shared gust, scaled by the air mass and kept within its old range.
+    wind:Math.min(1.56,coastalWeather(seconds).gust(552)*synoptic(seed,seconds).wind)
   }
 }
 
