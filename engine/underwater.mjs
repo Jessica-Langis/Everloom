@@ -364,16 +364,108 @@ export function surfacePassage(c,art,water){
     [4,374,174,192,12],[3,551,192,157,14],[4,401,246,218,10],[3,507,307,184,13]]
   const surf=[[0,210,69,138,26],[0,407,55,214,33],[1,623,68,139,17],
     [3,344,104,245,12],[4,458,138,163,15]]
+  // The foaming shelf runs from the left-hand rocks to the open channel.
+  const shallows=[[0,522,157,160,12],[0,679,170,160,13],[1,509,207,138,21],
+    [1,631,214,145,18],[2,255,263,125,13],[2,298,324,124,18],[3,493,279,182,12]]
+  function shoreline(t,u,k,site){
+    const push=rampCoast((u-.04)/.64),scale=1+.61*push
+    c.save()
+    c.translate(400,225)
+    c.scale(scale,scale)
+    c.translate(-400-54*push,-225-65*push)
+    c.drawImage(art.shorelineApproach,0,0,800,450)
+    c.globalAlpha=.84+.12*site.wind
+    water(c,t,'submerged',null,shallows)
+    c.fillStyle='#546881'
+    c.globalAlpha=.26*site.rain
+    c.fillRect(0,0,800,450)
+    c.fillStyle='#05152b'
+    c.globalAlpha=k.shade*(.75-.13*k.moon)
+    c.fillRect(0,0,800,450)
+    c.restore()
+  }
+
+  function crossing(t,y){
+    // Keep the horizon level. Only short wavelets move the edge of the lens.
+    const rim=new Path2D()
+    for(let x=0;x<=800;x+=8){
+      const h=y+4*Math.sin(x*.021+t*2.5)+1.6*Math.sin(x*.054-t*3.2)+.8*Math.cos(x*.13+t)
+      rim.lineTo(x,h)
+    }
+    const mask=new Path2D(rim)
+    mask.lineTo(800,460)
+    mask.lineTo(0,460)
+    mask.closePath()
+    c.clip(mask)
+    return rim
+  }
+
+  function wash(t,y,rim,k,u){
+    const light=1-.81*k.shade
+    if(rim){
+      c.lineWidth=9
+      c.globalAlpha=.28*light
+      c.strokeStyle='#0f5158'
+      c.stroke(rim)
+      c.strokeStyle='#fff5d6'
+      c.lineWidth=3
+      c.globalAlpha=.57*light
+      c.stroke(rim)
+      c.setLineDash([9,6,3,12,16,7])
+      c.lineDashOffset=-t*23
+      c.lineWidth=5
+      c.globalAlpha=.32*light
+      c.stroke(rim)
+      c.setLineDash([])
+    }
+    c.strokeStyle='#d9ffef'
+    c.lineWidth=.72
+    for(let i=0;i<32;i++){
+      const age=(t*(.46+.14*Math.sin(i))+i*.618)%1
+      const x=(i*193)%798+6*Math.sin(5*age+i)
+      const py=y+9+(1-age)*(55+i%7*21)
+      if(py<0||py>452)continue
+      c.globalAlpha=.54*light*Math.sin(Math.PI*age)*(1-rampCoast((u-.69)/.13))
+      c.beginPath()
+      c.arc(x,py,.75+(i%5)*.48+age,0,Math.PI*2)
+      c.stroke()
+    }
+  }
   return (view,s,u)=>{
     const marine=view.water.marine,t=s.seconds,k=s.sky
     const site=s.environment.sites[view.climate]
-    const zoom=1+(marine?.29:.54)*u
+    const progress=u
+    const line=marine?470-510*rampCoast((u-.36)/.35):0
+    if(marine)u=rampCoast((progress-.36)/.64)
+    const zoom=marine?1.07+.34*u:1+.54*u
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    let rim,lift=0
+    if(marine){
+      if(line>-10)shoreline(t,progress,k,site)
+      if(line>460){c.restore();return}
+      if(line>-10)rim=crossing(t,line)
+      c.save()
+      // Lift the underwater plate with the crest. Ease out the vertical
+      // offset before the final approach to the arch.
+      lift=.5*(line+Math.sqrt(line*line+144))
+      c.translate(0,lift)
+    }
     c.translate(400,225)
     c.scale(zoom,zoom)
     c.translate(-400,-225-u*(marine?38:69))
     c.drawImage(marine?art.surfApproach:art.pondApproach,0,0,800,450)
+    if(rim){
+      // Refract the same painted pixels in a shallow band under the crest.
+      const image=art.surfApproach
+      const y0=(line-lift-225)/zoom+225+38*u
+      for(let i=0;i<9;i++){
+        const y=y0-6+i*4
+        c.globalAlpha=.68*(1-i/9)
+        c.drawImage(image,0,y*image.height/450,image.width,4*image.height/450,
+          3*Math.sin(t*3.2+i*.87),y,800,4.1)
+      }
+    }
     c.globalAlpha=(.9-.52*k.shade)*(1+.08*site.wind)
     water(c,t,'submerged',null,marine?surf:pond)
     c.globalCompositeOperation='screen'
@@ -392,6 +484,10 @@ export function surfacePassage(c,art,water){
     c.fillStyle='#05152b'
     c.globalAlpha=k.shade*(.75-.13*k.moon)
     c.fillRect(0,0,800,450)
+    if(marine){
+      c.restore()
+      wash(t,line,rim,k,progress)
+    }
     c.restore()
   }
 }

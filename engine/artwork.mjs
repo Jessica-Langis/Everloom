@@ -51,6 +51,7 @@ export const artwork={
   "waderBank": "../art/journeys/waderBank.webp",
   "westernSky": "../art/journeys/westernSky.webp",
   "pondApproach": "../art/journeys/pondApproach.webp",
+  "shorelineApproach": "../art/journeys/shorelineApproach.webp",
   "surfApproach": "../art/journeys/surfApproach.webp",
   "dolphin": "../art/journeys/dolphin.webp",
   "octopus": "../art/journeys/octopus.webp",

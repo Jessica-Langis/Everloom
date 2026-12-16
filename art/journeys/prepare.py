@@ -51,6 +51,9 @@ repair('Sunlit','villageAir',(214,316,492,398),[
  ([(410,387),(421,368),(429,343),(475,331),(480,359),(437,378),(423,390)],56,0)])
 
 save(source('Ancient Grove Pond Waterfalls'),'pondApproach')
+# The supplied Shoreline Approach is also distributed under its original title.
+shore=next(library.rglob('Shoreline Approach*.png'),None)
+save(Image.open(shore) if shore else source('Golden-Hour Coastal Sea Arch'),'shorelineApproach')
 save(source('Sunken Temple Beneath Turquoise Waves'),'surfApproach')
 
 # Use only the separated cells. Normalize the extremities and remove the

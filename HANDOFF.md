@@ -1,3 +1,9 @@
+# Untamed Coast ↔ Sunken Sanctuary
+
+Based on Spring commit 237c8db. The 7.4-second route uses the same entry anchor and transition buffer in both directions. The shoreline leads through a moving clipped crest into surfApproach and the live Sanctuary. Golden-Hour Coastal Sea Arch.png was the only PNG in the supplied ZIP and serves as Shoreline Approach. Only shorelineApproach.webp was added to production.
+
+Module syntax, packaged build and worker digest passed. Owner visual review remains open for waterline timing, foam, arch alignment and reverse travel.
+
 # Ancient Spring immersion
 
 Based on main bfce800. Grove ↔ Ancient Spring now takes eight seconds in either direction. The existing pondApproach and live Spring share the transition buffer. The painted waterline rises as the camera descends. Waterfall ripples, surface refraction and shaft motion accompany a daylight-filtered glimmer in the tunnel. No new assets or simulation changes.

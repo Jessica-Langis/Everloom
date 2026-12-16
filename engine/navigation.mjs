@@ -16,9 +16,14 @@ function springRoute(a,b){
   return a.id==='grove'&&b.id==='ancientSpring'||b.id==='grove'&&a.id==='ancientSpring'
 }
 
+function sanctuaryRoute(a,b){
+  return a.id==='coast'&&b.id==='sunkenSanctuary'||b.id==='coast'&&a.id==='sunkenSanctuary'
+}
+
 export function travelSeconds(a,b){
   if(a===b)return 0
   if(springRoute(a,b))return 8
+  if(sanctuaryRoute(a,b))return 7.4
   if(groveRoute(a,b))return 10
   if(a.water || b.water)return a.parent===b.id || b.parent===a.id?14:6.4
   if(a.offset!=null && b.offset!=null)return a.span!==b.span?16:12
@@ -50,8 +55,8 @@ export function navigation(destinations=views){
         trip=null
         return settled
       }
-      const spring=!trip.interrupted&&springRoute(destinations[trip.from],destinations[trip.to])
-      const frame={...trip,mix:spring?journeyEase(u):u*u*u*(10+u*(6*u-15))}
+      const descent=trip.aligned&&(destinations[trip.from].water||destinations[trip.to].water)
+      const frame={...trip,mix:descent?journeyEase(u):u*u*u*(10+u*(6*u-15))}
       trip.capture=false
       return frame
     }
@@ -80,7 +85,12 @@ export function composeTrip(canvas,draw,destinations=views){
     // At the end of the aligned fade the wide layer is fully transparent.
     // Keep the live near endpoint, avoiding a second render and full-size copy.
     const spring=dive&&springRoute(a,b)
-    const fade=spring?journeyEase((blend-.39)/.61):dive?journeyEase((blend-.55)/.34):grove?journeyEase((blend-.39)/.34):aligned?journeyEase((blend-.16)/.74):blend
+    const sea=dive&&sanctuaryRoute(a,b)
+    const fade=sea?journeyEase((blend-.73)/.27)
+      :spring?journeyEase((blend-.39)/.61)
+      :dive?journeyEase((blend-.55)/.34)
+      :grove?journeyEase((blend-.39)/.34)
+      :aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
       const c=document.createElement('canvas')
@@ -91,7 +101,7 @@ export function composeTrip(canvas,draw,destinations=views){
     if(dive || grove){
       // Use the existing transition buffer. Never composite all three
       // paintings at once. Reverse travel samples exactly the same path.
-      const reveal=spring?journeyEase((blend-.07)/.29):dive?journeyEase((blend-.14)/.29):fade
+      const reveal=sea?journeyEase((blend-.045)/.225):spring?journeyEase((blend-.07)/.29):dive?journeyEase((blend-.14)/.29):fade
       if(reveal<1){
         draw(wide,scene,true)
         buffer.drawImage(canvas,0,0)
@@ -101,14 +111,14 @@ export function composeTrip(canvas,draw,destinations=views){
           draw(near,scene,true)
           buffer.drawImage(canvas,0,0)
         }
-        draw.passage(b,scene,spring?journeyEase((blend-.07)/.93):journeyEase((blend-.14)/.75))
+        draw.passage(b,scene,sea?blend:spring?journeyEase((blend-.07)/.93):journeyEase((blend-.14)/.75))
       }else if(grove && reveal>0)draw(near,scene,true)
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       if(reveal<1){
         const [x,y,max]=grove || b.water.entry
-        const move=journeyEase(blend/(grove?.74:.45))
-        const zoom=1+((spring?1.83:max??2.36)-1)*move
+        const move=journeyEase(blend/(sea?.32:grove?.74:.45))
+        const zoom=1+((spring?1.83:sea?2.04:max??2.36)-1)*move
         // Clamp the focus pan to the painting bounds at every scale.
         const pan=(size,point,goal)=>Math.max(size*(1-zoom),Math.min(0,(goal-point)*move-point*(zoom-1)))
         ctx.translate(pan(800,x,400),pan(450,y,grove?182:190))
@@ -147,7 +157,7 @@ export function composeTrip(canvas,draw,destinations=views){
         ctx.drawImage(buffer.canvas,-400,-225+(b.water.marine?-16:16)*(1-fade),800,450)
       }
       ctx.restore()
-      const hem=grove?fade:journeyEase((blend-.32)/.36)
+      const hem=sea?journeyEase((blend-.46)/.28):grove?fade:journeyEase((blend-.32)/.36)
       draw.border?.(wide,scene,1-hem)
       draw.border?.(near,scene,hem)
       return
