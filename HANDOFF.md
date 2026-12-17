@@ -1,3 +1,118 @@
+# Assignment 7A — The Living Landscape
+
+Branch `claude/assignment-7a` from main b73c273. Not merged, not deployed. Owner visual, PC and TV acceptance is open. **No rendering has been visually verified in this assignment** (see "Unverified" below).
+
+**What it adds.** Independent wildlife encounters across the three panorama views: Western Realm (`tapestry`), Eastern Tapestry (`east`) and Whole Tapestry (`overview`). They all read one plan set in panorama units (1350 × 450). The same animal is therefore in the same place at the same world time in all three views.
+
+- `engine/panorama-life.mjs` (new, pure, Node-testable): habitat survey, protected areas, planners, poses, director interest.
+- `engine/panorama-wildlife.mjs` (new): painter. It articulates each pose once with the existing painters into a small cached cel, then draws reductions.
+- `engine/kingdom.mjs`: one call in the panorama branch, after the existing visitors and before the moving meadow and foreground grass, so grass blades overlap the animals. The night wash and fog still draw over the animals.
+- `engine/moonlight.mjs`: four panorama firefly clusters (mill meadow, central meadow, lake shore, woodland edge) reuse the existing firefly code and its gating.
+- `engine/destinations.mjs`, `engine/encounters.mjs`: director awareness (below).
+- `engine/horses.mjs`: `horseCells` is now exported. No values changed.
+- `art/flight/flight.webp` (new, 384 × 288, 91 KB lossless) and `art/flight/prepare.py`: the only imported artwork.
+  - Source: "Medieval Bird Flight Sprite Sheet.png" from the owner's World.zip reference library, already cut out.
+  - Six species rows (swallow, crow, barn owl, hawk, sparrow, goldfinch) in 64 × 48 cells.
+  - One scale per species, so wingbeats do not pulse in size.
+  - Registered in `engine/artwork.mjs` and `art/inventory.tsv`. No archive or unused image is committed.
+
+**Habitat zones (17 ground routes, panorama units).** Route ends lie in cover, and animals fade in and out there.
+
+| Area | Zones | Species |
+|---|---|---|
+| Coast and estuary | west-estuary, west-marsh | heron |
+| Grassland | mill-meadow, central-meadow | hare, fox, deer |
+| Hills and far fields | west-hills, far-ridge, east-fields | deer groups (1–5), fox |
+| Woodland edges | grove-edge (deer leaving the upper wood), east-woods | deer, fox |
+| Established oaks | west-oak, mid-oak | squirrel |
+| Tall foreground grass | west-foreground, mid-foreground, east-foreground | hare, fox (the painting's own grass is re-laid over their feet) |
+| Lake and river | east-island, east-shore | heron, deer drinking, fox |
+| Pasture | east-pasture, beside the haystacks | bay and chestnut horses, 2–3 |
+
+**Water and sky.**
+
+- Fish rising, with a leap and rings, on the lake, estuary and tributary.
+- A rare distant whale off the western headland: surfacing and blows.
+- Kingfisher dashes along the river and lake.
+- Herons travelling between coast, estuary, river and lake.
+- Swallow parties hawking over meadows: warm season, day, dry.
+- Crows over hills and cliff tops.
+- Sparrow or goldfinch parties of 3–9 with bounding flight.
+- A soaring hawk circling and drifting at five sky sites.
+- A barn owl quartering the meadows at night.
+
+**Behaviour.**
+
+- Arrive from cover, feed, sometimes relocate, then depart. Departures go 60 % onward and 40 % back the way they came. There are occasional bursts (hares 30 %, deer 14 %).
+- Group members keep fixed spacing and lanes.
+- While feeding, each member shuffles on its own clock and alternates graze, look and rest independently. There is no synchronized pacing.
+- Speeds and sizes scale with `perspective(y)` and a per-zone depth correction, relative to the existing hillside herd.
+- Herons land and leave by air, and fish with a strike ring.
+
+**Environmental gating (§10).**
+
+- Daylight, through `visibleNight`: diurnal species withdraw through dusk, foxes rise at night, owls appear only in darkness, horses leave at dusk.
+- Rain, through `rainfall`.
+- Season, through the meadow phase: swallows only in summer, fewer hares and squirrels in winter.
+- Assignments 6A and 6B are untouched. No new route feeds continuity, so there is no extra footprint, trail-wear or grazing pressure (a test pins this). No review bookmarks moved.
+
+**Geographic continuity (§8).**
+
+- All three panorama views share every encounter, coordinate for coordinate (tested).
+- The existing hillside herd, rail-bird crossing and panorama butterfly are unchanged. New zones avoid them.
+- I did not map new encounters into the Coast, Kingdom or Tournament close views. Their paintings have no surveyed correspondence to the panorama, and inventing one would break §8.
+
+**Protected medieval spaces (§6).** Seven boxes keep ground wildlife out: the tournament lists, pavilions and spectator field; the tournament approach lane; the castle and its hill; both villages and bridges; the mill and its lane; and the valley cottage. Birds may overfly. Tests check routes and sampled animals against them. The Tournament close view gains nothing. The horses stay in the pasture east of the lists.
+
+**Director awareness (§11), bounded.**
+
+- `panoramaInterest` adds at most 0.12, comparable to the existing herd term, and is zero for a single ordinary encounter.
+- Interest comes from 2 or more simultaneous encounters, a visible deer group moving, the hawk, heron flights, the whale and large flocks.
+- `encounterAt` gives holds to the whale, hawk, heron flights, near deer groups and large flocks. Simultaneity raises the bonus but never extends a hold by itself.
+- There is no tracking camera and no camera redesign. The existing owl-visit and all-depths director tests still pass unchanged.
+
+**Activity and bounds (§5, §12).** Over three simulated days on seeds 1, 7 and 42:
+
+- Whole panorama: about 5.8 simultaneous encounters by day and 3.3 by night.
+- West half: about 3.1. East half: about 2.8.
+- Quiet periods with 0–1 encounters still occur.
+- Peak: 15 encounters and 37 animals.
+
+The hard caps are 30 engines with one encounter each, at most 9 animals per encounter and 48 drawn animals.
+
+**Performance.**
+
+- Per frame the work is 30 cached `sample()` look-ups plus one `drawImage` per visible animal.
+- Plans are computed once per block per engine. There is no per-frame history and no all-world simulation.
+- About 110 cels (under 3 MB) are built on demand, at most 6 per frame. A not-yet-built pose skips that frame.
+- Each foreground-grass animal costs two extra `drawImage` strips.
+- Risk for 6D: up to about 48 extra `drawImage` calls per panorama frame, and a burst of cel builds on the first visit. Not benchmarked.
+
+**Validation.**
+
+- Node suite: 134/134 passed in one run after implementation (two pinned director tests failed earlier and were fixed in the encounter weighting, not in the tests).
+- New `engine/panorama-life.test.mjs` (9 tests) covers:
+  - habitat eligibility and route adherence;
+  - protected areas;
+  - day, night and season gating;
+  - simultaneous encounters with quiet spells and an even spread across the painting;
+  - bounded counts;
+  - shared coordinates across the three views;
+  - determinism and reconstruction after absences of up to 400 days;
+  - no ecology coupling.
+- Node stub-canvas smoke: about 37,000 painter frames across 3 seeds and every species and action, with no runtime errors (no pixels checked).
+- Packaged build: `engine/build.py`, then `engine/keep_embedded.py … flight`. Every previously embedded image is byte-identical to main. Only `flight` is new and identical to `art/flight/flight.webp`. The bundle parses (`node --check`). index.html SHA-256 `bd9539214677aa942507b613b03f169367ad866fb66303d803e948d5b2c2d3f3`, matching `sw.js`.
+
+**Unverified (owner review on PC and TV).** A headless Chromium startup probe was started twice and did not report before the owner asked to stop browser testing. **No screenshot, frame timing or in-browser error check exists for this branch.** In particular, check:
+
+- sprite registration and facing, especially heron, fox and squirrel cels and the horse grazing flip;
+- that animals sit on the painted ground at each route, with believable sizes;
+- the foreground grass strip, which may show as a faint rectangle;
+- whale clipping at the waterline;
+- firefly cluster placement;
+- flock legibility at overview scale;
+- frame cost on the TV.
+
 # Ocean journey correction
 
 Based on 5697ad4. Coast ↔ Sanctuary uses a reversible 7.4-second zoom through the surveyed entry, shallows, surf and ruins. Soft openings blend the adjacent paintings. Only the waterline mask rises. Foam and nearby foliage have small depth offsets. Spring retains its existing path. Syntax, packaged build and worker digest passed. Owner visual review remains open for alignment and momentum in both directions.

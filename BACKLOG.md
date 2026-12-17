@@ -1,5 +1,55 @@
 # Future scope and backlog
 
+## Assignment 7A owner review, deferrals and artwork requests
+
+**Run record.**
+
+- Node suite: 134/134 passed (`node --test engine/*.test.mjs art/*/*.test.mjs`), including the 9 new panorama-life tests.
+- Package: index.html SHA-256 `bd9539214677aa942507b613b03f169367ad866fb66303d803e948d5b2c2d3f3`, matching `sw.js`.
+- No browser, screenshot or frame-timing check was completed.
+
+**Owner visual review (PC and TV).** None of this has been seen rendered:
+
+- ground contact and size at every zone;
+- sprite facing and registration: heron, fox, squirrel, the horse grazing flip;
+- the foreground grass re-lay strip;
+- whale waterline clipping;
+- the four panorama firefly clusters;
+- flock legibility at overview scale;
+- overall density: is the Whole Tapestry busy enough, never crowded?
+
+All counts, chances, stays, speeds and the perspective curve are provisional.
+
+**Codex tasks.**
+
+- Correct any registration, facing or size errors found in review. Edit only the cel origins and nominal heights in `engine/panorama-wildlife.mjs`; routes live in `habitats` in `engine/panorama-life.mjs`.
+- Replace the rectangular grass re-lay with a soft gradient mask if it shows.
+- Survey occlusion masks for animals passing behind the painted trees on grove-edge and east-woods. Today they fade at route ends instead.
+- Optional P1, not done: map panorama encounters into the Coast, Kingdom and Tournament close views. This first needs an owner-approved survey of how those paintings correspond to the panorama.
+- Optional P1, not done: wildlife on the riverbanks and hills around the Tournament close view, and more close-view opportunities for the Ancient Grove, Ancient Spring and Sunken Sanctuary. These destinations keep their existing activity.
+
+**Performance risks (6D).**
+
+- Up to about 48 extra `drawImage` calls per panorama frame.
+- Grass-strip redraws for foreground animals.
+- A burst of up to 6 cel builds per frame on the first visit, with about 110 cels in total.
+- Not benchmarked. If TV pacing suffers:
+  - pre-warm cels in idle slices;
+  - lower `maxAnimals` at overview scale;
+  - drop grass strips at overview scale.
+
+**Consolidated artwork request list.** Imported this round: only `art/flight/flight.webp`, from "Medieval Bird Flight Sprite Sheet.png". Requested, all as transparent cut-outs on the existing painterly style, side views, consistent scale per sheet:
+
+1. **Gulls (P0 for coast).** Glide, flap, soar and land, plus standing and preening. The library's "Seabird Animation Sheet: Gulls and Heron" has a baked-in dark water background, so it cannot be used without hand matting. A cut-out export would enable gulls travelling between cliffs and water, which is the main missing coastal behaviour.
+2. **Swimming waterfowl.** Mallard, goose and swan swimming and dabbling. The "Wetland Wildlife Animation Sprite Sheet" has the poses (including otter and beaver), but its backgrounds are not cut out.
+3. **Deer side-view trot or bound.** Bursts currently reuse the walk cycle faster.
+4. **Fox side-view trot and pounce,** plus a lying or curled pose.
+5. **Hare at distance.** A simplified small-scale run silhouette would read better than reduced detail poses.
+6. **Raptor soaring from below or three-quarter,** and a perched pose for woodland edges. The flight-sheet hawk is a side view only.
+7. **Distant whale breach and fluke,** and seals or dolphins on the surface for the open sea.
+8. **Grazing palomino and grey horses** in the same side view as the bay grazing cells.
+9. **Tree-edge occlusion masks** for the panorama's grove-edge and east-woods treelines.
+
 ## Assignment 6C owner review and deferrals (→ 6D)
 
 - **Owner review on PC and TV:**

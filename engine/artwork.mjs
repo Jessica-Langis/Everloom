@@ -1,6 +1,7 @@
 export const artwork={
   "details": "../art/details/details.webp",
   "visiting": "../art/details/visiting.webp",
+  "flight": "../art/flight/flight.webp",
   "plume": "../art/medieval/plume.png",
   "drapes": "../art/medieval/folds.png",
   "lights": "../art/medieval/lights.png",

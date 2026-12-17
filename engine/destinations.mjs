@@ -11,6 +11,7 @@ import {heronPose} from './heron.mjs'
 import {tit,red} from '../art/animals/visitors.mjs'
 import {duskOwl} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
+import {panoramaInterest} from './panorama-life.mjs'
 
 const residents=[tit,red,duskOwl,...Object.values(poolLife)]
 function groveInterest(scene,lead=2.4){
@@ -30,7 +31,7 @@ export const territories={
 }
 export const views=[
   {id:'tapestry',territory:'coast',art:'panorama',border:'hem',offset:0,anchor:[432,307],zoom:1.28,level:1,landmark:'fold',scale:1,
-    dwell:21,appeal:.54,activity:(s,lead=2.4)=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+lead)?.herd.length>=2?.17:0)},
+    dwell:21,appeal:.54,activity:(s,lead=2.4)=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+lead)?.herd.length>=2?.17:0)+panoramaInterest(s.seed,s.seconds+lead,0,800)},
   {id:'coast',parent:'tapestry',territory:'coast',art:'fold',border:'garland',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
     dwell:16,appeal:.53,activity:(s,lead=2.4)=>{
       const bird=heronPose(s.seconds+lead)
@@ -47,13 +48,13 @@ export const views=[
   {id:'grove',parent:'coast',territory:'coast',art:'hollow',border:'groveFrame',level:3,landmark:'grove',scale:2.41,
     dwell:22,appeal:.51,activity:groveInterest},
   {id:'east',territory:'kingdom',art:'panorama',border:'hem',offset:550,anchor:[502,110],level:1,landmark:'keep',scale:1,
-    climate:0,dwell:21,appeal:.51,activity:s=>.13*s.wind+.1*s.damp},
+    climate:0,dwell:21,appeal:.51,activity:(s,lead=2.4)=>.13*s.wind+.1*s.damp+panoramaInterest(s.seed,s.seconds+lead,550,1350)},
   {id:'kingdom',parent:'east',territory:'kingdom',art:'kingdom',border:'royalFrame',crop:[64,18,672],anchor:[687,83],level:2,landmark:'keep',scale:1.4,
     climate:1,dwell:19,appeal:.52,activity:(s,lead=0)=>horseInterest(s,lead)+railInterest(s,lead)+.12*s.wind+.11*s.damp+.1*(s.sky?.amber??0)+(poolLife.dragonfly.sample((s.seed^781)>>>0,s.seconds+lead)?.dip?.14:0)},
   {id:'tournament',parent:'kingdom',territory:'kingdom',art:'tournament',border:'royalFrame',anchor:[617,76],level:3,landmark:'keep',scale:2.4,
     climate:2,dwell:16,appeal:.5,activity:(s,lead)=>horseInterest(s,lead)+railInterest(s,lead)+.14*s.wind+.1*(1-s.rain)+.09*(s.sky?.moon??0)},
   {id:'overview',level:1,art:'panorama',border:'hem',offset:0,span:1350,climate:0,
-    scale:800/1350,dwell:20,appeal:.43,activity:s=>.17*(s.sky?.amber??0)+.07*s.wind},
+    scale:800/1350,dwell:20,appeal:.43,activity:(s,lead=2.4)=>.17*(s.sky?.amber??0)+.07*s.wind+.8*panoramaInterest(s.seed,s.seconds+lead)},
   ancientSpringSurvey(),sunkenSanctuary()
 ]
 
