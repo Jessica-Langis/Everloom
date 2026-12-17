@@ -12,6 +12,7 @@ import {duskOwl,owlFlightTime} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {frogLaunch} from '../art/animals/frog.mjs'
 import {heronReach} from './heron.mjs'
+import {panoramaLife,viewRange} from './panorama-life.mjs'
 
 // Only called at a decision. Inspect existing plans through six seconds
 // beyond arrival, including the next block if the horizon crosses a seam.
@@ -34,6 +35,28 @@ export function encounterAt(id,seed,at){
     }
   }
   const site=id==='tapestry'||id==='overview'?'panorama':id
+  if(id==='tapestry'||id==='east'||id==='overview'){
+    // Assignment 7A: herd movement, bird flights, soaring, the whale and
+    // several encounters overlapping in view. Holds only; no tracking.
+    const [left,right]=viewRange(id)
+    const seen=p=>p && p.x>left && p.x<right
+    let overlap=0
+    for(const {kind,life} of panoramaLife){
+      let counted=false
+      read(life,a=>{
+        const x=a.x??a.cx??a.from?.[0]
+        if(x!=null && !seen({x}) && !(a.to && seen({x:a.to[0]})))return
+        if(!counted && a.start<=at+2 && a.end>=at+6){overlap++;counted=true}
+        if(a.species==='whale')moment(a.start+2,a.start+24,.2)
+        else if(a.species==='hawk')moment(a.start,Math.min(a.end,a.start+30),.1)
+        else if(kind==='heron')moment(a.start,a.end,.1)
+        else if(a.species==='deer' && a.flock>=3 && a.kind==='move' && a.H>=5)moment(a.start,a.end,.12)
+        else if(a.flock>=5)moment(a.start,a.end,.08)
+      })
+    }
+    // Simultaneity raises interest but never extends a hold by itself.
+    if(overlap>=3)moment(at,at+8,.06+.02*Math.min(3,overlap-3),-Infinity)
+  }
   if(smallVisits[site])read(smallVisits[site],a=>{
     const focus=a.start+(a.end-a.start)*.5
     moment(focus-1.7,focus+1.8,a.kind==='kingfisher'?.12:.075)

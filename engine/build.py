@@ -44,7 +44,7 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','small-visits.mjs','kingdom-life.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','moonlight.mjs','valley-motion.mjs','panorama-water.mjs','traces.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
+               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','panorama-life.mjs','panorama-wildlife.mjs','small-visits.mjs','kingdom-life.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','director.mjs','woodland.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','moonlight.mjs','valley-motion.mjs','panorama-water.mjs','traces.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
     if module == 'small-visits.mjs':
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),
@@ -56,8 +56,17 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
             parts.extend(line.removeprefix('export ') for line in
                          ((grove if unit not in ('visitors','frog','dragonfly') else grove.parent/'animals')/(unit+'.mjs')).read_text().splitlines() if not line.startswith('import '))
             parts.append('return {'+exports+'}})()')
+    # Keep private route names (habitats, clock, etc.) local to 7A.
+    exports = {
+        'panorama-life.mjs':'panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals',
+        'panorama-wildlife.mjs':'panoramaWildlife',
+    }.get(module)
+    if exports:
+        parts.append('const {'+exports+'}=(()=>{')
     lines = (root/module).read_text().splitlines()
     parts.extend(line.removeprefix('export ') for line in lines if not line.startswith('import '))
+    if exports:
+        parts.append('return {'+exports+'}})()')
 html = (root/('index.html' if entry=='main' else entry+'.html')).read_text().replace(f'src="{entry}.mjs">','>\n'+'\n'.join(parts))
 data = html.encode()
 digest = hashlib.sha256(data).hexdigest()

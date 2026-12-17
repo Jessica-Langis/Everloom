@@ -10,6 +10,7 @@ import {views} from './destinations.mjs'
 import {paintNight,shadeThread,driftingClouds} from './moonlight.mjs'
 import {coastalWeather,cloudShadow} from '../study/weather.js'
 import {windDrive} from './weather.mjs'
+import {panoramaWildlife} from './panorama-wildlife.mjs'
 import {precipitation} from './showers.mjs'
 import {snowfall} from './canopy.mjs'
 
@@ -257,6 +258,8 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     c.restore()
   }
   const visitors=kingdomVisitors(art)
+  // Assignment 7A: independent habitat encounters across the panorama.
+  const wildlife=panoramaWildlife(art)
   const meadow=paintGrass(0,[
     [124,301,226,262,9,14,36],[201,299,435,248,14,15,49],
     [334,302,541,265,11,16,42],[472,252,663,270,9,13,45],
@@ -364,6 +367,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       herd(c,s)
       c.restore()
       visitors(c,s,place)
+      wildlife(c,s,offset,offset+span)
       meadow(c,t,800,450,s)
       if(offset+span>620 || fit)foreground(c,t,800,450,s)
       if(fit){
