@@ -27,9 +27,9 @@ export const protectedAreas=[
 ]
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 // Apparent size relative to the existing hillside herd (y ~ 240).
-export function perspective(y){return Math.max(.2,Math.min(2.2,(y-95)/145))}
+export function perspective(y){return Math.max(.43,Math.min(2.2,(y-65)/175))}
 // Nominal heights at perspective 1, in panorama units.
-export const stature={deer:8,fox:4.6,hare:3.2,horse:10.5,heron:7.5,squirrel:1.9}
+export const stature={deer:11,fox:6.8,hare:3.4,horse:13,heron:10.5,squirrel:3.1}
 // Natural ground speeds at perspective 1, units per second.
 const pace={deer:4.2,fox:3.6,hare:4.8,horse:4.4,heron:1.1,squirrel:6}
 
@@ -38,23 +38,23 @@ const pace={deer:4.2,fox:3.6,hare:4.8,horse:4.4,heron:1.1,squirrel:6}
 // species: [name, weight]; depth corrects perspective for slopes that sit
 // nearer or farther than their height on the canvas suggests.
 export const habitats=[
-  {id:'west-estuary',habitat:'estuary',route:[[22,263],[68,259],[116,266]],depth:.72,species:[['heron',1]],interval:260,chance:.55},
-  {id:'west-marsh',habitat:'marsh',route:[[52,327],[102,323],[156,330]],depth:.78,species:[['heron',1]],interval:300,chance:.5},
-  {id:'mill-meadow',habitat:'meadow',route:[[146,302],[188,293],[228,287],[262,283]],depth:.8,species:[['hare',3],['fox',1],['deer',1]],interval:210,chance:.62},
-  {id:'west-hills',habitat:'hills',route:[[258,183],[298,178],[338,176],[378,181]],depth:.95,species:[['deer',3],['fox',1]],interval:280,chance:.6},
+  {id:'west-estuary',habitat:'estuary',route:[[22,263],[68,259],[116,266]],depth:.72,species:[['heron',1]],interval:186,chance:0.69},
+  {id:'west-marsh',habitat:'marsh',route:[[52,327],[102,323],[156,330]],depth:.78,species:[['heron',1]],interval:223,chance:0.62},
+  {id:'mill-meadow',habitat:'meadow',route:[[146,302],[188,293],[228,287],[262,283]],depth:.8,species:[['hare',3],['fox',1],['deer',1]],interval:167,chance:0.7},
+  {id:'west-hills',habitat:'hills',route:[[258,183],[298,178],[338,176],[378,181]],depth:.95,species:[['deer',3],['fox',1]],interval:214,chance:0.68},
   {id:'far-ridge',habitat:'hills',route:[[300,150],[340,146],[385,149],[420,153]],depth:1,species:[['deer',1]],interval:340,chance:.5},
   {id:'west-foreground',habitat:'meadow',grass:true,route:[[190,374],[245,364],[300,357],[360,353],[420,352],[470,356]],depth:.7,species:[['hare',3],['fox',1.2]],interval:230,chance:.55},
   {id:'west-oak',habitat:'woodland',route:[[346,322],[362,326],[380,331]],depth:.9,species:[['squirrel',1]],interval:170,chance:.5},
   {id:'mid-oak',habitat:'woodland',route:[[521,320],[540,323],[558,327]],depth:.9,species:[['squirrel',1]],interval:190,chance:.5},
-  {id:'grove-edge',habitat:'woodland edge',route:[[724,142],[690,150],[652,160],[612,170]],depth:1.1,species:[['deer',3],['fox',.6]],interval:300,chance:.58},
-  {id:'central-meadow',habitat:'grassland',route:[[590,328],[650,323],[710,329],[770,336]],depth:.75,species:[['hare',2],['fox',1],['deer',1.4]],interval:240,chance:.6},
+  {id:'grove-edge',habitat:'woodland edge',route:[[724,142],[690,150],[652,160],[612,170]],depth:1.1,species:[['deer',3],['fox',.6]],interval:211,chance:0.7},
+  {id:'central-meadow',habitat:'grassland',route:[[590,328],[650,323],[710,329],[770,336]],depth:.75,species:[['hare',2],['fox',1],['deer',1.4]],interval:189,chance:0.69},
   {id:'mid-foreground',habitat:'meadow',grass:true,route:[[520,370],[600,362],[680,367],[760,373],[840,371]],depth:.7,species:[['hare',2.5],['fox',1]],interval:250,chance:.5},
-  {id:'east-island',habitat:'lake',route:[[930,318],[972,322],[1008,316]],depth:.8,species:[['heron',1]],interval:290,chance:.55},
-  {id:'east-shore',habitat:'riverbank',route:[[1090,353],[1060,350],[1030,349],[1000,351]],depth:.72,species:[['deer',2],['heron',1],['fox',.7]],interval:270,chance:.55},
+  {id:'east-island',habitat:'lake',route:[[930,318],[972,322],[1008,316]],depth:.8,species:[['heron',1]],interval:197,chance:0.7},
+  {id:'east-shore',habitat:'riverbank',route:[[1078,353],[1060,350],[1030,349],[1000,351]],depth:.72,species:[['deer',2],['heron',1],['fox',.7]],interval:201,chance:0.71},
   {id:'east-pasture',habitat:'pasture',route:[[1196,272],[1230,274],[1262,270],[1300,262]],depth:.75,species:[['horse',1]],interval:420,chance:.62},
   {id:'east-foreground',habitat:'meadow',grass:true,route:[[905,372],[960,366],[1020,372],[1080,380]],depth:.7,species:[['hare',2.5],['fox',1.2]],interval:240,chance:.52},
-  {id:'east-fields',habitat:'far fields',route:[[1238,141],[1280,136],[1322,138],[1352,141]],depth:1,species:[['deer',1]],interval:360,chance:.5},
-  {id:'east-woods',habitat:'woodland edge',route:[[1352,233],[1322,236],[1300,240]],depth:.9,species:[['deer',1.5],['fox',1]],interval:330,chance:.45}
+  {id:'east-fields',habitat:'far fields',route:[[1238,141],[1280,136],[1322,138],[1352,141]],depth:1,species:[['deer',1]],interval:257,chance:0.65},
+  {id:'east-woods',habitat:'woodland edge',route:[[1352,233],[1322,236],[1300,240]],depth:.9,species:[['deer',1.5],['fox',1]],interval:207,chance:0.65}
 ]
 
 // Seasonal, daylight and weather suitability (Assignment 7A §10).
@@ -119,7 +119,7 @@ function groundEngine(zone,index){
     salt:731000+index*7919,interval:zone.interval,
     plan(ctx){
       const end=(Math.floor(ctx.time/zone.interval)+1)*zone.interval-1
-      ctx.add({hidden:true},2+ctx.random()*zone.interval*.22)
+      ctx.add({hidden:true},2+ctx.random()*Math.min(36,zone.interval*.18))
       const env=conditions(ctx.seed,ctx.time)
       if(ctx.random()>Math.min(.88,zone.chance+.24))return
       const name=ctx.choose(zone.species.map(([n,w])=>[n,w*suitability(n,env)]))
@@ -229,7 +229,7 @@ function groundPose(zone,a,u){
     if(fade<=0)continue
     const y=p.y+m.lane*(a.kind==='feed'?1:.6)
     members.push({species:a.species,x:p.x,y,h:a.H*(m.young?.68:1)*(perspective(y)/perspective(p.y)),facing:(facing||1)*(p.dx||1),
-      pose,stride:travel+m.phase*3,alpha:fade,grass:Boolean(zone.grass),lift,flap})
+      pose,coat:a.species==='horse'?(m.phase<20?'bay':'chestnut'):undefined,stride:travel+m.phase*3,alpha:fade,grass:Boolean(zone.grass),lift,flap})
   }
   return {members}
 }
@@ -241,7 +241,7 @@ const flightLanes={
   // Crows and ravens cross the hills and work the cliff tops.
   crow:[[[-30,120],[420,90]],[[380,140],[900,110]],[[1380,120],[860,150]],[[40,150],[260,130]]],
   // Finch and sparrow parties bound between hedges and woodland edges.
-  finch:[[[150,240],[520,210]],[[600,215],[960,190]],[[1380,215],[1000,240]],[[260,300],[640,280]]],
+  finch:[[[150,240],[520,210]],[[600,215],[960,190]],[[260,300],[640,280]]],
   // Herons travelling between coast, estuary, river and lake.
   heron:[[[-40,175],[200,240]],[[120,320],[420,212]],[[880,215],[1060,300]],[[1380,300],[1010,320]],[[60,250],[-40,190]]],
   // Barn owl quartering the meadows at night.
@@ -268,10 +268,13 @@ function flightEngine(kind,index,options){
       const altitude=(ctx.random()-.5)*options.wander
       const L=Math.hypot(B[0]-A[0],B[1]-A[1])
       const mean=(A[1]+B[1])/2
-      const scale=perspective(mean)*(options.depth??1)
-      const speed=options.speed*scale*(.8+.4*ctx.random())
+      const scale=Math.max(.7,perspective(mean)*(options.depth??1))
+      // A distant bird still has to cross its lane inside this plan.
+      // The old .2 multiplier made a 450-unit crossing take over 300s
+      // in a 95s block, silently dropping the entire encounter.
+      const speed=Math.max(options.speed*Math.max(.8,scale)*(.8+.4*ctx.random()),
+        L/(end-ctx.time-1))
       const duration=L/speed
-      if(duration>end-ctx.time-.5)return
       const members=[]
       for(let i=0;i<count;i++)members.push({dx:i?(ctx.random()-.75)*options.spread*scale*2:0,
         dy:i?(ctx.random()-.5)*options.spread*scale:0,phase:ctx.random()*9,rate:.85+.3*ctx.random()})
@@ -310,23 +313,23 @@ function flightEngine(kind,index,options){
 
 const aerial=[
   ['swallow',{interval:110,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.7:0,count:c=>2+Math.floor(c.random()*4),
-    wander:40,speed:9,spread:10,size:1.7,depth:.9}],
+    wander:40,speed:9,spread:10,size:2.9,depth:.9}],
   ['swallow',{interval:135,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.55:0,count:c=>1+Math.floor(c.random()*3),
-    wander:50,speed:9,spread:10,size:1.7,depth:.9}],
+    wander:50,speed:9,spread:10,size:2.9,depth:.9}],
   ['crow',{interval:95,chance:e=>e.day*(e.wet<.6?.62:.25),count:c=>1+Math.floor(c.random()*2.6),
-    wander:30,speed:7,spread:7,size:3.4}],
+    wander:30,speed:7,spread:9,size:5.5}],
   ['crow',{interval:120,chance:e=>e.day*(e.wet<.6?.5:.2),count:c=>1+Math.floor(c.random()*3.2),
-    wander:30,speed:7,spread:7,size:3.4}],
+    wander:30,speed:7,spread:9,size:5.5}],
   ['finch',{interval:105,chance:e=>e.day*(e.wet<.4?.62:.1),count:c=>4+Math.floor(c.random()*6),
-    wander:25,speed:8,spread:5,size:1.5}],
+    wander:25,speed:8,spread:7,size:2.8}],
   ['finch',{interval:140,chance:e=>e.day*(e.wet<.4?.48:.1),count:c=>3+Math.floor(c.random()*5),
-    wander:25,speed:8,spread:5,size:1.5}],
+    wander:25,speed:8,spread:7,size:2.8}],
   ['heron',{interval:150,chance:e=>e.day*(e.wet<.55?.5:.15),count:()=>1,
-    wander:15,speed:6.5,spread:0,size:5.2,depth:.8}],
+    wander:15,speed:6.5,spread:0,size:8,depth:.8}],
   ['owl',{interval:120,chance:e=>e.night>.55&&e.wet<.4?.6:0,count:()=>1,
     wander:12,speed:5.5,spread:0,size:3.4,depth:.8}],
-  ['kingfisher',{interval:75,chance:e=>e.day*(e.wet<.4?.5:.05),count:()=>1,
-    wander:2,speed:16,spread:0,size:1.5}]
+  ['kingfisher',{interval:49,chance:e=>e.day*(e.wet<.4?.76:.05),count:()=>1,
+    wander:2,speed:14,spread:0,size:3.4}]
 ]
 
 // Raptor soaring: slow circles that drift with the air (Assignment 7A §4).
@@ -338,7 +341,7 @@ const hawkEngine=excursionEngine({
     if(env.night>.3 || env.wet>.4 || ctx.random()>.55)return
     const [cx,cy]=soaring[Math.floor(ctx.random()*soaring.length)]
     ctx.add({species:'hawk',kind:'soar',cx,cy,radius:22+ctx.random()*26,turn:(ctx.random()<.5?-1:1)*(.11+.06*ctx.random()),
-      drift:(ctx.random()-.5)*1.6,size:3.6+ctx.random()*1.2,flock:1},60+ctx.random()*90)
+      drift:(ctx.random()-.5)*1.6,size:5.6+ctx.random()*1.5,flock:1},60+ctx.random()*90)
   },
   pose(a,u){
     const e=u*(a.end-a.start)
@@ -354,13 +357,13 @@ const hawkEngine=excursionEngine({
 
 // Fish rising on still water: a leap and its rings.
 const riseEngine=excursionEngine({
-  salt:44371,interval:45,
+  salt:44371,interval:36,
   plan(ctx){
     ctx.add({hidden:true},1+ctx.random()*30)
     const env=conditions(ctx.seed,ctx.time)
-    if(ctx.random()>.55*(1-.6*env.wet)*(env.season>.8||env.season<.1?.3:1))return
+    if(ctx.random()>.72*(1-.6*env.wet)*(env.season>.8||env.season<.1?.3:1))return
     const [x,y]=rises[Math.floor(ctx.random()*rises.length)]
-    ctx.add({species:'fish',kind:'rise',x,y,size:2.2*perspective(y),flock:1},4.5)
+    ctx.add({species:'fish',kind:'rise',x,y,size:3.2*perspective(y),flock:1},4.5)
   },
   pose(a,u){
     const e=u*(a.end-a.start)

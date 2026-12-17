@@ -367,7 +367,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       herd(c,s)
       c.restore()
       visitors(c,s,place)
-      wildlife(c,s,offset,offset+(fit?width:span))
+      wildlife(c,s,offset,offset+span)
       meadow(c,t,800,450,s)
       if(offset+span>620 || fit)foreground(c,t,800,450,s)
       if(fit){

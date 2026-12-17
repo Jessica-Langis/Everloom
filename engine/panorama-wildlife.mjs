@@ -16,7 +16,7 @@ const tau=2*Math.PI
 
 export function panoramaWildlife(art){
   const cels=new Map()
-  let budget=0
+  let budget=0,readability=1
   let deer,hare
   // Fixed key set (about 110 cels, under 3 MB). New cels are limited per
   // frame; an animal whose cel is not ready yet is skipped for that frame.
@@ -50,7 +50,7 @@ export function panoramaWildlife(art){
   }
   function put(c,v,x,y,nominal,H,facing,alpha){
     if(!v || alpha<=.01)return
-    const k=H/nominal*v.reduce
+    const k=H/nominal*v.reduce*readability
     c.save()
     c.globalAlpha=alpha
     c.translate(x,y)
@@ -118,7 +118,7 @@ export function panoramaWildlife(art){
 
   function ground(c,m){
     const {x,y,h,facing,pose}=m
-    const haze=.78+.22*Math.min(1,Math.max(0,(y-130)/90))
+    const haze=.91+.09*Math.min(1,Math.max(0,(y-130)/90))
     const alpha=m.alpha*haze
     const moving=pose==='walk'||pose==='run'||pose==='hop'
     switch(m.species){
@@ -147,7 +147,7 @@ export function panoramaWildlife(art){
         break
       }
       case 'horse':{
-        const coat=(Math.floor(m.stride*7)&1)?'bay':'chestnut'
+        const coat=m.coat
         const v=moving?horseCel(coat,'walk',((Math.floor(m.stride/(h*1.4)*8)%8)+8)%8):
           horseCel(coat,'graze',Math.floor(performanceClock(c)*.35+m.stride)%2)
         put(c,v,x,y,100,h,facing,alpha)
@@ -173,9 +173,9 @@ export function panoramaWildlife(art){
   function grass(c,x,y,h){
     const w=h*1.5
     c.save()
-    c.globalAlpha=.85
+    c.globalAlpha=.7
     c.drawImage(art.panorama,(x-w/2)*k,(y-h*.16)*k,w*k,h*.18*k,x-w/2,y-h*.16,w,h*.18)
-    c.globalAlpha=.4
+    c.globalAlpha=.25
     c.drawImage(art.panorama,(x-w/2)*k,(y-h*.3)*k,w*k,h*.14*k,x-w/2,y-h*.3,w,h*.14)
     c.restore()
   }
@@ -237,6 +237,9 @@ export function panoramaWildlife(art){
     }
   }
   return (c,s,left,right)=>{
+    // Ease the reduction as the camera opens to the full panorama.
+    // Keep foot positions, route timing and gait phase in world units.
+    readability=1+.21*Math.max(0,Math.min(1,(right-left-800)/550))
     budget=6
     clock=s.seconds
     const active=panoramaActivity(s.seed,s.seconds,left,right)
