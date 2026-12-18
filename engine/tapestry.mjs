@@ -252,19 +252,29 @@ function wovenBoat(source,x,y,outline,origin,range,period,travel){
 
 // Native textile coordinates. Complete the hidden spokes from the opposite
 // half of the face so the stone parapet never rotates into view.
-function wovenWheel(source){
+export function wovenWheel(source,panorama=false){
+  // The wide valley has a different mill registration. Normalize its
+  // upper spokes to the same working tile as the original textile.
+  const [x,y,w,h]=panorama?[393,380,14,12]:[537,484,20,16]
   const face=plate(20,32)
-  face.drawImage(source,527,468,20,16,0,0,20,16)
+  face.drawImage(source,x-w/2,y-h,w,h,0,0,20,16)
   face.translate(20,32)
   face.scale(-1,-1)
-  face.drawImage(source,527,468,20,16,0,0,20,16)
+  face.drawImage(source,x-w/2,y-h,w,h,0,0,20,16)
   const opening=new Path2D()
   opening.ellipse(0,0,7.8,13.6,0,0,2*Math.PI)
   const parapet=new Path2D('M-10 -16H10V16L-10 6Z')
   return (c,t)=>{
     c.save()
-    c.scale(1200/source.width,675/source.height)
-    c.translate(537,484)
+    if(panorama){
+      const k=450/source.height
+      c.scale(k,k)
+      c.translate(x,y)
+      c.scale(w/20,h/16)
+    }else{
+      c.scale(1200/source.width,675/source.height)
+      c.translate(x,y)
+    }
     c.clip(parapet)
     c.clip(opening)
     // Turn in the wheel plane and project back into the fixed oval rim.

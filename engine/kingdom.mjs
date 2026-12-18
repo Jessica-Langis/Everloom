@@ -1,4 +1,5 @@
 import {waterWeather} from './water.mjs'
+import {wovenWheel} from './tapestry.mjs'
 import {panoramaWater} from './panorama-water.mjs'
 import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
@@ -228,6 +229,7 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
 export function kingdomPainter(c,art,props,water,herd,details,traces){
   // Assignment 6C: sea, river, lake and falls across the whole panorama.
   const panWater=panoramaWater(art.panorama)
+  const millWheel=wovenWheel(art.panorama,true)
   let meadowPatch,skyMargin,groundMargin
   // Refract only narrow strips of the actual bridge reflection below each pier.
   // Water curtains, upstream pools, three arch openings and downstream
@@ -361,6 +363,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     if(place==='kingdom')riverHeron(c,art,s)
     valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume)
     if(master){
+      if(offset<249 && offset+span>239)millWheel(c,t)
       c.save()
       c.translate(-15,39)
       c.scale(.85,.85)

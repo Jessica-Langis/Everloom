@@ -1,3 +1,9 @@
+# Western Realm waterwheel
+
+The live panorama bypassed the older textile wheel pass. The panorama now uses the same cached upper-spoke animation, registered at native pixel (393, 380) and clipped inside the rim and above the bridge. Western Realm and Whole Tapestry use the same 45-second world-time rotation. The eastern crop skips the draw.
+
+The offline Chromium package check at 1920 × 1080 held all other motion fixed and advanced the wheel by 2.75 seconds. The west changed 399 pixels, the overview 151 and the east zero. No changed pixels fell outside the wheel mask. The 45-second frame matched the starting frame. All 79 WebP lengths and the service worker digest matched the rebuilt index, SHA-256 `ec4b60dcf402a49d0bfb0771d01c95a7cde1155d7c532fcf4168bc366bba97b9`.
+
 # Assignment 7B — Wildlife animation and living habitats
 
 Branch `codex/assignment-7b` starts at `08d3cd5`, the checked main head containing 7A and `a5351ea`. No merge or deployment. The repository supplied all artwork. Both external archives exceeded the transfer limit. See BACKLOG.md for the prioritized artwork list.
