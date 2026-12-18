@@ -127,24 +127,20 @@ export function aquaticSchool(art,profile){
   }
 }
 
-// Render from a transparent cutout. Base paintings must contain a clean
-// plate behind each moving plant. Origins are the lower stem attachments.
-// The lifted marine polygons also contain water, masonry and sand. Refine
-// their existing alpha once, before any current displaces the cutouts.
-function reefMatte(image,sheet,box){
+// Fixed foreground stems come directly from the registered bed. Moving
+// cutouts already have their alpha refined by prepare.py --mattes.
+function reefStems(image,box){
   const layer=document.createElement('canvas')
-  const [x,y,w,h]=box??[0,0,image.width,image.height]
+  const [x,y,w,h]=box
   layer.width=w
   layer.height=h
   const g=layer.getContext('2d')
   g.drawImage(image,x,y,w,h,0,0,w,h)
   const pixels=g.getImageData(0,0,w,h),data=pixels.data
-  const coral=sheet==='reefFan'||sheet==='anemone'
   for(let i=0;i<data.length;i+=4){
     if(!data[i+3])continue
     const r=data[i],green=data[i+1],b=data[i+2]
-    const pigment=coral?Math.min(r-green-14,r-b-18):
-      Math.min(green-b-5,green-r+12)
+    const pigment=Math.min(green-b-5,green-r+12)
     data[i+3]*=rampCoast(pigment/20)
   }
   g.putImageData(pixels,0,0)
@@ -152,8 +148,9 @@ function reefMatte(image,sheet,box){
 }
 
 function waterPlant(art,[sheet,x,y,w,h,flex],surface,marine){
-  const image=marine?reefMatte(art[sheet],sheet):art[sheet],bands=8
-  const reach=flex*(1-.45*(y-surface)/(450-surface))
+  const image=art[sheet],bands=8
+  const blade=sheet==='kelpTip'||sheet==='kelpLeaf'||sheet==='reefGrass'
+  const reach=flex*(blade?1.4:1)*(1-.45*(y-surface)/(450-surface))
   return (c,t,current)=>{
     const phase=x*.14+y*.17
     const sway=reach*(current+.38*Math.sin((marine?.72+.24*Math.sin(phase):.89)*t+phase))
@@ -234,11 +231,13 @@ export function aquaticPainter(c,art,water,view){
   const bed=art[view.art]
   const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
   const foliage=plants.map(p=>waterPlant(art,p,surface,marine))
+  const distant=plants.findIndex(p=>p[0]==='kelpTip')
+  const turtle=schools.findIndex(p=>p.sheet==='turtle')
   // Restore only the painted stems over the channel, leaving open water
   // between individual leaves. Keep this pass registered with the bed.
-  const stems=marine?[[143,91,86,141],[407,151,50,74]].map(([x,y,w,h])=>{
+  const stems=marine?[[62,75,162,150],[650,68,98,148]].map(([x,y,w,h])=>{
     const sx=bed.width/800,sy=bed.height/450
-    return [reefMatte(bed,'stem',[x*sx,y*sy,Math.round(w*sx),Math.round(h*sy)]),x,y,w,h]
+    return [reefStems(bed,[x*sx,y*sy,Math.round(w*sx),Math.round(h*sy)]),x,y,w,h]
   }):[]
   const shoals=schools.map(p=>aquaticSchool(art,p))
   const pool=new Path2D()
@@ -300,9 +299,12 @@ export function aquaticPainter(c,art,water,view){
     }
     c.save()
     c.clip(pool)
-    for(const paint of shoals)paint(c,s,flow)
+    for(let i=0;i<shoals.length;i++){
+      if(i===turtle && distant>=0)foliage[distant](c,t,flow)
+      shoals[i](c,s,flow)
+    }
     for(const patch of stems)c.drawImage(...patch)
-    for(const paint of foliage)paint(c,t,flow)
+    for(let i=0;i<foliage.length;i++)if(i!==distant||turtle<0)foliage[i](c,t,flow)
 
     c.fillStyle=depths
     c.fillRect(0,surface,800,450-surface)

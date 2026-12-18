@@ -163,3 +163,21 @@ test('departing groups clear cover and horses pivot before reversing',()=>{
   }
   assert.ok(groups>0 && turns>0)
 })
+
+test('flights enter beyond the frame or under a bank at full scale',()=>{
+  for(const {kind,life} of panoramaLife){
+    if(['ground','fish','whale'].includes(kind))continue
+    for(let block=0;block<60;block++){
+      for(const a of life.plan(1,block)){
+        if(a.hidden)continue
+        for(const t of [a.start,a.end-.00001]){
+          for(const m of life.sample(1,t).members){
+            assert.equal(m.alpha,1)
+            assert.equal(m.h,a.size)
+            assert.ok(m.x<0 || m.x>1350 || m.y<0 || m.bank<.001,kind)
+          }
+        }
+      }
+    }
+  }
+})

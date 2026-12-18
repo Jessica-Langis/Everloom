@@ -1,9 +1,44 @@
 """Offline game atlas extraction. Run with Pillow and the sibling art library."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import math
+import sys
 
 out = Path(__file__).resolve().parent
+def marine_mattes():
+    """Refine the saved polygon lifts without needing the external library."""
+    target=out/'matted'
+    target.mkdir(exist_ok=True)
+    for name in ('kelpTip','kelpLeaf','reefGrass','reefFan','anemone','archAlgae'):
+        image=Image.open(out/(name+'.webp')).convert('RGBA')
+        coral=name in ('reefFan','anemone')
+        alpha=Image.new('L',image.size)
+        def coverage(pixel):
+            r,g,b,a=pixel
+            # Separate warm coral from stone and green blades from cyan
+            # water. Preserve the original feathered edge as an upper bound.
+            signal=min(r-g-14,r-b-18) if coral else min(g-b-5,g-r+12)
+            u=max(0,min(1,signal/20))
+            return round(a*u*u*(3-2*u))
+        pixels=image.get_flattened_data() if hasattr(image,'get_flattened_data') else image.getdata()
+        alpha.putdata([coverage(pixel) for pixel in pixels])
+        # Suppress isolated flecks without expanding the coarse source mask.
+        clean=alpha.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(.55))
+        if coral or name=='reefGrass':
+            # Retain only pigment connected to the main rooted fan.
+            link=clean.point(lambda a:255 if a>30 else 0).filter(ImageFilter.MaxFilter(7))
+            w,h=link.size
+            root=max(((x,y) for y in range(h//2,h) for x in range(w)),
+                     key=lambda xy:clean.getpixel(xy)*xy[1])
+            ImageDraw.floodfill(link,root,128)
+            clean=ImageChops.multiply(clean,link.point(lambda v:255 if v==128 else 0))
+        image.putalpha(ImageChops.darker(alpha,clean))
+        image.save(target/(name+'.webp'),lossless=True,method=5)
+
+if sys.argv[1:]==['--mattes']:
+    marine_mattes()
+    raise SystemExit
+
 coast = out.parents[2]/'Everloom Art Library'/'Untamed Coast'
 def source(site, prefix):
     return Image.open(next((coast/site/'Hidden World').glob(prefix+'*.png'))).convert('RGB')
@@ -88,6 +123,7 @@ for name,x,y,w,h,dx,dy,points in [
  ('archAlgae',535,240,32,36,-21,1,[(527,239),(521,213),(535,229),(542,206),(546,236)])]:
     lift(points,(dx,dy),name,(x-w/2,y-h,x+w/2,y))
 save(plate,'sunkenSanctuary')
+marine_mattes()
 # Assignment 6C: the turtle painted near (480,445) is removed afterwards by
 # repair_turtle.py, a localized patch from adjacent open water. Copy this
 # output to originals/sunkenSanctuary.pre-6c.webp before re-running it.

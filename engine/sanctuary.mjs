@@ -25,8 +25,7 @@ export function sunkenSanctuary(){
 
     visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[111,206,702,272],reef,5),
     visit(swimStrip('reefFish',64,49,8,164),7185,132,.8,15,[99,235,684,284],reef,4),
-    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[33,120,776,184],
-      'M106 67L665 67L653 105L671 132L683 174L649 209L588 247H168L128 203L112 160Z'),glide:true},
+    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[-12,120,812,184],null),glide:true},
     visit(swimStrip('ray',176,74,8,208),7245,212,.53,71,[56,147,753,240],channel),
     visit(swimStrip('jelly',90,100,10,203),7249,188,.66,24,[112,128,730,237],channel,3,1),
     visit(swimStrip('seahorse',44,62,8,194),7251,144,.68,11,[524,299,678,327],

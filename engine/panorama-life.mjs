@@ -143,14 +143,16 @@ function groundEngine(zone,index){
       const burst=ctx.random()<(name==='hare'?.3:name==='deer'?.14:.08)
       const heron=name==='heron'
       // Herons arrive and depart by air; everything else walks from cover.
-      const arrive=heron?3.2:Math.abs(feed-enter)/speed
+      const side=heron?(line.at(feed).x<panoramaWidth/2?-1:1):0
+      const crossing=heron?(side<0?line.at(feed).x:panoramaWidth-line.at(feed).x)+20:0
+      const arrive=heron?Math.max(3.2,crossing/32):Math.abs(feed-enter)/speed
       const stay={deer:[45,120],fox:[16,50],hare:[20,65],horse:[110,240],heron:[50,130],squirrel:[9,24]}[name]
       let hold=stay[0]+ctx.random()*(stay[1]-stay[0])
       const second=!heron && ctx.random()<.35 ? feed+(ctx.random()<.5?-1:1)*L*(.12+.1*ctx.random()) : null
       const shift=second==null?0:Math.abs(second-feed)/speed
       const from=second??feed
       const tail=leave===enter?0:members.at(-1).lag
-      const depart=heron?3.2:(Math.abs(leave-from)+tail)/(speed*(burst?2.3:1))
+      const depart=heron?arrive:(Math.abs(leave-from)+tail)/(speed*(burst?2.3:1))
       const total=arrive+hold+shift+(second==null?0:hold*.6)+depart
       const room=end-ctx.time
       if(total>room){
@@ -159,10 +161,9 @@ function groundEngine(zone,index){
       }
       const base={species:name,zone:zone.id,members,H,flock:count,sign:Math.sign(feed-enter)||1,x:mid.x}
       if(heron){
-        const side=ctx.random()<.5?-1:1
         ctx.add({...base,kind:'land',at:feed,side},arrive)
-        ctx.add({...base,kind:'feed',at:feed,inDir:-side*line.at(feed).dx,fish:ctx.random()<.7},hold)
-        ctx.add({...base,kind:'leave',at:feed,side:ctx.random()<.5?-1:1},depart)
+        ctx.add({...base,kind:'feed',at:feed,inDir:-side*line.at(feed).dx,outDir:side*line.at(feed).dx,fish:ctx.random()<.7},hold)
+        ctx.add({...base,kind:'leave',at:feed,side},depart)
         return
       }
       ctx.add({...base,kind:'move',from:enter,to:feed},arrive)
@@ -203,24 +204,29 @@ function groundPose(zone,a,u){
       if(a.species==='hare')pose=a.burst?'run':'hop'
     }else if(a.kind==='feed'){
       const seg=3.6,k=Math.floor((elapsed+m.phase)/seg)
-      const local=(elapsed+m.phase)-k*seg
-      const target=j=>{
-        const t0=j*seg-m.phase
-        if(a.species==='horse'||t0<seg*1.5 || t0>duration-seg*1.6)return 0
-        return (hash(j>>2,i,a.start|0)-.5)*a.H*1.6
-      }
-      const from=target(k-1),to=target(k)
-      const step=from!==to && local<2.2
-      const f=step?smooth(local/2.2):1
-      const drift=from+(to-from)*f
+      // A forager that doubles back takes a few steps beyond the stop,
+      // pivots once while planted, then walks back on its outgoing heading.
+      const reverse=a.species!=='horse' && a.outDir && a.inDir!==a.outDir
+      const middle=duration*(.42+.16*(m.phase%1))
+      const pivot=reverse?smooth((elapsed-middle+.75)/1.5):0
+      const reach=reverse && duration>12?
+        a.inDir*Math.min(a.H*(.35+.3*(m.phase%1)),a.at*.5,(L-a.at)*.5):0
+      const outward=smooth((elapsed-middle+4)/2.2)
+      const back=smooth((elapsed-middle-1.8)/2.2)
+      const drift=reach*(outward-back)
+      const step=reach!==0 && ((outward>0 && outward<1)||(back>0 && back<1))
       s=a.at-a.sign*m.lag+drift
-      facing=step?Math.sign(to-from):(a.inDir||1)
-      travel=Math.abs(drift-from)
+      facing=pivot>.5?a.outDir:a.inDir
+      travel=Math.abs(reach)*(outward+back)
       const r=hash(k,i,a.start|0)
       pose=step?(a.species==='hare'?'hop':'walk'):
         a.species==='heron'?(a.fish && r<.3?'strike':r<.7?'stand':'watch'):
         a.species==='squirrel'?(r<.5?'sit':'forage'):
         r<.6?'graze':r<.86?'look':a.species==='fox'?'sit':'rest'
+      if(pivot>0 && pivot<1){
+        turn=2*Math.min(pivot,1-pivot)
+        pose='turn'
+      }
       if(a.species==='horse'){
         const left=duration-elapsed,delay=(m.phase%1)*.7
         const pivot=a.inDir!==a.outDir?smooth((2.5+delay-left)/1.9):0
@@ -231,13 +237,14 @@ function groundPose(zone,a,u){
         pose=turn?'turn':lower>.5?'graze':'look'
       }
     }else{
-      // Heron flights: a short glide in from one side and out the other.
+      // Herons return to the nearest frame edge after a planted turn.
       const p=line.at(a.at)
       const v=a.kind==='land'?1-u:u
       const H=a.H*perspective(p.y+m.lane)/perspective(zone.midY)
-      const x=p.x+a.side*v*H*9
+      const edge=a.side<0?-20:panoramaWidth+20
+      const x=p.x+(edge-p.x)*v
       const y=p.y+m.lane-H*(1.4*v+.6*Math.sin(Math.PI*v))
-      members.push({species:a.species,x,y,ground:p.y+m.lane,h:H*smooth((1-v)*4),facing:a.kind==='land'?-a.side:a.side,
+      members.push({species:a.species,x,y,ground:p.y+m.lane,h:H,facing:a.kind==='land'?-a.side:a.side,
         pose:v<.08?'brake':'fly',flap:elapsed*2.4,alpha:1,airborne:true})
       continue
     }
@@ -301,7 +308,12 @@ function flightEngine(kind,index,options){
       ctx.add({species:kind,kind:'fly',from:A,to:B,altitude,members,size:options.size*scale,flock:count},duration)
     },
     pose(a,u){
-      const [x0,y0]=a.from,[x1,y1]=a.to
+      const [start,y0]=a.from,[end,y1]=a.to
+      // Keep low skims inside their waterway. Other flights cross the
+      // frame on the original lane's heading and elevation.
+      const skim=a.species==='kingfisher'
+      const x0=skim?start:start<end?-80:panoramaWidth+80
+      const x1=skim?end:start<end?panoramaWidth+80:-80
       const facing=Math.sign(x1-x0)||1
       const elapsed=u*(a.end-a.start)
       const members=a.members.map((m,i)=>{
@@ -323,10 +335,8 @@ function flightEngine(kind,index,options){
         }
         const vx=(x1-x0)/(a.end-a.start)+m.rate*a.size*(.248*Math.cos(t*.31)+
           (a.species==='swallow'?6.3*Math.cos(t*.9):0))
-        // Keep full scale through frame edges. Interior lanes recede in depth.
-        const approach=(x0<0||x0>panoramaWidth?1:smooth(u*10))*
-          (x1<0||x1>panoramaWidth?1:smooth((1-u)*10))
-        return {species:a.species,x,y,h:a.size*approach,facing:Math.sign(vx)||facing,
+        const bank=skim?Math.min(u,1-u)*Math.abs(end-start):0
+        return {species:a.species,x,y,h:a.size,bank:skim?Math.min(1,bank/(a.size*3)):1,facing:Math.sign(vx)||facing,
           pose:glide?'glide':'fly',flap:t*(a.species==='heron'?2.2:a.species==='owl'?2.6:a.species==='crow'?3.2:7.5),
           alpha:1,airborne:true}
       })
@@ -371,10 +381,10 @@ const hawkEngine=excursionEngine({
     const e=u*(a.end-a.start)
     const angle=e*a.turn
     const x=a.cx+a.drift*e+Math.cos(angle)*a.radius
-    const y=a.cy+Math.sin(angle)*a.radius*.32
+    const y=a.cy+Math.sin(angle)*a.radius*.32-(a.cy+35)*(1-smooth(Math.min(u,1-u)*6))
     const facing=Math.sign(a.drift-Math.sin(angle)*a.turn*a.radius)||1
     const flaps=Math.sin(e*.23)>.82
-    return {members:[{species:'hawk',x,y,h:a.size*smooth(u*10)*smooth((1-u)*10),facing,pose:flaps?'fly':'glide',flap:e*3,
+    return {members:[{species:'hawk',x,y,h:a.size,facing,pose:flaps?'fly':'glide',flap:e*3,
       alpha:1,airborne:true}]}
   }
 })

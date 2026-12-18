@@ -2,14 +2,14 @@
 
 ## Assignment 7B review and outstanding artwork
 
-Check the near and distant pasture pivots, herd exits, hare readability, turtle passes in both directions and rooted kelp on the owner's display. Check the quiet stretches in both panorama halves as well as the overview. The ground cover is a procedural silhouette. The marine mattes use colour separation within existing masks. Both need visual acceptance.
+Check the near and distant pasture pivots, herd exits, hare readability, turtle passes in both directions and rooted kelp on the owner's display. Check the quiet stretches in both panorama halves as well as the overview. The ground cover is a procedural silhouette. All six moving marine cutouts now use offline pigment masks. Check the left and right stalks, crossing speeds, and the new close-up passes before commissioning replacements. Both need visual acceptance.
 
 ### Prioritized artwork list
 
 Supply consistent painterly scale, transparent edges and registered foot or body anchors across each sequence.
 
 1. **P0 • Horses.** Matching bay, chestnut and palomino walk-to-halt, head lowering and raising, quarter turns through frontal stance and return to profile. Include palomino and grey grazing profiles. The small detail atlas and walk sheets have different proportions.
-2. **P0 • Marine layers.** Clean transparent left kelp, central kelp, reef grass, coral fan, anemone and arch algae with root points and matching clean background plates. Include a separate foreground stalk mask and a turtle banking sequence through a three-quarter view for visible turns.
+2. **P0 • Marine layers, only if residual artifacts remain.** Clean transparent left kelp, central kelp, reef grass, coral fan, anemone and arch algae with root points and matching clean background plates. Include a separate foreground stalk mask and a turtle banking sequence through a three-quarter view for visible turns.
 3. **P0 • Terrain.** Registered foreground mattes for grove-edge, east-woods and meadow route ends, including grass tufts, branches, rocks and tree trunks.
 4. **P1 • Ground motion.** Side-view deer trot and bound, fox trot, pounce and curled rest, and a compact running hare cycle readable at panorama scale.
 5. **P1 • Coast and woodland birds.** Transparent gull glide, flap, soar, landing, standing and preening sequences, plus raptor underside, three-quarter soar and woodland perch poses.
