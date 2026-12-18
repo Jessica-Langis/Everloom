@@ -41,6 +41,35 @@ function valleyGlow(c,x,y,w,h,color,alpha){
   c.restore()
 }
 
+// Native head and shoulder bounds, waist pivot, lean and independent timing.
+// Keep the seated figures behind the pavilion rails and the field figures planted.
+const spectators={
+  tournament:[
+    [153,578,6,15,1.35,10.7,.4], [165,578,5,13,-1.1,13.1,3.6],
+    [242,582,6,16,.95,14.3,8.2], [267,586,6,15,-1.45,11.9,6.3]
+  ],
+  kingdom:[
+    [909.5,461,2.5,8,.7,12.7,4.2], [936,458,3,6,-.8,10.3,.3],
+    [961,460,2.5,8,.65,14.1,8.7], [995.5,458,3,10,-.85,11.3,6.1]
+  ]
+}
+function spectatorMotion(c,image,place,t){
+  for(const [x,y,r,h,lean,period,delay] of spectators[place]){
+    const u=((t+delay)%period)/2.8
+    if(u>=1)continue
+    const weight=Math.sin(Math.PI*u)**2
+    c.save()
+    c.beginPath()
+    c.ellipse(x,y+h/2,r,h/2,0,0,2*Math.PI)
+    c.clip()
+    c.translate(x,y+h)
+    c.rotate(lean*weight/h)
+    c.translate(0,.045*h*weight*Math.sin(2*Math.PI*u))
+    c.drawImage(image,x-r-2,y-2,2*r+4,h+4,-r-2,-h-2,2*r+4,h+4)
+    c.restore()
+  }
+}
+
 export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
   const {smoke,leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
@@ -76,6 +105,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.restore()
     c.save()
     c.scale(800/image.width,450/image.height)
+    spectatorMotion(c,image,place,t)
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -83,6 +113,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='kingdom'){
     c.save()
     c.scale(800/image.width,450/image.height)
+    spectatorMotion(c,image,place,t)
     paintedWheel(c,image,angle)
     valleyBoughs(c,image,t,front)
     valleySeasons(c,leafGroups,s,front)
