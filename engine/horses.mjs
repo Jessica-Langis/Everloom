@@ -142,10 +142,11 @@ export function paintHorses(c,art,s,near){
     c.ellipse(-span*.04,0,span*(.44-.22*arc),span*.05,-.04,0,Math.PI*2)
     c.fill()
 
-    if(arc>.12 || (!light && lower>.55)){
+    if(arc>0 || (!light && lower>.55)){
       const row=light?2:coat==='bay'?0:1
-      const frame=arc>.12?4*arc:5.5+.5*Math.sin(beat*1.15)
-      const size=span*(arc>.12?.91:1.17)
+      const frame=arc>0?4*arc:5.5+.5*Math.sin(beat*1.15)
+      // Match the shoulder height on either side of the frontal pivot.
+      const size=span*(arc>0?(light?.86:coat==='bay'?.77:.84):1.17)
       blendPoses(c,frame,7,(g,j)=>g.drawImage(art.details,j*64,row*64,64,64,-size/2,-size*62/64,size,size))
       c.restore()
       return
@@ -159,7 +160,7 @@ export function paintHorses(c,art,s,near){
     const stride=run*(follower?.92:1)/(gait==='trot'?7:11)
     // Drive the foot cycle by distance, including acceleration and braking.
     // A short sub-frame correction keeps the loaded foot over its print.
-    let phase=(turned?run-trackX:trackX)/stride*cells.length
+    let phase=(turned?run-trackX:trackX)/stride*cells.length+(follower?2.35:0)
     if(!moving){
       if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
       else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))

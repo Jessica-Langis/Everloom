@@ -20,7 +20,7 @@ for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
     salt:84711+i,interval:186,
     plan(ctx){
       ctx.add({hidden:true},6+ctx.random()*132)
-      if(ctx.random()>.58 || visibleNight(ctx.time)>.04 || rainfall(ctx.seed,ctx.time).rain>.37)return
+      if(ctx.random()>.68 || visibleNight(ctx.time)>.04 || rainfall(ctx.seed,ctx.time).rain>.37)return
       const kind=options[Math.floor(ctx.random()*options.length)]
       if(kind==='gray' && place==='grove'){
         for(const dt of [0,5,10])if(red.sample(ctx.seed,ctx.time+dt))return

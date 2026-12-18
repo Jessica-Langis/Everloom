@@ -1,3 +1,30 @@
+# Assignment 7B — Wildlife animation and living habitats
+
+Branch `codex/assignment-7b` starts at `08d3cd5`, the checked main head containing 7A and `a5351ea`. No merge or deployment. The repository supplied all artwork. Both external archives exceeded the transfer limit. See BACKLOG.md for the prioritized artwork list.
+
+## Motion and occlusion
+
+- Panorama ground visitors emerge through a clipped silhouette in the existing grass or terrain. Longer departures let the last follower reach cover. Foot positions now use the same lane while moving and feeding. Height follows the lane depth and the hare accounts for its doubled cel scale.
+- Horses keep their heading while feeding, raise their heads and turn through the frontal detail frames before reversing. Both walk and grazing sheets face right. The close pasture pivot uses coat-specific sizing and offsets the follower gait. The castle and central lists remain protected.
+- Swallows follow horizontal velocity. Herons and kingfishers use returning wing beats. Interior flights approach and recede in perspective. Fish break the waterline and leave a stationary ring at each contact.
+- Sanctuary shoals pass behind larger visitors. The turtle crosses in either direction at a steady pace with a returning stroke and stable shell scale. Two cached stem masks and six pigment-filtered plant cutouts overlay the channel. The existing rooted bands use separate sway rates. Lighting, bed and border assets are unchanged.
+
+## Activity and cost
+
+Eligible chance changes only, in percentage points. Panorama foreground meadows, oak edges and far ridge gain five. Dry finch parties and fish rises gain six before environmental multipliers. Small visits at Coast, Grove, Homestead, Kingdom and panorama gain ten. The shared rail bird gains six at the edge of Tournament and Kingdom. Spring trout gain six and Sanctuary turtles seven. No added routes, species, slots or group sizes. All existing daylight, weather and season restrictions remain. The final ground chance and plant frequency adjustments were made during the suite run.
+
+The panorama still caps drawing at 48 animals and six new cels per frame. Clipping replaces two foreground redraws. Horse transitions and turtle strokes use the shared pose buffer. Sanctuary adds two small foreground draws with masks computed at painter creation. No frame-rate claim. No director, save, UI or ecology changes.
+
+## Verification
+
+The offline Chromium smoke test loaded the standalone page with subrequests blocked. A temporary test hook in memory exercised panorama wildlife, both pasture scales, grazing and turning, and turtle passes in both directions. All 79 embedded WebP lengths and the service worker digest matched. The rebuilt index is 30,031,637 bytes with SHA-256 `f3fafdc488da84583dddb079f98e1676dcbb091563c4a5098b1e82af69ebd42d`.
+
+One complete Node run passed 133 of 135 tests. Both failures reproduced independently on clean `08d3cd5`. Ground arrivals now taper from full eligibility at rain intensity .35 to 35% at .75. Active encounters finish normally. The targeted quiet-period and group-exit tests passed after this change. Across the regression sample of 5,148 daylight observations, the overview had 59 observations with at most one encounter, up from 37 on main. Mean encounters increased from 7.60 to 7.70.
+
+The remaining failure is the existing manual-resume assertion in engine/core.test.mjs. The director visits nine of ten destinations in 500 ticks under a frozen scene. Director work remains out of scope. PC and television visual acceptance is open, especially for approximate foliage masks, apparent size changes on interior flight paths and pose changes between different horse sheets.
+
+---
+
 # Assignment 7A — The Living Landscape
 
 Branch `claude/assignment-7a` from main b73c273. Not merged, not deployed. Owner visual, PC and TV acceptance is open. **No rendering has been visually verified in this assignment** (see "Unverified" below).

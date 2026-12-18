@@ -132,3 +132,34 @@ test('new routes generate no footprints, trail wear or grazing pressure',()=>{
   for(const file of ['continuity.mjs','memory.mjs','traces.mjs','ecology.mjs'])
     assert.ok(!readFileSync(new URL(file,import.meta.url),'utf8').includes('panorama-life'),file)
 })
+
+test('departing groups clear cover and horses pivot before reversing',()=>{
+  let turns=0,groups=0
+  for(const {kind,life} of panoramaLife){
+    if(kind!=='ground')continue
+    for(let block=0;block<200;block++){
+      for(const a of life.plan(42,block)){
+        if(a.tail>0){
+          groups++
+          for(const m of life.sample(42,a.end-.001).members){
+            assert.ok(m.cover<.001)
+            assert.equal(m.alpha,1)
+          }
+        }
+        if(a.species!=='horse'||a.kind!=='feed'||a.inDir===a.outDir)continue
+        const before=life.sample(42,a.end-3.5).members
+        const after=life.sample(42,a.end-.1).members
+        assert.equal(before.length,after.length)
+        for(const [i,m] of before.entries()){
+          turns++
+          const during=life.sample(42,a.end-1.55-(a.members[i].phase%1)*.7).members[i]
+          assert.ok(during.turn>.99)
+          assert.equal(m.facing,-after[i].facing)
+          assert.equal(m.x,after[i].x)
+          assert.equal(m.y,after[i].y)
+        }
+      }
+    }
+  }
+  assert.ok(groups>0 && turns>0)
+})

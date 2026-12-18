@@ -8,7 +8,7 @@ import {deerPainter} from '../art/doe/paint.mjs'
 import {drawFoxPose} from '../art/fox/paint.mjs'
 import {createHare} from '../study/hare.js'
 import {fieldHare} from './hare-painter.mjs'
-import {horseCells} from './horses.mjs'
+import {horseCells,blendPoses} from './horses.mjs'
 
 const flightRows={swallow:0,crow:1,owl:2,hawk:3,sparrow:4,finch:5}
 const flightFrames=[6,5,5,4,5,4]
@@ -86,15 +86,15 @@ export function panoramaWildlife(art){
     })
   }
   function horseCel(coat,gait,i){
-    return cel('horse'+coat+gait+i,190,130,95,120,2,g=>{
+    return cel('horse'+coat+gait+i,190,184,95,174,2,g=>{
       if(gait==='walk'){
         const [sx,sy,sw,sh]=horseCells[coat][0][i]
         const s=100/(coat==='bay'?171:190)
-        g.drawImage(art[coat],sx,sy,sw,sh,-sw*s/2,-sh*s,sw*s,sh*s)
+        g.drawImage(art[coat],sx,sy,sw,sh,-125*s,-100,250*s,100)
       }else{
-        // The details grazing cells face left; turn them to the walk heading.
-        g.scale(-1,1)
-        g.drawImage(art.details,(5+i)*64,(coat==='bay'?0:1)*64,64,64,-62.7,-121.6,125.5,125.5)
+        // Both rows face right. Register feet at row 62 and match barrel width.
+        const width=gait==='turn'?108:coat==='bay'?176:162
+        g.drawImage(art.details,i*64,(coat==='bay'?0:1)*64,64,64,-width/2,-width*62/64,width,width)
       }
     },62)
   }
@@ -124,7 +124,7 @@ export function panoramaWildlife(art){
     switch(m.species){
       case 'deer':{
         if(moving){
-          const i=Math.floor(m.stride/h*100/4*(pose==='run'?1:1))%12
+          const i=Math.floor(m.stride/h*100/4)%12
           put(c,deerCel('walk',(i+12)%12),x,y,100,h,facing,alpha)
         }else if(pose==='graze'){
           const i=Math.floor((m.stride+performanceClock(c))*.8)%4
@@ -143,14 +143,32 @@ export function panoramaWildlife(art){
         const v=moving?hareCel('hop',((Math.floor(cyc*7)%7)+7)%7):
           pose==='graze'?hareCel('graze',Math.floor(performanceClock(c)*.9+m.stride)%2):
           hareCel(pose==='look'?'listen':'rest',0)
-        put(c,v,x,y,34,h,facing,alpha)
+        put(c,v,x,y,86,h,facing,alpha)
         break
       }
       case 'horse':{
         const coat=m.coat
-        const v=moving?horseCel(coat,'walk',((Math.floor(m.stride/(h*1.4)*8)%8)+8)%8):
-          horseCel(coat,'graze',Math.floor(performanceClock(c)*.35+m.stride)%2)
-        put(c,v,x,y,100,h,facing,alpha)
+        const step=Math.floor(m.stride/(h*1.4)*8)%8
+        const graze=5+Math.floor(performanceClock(c)*.35+m.stride)%2
+        const phase=m.turn?4*m.turn:m.lower
+        const frame=i=>moving?horseCel(coat,'walk',step):
+          m.turn?horseCel(coat,'turn',i):i?horseCel(coat,'graze',graze):horseCel(coat,'walk',0)
+        if(!moving && phase%1){
+          const a=frame(Math.floor(phase)),b=frame(Math.ceil(phase))
+          if(!a||!b)put(c,a||b,x,y,100,h,facing,alpha)
+          else{
+            c.save()
+            c.translate(x,y)
+            const k=readability*h/36
+            c.scale(facing*k,k)
+            c.globalAlpha=alpha
+            blendPoses(c,phase%1,2,(g,j)=>{
+              const v=j?b:a
+              g.drawImage(v.canvas,-v.ox*.72,-v.oy*.72,v.canvas.width*.72,v.canvas.height*.72)
+            })
+            c.restore()
+          }
+        }else put(c,frame(phase),x,y,100,h,facing,alpha)
         break
       }
       case 'heron':{
@@ -166,17 +184,20 @@ export function panoramaWildlife(art){
         break
       }
     }
-    if(m.grass && alpha>.05)grass(c,x,y,h)
+
   }
-  // Re-lay the painting's own grass over the feet in the tall foreground.
-  const k=art.panorama.width/1350
-  function grass(c,x,y,h){
-    const w=h*1.5
+  // Clip only the visitor. The original moving grass and terrain remain intact.
+  const fringe=new Path2D('M-2 -3H2V0L1 -.04 .84 0 .72 -.11 .68 0 .5 -.04 .44 -.13 .4 0 .23 -.05 .16 -.12 .1 0 0 -.04 -.14 0 -.21 -.1 -.25 0 -.4 -.03 -.46 -.15 -.5 0 -.7 -.07 -.8 0 -1 -.05 -2 0Z')
+  function rooted(c,m){
+    if(!m.grass && m.cover===1)return ground(c,m)
+    const h=m.h*readability,base=m.y-h*((m.grass?.06:0)+1.5*(1-m.cover))
     c.save()
-    c.globalAlpha=.7
-    c.drawImage(art.panorama,(x-w/2)*k,(y-h*.16)*k,w*k,h*.18*k,x-w/2,y-h*.16,w,h*.18)
-    c.globalAlpha=.25
-    c.drawImage(art.panorama,(x-w/2)*k,(y-h*.3)*k,w*k,h*.14*k,x-w/2,y-h*.3,w,h*.14)
+    c.translate(m.x,base)
+    c.scale(h,h)
+    c.clip(fringe)
+    c.scale(1/h,1/h)
+    c.translate(-m.x,-base)
+    ground(c,m)
     c.restore()
   }
   function ring(c,x,y,h,q,alpha){
@@ -193,17 +214,26 @@ export function panoramaWildlife(art){
     const {x,y,h,facing}=m
     switch(m.species){
       case 'heron':{
-        if(m.pose==='brake')put(c,heronCel('stand',7),x,y+h*.6,90,h,facing,m.alpha)
-        else put(c,heronCel('fly',m.pose==='glide'?1:Math.floor(m.flap*2)%4),x,y,90,h,facing,m.alpha)
+        if(m.pose==='brake')put(c,heronCel('stand',7),x,y,90,h,facing,m.alpha)
+        else put(c,heronCel('fly',m.pose==='glide'?1:[0,1,2,3,2,1][Math.floor(m.flap*2)%6]),x,y,90,h,facing,m.alpha)
         break
       }
       case 'kingfisher':
-        put(c,birdCel('kingfisher',Math.floor(m.flap)%5),x,y,40,h,facing,m.alpha)
+        put(c,birdCel('kingfisher',[0,1,2,3,4,3,2,1][Math.floor(m.flap)%8]),x,y,40,h,facing,m.alpha)
         break
       case 'fish':{
-        if(m.pose==='leap')c.save(),c.globalAlpha=.9,c.translate(x,y),c.scale(facing,1),
-          c.drawImage(art.visiting,64*2,0,64,64,-h*.6,-h*.6,h*1.2,h*1.2),c.restore()
-        ring(c,m.x,m.ground,h*1.2,Math.min(1,m.ring/4.5),1)
+        if(m.pose==='leap'){
+          c.save()
+          c.beginPath()
+          c.rect(x-h,m.ground-2*h,2*h,2*h)
+          c.clip()
+          c.translate(x,y)
+          c.rotate((m.ring/1.1-.5)*1.7)
+          c.drawImage(art.visiting,64*2,0,64,64,-h*.6,-h*.6,h*1.2,h*1.2)
+          c.restore()
+        }
+        if(m.ring<1.1)ring(c,m.origin,m.ground,h,m.ring/1.1,.65)
+        else ring(c,x,m.ground,h*1.2,(m.ring-1.1)/3.4,1)
         break
       }
       case 'whale':{
@@ -251,7 +281,7 @@ export function panoramaWildlife(art){
     landed.sort((a,b)=>a[0].y-b[0].y)
     flying.sort((a,b)=>a[0].y-b[0].y)
     let drawn=0
-    for(const [m] of landed)if(drawn++<maxAnimals)ground(c,m)
+    for(const [m] of landed)if(drawn++<maxAnimals)rooted(c,m)
     for(const [m,party] of flying)if(drawn++<maxAnimals)air(c,m,party)
   }
 }

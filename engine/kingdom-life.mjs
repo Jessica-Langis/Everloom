@@ -20,7 +20,7 @@ const railVisit=excursionEngine({
   salt:5017,interval:123,
   plan(ctx){
     ctx.add({hidden:true},4+ctx.random()*72)
-    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.38 || ctx.random()>.68)return
+    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.38 || ctx.random()>.74)return
     // The same bird crosses the western meadow before reaching the rail.
     // Travel between these disjoint habitats is off camera.
     ctx.add({kind:'cross',individual:'rail-bird'},14)

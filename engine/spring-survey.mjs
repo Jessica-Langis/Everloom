@@ -12,7 +12,7 @@ export function ancientSpringSurvey(){
     openWater:'M174 205L153 249L208 278L233 314L425 316L451 277L497 231L534 207Z'
   })
   schools.push({
-    ...trout,upstream:true,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.73}),
+    ...trout,upstream:true,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.79}),
     size:43,lane:[52,231,816,311],
     openWater:'M177 204L145 250L198 280L235 314L412 317L457 267L508 228L533 209Z M556 280Q604 207 651 262L647 294L614 310L575 297Z M698 230L740 243L715 308L678 320L694 281Z'
   })

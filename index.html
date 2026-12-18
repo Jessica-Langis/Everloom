@@ -3021,10 +3021,11 @@ function paintHorses(c,art,s,near){
     c.ellipse(-span*.04,0,span*(.44-.22*arc),span*.05,-.04,0,Math.PI*2)
     c.fill()
 
-    if(arc>.12 || (!light && lower>.55)){
+    if(arc>0 || (!light && lower>.55)){
       const row=light?2:coat==='bay'?0:1
-      const frame=arc>.12?4*arc:5.5+.5*Math.sin(beat*1.15)
-      const size=span*(arc>.12?.91:1.17)
+      const frame=arc>0?4*arc:5.5+.5*Math.sin(beat*1.15)
+      // Match the shoulder height on either side of the frontal pivot.
+      const size=span*(arc>0?(light?.86:coat==='bay'?.77:.84):1.17)
       blendPoses(c,frame,7,(g,j)=>g.drawImage(art.details,j*64,row*64,64,64,-size/2,-size*62/64,size,size))
       c.restore()
       return
@@ -3038,7 +3039,7 @@ function paintHorses(c,art,s,near){
     const stride=run*(follower?.92:1)/(gait==='trot'?7:11)
     // Drive the foot cycle by distance, including acceleration and braking.
     // A short sub-frame correction keeps the loaded foot over its print.
-    let phase=(turned?run-trackX:trackX)/stride*cells.length
+    let phase=(turned?run-trackX:trackX)/stride*cells.length+(follower?2.35:0)
     if(!moving){
       if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
       else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))
@@ -3121,7 +3122,7 @@ const stature={deer:11,fox:6.8,hare:3.4,horse:13,heron:10.5,squirrel:3.1}
 const pace={deer:4.2,fox:3.6,hare:4.8,horse:4.4,heron:1.1,squirrel:6}
 
 // Surveyed ground routes. Ends lie in cover (woodland, reeds, tall grass or
-// beyond the painting) so arrivals and departures fade there.
+// beyond the painting) so ground visitors can emerge through the foreground.
 // species: [name, weight]; depth corrects perspective for slopes that sit
 // nearer or farther than their height on the canvas suggests.
 const habitats=[
@@ -3129,17 +3130,17 @@ const habitats=[
   {id:'west-marsh',habitat:'marsh',route:[[52,327],[102,323],[156,330]],depth:.78,species:[['heron',1]],interval:223,chance:0.62},
   {id:'mill-meadow',habitat:'meadow',route:[[146,302],[188,293],[228,287],[262,283]],depth:.8,species:[['hare',3],['fox',1],['deer',1]],interval:167,chance:0.7},
   {id:'west-hills',habitat:'hills',route:[[258,183],[298,178],[338,176],[378,181]],depth:.95,species:[['deer',3],['fox',1]],interval:214,chance:0.68},
-  {id:'far-ridge',habitat:'hills',route:[[300,150],[340,146],[385,149],[420,153]],depth:1,species:[['deer',1]],interval:340,chance:.5},
-  {id:'west-foreground',habitat:'meadow',grass:true,route:[[190,374],[245,364],[300,357],[360,353],[420,352],[470,356]],depth:.7,species:[['hare',3],['fox',1.2]],interval:230,chance:.55},
-  {id:'west-oak',habitat:'woodland',route:[[346,322],[362,326],[380,331]],depth:.9,species:[['squirrel',1]],interval:170,chance:.5},
-  {id:'mid-oak',habitat:'woodland',route:[[521,320],[540,323],[558,327]],depth:.9,species:[['squirrel',1]],interval:190,chance:.5},
+  {id:'far-ridge',habitat:'hills',route:[[300,150],[340,146],[385,149],[420,153]],depth:1,species:[['deer',1]],interval:340,chance:.55},
+  {id:'west-foreground',habitat:'meadow',grass:true,route:[[190,374],[245,364],[300,357],[360,353],[420,352],[470,356]],depth:.7,species:[['hare',3],['fox',1.2]],interval:230,chance:.60},
+  {id:'west-oak',habitat:'woodland',route:[[346,322],[362,326],[380,331]],depth:.9,species:[['squirrel',1]],interval:170,chance:.55},
+  {id:'mid-oak',habitat:'woodland',route:[[521,320],[540,323],[558,327]],depth:.9,species:[['squirrel',1]],interval:190,chance:.55},
   {id:'grove-edge',habitat:'woodland edge',route:[[724,142],[690,150],[652,160],[612,170]],depth:1.1,species:[['deer',3],['fox',.6]],interval:211,chance:0.7},
   {id:'central-meadow',habitat:'grassland',route:[[590,328],[650,323],[710,329],[770,336]],depth:.75,species:[['hare',2],['fox',1],['deer',1.4]],interval:189,chance:0.69},
-  {id:'mid-foreground',habitat:'meadow',grass:true,route:[[520,370],[600,362],[680,367],[760,373],[840,371]],depth:.7,species:[['hare',2.5],['fox',1]],interval:250,chance:.5},
+  {id:'mid-foreground',habitat:'meadow',grass:true,route:[[520,370],[600,362],[680,367],[760,373],[840,371]],depth:.7,species:[['hare',2.5],['fox',1]],interval:250,chance:.55},
   {id:'east-island',habitat:'lake',route:[[930,318],[972,322],[1008,316]],depth:.8,species:[['heron',1]],interval:197,chance:0.7},
   {id:'east-shore',habitat:'riverbank',route:[[1078,353],[1060,350],[1030,349],[1000,351]],depth:.72,species:[['deer',2],['heron',1],['fox',.7]],interval:201,chance:0.71},
   {id:'east-pasture',habitat:'pasture',route:[[1196,272],[1230,274],[1262,270],[1300,262]],depth:.75,species:[['horse',1]],interval:420,chance:.62},
-  {id:'east-foreground',habitat:'meadow',grass:true,route:[[905,372],[960,366],[1020,372],[1080,380]],depth:.7,species:[['hare',2.5],['fox',1.2]],interval:240,chance:.52},
+  {id:'east-foreground',habitat:'meadow',grass:true,route:[[905,372],[960,366],[1020,372],[1080,380]],depth:.7,species:[['hare',2.5],['fox',1.2]],interval:240,chance:.57},
   {id:'east-fields',habitat:'far fields',route:[[1238,141],[1280,136],[1322,138],[1352,141]],depth:1,species:[['deer',1]],interval:257,chance:0.65},
   {id:'east-woods',habitat:'woodland edge',route:[[1352,233],[1322,236],[1300,240]],depth:.9,species:[['deer',1.5],['fox',1]],interval:207,chance:0.65}
 ]
@@ -3202,13 +3203,16 @@ function groundEngine(zone,index){
   const mid=line.at(line.total/2)
   const scale=perspective(mid.y)*zone.depth
   zone.line=line
+  zone.midY=mid.y
   return excursionEngine({
     salt:731000+index*7919,interval:zone.interval,
     plan(ctx){
       const end=(Math.floor(ctx.time/zone.interval)+1)*zone.interval-1
       ctx.add({hidden:true},2+ctx.random()*Math.min(36,zone.interval*.18))
       const env=conditions(ctx.seed,ctx.time)
-      if(ctx.random()>Math.min(.88,zone.chance+.24))return
+      // Fewer new visitors leave cover in sustained rain. Existing visits finish.
+      const shelter=1-.65*smooth((env.wet-.35)/.4)
+      if(ctx.random()>Math.min(.88,zone.chance+.24)*shelter)return
       const name=ctx.choose(zone.species.map(([n,w])=>[n,w*suitability(n,env)]))
       const fit=name?suitability(name,env):0
       if(fit<.2 || ctx.random()>.35+.65*fit)return
@@ -3233,7 +3237,8 @@ function groundEngine(zone,index){
       const second=!heron && ctx.random()<.35 ? feed+(ctx.random()<.5?-1:1)*L*(.12+.1*ctx.random()) : null
       const shift=second==null?0:Math.abs(second-feed)/speed
       const from=second??feed
-      const depart=heron?3.2:Math.abs(leave-from)/(speed*(burst?2.3:1))
+      const tail=leave===enter?0:members.at(-1).lag
+      const depart=heron?3.2:(Math.abs(leave-from)+tail)/(speed*(burst?2.3:1))
       const total=arrive+hold+shift+(second==null?0:hold*.6)+depart
       const room=end-ctx.time
       if(total>room){
@@ -3244,17 +3249,17 @@ function groundEngine(zone,index){
       if(heron){
         const side=ctx.random()<.5?-1:1
         ctx.add({...base,kind:'land',at:feed,side},arrive)
-        ctx.add({...base,kind:'feed',at:feed,fish:ctx.random()<.7},hold)
+        ctx.add({...base,kind:'feed',at:feed,inDir:-side*line.at(feed).dx,fish:ctx.random()<.7},hold)
         ctx.add({...base,kind:'leave',at:feed,side:ctx.random()<.5?-1:1},depart)
         return
       }
       ctx.add({...base,kind:'move',from:enter,to:feed},arrive)
-      ctx.add({...base,kind:'feed',at:feed},hold)
+      ctx.add({...base,kind:'feed',at:feed,inDir:base.sign,outDir:Math.sign((second??leave)-feed)},hold)
       if(second!=null){
         ctx.add({...base,kind:'move',from:feed,to:second},shift)
-        ctx.add({...base,kind:'feed',at:second},hold*.6)
+        ctx.add({...base,kind:'feed',at:second,inDir:Math.sign(second-feed),outDir:Math.sign(leave-second)},hold*.6)
       }
-      ctx.add({...base,kind:'move',from,to:leave,burst},depart)
+      ctx.add({...base,kind:'move',from,to:leave,burst,tail},depart)
     },
     pose(a,u){return groundPose(zone,a,u)}
   })
@@ -3269,14 +3274,19 @@ function groundPose(zone,a,u){
   const members=[]
   for(let i=0;i<a.members.length;i++){
     const m=a.members[i]
-    let s,pose='walk',facing,travel=0,lift=0,flap=0
+    let turn=0,lower=0,s,pose='walk',facing,travel=0,lift=0,flap=0
     if(a.kind==='move'){
       const dir=Math.sign(a.to-a.from)||1
       // Spacing is fixed against the arrival direction for the whole visit:
       // followers trail on arrival and lead on a doubled-back departure.
-      s=a.from+(a.to-a.from)*u-a.sign*m.lag
+      // Carry the last follower all the way behind cover before expiry.
+      const tail=a.tail??0
+      const distance=Math.abs(a.to-a.from)+tail
+      const ramp=Math.min(.1,1/duration)
+      const q=u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2
+      travel=distance*q/(1-ramp)
+      s=a.from+dir*travel-a.sign*m.lag
       facing=dir
-      travel=Math.abs(a.to-a.from)*u
       pose=a.burst?'run':'walk'
       if(a.species==='hare')pose=a.burst?'run':'hop'
     }else if(a.kind==='feed'){
@@ -3284,7 +3294,7 @@ function groundPose(zone,a,u){
       const local=(elapsed+m.phase)-k*seg
       const target=j=>{
         const t0=j*seg-m.phase
-        if(t0<seg*1.5 || t0>duration-seg*1.6)return 0
+        if(a.species==='horse'||t0<seg*1.5 || t0>duration-seg*1.6)return 0
         return (hash(j>>2,i,a.start|0)-.5)*a.H*1.6
       }
       const from=target(k-1),to=target(k)
@@ -3292,31 +3302,42 @@ function groundPose(zone,a,u){
       const f=step?smooth(local/2.2):1
       const drift=from+(to-from)*f
       s=a.at-a.sign*m.lag+drift
-      facing=step?Math.sign(to-from):(hash(k>>1,i,7)<.5?-1:1)
-      travel=(a.at+drift)
+      facing=step?Math.sign(to-from):(a.inDir||1)
+      travel=Math.abs(drift-from)
       const r=hash(k,i,a.start|0)
       pose=step?(a.species==='hare'?'hop':'walk'):
         a.species==='heron'?(a.fish && r<.3?'strike':r<.7?'stand':'watch'):
         a.species==='squirrel'?(r<.5?'sit':'forage'):
         r<.6?'graze':r<.86?'look':a.species==='fox'?'sit':'rest'
-      if(a.species==='horse' && pose==='rest')pose='graze'
+      if(a.species==='horse'){
+        const left=duration-elapsed,delay=(m.phase%1)*.7
+        const pivot=a.inDir!==a.outDir?smooth((2.5+delay-left)/1.9):0
+        turn=2*Math.min(pivot,1-pivot)
+        facing=pivot>.5?a.outDir:a.inDir
+        const settle=Math.min(elapsed-delay,left-(a.inDir!==a.outDir?3.3:0))
+        lower=smooth((settle-.55)/1.4)*smooth(1.8+2*Math.sin(elapsed*.33+m.phase))
+        pose=turn?'turn':lower>.5?'graze':'look'
+      }
     }else{
       // Heron flights: a short glide in from one side and out the other.
       const p=line.at(a.at)
       const v=a.kind==='land'?1-u:u
-      const H=a.H
+      const H=a.H*perspective(p.y+m.lane)/perspective(zone.midY)
       const x=p.x+a.side*v*H*9
-      const y=p.y-H*(1.4*v+.6*Math.sin(Math.PI*v))*(v>0?1:0)
-      members.push({species:a.species,x,y,ground:p.y,h:H,facing:a.kind==='land'?-a.side:a.side,
-        pose:v<.08?'brake':'fly',flap:elapsed*2.4,alpha:smooth((1-v)*5),airborne:true})
+      const y=p.y+m.lane-H*(1.4*v+.6*Math.sin(Math.PI*v))
+      members.push({species:a.species,x,y,ground:p.y+m.lane,h:H*smooth((1-v)*4),facing:a.kind==='land'?-a.side:a.side,
+        pose:v<.08?'brake':'fly',flap:elapsed*2.4,alpha:1,airborne:true})
       continue
     }
     const p=line.at(s)
-    const fade=smooth(Math.min(s,L-s)/(a.H*.9))
-    if(fade<=0)continue
-    const y=p.y+m.lane*(a.kind==='feed'?1:.6)
-    members.push({species:a.species,x:p.x,y,h:a.H*(m.young?.68:1)*(perspective(y)/perspective(p.y)),facing:(facing||1)*(p.dx||1),
-      pose,coat:a.species==='horse'?(m.phase<20?'bay':'chestnut'):undefined,stride:travel+m.phase*3,alpha:fade,grass:Boolean(zone.grass),lift,flap})
+    const cover=smooth(Math.min(s,L-s)/(a.H*1.4))
+    if(cover<=0)continue
+    const y=p.y+m.lane
+    const height=a.H*(m.young?.68:1)*perspective(y)/perspective(zone.midY)
+    // Keep each animal's gait phase independent of changes in lane depth.
+    const stride=travel*height/(a.H*(m.young?.68:1))+m.phase*height
+    members.push({species:a.species,x:p.x,y,h:height,facing:(facing||1)*(p.dx||1),
+      pose,coat:a.species==='horse'?(m.phase<20?'bay':'chestnut'):undefined,stride,alpha:1,cover,turn,lower,grass:Boolean(zone.grass),lift,flap})
   }
   return {members}
 }
@@ -3388,10 +3409,14 @@ function flightEngine(kind,index,options){
         }else if(a.species==='heron'){
           glide=Math.sin(t*.45)>.6?1:0
         }
-        const swoop=a.species==='swallow'?Math.cos(t*.9):1
-        return {species:a.species,x,y,h:a.size,facing:facing*(a.species==='swallow'&&swoop<-.6?-1:1),
+        const vx=(x1-x0)/(a.end-a.start)+m.rate*a.size*(.248*Math.cos(t*.31)+
+          (a.species==='swallow'?6.3*Math.cos(t*.9):0))
+        // Keep full scale through frame edges. Interior lanes recede in depth.
+        const approach=(x0<0||x0>panoramaWidth?1:smooth(u*10))*
+          (x1<0||x1>panoramaWidth?1:smooth((1-u)*10))
+        return {species:a.species,x,y,h:a.size*approach,facing:Math.sign(vx)||facing,
           pose:glide?'glide':'fly',flap:t*(a.species==='heron'?2.2:a.species==='owl'?2.6:a.species==='crow'?3.2:7.5),
-          alpha:smooth(u*14)*smooth((1-u)*14),airborne:true}
+          alpha:1,airborne:true}
       })
       return {members}
     }
@@ -3409,7 +3434,7 @@ const aerial=[
     wander:30,speed:7,spread:9,size:5.5}],
   ['finch',{interval:105,chance:e=>e.day*(e.wet<.4?.62:.1),count:c=>4+Math.floor(c.random()*6),
     wander:25,speed:8,spread:7,size:2.8}],
-  ['finch',{interval:140,chance:e=>e.day*(e.wet<.4?.48:.1),count:c=>3+Math.floor(c.random()*5),
+  ['finch',{interval:140,chance:e=>e.day*(e.wet<.4?.54:.1),count:c=>3+Math.floor(c.random()*5),
     wander:25,speed:8,spread:7,size:2.8}],
   ['heron',{interval:150,chance:e=>e.day*(e.wet<.55?.5:.15),count:()=>1,
     wander:15,speed:6.5,spread:0,size:8,depth:.8}],
@@ -3435,10 +3460,10 @@ const hawkEngine=excursionEngine({
     const angle=e*a.turn
     const x=a.cx+a.drift*e+Math.cos(angle)*a.radius
     const y=a.cy+Math.sin(angle)*a.radius*.32
-    const facing=Math.sign(-Math.sin(angle)*a.turn)||1
+    const facing=Math.sign(a.drift-Math.sin(angle)*a.turn*a.radius)||1
     const flaps=Math.sin(e*.23)>.82
-    return {members:[{species:'hawk',x,y,h:a.size,facing,pose:flaps?'fly':'glide',flap:e*3,
-      alpha:smooth(u*12)*smooth((1-u)*12),airborne:true}]}
+    return {members:[{species:'hawk',x,y,h:a.size*smooth(u*10)*smooth((1-u)*10),facing,pose:flaps?'fly':'glide',flap:e*3,
+      alpha:1,airborne:true}]}
   }
 })
 
@@ -3448,15 +3473,15 @@ const riseEngine=excursionEngine({
   plan(ctx){
     ctx.add({hidden:true},1+ctx.random()*30)
     const env=conditions(ctx.seed,ctx.time)
-    if(ctx.random()>.72*(1-.6*env.wet)*(env.season>.8||env.season<.1?.3:1))return
+    if(ctx.random()>.78*(1-.6*env.wet)*(env.season>.8||env.season<.1?.3:1))return
     const [x,y]=rises[Math.floor(ctx.random()*rises.length)]
     ctx.add({species:'fish',kind:'rise',x,y,size:3.2*perspective(y),flock:1},4.5)
   },
   pose(a,u){
     const e=u*(a.end-a.start)
     const leap=e<1.1?e/1.1:null
-    return {members:[{species:'fish',x:a.x+(leap??1)*a.size*1.2,y:a.y-(leap==null?0:Math.sin(Math.PI*leap)*a.size*1.3),
-      ground:a.y,h:a.size,facing:1,pose:leap==null?'ring':'leap',ring:e,alpha:1,airborne:true}]}
+    return {members:[{species:'fish',x:a.x+(leap??1)*a.size*1.2,y:a.y+(leap==null?0:(.35-Math.sin(Math.PI*leap)*1.6)*a.size),
+      ground:a.y,origin:a.x,h:a.size,facing:1,pose:leap==null?'ring':'leap',ring:e,alpha:1,airborne:true}]}
   }
 })
 
@@ -3604,15 +3629,15 @@ function panoramaWildlife(art){
     })
   }
   function horseCel(coat,gait,i){
-    return cel('horse'+coat+gait+i,190,130,95,120,2,g=>{
+    return cel('horse'+coat+gait+i,190,184,95,174,2,g=>{
       if(gait==='walk'){
         const [sx,sy,sw,sh]=horseCells[coat][0][i]
         const s=100/(coat==='bay'?171:190)
-        g.drawImage(art[coat],sx,sy,sw,sh,-sw*s/2,-sh*s,sw*s,sh*s)
+        g.drawImage(art[coat],sx,sy,sw,sh,-125*s,-100,250*s,100)
       }else{
-        // The details grazing cells face left; turn them to the walk heading.
-        g.scale(-1,1)
-        g.drawImage(art.details,(5+i)*64,(coat==='bay'?0:1)*64,64,64,-62.7,-121.6,125.5,125.5)
+        // Both rows face right. Register feet at row 62 and match barrel width.
+        const width=gait==='turn'?108:coat==='bay'?176:162
+        g.drawImage(art.details,i*64,(coat==='bay'?0:1)*64,64,64,-width/2,-width*62/64,width,width)
       }
     },62)
   }
@@ -3642,7 +3667,7 @@ function panoramaWildlife(art){
     switch(m.species){
       case 'deer':{
         if(moving){
-          const i=Math.floor(m.stride/h*100/4*(pose==='run'?1:1))%12
+          const i=Math.floor(m.stride/h*100/4)%12
           put(c,deerCel('walk',(i+12)%12),x,y,100,h,facing,alpha)
         }else if(pose==='graze'){
           const i=Math.floor((m.stride+performanceClock(c))*.8)%4
@@ -3661,14 +3686,32 @@ function panoramaWildlife(art){
         const v=moving?hareCel('hop',((Math.floor(cyc*7)%7)+7)%7):
           pose==='graze'?hareCel('graze',Math.floor(performanceClock(c)*.9+m.stride)%2):
           hareCel(pose==='look'?'listen':'rest',0)
-        put(c,v,x,y,34,h,facing,alpha)
+        put(c,v,x,y,86,h,facing,alpha)
         break
       }
       case 'horse':{
         const coat=m.coat
-        const v=moving?horseCel(coat,'walk',((Math.floor(m.stride/(h*1.4)*8)%8)+8)%8):
-          horseCel(coat,'graze',Math.floor(performanceClock(c)*.35+m.stride)%2)
-        put(c,v,x,y,100,h,facing,alpha)
+        const step=Math.floor(m.stride/(h*1.4)*8)%8
+        const graze=5+Math.floor(performanceClock(c)*.35+m.stride)%2
+        const phase=m.turn?4*m.turn:m.lower
+        const frame=i=>moving?horseCel(coat,'walk',step):
+          m.turn?horseCel(coat,'turn',i):i?horseCel(coat,'graze',graze):horseCel(coat,'walk',0)
+        if(!moving && phase%1){
+          const a=frame(Math.floor(phase)),b=frame(Math.ceil(phase))
+          if(!a||!b)put(c,a||b,x,y,100,h,facing,alpha)
+          else{
+            c.save()
+            c.translate(x,y)
+            const k=readability*h/36
+            c.scale(facing*k,k)
+            c.globalAlpha=alpha
+            blendPoses(c,phase%1,2,(g,j)=>{
+              const v=j?b:a
+              g.drawImage(v.canvas,-v.ox*.72,-v.oy*.72,v.canvas.width*.72,v.canvas.height*.72)
+            })
+            c.restore()
+          }
+        }else put(c,frame(phase),x,y,100,h,facing,alpha)
         break
       }
       case 'heron':{
@@ -3684,17 +3727,20 @@ function panoramaWildlife(art){
         break
       }
     }
-    if(m.grass && alpha>.05)grass(c,x,y,h)
+
   }
-  // Re-lay the painting's own grass over the feet in the tall foreground.
-  const k=art.panorama.width/1350
-  function grass(c,x,y,h){
-    const w=h*1.5
+  // Clip only the visitor. The original moving grass and terrain remain intact.
+  const fringe=new Path2D('M-2 -3H2V0L1 -.04 .84 0 .72 -.11 .68 0 .5 -.04 .44 -.13 .4 0 .23 -.05 .16 -.12 .1 0 0 -.04 -.14 0 -.21 -.1 -.25 0 -.4 -.03 -.46 -.15 -.5 0 -.7 -.07 -.8 0 -1 -.05 -2 0Z')
+  function rooted(c,m){
+    if(!m.grass && m.cover===1)return ground(c,m)
+    const h=m.h*readability,base=m.y-h*((m.grass?.06:0)+1.5*(1-m.cover))
     c.save()
-    c.globalAlpha=.7
-    c.drawImage(art.panorama,(x-w/2)*k,(y-h*.16)*k,w*k,h*.18*k,x-w/2,y-h*.16,w,h*.18)
-    c.globalAlpha=.25
-    c.drawImage(art.panorama,(x-w/2)*k,(y-h*.3)*k,w*k,h*.14*k,x-w/2,y-h*.3,w,h*.14)
+    c.translate(m.x,base)
+    c.scale(h,h)
+    c.clip(fringe)
+    c.scale(1/h,1/h)
+    c.translate(-m.x,-base)
+    ground(c,m)
     c.restore()
   }
   function ring(c,x,y,h,q,alpha){
@@ -3711,17 +3757,26 @@ function panoramaWildlife(art){
     const {x,y,h,facing}=m
     switch(m.species){
       case 'heron':{
-        if(m.pose==='brake')put(c,heronCel('stand',7),x,y+h*.6,90,h,facing,m.alpha)
-        else put(c,heronCel('fly',m.pose==='glide'?1:Math.floor(m.flap*2)%4),x,y,90,h,facing,m.alpha)
+        if(m.pose==='brake')put(c,heronCel('stand',7),x,y,90,h,facing,m.alpha)
+        else put(c,heronCel('fly',m.pose==='glide'?1:[0,1,2,3,2,1][Math.floor(m.flap*2)%6]),x,y,90,h,facing,m.alpha)
         break
       }
       case 'kingfisher':
-        put(c,birdCel('kingfisher',Math.floor(m.flap)%5),x,y,40,h,facing,m.alpha)
+        put(c,birdCel('kingfisher',[0,1,2,3,4,3,2,1][Math.floor(m.flap)%8]),x,y,40,h,facing,m.alpha)
         break
       case 'fish':{
-        if(m.pose==='leap')c.save(),c.globalAlpha=.9,c.translate(x,y),c.scale(facing,1),
-          c.drawImage(art.visiting,64*2,0,64,64,-h*.6,-h*.6,h*1.2,h*1.2),c.restore()
-        ring(c,m.x,m.ground,h*1.2,Math.min(1,m.ring/4.5),1)
+        if(m.pose==='leap'){
+          c.save()
+          c.beginPath()
+          c.rect(x-h,m.ground-2*h,2*h,2*h)
+          c.clip()
+          c.translate(x,y)
+          c.rotate((m.ring/1.1-.5)*1.7)
+          c.drawImage(art.visiting,64*2,0,64,64,-h*.6,-h*.6,h*1.2,h*1.2)
+          c.restore()
+        }
+        if(m.ring<1.1)ring(c,m.origin,m.ground,h,m.ring/1.1,.65)
+        else ring(c,x,m.ground,h*1.2,(m.ring-1.1)/3.4,1)
         break
       }
       case 'whale':{
@@ -3769,7 +3824,7 @@ function panoramaWildlife(art){
     landed.sort((a,b)=>a[0].y-b[0].y)
     flying.sort((a,b)=>a[0].y-b[0].y)
     let drawn=0
-    for(const [m] of landed)if(drawn++<maxAnimals)ground(c,m)
+    for(const [m] of landed)if(drawn++<maxAnimals)rooted(c,m)
     for(const [m,party] of flying)if(drawn++<maxAnimals)air(c,m,party)
   }
 }
@@ -4840,7 +4895,7 @@ for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
     salt:84711+i,interval:186,
     plan(ctx){
       ctx.add({hidden:true},6+ctx.random()*132)
-      if(ctx.random()>.58 || visibleNight(ctx.time)>.04 || rainfall(ctx.seed,ctx.time).rain>.37)return
+      if(ctx.random()>.68 || visibleNight(ctx.time)>.04 || rainfall(ctx.seed,ctx.time).rain>.37)return
       const kind=options[Math.floor(ctx.random()*options.length)]
       if(kind==='gray' && place==='grove'){
         for(const dt of [0,5,10])if(red.sample(ctx.seed,ctx.time+dt))return
@@ -4930,7 +4985,7 @@ const railVisit=excursionEngine({
   salt:5017,interval:123,
   plan(ctx){
     ctx.add({hidden:true},4+ctx.random()*72)
-    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.38 || ctx.random()>.68)return
+    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.38 || ctx.random()>.74)return
     // The same bird crosses the western meadow before reaching the rail.
     // Travel between these disjoint habitats is off camera.
     ctx.add({kind:'cross',individual:'rail-bird'},14)
@@ -5199,7 +5254,9 @@ function aquaticSchool(art,profile){
       const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
       const forage=visit.linger && !profile.glide?size*.24*window**6:0
       let y=y0+(y1-y0)*z+forage+pulse
-      const scale=size/frames[0][2]*(.65+.32*z+.08*Math.sin(angle))
+      // A flipper stroke changes pitch, not shell size or opacity.
+      const distance=sheet==='turtle'?depth:z
+      const scale=size/frames[0][2]*(.65+.32*distance+.08*Math.sin(angle))
       if(profile.bed){
         const p=Math.max(0,Math.min(2.999,3*(x-x0)/span)),j=Math.floor(p)
         y=profile.bed[j]+(profile.bed[j+1]-profile.bed[j])*(p-j)-scale*(frames[0][3]/2-1)
@@ -5211,10 +5268,12 @@ function aquaticSchool(art,profile){
       if(sheet==='dolphin')c.rotate(.075*Math.sin(elapsed*7.14+angle))
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
-      c.globalAlpha=(.6+.36*z-conceal)*(profile.haze??1)
+      c.globalAlpha=(.6+.36*distance-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
+      // Return through the intermediate flipper poses before the next stroke.
+      const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
       // Bottom dwellers slow their limb cycle while resting on the shelf.
-      const time=(profile.bed?progress*(visit.end-visit.start)*1000+(sheet==='octopus'?elapsed*110:0):ms)%clip.duration
+      const time=(profile.bed?progress*(visit.end-visit.start)*1000+(sheet==='octopus'?elapsed*110:0):sheet==='turtle'?(7-Math.abs(7-stroke))*frames[0][6]:ms)%clip.duration
       const step=frames[0][6],f=(time%step)/step
       // Premultiplied mixing keeps the silhouette opaque through a beat.
       // Small schooling fish use the native cells without a scratch pass.
@@ -5234,11 +5293,11 @@ function aquaticSchool(art,profile){
           c.restore()
           last=dy
         }
-      }else if(size>20 && f>.5){
+      }else if(size>20 && (sheet==='turtle'||f>.5)){
         const unit=frames[0][2]*scale/40
         c.scale(unit,unit)
         c.translate(0,32)
-        blendPoses(c,Math.floor(time/step)+2*f-1,frames.length,
+        blendPoses(c,sheet==='turtle'?time/step:Math.floor(time/step)+2*f-1,frames.length,
           (g,j)=>clip.draw(g,j*step,0,-32,40/frames[0][2]))
       }else clip.draw(c,time,0,0,scale)
       c.restore()
@@ -5249,12 +5308,34 @@ function aquaticSchool(art,profile){
 
 // Render from a transparent cutout. Base paintings must contain a clean
 // plate behind each moving plant. Origins are the lower stem attachments.
-function waterPlant(art,[sheet,x,y,w,h,flex],surface){
-  const image=art[sheet],bands=8
+// The lifted marine polygons also contain water, masonry and sand. Refine
+// their existing alpha once, before any current displaces the cutouts.
+function reefMatte(image,sheet,box){
+  const layer=document.createElement('canvas')
+  const [x,y,w,h]=box??[0,0,image.width,image.height]
+  layer.width=w
+  layer.height=h
+  const g=layer.getContext('2d')
+  g.drawImage(image,x,y,w,h,0,0,w,h)
+  const pixels=g.getImageData(0,0,w,h),data=pixels.data
+  const coral=sheet==='reefFan'||sheet==='anemone'
+  for(let i=0;i<data.length;i+=4){
+    if(!data[i+3])continue
+    const r=data[i],green=data[i+1],b=data[i+2]
+    const pigment=coral?Math.min(r-green-14,r-b-18):
+      Math.min(green-b-5,green-r+12)
+    data[i+3]*=rampCoast(pigment/20)
+  }
+  g.putImageData(pixels,0,0)
+  return layer
+}
+
+function waterPlant(art,[sheet,x,y,w,h,flex],surface,marine){
+  const image=marine?reefMatte(art[sheet],sheet):art[sheet],bands=8
   const reach=flex*(1-.45*(y-surface)/(450-surface))
   return (c,t,current)=>{
     const phase=x*.14+y*.17
-    const sway=reach*(current+.38*Math.sin(.89*t+phase))
+    const sway=reach*(current+.38*Math.sin((marine?.72+.24*Math.sin(phase):.89)*t+phase))
     // Left and right leaf tips move independently, sharing one rooted base.
     const split=sheet==='springReeds'||sheet==='springRushes'||sheet==='reefGrass'
     const sections=split?2:1
@@ -5331,7 +5412,13 @@ function aquaticPainter(c,art,water,view){
   const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
   const bed=art[view.art]
   const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
-  const foliage=plants.map(p=>waterPlant(art,p,surface))
+  const foliage=plants.map(p=>waterPlant(art,p,surface,marine))
+  // Restore only the painted stems over the channel, leaving open water
+  // between individual leaves. Keep this pass registered with the bed.
+  const stems=marine?[[143,91,86,141],[407,151,50,74]].map(([x,y,w,h])=>{
+    const sx=bed.width/800,sy=bed.height/450
+    return [reefMatte(bed,'stem',[x*sx,y*sy,Math.round(w*sx),Math.round(h*sy)]),x,y,w,h]
+  }):[]
   const shoals=schools.map(p=>aquaticSchool(art,p))
   const pool=new Path2D()
   pool.rect(0,surface,800,450-surface)
@@ -5393,9 +5480,9 @@ function aquaticPainter(c,art,water,view){
     c.save()
     c.clip(pool)
     for(const paint of shoals)paint(c,s,flow)
-    if(remaining){c.save();c.translate(-2*remaining,-1.5*remaining)}
+    for(const patch of stems)c.drawImage(...patch)
     for(const paint of foliage)paint(c,t,flow)
-    if(remaining)c.restore()
+
     c.fillStyle=depths
     c.fillRect(0,surface,800,450-surface)
     if(light>.002){
@@ -5641,7 +5728,7 @@ function ancientSpringSurvey(){
     openWater:'M174 205L153 249L208 278L233 314L425 316L451 277L497 231L534 207Z'
   })
   schools.push({
-    ...trout,upstream:true,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.73}),
+    ...trout,upstream:true,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.79}),
     size:43,lane:[52,231,816,311],
     openWater:'M177 204L145 250L198 280L235 314L412 317L457 267L508 228L533 209Z M556 280Q604 207 651 262L647 294L614 310L575 297Z M698 230L740 243L715 308L678 320L694 281Z'
   })
@@ -5698,6 +5785,7 @@ function sunkenSanctuary(){
   const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[103,103,718,147],openWater:distant,glide:true,haze:.69}
   const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[65,80,757,116],openWater:distant,glide:true,haze:.51}
   const schools=[
+    visit(swimStrip('shoal',72,28,8,107),7183,86,.96,18,[102,92,719,192],ruins,9),
     {life:aquaticVisit({salt:7315,interval:292,chance:.42,group:2,night:.25,passage:72}),
       alternates:[dolphin,dolphin,dolphin,dolphin,dolphin,shark,shark,whale]},
     visit(swimStrip('speckle',108,46,5,132),7316,117,.62,21,[90,166,710,247],reef,3),
@@ -5706,10 +5794,10 @@ function sunkenSanctuary(){
     {...visit(swimStrip('shoreCrab',78,51,5,137),7318,131,.74,14,[400,376,603,376],
       'M427 336H549L565 371L554 389H442Z',1,.89),sideways:true,bed:[376,388,375,366]},
 
-    visit(swimStrip('shoal',72,28,8,107),7183,86,.96,18,[102,92,719,192],ruins,9),
     visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[111,206,702,272],reef,5),
     visit(swimStrip('reefFish',64,49,8,164),7185,132,.8,15,[99,235,684,284],reef,4),
-    visit(swimStrip('turtle',176,100,8,280),7200,251,.58,85,[51,117,758,193],channel),
+    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[33,120,776,184],
+      'M106 67L665 67L653 105L671 132L683 174L649 209L588 247H168L128 203L112 160Z'),glide:true},
     visit(swimStrip('ray',176,74,8,208),7245,212,.53,71,[56,147,753,240],channel),
     visit(swimStrip('jelly',90,100,10,203),7249,188,.66,24,[112,128,730,237],channel,3,1),
     visit(swimStrip('seahorse',44,62,8,194),7251,144,.68,11,[524,299,678,327],
