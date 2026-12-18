@@ -103,6 +103,12 @@ export const horseCells={
     [[335,869,286,130],[641,871,276,128],[938,868,278,131],[1238,867,280,132]],
   ],
 }
+// Detail profiles share row 62 at the hoof and 51 pixels of standing
+// height. Grazing bodies span 50 pixels of the same 64-pixel cell.
+export function horseDetailSize(coat,span,turn){
+  const height=coat==='bay'?171/250:coat==='chestnut'?190/250:109/171
+  return span*(turn?height*64/51:1.17)
+}
 let pastureMasks
 export function paintHorses(c,art,s,near){
   const a=meadowHorses.sample(s.seed,s.seconds)
@@ -142,11 +148,23 @@ export function paintHorses(c,art,s,near){
     c.ellipse(-span*.04,0,span*(.44-.22*arc),span*.05,-.04,0,Math.PI*2)
     c.fill()
 
-    if(arc>.12 || (!light && lower>.55)){
+    if(arc>0 || (!light && lower>0)){
       const row=light?2:coat==='bay'?0:1
-      const frame=arc>.12?4*arc:5.5+.5*Math.sin(beat*1.15)
-      const size=span*(arc>.12?.91:1.17)
-      blendPoses(c,frame,7,(g,j)=>g.drawImage(art.details,j*64,row*64,64,64,-size/2,-size*62/64,size,size))
+      const size=horseDetailSize(coat,span,arc>0)
+      const detail=(g,j)=>g.drawImage(art.details,j*64,row*64,64,64,-size/2,-size*62/64,size,size)
+      // Ease through the registered profile before the narrower quarter
+      // views. Only the frontal pose is mirrored across the midpoint.
+      const mix=arc>0?5*arc:lower
+      if(mix<1){
+        const [sx,sy,sw,sh]=horseCells[coat][0][0]
+        blendPoses(c,mix,2,(g,j)=>{
+          if(j)detail(g,arc>0?0:5)
+          else g.drawImage(art[coat],sx,sy,sw,sh,-sw*scale/2,-sh*scale,sw*scale,sh*scale)
+        })
+      }else{
+        const frame=arc>0?mix-1:5.5+.5*Math.sin(beat*1.15)
+        blendPoses(c,frame,7,detail)
+      }
       c.restore()
       return
     }
@@ -159,7 +177,7 @@ export function paintHorses(c,art,s,near){
     const stride=run*(follower?.92:1)/(gait==='trot'?7:11)
     // Drive the foot cycle by distance, including acceleration and braking.
     // A short sub-frame correction keeps the loaded foot over its print.
-    let phase=(turned?run-trackX:trackX)/stride*cells.length
+    let phase=(turned?run-trackX:trackX)/stride*cells.length+(follower?2.35:0)
     if(!moving){
       if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
       else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))

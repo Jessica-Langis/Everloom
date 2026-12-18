@@ -75,7 +75,9 @@ export function aquaticSchool(art,profile){
       const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
       const forage=visit.linger && !profile.glide?size*.24*window**6:0
       let y=y0+(y1-y0)*z+forage+pulse
-      const scale=size/frames[0][2]*(.65+.32*z+.08*Math.sin(angle))
+      // A flipper stroke changes pitch, not shell size or opacity.
+      const distance=sheet==='turtle'?depth:z
+      const scale=size/frames[0][2]*(.65+.32*distance+.08*Math.sin(angle))
       if(profile.bed){
         const p=Math.max(0,Math.min(2.999,3*(x-x0)/span)),j=Math.floor(p)
         y=profile.bed[j]+(profile.bed[j+1]-profile.bed[j])*(p-j)-scale*(frames[0][3]/2-1)
@@ -87,10 +89,12 @@ export function aquaticSchool(art,profile){
       if(sheet==='dolphin')c.rotate(.075*Math.sin(elapsed*7.14+angle))
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
-      c.globalAlpha=(.6+.36*z-conceal)*(profile.haze??1)
+      c.globalAlpha=(.6+.36*distance-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
+      // Return through the intermediate flipper poses before the next stroke.
+      const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
       // Bottom dwellers slow their limb cycle while resting on the shelf.
-      const time=(profile.bed?progress*(visit.end-visit.start)*1000+(sheet==='octopus'?elapsed*110:0):ms)%clip.duration
+      const time=(profile.bed?progress*(visit.end-visit.start)*1000+(sheet==='octopus'?elapsed*110:0):sheet==='turtle'?(7-Math.abs(7-stroke))*frames[0][6]:ms)%clip.duration
       const step=frames[0][6],f=(time%step)/step
       // Premultiplied mixing keeps the silhouette opaque through a beat.
       // Small schooling fish use the native cells without a scratch pass.
@@ -110,11 +114,11 @@ export function aquaticSchool(art,profile){
           c.restore()
           last=dy
         }
-      }else if(size>20 && f>.5){
+      }else if(size>20 && (sheet==='turtle'||f>.5)){
         const unit=frames[0][2]*scale/40
         c.scale(unit,unit)
         c.translate(0,32)
-        blendPoses(c,Math.floor(time/step)+2*f-1,frames.length,
+        blendPoses(c,sheet==='turtle'?time/step:Math.floor(time/step)+2*f-1,frames.length,
           (g,j)=>clip.draw(g,j*step,0,-32,40/frames[0][2]))
       }else clip.draw(c,time,0,0,scale)
       c.restore()
@@ -123,14 +127,33 @@ export function aquaticSchool(art,profile){
   }
 }
 
-// Render from a transparent cutout. Base paintings must contain a clean
-// plate behind each moving plant. Origins are the lower stem attachments.
-function waterPlant(art,[sheet,x,y,w,h,flex],surface){
+// Fixed foreground stems come directly from the registered bed. Moving
+// cutouts already have their alpha refined by prepare.py --mattes.
+function reefStems(image,box){
+  const layer=document.createElement('canvas')
+  const [x,y,w,h]=box
+  layer.width=w
+  layer.height=h
+  const g=layer.getContext('2d')
+  g.drawImage(image,x,y,w,h,0,0,w,h)
+  const pixels=g.getImageData(0,0,w,h),data=pixels.data
+  for(let i=0;i<data.length;i+=4){
+    if(!data[i+3])continue
+    const r=data[i],green=data[i+1],b=data[i+2]
+    const pigment=Math.min(green-b-5,green-r+12)
+    data[i+3]*=rampCoast(pigment/20)
+  }
+  g.putImageData(pixels,0,0)
+  return layer
+}
+
+function waterPlant(art,[sheet,x,y,w,h,flex],surface,marine){
   const image=art[sheet],bands=8
-  const reach=flex*(1-.45*(y-surface)/(450-surface))
+  const blade=sheet==='kelpTip'||sheet==='kelpLeaf'||sheet==='reefGrass'
+  const reach=flex*(blade?1.4:1)*(1-.45*(y-surface)/(450-surface))
   return (c,t,current)=>{
     const phase=x*.14+y*.17
-    const sway=reach*(current+.38*Math.sin(.89*t+phase))
+    const sway=reach*(current+.38*Math.sin((marine?.72+.24*Math.sin(phase):.89)*t+phase))
     // Left and right leaf tips move independently, sharing one rooted base.
     const split=sheet==='springReeds'||sheet==='springRushes'||sheet==='reefGrass'
     const sections=split?2:1
@@ -207,7 +230,15 @@ export function aquaticPainter(c,art,water,view){
   const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
   const bed=art[view.art]
   const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
-  const foliage=plants.map(p=>waterPlant(art,p,surface))
+  const foliage=plants.map(p=>waterPlant(art,p,surface,marine))
+  const distant=plants.findIndex(p=>p[0]==='kelpTip')
+  const turtle=schools.findIndex(p=>p.sheet==='turtle')
+  // Restore only the painted stems over the channel, leaving open water
+  // between individual leaves. Keep this pass registered with the bed.
+  const stems=marine?[[62,75,162,150],[650,68,98,148]].map(([x,y,w,h])=>{
+    const sx=bed.width/800,sy=bed.height/450
+    return [reefStems(bed,[x*sx,y*sy,Math.round(w*sx),Math.round(h*sy)]),x,y,w,h]
+  }):[]
   const shoals=schools.map(p=>aquaticSchool(art,p))
   const pool=new Path2D()
   pool.rect(0,surface,800,450-surface)
@@ -268,10 +299,13 @@ export function aquaticPainter(c,art,water,view){
     }
     c.save()
     c.clip(pool)
-    for(const paint of shoals)paint(c,s,flow)
-    if(remaining){c.save();c.translate(-2*remaining,-1.5*remaining)}
-    for(const paint of foliage)paint(c,t,flow)
-    if(remaining)c.restore()
+    for(let i=0;i<shoals.length;i++){
+      if(i===turtle && distant>=0)foliage[distant](c,t,flow)
+      shoals[i](c,s,flow)
+    }
+    for(const patch of stems)c.drawImage(...patch)
+    for(let i=0;i<foliage.length;i++)if(i!==distant||turtle<0)foliage[i](c,t,flow)
+
     c.fillStyle=depths
     c.fillRect(0,surface,800,450-surface)
     if(light>.002){

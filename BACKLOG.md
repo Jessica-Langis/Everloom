@@ -1,6 +1,22 @@
 # Future scope and backlog
 
-## Assignment 7A owner review, deferrals and artwork requests
+## Assignment 7B review and outstanding artwork
+
+Check the near and distant pasture pivots, herd exits, hare readability, turtle passes in both directions and rooted kelp on the owner's display. Check the quiet stretches in both panorama halves as well as the overview. The ground cover is a procedural silhouette. All six moving marine cutouts now use offline pigment masks. Check the left and right stalks, crossing speeds, and the new close-up passes before commissioning replacements. Both need visual acceptance.
+
+### Prioritized artwork list
+
+Supply consistent painterly scale, transparent edges and registered foot or body anchors across each sequence.
+
+1. **P0 • Horses.** Matching bay, chestnut and palomino walk-to-halt, head lowering and raising, quarter turns through frontal stance and return to profile. Include palomino and grey grazing profiles. The small detail atlas and walk sheets have different proportions.
+2. **P0 • Marine layers, only if residual artifacts remain.** Clean transparent left kelp, central kelp, reef grass, coral fan, anemone and arch algae with root points and matching clean background plates. Include a separate foreground stalk mask and a turtle banking sequence through a three-quarter view for visible turns.
+3. **P0 • Terrain.** Registered foreground mattes for grove-edge, east-woods and meadow route ends, including grass tufts, branches, rocks and tree trunks.
+4. **P1 • Ground motion.** Side-view deer trot and bound, fox trot, pounce and curled rest, and a compact running hare cycle readable at panorama scale.
+5. **P1 • Coast and woodland birds.** Transparent gull glide, flap, soar, landing, standing and preening sequences, plus raptor underside, three-quarter soar and woodland perch poses.
+6. **P1 • Waterways.** Swimming and dabbling mallard, goose and swan cycles plus isolated otter and beaver passes.
+7. **P2 • Offshore.** Distant whale breach and fluke, surface seal and dolphin sequences. Include registered waterlines.
+
+## Historical 7A review and deferrals (superseded by 7B)
 
 **Run record.**
 
@@ -37,18 +53,6 @@ All counts, chances, stays, speeds and the perspective curve are provisional.
   - pre-warm cels in idle slices;
   - lower `maxAnimals` at overview scale;
   - drop grass strips at overview scale.
-
-**Consolidated artwork request list.** Imported this round: only `art/flight/flight.webp`, from "Medieval Bird Flight Sprite Sheet.png". Requested, all as transparent cut-outs on the existing painterly style, side views, consistent scale per sheet:
-
-1. **Gulls (P0 for coast).** Glide, flap, soar and land, plus standing and preening. The library's "Seabird Animation Sheet: Gulls and Heron" has a baked-in dark water background, so it cannot be used without hand matting. A cut-out export would enable gulls travelling between cliffs and water, which is the main missing coastal behaviour.
-2. **Swimming waterfowl.** Mallard, goose and swan swimming and dabbling. The "Wetland Wildlife Animation Sprite Sheet" has the poses (including otter and beaver), but its backgrounds are not cut out.
-3. **Deer side-view trot or bound.** Bursts currently reuse the walk cycle faster.
-4. **Fox side-view trot and pounce,** plus a lying or curled pose.
-5. **Hare at distance.** A simplified small-scale run silhouette would read better than reduced detail poses.
-6. **Raptor soaring from below or three-quarter,** and a perched pose for woodland edges. The flight-sheet hawk is a side view only.
-7. **Distant whale breach and fluke,** and seals or dolphins on the surface for the open sea.
-8. **Grazing palomino and grey horses** in the same side view as the bay grazing cells.
-9. **Tree-edge occlusion masks** for the panorama's grove-edge and east-woods treelines.
 
 ## Assignment 6C owner review and deferrals (→ 6D)
 
