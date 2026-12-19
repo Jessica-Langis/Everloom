@@ -11417,6 +11417,18 @@ function inhabitant(id,district,variant,occupation,speed,routine='day',seasons=1
     household:null,generation:0})
 }
 const population=[
+  inhabitant('freight','panorama','wagon','merchant',4,'trade'),
+  inhabitant('courier','panorama','rider','rider',7,'trade'),
+  inhabitant('packtrain','panorama','pack','merchant',3,'trade'),
+  inhabitant('field','panorama','hoe','farmer',0,'work',7),
+  inhabitant('pasture','panorama','flock','shepherd',1.4,'herd',7),
+  inhabitant('produce','panorama','basket','farmwife',2.6,'day',7),
+  inhabitant('stall','kingdom','market','merchant',0,'work'),
+  inhabitant('workshop','kingdom','hammer','carpenter',0,'work'),
+  inhabitant('orchard','kingdom','garden','gardener',0,'work',7),
+  inhabitant('square','kingdom','play','child',5,'play',7),
+  inhabitant('seat','kingdom','bench','elder',0,'work'),
+  inhabitant('tent','tournament','rake','groundskeeper',0,'work',7),
   inhabitant('west-road','panorama','stroll','villager',3),
   inhabitant('bridge','kingdom','walk','villager',5),
   inhabitant('lane','kingdom','stroll','villager',3),
@@ -11427,8 +11439,15 @@ const population=[
 
 const budgets={panorama:5,kingdom:7,tournament:12,coast:1,homestead:1}
 // Closed walkable corridors in painting units [x, ground, adult height].
-// The last optional fields delimit the foreground opening at each end.
+const causeway=[[934,263,4.5],[978,257,4.5],[1009,247,4.5],[1030,245,4.5],[1057,249,4.5],[1098,259,4.5]]
 const routes={
+  freight:causeway,courier:causeway,packtrain:causeway,
+  field:[[1283,165,4]],
+  pasture:[[1076,223,4.5],[1094,228,4.6],[1116,233,4.8]],
+  produce:[[827,215,5],[858,215,5],[885,213,5],[913,213,5]],
+  stall:[[181,225,7]],workshop:[[648,286,10]],orchard:[[93,225,7]],
+  square:[[113,224,4.5],[128,224,4.5]],seat:[[161,224,6]],
+  tent:[[169,310,17]],
   'west-road':[[768,257,6],[782,247,5.6],[806,240,5]],
   bridge:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],
   lane:[[97,229,7],[126,228,7],[151,229,7],[174,226,6]],
@@ -11461,13 +11480,44 @@ for(const p of population){
   byDistrict.get(p.district).push({p,salt,path:routeData(routes[p.id])})
 }
 
+// Stationary tools stay registered to the bench or soil throughout a stroke.
+function work({p,path,salt},s,hour,season){
+  const period=100+Math.floor(skyHash(salt,7)*90)
+  const t=(s.seconds+skyHash(s.seed,salt)*period)%period
+  const duration=period*(p.id==='tent'?.19:p.id==='seat'?.41:.68)
+  if(t>=duration || hour>17.5+skyHash(salt,4))return
+  let animation=p.variant
+  if(p.id==='field')animation=['sow','hoe','reap'][season]
+  if(p.id==='orchard' && season===1)animation='water'
+  if(p.id==='stall' && hour>9 && t>24 && t<duration-10)animation='sale'
+  const n=peopleCells[animation].length
+  const rate=animation==='hammer'?3.7:animation==='bench'?.24:1.45
+  const beat=(t*rate)%(2*n+4)
+  const pose=Math.max(0,Math.min(beat,2*(n-1)-beat))
+  return {...path[0],animation,activity:animation==='sale'?'converse':animation==='bench'?'rest':'work',
+    phase:pose,destination:path[0],opacity:ease(Math.min(t,duration-t)/3)}
+}
+
 function journey({p,path,salt},s,hour){
+  if(p.routine==='trade'){
+    // One booking per crossing, including the approaches. The same booking
+    // is visible through either panorama crop.
+    const slot=Math.floor(s.seconds/121),t=s.seconds%121
+    const roll=skyHash(s.seed,slot+341)
+    if(p.id!==(roll<.18?'courier':roll<.62?'freight':'packtrain'))return
+    const d=t*p.speed,length=path.at(-1).length
+    if(d>=length)return
+    const left=skyHash(s.seed,slot+761)<.5
+    return {...along(path,left?length-d:d),left,activity:'travel',animation:p.variant,
+      phase:t*(p.id==='courier'?5:3),destination:left?path[0]:path.at(-1),
+      opacity:ease(Math.min(d,length-d)/11)}
+  }
   const length=path.at(-1).length,travel=length/p.speed
   const period=Math.ceil(travel*2+32+skyHash(salt,3)*49)
   const clock=s.seconds+skyHash(s.seed,salt)*period
   const visit=Math.floor(clock/period),t=clock-visit*period
   const dice=i=>skyHash(s.seed^salt,visit*7+i)
-  const pause=5+dice(1)*12,stop=travel*(.38+.28*dice(2))
+  const pause=p.routine==='play'?0:5+dice(1)*12,stop=travel*(.38+.28*dice(2))
   if(t>=travel+pause || dice(3)>(p.routine==='occasional'?(s.roof?.035:.11):.88))return
   const departure=hour-t/600
   const reverse=departure>16 || (departure>10 && dice(4)<.5)
@@ -11504,13 +11554,15 @@ function inhabitants(view,s,left=0,right=1350){
     const exposure=ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
-    const a=journey(entry,s,hour)
+    if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
+    const a=p.routine==='work'?work(entry,s,hour,Math.floor(phase*4)):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure
     a.person=p
     a.frame=Math.floor(a.phase)%peopleCells[a.animation].length
+    if(p.variant==='play' && a.frame===1)a.y-=.35
     actors.push(a)
-    if(actors.length>=budgets[district])break
+    if(actors.length>=Math.ceil(budgets[district]*(policy.occupied?policy.density:1)))break
   }
   return actors.sort((a,b)=>a.y-b.y)
 }

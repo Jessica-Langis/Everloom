@@ -33,3 +33,12 @@ for(const id of ['kingdom','overview','coast','homestead']){
   assert.ok(seen.has('walk')&&seen.has('rest'),id)
 }
 assert.ok(routes.bridge.every(([x,y])=>x>=425&&x<=586&&y<=251))
+for(const [phase,expected] of [[.1,'sow'],[.35,'hoe'],[.65,'reap'],[.9,null]]){
+  const crops=new Set()
+  for(let t=0;t<400;t+=5){
+    const actors=sample('overview',t,{plants:[{phase}]})
+    assert.ok(actors.filter(a=>a.person.routine==='trade').length<=1)
+    for(const a of actors)if(a.person.id==='field')crops.add(a.animation)
+  }
+  assert.deepEqual([...crops],expected?[expected]:[])
+}
