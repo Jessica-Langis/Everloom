@@ -32,4 +32,4 @@ The owner approved [The Sheltered Fold with selected coastal additions](GEOGRAPH
 
 See [Living Kingdom](ARCHITECTURE.md#living-kingdom--assignment-8) and the [human artwork ledger](art/people/README.md) for population rules, fair timing, source checksums and extraction. Run `node --test engine/population.test.mjs` for the targeted population checks.
 
-See [Assignment 9A structural history and the reserved 9B lifecycle](ARCHITECTURE.md#assignment-9a--structural-history-and-9b-contract) and the [architectural artwork inventory](art/ARCHITECTURE.md).
+See [Assignment 9B settlement histories](ARCHITECTURE.md#assignment-9b--settlement-histories), [Assignment 9A structural history](ARCHITECTURE.md#assignment-9a--structural-history-and-9b-contract) and the [architectural artwork inventory](art/ARCHITECTURE.md).

@@ -1,4 +1,5 @@
 import {structuralHistory,validStructures} from './structures.mjs'
+import {createSettlements,stepSettlements,validSettlements,reconcile,settlementEras} from './settlements.mjs'
 import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
@@ -13,7 +14,14 @@ export const historyRates=[0,.25,1,5,30]
 const domains=['environment','architecture','civilization']
 function migrate(data){
   const clocks=Object.fromEntries(domains.map(key=>[key,{elapsed:data.age,rate:1}]))
-  return {...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR))}
+  return withHistory({...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR))})
+}
+// Settlement history lives with the civilization clock, so a world saved by
+// 9A (which has no history) starts one at its current civilization time.
+function withHistory(world){
+  const c=world.clocks.civilization
+  if(c.history)return world
+  return {...world,clocks:{...world.clocks,civilization:{...c,history:createSettlements(world.seed,c.elapsed)}}}
 }
 export function changeRate(world,now,key,rate){
   if(!domains.includes(key)||!historyRates.includes(rate))throw RangeError('Invalid history rate')
@@ -27,18 +35,32 @@ export function createWorld(now, seed) {
   return migrate({seed,age:0,through:now})
 }
 
-export function advance(world, now) {
+export function advance(world, now, trace) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
   if (now <= world.through) return world
-  if(!world.clocks)world=migrate(world)
+  world=withHistory(world.clocks?world:migrate(world))
   const dt=now-world.through
   const clocks={...world.clocks}
   for(const key of domains){
     const c=clocks[key]
     if(c.rate)clocks[key]={...c,elapsed:c.elapsed+dt*c.rate}
   }
-  const hour=Math.floor(clocks.architecture.elapsed/HOUR)
-  const structures=world.structures.hour===hour?world.structures:structuralHistory(world.seed,hour,world.structures)
+  const {seed}=world,civ=clocks.civilization
+  // Settlement transitions happen at their own civilization times. Map each
+  // to the architecture hour reached then, so occupancy changes and damage
+  // reach structures in order rather than all at the end of an absence.
+  const {state,log}=stepSettlements(seed,world.clocks.civilization.history,civ.elapsed,trace?Infinity:undefined)
+  clocks.civilization={...civ,history:state}
+  if(trace)trace.push(...log)
+  const arch=world.clocks.architecture,last=Math.floor(clocks.architecture.elapsed/HOUR)
+  let structures=world.structures
+  for(const entry of log){
+    const wall=world.clocks.civilization.rate?Math.min(dt,Math.max(0,(entry.at-world.clocks.civilization.elapsed)/world.clocks.civilization.rate)):dt
+    const hour=Math.min(last,Math.max(structures.hour,Math.floor((arch.elapsed+wall*arch.rate)/HOUR)))
+    structures=structuralHistory(seed,hour,structures)
+    structures=reconcile({seed,structures},entry).structures
+  }
+  structures=structures.hour===last?structures:structuralHistory(seed,last,structures)
   return {...world,age:world.age+dt,through:now,clocks,structures}
 }
 
@@ -62,6 +84,7 @@ export function observe(world) {
     roof: cottage?cottage.roof.condition<=.4:age >= (168 + seed % 72) * HOUR
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
+  scene.eras=settlementEras(world.clocks?.civilization.history)
   scene.environment=environmentAt(scene)
   scene.sky=nightSky(scene)
   // Assignment 5 optional sky envelopes, from the weather actually present.
@@ -85,8 +108,8 @@ export function recover(primary, backup) {
       if(!domains.every(key=>{
         const c=data.clocks?.[key]
         return historyRates.includes(c?.rate)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age
-      })||!validStructures(data.structures,Math.floor(data.clocks.architecture.elapsed/HOUR)))continue
-      return {status,world:data}
+      })||(data.clocks.civilization.history&&!validSettlements(data.clocks.civilization.history,data.seed))||!validStructures(data.structures,Math.floor(data.clocks.architecture.elapsed/HOUR)))continue
+      return {status,world:withHistory(data)}
     } catch { continue }
   }
   return {status:'damaged'}

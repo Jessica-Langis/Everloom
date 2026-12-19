@@ -27,6 +27,9 @@ svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:non
 #time summary{cursor:pointer;padding:5px 7px;color:#f1dbac}
 #time[open]{flex-basis:100%;display:block}
 #time label{display:inline-block;margin:2px 5px}
+#projection:empty{display:none}#projection{white-space:pre-line;text-align:left;max-width:64ch;margin:4px auto}
+#caption{position:fixed;left:2%;bottom:2%;margin:0;font:12px system-ui;color:#f4e6c8b3;text-shadow:0 1px 3px #000;pointer-events:none}
+#caption:empty{display:none}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
@@ -47,10 +50,15 @@ svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:non
 <details id="time"><summary>Time &amp; History</summary>
 <label>Environment <select id="environment"></select></label>
 <label>Architecture <select id="architecture"></select></label>
+<label>Preview <select id="horizon"><option value="90">3 months</option><option value="365">1 year</option><option value="1825">5 years</option><option value="3650">10 years</option></select></label>
+<button id="preview">Preview history</button>
+<label><input type="checkbox" id="chronicle"> Show history while observing</label>
+<div id="projection" role="status"></div>
 </details>
 <button id="sound" aria-pressed="false">Sound off</button>
 <button id="export">Save a copy</button>
 <output></output>
 </div>
 </nav>
+<p id="caption" aria-live="off"></p>
 <script type="module" src="main.mjs"></script></html>

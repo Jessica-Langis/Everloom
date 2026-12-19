@@ -2,6 +2,7 @@ import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
 import {advance,createWorld,observe,historyRates,changeRate} from './world.mjs'
+import {previewHistory,chronicle,settlementFor} from './settlements.mjs'
 import {director} from './director.mjs'
 import {views} from './destinations.mjs'
 import {navigation,composeTrip,compositions,observationLens} from './navigation.mjs'
@@ -12,7 +13,7 @@ const nav=document.querySelector('nav')
 const loading=document.querySelector('#loading')
 const byId=id=>document.getElementById(id)
 const observer=director()
-let world,db,storage='',offline='',hideTimer
+let world,db,storage='',offline='',hideTimer,showHistory=false,captionAt=0
 
 let requestAngle=false,capturePending=false,arrivedAt=null
 const lensFor=observationLens()
@@ -95,6 +96,22 @@ function enableControls(){
       if(!db)world=changeRate(world,Date.now(),key,rate)
       reveal()
     }
+  }
+  // Historical Preview runs on a copy of the world and never saves.
+  byId('preview').onclick=()=>{
+    const days=Number(byId('horizon').value),p=previewHistory(advance(world,Date.now()),days,advance)
+    byId('projection').textContent=Object.entries(p.units).map(([id,u])=>{
+      const steps=p.log.filter(e=>e.id===id).map(e=>e.era+' d'+Math.ceil((e.at-p.start)/864e5))
+      return u.name+': '+(steps.join(' → ')||'no change')+' · '+Math.round(u.condition*100)+'% sound'
+    }).join('\n')
+    scheduleHide()
+  }
+  try{showHistory=localStorage.getItem('everloom.chronicle')==='on'}catch{}
+  byId('chronicle').checked=showHistory
+  byId('chronicle').onchange=()=>{
+    showHistory=byId('chronicle').checked
+    try{localStorage.setItem('everloom.chronicle',showHistory?'on':'off')}catch{}
+    scheduleHide()
   }
   const style=byId('style')
   try{observer.style=localStorage.getItem('everloom.observation')}catch{}
@@ -196,7 +213,7 @@ async function start(){
     previous=ms
     const current=advance(world,Date.now())
     // Retain hourly results between checkpoints, even in session-only mode.
-    if(current.structures!==world.structures)world=current
+    if(current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
     const scene=observe(current)
     scene.borders=borders
     const prior=observer.target
@@ -217,6 +234,12 @@ async function start(){
       diagnostics.record(ms,depth,performance.now()-begin)
     }else draw(depth,scene)
     listen(depth,scene)
+    if(ms-captionAt>1000){
+      captionAt=ms
+      const id=settled&&observer.automatic&&showHistory?settlementFor(views[depth]):undefined
+      const c=id&&chronicle(current.clocks.civilization.history,id)
+      byId('caption').textContent=c?c.name+' · '+c.era+(c.generation>1?' · generation '+c.generation:'')+' — '+c.cause:''
+    }
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
     frame=requestAnimationFrame(tick)
   }

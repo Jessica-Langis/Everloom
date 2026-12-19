@@ -172,7 +172,7 @@ export function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
   for(const {x,y,w,tile} of smokeCover(image,place)){
     if(x+w>=left && x<=right)c.drawImage(tile,x,y)
   }
-  if(civilization(place)?.occupied){
+  if(civilization(place,s.eras?.[place])?.occupied){
     const weather=s.environment?.valley??s
     const wind=weather.wind??front.strength
     const wet=Math.min(1,(weather.rain??0)+(weather.snow??0)*.5)

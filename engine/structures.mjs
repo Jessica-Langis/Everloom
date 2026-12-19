@@ -156,7 +156,16 @@ export function structuralHistory(seed,hour,previous){
 // Call on an advanced world, inside the same transaction as a future policy
 // decision. No autonomous era transitions or human events in this module.
 export function intervene(world,id,action){
+  return interveneAll(world,[[id,action]])
+}
+// Apply several interventions to one copy of the history, in order. Each is
+// validated as in a single call; a failure leaves the original untouched.
+export function interveneAll(world,list){
   const history=structuredClone(world.structures)
+  for(const [id,action] of list)apply(history,world.seed,id,action)
+  return {...world,structures:history}
+}
+function apply(history,seed,id,action){
   if(!Object.hasOwn(registry,id))throw RangeError('Unknown structure')
   const b=history.buildings[id],h=history.hour
   const {part,kind,amount,hours}=action
@@ -183,9 +192,8 @@ export function intervene(world,id,action){
     }
     note(c,h,kind,policy?Number(b.occupied)*b.resources:amount)
     c.base={hour:h,condition:c.condition,damage:c.damage,maintenance:c.maintenance,repair:c.repair,
-      use:c.exposure.use,vacant:c.exposure.vacant,dose:dose(c,c.exposure,h,b,sensitivity(world.seed,id+name))}
+      use:c.exposure.use,vacant:c.exposure.vacant,dose:dose(c,c.exposure,h,b,sensitivity(seed,id+name))}
   }
-  return {...world,structures:history}
 }
 
 export function validStructures(s,hour){

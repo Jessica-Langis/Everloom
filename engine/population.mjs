@@ -12,27 +12,43 @@ export function humanDistrict(view){
   return view && !view.water ? districts.get(view.id) : undefined
 }
 
-export const eras=['prosperity','unrest','raid','fall','abandonment','return','restoration','renaissance']
+export const eras=['prosperity','unrest','raid','fall','abandonment','rediscovery','return','restoration','renaissance']
 export const historicalArt={
   raid:['raiders','mounted raiders'],fall:['displaced families','refugee carts'],
   return:['returning settlers'],restoration:['repair crew','mason']
 }
-// No transition clock. Future history can supply policies by settlement.
+// Policy by era. Settlement history (settlements.mjs) selects the era; this
+// table only says what ordinary activity each era permits. 'resources' is the
+// upkeep level handed to structural maintenance.
 const thriving=Object.freeze({era:'prosperity',occupied:true,density:1,occupations:null,
   migration:false,trade:true,festivals:true,maintenance:true,construction:false,
-  reclamation:false,deterioration:false,repair:false})
+  reclamation:false,deterioration:false,repair:false,resources:1})
 const empty=Object.freeze({...thriving,era:'abandonment',occupied:false,density:0,
-  occupations:['visitor'],trade:false,festivals:false,maintenance:false,reclamation:true,deterioration:true})
-export function civilization(district){
+  occupations:['visitor'],trade:false,festivals:false,maintenance:false,reclamation:true,deterioration:true,resources:0})
+const era=(name,o)=>Object.freeze({...thriving,era:name,...o})
+export const policies=Object.freeze({
+  prosperity:thriving,
+  unrest:era('unrest',{density:.9,festivals:false,resources:.8}),
+  raid:era('raid',{density:.4,trade:false,festivals:false,maintenance:false,resources:.2,deterioration:true}),
+  fall:era('fall',{density:.3,trade:false,festivals:false,maintenance:false,migration:true,resources:.1,deterioration:true}),
+  abandonment:empty,
+  rediscovery:era('rediscovery',{...empty,era:'rediscovery'}),
+  return:era('return',{density:.5,festivals:false,migration:true,resources:.4}),
+  restoration:era('restoration',{density:.8,festivals:false,construction:true,repair:true,resources:.8}),
+  renaissance:era('renaissance',{construction:true,resources:1})
+})
+// Without a settlement history (legacy fixtures) the Homestead is abandoned.
+export function civilization(district,history){
   if(!districts.has(district) && district!=='panorama')return null
-  return district==='homestead'?empty:thriving
+  return history?policies[history]:district==='homestead'?empty:thriving
 }
+export const occupiedEras=eras.filter(name=>policies[name].occupied)
 
 // Stable IDs are independent of roster order, simulation date and viewpoint.
 function inhabitant(id,district,variant,occupation,speed,routine='day',seasons=15){
   if(!civilization(district))throw Error('Invalid district')
   return Object.freeze({id,district,type:speed?'traveler':'resident',variant,
-    home:'mill-village',occupation,speed,routine,seasons,eligible:['prosperity'],
+    home:'mill-village',occupation,speed,routine,seasons,eligible:occupiedEras,
     household:null,generation:0})
 }
 export const population=[
@@ -243,7 +259,7 @@ function performance({p,path,salt},event){
 }
 
 export function populationContext(view,s){
-  const district=humanDistrict(view),policy=civilization(district)
+  const district=humanDistrict(view),policy=civilization(district,s.eras?.[district])
   const hour=(lightOffset(s.seconds)+24)%24
   if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && policy.density<=0) || hour<6 || hour>19.5)return null
   const env=s.environment

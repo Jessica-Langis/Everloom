@@ -244,3 +244,5 @@ See [Living world inventory and development checkpoints](art/EXPANSION.md) for t
 - Refine transitions into paired and resting poses, independent tail and head movement, and rail masking. Review image-based cloth motion and smoke against the original references. Assess the wider master and the contrast of local lights during dusk.
 - Deferred destinations include Riverside Village, Royal Watermill, Royal Crossing, Mountain Falls, Royal Gardens and Ancient Sanctuary. Western Frontier is outside this release. Human activity, historical tournaments and settlement development remain deferred.
 - Prosperity is metadata only. Future Wilderness, Construction, Decline, Silence and Renewal artwork must retain geographic anchors. Era selection must remain independent of seasons, visible light and save age.
+
+- Director test "manual selection holds indefinitely and resumed visits cover all depths" (core.test.mjs) reaches nine of ten views in 500 ticks. Reproduced on untouched 8E and 9A. Needs separate investigation. Not changed in 9B.
