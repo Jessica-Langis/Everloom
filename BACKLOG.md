@@ -1,11 +1,16 @@
 # Future scope and backlog
 
-## 7D follow-up
+## 7E owner review and Claude dependencies
 
-- **Renderer (Codex):** The Homestead draws one hare from `hareLife`. Rabbit pairs and small families there need a companion draw path (second and third hare, juvenile scale) and a plan that carries member offsets. A rabbit atlas set was supplied for reference (adult rabbit, leveret, red fox pose and hare sheets, 7 PNGs, unpacked nowhere and not packaged). Check it for family and juvenile poses, and for fox alert, sniff, stand and trot poses, before commissioning anything.
-- **Panorama:** a fox-flees-rabbit or rabbit-alert interaction across zone engines; deer graze-walk steps; dedicated juvenile deer, leveret and fox sniffing cycles at panorama scale.
+Check rabbit spacing on reversals and offscreen exits, kits in the verge, fox readability through the closed gate at dusk, hillside scale, distant leverets and matching light across the panorama. Seed 5 at world second 3455 shows a clover family. At 128514.6 the fox tests a scent. Check changes between side and frontal artwork and the original digging pose.
+
+The paired hare courtship and boxing sheet stays in art/field/source.zip. Claude should supply a seasonal paired action with partner identities, synchronized phase, facing, shared ground anchor, contact spacing and entry/exit paths. No separate courtship timer was added. Homestead companions currently follow one track. Independent choices or persistent family identities need a planner contract. Gate investigation uses the 7D lane without a recorded scent target.
+
+## Remaining 7D follow-up
+
+- **Panorama:** cross-zone fox and rabbit interactions and dedicated juvenile deer art remain open. Review the original hillside group's ecological tracks separately if the older planner changes.
 - **Director:** recognize herd feeding, fox visits and hare families as holds only. A first attempt shifted pinned director scenarios and was reverted. It needs a probability-limited, tested pass.
-- **Everyday life:** butterfly, dragonfly and insect frequency; the inherited frozen-scene manual-resume test (test 47) remains failing on main and 7D.
+- **Everyday life:** review insect frequency separately from the 7E visibility changes. The inherited frozen-scene manual-resume test (test 47) remains failing on main and 7D.
 - **Owner TV review:** fox at the Homestead gate (sniff, second spot, retreat), rabbit retreat direction, staggered herd departures, hare pairs and families, finch and swallow variety.
 
 ## 7C visual correction review

@@ -228,7 +228,7 @@ export function paintNight(c,v,s,place,offset=0){
     if(pulse<.012)continue
     const px=x+118*(r(i+340)-.5)+12*sin(u)+5*sin(2.26*u)
     const py=y+59*(r(i+778)-.5)+6*sin(1.4*u)+2*sin(u*3.08)
-    const size=.56+.67*r(i+182)
+    const size=.62+.69*r(i+182)
     glow(px,py,10*size,10*size,'#b5f021',pulse*.35)
     glow(px,py,3*size,3*size,'#ffdf37',pulse*.89)
     mote(px,py,size,'#fffd9e',pulse)

@@ -8,6 +8,7 @@ import {paintNight,driftingClouds} from './moonlight.mjs'
 import {groundPainter} from './ground.mjs'
 import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
+import {yardRabbits,gateStamp} from './field-animals.mjs'
 import {foxPainter} from '../art/fox/paint.mjs'
 import {songbirdPainter} from '../art/bird/paint.mjs'
 import {livingPainter} from './canopy.mjs'
@@ -68,7 +69,7 @@ export function renderer(canvas,art) {
       c.restore()
     }:null)
   })
-  const state={paintFox:foxPainter(art.fox),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
+  const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
     traceVerge:(c,scene)=>traces(c,scene,'homestead','verge')}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)

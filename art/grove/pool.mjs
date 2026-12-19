@@ -66,7 +66,7 @@ export function pondActors(image,seed,t,sheet,dragonfly){
     const edge=1-smooth(Math.min(b.u,1-b.u)/.24)
     const y=664-134*fly+fly*16*Math.sin(t*4.4)+540*edge
     c.globalAlpha=.85
-    butterfly(c,image,x,y,21,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
+    butterfly(c,image,x,y,23,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
   }
   const a=poolLife.dragonfly.sample(seed,t)
   if(a)actors.dragonfly=c=>paintDragonfly(c,dragonfly,dragonflyPose(a))
