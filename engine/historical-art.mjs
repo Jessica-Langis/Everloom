@@ -27,6 +27,7 @@ place('village.one','door','entry',{panorama:[1429,323,7,14],kingdom:[198,453,9,
 place('village.one','foundation','wall',{panorama:[1411,336,14,5]})
 
 function material(kind,state){
+  if(kind==='road')return ({weathered:'track',inherited:'track',damaged:'rut',rebuilding:'gravel',restored:'paving'})[state]??'verge'
   if(kind==='fort')return ({neglected:'lichen',damaged:'breach',ruined:'foliage'})[state]??material('wall',state)
   if(kind==='gate')return ({closed:'portcullis',damaged:'gateBreach',ruined:'gateMoss'})[state]
   const worn=state==='neglected'||state==='inherited'
@@ -84,3 +85,32 @@ place('keep.garden','terrace','fort',{kingdom:[977,308,65,19,0,-10],tournament:[
 // Only the Tournament plate has an unambiguous frontal opening.
 place('keep.gate','doors','gate',{tournament:[1450,221,38,30]})
 place('keep.gate','arch','fort',{tournament:[1444,209,46,10]})
+
+place('fold.mill','roof','roof',{panorama:[374,347,20,16,-14,2],coast:[413,364,43,34,-32,2]})
+place('fold.mill','masonry','wall',{panorama:[357,369,17,11],coast:[384,405,37,14]})
+place('valley.mill','roof','roof',{kingdom:[1498,350,54,44,43,8],tournament:[308,414,32,22,-21]})
+place('valley.mill','masonry','wall',{kingdom:[1439,425,32,32],tournament:[282,441,16,25]})
+place('valley.mill','chimney','flue',{kingdom:[1556,330,23,32],tournament:[373,391,6,17]})
+place('valley.mill','windows','pane',{kingdom:[1474,382,22,25],tournament:[307,441,7,11]})
+place('valley.mill','door','entry',{tournament:[299,462,10,14]})
+place('valley.windmill','masonry','fort',{panorama:[2105,226,18,8]})
+place('fold.crossing','parapet','wall',{panorama:[327,383,34,4],coast:[344,440,62,9,0,12]})
+place('fold.crossing','arch','fort',{panorama:[364,394,12,7],coast:[298,451,32,10,0,-7]})
+place('valley.crossing','parapet','wall',{panorama:[1645,390,31,5],kingdom:[1079,508,62,9]})
+place('valley.crossing','arch','fort',{panorama:[1670,399,15,7],kingdom:[1080,521,42,11,0,8]})
+place('village.crossing','parapet','wall',{panorama:[1520,325,39,5],tournament:[525,436,55,5]})
+place('village.crossing','arch','fort',{panorama:[1512,335,13,8],tournament:[519,444,21,13]})
+place('fold.lane','surface','road',{panorama:[424,435,11,21,-15],coast:[467,519,18,48,-35]})
+
+// Called inside the existing unit-circle wheel transform, before bearings.
+export function rimWear(c,atlas,s,id){
+  const b=s?.buildings?.[id]
+  if(!atlas||!b)return
+  const {state,permanent}=visualState(b.components.wheel,b,s.settlements?.[ownerOf(id)]?.generation)
+  if(state==='original'&&!permanent)return
+  const key=material('beam',permanent?'ruined':state)
+  c.save()
+  c.globalAlpha*=.78
+  c.drawImage(atlas,...historyCells[key],-.34,-.98,.68,.16)
+  c.restore()
+}

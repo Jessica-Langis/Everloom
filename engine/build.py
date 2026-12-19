@@ -60,7 +60,7 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
     exports = {
         'grandstand.mjs':'paintBanksAt',
         'structures.mjs':'structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates',
-        'historical-art.mjs':'paintHistory',
+        'historical-art.mjs':'paintHistory,rimWear',
         'settlements.mjs':'ownerOf,catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife',
         'population.mjs':'paintPeople,civilization,eras,policies,humanDistrict',
         'sea-motion.mjs':'seaEnergy,shipMotion,shipPainter',

@@ -1,3 +1,4 @@
+import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
 import {civilization} from './population.mjs'
 import {mistBrush,crownAtlas} from './canopy.mjs'
@@ -54,7 +55,7 @@ export function spin(c,mill,angle,draw){
   draw(angle)
   c.restore()
 }
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
@@ -86,7 +87,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     patch(x-w-4,y-h,2*w+8,2*h+2,0,0)
     c.restore()
   }
-  hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
+  hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage,atlas)
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
   // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
@@ -96,13 +97,13 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    spin(c,s.life?.coast.mill??1,angle,a=>smallWheel(c,image,a,393,381,8,12,6))
+    spin(c,s.life?.coast.mill??1,angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill'))
     c.restore()
   }
   if(place==='tournament'){
     c.save()
     c.scale(800/image.width,450/image.height)
-    spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10))
+    spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10,atlas,s,'valley.mill'))
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -110,7 +111,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='kingdom'){
     c.save()
     c.scale(800/image.width,450/image.height)
-    spin(c,village,angle,a=>paintedWheel(c,image,a))
+    spin(c,village,angle,a=>paintedWheel(c,image,a,atlas,s))
     valleyBoughs(c,image,t,front)
     valleySeasons(c,leafGroups,s,front)
     c.restore()
@@ -339,7 +340,7 @@ function paddles(c,angle,x,y,rx,ry,depth,count){
   }
   c.restore()
 }
-function smallWheel(c,image,angle,x,y,rx,ry,depth){
+function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id){
   paddles(c,angle,x,y,rx,ry,depth,16)
   c.save()
   c.translate(x,y)
@@ -349,11 +350,12 @@ function smallWheel(c,image,angle,x,y,rx,ry,depth){
   c.clip()
   c.rotate(angle)
   c.drawImage(image,x-rx,y-ry,2*rx,2*ry,-1,-1,2,2)
+  rimWear(c,atlas,s,id)
   c.restore()
   c.drawImage(image,x-2,y-2,4,4,x-2,y-2,4,4)
 }
 const wheelParts=new WeakMap()
-function paintedWheel(c,image,angle){
+function paintedWheel(c,image,angle,atlas,s){
   let parts=wheelParts.get(image)
   if(!parts){
     const surface=()=>{
@@ -417,6 +419,7 @@ function paintedWheel(c,image,angle){
   c.scale(50,66)
   c.rotate(angle)
   c.drawImage(parts.rim,-1,-1,2,2)
+  rimWear(c,atlas,s,'valley.mill')
   c.restore()
   c.restore()
   c.save()

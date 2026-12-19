@@ -1,3 +1,4 @@
+import {paintHistory} from './historical-art.mjs'
 import {paintPeople} from './population.mjs'
 import {localMotes} from './atmosphere.mjs'
 import {waterWeather} from './water.mjs'
@@ -78,7 +79,7 @@ export function renderer(canvas,art) {
   const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater,grass[3])
   const paintHerd=herdPainter(art.doe)
   const textile=tapestryMotion(art.coast,paintWater)
-  const motion=coastMotion(art.fold,paintWater)
+  const motion=coastMotion(art.fold,paintWater,art.historyArt)
   let transition
   function landscape(index,scene){
     if(index===0){
@@ -108,6 +109,7 @@ export function renderer(canvas,art) {
       }
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
+      if(!scene.coastLayer)paintHistory(target,art.historyArt,'coast',scene)
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112),scene)
       if(!scene.coastLayer){
         target.save()

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createWorld,observe} from './world.mjs'
-import {paintHistory} from './historical-art.mjs'
+import {paintHistory,rimWear} from './historical-art.mjs'
 
 const scene=()=>observe(createWorld(0,17))
 function stamps(s,view='panorama',left=0,width=1350){
@@ -35,4 +35,15 @@ test('keep uses its own history and only closes the surveyed opening',()=>{
   s.life.tournament.closed=false
   s.settlements.keep.generation++
   for(const v of ['panorama','kingdom','tournament'])assert.ok(stamps(s,v).length)
+})
+test('infrastructure states resolve, moving wheel has its own independent patch',()=>{
+  const s=scene()
+  for(const b of Object.values(s.buildings))for(const c of Object.values(b.components))c.condition=.31
+  for(const v of ['coast','kingdom','tournament','panorama'])assert.ok(stamps(s,v).length)
+  let n=0
+  const c={save(){},restore(){},drawImage(){n++}}
+  rimWear(c,{},s,'fold.mill')
+  s.buildings['fold.mill'].components.wheel.condition=1
+  rimWear(c,{},s,'fold.mill')
+  assert.equal(n,1)
 })

@@ -1,3 +1,4 @@
+import {rimWear} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {mistBrush} from './canopy.mjs'
 import {coastalWeather} from '../study/weather.js'
@@ -6,7 +7,7 @@ import {plate} from '../study/layers.js'
 
 // All paths use the approved Fold's native 1672 x 941 coordinates.
 const tauCoast=Math.PI*2
-export function coastMotion(source,paintWater){
+export function coastMotion(source,paintWater,atlas){
   const {sin,cos,PI}=Math
   const path=s=>new Path2D(s)
   // Extract once, keeping the source texels and registration point.
@@ -133,7 +134,7 @@ export function coastMotion(source,paintWater){
   const wheelFace=new Path2D()
   wheelFace.ellipse(460,435,17.8,29,0,0,tauCoast)
   const paddles=path('M424 447 Q422 414 447 405 Q432 422 437 453Z')
-  let millShare=1
+  let millShare=1,millScene
   function mill(c,t){
     if(millShare<.999)millFace(c,0)
     if(millShare>.001){
@@ -153,6 +154,8 @@ export function coastMotion(source,paintWater){
     c.rotate(angle)
     c.scale(1/.61,1)
     c.drawImage(source,-460,-435)
+    c.scale(17.8,29)
+    rimWear(c,atlas,millScene,'fold.mill')
     c.restore()
     c.save()
     c.clip(paddles)
@@ -295,6 +298,7 @@ export function coastMotion(source,paintWater){
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
   return (c,t,base,only,season=0,scene={seconds:t})=>{
+    millScene=scene
     millShare=scene.life?.coast.mill??1
     c.save()
     c.scale(800/1672,450/941)
