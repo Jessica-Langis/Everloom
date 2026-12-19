@@ -13,7 +13,7 @@ export const settlements={
   village:{name:'Mill Village',district:'kingdom',start:'prosperity'},
   keep:{name:'The Keep',district:'tournament',start:'prosperity'}
 }
-const owner={fold:'fold',coast:'shore',kingdom:'village',panorama:'village',tournament:'keep',homestead:'fold'}
+const owner={coast:'shore',kingdom:'village',panorama:'village',tournament:'keep',homestead:'fold'}
 const prefix={'fold.cottage':'fold','fold.garden':'fold','fold.lane':'fold','fold.mill':'shore','fold.crossing':'shore'}
 export function ownerOf(structure){
   return prefix[structure]??(/^(keep|lists)\./.test(structure)?'keep':'village')
@@ -30,6 +30,10 @@ const pacing={prosperity:[30,90],unrest:[3,10],raid:[10/1440,30/1440],fall:[3,14
   rediscovery:[3,10],return:[7,21],restoration:[14,45],renaissance:[30,90]}
 const fields=['population','prosperity','food','trade','stability','maintenance','security','habitation']
 const capacity={prosperity:1,unrest:.9,raid:.8,fall:0,abandonment:0,rediscovery:.08,return:.6,restoration:.85,renaissance:1}
+// 9C stops the lifecycle at rediscovery. Resettlement and rebuilding (9D) stay
+// off until that assignment sets this true. Saves already past rediscovery
+// are held where they are rather than rebuilt.
+export const lifecycle={resettlement:false}
 const MAX_STEPS=512        // work per advance; the remainder resumes later
 const HORIZON=3650         // days of history replayed; older absence is summarized
 const CHRONICLE=24
@@ -115,7 +119,7 @@ function decide(seed,id,u,day,at,r,log){
         x.stability=Math.max(x.stability,.6)
         enter(seed,id,u,'prosperity',at,'order restored',log)
       }else if(roll(seed,id,'r',u.generation,day)<clamp((.55-x.stability)+(.5-x.security)*.6+r.threat*.4,0,.5)*.5){
-        enter(seed,id,u,'raid',at,'raiders at the gate',log)
+        enter(seed,id,u,'raid',at,'the Great Raid',log)
       }
       break
     case 'raid':{
@@ -141,14 +145,14 @@ function decide(seed,id,u,day,at,r,log){
       break
     case 'rediscovery':
       if(!due||u1>=.5)break
-      if(r.harvest>.4&&x.habitation>.25)enter(seed,id,u,'return',at,'settlers returned',log,{generation:true})
+      if(lifecycle.resettlement&&r.harvest>.4&&x.habitation>.25)enter(seed,id,u,'return',at,'settlers returned',log,{generation:true})
       else enter(seed,id,u,'abandonment',at,'travellers moved on',log)
       break
     case 'return':
-      if(due&&x.population>=.3&&x.food>=.4)enter(seed,id,u,'restoration',at,'rebuilding began',log)
+      if(lifecycle.resettlement&&due&&x.population>=.3&&x.food>=.4)enter(seed,id,u,'restoration',at,'rebuilding began',log)
       break
     case 'restoration':
-      if(due&&x.maintenance>=.55&&x.habitation>=.7)enter(seed,id,u,'renaissance',at,'works completed',log)
+      if(lifecycle.resettlement&&due&&x.maintenance>=.55&&x.habitation>=.7)enter(seed,id,u,'renaissance',at,'works completed',log)
       break
     case 'renaissance':
       if(due&&u1<.15){
@@ -232,6 +236,35 @@ export function validSettlements(s,seed){
 export function settlementEras(state){
   if(!state)return undefined
   return Object.fromEntries(Object.entries(owner).map(([district,id])=>[district,state.units[id].era]))
+}
+
+// Continuous activity factors (0..1) derived only from saved health and era, so
+// they are identical in every view, survive reloads and reverse when stability
+// recovers. `elapsed` is the civilization clock, used only to ease a raid in.
+export function lifeOf(unit,elapsed=unit.since){
+  const x=unit.health,p=policies[unit.era],open=p.occupied
+  const strain=open?clamp((.7-x.stability)/.4):0
+  let residents=open?clamp(x.population/.85)*(1-.3*strain):0
+  if(unit.era==='raid'){
+    const t=clamp((elapsed-unit.since)/Math.max(1,unit.until-unit.since))
+    residents*=1-.5*Math.min(1,t*4)
+  }
+  const trade=open&&p.trade?clamp(x.trade/.55)*(1-.5*strain):0
+  return {era:unit.era,residents,trade,
+    festivals:open&&p.festivals?clamp((x.stability-.45)/.25):0,
+    attendance:open&&p.festivals?clamp((x.stability-.3)/.5)*residents:0,
+    travel:open?Math.min(1,.2+trade):0,
+    farming:open&&p.maintenance?clamp(x.food/.6)*(1-.4*strain)*residents:open?.2*residents:0,
+    smoke:open?clamp((x.population-.05)/.4):0,
+    mill:open&&x.population>.15&&x.maintenance>.1?1:0,
+    visitors:open?1:unit.era==='rediscovery'?1:.3,
+    unrest:strain,closed:unit.era==='raid',departing:unit.era==='fall'||unit.era==='raid'?1-residents:0,
+    reclaim:open?0:clamp(1-x.habitation)}
+}
+// By district, for the existing population, smoke and wheel interfaces.
+export function settlementLife(state,elapsed){
+  if(!state)return undefined
+  return Object.fromEntries(Object.entries(owner).map(([district,id])=>[district,lifeOf(state.units[id],elapsed)]))
 }
 
 // Apply a settlement's transition to structures. `world` must already be at

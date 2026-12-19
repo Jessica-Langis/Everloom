@@ -20,13 +20,14 @@ export function attendance(s,context){
   const daylight=clamp((hour-6.5)/1.5)*clamp((19-hour)/1.5)
   const base=daylight*(3+2*skyHash(s.seed,event.day))*clamp(1-stress*2)
   const show=event.audience
-  if(!show || !policy.festivals)return base*policy.density
+  const crowd=context.life?context.life.attendance:policy.density
+  if(!show || !policy.festivals)return base*crowd
   const season=.045*Math.cos((phase-.35)*Math.PI*2)
   const demand=show.kind==='joust'?
     Math.max(.61,Math.min(.89,.72+show.importance*.14+season-.38*stress)):
     .27+.13*show.importance
   const exposure=clamp((.65-stress)/.19)
-  return (base+(capacity*demand-base)*show.fill*exposure)*policy.density
+  return (base+(capacity*demand-base)*show.fill*exposure)*crowd
 }
 
 // One small transparent layer per atlas, independent of the number of dates

@@ -2829,6 +2829,7 @@ function observe(world) {
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.eras=settlementEras(world.clocks?.civilization.history)
+  scene.life=settlementLife(world.clocks?.civilization.history,world.clocks?.civilization.elapsed)
   scene.environment=environmentAt(scene)
   scene.sky=nightSky(scene)
   // Assignment 5 optional sky envelopes, from the weather actually present.
@@ -7131,8 +7132,9 @@ function coastMotion(source,paintWater){
   const wheelFace=new Path2D()
   wheelFace.ellipse(460,435,17.8,29,0,0,tauCoast)
   const paddles=path('M424 447 Q422 414 447 405 Q432 422 437 453Z')
+  let idleMill=false
   function mill(c,t){
-    const angle=t*.34+.17*sin(t*.27)
+    const angle=idleMill?0:t*.34+.17*sin(t*.27)
     c.save()
     c.clip(path("M430 390 H485 V460 L430 450Z"))
     c.clip(wheelFace)
@@ -7283,6 +7285,7 @@ function coastMotion(source,paintWater){
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
   return (c,t,base,only,season=0,scene={seconds:t})=>{
+    idleMill=!!scene.life&&!scene.life.coast.mill
     c.save()
     c.scale(800/1672,450/941)
     c.lineCap='round'
@@ -7634,7 +7637,7 @@ function tapestryMotion(source,paintWater){
     c.globalAlpha=1
     if(!only)paintWater?.(c,t,'cloth',wovenChannels)
     if(!only || only==='sails')for(let i=0;i<boats.length;i++)boats[i](c,t,scene,i)
-    if(!only || only==='wheel')wheel(c,t)
+    if(!only || only==='wheel')wheel(c,scene.life&&!scene.life.coast.mill?0:t)
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){
       if(only && only!==kind)continue
@@ -10109,11 +10112,14 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
   hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
-  const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
+  // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
+  // the shore's; the valley mill belongs to the village.
+  const idle=s.life&&!s.life.kingdom.mill
+  const angle=idle?.4:t*.24+.28*Math.sin(t*.13)+.28*s.damp
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    smallWheel(c,image,angle,393,381,8,12,6)
+    smallWheel(c,image,s.life&&!s.life.coast.mill?.4:angle,393,381,8,12,6)
     c.restore()
   }
   if(place==='tournament'){
@@ -10210,12 +10216,16 @@ function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
     const wind=weather.wind??front.strength
     const wet=Math.min(1,(weather.rain??0)+(weather.snow??0)*.5)
     const t=s.seconds
+    const smoke=s.life?.[place==='tournament'?'kingdom':place]?.smoke??1
     for(const [x,y,height,key] of hearths[place]){
       if(x+height*2.4<left || x-height*.55>right)continue
+      // Each hearth goes cold at its own threshold as the household count falls.
+      const lit=Math.min(1,Math.max(0,(smoke-[.2,.5,.8][key-1]*.9)*5))
+      if(!lit)continue
       const seed=key*2.47
       const gust=front.gust(370+key*57)
       const drift=(.16+wind*.62+gust*.23)*(.74+front.direction*1.8)
-      const fire=(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
+      const fire=lit*(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
       // An absolute emission index gives every breath a stable shape and
       // strength across seeks. Older smoke spreads and catches more wind.
       const clock=t*(1.58+.126*key)+seed
@@ -11885,13 +11895,14 @@ function attendance(s,context){
   const daylight=clamp((hour-6.5)/1.5)*clamp((19-hour)/1.5)
   const base=daylight*(3+2*skyHash(s.seed,event.day))*clamp(1-stress*2)
   const show=event.audience
-  if(!show || !policy.festivals)return base*policy.density
+  const crowd=context.life?context.life.attendance:policy.density
+  if(!show || !policy.festivals)return base*crowd
   const season=.045*Math.cos((phase-.35)*Math.PI*2)
   const demand=show.kind==='joust'?
     Math.max(.61,Math.min(.89,.72+show.importance*.14+season-.38*stress)):
     .27+.13*show.importance
   const exposure=clamp((.65-stress)/.19)
-  return (base+(capacity*demand-base)*show.fill*exposure)*policy.density
+  return (base+(capacity*demand-base)*show.fill*exposure)*crowd
 }
 
 // One small transparent layer per atlas, independent of the number of dates
@@ -11993,11 +12004,11 @@ const empty=Object.freeze({...thriving,era:'abandonment',occupied:false,density:
 const era=(name,o)=>Object.freeze({...thriving,era:name,...o})
 const policies=Object.freeze({
   prosperity:thriving,
-  unrest:era('unrest',{density:.9,festivals:false,resources:.8}),
+  unrest:era('unrest',{density:.9,resources:.7}),
   raid:era('raid',{density:.4,trade:false,festivals:false,maintenance:false,resources:.2,deterioration:true}),
   fall:era('fall',{density:.3,trade:false,festivals:false,maintenance:false,migration:true,resources:.1,deterioration:true}),
   abandonment:empty,
-  rediscovery:era('rediscovery',{...empty,era:'rediscovery'}),
+  rediscovery:era('rediscovery',{...empty,era:'rediscovery',occupations:['visitor','rider']}),
   return:era('return',{density:.5,festivals:false,migration:true,resources:.4}),
   restoration:era('restoration',{density:.8,festivals:false,construction:true,repair:true,resources:.8}),
   renaissance:era('renaissance',{construction:true,resources:1})
@@ -12226,7 +12237,8 @@ function performance({p,path,salt},event){
 function populationContext(view,s){
   const district=humanDistrict(view),policy=civilization(district,s.eras?.[district])
   const hour=(lightOffset(s.seconds)+24)%24
-  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && policy.density<=0) || hour<6 || hour>19.5)return null
+  const life=s.life?.[district]
+  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && (life?life.residents:policy.density)<=.02) || hour<6 || hour>19.5)return null
   const env=s.environment
   const site=(district==='kingdom'||district==='tournament'?env?.valley:
     env?.sites[district==='coast'?1:district==='homestead'?2:0])??s
@@ -12237,7 +12249,9 @@ function populationContext(view,s){
   const event=calendar(s,phase)
   if(!policy.festivals || stress>=.46)event.kind=null
   if(!policy.festivals)event.audience=null
-  return {district,policy,hour,stress,phase,event}
+  // Declining stability cancels a growing share of dated events. Same day, same answer.
+  if(life&&event.kind&&skyHash(s.seed,event.day*7+3)>=life.festivals){event.kind=null;event.audience=null}
+  return {district,policy,hour,stress,phase,event,life}
 }
 
 function gallery({p,path,salt},s,event,hour){
@@ -12283,9 +12297,21 @@ function duty({p,path,salt},s,event){
     destination:returning?loc:end,opacity:ease(Math.min(u,44-u)/3)}
 }
 
+// Share of a roster entry's presence from the settlement's current life.
+// Each entry fades at its own stable threshold, so decline thins a crowd
+// one person at a time and recovery returns them in the same order.
+const farming=['farmer','farmwife','shepherd','gardener']
+function presence(p,policy,life){
+  if(!policy.occupied)return life.visitors
+  let share=life.residents
+  if(p.occupation==='merchant'||p.routine==='trade')share=Math.min(share,life.trade)
+  if(p.type==='traveler')share=Math.min(share,life.travel)
+  if(farming.includes(p.occupation))share=Math.min(share,life.farming)
+  return share
+}
 function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
-  const {district,policy,hour,stress,phase,event}=context
+  const {district,policy,hour,stress,phase,event,life}=context
   const actors=[]
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
@@ -12297,6 +12323,9 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
     if(policy.occupations && !policy.occupations.includes(p.occupation))continue
     if(policy.occupied && !p.eligible.includes(policy.era))continue
     if(entry.maxX<left||entry.minX>right)continue
+    const share=life?presence(p,policy,life):1
+    const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
+    if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
     const exposure=p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
@@ -12306,12 +12335,12 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
-    a.opacity*=exposure
+    a.opacity*=exposure*keep
     a.person=p
     a.frame=Math.floor(a.phase)%peopleCells[a.animation].length
     if(p.variant==='play' && a.frame===1)a.y-=.35
     actors.push(a)
-    if(actors.length>=Math.ceil(budgets[district]*(policy.occupied?policy.density:1)))break
+    if(actors.length>=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1)))break
   }
   return actors.sort((a,b)=>a.y-b.y)
 }
@@ -12610,7 +12639,7 @@ function validStructures(s,hour){
   return true
 }
 return {structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry}})()
-const {settlements,createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementFor,previewHistory,chronicle}=(()=>{
+const {settlements,createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementFor,previewHistory,chronicle,lifecycle,lifeOf,settlementLife}=(()=>{
 
 // Assignment 9B · settlement histories on the civilization clock.
 // Each settlement has a lightweight health model, a seeded lifecycle and a
@@ -12624,7 +12653,7 @@ const settlements={
   village:{name:'Mill Village',district:'kingdom',start:'prosperity'},
   keep:{name:'The Keep',district:'tournament',start:'prosperity'}
 }
-const owner={fold:'fold',coast:'shore',kingdom:'village',panorama:'village',tournament:'keep',homestead:'fold'}
+const owner={coast:'shore',kingdom:'village',panorama:'village',tournament:'keep',homestead:'fold'}
 const prefix={'fold.cottage':'fold','fold.garden':'fold','fold.lane':'fold','fold.mill':'shore','fold.crossing':'shore'}
 function ownerOf(structure){
   return prefix[structure]??(/^(keep|lists)\./.test(structure)?'keep':'village')
@@ -12641,6 +12670,10 @@ const pacing={prosperity:[30,90],unrest:[3,10],raid:[10/1440,30/1440],fall:[3,14
   rediscovery:[3,10],return:[7,21],restoration:[14,45],renaissance:[30,90]}
 const fields=['population','prosperity','food','trade','stability','maintenance','security','habitation']
 const capacity={prosperity:1,unrest:.9,raid:.8,fall:0,abandonment:0,rediscovery:.08,return:.6,restoration:.85,renaissance:1}
+// 9C stops the lifecycle at rediscovery. Resettlement and rebuilding (9D) stay
+// off until that assignment sets this true. Saves already past rediscovery
+// are held where they are rather than rebuilt.
+const lifecycle={resettlement:false}
 const MAX_STEPS=512        // work per advance; the remainder resumes later
 const HORIZON=3650         // days of history replayed; older absence is summarized
 const CHRONICLE=24
@@ -12726,7 +12759,7 @@ function decide(seed,id,u,day,at,r,log){
         x.stability=Math.max(x.stability,.6)
         enter(seed,id,u,'prosperity',at,'order restored',log)
       }else if(roll(seed,id,'r',u.generation,day)<clamp((.55-x.stability)+(.5-x.security)*.6+r.threat*.4,0,.5)*.5){
-        enter(seed,id,u,'raid',at,'raiders at the gate',log)
+        enter(seed,id,u,'raid',at,'the Great Raid',log)
       }
       break
     case 'raid':{
@@ -12752,14 +12785,14 @@ function decide(seed,id,u,day,at,r,log){
       break
     case 'rediscovery':
       if(!due||u1>=.5)break
-      if(r.harvest>.4&&x.habitation>.25)enter(seed,id,u,'return',at,'settlers returned',log,{generation:true})
+      if(lifecycle.resettlement&&r.harvest>.4&&x.habitation>.25)enter(seed,id,u,'return',at,'settlers returned',log,{generation:true})
       else enter(seed,id,u,'abandonment',at,'travellers moved on',log)
       break
     case 'return':
-      if(due&&x.population>=.3&&x.food>=.4)enter(seed,id,u,'restoration',at,'rebuilding began',log)
+      if(lifecycle.resettlement&&due&&x.population>=.3&&x.food>=.4)enter(seed,id,u,'restoration',at,'rebuilding began',log)
       break
     case 'restoration':
-      if(due&&x.maintenance>=.55&&x.habitation>=.7)enter(seed,id,u,'renaissance',at,'works completed',log)
+      if(lifecycle.resettlement&&due&&x.maintenance>=.55&&x.habitation>=.7)enter(seed,id,u,'renaissance',at,'works completed',log)
       break
     case 'renaissance':
       if(due&&u1<.15){
@@ -12845,6 +12878,35 @@ function settlementEras(state){
   return Object.fromEntries(Object.entries(owner).map(([district,id])=>[district,state.units[id].era]))
 }
 
+// Continuous activity factors (0..1) derived only from saved health and era, so
+// they are identical in every view, survive reloads and reverse when stability
+// recovers. `elapsed` is the civilization clock, used only to ease a raid in.
+function lifeOf(unit,elapsed=unit.since){
+  const x=unit.health,p=policies[unit.era],open=p.occupied
+  const strain=open?clamp((.7-x.stability)/.4):0
+  let residents=open?clamp(x.population/.85)*(1-.3*strain):0
+  if(unit.era==='raid'){
+    const t=clamp((elapsed-unit.since)/Math.max(1,unit.until-unit.since))
+    residents*=1-.5*Math.min(1,t*4)
+  }
+  const trade=open&&p.trade?clamp(x.trade/.55)*(1-.5*strain):0
+  return {era:unit.era,residents,trade,
+    festivals:open&&p.festivals?clamp((x.stability-.45)/.25):0,
+    attendance:open&&p.festivals?clamp((x.stability-.3)/.5)*residents:0,
+    travel:open?Math.min(1,.2+trade):0,
+    farming:open&&p.maintenance?clamp(x.food/.6)*(1-.4*strain)*residents:open?.2*residents:0,
+    smoke:open?clamp((x.population-.05)/.4):0,
+    mill:open&&x.population>.15&&x.maintenance>.1?1:0,
+    visitors:open?1:unit.era==='rediscovery'?1:.3,
+    unrest:strain,closed:unit.era==='raid',departing:unit.era==='fall'||unit.era==='raid'?1-residents:0,
+    reclaim:open?0:clamp(1-x.habitation)}
+}
+// By district, for the existing population, smoke and wheel interfaces.
+function settlementLife(state,elapsed){
+  if(!state)return undefined
+  return Object.fromEntries(Object.entries(owner).map(([district,id])=>[district,lifeOf(state.units[id],elapsed)]))
+}
+
 // Apply a settlement's transition to structures. `world` must already be at
 // the architecture hour of the transition. Policy handoff first, then any
 // damage or repair order; 9A limits still protect the strong landmarks.
@@ -12893,7 +12955,7 @@ function previewHistory(world,days,advanceWorld){
       condition:parts.reduce((a,c)=>a+c.condition,0)/parts.length}]
   }))}
 }
-return {settlements,createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementFor,previewHistory,chronicle}})()
+return {settlements,createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementFor,previewHistory,chronicle,lifecycle,lifeOf,settlementLife}})()
 
 // The owner's RGB frame sheets have solid presentation mats. Remove only
 // the connected centre, retaining dark embroidery and light thread outside.

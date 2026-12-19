@@ -76,11 +76,14 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
-  const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
+  // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
+  // the shore's; the valley mill belongs to the village.
+  const idle=s.life&&!s.life.kingdom.mill
+  const angle=idle?.4:t*.24+.28*Math.sin(t*.13)+.28*s.damp
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    smallWheel(c,image,angle,393,381,8,12,6)
+    smallWheel(c,image,s.life&&!s.life.coast.mill?.4:angle,393,381,8,12,6)
     c.restore()
   }
   if(place==='tournament'){
@@ -177,12 +180,16 @@ export function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
     const wind=weather.wind??front.strength
     const wet=Math.min(1,(weather.rain??0)+(weather.snow??0)*.5)
     const t=s.seconds
+    const smoke=s.life?.[place==='tournament'?'kingdom':place]?.smoke??1
     for(const [x,y,height,key] of hearths[place]){
       if(x+height*2.4<left || x-height*.55>right)continue
+      // Each hearth goes cold at its own threshold as the household count falls.
+      const lit=Math.min(1,Math.max(0,(smoke-[.2,.5,.8][key-1]*.9)*5))
+      if(!lit)continue
       const seed=key*2.47
       const gust=front.gust(370+key*57)
       const drift=(.16+wind*.62+gust*.23)*(.74+front.direction*1.8)
-      const fire=(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
+      const fire=lit*(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
       // An absolute emission index gives every breath a stable shape and
       // strength across seeks. Older smoke spreads and catches more wind.
       const clock=t*(1.58+.126*key)+seed

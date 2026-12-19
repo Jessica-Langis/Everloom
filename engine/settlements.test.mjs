@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {advance,changeRate,createWorld,observe,recover} from './world.mjs'
 import {registry} from './structures.mjs'
-import {settlements,members,settlementFor,previewHistory,createSettlements,stepSettlements,chronicle} from './settlements.mjs'
+import {settlements,members,settlementFor,previewHistory,createSettlements,stepSettlements,chronicle,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
 import {eras,policies,civilization,occupiedEras} from './population.mjs'
 import {views} from './destinations.mjs'
 
@@ -89,6 +89,8 @@ test('civilization clock controls are independent of the other clocks',()=>{
 })
 
 test('pacing follows the approved ranges and collapse is not inevitable',()=>{
+  lifecycle.resettlement=true
+  try{
   const seen=new Set(),through=new Map()
   let recoveries=0,raids=0,collapses=0,maxRaid=0,minRaid=Infinity
   for(let seed=1;seed<=24;seed++){
@@ -118,9 +120,12 @@ test('pacing follows the approved ranges and collapse is not inevitable',()=>{
   assert.deepEqual([...eras].filter(e=>!seen.has(e)),[])
   assert.ok(recoveries>raids&&raids>0&&collapses<raids,[recoveries,raids,collapses].join())
   assert.ok(minRaid>=10-1e-6&&maxRaid<=30+1e-6,minRaid+' '+maxRaid)
+  }finally{lifecycle.resettlement=false}
 })
 
 test('policy and damage reach structures in step with the settlement era',()=>{
+  lifecycle.resettlement=true
+  try{
   let checked=0
   for(let seed=1;seed<=24&&checked<6;seed++){
     const log=[],w=createWorld(0,seed)
@@ -142,6 +147,7 @@ test('policy and damage reach structures in step with the settlement era',()=>{
     }
   }
   assert.ok(checked>0)
+  }finally{lifecycle.resettlement=false}
 })
 
 test('historical preview is non-destructive and matches later real progression',()=>{
@@ -166,4 +172,107 @@ test('scene exposes eras for existing interfaces',()=>{
   assert.equal(s.eras.kingdom,'prosperity')
   assert.equal(s.eras.panorama,s.eras.kingdom)
   assert.equal(createSettlements(1,0).units.fold.generation,1)
+})
+
+// Assignment 9C · visible decline
+const unit=(era,health,extra={})=>({era,since:0,until:1e9,health:{population:.9,prosperity:.8,food:.8,trade:.7,stability:.8,
+  maintenance:.8,security:.6,habitation:1,...health},...extra})
+test('unrest is gradual and reversible, and trade and festivals follow stability',()=>{
+  const levels=[.8,.65,.5,.35].map(stability=>lifeOf(unit('prosperity',{stability,trade:.7})))
+  for(let i=1;i<levels.length;i++){
+    assert.ok(levels[i].festivals<=levels[i-1].festivals&&levels[i].residents<=levels[i-1].residents)
+    assert.ok(levels[i].attendance<=levels[i-1].attendance)
+  }
+  assert.equal(levels[0].festivals,1)
+  assert.equal(levels[3].festivals,0)
+  assert.ok(levels[3].trade<levels[0].trade&&levels[3].unrest>0)
+  assert.deepEqual(lifeOf(unit('prosperity',{stability:.35})),lifeOf(unit('prosperity',{stability:.35})))
+  const recovered=lifeOf(unit('prosperity',{stability:.8}))
+  assert.deepEqual(recovered,levels[0])
+})
+
+test('raid eases in, fall drains residents and smoke before abandonment',()=>{
+  const raid=t=>lifeOf(unit('raid',{},{since:0,until:1e6}),t)
+  assert.ok(raid(0).residents>raid(5e5).residents&&raid(5e5).residents>0)
+  assert.equal(raid(0).closed,true)
+  const fall=[.7,.4,.15,.02,0].map(population=>lifeOf(unit('fall',{population})))
+  for(let i=1;i<fall.length;i++)assert.ok(fall[i].residents<=fall[i-1].residents&&fall[i].smoke<=fall[i-1].smoke)
+  assert.ok(fall[1].residents>0&&fall[1].residents<1)
+  assert.equal(fall[4].smoke,0)
+  assert.equal(fall[4].mill,0)
+  const gone=lifeOf(unit('abandonment',{population:0}))
+  assert.deepEqual([gone.residents,gone.trade,gone.festivals,gone.attendance,gone.farming,gone.smoke,gone.mill],[0,0,0,0,0,0,0])
+  assert.ok(gone.reclaim>=0)
+  const visited=lifeOf(unit('rediscovery',{population:0}))
+  assert.ok(visited.visitors>gone.visitors)
+})
+
+test('rediscovery brings visitors only: no resettlement or rebuilding before 9D',()=>{
+  const seen=new Set()
+  for(let seed=1;seed<=20;seed++){
+    const log=[]
+    const end=advance(createWorld(0,seed),1800*D,log)
+    for(const e of log)seen.add(e.era)
+    assert.ok(history(end).units.fold.era!=='return'&&history(end).units.fold.generation===1)
+  }
+  assert.ok(seen.has('rediscovery'))
+  for(const era of ['return','restoration','renaissance'])assert.ok(!seen.has(era),era)
+  assert.equal(lifecycle.resettlement,false)
+})
+
+test('settlements decline independently and consequences persist through reloads',()=>{
+  let found
+  for(let seed=1;seed<=40&&!found;seed++){
+    const log=[],w=createWorld(0,seed)
+    const end=advance(w,1800*D,log)
+    const fell=log.find(e=>e.era==='abandonment'&&e.id!=='fold')
+    if(fell)found={end,fell,seed}
+  }
+  assert.ok(found,'no settlement fell in the sample')
+  const {end,fell}=found
+  const live=settlementLife(history(end),end.clocks.civilization.elapsed)
+  const others=Object.keys(settlements).filter(id=>id!==fell.id&&id!=='fold')
+  assert.ok(others.some(id=>history(end).units[id].era!=='abandonment'))
+  const reloaded=load(end)
+  assert.deepEqual(settlementLife(history(reloaded),reloaded.clocks.civilization.elapsed),live)
+  const ruined=members[fell.id].some(k=>Object.values(end.structures.buildings[k].components).some(c=>c.damage>0))
+  assert.ok(ruined)
+  assert.ok(history(end).units[fell.id].generation>=1&&history(end).units[fell.id].chronicle.length>1)
+})
+
+test('life reaches the scene and protected places stay closed',()=>{
+  const s=observe(createWorld(0,5))
+  assert.deepEqual(Object.keys(s.life).sort(),['coast','homestead','kingdom','panorama','tournament'])
+  assert.equal(s.life.homestead.smoke,0)
+  assert.equal(s.life.kingdom.mill,1)
+  assert.equal(s.life.panorama,s.life.panorama)
+  for(const v of views.filter(v=>v.water||['grove','spring','ocean'].includes(v.id)))assert.equal(settlementFor(v),undefined)
+})
+
+test('existing painters thin with life: crowds, attendance and abandoned districts',async()=>{
+  const {inhabitants,populationContext}=await import('./population.mjs')
+  const {attendance}=await import('./grandstand.mjs')
+  const kingdom=views.find(v=>v.id==='kingdom'),tournament=views.find(v=>v.id==='tournament')
+  const base=observe(createWorld(0,45))
+  let day
+  for(let t=0;t<14400&&!day;t+=60){
+    const s={...base,seconds:t}
+    if(populationContext(kingdom,s))day=t
+  }
+  assert.ok(day!==undefined)
+  const count=(era,health,view=kingdom)=>{
+    const u=unit(era,health),life=lifeOf(u)
+    const s={...base,seconds:day,eras:{kingdom:era,tournament:era,panorama:era,coast:era,homestead:era},
+      life:{kingdom:life,tournament:life,panorama:life,coast:life,homestead:life}}
+    return inhabitants(view,s).length
+  }
+  const full=count('prosperity',{}),strained=count('prosperity',{stability:.4,population:.5}),gone=count('abandonment',{population:0})
+  assert.ok(full>0&&strained<=full&&gone<=full)
+  assert.ok(count('fall',{population:.1})<=full)
+  assert.equal(count('prosperity',{population:0}),0)
+  const ctx=(life,policy)=>({policy,stress:0,phase:.3,hour:12,life,event:{day:3,kind:'joust',audience:{fill:1,kind:'joust',importance:.5}}})
+  const high=attendance(base,ctx(lifeOf(unit('prosperity',{})),policies.prosperity))
+  const low=attendance(base,ctx(lifeOf(unit('prosperity',{stability:.35})),policies.prosperity))
+  assert.ok(high>low)
+  assert.equal(attendance(base,ctx(lifeOf(unit('abandonment',{population:0})),policies.abandonment)),0)
 })

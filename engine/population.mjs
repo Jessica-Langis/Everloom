@@ -28,11 +28,11 @@ const empty=Object.freeze({...thriving,era:'abandonment',occupied:false,density:
 const era=(name,o)=>Object.freeze({...thriving,era:name,...o})
 export const policies=Object.freeze({
   prosperity:thriving,
-  unrest:era('unrest',{density:.9,festivals:false,resources:.8}),
+  unrest:era('unrest',{density:.9,resources:.7}),
   raid:era('raid',{density:.4,trade:false,festivals:false,maintenance:false,resources:.2,deterioration:true}),
   fall:era('fall',{density:.3,trade:false,festivals:false,maintenance:false,migration:true,resources:.1,deterioration:true}),
   abandonment:empty,
-  rediscovery:era('rediscovery',{...empty,era:'rediscovery'}),
+  rediscovery:era('rediscovery',{...empty,era:'rediscovery',occupations:['visitor','rider']}),
   return:era('return',{density:.5,festivals:false,migration:true,resources:.4}),
   restoration:era('restoration',{density:.8,festivals:false,construction:true,repair:true,resources:.8}),
   renaissance:era('renaissance',{construction:true,resources:1})
@@ -261,7 +261,8 @@ function performance({p,path,salt},event){
 export function populationContext(view,s){
   const district=humanDistrict(view),policy=civilization(district,s.eras?.[district])
   const hour=(lightOffset(s.seconds)+24)%24
-  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && policy.density<=0) || hour<6 || hour>19.5)return null
+  const life=s.life?.[district]
+  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && (life?life.residents:policy.density)<=.02) || hour<6 || hour>19.5)return null
   const env=s.environment
   const site=(district==='kingdom'||district==='tournament'?env?.valley:
     env?.sites[district==='coast'?1:district==='homestead'?2:0])??s
@@ -272,7 +273,9 @@ export function populationContext(view,s){
   const event=calendar(s,phase)
   if(!policy.festivals || stress>=.46)event.kind=null
   if(!policy.festivals)event.audience=null
-  return {district,policy,hour,stress,phase,event}
+  // Declining stability cancels a growing share of dated events. Same day, same answer.
+  if(life&&event.kind&&skyHash(s.seed,event.day*7+3)>=life.festivals){event.kind=null;event.audience=null}
+  return {district,policy,hour,stress,phase,event,life}
 }
 
 function gallery({p,path,salt},s,event,hour){
@@ -318,9 +321,21 @@ function duty({p,path,salt},s,event){
     destination:returning?loc:end,opacity:ease(Math.min(u,44-u)/3)}
 }
 
+// Share of a roster entry's presence from the settlement's current life.
+// Each entry fades at its own stable threshold, so decline thins a crowd
+// one person at a time and recovery returns them in the same order.
+const farming=['farmer','farmwife','shepherd','gardener']
+function presence(p,policy,life){
+  if(!policy.occupied)return life.visitors
+  let share=life.residents
+  if(p.occupation==='merchant'||p.routine==='trade')share=Math.min(share,life.trade)
+  if(p.type==='traveler')share=Math.min(share,life.travel)
+  if(farming.includes(p.occupation))share=Math.min(share,life.farming)
+  return share
+}
 export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
-  const {district,policy,hour,stress,phase,event}=context
+  const {district,policy,hour,stress,phase,event,life}=context
   const actors=[]
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
@@ -332,6 +347,9 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     if(policy.occupations && !policy.occupations.includes(p.occupation))continue
     if(policy.occupied && !p.eligible.includes(policy.era))continue
     if(entry.maxX<left||entry.minX>right)continue
+    const share=life?presence(p,policy,life):1
+    const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
+    if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
     const exposure=p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
@@ -341,12 +359,12 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
-    a.opacity*=exposure
+    a.opacity*=exposure*keep
     a.person=p
     a.frame=Math.floor(a.phase)%peopleCells[a.animation].length
     if(p.variant==='play' && a.frame===1)a.y-=.35
     actors.push(a)
-    if(actors.length>=Math.ceil(budgets[district]*(policy.occupied?policy.density:1)))break
+    if(actors.length>=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1)))break
   }
   return actors.sort((a,b)=>a.y-b.y)
 }

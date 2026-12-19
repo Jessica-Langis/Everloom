@@ -1,5 +1,5 @@
 import {structuralHistory,validStructures} from './structures.mjs'
-import {createSettlements,stepSettlements,validSettlements,reconcile,settlementEras} from './settlements.mjs'
+import {createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementLife} from './settlements.mjs'
 import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
@@ -85,6 +85,7 @@ export function observe(world) {
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.eras=settlementEras(world.clocks?.civilization.history)
+  scene.life=settlementLife(world.clocks?.civilization.history,world.clocks?.civilization.elapsed)
   scene.environment=environmentAt(scene)
   scene.sky=nightSky(scene)
   // Assignment 5 optional sky envelopes, from the weather actually present.

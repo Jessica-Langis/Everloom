@@ -37,3 +37,19 @@ Supply weathered, neglected, damaged and repaired states, plus ruin only where t
 * Gravel and earth need ruts, encroaching verges, washed edges and resurfaced or tended patches.
 
 The cottage already has registered ivy and roof loss in the master, Coast and Homestead. Close work reuses tile, roof-colour, moss, wall, step and lane masks. The original paintings contain baked-in wear. Fully intact restoration needs clean plates. Other assets above remain outstanding and state-only. No workers or new paintings supplied.
+
+## Assignment 9C · Missing decline artwork
+
+The behaviors below exist as state or thinning only. Nothing was painted, filtered or cracked to imitate them, and the 20 landmarks above still have no aging artwork. They must not be presented as visually complete. Each row needs separate, transparent, perspective-registered plates matching existing silhouettes, light and scale.
+
+| Need | Used by | Notes |
+| --- | --- | --- |
+| Guards and watch patrols, foot and mounted, walking and standing | unrest, raid | `life.unrest` and `life.closed` are ready. No clean guard sheet exists in the people ledger. |
+| Families gathering belongings and departing: bundles, handcarts, children and elders on the road, with packing and walking poses | unrest, raid, fall | The ledger lists displaced families and refugee carts as registry descriptions only, because the historical references have opaque backgrounds. Residents currently fade at their own thresholds. |
+| Closed and barred gate states for keep.gate, plus a shuttered village lane | raid, fall | `life.closed` is true during a raid. No art. |
+| Abandoned equipment: dropped tools, overturned cart, unattended market stall, unhitched wagon | raid, fall | Prop plates per district with the existing ground contact shadow. |
+| Fallow field overlays for the valley fields in panorama and Kingdom, and overgrown garden and lane plates for settlements other than the Fold | fall, abandonment | The Fold's garden and lane already follow its structure condition. Other settlements' structures deteriorate in state only. |
+| Wheel spin-down and a stilled-water frame for each mill | fall | The wheel holds a resting angle when the mill is idle. It stops in one step, not gradually. |
+| Raid damage variants: scorched or breached timber, gate, tile and banner for the keep and village landmarks | raid | Localized to registered components. Damage is stored in 9A components and limits. |
+| Traveler variants with packs on the abandoned approach roads, walking and pausing | rediscovery | Existing visitor, rider and walking sheets are reused. |
+| Wildlife that reclaims abandoned lanes and yards | abandonment | `life.reclaim` is exposed but no wildlife consumer reads it yet. |
