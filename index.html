@@ -2764,7 +2764,16 @@ function migrate(data){
 // 9A (which has no history) starts one at its current civilization time.
 function withHistory(world){
   const c=world.clocks.civilization
-  if(c.history)return world
+  if(c.history){
+    // 9B-9D saves had no pending queue. Their structures were already current.
+    const done=completeHistory(c.history)
+    if(c.history.pending){
+      if(JSON.stringify(done)===JSON.stringify(c.history))return world
+      return {...world,clocks:{...world.clocks,civilization:{...c,history:done}}}
+    }
+    const owed=c.elapsed-c.history.cursor
+    return {...world,clocks:{...world.clocks,civilization:{...c,history:{...done,pending:owed>0?[[owed,0]]:[]}}}}
+  }
   return {...world,clocks:{...world.clocks,civilization:{...c,history:createSettlements(world.seed,c.elapsed)}}}
 }
 function changeRate(world,now,key,rate){
@@ -2789,22 +2798,43 @@ function advance(world, now, trace) {
     const c=clocks[key]
     if(c.rate)clocks[key]={...c,elapsed:c.elapsed+dt*c.rate}
   }
-  const {seed}=world,civ=clocks.civilization
-  // Settlement transitions happen at their own civilization times. Map each
-  // to the architecture hour reached then, so occupancy changes and damage
-  // reach structures in order rather than all at the end of an absence.
-  const {state,log}=stepSettlements(seed,world.clocks.civilization.history,civ.elapsed,trace?Infinity:undefined)
-  clocks.civilization={...civ,history:state}
-  if(trace)trace.push(...log)
-  const arch=world.clocks.architecture,last=Math.floor(clocks.architecture.elapsed/HOUR)
-  let structures=world.structures
-  for(const entry of log){
-    const wall=world.clocks.civilization.rate?Math.min(dt,Math.max(0,(entry.at-world.clocks.civilization.elapsed)/world.clocks.civilization.rate)):dt
-    const hour=Math.min(last,Math.max(structures.hour,Math.floor((arch.elapsed+wall*arch.rate)/HOUR)))
-    structures=structuralHistory(seed,hour,structures)
-    structures=reconcile({seed,structures},entry).structures
+  const {seed}=world
+  // Settlement history is resolved in order, a bounded amount per call. What is
+  // still owed is kept as segments of [civilization ms, architecture ms], so a
+  // long absence is replayed over later frames with nothing skipped or reset.
+  // Structures advance only as far as the settlement history has been resolved.
+  const rc=world.clocks.civilization.rate,ra=world.clocks.architecture.rate
+  let state=world.clocks.civilization.history,structures=world.structures
+  const queue=state.pending.map(p=>[...p]),add=[dt*rc,dt*ra]
+  if(add[0]||add[1]){
+    const end=queue.at(-1)
+    if(end&&end[0]*add[1]===end[1]*add[0]){end[0]+=add[0];end[1]+=add[1]}
+    else queue.push(add)
+    if(queue.length>64){queue[1]=[queue[0][0]+queue[1][0],queue[0][1]+queue[1][1]];queue.shift()}
   }
-  structures=structures.hour===last?structures:structuralHistory(seed,last,structures)
+  let resolved=clocks.architecture.elapsed-queue.reduce((a,p)=>a+p[1],0),budget=trace?Infinity:catchUp
+  while(queue.length&&budget>0){
+    const [civ,arch]=queue[0],ratio=arch/civ
+    if(!civ){resolved+=arch;queue.shift();continue}
+    const r=stepSettlements(seed,state,state.cursor+civ,budget)
+    budget-=r.steps
+    const used=r.state.cursor-state.cursor
+    for(const entry of r.log){
+      const hour=Math.max(structures.hour,Math.floor((resolved+(entry.at-state.cursor)*ratio+.5)/HOUR))
+      structures=structuralHistory(seed,hour,structures)
+      structures=reconcile({seed,structures},entry).structures
+      recordLosses(r.state,entry.id,structures,entry.at)
+    }
+    if(trace)trace.push(...r.log)
+    resolved+=used*ratio
+    state=r.state
+    if(used>=civ)queue.shift()
+    else{queue[0]=[civ-used,arch-used*ratio];break}
+  }
+  if(!queue.length)resolved=clocks.architecture.elapsed
+  const hour=Math.max(structures.hour,Math.floor((resolved+.5)/HOUR))
+  if(hour!==structures.hour)structures=structuralHistory(seed,hour,structures)
+  clocks.civilization={...clocks.civilization,history:{...state,pending:queue}}
   return {...world,age:world.age+dt,through:now,clocks,structures}
 }
 
@@ -2853,7 +2883,8 @@ function recover(primary, backup) {
       if(!domains.every(key=>{
         const c=data.clocks?.[key]
         return historyRates.includes(c?.rate)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age
-      })||(data.clocks.civilization.history&&!validSettlements(data.clocks.civilization.history,data.seed))||!validStructures(data.structures,Math.floor(data.clocks.architecture.elapsed/HOUR)))continue
+      })||(data.clocks.civilization.history&&!validSettlements(data.clocks.civilization.history,data.seed))||
+        !validStructures(data.structures,Math.floor((data.clocks.architecture.elapsed-(data.clocks.civilization.history?.pending?.reduce((a,p)=>a+p[1],0)??0)+.5)/HOUR)))continue
       return {status,world:withHistory(data)}
     } catch { continue }
   }
@@ -12457,7 +12488,7 @@ function railOpening(){
   return mask
 }
 return {paintPeople,civilization,eras,policies,humanDistrict}})()
-const {structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry}=(()=>{
+const {structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates}=(()=>{
 
 // Anchors are in native pixels unless the view has its own logical survey.
 // One panorama anchor also covers both crops, subject to their clip bounds.
@@ -12573,7 +12604,7 @@ function structuralHistory(seed,hour,previous){
   const buildings=previous?structuredClone(previous.buildings):initialBuildings()
   const exposure=climate(seed,hour)
   for(const [id,b] of Object.entries(buildings)){
-    const care=b.occupied?b.resources:0
+    const care=b.occupied&&!b.remnant?b.resources:0
     for(const [part,c] of Object.entries(b.components)){
       // Re-evaluate from the last policy/event boundary, never from the last
       // rendered frame or checkpoint. No compounding or save-cadence drift.
@@ -12598,6 +12629,7 @@ function structuralHistory(seed,hour,previous){
       c.repair=(base?.repair??0)+work
       if(c.work&&elapsed>=c.work.hours){
         note(c,base.hour+c.work.hours,'completed',work)
+        c.repairs=(c.repairs??0)+1
         // Retain the completed contribution in the same calculation interval.
         base.repair+=work
         base.restored=(base.restored??0)+work
@@ -12624,31 +12656,66 @@ function apply(history,seed,id,action){
   if(!Object.hasOwn(registry,id))throw RangeError('Unknown structure')
   const b=history.buildings[id],h=history.hour
   const {part,kind,amount,hours}=action
-  const policy=kind==='policy'
-  if(policy){
+  const policy=kind==='policy',remnant=kind==='remnant'
+  // A preserved remnant is a permanent ruin. Ordinary policy, upkeep and repair
+  // never revive it. Only damage and weather still act on it.
+  if(b.remnant&&(policy||remnant||['repair','restore','rebuild'].includes(kind)))return
+  if(remnant){
+    b.remnant=true
+    b.occupied=false
+    b.resources=0
+  }else if(policy){
     if(typeof action.occupied!=='boolean'||!(Number.isFinite(action.resources)&&action.resources>=0&&action.resources<=1))throw RangeError('Invalid policy')
     b.occupied=action.occupied
     b.resources=action.resources
   }else if(!Object.hasOwn(b.components,part)||!['damage','repair','restore','rebuild'].includes(kind)||
     !(Number.isFinite(amount)&&amount>0&&amount<=1)||kind!=='damage'&&!(Number.isSafeInteger(hours)&&hours>0))throw RangeError('Invalid intervention')
   for(const [name,c] of Object.entries(b.components)){
-    if(!policy&&name!==part)continue
+    if(!policy&&!remnant&&name!==part)continue
     const pending=c.work
     if(pending){
       const left=Math.max(0,pending.hours-(h-c.base.hour))
-      c.work=left?{hours:left,amount:pending.amount*left/pending.hours}:null
+      c.work=left?{...pending,hours:left,amount:pending.amount*left/pending.hours}:null
     }
+    if(remnant)c.work=null
     if(kind==='damage'){
       c.condition=Math.max(1-registry[id].limit,c.condition-amount)
       c.damage+=amount
-    }else if(!policy){
-      if(kind==='rebuild')c.generation++
-      c.work={hours,amount:Math.min(1-c.condition,amount)}
+    }else if(!policy&&!remnant){
+      if(kind==='rebuild'){
+        c.generation++
+        // The settlement generation that raised it, so later generations can
+        // tell what they inherited from what they built.
+        c.built=action.generation??c.built??1
+      }
+      c.work={hours,amount:Math.min(1-c.condition,amount),kind}
     }
-    note(c,h,kind,policy?Number(b.occupied)*b.resources:amount)
+    note(c,h,kind,policy?Number(b.occupied)*b.resources:remnant?0:amount)
     c.base={hour:h,condition:c.condition,damage:c.damage,maintenance:c.maintenance,repair:c.repair,
       use:c.exposure.use,vacant:c.exposure.vacant,dose:dose(c,c.exposure,h,b,sensitivity(seed,id+name))}
   }
+}
+
+// Provenance of a component. Remnants and abandoned parts are permanent.
+// Everything else says how its present fabric came about.
+function provenance(c,b){
+  if(b?.remnant)return stage(c.condition)==='ruined'?'abandoned':'remnant'
+  if(c.generation>1)return 'rebuilt'
+  if(c.repairs>0)return 'repaired'
+  if(c.maintenance>0)return 'maintained'
+  return 'original'
+}
+// The stable interface for painted states. `state` is what to draw, from the
+// physical condition and pending work. `inherited` marks fabric raised by an
+// earlier settlement generation than `generation`. It replaces an unremarkable
+// original or weathered state, so a later generation's survivors read as old.
+const visualStates=['original','weathered','damaged','ruined','rebuilding','restored','inherited']
+function visualState(c,b,generation=1){
+  const s=stage(c.condition),inherited=(c.built??1)<generation
+  let state=c.work&&!b?.remnant?'rebuilding':s==='ruined'?'ruined':s==='damaged'?'damaged'
+    :s==='maintained'?(c.generation>1||c.repairs>0?'restored':'original'):'weathered'
+  if(inherited&&(state==='original'||state==='weathered'))state='inherited'
+  return {state,provenance:provenance(c,b),inherited,permanent:!!b?.remnant}
 }
 
 function validStructures(s,hour){
@@ -12658,6 +12725,7 @@ function validStructures(s,hour){
   if(Object.keys(s.buildings).some(id=>!Object.hasOwn(registry,id)))return false
   for(const [id,{parts}] of Object.entries(registry)){
     const b=s.buildings[id]
+    if(b?.remnant!==undefined&&b.remnant!==true)return false
     if(typeof b?.occupied!=='boolean'||!unit(b.resources)||!b.components||Object.keys(b.components).some(k=>!Object.hasOwn(parts,k)))return false
     for(const [part,material] of Object.entries(parts)){
       const c=b.components?.[part]
@@ -12667,13 +12735,15 @@ function validStructures(s,hour){
         !Array.isArray(c.events)||c.events.length>12||!c.events.every(e=>positive(e?.hour)&&e.hour<=hour&&positive(e.amount)&&typeof e.kind==='string'))return false
       const a=c.base
       if(a&&(!unit(a.condition)||![a.hour,a.damage,a.maintenance,a.repair,a.use,a.vacant,a.dose,a.restored??0].every(positive)||a.hour>hour))return false
+      if(c.repairs!==undefined&&!(Number.isSafeInteger(c.repairs)&&c.repairs>=0))return false
+      if(c.built!==undefined&&!(Number.isSafeInteger(c.built)&&c.built>=1))return false
       if(c.work&&(!a||!unit(c.work.amount)||!Number.isSafeInteger(c.work.hours)||c.work.hours<1))return false
     }
   }
   return true
 }
-return {structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry}})()
-const {settlements,createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementFor,previewHistory,chronicle,lifecycle,lifeOf,settlementLife}=(()=>{
+return {structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates}})()
+const {catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife}=(()=>{
 
 // Assignment 9B · settlement histories on the civilization clock.
 // Each settlement has a lightweight health model, a seeded lifecycle and a
@@ -12720,8 +12790,9 @@ const fields=['population','prosperity','food','trade','stability','maintenance'
 const capacity={prosperity:1,unrest:.9,raid:.8,fall:0,abandonment:0,rediscovery:.08,return:.6,restoration:.85,renaissance:1}
 // 9D enables the whole lifecycle. Tests may switch it off to examine decline alone.
 const lifecycle={resettlement:true}
-const MAX_STEPS=512        // work per advance; the remainder resumes later
-const HORIZON=3650         // days of history replayed; older absence is summarized
+const catchUp=128
+const MAX_STEPS=catchUp        // work per advance; the remainder resumes later
+const ANNALS=40            // significant milestones kept per settlement, plus the founding
 const CHRONICLE=24
 const clamp=(n,lo=0,hi=1)=>Math.min(hi,Math.max(lo,n))
 
@@ -12739,26 +12810,47 @@ function span(seed,id,u,era,at){
   const [lo,hi]=pacing[era]
   return Math.round((lo+(hi-lo)*roll(seed,id,'span',u.generation,era,at))*DAY)
 }
+// Significant history is kept permanently in compact form: [kind, day,
+// generation, detail]. The founding and the latest ANNALS entries survive, and
+// the tally counts everything, so storage is bounded however long it runs.
+function mark(u,kind,at,detail){
+  const rest=u.annals.length>=ANNALS+1?[u.annals[0],...u.annals.slice(2)]:u.annals
+  u.annals=[...rest,detail===undefined?[kind,Math.floor(at/DAY),u.generation]:[kind,Math.floor(at/DAY),u.generation,detail]]
+}
 function enter(seed,id,u,era,at,cause,log,extra){
   const from=u.era
   u.era=era
   u.since=at
   u.until=at+span(seed,id,u,era,at)
   u.chronicle=[...u.chronicle.slice(1-CHRONICLE),{era,at,generation:u.generation,cause}]
+  const t=u.tally
+  if(from==='raid'){
+    if(era==='fall')mark(u,'raid',at,1)
+    else{t.repelled++;mark(u,'raid',at,0)}
+  }
+  if(era==='raid')t.raids++
+  if(era==='fall'){t.collapses++;mark(u,'collapse',at,from==='raid'?1:0)}
+  if(era==='abandonment'){t.abandonments++;if(from!=='fall')mark(u,'abandonment',at)}
+  if(era==='rediscovery'&&from==='abandonment'){t.rediscoveries++;mark(u,'rediscovery',at)}
+  if(era==='return'){t.resettlements++;mark(u,'resettlement',at)}
+  if(era==='renaissance'){t.renaissances++;mark(u,'reconstruction',at,t.renaissances)}
+  if(era==='prosperity'&&from!=='raid'&&from!=='unrest')t.prosperities++
   log.push({id,era,from,at,cause,...extra})
 }
 
+const blank={raids:0,repelled:0,collapses:0,abandonments:0,rediscoveries:0,resettlements:0,renaissances:0,prosperities:0,losses:0}
 function createSettlements(seed,cursor){
   const units={}
   for(const [id,{start}] of Object.entries(settlements)){
     const open=policies[start].occupied
-    const u={era:start,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,chronicle:[{era:start,at:cursor,generation:1,cause:'founding record'}],
+    const u={era:start,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,
+      annals:[['founding',Math.floor(cursor/DAY),1]],tally:{...blank,prosperities:open?1:0},ruins:[],chronicle:[{era:start,at:cursor,generation:1,cause:'founding record'}],
       health:{population:open?.9:0,prosperity:open?.8:0,food:open?.8:.5,trade:open?.7:0,stability:open?.8:.5,
         maintenance:open?.8:0,security:open?.6:.05,habitation:open?1:.5}}
     u.until=cursor+span(seed,id,u,start,cursor)
     units[id]=u
   }
-  return {version:1,cursor,skipped:0,units}
+  return {version:1,cursor,skipped:0,pending:[],units}
 }
 
 // Influences shared by every settlement. Each is stepwise and seeded.
@@ -12869,6 +12961,24 @@ function complete(u){
   u.occupancy??=open?1:0
   u.progress??=open?1:0
   u.upkeep??=open?1:0
+  u.ruins??=[]
+  if(!u.tally){
+    // Rebuild what the recent chronicle shows. Older events are not recoverable.
+    const count=era=>u.chronicle.filter(e=>e.era===era).length
+    u.tally={...blank,raids:count('raid'),collapses:count('fall'),abandonments:count('abandonment'),
+      rediscoveries:count('rediscovery'),resettlements:count('return'),renaissances:count('renaissance'),
+      prosperities:Math.max(count('prosperity'),open?1:0)}
+  }
+  if(!u.annals){
+    const kinds={raid:'raid',fall:'collapse',abandonment:'abandonment',rediscovery:'rediscovery',return:'resettlement',renaissance:'reconstruction'}
+    u.annals=[['founding',Math.floor(u.chronicle[0].at/DAY),1],...u.chronicle.filter(e=>kinds[e.era]).map(e=>[kinds[e.era],Math.floor(e.at/DAY),e.generation])].slice(-ANNALS-1)
+  }
+}
+// Older saves are completed when loaded, so every reader sees the same fields.
+function completeHistory(state){
+  const s=structuredClone(state)
+  for(const u of Object.values(s.units))complete(u)
+  return s
 }
 const quarter=n=>Math.round(clamp(n)*4)/4
 const twentieth=n=>Math.round(clamp(n)*20)/20
@@ -12888,7 +12998,8 @@ function works(seed,id,u,at,log){
   else if(u.era==='renaissance'||u.era==='prosperity')progress=Math.max(progress,twentieth(clamp(x.maintenance/.7)))
   const upkeep=occupancy?quarter(x.maintenance/.8):0
   if(occupancy===u.occupancy&&progress===u.progress&&upkeep===u.upkeep)return
-  log.push({id,kind:'works',at,occupancy,progress,previous:u.progress,resources:upkeep})
+  log.push({id,kind:'works',at,occupancy,progress,previous:u.progress,resources:upkeep,gen:u.generation,
+    settling:u.era==='return'||u.era==='restoration'})
   u.occupancy=occupancy
   u.progress=progress
   u.upkeep=upkeep
@@ -12906,35 +13017,14 @@ function arrive(u,era){
 // Advance to a civilization-clock time. Steps end on whole civilization days
 // or the exact end of a raid, so results do not depend on checkpoint cadence.
 // Each call does bounded work and resumes from `cursor`; very long absences
-// replay only the final HORIZON days and summarize the rest.
+// resume on later frames until caught up. Nothing is skipped or summarized.
 function stepSettlements(seed,state,target,cap=MAX_STEPS){
   const log=[]
-  if(target<=state.cursor)return {state,log}
+  if(target<=state.cursor)return {state,log,steps:0}
   const s=structuredClone(state)
   for(const [id,u] of Object.entries(s.units))complete(u)
-  if(target-s.cursor>HORIZON*DAY&&cap!==Infinity){
-    // Beyond the replay horizon the intervening centuries are summarized. The
-    // result depends only on the seed and the destination, so one long absence
-    // and any number of checkpoints agree. Continuity is deliberately lost.
-    const to=Math.floor((target-HORIZON*DAY)/DAY)*DAY
-    s.skipped=to/DAY
-    for(const [id,u] of Object.entries(s.units)){
-      const pick=roll(seed,id,'epoch',to)
-      const era=pick<.6?'prosperity':pick<.85?'abandonment':'renaissance'
-      const open=policies[era].occupied
-      u.generation=1+Math.floor(to/(240*DAY))
-      u.cycles=Math.floor(to/(480*DAY))
-      u.era=era
-      u.since=to
-      u.until=to+span(seed,id,u,era,to)
-      u.chronicle=[{era,at:to,generation:u.generation,cause:'long absence'}]
-      u.health={population:open?.9:0,prosperity:open?.7:0,food:.7,trade:open?.6:0,stability:open?.7:.5,
-        maintenance:open?.7:0,security:open?.5:.05,habitation:open?.9:.4}
-      log.push({id,era,from:"epoch",at:to,cause:'long absence'})
-    }
-    s.cursor=to
-  }
-  for(let n=0;s.cursor<target&&n<cap;n++){
+  let n=0
+  for(;s.cursor<target&&n<cap;n++){
     let end=Math.min(target,(Math.floor(s.cursor/DAY)+1)*DAY)
     for(const u of Object.values(s.units))if(u.era==='raid'&&u.until>s.cursor)end=Math.min(end,u.until)
     s.cursor=end
@@ -12945,23 +13035,26 @@ function stepSettlements(seed,state,target,cap=MAX_STEPS){
       const before=log.length
       decide(seed,id,u,day,end,r,log)
       for(const entry of log.slice(before)){
-        if(entry.generation)u.generation++
+        if(entry.generation){u.generation++;mark(u,'generation',end)}
         arrive(u,entry.era)
       }
       if(whole||log.length>before)works(seed,id,u,end,log)
     }
   }
-  return {state:s,log}
+  return {state:s,log,steps:n}
 }
 
 function validSettlements(s,seed){
   const finite=n=>Number.isFinite(n)&&n>=0
-  if(s?.version!==1||!finite(s.cursor)||!finite(s.skipped)||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false
+  if(s?.version!==1||!finite(s.cursor)||!finite(s.skipped)||(s.pending!==undefined&&!(Array.isArray(s.pending)&&s.pending.length<=64&&s.pending.every(p=>Array.isArray(p)&&finite(p[0])&&finite(p[1]))))||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false
   return Object.keys(settlements).every(id=>{
     const u=s.units[id]
     return eras.includes(u?.era)&&finite(u.since)&&finite(u.until)&&u.until>=u.since&&Number.isSafeInteger(u.generation)&&u.generation>=1&&
       Number.isSafeInteger(u.cycles)&&u.cycles>=0&&Array.isArray(u.chronicle)&&u.chronicle.length>=1&&u.chronicle.length<=CHRONICLE&&
       u.chronicle.every(e=>eras.includes(e?.era)||e?.era==='epoch')&&
+      (u.annals===undefined||Array.isArray(u.annals)&&u.annals.length>=1&&u.annals.length<=ANNALS+1&&u.annals.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&finite(a[1])))&&
+      (u.ruins===undefined||Array.isArray(u.ruins)&&u.ruins.every(k=>members[id].includes(k)))&&
+      (u.tally===undefined||Object.keys(blank).every(k=>Number.isSafeInteger(u.tally[k])&&u.tally[k]>=0))&&
       ['occupancy','progress','upkeep'].every(k=>u[k]===undefined||u[k]>=0&&u[k]<=1)&&
       fields.every(k=>u.health?.[k]>=0&&u.health[k]<=1)
   })
@@ -13024,9 +13117,12 @@ function reconcile(world,entry){
       const cs=Object.values(all[key].components)
       return cs.reduce((a,c)=>a+c.condition,0)/cs.length
     }
-    // Some badly ruined landmarks are never rebuilt. The choice is seeded and
-    // stable: it is judged only on buildings already below this condition.
-    const remnant=new Set(keys.filter(key=>klass[key]>=2&&roll(seed,key,'remnant')<.15&&condition(key)<.45))
+    // Some badly ruined civic and productive landmarks are never rebuilt. The
+    // choice is seeded and is made once, while settlers are returning, for a
+    // building already below this condition. It is then stored on the building.
+    const fresh=entry.settling?keys.filter(key=>!all[key].remnant&&klass[key]>=2&&roll(seed,key,'remnant')<.15&&condition(key)<.45):[]
+    for(const key of fresh)list.push([key,{kind:'remnant'}])
+    const remnant=new Set([...keys.filter(key=>all[key].remnant),...fresh])
     const ordered=new Map()
     const list2=items[entry.id].filter(([key])=>!remnant.has(key))
     const lo=Math.round(entry.previous*list2.length),hi=Math.round(entry.progress*list2.length)
@@ -13035,7 +13131,7 @@ function reconcile(world,entry){
       if(deficit<=.05||c.work)continue
       const amount=Math.min(1,deficit*[1,.8,.6][t])
       ordered.set(key+'.'+part,amount)
-      list.push([key,{kind:c.condition<.3&&t===0?'rebuild':'repair',part,amount,hours:[168,336,504][t]}])
+      list.push([key,{kind:c.condition<.3&&t===0?'rebuild':'repair',part,amount,hours:[168,336,504][t],generation:entry.gen}])
     }
     // Shelter counts as habitable once its essential parts are sound or
     // under repair, so settlers can camp in a building they are mending.
@@ -13061,31 +13157,80 @@ function reconcile(world,entry){
   return list.length?interveneAll(world,list):world
 }
 
+// Note any building a reconciliation has just made a permanent remnant.
+// `state` must be a copy the caller owns.
+function recordLosses(state,id,structures,at){
+  const u=state.units[id]
+  for(const key of members[id]){
+    if(structures.buildings[key].remnant&&!u.ruins.includes(key)){
+      u.ruins=[...u.ruins,key]
+      u.tally.losses++
+      mark(u,'loss',at,key)
+    }
+  }
+}
+
+const ordinals=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth']
+const ordinal=n=>ordinals[n-1]??n+'th'
+// One short line of historical context. Hidden unless the owner asks for it.
+function headline(u){
+  const last=kind=>u.annals.findLast(a=>a[0]===kind)
+  const fall=last('collapse'),raided=fall&&fall[3]===1
+  switch(u.era){
+    case 'renaissance':return ordinal(u.tally.renaissances)+' Renaissance'
+    case 'raid':return 'The Great Raid'
+    case 'fall':return raided?'Falling after the Great Raid':'In decline'
+    case 'abandonment':return raided?'Abandoned after the Great Raid':u.tally.abandonments>1?'Abandoned again':'Abandoned'
+    case 'rediscovery':return 'Rediscovered by travellers'
+    case 'return':case 'restoration':
+      return u.generation>1?ordinal(u.generation)+' generation of settlers':'Settlers returning'
+    case 'unrest':return u.tally.collapses?'Uneasy after the fall':'Unrest'
+  }
+  if(u.tally.resettlements)return raided?'Rebuilt after the Great Raid':'Rebuilt by '+ordinal(u.generation).toLowerCase()+' generation settlers'
+  if(u.tally.renaissances)return ordinal(u.tally.renaissances)+' Renaissance remembered'
+  return u.tally.prosperities>1?ordinal(u.tally.prosperities)+' age of prosperity':'Founding generation'
+}
+
 // Compact chronicle for Observe: current era, generation and latest event.
 function chronicle(state,id){
   const u=state?.units[id]
   if(!u)return null
   const last=u.chronicle.at(-1)
-  return {name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at}
+  return {name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at,
+    headline:headline(u),remnants:u.ruins.length}
 }
 
 // Non-destructive projection. `advanceWorld` is world.mjs advance. The caller's
-// world is never written; the projection runs on a copy at 1× on both clocks.
-function previewHistory(world,days,advanceWorld){
+// world is never written; the projection runs on a copy at 1× on both clocks,
+// in slices so an interface can yield between them instead of blocking.
+function previewSession(world,days,advanceWorld,slice=60){
   if(!Number.isInteger(days)||days<1||days>3650)throw RangeError('Invalid preview span')
-  const copy=structuredClone(world)
+  let copy=structuredClone(world),done=0
   for(const key of ['architecture','civilization'])copy.clocks[key].rate=1
-  const log=[]
-  const start=copy.clocks.civilization.elapsed
-  const end=advanceWorld(copy,copy.through+days*DAY,log)
-  return {days,start,log,units:Object.fromEntries(Object.entries(settlements).map(([id,{name}])=>{
-    const u=end.clocks.civilization.history.units[id]
-    const parts=members[id].flatMap(k=>Object.values(end.structures.buildings[k].components))
-    return [id,{name,era:u.era,generation:u.generation,health:u.health,
-      condition:parts.reduce((a,c)=>a+c.condition,0)/parts.length}]
-  }))}
+  const log=[],start=copy.clocks.civilization.elapsed,begin=copy.through
+  return {
+    get done(){return done>=days},
+    step(){
+      done=Math.min(days,done+slice)
+      copy=advanceWorld(copy,begin+done*DAY,log)
+      return done>=days
+    },
+    result(){
+      return {days,start,log,units:Object.fromEntries(Object.entries(settlements).map(([id,{name}])=>{
+        const u=copy.clocks.civilization.history.units[id]
+        const parts=members[id].flatMap(k=>Object.values(copy.structures.buildings[k].components))
+        return [id,{name,era:u.era,generation:u.generation,headline:headline(u),health:u.health,
+          condition:parts.reduce((a,c)=>a+c.condition,0)/parts.length}]
+      }))}
+    }
+  }
 }
-return {settlements,createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementFor,previewHistory,chronicle,lifecycle,lifeOf,settlementLife}})()
+function previewHistory(world,days,advanceWorld){
+  const session=previewSession(world,days,advanceWorld,days)
+  session.step()
+  return session.result()
+}
+return {catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife}})()
 
 // The owner's RGB frame sheets have solid presentation mats. Remove only
 // the connected centre, retaining dark embroidery and light thread outside.
@@ -14013,13 +14158,23 @@ function enableControls(){
     }
   }
   // Historical Preview runs on a copy of the world and never saves.
+  let previewing=0
   byId('preview').onclick=()=>{
-    const days=Number(byId('horizon').value),p=previewHistory(advance(world,Date.now()),days,advance)
-    byId('projection').textContent=Object.entries(p.units).map(([id,u])=>{
-      const steps=p.log.filter(e=>e.id===id&&e.era).map(e=>e.era+' d'+Math.ceil((e.at-p.start)/864e5))
-      return u.name+': '+(steps.join(' → ')||'no change')+' · '+Math.round(u.condition*100)+'% sound'
-    }).join('\n')
-    scheduleHide()
+    const days=Number(byId('horizon').value),ticket=++previewing,out=byId('projection')
+    const session=previewSession(advance(world,Date.now()),days,advance)
+    out.textContent='Projecting…'
+    // Short slices keep the page responsive; a newer request replaces this one.
+    const run=()=>{
+      if(ticket!==previewing)return
+      if(!session.step())return void setTimeout(run,0)
+      const p=session.result()
+      out.textContent=Object.entries(p.units).map(([id,u])=>{
+        const steps=p.log.filter(e=>e.id===id&&e.era).map(e=>e.era+' d'+Math.ceil((e.at-p.start)/864e5))
+        return u.name+': '+(steps.join(' → ')||'no change')+' · '+Math.round(u.condition*100)+'% sound'
+      }).join('\n')
+      scheduleHide()
+    }
+    setTimeout(run,0)
   }
   try{showHistory=localStorage.getItem('everloom.chronicle')==='on'}catch{}
   byId('chronicle').checked=showHistory
@@ -14153,7 +14308,7 @@ async function start(){
       captionAt=ms
       const id=settled&&observer.automatic&&showHistory?settlementFor(views[depth]):undefined
       const c=id&&chronicle(current.clocks.civilization.history,id)
-      byId('caption').textContent=c?c.name+' · '+c.era+(c.generation>1?' · generation '+c.generation:'')+' — '+c.cause:''
+      byId('caption').textContent=c?c.name+' — '+c.headline+' · '+c.era+' — '+c.cause:''
     }
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
     frame=requestAnimationFrame(tick)

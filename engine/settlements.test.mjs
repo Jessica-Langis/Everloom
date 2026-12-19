@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {advance,changeRate,createWorld,observe,recover} from './world.mjs'
-import {registry} from './structures.mjs'
-import {settlements,members,settlementFor,previewHistory,createSettlements,stepSettlements,chronicle,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
+import {registry,intervene,provenance,visualState,visualStates,stage} from './structures.mjs'
+import {settlements,members,settlementFor,previewHistory,previewSession,createSettlements,stepSettlements,chronicle,headline,catchUp,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
 import {eras,policies,civilization,occupiedEras} from './population.mjs'
 import {views} from './destinations.mjs'
 
@@ -58,21 +58,6 @@ test('history is deterministic and independent of checkpoint cadence',()=>{
   assert.deepEqual(history(split).units,history(whole).units)
   assert.ok(history(whole).units.village.chronicle.length>1||history(whole).units.fold.chronicle.length>1)
   assert.deepEqual(history(settle(advance(load(whole),end+5*D))).units,history(settle(advance(whole,end+5*D))).units)
-})
-
-test('offline progression is bounded per advance and resumes to the same result',()=>{
-  const w=createWorld(0,3),far=1e13
-  const first=advance(w,far)
-  assert.ok(history(first).cursor<first.clocks.civilization.elapsed)
-  assert.ok(history(first).skipped>0)
-  let t=far,x=first
-  for(let i=0;i<400&&history(x).cursor<x.clocks.civilization.elapsed;i++)x=advance(x,t+=1000)
-  assert.equal(history(x).cursor,x.clocks.civilization.elapsed)
-  const again=advance(first,far+40000)
-  assert.ok(history(again).cursor>history(first).cursor)
-  const a=stepSettlements(3,history(first),far,100),b=stepSettlements(3,history(first),far,100)
-  assert.deepEqual(a,b)
-  assert.ok(Date.now()>0)
 })
 
 test('civilization clock controls are independent of the other clocks',()=>{
@@ -359,4 +344,197 @@ test('wildlife near a settlement responds to its residents but never vanishes',a
   assert.equal(wary('west-hills','deer',3,active),false)
   assert.equal(wary('mid-foreground','heron',3,active),false)
   assert.equal(wary('mid-foreground','deer',3,undefined),false)
+})
+
+// Assignment 9E · generational continuity
+const pendingCiv=w=>history(w).pending.reduce((a,p)=>a+p[0],0)
+const pendingArch=w=>history(w).pending.reduce((a,p)=>a+p[1],0)
+
+test('long absences replay in bounded steps with nothing skipped, reset or repaired at once',()=>{
+  const w=createWorld(0,3),far=2e12
+  const first=advance(w,far)
+  const h=history(first)
+  assert.ok(h.cursor<=(catchUp+1)*D,'one call is bounded')
+  assert.equal(h.skipped,0)
+  assert.equal(h.cursor+pendingCiv(first),first.clocks.civilization.elapsed)
+  assert.equal(first.structures.hour,Math.floor((first.clocks.architecture.elapsed-pendingArch(first)+.5)/3600000))
+  assert.ok(first.structures.hour<Math.floor(first.clocks.architecture.elapsed/3600000))
+  let x=first,frames=0,widest=0
+  const names=new Set(),generations={}
+  while(history(x).pending.length&&frames<500){
+    const before=history(x).cursor
+    x=advance(x,x.through+1)
+    widest=Math.max(widest,history(x).cursor-before)
+    for(const [id,u] of Object.entries(history(x).units)){
+      assert.ok(u.generation>=(generations[id]??1),id)
+      generations[id]=u.generation
+      assert.equal(u.annals[0][0],'founding')
+      for(const e of u.chronicle)names.add(e.cause)
+    }
+    frames++
+  }
+  assert.ok(frames>20&&frames<500&&widest<=(catchUp+1)*D)
+  assert.ok(!names.has('long absence'))
+  assert.equal(history(x).cursor,x.clocks.civilization.elapsed)
+  assert.equal(x.structures.hour,Math.floor(x.clocks.architecture.elapsed/3600000))
+  // The same history results from any cadence.
+  let y=w
+  for(const k of [1,2,3,4])y=advance(y,far/4*k)
+  y=settle(y)
+  assert.deepEqual(history(y).units,history(x).units)
+  assert.deepEqual(y.structures,x.structures)
+})
+
+test('permanent milestones accumulate over generations in bounded storage',()=>{
+  const sizes=[]
+  let maxGeneration=0,sawSecond=false
+  for(const seed of [2,4,9]){
+    const end=advance(createWorld(0,seed),40000*D,[])
+    const state=history(end)
+    sizes.push(JSON.stringify(state).length)
+    for(const [id,u] of Object.entries(state.units)){
+      assert.equal(u.annals[0][0],'founding')
+      assert.ok(u.annals.length<=41&&u.chronicle.length<=24&&u.ruins.length<=members[id].length)
+      assert.equal(u.generation,1+u.tally.resettlements,id)
+      assert.ok(u.tally.raids>=u.tally.collapses&&u.tally.collapses>=u.tally.abandonments-1||u.tally.abandonments>=0)
+      assert.ok(u.annals.every(a=>['founding','raid','collapse','abandonment','rediscovery','resettlement','generation','reconstruction','loss'].includes(a[0])))
+      maxGeneration=Math.max(maxGeneration,u.generation)
+      if(u.generation>=2){
+        sawSecond=true
+        assert.ok(u.annals.some(a=>a[0]==='generation'||a[0]==='resettlement'))
+      }
+    }
+  }
+  assert.ok(sawSecond&&maxGeneration>=3,'several generations over 100 years')
+  assert.ok(Math.max(...sizes)<40000,sizes.join())
+  const small=JSON.stringify(history(advance(createWorld(0,2),400*D,[]))).length
+  assert.ok(Math.max(...sizes)<small*8)
+})
+
+test('a settlement keeps its identity and counts through a very long absence',()=>{
+  const w=advance(createWorld(0,4),900*D)
+  const before=history(settle(w))
+  const x=settle(advance(settle(w),w.through+3e12))
+  const after=history(x)
+  for(const id of Object.keys(settlements)){
+    assert.equal(after.units[id].annals[0][0],'founding')
+    assert.ok(after.units[id].generation>=before.units[id].generation)
+    for(const k of Object.keys(before.units[id].tally))assert.ok(after.units[id].tally[k]>=before.units[id].tally[k]-1,id+k)
+    assert.ok(after.units[id].annals.length>=Math.min(before.units[id].annals.length,2))
+  }
+  assert.ok(members.fold.every(k=>x.structures.buildings[k]))
+})
+
+test('headlines give concise historical context',()=>{
+  const u=(era,over={})=>({era,generation:1,annals:[['founding',0,1]],tally:{raids:0,repelled:0,collapses:0,abandonments:0,rediscoveries:0,resettlements:0,renaissances:0,prosperities:1,losses:0},...over})
+  assert.equal(headline(u('renaissance',{tally:{...u('x').tally,renaissances:3}})),'Third Renaissance')
+  assert.equal(headline(u('prosperity',{generation:2,tally:{...u('x').tally,resettlements:1,collapses:1},annals:[['founding',0,1],['collapse',9,1,1]]})),'Rebuilt after the Great Raid')
+  assert.equal(headline(u('return',{generation:2})),'Second generation of settlers')
+  assert.equal(headline(u('abandonment',{annals:[['founding',0,1],['collapse',9,1,1]]})),'Abandoned after the Great Raid')
+  assert.equal(headline(u('prosperity')),'Founding generation')
+  assert.equal(headline(u('rediscovery')),'Rediscovered by travellers')
+  assert.equal(chronicle(history(createWorld(0,5)),'keep').headline,'Founding generation')
+  assert.equal(chronicle(history(createWorld(0,5)),'fold').headline,'Abandoned')
+})
+
+test('permanent ruins are never repaired, reoccupied or lost to history',()=>{
+  let found
+  for(let seed=1;seed<=60&&!found;seed++){
+    const w=advance(createWorld(0,seed),8000*D,[])
+    for(const id of Object.keys(settlements)){
+      const key=members[id].find(k=>w.structures.buildings[k].remnant)
+      if(key&&history(w).units[id].ruins.includes(key))found={w,id,key,seed}
+    }
+  }
+  assert.ok(found,'no permanent ruin appeared in the sample')
+  const {w,id,key}=found
+  const b=w.structures.buildings[key],u=history(w).units[id]
+  assert.equal(b.occupied,false)
+  assert.ok(u.tally.losses>=1&&u.annals.some(a=>a[0]==='loss'&&a[3]===key))
+  assert.ok(Object.values(b.components).every(c=>['remnant','abandoned'].includes(provenance(c,b))))
+  const part=Object.keys(b.components)[0]
+  const tried=intervene(intervene(w,key,{kind:'policy',occupied:true,resources:1}),key,{kind:'repair',part,amount:.5,hours:10})
+  assert.deepEqual(tried.structures.buildings[key],b)
+  const later=advance(w,w.through+4000*D,[])
+  const after=later.structures.buildings[key]
+  assert.ok(after.remnant&&!after.occupied)
+  for(const [name,c] of Object.entries(after.components)){
+    assert.ok(c.condition<=b.components[name].condition+1e-9,name)
+    assert.equal(c.work,null)
+  }
+  assert.ok(history(later).units[id].ruins.includes(key))
+  assert.equal(JSON.stringify(history(later).units[id].ruins.filter(k=>k===key)),'["'+key+'"]')
+})
+
+test('components report provenance and stable visual states for painted variants',()=>{
+  assert.deepEqual(visualStates,['original','weathered','damaged','ruined','rebuilding','restored','inherited'])
+  const w0=createWorld(0,41),id='village.one'
+  const comp=(w,part='roof')=>w.structures.buildings[id].components[part]
+  assert.equal(visualState(comp(w0),w0.structures.buildings[id]).state,'original')
+  assert.equal(visualState(comp(w0),w0.structures.buildings[id]).provenance,'original')
+  const aged=advance(w0,200*D)
+  assert.equal(provenance(comp(aged),aged.structures.buildings[id]),'maintained')
+  const hurt=intervene(w0,id,{kind:'damage',part:'roof',amount:.5})
+  assert.equal(visualState(comp(hurt),hurt.structures.buildings[id]).state,'weathered')
+  const wrecked=intervene(w0,id,{kind:'damage',part:'roof',amount:.8})
+  assert.ok(['damaged','ruined'].includes(visualState(comp(wrecked),wrecked.structures.buildings[id]).state))
+  const job=intervene(wrecked,id,{kind:'repair',part:'roof',amount:.8,hours:50})
+  assert.equal(visualState(comp(job),job.structures.buildings[id]).state,'rebuilding')
+  const done=advance(job,job.through+60*3600000)
+  const v=visualState(comp(done),done.structures.buildings[id])
+  assert.equal(comp(done).repairs,1)
+  assert.equal(v.provenance,'repaired')
+  const rebuilt=advance(intervene(wrecked,id,{kind:'rebuild',part:'roof',amount:.8,hours:20,generation:2}),wrecked.through+30*3600000)
+  assert.equal(provenance(comp(rebuilt),rebuilt.structures.buildings[id]),'rebuilt')
+  assert.equal(comp(rebuilt).built,2)
+  assert.equal(visualState(comp(w0),w0.structures.buildings[id],2).state,'inherited')
+  assert.equal(visualState(comp(w0),w0.structures.buildings[id],2).inherited,true)
+  assert.equal(visualState(comp(rebuilt),rebuilt.structures.buildings[id],2).inherited,false)
+  const ruin=intervene(w0,'keep.tower',{kind:'remnant'})
+  const rv=visualState(ruin.structures.buildings['keep.tower'].components.masonry,ruin.structures.buildings['keep.tower'])
+  assert.equal(rv.permanent,true)
+  assert.equal(provenance(ruin.structures.buildings['keep.tower'].components.masonry,ruin.structures.buildings['keep.tower']),'remnant')
+  assert.equal(stage(0),'ruined')
+})
+
+test('saves from 9D load with milestones rebuilt and owed history preserved',()=>{
+  const w=advance(createWorld(0,4),800*D,[])
+  const old=structuredClone(w)
+  for(const u of Object.values(history(old).units)){delete u.annals;delete u.tally;delete u.ruins}
+  delete history(old).pending
+  history(old).cursor-=3*D
+  const m=load(old)
+  for(const [id,u] of Object.entries(history(m).units)){
+    assert.equal(u.annals[0][0],'founding')
+    assert.ok(Object.values(u.tally).every(n=>Number.isInteger(n)))
+    assert.deepEqual(u.ruins,[])
+  }
+  assert.deepEqual(history(m).pending,[[3*D,0]])
+  assert.deepEqual(m.structures,old.structures)
+  const caught=settle(advance(m,m.through+1))
+  assert.equal(history(caught).pending.length,0)
+  assert.equal(history(caught).units.fold.generation,history(old).units.fold.generation)
+})
+
+test('historical preview slices match the one-shot preview and never write',()=>{
+  const w=advance(createWorld(0,11),30*D)
+  const frozen=structuredClone(w)
+  const session=previewSession(w,400,advance,90)
+  let steps=0
+  while(!session.step())steps++
+  assert.ok(steps>=3)
+  const sliced=session.result(),whole=previewHistory(w,400,advance)
+  assert.deepEqual(sliced.units,whole.units)
+  assert.deepEqual(sliced.log,whole.log)
+  assert.deepEqual(w,frozen)
+})
+
+test('catch-up work per advance is bounded',()=>{
+  const state=createSettlements(5,0)
+  const r=stepSettlements(5,state,1e12)
+  assert.ok(r.steps<=catchUp)
+  assert.ok(r.state.cursor<=(catchUp+1)*D)
+  const started=Date.now()
+  advance(createWorld(0,8),1e13)
+  assert.ok(Date.now()-started<1000)
 })

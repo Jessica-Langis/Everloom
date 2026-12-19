@@ -67,3 +67,19 @@ State and behavior exist for these items. Nothing was painted or filtered. Landm
 | Permanent ruin states for the 15% of civic and productive buildings that are never rebuilt | restoration | Ruin plates should show gutted roofs and fallen masonry, kept distinct from damage states. |
 | Cleared and replanted garden, lane and field plates for the other settlements, plus tilled and sown field overlays | return, renaissance | The Fold already follows its component condition. The valley fields have none. |
 | Settlement-specific wildlife retreat poses and tracks near restored areas | return | Visibility is thinned by hash. No new animals. |
+
+## Assignment 9E · Visual-state interface for 9F
+
+`visualState(component,building,generation)` in `engine/structures.mjs` yields the stable states below. No artwork was added or filtered; every state currently shows the original plate.
+
+| State | Meaning | Art needed |
+| --- | --- | --- |
+| original | untouched since construction | present (approved plates) |
+| weathered | condition below 0.8 (stages weathered and neglected) | light-wear plate or filter per material |
+| damaged | condition 0.2 to 0.4 | broken roof, gaps, fallen shutters |
+| ruined | below 0.2, or a permanent remnant | gutted, collapsed, overgrown |
+| rebuilding | a repair or rebuild is in progress | scaffolding, timber stacks, workers |
+| restored | repaired at least once | patched tile, repointed stone, replacement timber |
+| inherited | built by an earlier generation | aged, weathered-but-lived-in variant of the original |
+
+Provenance (`original`, `maintained`, `repaired`, `rebuilt`, `abandoned`, `remnant`) is also exposed for variants that keep traces of earlier work. Permanent remnants need a distinct ruin plate for each of the 15% of civic and productive buildings that can be lost; the registry records which in `ruins`. Nothing here replaces the 9C and 9D lists.

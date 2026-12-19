@@ -658,3 +658,9 @@ Owner review is open for how quickly crowds thin, how often events are cancelled
 See [ARCHITECTURE.md](ARCHITECTURE.md#assignment-9d--return-reconstruction-and-recovery) and the [missing reconstruction art](art/ARCHITECTURE.md#assignment-9d--missing-reconstruction-artwork). Saves stay at version 2 with three additive per-settlement fractions. `lifecycle.resettlement` is true. Changes are in `settlements.mjs`, `panorama-life.mjs`, `panorama-wildlife.mjs`, `valley-motion.mjs`, `coast-motion.mjs`, `tapestry.mjs`, `main.mjs` and the tests.
 
 Owner review is open for the pace of return and rebuilding, how soon the Fold is resettled (about five weeks after a new save at Natural speed), wheel cross-fades, wildlife thinning near active settlements, and which buildings stay ruins. No visual verification was done. The director test known failure is unchanged. No construction crews or architectural variants exist.
+
+## Assignment 9E · Generational continuity
+
+See [ARCHITECTURE.md](ARCHITECTURE.md#assignment-9e--generational-continuity) and the [visual-state interface](art/ARCHITECTURE.md#assignment-9e--visual-state-interface-for-9f). Saves stay at version 2 with additive `pending`, `annals`, `tally`, `ruins`, `repairs`, `built` and `remnant` fields; older saves load. Changes are in `settlements.mjs`, `structures.mjs`, `world.mjs`, `main.mjs`, `build.py` and the tests. No artwork was added or changed.
+
+Owner review is open for the caption wording, how the far-absence catch-up looks while it resolves over many frames, and whether 41 retained milestones suffices. The known director test failure is unchanged and was not rerun beyond the targeted set.

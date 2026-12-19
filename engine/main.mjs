@@ -2,7 +2,7 @@ import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
 import {advance,createWorld,observe,historyRates,changeRate} from './world.mjs'
-import {previewHistory,chronicle,settlementFor} from './settlements.mjs'
+import {previewSession,chronicle,settlementFor} from './settlements.mjs'
 import {director} from './director.mjs'
 import {views} from './destinations.mjs'
 import {navigation,composeTrip,compositions,observationLens} from './navigation.mjs'
@@ -98,13 +98,23 @@ function enableControls(){
     }
   }
   // Historical Preview runs on a copy of the world and never saves.
+  let previewing=0
   byId('preview').onclick=()=>{
-    const days=Number(byId('horizon').value),p=previewHistory(advance(world,Date.now()),days,advance)
-    byId('projection').textContent=Object.entries(p.units).map(([id,u])=>{
-      const steps=p.log.filter(e=>e.id===id&&e.era).map(e=>e.era+' d'+Math.ceil((e.at-p.start)/864e5))
-      return u.name+': '+(steps.join(' → ')||'no change')+' · '+Math.round(u.condition*100)+'% sound'
-    }).join('\n')
-    scheduleHide()
+    const days=Number(byId('horizon').value),ticket=++previewing,out=byId('projection')
+    const session=previewSession(advance(world,Date.now()),days,advance)
+    out.textContent='Projecting…'
+    // Short slices keep the page responsive; a newer request replaces this one.
+    const run=()=>{
+      if(ticket!==previewing)return
+      if(!session.step())return void setTimeout(run,0)
+      const p=session.result()
+      out.textContent=Object.entries(p.units).map(([id,u])=>{
+        const steps=p.log.filter(e=>e.id===id&&e.era).map(e=>e.era+' d'+Math.ceil((e.at-p.start)/864e5))
+        return u.name+': '+(steps.join(' → ')||'no change')+' · '+Math.round(u.condition*100)+'% sound'
+      }).join('\n')
+      scheduleHide()
+    }
+    setTimeout(run,0)
   }
   try{showHistory=localStorage.getItem('everloom.chronicle')==='on'}catch{}
   byId('chronicle').checked=showHistory
@@ -238,7 +248,7 @@ async function start(){
       captionAt=ms
       const id=settled&&observer.automatic&&showHistory?settlementFor(views[depth]):undefined
       const c=id&&chronicle(current.clocks.civilization.history,id)
-      byId('caption').textContent=c?c.name+' · '+c.era+(c.generation>1?' · generation '+c.generation:'')+' — '+c.cause:''
+      byId('caption').textContent=c?c.name+' — '+c.headline+' · '+c.era+' — '+c.cause:''
     }
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
     frame=requestAnimationFrame(tick)

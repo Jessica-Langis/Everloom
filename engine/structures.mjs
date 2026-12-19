@@ -118,7 +118,7 @@ export function structuralHistory(seed,hour,previous){
   const buildings=previous?structuredClone(previous.buildings):initialBuildings()
   const exposure=climate(seed,hour)
   for(const [id,b] of Object.entries(buildings)){
-    const care=b.occupied?b.resources:0
+    const care=b.occupied&&!b.remnant?b.resources:0
     for(const [part,c] of Object.entries(b.components)){
       // Re-evaluate from the last policy/event boundary, never from the last
       // rendered frame or checkpoint. No compounding or save-cadence drift.
@@ -143,6 +143,7 @@ export function structuralHistory(seed,hour,previous){
       c.repair=(base?.repair??0)+work
       if(c.work&&elapsed>=c.work.hours){
         note(c,base.hour+c.work.hours,'completed',work)
+        c.repairs=(c.repairs??0)+1
         // Retain the completed contribution in the same calculation interval.
         base.repair+=work
         base.restored=(base.restored??0)+work
@@ -169,31 +170,66 @@ function apply(history,seed,id,action){
   if(!Object.hasOwn(registry,id))throw RangeError('Unknown structure')
   const b=history.buildings[id],h=history.hour
   const {part,kind,amount,hours}=action
-  const policy=kind==='policy'
-  if(policy){
+  const policy=kind==='policy',remnant=kind==='remnant'
+  // A preserved remnant is a permanent ruin. Ordinary policy, upkeep and repair
+  // never revive it. Only damage and weather still act on it.
+  if(b.remnant&&(policy||remnant||['repair','restore','rebuild'].includes(kind)))return
+  if(remnant){
+    b.remnant=true
+    b.occupied=false
+    b.resources=0
+  }else if(policy){
     if(typeof action.occupied!=='boolean'||!(Number.isFinite(action.resources)&&action.resources>=0&&action.resources<=1))throw RangeError('Invalid policy')
     b.occupied=action.occupied
     b.resources=action.resources
   }else if(!Object.hasOwn(b.components,part)||!['damage','repair','restore','rebuild'].includes(kind)||
     !(Number.isFinite(amount)&&amount>0&&amount<=1)||kind!=='damage'&&!(Number.isSafeInteger(hours)&&hours>0))throw RangeError('Invalid intervention')
   for(const [name,c] of Object.entries(b.components)){
-    if(!policy&&name!==part)continue
+    if(!policy&&!remnant&&name!==part)continue
     const pending=c.work
     if(pending){
       const left=Math.max(0,pending.hours-(h-c.base.hour))
-      c.work=left?{hours:left,amount:pending.amount*left/pending.hours}:null
+      c.work=left?{...pending,hours:left,amount:pending.amount*left/pending.hours}:null
     }
+    if(remnant)c.work=null
     if(kind==='damage'){
       c.condition=Math.max(1-registry[id].limit,c.condition-amount)
       c.damage+=amount
-    }else if(!policy){
-      if(kind==='rebuild')c.generation++
-      c.work={hours,amount:Math.min(1-c.condition,amount)}
+    }else if(!policy&&!remnant){
+      if(kind==='rebuild'){
+        c.generation++
+        // The settlement generation that raised it, so later generations can
+        // tell what they inherited from what they built.
+        c.built=action.generation??c.built??1
+      }
+      c.work={hours,amount:Math.min(1-c.condition,amount),kind}
     }
-    note(c,h,kind,policy?Number(b.occupied)*b.resources:amount)
+    note(c,h,kind,policy?Number(b.occupied)*b.resources:remnant?0:amount)
     c.base={hour:h,condition:c.condition,damage:c.damage,maintenance:c.maintenance,repair:c.repair,
       use:c.exposure.use,vacant:c.exposure.vacant,dose:dose(c,c.exposure,h,b,sensitivity(seed,id+name))}
   }
+}
+
+// Provenance of a component. Remnants and abandoned parts are permanent.
+// Everything else says how its present fabric came about.
+export function provenance(c,b){
+  if(b?.remnant)return stage(c.condition)==='ruined'?'abandoned':'remnant'
+  if(c.generation>1)return 'rebuilt'
+  if(c.repairs>0)return 'repaired'
+  if(c.maintenance>0)return 'maintained'
+  return 'original'
+}
+// The stable interface for painted states. `state` is what to draw, from the
+// physical condition and pending work. `inherited` marks fabric raised by an
+// earlier settlement generation than `generation`. It replaces an unremarkable
+// original or weathered state, so a later generation's survivors read as old.
+export const visualStates=['original','weathered','damaged','ruined','rebuilding','restored','inherited']
+export function visualState(c,b,generation=1){
+  const s=stage(c.condition),inherited=(c.built??1)<generation
+  let state=c.work&&!b?.remnant?'rebuilding':s==='ruined'?'ruined':s==='damaged'?'damaged'
+    :s==='maintained'?(c.generation>1||c.repairs>0?'restored':'original'):'weathered'
+  if(inherited&&(state==='original'||state==='weathered'))state='inherited'
+  return {state,provenance:provenance(c,b),inherited,permanent:!!b?.remnant}
 }
 
 export function validStructures(s,hour){
@@ -203,6 +239,7 @@ export function validStructures(s,hour){
   if(Object.keys(s.buildings).some(id=>!Object.hasOwn(registry,id)))return false
   for(const [id,{parts}] of Object.entries(registry)){
     const b=s.buildings[id]
+    if(b?.remnant!==undefined&&b.remnant!==true)return false
     if(typeof b?.occupied!=='boolean'||!unit(b.resources)||!b.components||Object.keys(b.components).some(k=>!Object.hasOwn(parts,k)))return false
     for(const [part,material] of Object.entries(parts)){
       const c=b.components?.[part]
@@ -212,6 +249,8 @@ export function validStructures(s,hour){
         !Array.isArray(c.events)||c.events.length>12||!c.events.every(e=>positive(e?.hour)&&e.hour<=hour&&positive(e.amount)&&typeof e.kind==='string'))return false
       const a=c.base
       if(a&&(!unit(a.condition)||![a.hour,a.damage,a.maintenance,a.repair,a.use,a.vacant,a.dose,a.restored??0].every(positive)||a.hour>hour))return false
+      if(c.repairs!==undefined&&!(Number.isSafeInteger(c.repairs)&&c.repairs>=0))return false
+      if(c.built!==undefined&&!(Number.isSafeInteger(c.built)&&c.built>=1))return false
       if(c.work&&(!a||!unit(c.work.amount)||!Number.isSafeInteger(c.work.hours)||c.work.hours<1))return false
     }
   }

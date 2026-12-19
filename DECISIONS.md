@@ -293,3 +293,9 @@ Engineering choice made under that direction (a proposal, not an owner approval)
 Owner direction: enable resettlement; return gradually through households, smoke, agriculture, trade and commerce; reconstruct through the 9A registry with shelter and infrastructure first; let selected ruins stay; connect `life.reclaim` to wildlife and vegetation; resume markets, mills and celebrations in renaissance; keep recovery conditional with setbacks that do not reset history; and refine the 9C limitations. Do not begin 9E.
 
 Engineering choices under that direction (proposals, not owner approvals): the three saved fractions, the rebuilding order and tiers, the 15% ruin probability, a quarter-capped wildlife shyness near active settlements, mill cross-fades, and the structures test now freezing the civilization clock to test structural limits.
+
+### Assignment 9E generational continuity · 2026-12-19
+
+Owner direction: keep a rolling chronicle plus compact permanent milestones; remove the 3,650-day restart; make very long absences preserve identity, generations, condition and permanent ruins with bounded deterministic catch-up; record original, maintained, repaired, rebuilt, abandoned and remnant provenance; extend the Observe caption; keep Historical Preview non-destructive and bound all work per frame; add no artwork but prepare visual-state interfaces for 9F. Do not begin 9F.
+
+Engineering choices under that direction (proposals, not owner approvals): a saved queue of owed `[civilization, architecture]` intervals replayed 128 steps per call; structures lag until resolved; 40 annals plus a tally; remnants are inert; the seven `visualStates`; the caption format; sliced preview.

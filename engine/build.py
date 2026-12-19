@@ -59,8 +59,8 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
     # Keep private route names (habitats, clock, etc.) local to 7A.
     exports = {
         'grandstand.mjs':'paintBanksAt',
-        'structures.mjs':'structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry',
-        'settlements.mjs':'settlements,createSettlements,stepSettlements,validSettlements,reconcile,settlementEras,settlementFor,previewHistory,chronicle,lifecycle,lifeOf,settlementLife',
+        'structures.mjs':'structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates',
+        'settlements.mjs':'catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife',
         'population.mjs':'paintPeople,civilization,eras,policies,humanDistrict',
         'sea-motion.mjs':'seaEnergy,shipMotion,shipPainter',
         'field-animals.mjs':'yardRabbits,gateStamp,foxStamp,hareStamp',

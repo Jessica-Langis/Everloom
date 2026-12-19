@@ -46,8 +46,9 @@ const fields=['population','prosperity','food','trade','stability','maintenance'
 const capacity={prosperity:1,unrest:.9,raid:.8,fall:0,abandonment:0,rediscovery:.08,return:.6,restoration:.85,renaissance:1}
 // 9D enables the whole lifecycle. Tests may switch it off to examine decline alone.
 export const lifecycle={resettlement:true}
-const MAX_STEPS=512        // work per advance; the remainder resumes later
-const HORIZON=3650         // days of history replayed; older absence is summarized
+export const catchUp=128
+const MAX_STEPS=catchUp        // work per advance; the remainder resumes later
+const ANNALS=40            // significant milestones kept per settlement, plus the founding
 const CHRONICLE=24
 const clamp=(n,lo=0,hi=1)=>Math.min(hi,Math.max(lo,n))
 
@@ -65,26 +66,47 @@ function span(seed,id,u,era,at){
   const [lo,hi]=pacing[era]
   return Math.round((lo+(hi-lo)*roll(seed,id,'span',u.generation,era,at))*DAY)
 }
+// Significant history is kept permanently in compact form: [kind, day,
+// generation, detail]. The founding and the latest ANNALS entries survive, and
+// the tally counts everything, so storage is bounded however long it runs.
+function mark(u,kind,at,detail){
+  const rest=u.annals.length>=ANNALS+1?[u.annals[0],...u.annals.slice(2)]:u.annals
+  u.annals=[...rest,detail===undefined?[kind,Math.floor(at/DAY),u.generation]:[kind,Math.floor(at/DAY),u.generation,detail]]
+}
 function enter(seed,id,u,era,at,cause,log,extra){
   const from=u.era
   u.era=era
   u.since=at
   u.until=at+span(seed,id,u,era,at)
   u.chronicle=[...u.chronicle.slice(1-CHRONICLE),{era,at,generation:u.generation,cause}]
+  const t=u.tally
+  if(from==='raid'){
+    if(era==='fall')mark(u,'raid',at,1)
+    else{t.repelled++;mark(u,'raid',at,0)}
+  }
+  if(era==='raid')t.raids++
+  if(era==='fall'){t.collapses++;mark(u,'collapse',at,from==='raid'?1:0)}
+  if(era==='abandonment'){t.abandonments++;if(from!=='fall')mark(u,'abandonment',at)}
+  if(era==='rediscovery'&&from==='abandonment'){t.rediscoveries++;mark(u,'rediscovery',at)}
+  if(era==='return'){t.resettlements++;mark(u,'resettlement',at)}
+  if(era==='renaissance'){t.renaissances++;mark(u,'reconstruction',at,t.renaissances)}
+  if(era==='prosperity'&&from!=='raid'&&from!=='unrest')t.prosperities++
   log.push({id,era,from,at,cause,...extra})
 }
 
+const blank={raids:0,repelled:0,collapses:0,abandonments:0,rediscoveries:0,resettlements:0,renaissances:0,prosperities:0,losses:0}
 export function createSettlements(seed,cursor){
   const units={}
   for(const [id,{start}] of Object.entries(settlements)){
     const open=policies[start].occupied
-    const u={era:start,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,chronicle:[{era:start,at:cursor,generation:1,cause:'founding record'}],
+    const u={era:start,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,
+      annals:[['founding',Math.floor(cursor/DAY),1]],tally:{...blank,prosperities:open?1:0},ruins:[],chronicle:[{era:start,at:cursor,generation:1,cause:'founding record'}],
       health:{population:open?.9:0,prosperity:open?.8:0,food:open?.8:.5,trade:open?.7:0,stability:open?.8:.5,
         maintenance:open?.8:0,security:open?.6:.05,habitation:open?1:.5}}
     u.until=cursor+span(seed,id,u,start,cursor)
     units[id]=u
   }
-  return {version:1,cursor,skipped:0,units}
+  return {version:1,cursor,skipped:0,pending:[],units}
 }
 
 // Influences shared by every settlement. Each is stepwise and seeded.
@@ -195,6 +217,24 @@ function complete(u){
   u.occupancy??=open?1:0
   u.progress??=open?1:0
   u.upkeep??=open?1:0
+  u.ruins??=[]
+  if(!u.tally){
+    // Rebuild what the recent chronicle shows. Older events are not recoverable.
+    const count=era=>u.chronicle.filter(e=>e.era===era).length
+    u.tally={...blank,raids:count('raid'),collapses:count('fall'),abandonments:count('abandonment'),
+      rediscoveries:count('rediscovery'),resettlements:count('return'),renaissances:count('renaissance'),
+      prosperities:Math.max(count('prosperity'),open?1:0)}
+  }
+  if(!u.annals){
+    const kinds={raid:'raid',fall:'collapse',abandonment:'abandonment',rediscovery:'rediscovery',return:'resettlement',renaissance:'reconstruction'}
+    u.annals=[['founding',Math.floor(u.chronicle[0].at/DAY),1],...u.chronicle.filter(e=>kinds[e.era]).map(e=>[kinds[e.era],Math.floor(e.at/DAY),e.generation])].slice(-ANNALS-1)
+  }
+}
+// Older saves are completed when loaded, so every reader sees the same fields.
+export function completeHistory(state){
+  const s=structuredClone(state)
+  for(const u of Object.values(s.units))complete(u)
+  return s
 }
 const quarter=n=>Math.round(clamp(n)*4)/4
 const twentieth=n=>Math.round(clamp(n)*20)/20
@@ -214,7 +254,8 @@ function works(seed,id,u,at,log){
   else if(u.era==='renaissance'||u.era==='prosperity')progress=Math.max(progress,twentieth(clamp(x.maintenance/.7)))
   const upkeep=occupancy?quarter(x.maintenance/.8):0
   if(occupancy===u.occupancy&&progress===u.progress&&upkeep===u.upkeep)return
-  log.push({id,kind:'works',at,occupancy,progress,previous:u.progress,resources:upkeep})
+  log.push({id,kind:'works',at,occupancy,progress,previous:u.progress,resources:upkeep,gen:u.generation,
+    settling:u.era==='return'||u.era==='restoration'})
   u.occupancy=occupancy
   u.progress=progress
   u.upkeep=upkeep
@@ -232,35 +273,14 @@ function arrive(u,era){
 // Advance to a civilization-clock time. Steps end on whole civilization days
 // or the exact end of a raid, so results do not depend on checkpoint cadence.
 // Each call does bounded work and resumes from `cursor`; very long absences
-// replay only the final HORIZON days and summarize the rest.
+// resume on later frames until caught up. Nothing is skipped or summarized.
 export function stepSettlements(seed,state,target,cap=MAX_STEPS){
   const log=[]
-  if(target<=state.cursor)return {state,log}
+  if(target<=state.cursor)return {state,log,steps:0}
   const s=structuredClone(state)
   for(const [id,u] of Object.entries(s.units))complete(u)
-  if(target-s.cursor>HORIZON*DAY&&cap!==Infinity){
-    // Beyond the replay horizon the intervening centuries are summarized. The
-    // result depends only on the seed and the destination, so one long absence
-    // and any number of checkpoints agree. Continuity is deliberately lost.
-    const to=Math.floor((target-HORIZON*DAY)/DAY)*DAY
-    s.skipped=to/DAY
-    for(const [id,u] of Object.entries(s.units)){
-      const pick=roll(seed,id,'epoch',to)
-      const era=pick<.6?'prosperity':pick<.85?'abandonment':'renaissance'
-      const open=policies[era].occupied
-      u.generation=1+Math.floor(to/(240*DAY))
-      u.cycles=Math.floor(to/(480*DAY))
-      u.era=era
-      u.since=to
-      u.until=to+span(seed,id,u,era,to)
-      u.chronicle=[{era,at:to,generation:u.generation,cause:'long absence'}]
-      u.health={population:open?.9:0,prosperity:open?.7:0,food:.7,trade:open?.6:0,stability:open?.7:.5,
-        maintenance:open?.7:0,security:open?.5:.05,habitation:open?.9:.4}
-      log.push({id,era,from:"epoch",at:to,cause:'long absence'})
-    }
-    s.cursor=to
-  }
-  for(let n=0;s.cursor<target&&n<cap;n++){
+  let n=0
+  for(;s.cursor<target&&n<cap;n++){
     let end=Math.min(target,(Math.floor(s.cursor/DAY)+1)*DAY)
     for(const u of Object.values(s.units))if(u.era==='raid'&&u.until>s.cursor)end=Math.min(end,u.until)
     s.cursor=end
@@ -271,23 +291,26 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
       const before=log.length
       decide(seed,id,u,day,end,r,log)
       for(const entry of log.slice(before)){
-        if(entry.generation)u.generation++
+        if(entry.generation){u.generation++;mark(u,'generation',end)}
         arrive(u,entry.era)
       }
       if(whole||log.length>before)works(seed,id,u,end,log)
     }
   }
-  return {state:s,log}
+  return {state:s,log,steps:n}
 }
 
 export function validSettlements(s,seed){
   const finite=n=>Number.isFinite(n)&&n>=0
-  if(s?.version!==1||!finite(s.cursor)||!finite(s.skipped)||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false
+  if(s?.version!==1||!finite(s.cursor)||!finite(s.skipped)||(s.pending!==undefined&&!(Array.isArray(s.pending)&&s.pending.length<=64&&s.pending.every(p=>Array.isArray(p)&&finite(p[0])&&finite(p[1]))))||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false
   return Object.keys(settlements).every(id=>{
     const u=s.units[id]
     return eras.includes(u?.era)&&finite(u.since)&&finite(u.until)&&u.until>=u.since&&Number.isSafeInteger(u.generation)&&u.generation>=1&&
       Number.isSafeInteger(u.cycles)&&u.cycles>=0&&Array.isArray(u.chronicle)&&u.chronicle.length>=1&&u.chronicle.length<=CHRONICLE&&
       u.chronicle.every(e=>eras.includes(e?.era)||e?.era==='epoch')&&
+      (u.annals===undefined||Array.isArray(u.annals)&&u.annals.length>=1&&u.annals.length<=ANNALS+1&&u.annals.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&finite(a[1])))&&
+      (u.ruins===undefined||Array.isArray(u.ruins)&&u.ruins.every(k=>members[id].includes(k)))&&
+      (u.tally===undefined||Object.keys(blank).every(k=>Number.isSafeInteger(u.tally[k])&&u.tally[k]>=0))&&
       ['occupancy','progress','upkeep'].every(k=>u[k]===undefined||u[k]>=0&&u[k]<=1)&&
       fields.every(k=>u.health?.[k]>=0&&u.health[k]<=1)
   })
@@ -350,9 +373,12 @@ export function reconcile(world,entry){
       const cs=Object.values(all[key].components)
       return cs.reduce((a,c)=>a+c.condition,0)/cs.length
     }
-    // Some badly ruined landmarks are never rebuilt. The choice is seeded and
-    // stable: it is judged only on buildings already below this condition.
-    const remnant=new Set(keys.filter(key=>klass[key]>=2&&roll(seed,key,'remnant')<.15&&condition(key)<.45))
+    // Some badly ruined civic and productive landmarks are never rebuilt. The
+    // choice is seeded and is made once, while settlers are returning, for a
+    // building already below this condition. It is then stored on the building.
+    const fresh=entry.settling?keys.filter(key=>!all[key].remnant&&klass[key]>=2&&roll(seed,key,'remnant')<.15&&condition(key)<.45):[]
+    for(const key of fresh)list.push([key,{kind:'remnant'}])
+    const remnant=new Set([...keys.filter(key=>all[key].remnant),...fresh])
     const ordered=new Map()
     const list2=items[entry.id].filter(([key])=>!remnant.has(key))
     const lo=Math.round(entry.previous*list2.length),hi=Math.round(entry.progress*list2.length)
@@ -361,7 +387,7 @@ export function reconcile(world,entry){
       if(deficit<=.05||c.work)continue
       const amount=Math.min(1,deficit*[1,.8,.6][t])
       ordered.set(key+'.'+part,amount)
-      list.push([key,{kind:c.condition<.3&&t===0?'rebuild':'repair',part,amount,hours:[168,336,504][t]}])
+      list.push([key,{kind:c.condition<.3&&t===0?'rebuild':'repair',part,amount,hours:[168,336,504][t],generation:entry.gen}])
     }
     // Shelter counts as habitable once its essential parts are sound or
     // under repair, so settlers can camp in a building they are mending.
@@ -387,27 +413,76 @@ export function reconcile(world,entry){
   return list.length?interveneAll(world,list):world
 }
 
+// Note any building a reconciliation has just made a permanent remnant.
+// `state` must be a copy the caller owns.
+export function recordLosses(state,id,structures,at){
+  const u=state.units[id]
+  for(const key of members[id]){
+    if(structures.buildings[key].remnant&&!u.ruins.includes(key)){
+      u.ruins=[...u.ruins,key]
+      u.tally.losses++
+      mark(u,'loss',at,key)
+    }
+  }
+}
+
+const ordinals=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth']
+const ordinal=n=>ordinals[n-1]??n+'th'
+// One short line of historical context. Hidden unless the owner asks for it.
+export function headline(u){
+  const last=kind=>u.annals.findLast(a=>a[0]===kind)
+  const fall=last('collapse'),raided=fall&&fall[3]===1
+  switch(u.era){
+    case 'renaissance':return ordinal(u.tally.renaissances)+' Renaissance'
+    case 'raid':return 'The Great Raid'
+    case 'fall':return raided?'Falling after the Great Raid':'In decline'
+    case 'abandonment':return raided?'Abandoned after the Great Raid':u.tally.abandonments>1?'Abandoned again':'Abandoned'
+    case 'rediscovery':return 'Rediscovered by travellers'
+    case 'return':case 'restoration':
+      return u.generation>1?ordinal(u.generation)+' generation of settlers':'Settlers returning'
+    case 'unrest':return u.tally.collapses?'Uneasy after the fall':'Unrest'
+  }
+  if(u.tally.resettlements)return raided?'Rebuilt after the Great Raid':'Rebuilt by '+ordinal(u.generation).toLowerCase()+' generation settlers'
+  if(u.tally.renaissances)return ordinal(u.tally.renaissances)+' Renaissance remembered'
+  return u.tally.prosperities>1?ordinal(u.tally.prosperities)+' age of prosperity':'Founding generation'
+}
+
 // Compact chronicle for Observe: current era, generation and latest event.
 export function chronicle(state,id){
   const u=state?.units[id]
   if(!u)return null
   const last=u.chronicle.at(-1)
-  return {name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at}
+  return {name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at,
+    headline:headline(u),remnants:u.ruins.length}
 }
 
 // Non-destructive projection. `advanceWorld` is world.mjs advance. The caller's
-// world is never written; the projection runs on a copy at 1× on both clocks.
-export function previewHistory(world,days,advanceWorld){
+// world is never written; the projection runs on a copy at 1× on both clocks,
+// in slices so an interface can yield between them instead of blocking.
+export function previewSession(world,days,advanceWorld,slice=60){
   if(!Number.isInteger(days)||days<1||days>3650)throw RangeError('Invalid preview span')
-  const copy=structuredClone(world)
+  let copy=structuredClone(world),done=0
   for(const key of ['architecture','civilization'])copy.clocks[key].rate=1
-  const log=[]
-  const start=copy.clocks.civilization.elapsed
-  const end=advanceWorld(copy,copy.through+days*DAY,log)
-  return {days,start,log,units:Object.fromEntries(Object.entries(settlements).map(([id,{name}])=>{
-    const u=end.clocks.civilization.history.units[id]
-    const parts=members[id].flatMap(k=>Object.values(end.structures.buildings[k].components))
-    return [id,{name,era:u.era,generation:u.generation,health:u.health,
-      condition:parts.reduce((a,c)=>a+c.condition,0)/parts.length}]
-  }))}
+  const log=[],start=copy.clocks.civilization.elapsed,begin=copy.through
+  return {
+    get done(){return done>=days},
+    step(){
+      done=Math.min(days,done+slice)
+      copy=advanceWorld(copy,begin+done*DAY,log)
+      return done>=days
+    },
+    result(){
+      return {days,start,log,units:Object.fromEntries(Object.entries(settlements).map(([id,{name}])=>{
+        const u=copy.clocks.civilization.history.units[id]
+        const parts=members[id].flatMap(k=>Object.values(copy.structures.buildings[k].components))
+        return [id,{name,era:u.era,generation:u.generation,headline:headline(u),health:u.health,
+          condition:parts.reduce((a,c)=>a+c.condition,0)/parts.length}]
+      }))}
+    }
+  }
+}
+export function previewHistory(world,days,advanceWorld){
+  const session=previewSession(world,days,advanceWorld,days)
+  session.step()
+  return session.result()
 }
