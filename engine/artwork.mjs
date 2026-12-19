@@ -1,4 +1,5 @@
 export const artwork={
+  "people": "../art/people/people.webp",
   "details": "../art/details/details.webp",
   "visiting": "../art/details/visiting.webp",
   "flight": "../art/flight/flight.webp",

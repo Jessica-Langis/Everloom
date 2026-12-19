@@ -1,3 +1,4 @@
+import {paintPeople} from './population.mjs'
 import {waterWeather} from './water.mjs'
 import {panoramaWater} from './panorama-water.mjs'
 import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
@@ -360,6 +361,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
     valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume)
+    paintPeople(c,art,views[v],s,offset,offset+span)
     if(master){
       c.save()
       c.translate(-15,39)
