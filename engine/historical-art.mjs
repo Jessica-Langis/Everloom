@@ -147,6 +147,7 @@ site('coast','homestead','verge',487,524,31,9,'growth')
 function strength(row,s){
   const {district,rule}=row,life=s.life?.[district]
   if(!life)return 0
+  if(rule==='remnant')return s.buildings[row.id]?.remnant?.94:0
   if(rule==='work'){
     const b=s.buildings[row.id]
     if(!b?.components[row.part].work||b.remnant)return 0
@@ -199,3 +200,15 @@ site('tournament','tournament','wagon',1117,780,64,37,'work','lists.approach','s
 site('tournament','tournament','scaffold',737,601,41,47,'work','lists.gallery','posts')
 site('panorama','kingdom','scaffold',1430,338,19,17,'work','village.one','roof')
 site('coast','coast','timber',390,439,20,10,'work','fold.mill','timber')
+
+// A loss in the registry is the only permission to leave permanent debris.
+site('kingdom','kingdom','fallen',1538,577,47,31,'remnant','valley.mill')
+site('tournament','kingdom','rubble',318,481,27,14,'remnant','valley.mill')
+site('coast','coast','rubble',392,443,35,14,'remnant','fold.mill')
+site('panorama','coast','rubble',367,385,15,7,'remnant','fold.mill')
+site('panorama','kingdom','fallen',2108,236,15,10,'remnant','valley.windmill')
+site('kingdom','tournament','rubble',1439,270,49,19,'remnant','keep.curtain')
+site('tournament','tournament','fallen',1190,287,24,15,'remnant','keep.curtain')
+site('panorama','tournament','rubble',1722,219,17,8,'remnant','keep.curtain')
+site('tournament','tournament','bush',765,600,59,26,'remnant','lists.gallery')
+site('tournament','tournament','bush',391,788,74,44,'remnant','lists.fence')

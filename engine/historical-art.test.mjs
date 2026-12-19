@@ -98,3 +98,18 @@ test('worksite follows the specific pending job with fixed footing',()=>{
   c.work=null
   assert.deepEqual(stamps(s,'kingdom'),[])
 })
+import {advance,recover} from './world.mjs'
+import {intervene} from './structures.mjs'
+import {historyCells} from '../art/history/cells.mjs'
+test('fallen mill stone survives a save, long absence and resumed catch-up in both views',()=>{
+  const w=intervene(createWorld(0,17),'valley.mill',{kind:'remnant'})
+  let next=recover(JSON.stringify(w),null).world
+  next=advance(next,1000*86400000)
+  while(next.clocks.civilization.history.pending.length)next=advance(next,next.through+1)
+  for(const world of [w,next,recover(JSON.stringify(next),null).world]){
+    for(const [v,key] of [['tournament','rubble'],['kingdom','fallen']]){
+      const calls=stamps(observe(world),v)
+      assert.ok(calls.some(a=>a.length===8&&a[0]===historyCells[key][0]&&a[1]===historyCells[key][1]))
+    }
+  }
+})

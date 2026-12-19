@@ -12,3 +12,4 @@ Run `git log --oneline 9261183..HEAD` for phase commits.
 - F · Partial. Seasonal field, terrace, track and verge samples use existing reclamation and recovery. Five tests passed.
 - G · Partial. Abandoned handcarts in Kingdom and Tournament, stationary Tournament traveler during rediscovery. No baked effects or simulated walking. Six tests passed.
 - H · Partial. One stationary seven-frame mason cycle and seven material, cart or scaffold placements tied to individual pending jobs. Seven tests passed.
+- I · Partial. Ten placements keyed to permanent losses. Eight tests passed including saved mill loss, 1,000 days and drained catch-up.
