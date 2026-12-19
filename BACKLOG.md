@@ -250,3 +250,6 @@ See [Living world inventory and development checkpoints](art/EXPANSION.md) for t
 - Prosperity is metadata only. Future Wilderness, Construction, Decline, Silence and Renewal artwork must retain geographic anchors. Era selection must remain independent of seasons, visible light and save age.
 
 - Director test "manual selection holds indefinitely and resumed visits cover all depths" (core.test.mjs) reaches nine of ten views in 500 ticks. Reproduced on untouched 8E and 9A. Needs separate investigation. Not changed in 9B.
+
+
+Reconciliation: codex/spectator-motion (6e5f2fa) is the only branch with unpublished work and is superseded by 8E and 9F. Revisit only if the owner wants the subtle staggered close-view crowd movement, and re-implement it on current valley-motion. Known failing test: engine/browser_test.py `#time select` assertion.
