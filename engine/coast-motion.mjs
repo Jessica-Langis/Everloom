@@ -1,3 +1,4 @@
+import {shipPainter} from './sea-motion.mjs'
 import {mistBrush} from './canopy.mjs'
 import {coastalWeather} from '../study/weather.js'
 import {heronPose,rampCoast,holdCoast} from './heron.mjs'
@@ -161,20 +162,7 @@ export function coastMotion(source,paintWater){
     c.restore()
   }
 
-  const ships=[
-    [cut(48,232,24,51,'M49 265 L56 244 L61 242 L62 233 L64 241 L69 241 L67 245 L71 266 L65 279 L54 281Z'),
-      path('M47 265 L55 240 L60 239 L60 232 H65 L65 239 H71 V253 L72 267 L66 282 H53Z'),60,138,371],
-    [cut(137,222,20,36,'M138 243 L148 225 L151 223 L155 244 L151 256 L143 255Z'),
-      path('M136 244 L146 224 L153 222 L157 245 L153 257 H142Z'),147,177,523]]
-  function sails(c,t){
-    ships.forEach(([sprite,hole,x,range,period],i)=>{
-      repair(c,hole,31)
-      // Long offshore tacks with smooth changes in speed and no teleport.
-      const phase=t*tauCoast/period+Math.asin(2*(x-18)/range-1)
-      const dx=18+range*(.5+.5*sin(phase))-x
-      sprite(c,dx,.32*sin(t*.57+i))
-    })
-  }
+  const sails=shipPainter(source,'coast')
 
   const deerHeads=[[1284,307],[1334,301]].map(([x,y],i)=>{
     const shape='M'+(x-8)+' '+(y-10)+' l10 -2 -4 6 4 5 -2 3 -5 -5 0 -4Z'
@@ -296,14 +284,15 @@ export function coastMotion(source,paintWater){
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
-  return (c,t,base,only,season=0)=>{
+  return (c,t,base,only,season=0,scene={seconds:t})=>{
     c.save()
     c.scale(800/1672,450/941)
     c.lineCap='round'
     for(const [key,paint] of Object.entries(systems)){
       if(only && only!==key)continue
       c.save()
-      paint(c,t,base,season)
+      if(key==='sails')sails(c,scene)
+      else paint(c,t,base,season)
       c.restore()
     }
     c.restore()

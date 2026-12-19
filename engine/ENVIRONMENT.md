@@ -672,3 +672,9 @@ Output size is about 40 KB of JSON.
 - Changing a wildlife plan changes its reconstructed tracks, trails and
   grazing on the next load, as with earlier history. Durable fields are
   unaffected.
+
+## Assignment 8E · Ships and hearths
+
+The two Western Realm vessels use the same world clock, offshore energy and crest frequency as panorama water. The Fold retains its long sailing routes and adds the tiny sail at the horizon. The near and far phases carry between paintings. Cached native cutouts include the short reflected strokes and pivot at the waterline. The horizon specks on the master are indistinct and have been left alone. No passengers were added.
+
+The master village has two roof plumes and a smaller streamside outbuilding plume. The Kingdom has two wisps in the village and a mill chimney at the cropped eastern edge. Tournament Grounds show two strong trails around the mill village and a smaller vent. The three paintings use common hearth timing with local mouth coordinates, valley wind, gusts, precipitation and settlement occupancy. The masks borrow small pieces of nearby forest and field without changing the source files. The existing villageAir layer covers the larger tournament trails. Pale flecks between the red tournament pennant tails cannot be separated cleanly from the embroidery. Faint field haze and distant waterfall mist remain. No domestic sources are registered in the abandoned yard or protected scenes. Occupancy is currently district-wide.

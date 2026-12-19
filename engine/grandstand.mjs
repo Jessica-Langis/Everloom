@@ -1,0 +1,102 @@
+import {plate} from '../study/layers.js'
+import {peopleCells} from './people-cells.mjs'
+import {skyHash} from './night.mjs'
+
+// Native 1672 x 941 tournament plate. Each bank slopes and widens toward
+// the front. Leave the centre stair and the canopy uprights clear.
+export const benches=[
+  [557,[742,756,771,782,801,815,828, 868,882,896,910,924,938,961,973]],
+  [569,[739,753,767,781,800,814,828,842, 883,897,911,925,939,962,976,990]],
+  [581,[747,761,775,800,814,828,842,856, 900,914,928,942,962,976,990]]
+]
+export const capacity=benches.reduce((n,[,xs])=>n+xs.length,0)
+const clamp=x=>Math.min(1,Math.max(0,x))
+
+// The two bouts share the calendar but the second draws a larger audience.
+// The audience's window extends on both sides of the performers' booking.
+export function attendance(s,context){
+  const {policy,stress,phase,hour,event}=context
+  if(!policy.occupied || !policy.density || (policy.occupations&&!policy.occupations.includes('spectator')))return 0
+  const daylight=clamp((hour-6.5)/1.5)*clamp((19-hour)/1.5)
+  const base=daylight*(3+2*skyHash(s.seed,event.day))*clamp(1-stress*2)
+  const show=event.audience
+  if(!show || !policy.festivals)return base*policy.density
+  const season=.045*Math.cos((phase-.35)*Math.PI*2)
+  const demand=show.kind==='joust'?
+    Math.max(.61,Math.min(.89,.72+show.importance*.14+season-.38*stress)):
+    .27+.13*show.importance
+  const exposure=clamp((.65-stress)/.19)
+  return (base+(capacity*demand-base)*show.fill*exposure)*policy.density
+}
+
+// One small transparent layer per atlas, independent of the number of dates
+// or visits. Stable ranks stagger entry and exit without a simulated queue.
+const cache=new WeakMap()
+function seating(seed){
+  const seats=[]
+  for(const [row,[ground,xs]] of benches.entries()){
+    for(const x of xs){
+      const jitter=skyHash(seed,x+row*997)
+      seats.push({x,y:ground-(x-740)*.025,row,jitter,
+        order:skyHash(seed^0x5824,seats.length),index:seats.length})
+    }
+  }
+  const ranked=seats.slice().sort((a,b)=>a.order-b.order)
+  ranked.forEach((seat,rank)=>{seat.rank=rank})
+  return seats
+}
+
+function paintBanks(g,atlas,seats,count,context,t){
+  g.clearRect(0,0,g.canvas.width,g.canvas.height)
+  g.save()
+  g.scale(2,2)
+  g.translate(-724,-529)
+  const event=context.event
+  for(const seat of seats){
+    const {x,y,row,rank,jitter,index}=seat
+    const opacity=clamp(count-rank)
+    if(!opacity)continue
+    const since=event.elapsed-16-jitter*1.8
+    const react=event.kind==='joust' && since>0 && since<3+jitter && index%3!==1
+    const lift=react?Math.sin(Math.PI*since/(3+jitter)):0
+    const lean=Math.sin(t*(.47+jitter*.35)+index)*.3
+    const h=18+row*1.2+jitter*1.6
+    const type=jitter<.24?'bench':jitter<.61?'sit':'rest'
+    const frame=type==='bench'?Math.floor(seat.order*3):Math.min(5,3+Math.floor(seat.order*3))
+    const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
+    g.save()
+    g.globalAlpha=.94*opacity
+    g.translate(x+lean,y-2.7*lift)
+    g.scale((index%4<2?1:-1)*h/64,h/64)
+    g.rotate(lean*.09+lift*.08)
+    g.drawImage(atlas,sx,sy,w,sh,-pivot,-sh,w,sh)
+    g.restore()
+  }
+  // Cut the painted trestle rails and the canopy supports back through.
+  g.globalCompositeOperation='destination-out'
+  for(const x of [730,790,862,951,1010])g.fillRect(x-1.5,524,3,72)
+  g.beginPath()
+  g.moveTo(731,580)
+  g.lineTo(1011,573)
+  g.lineWidth=2.5
+  g.stroke()
+  g.restore()
+}
+
+export function paintBanksAt(c,atlas,s,context){
+  const count=attendance(s,context)
+  if(count<=0)return
+  let group=cache.get(atlas)
+  const seed=s.seed^Math.imul(context.event.day,761)
+  if(!group || group.seed!==seed){
+    group={g:group?.g??plate(584,128),seats:seating(seed),seed}
+    cache.set(atlas,group)
+  }
+  const tick=Math.floor(s.seconds*5)
+  if(tick!==group.tick || Math.abs(group.count-count)>.5){
+    paintBanks(group.g,atlas,group.seats,count,context,tick/5)
+    group.tick=tick
+    group.count=count
+  }
+  c.drawImage(group.g.canvas,724*800/1672,529*450/941,292*800/1672,64*450/941)
+}

@@ -1,3 +1,4 @@
+import {shipMotion} from './sea-motion.mjs'
 import {plate} from '../study/layers.js'
 import {coastalWeather} from '../study/weather.js'
 
@@ -240,12 +241,17 @@ function wovenBoat(source,x,y,outline,origin,range,period,travel){
   boat.translate(-x,-y)
   boat.clip(hole)
   boat.drawImage(source,0,0)
-  return (c,t)=>{
+  return (c,t,scene,id)=>{
     const dx=travel*(Math.sin(t*2*Math.PI/period+phase)-Math.sin(phase))
     c.save()
     c.scale(1200/source.width,675/source.height)
     c.drawImage(patch.canvas,x,y)
-    c.drawImage(boat.canvas,x+dx,y)
+    const {lift,pitch,roll}=shipMotion(scene,id,id?22:32)
+    const px=id?181:92,py=id?322:346
+    c.translate(px+dx,py+lift)
+    c.rotate(pitch)
+    c.transform(Math.cos(roll),0,roll,Math.cos(roll),0,0)
+    c.drawImage(boat.canvas,x-px,y-py)
     c.restore()
   }
 }
@@ -291,7 +297,7 @@ export function tapestryMotion(source,paintWater){
     if(!only || only==='clouds')clouds(c,t)
     c.globalAlpha=1
     if(!only)paintWater?.(c,t,'cloth',wovenChannels)
-    if(!only || only==='sails')for(const boat of boats)boat(c,t)
+    if(!only || only==='sails')for(let i=0;i<boats.length;i++)boats[i](c,t,scene,i)
     if(!only || only==='wheel')wheel(c,t)
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){

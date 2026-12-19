@@ -58,7 +58,8 @@ for(let t=3;t<50;t+=.25){
 assert.equal(at(16).find(a=>a.person.id==="stand0").activity,'cheer')
 assert.equal(at(16).filter(a=>a.activity==='pass').length,2)
 assert.ok(at(35).some(a=>a.activity==='return'))
-assert.ok(!at(60).some(a=>a.person.routine==='event'))
+assert.ok(!at(60).some(a=>a.person.occupation==='knight'))
+assert.ok(at(60).some(a=>a.person.occupation==='spectator'))
 assert.deepEqual(at(16).map(a=>a.person.id),[...new Set(at(16).map(a=>a.person.id))])
 assert.equal(calendar({...fair,seconds:2116},.9).kind,null)
 assert.ok(sample('kingdom',924,fair).some(a=>a.activity==='procession'))
@@ -82,15 +83,52 @@ for(const id of ['ancientSpring','sunkenSanctuary','grove']){
 }
 for(const t of [2115,2116,2117]){
   const clips=[]
-  const fake={save(){},restore(){},beginPath(){},scale(){},translate(){},ellipse(){},fill(){},
-    clip(mask){clips.push(mask)},drawImage(){},globalAlpha:1}
+  const bank={save(){},restore(){},clearRect(){},scale(){},translate(){},rotate(){},drawImage(){},
+    beginPath(){},moveTo(){},lineTo(){},stroke(){},fillRect(){},canvas:{}}
+  globalThis.document={createElement:()=>({getContext:()=>bank})}
+  const fake={rect(){},rotate(){},save(){},restore(){},beginPath(){},scale(){},translate(){},ellipse(){},fill(){},
+    clip(mask){if(mask)clips.push(mask)},drawImage(){},globalAlpha:1}
   globalThis.Path2D=class {moveTo(){} lineTo(){} closePath(){}}
   const {paintPeople}=await import('./population.mjs')
-  paintPeople(fake,{}, {id:'tournament'}, {...scene,...fair,seconds:t})
+  paintPeople(fake,{people:{}}, {id:'tournament'}, {...scene,...fair,seconds:t})
   assert.equal(clips.length,2)
   assert.equal(clips[0],clips[1])
   delete globalThis.Path2D
+  delete globalThis.document
 }
 for(const t of [5400,5500,5600,5700]){
   assert.ok(sample('kingdom',t).filter(a=>a.person.id==='bridge').every(a=>a.left))
 }
+
+import {attendance,capacity,benches} from './grandstand.mjs'
+import {populationContext} from './population.mjs'
+const arena={id:'tournament'}
+function seats(seconds,rain=0,phase=.3){
+  const s={...scene,...fair,seconds,rain,plants:[{phase}]}
+  const ctx=populationContext(arena,s)
+  return ctx?attendance(s,ctx):0
+}
+assert.ok(seats(100)>0 && seats(100)<capacity*.15)
+assert.ok(seats(2000)<seats(2050)&&seats(2050)<seats(2100))
+assert.ok(seats(2152)>seats(2190)&&seats(2190)>seats(2250))
+assert.ok(seats(2116)<seats(3316))
+assert.ok(seats(2116,.2)<seats(2116))
+assert.ok(seats(2116,0,.9)<seats(2116))
+for(const t of [2116,3316])for(const wet of [0,.2,.4]){
+  const ratio=seats(t,wet)/capacity
+  assert.ok(ratio>=.6&&ratio<=.9)
+}
+assert.equal(seats(9600),0)
+assert.equal(seats(2116,1),0)
+const abandoned={...populationContext(arena,{...fair,seconds:2116}),policy:civilization('homestead')}
+assert.equal(attendance(fair,abandoned),0)
+assert.deepEqual(inhabitants(arena,fair,0,800,abandoned),[])
+for(const [y] of benches)assert.ok(y*450/941<282)
+const actions=new Set()
+for(let t=1990;t<2248;t+=.25){
+  for(const a of at(t-2100)){
+    if(a.person.occupation!=='knight')assert.ok(a.y<282||a.x<300)
+    actions.add(a.activity)
+  }
+}
+for(const activity of ['arrange','inspect','converse','clap','wave','cheer'])assert.ok(actions.has(activity),activity)

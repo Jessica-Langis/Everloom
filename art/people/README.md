@@ -10,3 +10,7 @@ Survey of all 20 human sheets, in ledger order starting at zero
 * 8 baker reserved. 9 carpenter needed haze removal. 10 masonry reserved for repair. 11 alternate merchant has residual matte. 12 woodcutting reserved. 13 watering needed haze removal. 14 alternate gardener omitted. 15 shepherd has soft painted shading despite filename. Use only at panorama scale.
 * 16 alternate bakery reserved. 17 smith has a baked-in checker and no fully transparent pixels. 18 merchant provides stall and customer. 19 provides play, cane, walk and seated poses.
 * Three inline history references show opaque brown or checked backgrounds. Registry descriptions only, pending clean transparent sources. No runtime historical actors. Rabbit and Prosper theme archives are outside this human pass.
+
+## Assignment 8E · Tournament gallery
+
+The grandstand uses the existing seated villager, seated farm woman and elderly bench poses. Side galleries use the standing applause, raised-hand, conversation and reply artwork. The waving and clapping motions pivot a small part of the existing sleeve and hand. The standard bearer adjusts the supplied banner. Additional seated costume variants, rear and three-quarter back views on benches, matched seated applause cycles and a dedicated flag-tying sequence would improve variety. Painted figures already inside tents are integrated with the furniture and remain part of the landscape.
