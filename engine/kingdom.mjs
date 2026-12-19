@@ -1,3 +1,4 @@
+import {shipPainter} from './sea-motion.mjs'
 import {paintPeople} from './population.mjs'
 import {waterWeather} from './water.mjs'
 import {panoramaWater} from './panorama-water.mjs'
@@ -252,6 +253,7 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
 export function kingdomPainter(c,art,props,water,herd,details,traces){
   // Assignment 6C: sea, river, lake and falls across the whole panorama.
   const panWater=panoramaWater(art.panorama)
+  const ships=shipPainter(art.panorama,'panorama')
   // Sample the opaque cloud banks once. Feather into the fixed ridgeline
   // and pin the panorama ends. Each band moves on its own slow wind cycle.
   const banks=[[12,0,379,82],[389,0,151,35],[804,0,515,24]]
@@ -411,7 +413,10 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       c.restore()
     }
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
-    if(master)panWater(c,t,s,offset,fit?width:span)
+    if(master){
+      panWater(c,t,s,offset,fit?width:span)
+      ships(c,s,offset,fit?width:span)
+    }
     // Memory and ecology traces (6C), beneath animals and moving foliage.
     traces?.(c,s,views[v].id)
     const runs=currents[place]

@@ -6844,6 +6844,90 @@ function woodlandPainter(art){
     return result.canvas
   }
 }
+const {seaEnergy,shipMotion,shipPainter}=(()=>{
+
+// Keep the same sea state through the panorama crops and the Fold.
+function seaEnergy(s){
+  const site=s.environment?.sites?.[0]
+  const wind=Math.min(1.2,site?.wind??s.wind??.4)
+  return Math.min(1.32,1.02+.3*wind+.25*(site?.rain??0))
+}
+
+function shipMotion(s,id,height){
+  const t=s.seconds
+  const rough=Math.min(1,(seaEnergy(s)-1.02)/.3+.42*(s.environment?.weather?.storm??0))
+  const gain=.12+.88*rough
+  const phase=id*2.37+.71
+  // Follow the rolling crest and the faster reflected chop. The smaller
+  // vessels respond more quickly but cover less distance on the painting.
+  const wave=t*.9+phase,chop=t*(1.53+.17*id)+phase*2.2
+  return {
+    lift:height*gain*(.041*Math.sin(wave)+.014*Math.sin(chop)),
+    pitch:gain*(.033*Math.cos(wave)+.012*Math.cos(chop)),
+    roll:gain*(.038*Math.sin(.73*chop+phase)+.012*Math.sin(wave))
+  }
+}
+
+// Native pixels. Each silhouette includes the broken reflection just below
+// its waterline. A separate feathered tile borrows water from the same rows.
+const fleet={
+  panorama:[
+    [46,260,25,30,'M36 257L38 252H41L43 244L41 242L45 240L47 234L49 241L53 242L51 245L54 256L56 258L52 262L50 271H43L41 262Z'],
+    [139,239,17,20,'M134 238L137 229L139 222L141 223L143 237L144 239L142 246L138 247L136 240Z']
+  ],
+  coast:[
+    [60,267,33,31,'M49 265L51 253L55 257L58 246L56 242L61 242L62 233L64 241L69 241L67 245L71 266L65 279L54 281Z',138,371],
+    [147,243,18,25,'M138 242L147 226L153 225L155 243L151 254L143 253Z',177,523],
+    [164,207,6,12,'M161 207L164 201L166 201L167 209L162 209Z']
+  ]
+}
+
+function shipPainter(image,place){
+  const boats=fleet[place].map(([x,y,h,borrow,outline,range,period],id)=>{
+    const radius=Math.ceil(h*.55)+6,top=y-h-6,left=x-radius
+    const sprite=plate(radius*2,h*2+12),patch=plate(radius*2,h*2+12)
+    const shape=new Path2D(outline)
+    sprite.translate(-left,-top)
+    sprite.clip(shape)
+    sprite.drawImage(image,0,0)
+    patch.translate(-left,-top)
+    patch.lineJoin='round'
+    patch.lineWidth=h>10?5:2
+    patch.filter=h>10?'blur(1.3px)':'blur(.65px)'
+    patch.stroke(shape)
+    patch.fill(shape)
+    patch.filter='none'
+    patch.fill(shape)
+    patch.globalCompositeOperation='source-in'
+    patch.drawImage(image,borrow,0)
+    const phase=period?Math.asin(2*(x-18)/range-1):0
+    return {id,x,y,h,range,period,phase,radius,left,top,sprite:sprite.canvas,patch:patch.canvas}
+  })
+  return (c,s,offset=0,span=800)=>{
+    const scale=place==='panorama'?1350/image.width:1
+    if(offset>105 && place==='panorama')return
+    c.save()
+    c.scale(scale,place==='panorama'?450/image.height:1)
+    for(const b of boats){
+      if((b.x+b.radius)*scale<offset || b.left*scale>offset+span)continue
+      c.drawImage(b.patch,b.left,b.top)
+    }
+    for(const b of boats){
+      const x=b.period?18+b.range*(.5+.5*Math.sin(s.seconds*2*Math.PI/b.period+b.phase)):b.x
+      if((x+b.radius)*scale<offset || (x-b.radius)*scale>offset+span)continue
+      const {lift,pitch,roll}=shipMotion(s,b.id,b.h)
+      c.save()
+      c.translate(x,b.y+lift)
+      c.rotate(pitch)
+      // Foreshorten the deck and lean the mast around the hull contact.
+      c.transform(Math.cos(roll),0,roll,Math.cos(roll),0,0)
+      c.drawImage(b.sprite,-b.radius,b.top-b.y)
+      c.restore()
+    }
+    c.restore()
+  }
+}
+return {seaEnergy,shipMotion,shipPainter}})()
 
 // All paths use the approved Fold's native 1672 x 941 coordinates.
 const tauCoast=Math.PI*2
@@ -7003,20 +7087,7 @@ function coastMotion(source,paintWater){
     c.restore()
   }
 
-  const ships=[
-    [cut(48,232,24,51,'M49 265 L56 244 L61 242 L62 233 L64 241 L69 241 L67 245 L71 266 L65 279 L54 281Z'),
-      path('M47 265 L55 240 L60 239 L60 232 H65 L65 239 H71 V253 L72 267 L66 282 H53Z'),60,138,371],
-    [cut(137,222,20,36,'M138 243 L148 225 L151 223 L155 244 L151 256 L143 255Z'),
-      path('M136 244 L146 224 L153 222 L157 245 L153 257 H142Z'),147,177,523]]
-  function sails(c,t){
-    ships.forEach(([sprite,hole,x,range,period],i)=>{
-      repair(c,hole,31)
-      // Long offshore tacks with smooth changes in speed and no teleport.
-      const phase=t*tauCoast/period+Math.asin(2*(x-18)/range-1)
-      const dx=18+range*(.5+.5*sin(phase))-x
-      sprite(c,dx,.32*sin(t*.57+i))
-    })
-  }
+  const sails=shipPainter(source,'coast')
 
   const deerHeads=[[1284,307],[1334,301]].map(([x,y],i)=>{
     const shape='M'+(x-8)+' '+(y-10)+' l10 -2 -4 6 4 5 -2 3 -5 -5 0 -4Z'
@@ -7138,14 +7209,15 @@ function coastMotion(source,paintWater){
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
-  return (c,t,base,only,season=0)=>{
+  return (c,t,base,only,season=0,scene={seconds:t})=>{
     c.save()
     c.scale(800/1672,450/941)
     c.lineCap='round'
     for(const [key,paint] of Object.entries(systems)){
       if(only && only!==key)continue
       c.save()
-      paint(c,t,base,season)
+      if(key==='sails')sails(c,scene)
+      else paint(c,t,base,season)
       c.restore()
     }
     c.restore()
@@ -7432,12 +7504,17 @@ function wovenBoat(source,x,y,outline,origin,range,period,travel){
   boat.translate(-x,-y)
   boat.clip(hole)
   boat.drawImage(source,0,0)
-  return (c,t)=>{
+  return (c,t,scene,id)=>{
     const dx=travel*(Math.sin(t*2*Math.PI/period+phase)-Math.sin(phase))
     c.save()
     c.scale(1200/source.width,675/source.height)
     c.drawImage(patch.canvas,x,y)
-    c.drawImage(boat.canvas,x+dx,y)
+    const {lift,pitch,roll}=shipMotion(scene,id,id?22:32)
+    const px=id?181:92,py=id?322:346
+    c.translate(px+dx,py+lift)
+    c.rotate(pitch)
+    c.transform(Math.cos(roll),0,roll,Math.cos(roll),0,0)
+    c.drawImage(boat.canvas,x-px,y-py)
     c.restore()
   }
 }
@@ -7483,7 +7560,7 @@ function tapestryMotion(source,paintWater){
     if(!only || only==='clouds')clouds(c,t)
     c.globalAlpha=1
     if(!only)paintWater?.(c,t,'cloth',wovenChannels)
-    if(!only || only==='sails')for(const boat of boats)boat(c,t)
+    if(!only || only==='sails')for(let i=0;i<boats.length;i++)boats[i](c,t,scene,i)
     if(!only || only==='wheel')wheel(c,t)
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){
@@ -9870,7 +9947,6 @@ function weatherLight(c,k,map){
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
 const valleyDetails={
   panorama:{
-    smoke:[[880,171],[845,184],[927,232]],
     leaves:[[327,277,15],[345,255,16],[365,267,17],[392,275,13],
       [480,283,16],[503,264,18],[528,251,16],[553,272,18],[571,283,13],[745,74,14],[1216,347,16]],
     sky:[268,59,180,26],
@@ -9878,14 +9954,12 @@ const valleyDetails={
     reflections:[[961,228,12],[1039,281,16],[1094,307,19]]
   },
   kingdom:{
-    smoke:[[116,188],[199,184],[745,160]],
     leaves:[[718,313,12,9],[382,245,15,11]],
     sky:[450,43,61,18],
     windows:[[92,214],[127,214],[147,219],[158,182],[186,211],[214,216],[579,114],[591,92],[609,95],[633,107],[652,74],[663,58],[674,54],[690,92],[728,102],[710,211],[710,237]],
     reflections:[[190,281,8],[470,315,17],[508,324,24],[549,310,12],[663,349,12]],
   },
   tournament:{
-    smoke:[[111,184],[180,185],[199,187]],
     leaves:[[427,195,21,12],[672,143,12,16],[751,121,14,12],[155,67,18,13]],
     sky:[506,32,66,21],
     windows:[[156,216],[174,212],[187,221],[240,210],[514,101],[526,100],[548,112],[584,101],[603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]],
@@ -9910,7 +9984,7 @@ function valleyGlow(c,x,y,w,h,color,alpha){
 }
 
 function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
-  const {smoke,leaves,cloth=[],sky}=valleyDetails[place]
+  const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
     cabinLeaves??=crownAtlas(image,leaves,{bare:0,bud:0,gold:0},width,450).atlas
@@ -9941,6 +10015,7 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
     patch(x-w-4,y-h,2*w+8,2*h+2,0,0)
     c.restore()
   }
+  hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
   const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
@@ -9976,25 +10051,97 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
     }
     c.restore()
   }
-  for(const [x,y] of smoke){
-    if(x+55<offset || x-16>offset+span)continue
-    const fire=(.78+.18*Math.sin(t*.052+x))*(1-.66*s.rain)
-    const size=place==='panorama'?.52:place==='kingdom'?.74:1
-    c.save()
-    c.translate(x,y)
-    c.scale(size,size)
-    // Separate breaths rise vertically at the chimney before catching wind.
-    const breeze=front.direction*(3+front.strength*6+front.gust(x)*3)
-    for(let j=0;j<5;j++){
-      const u=(t*(.135+.013*Math.sin(x))+j/5+x*.37)%1
-      const phase=x+j*2.4
-      const drift=u*u*breeze+u*1.5*Math.sin(t*.84+phase)
-      const h=(4+u*14)*(1+.12*Math.sin(phase))
-      c.globalAlpha=.48*fire*Math.min(1,u*14)*(1-u)**1.45
-      c.drawImage(plumeImage,drift-h*.5,-u*33-h*.8,h,h)
-    }
-    c.restore()
+}
+
+// Native chimney mouths, rise in painting pixels, shared hearth key.
+// The Fold and abandoned yard deliberately have no domestic fire sites.
+const hearths={
+  panorama:[[1416,280,68,1],[1355,297,31,2],[1496,402,46,3]],
+  kingdom:[[194,388,37,1],[213,395,28,2],[1563,314,45,3]],
+  tournament:[[417,389,62,1],[233,384,46,2],[376,387,26,3]]
+}
+
+// Feather small samples along the old trails. Each donor follows the same
+// field contour or tree line. Stop above capstones, pennants and ridgelines.
+// [left, top, width, height, donor offset x/y, feather, silhouette]
+const oldTrails={
+  panorama:[
+    [1375,198,55,53,42,9,2.6,'M1390 241Q1379 226 1393 217L1392 211Q1395 201 1410 205L1413 218L1399 223L1400 235L1412 243L1403 249Z'],
+    [1380,227,55,54,-56,-4,1.9,'M1386 230L1401 232L1411 242Q1423 239 1426 253L1421 257L1423 266L1418 272L1418 280H1413L1412 273L1409 262L1412 257L1403 256L1394 245Z'],
+    [1343,274,21,24,-18,-3,1.5,'M1353 297L1350 286L1358 279L1360 284L1357 297Z'],
+    [1478,338,30,66,-21,-6,1.7,'M1493 402L1492 387L1483 377L1482 360L1488 355L1485 350L1499 341L1502 348L1492 352L1494 357L1487 363L1490 371L1501 381L1499 402Z']
+  ],
+  kingdom:[
+    [184,362,29,26,-20,-4,1.4,'M191 388L191 378L205 367L210 372L197 382L196 388Z'],
+    [208,377,29,18,29,-19,1.3,'M210 395L213 385L221 381L233 389L229 392L220 387L215 395Z']
+  ],
+  // The existing villageAir plate handles the two large forest plumes.
+  // Soften the remaining pale edges on the treetops above the right vent.
+  tournament:[
+    [411,353,42,34,37,-6,2,'M414 386L413 374L426 361L438 356L447 365L429 377L420 386Z']
+  ]
+}
+
+const hearthCache=new WeakMap()
+function smokeCover(image,place){
+  let tiles=hearthCache.get(image)
+  if(tiles)return tiles
+  tiles=oldTrails[place].map(([x,y,w,h,dx,dy,blur,outline])=>{
+    const g=plate(w,h)
+    g.translate(-x,-y)
+    const path=new Path2D(outline)
+    g.filter='blur('+blur+'px)'
+    g.lineWidth=blur*2
+    g.stroke(path)
+    g.fill(path)
+    g.filter='none'
+    g.fill(path)
+    g.globalCompositeOperation='source-in'
+    g.drawImage(image,-dx,-dy)
+    return {x,y,w,tile:g.canvas}
+  })
+  hearthCache.set(image,tiles)
+  return tiles
+}
+
+function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
+  if(!Object.hasOwn(hearths,place))return
+  const scale=width/image.width
+  const left=offset/scale,right=(offset+span)/scale
+  if(place==='panorama' && right<1320)return
+  c.save()
+  c.scale(scale,450/image.height)
+  for(const {x,y,w,tile} of smokeCover(image,place)){
+    if(x+w>=left && x<=right)c.drawImage(tile,x,y)
   }
+  if(civilization(place)?.occupied){
+    const weather=s.environment?.valley??s
+    const wind=weather.wind??front.strength
+    const wet=Math.min(1,(weather.rain??0)+(weather.snow??0)*.5)
+    const t=s.seconds
+    for(const [x,y,height,key] of hearths[place]){
+      if(x+height*2.4<left || x-height*.55>right)continue
+      const seed=key*2.47
+      const gust=front.gust(370+key*57)
+      const drift=(.16+wind*.62+gust*.23)*(.74+front.direction*1.8)
+      const fire=(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
+      // An absolute emission index gives every breath a stable shape and
+      // strength across seeks. Older smoke spreads and catches more wind.
+      const clock=t*(1.58+.126*key)+seed
+      for(let j=0;j<14;j++){
+        const index=Math.floor(clock)-j
+        const u=(clock-index)/14
+        const phase=seed+index*2.39996
+        const curl=Math.sin(u*8+seed+t*.66)+.46*Math.sin(u*13-t*.93+phase)
+        const dx=height*u*(drift*u+.085*curl)
+        const rise=height*u*(1-.22*wind+.05*Math.sin(phase))
+        const size=height*(.155+.48*u)*(.93+.13*Math.cos(phase))
+        c.globalAlpha=fire*(.52+.12*Math.sin(phase))*Math.min(1,u*16)*(1-u)**1.36
+        c.drawImage(plume,x+dx-size*.49,y-rise-size*.79,size,size)
+      }
+    }
+  }
+  c.restore()
 }
 
 const lampPools={
@@ -10491,7 +10638,7 @@ function valleySeasons(c,groups,s,front){
 // kingdomPainter. Each region is drawn into its own small surface, then
 // masked by the painted water itself: a generous hand-traced outline,
 // intersected once at load with the painting's blue (and, at falls, white)
-// pigment. Shorelines, banks, boats and bridges therefore never move.
+// pigment. The ship painter covers the original moorings after refraction.
 // Motion is a pure function of world time, so seeking is repeatable.
 
 // [name, box x, y, w, h, outline, falls accepted as water]
@@ -10774,7 +10921,7 @@ function panoramaWater(image,K=2){
     }
     const site=s.environment?.sites[0]
     const wind=Math.min(1.2,site?.wind??s.wind??.4)
-    const energy=Math.min(1.32,1.02+.3*wind+.25*(site?.rain??0))
+    const energy=seaEnergy(s)
     for(const r of regions){
       if(r.x+r.w<offset || r.x>offset+span)continue
       const g=r.g
@@ -11622,7 +11769,108 @@ const peopleCells={
   cane:[[439,650,25,65,12],[468,650,28,63,14]],
   bench:[[500,650,37,57,18],[541,650,34,56,17],[579,650,31,57,15]]
 }
-const {paintPeople}=(()=>{
+const {paintBanksAt}=(()=>{
+
+// Native 1672 x 941 tournament plate. Each bank slopes and widens toward
+// the front. Leave the centre stair and the canopy uprights clear.
+const benches=[
+  [557,[742,756,771,782,801,815,828, 868,882,896,910,924,938,961,973]],
+  [569,[739,753,767,781,800,814,828,842, 883,897,911,925,939,962,976,990]],
+  [581,[747,761,775,800,814,828,842,856, 900,914,928,942,962,976,990]]
+]
+const capacity=benches.reduce((n,[,xs])=>n+xs.length,0)
+const clamp=x=>Math.min(1,Math.max(0,x))
+
+// The two bouts share the calendar but the second draws a larger audience.
+// The audience's window extends on both sides of the performers' booking.
+function attendance(s,context){
+  const {policy,stress,phase,hour,event}=context
+  if(!policy.occupied || !policy.density || (policy.occupations&&!policy.occupations.includes('spectator')))return 0
+  const daylight=clamp((hour-6.5)/1.5)*clamp((19-hour)/1.5)
+  const base=daylight*(3+2*skyHash(s.seed,event.day))*clamp(1-stress*2)
+  const show=event.audience
+  if(!show || !policy.festivals)return base*policy.density
+  const season=.045*Math.cos((phase-.35)*Math.PI*2)
+  const demand=show.kind==='joust'?
+    Math.max(.61,Math.min(.89,.72+show.importance*.14+season-.38*stress)):
+    .27+.13*show.importance
+  const exposure=clamp((.65-stress)/.19)
+  return (base+(capacity*demand-base)*show.fill*exposure)*policy.density
+}
+
+// One small transparent layer per atlas, independent of the number of dates
+// or visits. Stable ranks stagger entry and exit without a simulated queue.
+const cache=new WeakMap()
+function seating(seed){
+  const seats=[]
+  for(const [row,[ground,xs]] of benches.entries()){
+    for(const x of xs){
+      const jitter=skyHash(seed,x+row*997)
+      seats.push({x,y:ground-(x-740)*.025,row,jitter,
+        order:skyHash(seed^0x5824,seats.length),index:seats.length})
+    }
+  }
+  const ranked=seats.slice().sort((a,b)=>a.order-b.order)
+  ranked.forEach((seat,rank)=>{seat.rank=rank})
+  return seats
+}
+
+function paintBanks(g,atlas,seats,count,context,t){
+  g.clearRect(0,0,g.canvas.width,g.canvas.height)
+  g.save()
+  g.scale(2,2)
+  g.translate(-724,-529)
+  const event=context.event
+  for(const seat of seats){
+    const {x,y,row,rank,jitter,index}=seat
+    const opacity=clamp(count-rank)
+    if(!opacity)continue
+    const since=event.elapsed-16-jitter*1.8
+    const react=event.kind==='joust' && since>0 && since<3+jitter && index%3!==1
+    const lift=react?Math.sin(Math.PI*since/(3+jitter)):0
+    const lean=Math.sin(t*(.47+jitter*.35)+index)*.3
+    const h=18+row*1.2+jitter*1.6
+    const type=jitter<.24?'bench':jitter<.61?'sit':'rest'
+    const frame=type==='bench'?Math.floor(seat.order*3):Math.min(5,3+Math.floor(seat.order*3))
+    const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
+    g.save()
+    g.globalAlpha=.94*opacity
+    g.translate(x+lean,y-2.7*lift)
+    g.scale((index%4<2?1:-1)*h/64,h/64)
+    g.rotate(lean*.09+lift*.08)
+    g.drawImage(atlas,sx,sy,w,sh,-pivot,-sh,w,sh)
+    g.restore()
+  }
+  // Cut the painted trestle rails and the canopy supports back through.
+  g.globalCompositeOperation='destination-out'
+  for(const x of [730,790,862,951,1010])g.fillRect(x-1.5,524,3,72)
+  g.beginPath()
+  g.moveTo(731,580)
+  g.lineTo(1011,573)
+  g.lineWidth=2.5
+  g.stroke()
+  g.restore()
+}
+
+function paintBanksAt(c,atlas,s,context){
+  const count=attendance(s,context)
+  if(count<=0)return
+  let group=cache.get(atlas)
+  const seed=s.seed^Math.imul(context.event.day,761)
+  if(!group || group.seed!==seed){
+    group={g:group?.g??plate(584,128),seats:seating(seed),seed}
+    cache.set(atlas,group)
+  }
+  const tick=Math.floor(s.seconds*5)
+  if(tick!==group.tick || Math.abs(group.count-count)>.5){
+    paintBanks(group.g,atlas,group.seats,count,context,tick/5)
+    group.tick=tick
+    group.count=count
+  }
+  c.drawImage(group.g.canvas,724*800/1672,529*450/941,292*800/1672,64*450/941)
+}
+return {paintBanksAt}})()
+const {paintPeople,civilization}=(()=>{
 // A route belongs to one world district. Camera aliases never own residents.
 // Unknown places, freshwater sanctuaries and all marine views fail closed.
 const districts=new Map([
@@ -11672,6 +11920,8 @@ const population=[
   inhabitant('orchard','kingdom','garden','gardener',0,'work',7),
   inhabitant('square','kingdom','play','child',5,'play',7),
   inhabitant('seat','kingdom','bench','elder',0,'work'),
+  inhabitant('usher','tournament','walk','attendant',2.2,'duty'),
+  inhabitant('bunting','tournament','standard','attendant',0,'duty'),
   inhabitant('tent','tournament','rake','groundskeeper',0,'work',7),
   inhabitant('west-road','panorama','stroll','villager',3),
   inhabitant('bridge','kingdom','walk','villager',5),
@@ -11688,8 +11938,11 @@ const routes={
   blue:[[333,302,13],[573,287,13]],
   red:[[573,303,14],[333,318,14]],
   flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[174,311,17]],
-  stand0:[[353,281,10]],stand1:[[367,281,10]],stand2:[[396,276,10]],
-  stand3:[[407,276,10]],stand4:[[442,273,10]],stand5:[[466,273,10]],
+  // Covered side box, east landing and stair aisle. All above the lists.
+  stand0:[[320,272,10]],stand1:[[329,272,10]],stand2:[[337,272,10]],
+  stand3:[[478,271,9]],stand4:[[486,277,9]],stand5:[[493,277,9]],
+  usher:[[405,261,9],[413,267,9.5],[419,272,10],[427,279,10]],
+  bunting:[[304,278,11]],
   freight:causeway,courier:causeway,packtrain:causeway,
   field:[[1283,165,4]],
   pasture:[[1076,223,4.5],[1094,228,4.6],[1116,233,4.8]],
@@ -11814,7 +12067,15 @@ function calendar(s,phase){
   const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
   const duration=kind==='joust'?52:120
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
-  return {market:market?stage(t-5100,3600):null,
+  const next=elapsed>490
+  const booking=slot+Number(next)
+  const scheduled=fair?program[booking]:null
+  const age=next?elapsed-600:elapsed
+  const length=scheduled==='joust'?52:120
+  const audience=scheduled && scheduled!=='procession' && age<length+95?
+    {kind:scheduled,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
+      fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
+  return {day,audience,market:market?stage(t-5100,3600):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}
 }
 
@@ -11835,16 +12096,6 @@ function performance({p,path,salt},event){
       left:(p.id==='red')!==back,destination:back?loc:end,
       opacity:opacity*ease(Math.abs(t-25)/1.8)}
   }
-  if(p.occupation==='spectator'){
-    if(kind==='procession')return
-    const seat=Number(p.id.at(-1))
-    const react=kind==='joust' && t>=16+seat*.13 && t<20+seat*.17
-    // Keep the spectator's costume fixed. A small lean and rise follow the pass.
-    const rise=react?Math.sin(Math.PI*(t-16-seat*.13)/(4+seat*.04)):0
-    return {...loc,x:loc.x+rise*.4,y:loc.y-rise*.55,animation:seat%2?'cheer':'watch',
-      phase:seat,activity:react?'cheer':'watch',
-      destination:loc,opacity:opacity*ease((t-seat)/2)}
-  }
   if(p.occupation==='villager'){
     if(kind!=='procession')return
     const d=(t-10-Number(p.id.at(-1))*4)*p.speed
@@ -11860,23 +12111,75 @@ function performance({p,path,salt},event){
     destination:loc,opacity}
 }
 
-function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800))){
+function populationContext(view,s){
   const district=humanDistrict(view),policy=civilization(district)
   const hour=(lightOffset(s.seconds)+24)%24
-  if(!policy || (policy.occupied && policy.density<=0) || hour<6 || hour>19.5)return []
+  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && policy.density<=0) || hour<6 || hour>19.5)return null
   const env=s.environment
   const site=(district==='kingdom'||district==='tournament'?env?.valley:
     env?.sites[district==='coast'?1:district==='homestead'?2:0])??s
   const stress=Math.max(site.rain||0,site.snow||0,(site.wind-1.05)*1.5||0,
     (4-site.temperature)/18||0,2*(site.storm??env?.weather?.storm??0))
-  if(stress>=.88)return []
+  if(stress>=.88)return null
   const phase=s.plants?.[0]?.phase??meadow(s.seed,s.seconds).phase
   const event=calendar(s,phase)
-  if(!policy.festivals)event.kind=null
+  if(!policy.festivals || stress>=.46)event.kind=null
+  if(!policy.festivals)event.audience=null
+  return {district,policy,hour,stress,phase,event}
+}
+
+function gallery({p,path,salt},s,event,hour){
+  const loc=path[0],seat=Number(p.id.at(-1)),show=event.audience
+  const offset=skyHash(s.seed,salt)
+  const pair=seat===1 || seat===2
+  const t=s.seconds,elapsed=event.elapsed
+  const chat=pair && (!show || show.age<0 || show.age>52)
+  const visitors=event.kind==='joust'?1:ease(((show?.fill??0)-.09-seat*.115)*5)
+  const daily=pair?ease((Math.sin(t*.019+s.seed)-.31)*4):0
+  const opacity=Math.max(visitors,daily)*ease((hour-6.5)*.7)*ease((19-hour)*.7)
+  if(!opacity)return
+  const since=elapsed-16-seat*.16
+  const react=event.kind==='joust' && since>=0 && since<3.7+offset
+  const rise=react?Math.sin(Math.PI*since/(3.7+offset)):0
+  const gesture=seat===3 || seat===5?'wave':seat===0?'cheer':'clap'
+  const animation=chat?(seat===1?'talk':'reply'):seat===5?'cheer':'watch'
+  const pose=chat?Math.floor((1+Math.sin(t*1.37+offset*5))*2.49):[0,2,5,3,6,5][seat]
+  const beat=t*(gesture==='wave'?5:14)+offset*6
+  return {...loc,y:loc.y-rise*.8,animation,phase:pose,left:seat===2 || seat>3,
+    activity:chat?'converse':react?gesture:'watch',opacity,destination:loc,
+    gesture:react?(gesture==='wave'?.37:.19)*Math.sin(beat)*rise:0}
+}
+
+function duty({p,path,salt},s,event){
+  if(event.kind)return
+  const t=s.seconds,clock=(t+skyHash(s.seed,salt)*130)%146
+  const setup=event.audience?.age<0
+  const loc=path[0],end=path.at(-1)
+  if(p.id==='bunting'){
+    if(!setup && clock>43)return
+    return {...loc,animation:'standard',phase:0,activity:'arrange',destination:loc,
+      adjust:.1*Math.sin(t*1.2)+.04*Math.sin(t*2.6),
+      opacity:setup?ease((event.audience.age+110)/5)*ease(-event.audience.age/6):ease(Math.min(clock,43-clock)/4)}
+  }
+  const u=setup?(110+event.audience.age)*.8%46:clock
+  if(u>=44)return
+  const returning=u>=25
+  const distance=end.length*(ease(u/16)-ease((u-27)/17))
+  const inspecting=u>=16 && u<27
+  return {...along(path,distance),animation:inspecting?'talk':'walk',left:returning,
+    phase:inspecting?0:distance*.84,activity:inspecting?'inspect':'walk',
+    destination:returning?loc:end,opacity:ease(Math.min(u,44-u)/3)}
+}
+
+function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
+  if(!context || (context.district==='tournament' && !context.policy.occupied))return []
+  const {district,policy,hour,stress,phase,event}=context
   const actors=[]
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
-    if(p.routine==='event' && !event.kind)continue
+    const spectator=p.occupation==='spectator'
+    if(p.routine==='event' && !event.kind && !spectator)continue
+    if(p.routine==='duty' && !policy.maintenance)continue
     if(event.kind && (p.id==='tent'||(event.kind==='procession'&&p.id==='bridge')))continue
     if(!(p.seasons & (1<<Math.floor(phase*4))))continue
     if(policy.occupations && !policy.occupations.includes(p.occupation))continue
@@ -11887,7 +12190,8 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=p.routine==='event'?performance(entry,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='duty'?duty(entry,s,event):
+      p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure
@@ -11901,7 +12205,11 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
 }
 
 function paintPeople(c,art,view,s,left,right){
-  for(const a of inhabitants(view,s,left,right)){
+  const context=populationContext(view,s)
+  if(!context)return
+  if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
+    paintBanksAt(c,art.people,s,context)
+  for(const a of inhabitants(view,s,left,right,context)){
     const [x,y,w,h,pivot]=peopleCells[a.animation][a.frame]
     c.save()
     c.globalAlpha*=a.opacity
@@ -11924,13 +12232,29 @@ function paintPeople(c,art,view,s,left,right){
       arenaRail??=railOpening()
       c.clip(arenaRail)
     }
+    if(a.person.id.startsWith('stand') && a.x<345){
+      c.beginPath()
+      c.rect(314,252,30,18)
+      c.clip()
+    }
     c.translate(a.x,a.y)
+    if(a.adjust)c.rotate(a.adjust)
     c.scale((a.left?-1:1)*a.h/64,a.h/64)
     c.fillStyle='rgba(58,39,22,.26)'
     c.beginPath()
     c.ellipse(0,-1,w*.39,3,0,0,Math.PI*2)
     c.fill()
-    c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
+    if(a.gesture){
+      // Move just the exposed hand or forearm about its elbow. Keep the
+      // torso, costume and feet registered to the same atlas pose.
+      const arm=Math.floor(w*(a.activity==='wave'?.76:.84))
+      const sleeve=Math.floor(h*(a.activity==='wave'?.34:.47))
+      c.drawImage(art.people,x,y,arm,h,-pivot,-h,arm,h)
+      c.drawImage(art.people,x+arm,y+sleeve,w-arm,h-sleeve,arm-pivot,sleeve-h,w-arm,h-sleeve)
+      c.translate(arm-pivot,sleeve-h)
+      c.rotate(a.gesture)
+      c.drawImage(art.people,x+arm,y,w-arm,sleeve,0,-sleeve,w-arm,sleeve)
+    }else c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
     c.restore()
   }
 }
@@ -11957,7 +12281,7 @@ function railOpening(){
   }
   return mask
 }
-return {paintPeople}})()
+return {paintPeople,civilization}})()
 
 // The owner's RGB frame sheets have solid presentation mats. Remove only
 // the connected centre, retaining dark embroidery and light thread outside.
@@ -12196,6 +12520,7 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
 function kingdomPainter(c,art,props,water,herd,details,traces){
   // Assignment 6C: sea, river, lake and falls across the whole panorama.
   const panWater=panoramaWater(art.panorama)
+  const ships=shipPainter(art.panorama,'panorama')
   // Sample the opaque cloud banks once. Feather into the fixed ridgeline
   // and pin the panorama ends. Each band moves on its own slow wind cycle.
   const banks=[[12,0,379,82],[389,0,151,35],[804,0,515,24]]
@@ -12355,7 +12680,10 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
       c.restore()
     }
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
-    if(master)panWater(c,t,s,offset,fit?width:span)
+    if(master){
+      panWater(c,t,s,offset,fit?width:span)
+      ships(c,s,offset,fit?width:span)
+    }
     // Memory and ecology traces (6C), beneath animals and moving foliage.
     traces?.(c,s,views[v].id)
     const runs=currents[place]
@@ -12534,7 +12862,7 @@ function renderer(canvas,art) {
       }
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
-      motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
+      motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112),scene)
       if(!scene.coastLayer){
         target.save()
         target.scale(800/1672,450/941)

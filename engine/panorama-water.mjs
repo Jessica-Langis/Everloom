@@ -1,3 +1,4 @@
+import {seaEnergy} from './sea-motion.mjs'
 import {plate} from '../study/layers.js'
 
 // Assignment 6C · moving water across the whole panorama (tapestry, east
@@ -5,7 +6,7 @@ import {plate} from '../study/layers.js'
 // kingdomPainter. Each region is drawn into its own small surface, then
 // masked by the painted water itself: a generous hand-traced outline,
 // intersected once at load with the painting's blue (and, at falls, white)
-// pigment. Shorelines, banks, boats and bridges therefore never move.
+// pigment. The ship painter covers the original moorings after refraction.
 // Motion is a pure function of world time, so seeking is repeatable.
 
 // [name, box x, y, w, h, outline, falls accepted as water]
@@ -288,7 +289,7 @@ export function panoramaWater(image,K=2){
     }
     const site=s.environment?.sites[0]
     const wind=Math.min(1.2,site?.wind??s.wind??.4)
-    const energy=Math.min(1.32,1.02+.3*wind+.25*(site?.rain??0))
+    const energy=seaEnergy(s)
     for(const r of regions){
       if(r.x+r.w<offset || r.x>offset+span)continue
       const g=r.g

@@ -1,3 +1,4 @@
+import {paintBanksAt} from './grandstand.mjs'
 import {skyHash,lightOffset} from "./night.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
@@ -50,6 +51,8 @@ export const population=[
   inhabitant('orchard','kingdom','garden','gardener',0,'work',7),
   inhabitant('square','kingdom','play','child',5,'play',7),
   inhabitant('seat','kingdom','bench','elder',0,'work'),
+  inhabitant('usher','tournament','walk','attendant',2.2,'duty'),
+  inhabitant('bunting','tournament','standard','attendant',0,'duty'),
   inhabitant('tent','tournament','rake','groundskeeper',0,'work',7),
   inhabitant('west-road','panorama','stroll','villager',3),
   inhabitant('bridge','kingdom','walk','villager',5),
@@ -66,8 +69,11 @@ export const routes={
   blue:[[333,302,13],[573,287,13]],
   red:[[573,303,14],[333,318,14]],
   flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[174,311,17]],
-  stand0:[[353,281,10]],stand1:[[367,281,10]],stand2:[[396,276,10]],
-  stand3:[[407,276,10]],stand4:[[442,273,10]],stand5:[[466,273,10]],
+  // Covered side box, east landing and stair aisle. All above the lists.
+  stand0:[[320,272,10]],stand1:[[329,272,10]],stand2:[[337,272,10]],
+  stand3:[[478,271,9]],stand4:[[486,277,9]],stand5:[[493,277,9]],
+  usher:[[405,261,9],[413,267,9.5],[419,272,10],[427,279,10]],
+  bunting:[[304,278,11]],
   freight:causeway,courier:causeway,packtrain:causeway,
   field:[[1283,165,4]],
   pasture:[[1076,223,4.5],[1094,228,4.6],[1116,233,4.8]],
@@ -192,7 +198,15 @@ export function calendar(s,phase){
   const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
   const duration=kind==='joust'?52:120
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
-  return {market:market?stage(t-5100,3600):null,
+  const next=elapsed>490
+  const booking=slot+Number(next)
+  const scheduled=fair?program[booking]:null
+  const age=next?elapsed-600:elapsed
+  const length=scheduled==='joust'?52:120
+  const audience=scheduled && scheduled!=='procession' && age<length+95?
+    {kind:scheduled,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
+      fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
+  return {day,audience,market:market?stage(t-5100,3600):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}
 }
 
@@ -213,16 +227,6 @@ function performance({p,path,salt},event){
       left:(p.id==='red')!==back,destination:back?loc:end,
       opacity:opacity*ease(Math.abs(t-25)/1.8)}
   }
-  if(p.occupation==='spectator'){
-    if(kind==='procession')return
-    const seat=Number(p.id.at(-1))
-    const react=kind==='joust' && t>=16+seat*.13 && t<20+seat*.17
-    // Keep the spectator's costume fixed. A small lean and rise follow the pass.
-    const rise=react?Math.sin(Math.PI*(t-16-seat*.13)/(4+seat*.04)):0
-    return {...loc,x:loc.x+rise*.4,y:loc.y-rise*.55,animation:seat%2?'cheer':'watch',
-      phase:seat,activity:react?'cheer':'watch',
-      destination:loc,opacity:opacity*ease((t-seat)/2)}
-  }
   if(p.occupation==='villager'){
     if(kind!=='procession')return
     const d=(t-10-Number(p.id.at(-1))*4)*p.speed
@@ -238,23 +242,75 @@ function performance({p,path,salt},event){
     destination:loc,opacity}
 }
 
-export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800))){
+export function populationContext(view,s){
   const district=humanDistrict(view),policy=civilization(district)
   const hour=(lightOffset(s.seconds)+24)%24
-  if(!policy || (policy.occupied && policy.density<=0) || hour<6 || hour>19.5)return []
+  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && policy.density<=0) || hour<6 || hour>19.5)return null
   const env=s.environment
   const site=(district==='kingdom'||district==='tournament'?env?.valley:
     env?.sites[district==='coast'?1:district==='homestead'?2:0])??s
   const stress=Math.max(site.rain||0,site.snow||0,(site.wind-1.05)*1.5||0,
     (4-site.temperature)/18||0,2*(site.storm??env?.weather?.storm??0))
-  if(stress>=.88)return []
+  if(stress>=.88)return null
   const phase=s.plants?.[0]?.phase??meadow(s.seed,s.seconds).phase
   const event=calendar(s,phase)
-  if(!policy.festivals)event.kind=null
+  if(!policy.festivals || stress>=.46)event.kind=null
+  if(!policy.festivals)event.audience=null
+  return {district,policy,hour,stress,phase,event}
+}
+
+function gallery({p,path,salt},s,event,hour){
+  const loc=path[0],seat=Number(p.id.at(-1)),show=event.audience
+  const offset=skyHash(s.seed,salt)
+  const pair=seat===1 || seat===2
+  const t=s.seconds,elapsed=event.elapsed
+  const chat=pair && (!show || show.age<0 || show.age>52)
+  const visitors=event.kind==='joust'?1:ease(((show?.fill??0)-.09-seat*.115)*5)
+  const daily=pair?ease((Math.sin(t*.019+s.seed)-.31)*4):0
+  const opacity=Math.max(visitors,daily)*ease((hour-6.5)*.7)*ease((19-hour)*.7)
+  if(!opacity)return
+  const since=elapsed-16-seat*.16
+  const react=event.kind==='joust' && since>=0 && since<3.7+offset
+  const rise=react?Math.sin(Math.PI*since/(3.7+offset)):0
+  const gesture=seat===3 || seat===5?'wave':seat===0?'cheer':'clap'
+  const animation=chat?(seat===1?'talk':'reply'):seat===5?'cheer':'watch'
+  const pose=chat?Math.floor((1+Math.sin(t*1.37+offset*5))*2.49):[0,2,5,3,6,5][seat]
+  const beat=t*(gesture==='wave'?5:14)+offset*6
+  return {...loc,y:loc.y-rise*.8,animation,phase:pose,left:seat===2 || seat>3,
+    activity:chat?'converse':react?gesture:'watch',opacity,destination:loc,
+    gesture:react?(gesture==='wave'?.37:.19)*Math.sin(beat)*rise:0}
+}
+
+function duty({p,path,salt},s,event){
+  if(event.kind)return
+  const t=s.seconds,clock=(t+skyHash(s.seed,salt)*130)%146
+  const setup=event.audience?.age<0
+  const loc=path[0],end=path.at(-1)
+  if(p.id==='bunting'){
+    if(!setup && clock>43)return
+    return {...loc,animation:'standard',phase:0,activity:'arrange',destination:loc,
+      adjust:.1*Math.sin(t*1.2)+.04*Math.sin(t*2.6),
+      opacity:setup?ease((event.audience.age+110)/5)*ease(-event.audience.age/6):ease(Math.min(clock,43-clock)/4)}
+  }
+  const u=setup?(110+event.audience.age)*.8%46:clock
+  if(u>=44)return
+  const returning=u>=25
+  const distance=end.length*(ease(u/16)-ease((u-27)/17))
+  const inspecting=u>=16 && u<27
+  return {...along(path,distance),animation:inspecting?'talk':'walk',left:returning,
+    phase:inspecting?0:distance*.84,activity:inspecting?'inspect':'walk',
+    destination:returning?loc:end,opacity:ease(Math.min(u,44-u)/3)}
+}
+
+export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
+  if(!context || (context.district==='tournament' && !context.policy.occupied))return []
+  const {district,policy,hour,stress,phase,event}=context
   const actors=[]
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
-    if(p.routine==='event' && !event.kind)continue
+    const spectator=p.occupation==='spectator'
+    if(p.routine==='event' && !event.kind && !spectator)continue
+    if(p.routine==='duty' && !policy.maintenance)continue
     if(event.kind && (p.id==='tent'||(event.kind==='procession'&&p.id==='bridge')))continue
     if(!(p.seasons & (1<<Math.floor(phase*4))))continue
     if(policy.occupations && !policy.occupations.includes(p.occupation))continue
@@ -265,7 +321,8 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=p.routine==='event'?performance(entry,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='duty'?duty(entry,s,event):
+      p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure
@@ -279,7 +336,11 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
 }
 
 export function paintPeople(c,art,view,s,left,right){
-  for(const a of inhabitants(view,s,left,right)){
+  const context=populationContext(view,s)
+  if(!context)return
+  if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
+    paintBanksAt(c,art.people,s,context)
+  for(const a of inhabitants(view,s,left,right,context)){
     const [x,y,w,h,pivot]=peopleCells[a.animation][a.frame]
     c.save()
     c.globalAlpha*=a.opacity
@@ -302,13 +363,29 @@ export function paintPeople(c,art,view,s,left,right){
       arenaRail??=railOpening()
       c.clip(arenaRail)
     }
+    if(a.person.id.startsWith('stand') && a.x<345){
+      c.beginPath()
+      c.rect(314,252,30,18)
+      c.clip()
+    }
     c.translate(a.x,a.y)
+    if(a.adjust)c.rotate(a.adjust)
     c.scale((a.left?-1:1)*a.h/64,a.h/64)
     c.fillStyle='rgba(58,39,22,.26)'
     c.beginPath()
     c.ellipse(0,-1,w*.39,3,0,0,Math.PI*2)
     c.fill()
-    c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
+    if(a.gesture){
+      // Move just the exposed hand or forearm about its elbow. Keep the
+      // torso, costume and feet registered to the same atlas pose.
+      const arm=Math.floor(w*(a.activity==='wave'?.76:.84))
+      const sleeve=Math.floor(h*(a.activity==='wave'?.34:.47))
+      c.drawImage(art.people,x,y,arm,h,-pivot,-h,arm,h)
+      c.drawImage(art.people,x+arm,y+sleeve,w-arm,h-sleeve,arm-pivot,sleeve-h,w-arm,h-sleeve)
+      c.translate(arm-pivot,sleeve-h)
+      c.rotate(a.gesture)
+      c.drawImage(art.people,x+arm,y,w-arm,sleeve,0,-sleeve,w-arm,sleeve)
+    }else c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
     c.restore()
   }
 }

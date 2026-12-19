@@ -1,9 +1,10 @@
+import {plate} from '../study/layers.js'
+import {civilization} from './population.mjs'
 import {mistBrush,crownAtlas} from './canopy.mjs'
 // Coordinates in the uncropped painting. Use small masks to move only
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
 const valleyDetails={
   panorama:{
-    smoke:[[880,171],[845,184],[927,232]],
     leaves:[[327,277,15],[345,255,16],[365,267,17],[392,275,13],
       [480,283,16],[503,264,18],[528,251,16],[553,272,18],[571,283,13],[745,74,14],[1216,347,16]],
     sky:[268,59,180,26],
@@ -11,14 +12,12 @@ const valleyDetails={
     reflections:[[961,228,12],[1039,281,16],[1094,307,19]]
   },
   kingdom:{
-    smoke:[[116,188],[199,184],[745,160]],
     leaves:[[718,313,12,9],[382,245,15,11]],
     sky:[450,43,61,18],
     windows:[[92,214],[127,214],[147,219],[158,182],[186,211],[214,216],[579,114],[591,92],[609,95],[633,107],[652,74],[663,58],[674,54],[690,92],[728,102],[710,211],[710,237]],
     reflections:[[190,281,8],[470,315,17],[508,324,24],[549,310,12],[663,349,12]],
   },
   tournament:{
-    smoke:[[111,184],[180,185],[199,187]],
     leaves:[[427,195,21,12],[672,143,12,16],[751,121,14,12],[155,67,18,13]],
     sky:[506,32,66,21],
     windows:[[156,216],[174,212],[187,221],[240,210],[514,101],[526,100],[548,112],[584,101],[603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]],
@@ -43,7 +42,7 @@ function valleyGlow(c,x,y,w,h,color,alpha){
 }
 
 export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
-  const {smoke,leaves,cloth=[],sky}=valleyDetails[place]
+  const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
     cabinLeaves??=crownAtlas(image,leaves,{bare:0,bud:0,gold:0},width,450).atlas
@@ -74,6 +73,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     patch(x-w-4,y-h,2*w+8,2*h+2,0,0)
     c.restore()
   }
+  hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
   const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
@@ -109,25 +109,97 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     }
     c.restore()
   }
-  for(const [x,y] of smoke){
-    if(x+55<offset || x-16>offset+span)continue
-    const fire=(.78+.18*Math.sin(t*.052+x))*(1-.66*s.rain)
-    const size=place==='panorama'?.52:place==='kingdom'?.74:1
-    c.save()
-    c.translate(x,y)
-    c.scale(size,size)
-    // Separate breaths rise vertically at the chimney before catching wind.
-    const breeze=front.direction*(3+front.strength*6+front.gust(x)*3)
-    for(let j=0;j<5;j++){
-      const u=(t*(.135+.013*Math.sin(x))+j/5+x*.37)%1
-      const phase=x+j*2.4
-      const drift=u*u*breeze+u*1.5*Math.sin(t*.84+phase)
-      const h=(4+u*14)*(1+.12*Math.sin(phase))
-      c.globalAlpha=.48*fire*Math.min(1,u*14)*(1-u)**1.45
-      c.drawImage(plumeImage,drift-h*.5,-u*33-h*.8,h,h)
-    }
-    c.restore()
+}
+
+// Native chimney mouths, rise in painting pixels, shared hearth key.
+// The Fold and abandoned yard deliberately have no domestic fire sites.
+export const hearths={
+  panorama:[[1416,280,68,1],[1355,297,31,2],[1496,402,46,3]],
+  kingdom:[[194,388,37,1],[213,395,28,2],[1563,314,45,3]],
+  tournament:[[417,389,62,1],[233,384,46,2],[376,387,26,3]]
+}
+
+// Feather small samples along the old trails. Each donor follows the same
+// field contour or tree line. Stop above capstones, pennants and ridgelines.
+// [left, top, width, height, donor offset x/y, feather, silhouette]
+const oldTrails={
+  panorama:[
+    [1375,198,55,53,42,9,2.6,'M1390 241Q1379 226 1393 217L1392 211Q1395 201 1410 205L1413 218L1399 223L1400 235L1412 243L1403 249Z'],
+    [1380,227,55,54,-56,-4,1.9,'M1386 230L1401 232L1411 242Q1423 239 1426 253L1421 257L1423 266L1418 272L1418 280H1413L1412 273L1409 262L1412 257L1403 256L1394 245Z'],
+    [1343,274,21,24,-18,-3,1.5,'M1353 297L1350 286L1358 279L1360 284L1357 297Z'],
+    [1478,338,30,66,-21,-6,1.7,'M1493 402L1492 387L1483 377L1482 360L1488 355L1485 350L1499 341L1502 348L1492 352L1494 357L1487 363L1490 371L1501 381L1499 402Z']
+  ],
+  kingdom:[
+    [184,362,29,26,-20,-4,1.4,'M191 388L191 378L205 367L210 372L197 382L196 388Z'],
+    [208,377,29,18,29,-19,1.3,'M210 395L213 385L221 381L233 389L229 392L220 387L215 395Z']
+  ],
+  // The existing villageAir plate handles the two large forest plumes.
+  // Soften the remaining pale edges on the treetops above the right vent.
+  tournament:[
+    [411,353,42,34,37,-6,2,'M414 386L413 374L426 361L438 356L447 365L429 377L420 386Z']
+  ]
+}
+
+const hearthCache=new WeakMap()
+function smokeCover(image,place){
+  let tiles=hearthCache.get(image)
+  if(tiles)return tiles
+  tiles=oldTrails[place].map(([x,y,w,h,dx,dy,blur,outline])=>{
+    const g=plate(w,h)
+    g.translate(-x,-y)
+    const path=new Path2D(outline)
+    g.filter='blur('+blur+'px)'
+    g.lineWidth=blur*2
+    g.stroke(path)
+    g.fill(path)
+    g.filter='none'
+    g.fill(path)
+    g.globalCompositeOperation='source-in'
+    g.drawImage(image,-dx,-dy)
+    return {x,y,w,tile:g.canvas}
+  })
+  hearthCache.set(image,tiles)
+  return tiles
+}
+
+export function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
+  if(!Object.hasOwn(hearths,place))return
+  const scale=width/image.width
+  const left=offset/scale,right=(offset+span)/scale
+  if(place==='panorama' && right<1320)return
+  c.save()
+  c.scale(scale,450/image.height)
+  for(const {x,y,w,tile} of smokeCover(image,place)){
+    if(x+w>=left && x<=right)c.drawImage(tile,x,y)
   }
+  if(civilization(place)?.occupied){
+    const weather=s.environment?.valley??s
+    const wind=weather.wind??front.strength
+    const wet=Math.min(1,(weather.rain??0)+(weather.snow??0)*.5)
+    const t=s.seconds
+    for(const [x,y,height,key] of hearths[place]){
+      if(x+height*2.4<left || x-height*.55>right)continue
+      const seed=key*2.47
+      const gust=front.gust(370+key*57)
+      const drift=(.16+wind*.62+gust*.23)*(.74+front.direction*1.8)
+      const fire=(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
+      // An absolute emission index gives every breath a stable shape and
+      // strength across seeks. Older smoke spreads and catches more wind.
+      const clock=t*(1.58+.126*key)+seed
+      for(let j=0;j<14;j++){
+        const index=Math.floor(clock)-j
+        const u=(clock-index)/14
+        const phase=seed+index*2.39996
+        const curl=Math.sin(u*8+seed+t*.66)+.46*Math.sin(u*13-t*.93+phase)
+        const dx=height*u*(drift*u+.085*curl)
+        const rise=height*u*(1-.22*wind+.05*Math.sin(phase))
+        const size=height*(.155+.48*u)*(.93+.13*Math.cos(phase))
+        c.globalAlpha=fire*(.52+.12*Math.sin(phase))*Math.min(1,u*16)*(1-u)**1.36
+        c.drawImage(plume,x+dx-size*.49,y-rise-size*.79,size,size)
+      }
+    }
+  }
+  c.restore()
 }
 
 const lampPools={

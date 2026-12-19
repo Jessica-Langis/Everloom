@@ -108,7 +108,7 @@ export function renderer(canvas,art) {
       }
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
-      motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112))
+      motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112),scene)
       if(!scene.coastLayer){
         target.save()
         target.scale(800/1672,450/941)
