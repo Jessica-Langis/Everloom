@@ -6,7 +6,7 @@ import {paintHistory,rimWear} from './historical-art.mjs'
 const scene=()=>observe(createWorld(0,17))
 function stamps(s,view='panorama',left=0,width=1350){
   const result=[]
-  const c={beginPath(){},arc(){},lineTo(){},clip(){},save(){},restore(){},globalAlpha:1,scale(){},transform(...v){result.push(v)},
+  const c={ellipse(){},fill(){},beginPath(){},arc(){},lineTo(){},clip(){},save(){},restore(){},globalAlpha:1,scale(){},transform(...v){result.push(v)},
     drawImage(_, ...args){assert.equal(args.length,8);assert.ok(args.every(Number.isFinite));result.push(args)}}
   paintHistory(c,{},view,s,left,width)
   return result
@@ -110,6 +110,34 @@ test('fallen mill stone survives a save, long absence and resumed catch-up in bo
     for(const [v,key] of [['tournament','rubble'],['kingdom','fallen']]){
       const calls=stamps(observe(world),v)
       assert.ok(calls.some(a=>a.length===8&&a[0]===historyCells[key][0]&&a[1]===historyCells[key][1]))
+    }
+  }
+})
+test('Fold loss stays with its legacy masks while repairs share one roof state',()=>{
+  const s=scene(),c=s.buildings['fold.cottage'].components.roof
+  s.life.homestead.reclaim=0
+  c.condition=.22
+  for(const v of ['homestead','coast','panorama'])assert.deepEqual(stamps(s,v),[])
+  Object.assign(c,{condition:.96,repairs:1})
+  for(const v of ['homestead','coast','panorama'])assert.equal(stamps(s,v).length,2)
+})
+test('unrest closes the surveyed gate only under high strain',()=>{
+  const s=scene()
+  Object.assign(s.life.tournament,{era:'unrest',unrest:.25})
+  assert.deepEqual(stamps(s,'tournament'),[])
+  s.life.tournament.unrest=.8
+  assert.equal(stamps(s,'tournament').length,2)
+})
+test('all registered planes have bounded, repeatable samples through every stage',()=>{
+  const s=scene()
+  for(const condition of [1,.7,.52,.29,.1]){
+    for(const b of Object.values(s.buildings)){
+      for(const c of Object.values(b.components))c.condition=condition
+    }
+    for(const v of ['panorama','kingdom','tournament','coast','homestead']){
+      const calls=stamps(s,v)
+      assert.deepEqual(calls,stamps(s,v))
+      assert.ok(calls.filter(a=>a.length===8).length<=40)
     }
   }
 })

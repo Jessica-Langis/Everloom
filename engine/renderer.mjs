@@ -67,6 +67,7 @@ export function renderer(canvas,art) {
       ground?.(c,scene)
       c.save()
       c.scale(.75,.75)
+      if(i===2)paintHistory(c,art.historyArt,'homestead',scene)
       traces(c,scene,id)
       c.restore()
     }:null)

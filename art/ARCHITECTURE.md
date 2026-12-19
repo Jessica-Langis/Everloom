@@ -1,3 +1,5 @@
+> **Current coverage** is in [9F](#9f--registered-materials-and-sites) and the [cell manifest](history/manifest.tsv). The 9A–9E sections record requirements and gaps at those revisions.
+
 # Architectural artwork inventory · 9A
 
 Each row requests separate registered overlays for every listed part at every listed perspective. Coordinates are approximate landmark centres, not mask boundaries. Panorama uses the 2172 × 724 source shared by Western Realm, Eastern Realm and Overview. Coast and Homestead use 800 × 450 logical units. Kingdom and Tournament use 1672 × 941 source pixels. Match existing silhouettes, perspective, light, scale and occlusion. Confirm cross-view correspondences before painting, especially distant gates, bridges and houses.
@@ -83,3 +85,32 @@ State and behavior exist for these items. Nothing was painted or filtered. Landm
 | inherited | built by an earlier generation | aged, weathered-but-lived-in variant of the original |
 
 Provenance (`original`, `maintained`, `repaired`, `rebuilt`, `abandoned`, `remnant`) is also exposed for variants that keep traces of earlier work. Permanent remnants need a distinct ruin plate for each of the 15% of civic and productive buildings that can be lost; the registry records which in `ruins`. Nothing here replaces the 9C and 9D lists.
+
+## 9F · Registered materials and sites
+
+All rows remain **partial**. P covers the shared Western, Eastern and Overview
+painting, subject to visibility. C is Coast, H Homestead, K Kingdom and T
+Tournament. A face is a local material sample within the original silhouette.
+The [manifest](history/manifest.tsv) lists exact combinations of state, part
+and perspective. See [placements](../engine/historical-art.mjs) for bounds
+and shear. A blank combination retains its previous appearance.
+
+| Registry | Currently visible | Still needed |
+| --- | --- | --- |
+| fold.cottage | P C H chimney and repaired, rebuilding or inherited roof courses alongside legacy loss and ivy. H lintel and door | Clean intact plate, foundation, windows and full wall sequence |
+| fold.garden, fold.lane | H wall patch, P C track, C verge, existing H reclamation | Gate, full road and garden states |
+| village.one, village.two, village.bank | Roof courses across registered views. Flues on the first two. Selected door, shutters, timber and stone, P roof scaffold on one | Survey every opening, especially distant and hidden walls. Gutted roof silhouettes and replacement structures |
+| keep.tower, keep.turret, keep.curtain | P K T masonry, selected battlements and permanent curtain debris | Turret roof, moving cloth variants, authentic breaches, windows and ruined skyline |
+| keep.gate, keep.garden | T door inside arch during closure or high unrest (>0.6), damaged oak and arch wear. K T terrace and vegetation | P K gate identity and registered doors, planted beds. K anchor is an arcade |
+| fold.mill, valley.mill | P C and K T roofs, masonry, moving rim, work props and stones after loss. Valley flue and selected openings | Broken spoke masks, shaft, full replacement wheel, foundation and collapsed shells |
+| valley.windmill | P masonry and permanent debris | Isolated sail and shaft states. Existing rotation retained |
+| fold.crossing, valley.crossing, village.crossing | P C, P K and P T arch and parapet faces. K mason and stone on parapet repair | Deck, foundation and water-free collapse variants |
+| lists.gallery, lists.rail, lists.fence | T bench timber, P T stand trim, P K T course rail and T fence. T scaffold and timber. Unsafe gallery suppresses audience | K stands, collapsed benches, missing rails, torn cloth matching existing moving banners. Painted tent figures remain |
+| lists.approach | T K path, P T growth, T observer, cart and work wagon | Full lane and surface states |
+
+Fallow and shoot patches follow village life in P K. The Keep's growth uses
+the Tournament district even in K. Permanent stone and shrubs are limited to
+registered losses. The supplied pixel ruins, monuments, wells, graves and
+whole structures have no matching painterly replacement sites. New well,
+arch, foundation and former-path remnants need historical identity and
+matched plates. No new settlement, clock, save key or permanent prop logic.

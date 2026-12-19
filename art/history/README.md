@@ -27,3 +27,11 @@ samples. Only the atlas and cells.mjs ship.
 | Unrest | Cart and stationary observer usable. Walking groups lack cycles. Exclude burning buildings. |
 | Reconstruction | Rebuilding and Reconstruction stacks and cart usable at distance. Mason trowel row reused from people sources. Single worker poses need animation. |
 | Remnants | Both pixel relic sheets require painterly refinement. Use fallen stone from Unrest and Agriculture only where history warrants it. |
+
+Run `node art/history/manifest.mjs` after extraction or placement changes.
+The resulting manifest.tsv is the offline join. Integrated means a renderer
+binding exists. Physical limits can prevent an individual stage in normal
+play. Pivots refer to the lower centre of the rectangle before shear.
+The renderer uses logical 800 × 450 coordinates for Homestead and native
+source coordinates elsewhere. Wheel samples use the existing rotating
+unit-circle transforms. The 9F review kept larger source crops on close faces.

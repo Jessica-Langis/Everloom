@@ -17,8 +17,10 @@ for path in Path(sys.argv[1]).rglob('*.zip'):
 
 # Coordinates are exclusive at right and bottom. Take only the painted
 # material inside a face. Keep silhouettes on standalone ground objects.
-atlas = Image.new('RGBA', (512,512))
+atlas = Image.new('RGBA', (768,1024))
 cells = {}
+u = v = 3
+shelf = 0
 def take(key, prefix, rect, material, state, mask='face'):
     name, = [k for k in ledger if k.startswith(prefix)]
     im = Image.open(io.BytesIO(inputs[name])).crop(rect)
@@ -33,14 +35,21 @@ def take(key, prefix, rect, material, state, mask='face'):
         opacity *= np.clip(edge*40,0,1)
     a[:,:,3] = np.rint(255*opacity)
     im = Image.fromarray(a)
-    im.thumbnail((58,58),Image.Resampling.LANCZOS)
+    # At 1080p the Fold receives 2.4 pixels per logical unit. Keep
+    # the close faces at source detail, pack the distant cells compactly.
+    limit = 172 if key.startswith(('wall','beam','roof','chimney')) or key in {
+        'rehung','oldDoor','barred','brokenDoor','lichen','breach','foliage'} else 72
+    im.thumbnail((limit,limit),Image.Resampling.LANCZOS)
     assert im.getchannel('A').getextrema()[0]<32 and im.getchannel('A').getextrema()[1]>180,key
-    i=len(cells)
-    assert i<64 and key not in cells
-    u,v=i%8*64+3,i//8*64+3
+    global u,v,shelf
+    if u+im.width+3>atlas.width:
+        u,v,shelf=3,v+shelf+6,0
+    assert key not in cells and v+im.height+3<=atlas.height
     atlas.paste(im,(u,v))
     cells[key]=dict(sheet=name,source=rect,material=material,state=state,mask=mask,
                     pivot=[.5,1],cell=[u,v,*im.size])
+    u+=im.width+6
+    shelf=max(shelf,im.height)
 states='weathered neglected damaged ruined rebuilding restored inherited'.split()
 for part,material,row in [
     ('roof','tile',[(366,261,459,319),(577,256,684,318),(778,255,885,317),(991,250,1075,317),(1150,250,1260,318),(1400,253,1495,318),(1604,256,1702,319)]),
@@ -49,6 +58,7 @@ for part,material,row in [
     for status,box in zip(states,row):
         take(part+status[0].upper()+status[1:],'Medieval Cottage',box,material,status)
 for key,box,m,s in [
+    ('rehung',(1389,374,1486,489),'oak','restored'),('oldDoor',(279,375,381,489),'oak','inherited'),
     ('brokenPane',(762,185,975,308),'pine','damaged'),('ivyPane',(1258,181,1475,310),'pine','neglected'),
     ('boarded',(1010,183,1224,309),'oak','ruined'),('brokenDoor',(714,367,808,490),'oak','damaged'),
     ('barred',(906,372,1057,492),'oak','closed'),('chimney',(744,48,851,156),'stone','damaged')]:
@@ -80,6 +90,6 @@ for key,prefix,box,m,s in [
     take(key,prefix,box,m,s,'silhouette')
 for i in range(7):
     take('mason'+str(i),'Medieval Mason',(219*i,560,219*i+218,770),'worker','rebuilding','silhouette')
-atlas.save(root/'history.webp',lossless=True,method=6)
+atlas.crop((0,0,atlas.width,v+shelf+3)).save(root/'history.webp',lossless=True,method=6)
 (root/'cells.json').write_text(json.dumps(cells,indent=2)+'\n')
 (root/'cells.mjs').write_text('export const historyCells='+json.dumps({k:v['cell'] for k,v in cells.items()})+'\n')

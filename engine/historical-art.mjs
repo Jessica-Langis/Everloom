@@ -5,11 +5,11 @@ import {historyCells} from '../art/history/cells.mjs'
 
 // Native rectangles measured on the final plate (including villageAir).
 // dx is the horizontal displacement of the bottom edge from the ridge.
-const views={panorama:[],kingdom:[],tournament:[],coast:[]}
+export const historyFaces={panorama:[],kingdom:[],tournament:[],coast:[],homestead:[]}
 function place(id,part,kind,rects){
   for(const [view,[x,y,w,h,dx=0,dy=0]] of Object.entries(rects)){
     if(!registry[id].anchors[view]||!registry[id].parts[part])throw Error(id+'.'+part)
-    views[view].push({id,part,kind,x,y,w,h,dx,dy,owner:ownerOf(id)})
+    historyFaces[view].push({id,part,kind,x,y,w,h,dx,dy,owner:ownerOf(id)})
   }
 }
 place('village.one','roof','roof',{
@@ -27,7 +27,19 @@ place('village.one','shutters','pane',{kingdom:[186,435,9,13],tournament:[381,42
 place('village.one','door','entry',{panorama:[1429,323,7,14],kingdom:[198,453,9,16]})
 place('village.one','foundation','wall',{panorama:[1411,336,14,5]})
 
-function material(kind,state){
+// Existing ivy, weathering and loss still own the damaged cottage roof.
+// Restrict new tile patches to survived or replaced courses.
+place('fold.cottage','roof','patch',{
+  panorama:[672,486,24,11,-10,-3],coast:[1005,546,102,61,-55,-14],
+  homestead:[421,104,66,39,-34,-12]})
+place('fold.cottage','chimney','flue',{
+  panorama:[719,459,12,18],coast:[1172,463,35,55],homestead:[550,44,24,38]})
+place('fold.cottage','door','entry',{homestead:[407,196,35,73]})
+place('fold.cottage','timber','beam',{homestead:[402,184,46,10]})
+place('fold.garden','wall','fort',{homestead:[583,235,46,26,0,-3]})
+
+export function material(kind,state){
+  if(kind==='patch')return ['restored','rebuilding','inherited'].includes(state)?material('roof',state):null
   if(kind==='path')return ({inherited:'worn',weathered:'worn',restored:'paving',rebuilding:'gravel'})[state]??'turf'
   if(kind==='road')return ({weathered:'track',inherited:'track',damaged:'rut',rebuilding:'gravel',restored:'paving'})[state]??'verge'
   if(kind==='fort')return ({neglected:'lichen',damaged:'breach',ruined:'foliage'})[state]??material('wall',state)
@@ -35,30 +47,32 @@ function material(kind,state){
   const worn=state==='neglected'||state==='inherited'
   if(kind==='flue')return state==='damaged'?'chimney':material('wall',state)
   if(kind==='pane')return state==='damaged'?'brokenPane':state==='ruined'?'boarded':worn?'ivyPane':null
-  if(kind==='entry')return state==='damaged'?'brokenDoor':state==='ruined'?'barred':null
+  if(kind==='entry')return ({damaged:'brokenDoor',ruined:'barred',restored:'rehung',inherited:'oldDoor'})[state]
   return kind+state[0].toUpperCase()+state.slice(1)
 }
 
 export function paintHistory(c,atlas,view,s,left=0,span=800){
-  if(!atlas||!s.buildings||!views[view])return
-  const master=view==='panorama',scale=master?450/724:800/1672
+  if(!atlas||!s.buildings||!historyFaces[view])return
+  const master=view==='panorama',scale=master?450/724:view==='homestead'?1:800/1672
   c.save()
-  c.scale(scale,master?scale:450/941)
-  for(const row of views[view]){
+  c.scale(scale,master||view==='homestead'?scale:450/941)
+  for(const row of historyFaces[view]){
     const {id,part,owner,kind,x,y,w,h,dx,dy}=row
     if((x+w+Math.max(dx,0))*scale<left||(x+Math.min(dx,0))*scale>left+span)continue
     const b=s.buildings[id],component=b?.components[part]
     if(!component)continue
     const info=visualState(component,b,s.settlements?.[owner]?.generation)
-    const state=kind==='gate'&&s.life?.tournament?.closed?'closed':info.permanent?'ruined':info.state==='weathered'||info.state==='inherited'?
-      (stage(component.condition)==='neglected'?'neglected':info.state):info.state
+    let state=info.permanent?'ruined':info.state
+    if((state==='weathered'||state==='inherited')&&stage(component.condition)==='neglected')state='neglected'
+    const watch=s.life?.tournament
+    if(kind==='gate'&&(watch?.closed||watch?.era==='unrest'&&watch.unrest>.6))state='closed'
     if(state==='original')continue
     const key=material(kind,state)
     if(!key)continue
     const alpha=state==='weathered'?.18+1.6*(.8-component.condition):
       state==='inherited'?.38:state==='restored'?.62:state==='neglected'?.62:.86
     c.save()
-    c.globalAlpha*=alpha
+    c.globalAlpha*=view==='homestead'?alpha*.72:alpha
     c.transform(1,dy/w,dx/h,1,x,y)
     if(kind==='gate'){
       c.beginPath()
@@ -124,13 +138,13 @@ place('lists.gallery','posts','beam',{panorama:[1835,338,99,6],tournament:[733,5
 place('lists.rail','rails','beam',{panorama:[1780,353,34,3,0,9],kingdom:[925,485,87,4,0,-3],tournament:[731,610,108,6,0,-5]})
 place('lists.fence','rails','beam',{tournament:[394,721,166,16,0,23]})
 place('lists.fence','rails','beam',{tournament:[196,678,167,15,0,30]})
-place('lists.approach','surface','path',{kingdom:[1119,492,46,9],tournament:[1190,748,75,62,-87]})
+place('lists.approach','surface','path',{kingdom:[1119,492,46,9],tournament:[1160,757,84,35,-18]})
 
 // Ground contacts in native pixels. Fields belong to settlements, not new
 // buildings. Strength follows the same habitation and occupancy as 9C.
-const ground={panorama:[],kingdom:[],tournament:[],coast:[]}
+export const historySites={panorama:[],kingdom:[],tournament:[],coast:[],homestead:[]}
 function site(view,district,key,x,y,w,h,rule,id,part){
-  ground[view].push({district,key,x,y,w,h,rule,id,part})
+  historySites[view].push({district,key,x,y,w,h,rule,id,part})
 }
 site('panorama','kingdom','fallow',1994,270,86,19,'growth')
 site('panorama','kingdom','shoots',1994,270,86,19,'crop')
@@ -147,14 +161,17 @@ site('coast','homestead','verge',487,524,31,9,'growth')
 function strength(row,s){
   const {district,rule}=row,life=s.life?.[district]
   if(!life)return 0
-  if(rule==='remnant')return s.buildings[row.id]?.remnant?.94:0
+  if(rule==='remnant')return s.buildings[row.id]?.remnant ? .94 : 0
   if(rule==='work'){
     const b=s.buildings[row.id]
     if(!b?.components[row.part].work||b.remnant)return 0
     if(row.key==='mason')return life.residents>0?daylight(s):0
     return .92
   }
-  if(rule==='leftBehind')return life.era==='fall'||life.era==='raid'?life.departing:life.era==='abandonment'||life.era==='rediscovery'?.9:0
+  if(rule==='leftBehind'){
+    if(life.era==='fall'||life.era==='raid')return life.departing
+    return life.era==='abandonment'||life.era==='rediscovery' ? .9 : 0
+  }
   if(rule==='observer')return life.era==='rediscovery'?daylight(s):0
   const summer=1-(s.plants?.[0]?.winter??0)
   if(rule==='growth')return Math.min(1,life.reclaim*1.5)*(.52+.48*summer)
@@ -166,14 +183,20 @@ function strength(row,s){
 }
 
 function paintGround(c,atlas,view,s,left,right){
-  for(const row of ground[view]){
+  for(const row of historySites[view]){
     const {x,y,w,h,key}=row
     if(x+w/2<left||x-w/2>right)continue
     const opacity=strength(row,s)
     if(!(opacity>.005))continue
     c.save()
     c.globalAlpha*=opacity
-    const pose=key==="mason"?"mason"+trowel[Math.floor(s.seconds*4)%trowel.length]:key
+    if(['cart','wagon','mason','scout','timber','stone'].includes(key)){
+      c.fillStyle='rgba(43,30,17,.32)'
+      c.beginPath()
+      c.ellipse(x-w*.06,y-h*.055,w*.52,h*.074,-.04,0,Math.PI*2)
+      c.fill()
+    }
+    const pose=key==='mason'?'mason'+trowel[Math.floor(s.seconds*4)%trowel.length]:key
     c.drawImage(atlas,...historyCells[pose],x-w/2,y-h,w,h)
     c.restore()
   }
@@ -194,8 +217,8 @@ site('kingdom','kingdom','cart',340,481,22,14,'leftBehind')
 const trowel=[0,0,1,2,3,4,5,6,6,5,4,3,2,1]
 site('kingdom','kingdom','mason',931,515,18,16,'work','valley.crossing','parapet')
 site('kingdom','kingdom','stone',954,514,15,11,'work','valley.crossing','parapet')
-site('kingdom','kingdom','scaffold',1451,453,44,39,'work','valley.mill','masonry')
-site('tournament','tournament','timber',449,769,48,27,'work','lists.fence','rails')
+site('kingdom','kingdom','scaffold',1451,459,44,39,'work','valley.mill','masonry')
+site('tournament','tournament','timber',457,783,44,23,'work','lists.fence','rails')
 site('tournament','tournament','wagon',1117,780,64,37,'work','lists.approach','surface')
 site('tournament','tournament','scaffold',737,601,41,47,'work','lists.gallery','posts')
 site('panorama','kingdom','scaffold',1430,338,19,17,'work','village.one','roof')

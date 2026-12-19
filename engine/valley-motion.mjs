@@ -87,7 +87,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     patch(x-w-4,y-h,2*w+8,2*h+2,0,0)
     c.restore()
   }
-  hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage,atlas)
+  hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
   // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
