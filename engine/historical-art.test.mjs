@@ -141,3 +141,84 @@ test('all registered planes have bounded, repeatable samples through every stage
     }
   }
 })
+
+// 10B architectural evolution
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {historyFaces,material} from './historical-art.mjs'
+const cellsOf=calls=>calls.filter(a=>a.length===8).map(a=>a.slice(0,4).join())
+const key=k=>historyCells[k].join()
+function set(s,id,part,patch){Object.assign(s.buildings[id].components[part],{work:null,repairs:0,...patch})}
+test('10B state selection maps each state to one registered cell or to none',()=>{
+  const expect={
+    gap:{weathered:undefined,neglected:undefined,damaged:'roofGap',ruined:'roofRafters',restored:'roofRepair'},
+    flue:{weathered:'flueWeathered',neglected:'flueNeglected',damaged:'chimney',restored:'flueRestored'},
+    rampart:{weathered:'keepWeathered',restored:'keepRestored',inherited:'keepInherited',damaged:'breach',ruined:'foliage',neglected:'lichen'},
+    entry:{neglected:'doorNeglected',damaged:'brokenDoor'}}
+  for(const [kind,states] of Object.entries(expect)){
+    for(const [state,k] of Object.entries(states)){
+      assert.equal(material(kind,state),k,kind+'.'+state)
+      if(k)assert.ok(historyCells[k],k)
+    }
+  }
+})
+test('10B leaves 9F cell rectangles, the atlas bounds and protected parts untouched',()=>{
+  const json=JSON.parse(readFileSync(new URL('../art/history/cells.json',import.meta.url)))
+  const legacy=Object.fromEntries(Object.entries(historyCells).filter(([k])=>!json[k].evolution))
+  assert.equal(Object.keys(legacy).length,61)
+  assert.equal(createHash('sha256').update(JSON.stringify(legacy)).digest('hex'),
+    '5de71d1adaf0cd13e32bb65adb582cd40712d07e190ed764bf4909c3d8adc373')
+  for(const [k,[x,y,w,h]] of Object.entries(historyCells))assert.ok(x>=0&&y>=0&&x+w<=768&&y+h<=877,k)
+  const evolved=Object.entries(json).filter(([,c])=>c.evolution)
+  assert.equal(evolved.length,10)
+  assert.ok(evolved.every(([,c])=>c.sheet==='art/evolution/10B.webp'&&c.mask==='face'))
+  for(const rows of Object.values(historyFaces)){
+    assert.ok(rows.every(r=>!['banner','sails','shaft','wheel'].includes(r.part)))
+    assert.ok(!rows.some(r=>r.id==='fold.cottage'&&r.kind==='gap'))
+  }
+})
+test('roof damage is visible only from damaged, repair traces only after repair, in every view',()=>{
+  const s=scene()
+  for(const view of ['panorama','kingdom','tournament']){
+    const rows=historyFaces[view].filter(r=>r.id==='village.one'&&r.part==='roof')
+    assert.equal(rows.filter(r=>r.kind==='gap').length,1)
+    const seen={}
+    for(const [name,patch] of Object.entries({maintained:{condition:1},weathered:{condition:.7},neglected:{condition:.5},
+        damaged:{condition:.3},ruined:{condition:.1},repaired:{condition:1,repairs:1}})){
+      set(s,'village.one','roof',patch)
+      seen[name]=cellsOf(stamps(s,view))
+    }
+    const has=(n,k)=>seen[n].some(c=>c===key(k))
+    assert.ok(has('damaged','roofGap')&&!has('ruined','roofGap'))
+    assert.ok(has('ruined','roofRafters')&&!has('damaged','roofRafters'))
+    assert.ok(has('repaired','roofRepair'))
+    for(const n of ['maintained','weathered','neglected'])assert.ok(!['roofGap','roofRafters','roofRepair'].some(k=>has(n,k)),n)
+    assert.equal(new Set(Object.values(seen).map(a=>a.join('|'))).size,6)
+  }
+})
+test('keep masonry and chimneys change state without touching crossings or the windmill',()=>{
+  const s=scene()
+  for(const view of ['panorama','kingdom','tournament']){
+    for(const id of ['keep.tower','keep.turret','keep.curtain']){
+      if(!historyFaces[view].some(r=>r.id===id&&r.part==='masonry'))continue
+      set(s,id,'masonry',{condition:1,repairs:1})
+      assert.ok(cellsOf(stamps(s,view)).includes(key('keepRestored')),id+view)
+      set(s,id,'masonry',{condition:.3})
+      assert.ok(!cellsOf(stamps(s,view)).includes(key('keepRestored')))
+    }
+  }
+  set(s,'valley.crossing','arch',{condition:1,repairs:1})
+  set(s,'valley.windmill','masonry',{condition:1,repairs:1})
+  for(const view of ['panorama','kingdom'])assert.ok(!cellsOf(stamps(s,view)).some(c=>[key('keepRestored'),key('keepWeathered')].includes(c)))
+  set(s,'village.two','chimney',{condition:1,repairs:1})
+  for(const view of ['panorama','kingdom','tournament'])assert.ok(cellsOf(stamps(s,view)).includes(key('flueRestored')))
+})
+test('a loaded 10B world draws a bounded number of cells and repeats exactly',()=>{
+  const s=scene()
+  for(const b of Object.values(s.buildings))for(const c of Object.values(b.components))Object.assign(c,{condition:.28,work:null,repairs:0})
+  for(const view of ['panorama','kingdom','tournament','coast','homestead']){
+    const a=stamps(s,view)
+    assert.deepEqual(a,stamps(s,view))
+    assert.ok(cellsOf(a).length<=60,view)
+  }
+})

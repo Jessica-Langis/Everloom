@@ -78,3 +78,7 @@ WebP quality 89 with verified lossless alpha. Combined 4,516,000 bytes on disk,
 26.35 MiB decoded RGBA before overhead. No runtime cost added. Select only
 needed cells for a future build. Run `python art/evolution/verify.py` without
 the archives to verify the handoff.
+
+## 10B use
+
+Ten cells were copied (cropped, feathered) into the shipped history atlas by `integrate_10b.py`. Rejections and gaps are in the [10B ledger](../ARCHITECTURE.md#10b--architectural-evolution-ledger). The four candidate atlases are unchanged.

@@ -1340,5 +1340,295 @@
       72,
       69
     ]
+  },
+  "doorNeglected": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s16.006",
+    "crop": [
+      0.27,
+      0.2,
+      0.86,
+      0.97
+    ],
+    "source": [
+      535,
+      22,
+      676,
+      190
+    ],
+    "material": "oak",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      810,
+      41,
+      64
+    ]
+  },
+  "flueWeathered": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s16.040",
+    "crop": [
+      0.2,
+      0.3,
+      0.82,
+      0.8
+    ],
+    "source": [
+      138,
+      516,
+      256,
+      663
+    ],
+    "material": "stone",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      50,
+      810,
+      36,
+      37
+    ]
+  },
+  "flueNeglected": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s16.042",
+    "crop": [
+      0.2,
+      0.3,
+      0.82,
+      0.8
+    ],
+    "source": [
+      264,
+      517,
+      383,
+      659
+    ],
+    "material": "stone",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      92,
+      810,
+      37,
+      36
+    ]
+  },
+  "flueRestored": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s16.036",
+    "crop": [
+      0.2,
+      0.3,
+      0.82,
+      0.8
+    ],
+    "source": [
+      6,
+      513,
+      130,
+      664
+    ],
+    "material": "stone",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      135,
+      810,
+      39,
+      38
+    ]
+  },
+  "roofGap": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s16.029",
+    "crop": [
+      0.08,
+      0.14,
+      0.92,
+      0.8
+    ],
+    "source": [
+      326,
+      386,
+      514,
+      495
+    ],
+    "material": "tile",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      180,
+      810,
+      78,
+      35
+    ]
+  },
+  "roofRafters": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s16.032",
+    "crop": [
+      0.08,
+      0.12,
+      0.92,
+      0.86
+    ],
+    "source": [
+      506,
+      390,
+      699,
+      496
+    ],
+    "material": "tile",
+    "state": "ruined",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      264,
+      810,
+      80,
+      40
+    ]
+  },
+  "roofRepair": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s16.031",
+    "crop": [
+      0.06,
+      0.14,
+      0.94,
+      0.8
+    ],
+    "source": [
+      688,
+      389,
+      918,
+      494
+    ],
+    "material": "tile",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      350,
+      810,
+      101,
+      35
+    ]
+  },
+  "keepWeathered": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s14.091",
+    "crop": [
+      0.08,
+      0.1,
+      0.92,
+      0.9
+    ],
+    "source": [
+      147,
+      785,
+      282,
+      873
+    ],
+    "material": "stone",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      457,
+      810,
+      58,
+      36
+    ]
+  },
+  "keepRestored": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s14.096",
+    "crop": [
+      0.1,
+      0.1,
+      0.9,
+      0.9
+    ],
+    "source": [
+      551,
+      791,
+      658,
+      872
+    ],
+    "material": "stone",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      521,
+      810,
+      44,
+      32
+    ]
+  },
+  "keepInherited": {
+    "sheet": "art/evolution/10B.webp",
+    "evolution": "s14.092",
+    "crop": [
+      0.08,
+      0.1,
+      0.92,
+      0.9
+    ],
+    "source": [
+      11,
+      786,
+      134,
+      874
+    ],
+    "material": "stone",
+    "state": "inherited",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      571,
+      810,
+      52,
+      36
+    ]
   }
 }

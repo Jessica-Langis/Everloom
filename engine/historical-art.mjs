@@ -45,9 +45,13 @@ export function material(kind,state){
   if(kind==='fort')return ({neglected:'lichen',damaged:'breach',ruined:'foliage'})[state]??material('wall',state)
   if(kind==='gate')return ({closed:'portcullis',damaged:'gateBreach',ruined:'gateMoss'})[state]
   const worn=state==='neglected'||state==='inherited'
-  if(kind==='flue')return state==='damaged'?'chimney':material('wall',state)
+  // 10B. Chimney bodies and keep ashlar are faces. Roof gaps are partial overlays
+  // inside one painted slope, never a replacement silhouette.
+  if(kind==='flue')return ({damaged:'chimney',weathered:'flueWeathered',neglected:'flueNeglected',restored:'flueRestored'})[state]??material('wall',state)
+  if(kind==='rampart')return ({weathered:'keepWeathered',restored:'keepRestored',inherited:'keepInherited'})[state]??material('fort',state)
+  if(kind==='gap')return ({damaged:'roofGap',ruined:'roofRafters',restored:'roofRepair'})[state]
   if(kind==='pane')return state==='damaged'?'brokenPane':state==='ruined'?'boarded':worn?'ivyPane':null
-  if(kind==='entry')return ({damaged:'brokenDoor',ruined:'barred',restored:'rehung',inherited:'oldDoor'})[state]
+  if(kind==='entry')return ({neglected:'doorNeglected',damaged:'brokenDoor',ruined:'barred',restored:'rehung',inherited:'oldDoor'})[state]
   return kind+state[0].toUpperCase()+state.slice(1)
 }
 
@@ -88,13 +92,13 @@ export function paintHistory(c,atlas,view,s,left=0,span=800){
   c.restore()
 }
 
-place('keep.tower','masonry','fort',{
+place('keep.tower','masonry','rampart',{
   panorama:[1684,147,13,31],kingdom:[1360,113,28,68],tournament:[1338,77,22,19]})
 place('keep.tower','battlements','wall',{
   panorama:[1680,139,20,6],kingdom:[1357,99,64,12],tournament:[1316,63,43,9]})
-place('keep.turret','masonry','fort',{
+place('keep.turret','masonry','rampart',{
   panorama:[1662,178,9,24],kingdom:[1210,185,26,65],tournament:[1259,133,39,74]})
-place('keep.curtain','masonry','fort',{
+place('keep.curtain','masonry','rampart',{
   panorama:[1717,203,13,10],kingdom:[1454,211,49,23],tournament:[1209,194,16,55]})
 place('keep.curtain','battlements','wall',{
   kingdom:[1415,195,84,9,0,5],tournament:[1175,184,47,8,0,-9]})
@@ -131,6 +135,23 @@ export function rimWear(c,atlas,s,id){
   c.drawImage(atlas,...historyCells[key],-.34,-.98,.68,.16)
   c.restore()
 }
+
+// 10B roof damage. Each gap is an inset of the surveyed roof slope, so the
+// shear, bounds and ownership stay those of the 9F rows. The Fold cottage is
+// excluded: its legacy loss and ivy masks own that roof.
+function gap(id,fx,fy,fw,fh){
+  for(const [view,rows] of Object.entries(historyFaces)){
+    for(const r of rows.filter(r=>r.id===id&&r.part==='roof'&&r.kind==='roof')){
+      historyFaces[view].push({...r,kind:'gap',x:r.x+r.w*fx+r.dx*fy,y:r.y+r.h*fy+r.dy*fx,
+        w:r.w*fw,h:r.h*fh,dx:r.dx*fh,dy:r.dy*fw})
+    }
+  }
+}
+gap('village.one',.22,.18,.56,.6)
+gap('village.two',.2,.2,.6,.58)
+gap('village.bank',.25,.2,.55,.6)
+gap('valley.mill',.2,.22,.55,.55)
+gap('fold.mill',.2,.2,.55,.6)
 
 place('lists.gallery','benches','beam',{tournament:[743,564,105,6,0,-1]})
 place('lists.gallery','benches','beam',{tournament:[875,572,113,6,0,-2]})

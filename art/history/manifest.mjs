@@ -7,6 +7,8 @@ import assert from 'node:assert/strict'
 const local=name=>new URL(name,import.meta.url)
 const json=name=>JSON.parse(readFileSync(local(name)))
 const cells=json('cells.json'),sources=json('sources.json').sheets
+// 10B cells come from the committed 10A candidate atlas instead of an external PNG.
+const evolution={'art/evolution/10B.webp':{sha256:JSON.parse(readFileSync(new URL('../evolution/atlases.json',import.meta.url)))['10B'].sha256}}
 const uses={}
 function register(key,site){
   if(!key)return
@@ -38,7 +40,7 @@ for(const [key,c] of Object.entries(cells)){
   assert.deepEqual(c.cell,historyCells[key])
   const targets=[...(uses[key]??[])].sort()
   rows.push([key,c.state,c.material,targets.length?'integrated':'requires alignment',targets.join(' '),
-    c.mask,c.pivot,c.cell,c.source,c.sheet,sources[c.sheet].sha256].join('\t'))
+    c.mask,c.pivot,c.cell,c.evolution?c.evolution+' '+c.source:c.source,c.sheet,(sources[c.sheet]??evolution[c.sheet]).sha256].join('\t'))
 }
 writeFileSync(local('manifest.tsv'),rows.join('\n')+'\n')
 console.log(Object.keys(uses).length,'referenced of',Object.keys(cells).length)

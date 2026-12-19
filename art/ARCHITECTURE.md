@@ -118,3 +118,45 @@ matched plates. No new settlement, clock, save key or permanent prop logic.
 ## 10A · Candidate coverage
 
 [Sheet and group map for all 21 IDs](evolution/README.md#assignment-map). Existing 9F placement contracts remain unchanged.
+
+## 10B · Architectural evolution ledger
+
+Reuses the 9F renderer, placement rows and visual states. No new renderer, clock, save key or registry ID.
+Ten cells from the 10A residential and keep sheets were appended below the 9F region of `history.webp`
+(768 × 807 → 768 × 877, +57 KB; the 61 original cells and their rectangles are unchanged).
+Rebuild with `python art/evolution/integrate_10b.py`. Rollback is the a331e5f atlas, cells and manifest.
+Selection is by `material(kind,state)`, so every view of a landmark resolves the same cell for the same state.
+
+| Landmark | Integrated in 10B | Views |
+|---|---|---|
+| village.one, village.two, village.bank | `roofGap` (damaged), `roofRafters` (ruined), `roofRepair` (restored trace) as inset overlays within the surveyed roof slope | P K T (bank P only) |
+| village.one, village.two, fold.cottage, valley.mill | Chimney bodies `flueWeathered`, `flueNeglected`, `flueRestored`. Damaged keeps 9F `chimney` | P K T C H as surveyed |
+| village.one, fold.cottage, valley.mill | `doorNeglected` door leaf (ivy-grown planks), new for the neglected stage | K P T H |
+| fold.mill, valley.mill | Same roof overlays as houses | P C, K T |
+| keep.tower, keep.turret, keep.curtain | Ashlar faces `keepWeathered`, `keepRestored`, `keepInherited` in place of the cottage rubble faces that 9F used for those states. Damaged, ruined and neglected keep the 9F breach, foliage and lichen faces | P K T |
+
+Unchanged by design: flags and banners, the keep skyline, mill and windmill rotation, rim wear, spectators and tournament behaviour.
+
+### Rejected artwork
+
+- Whole door sprites (s16.000–006, s00.072–079): arched stone frames ghost against the painted openings. The Fold door showed a second arch inside the doorway. Only the door leaf was kept.
+- Framed window and shutter cells (s00.040–055, s16.013–022, s01.063–071, s02.052–060): a restored window with a stone sill sat in a half-timbered storey and changed material identity. Keep openings are arrow slits, not framed lancets.
+- Chimney sprites with pots and flared footings (s16.034–043), including the ruined stump: partial stumps would leave the painted chimney standing above them. No collapse mask.
+- Tower, castle and mill whole-building and ruin cells (s02.000–008, s01.000–008): silhouette and skyline changes need clean background plates.
+- Curtain and battlement strips (s02.016–033): merlon spacing differs from the painted skyline.
+- Windmill sails (s01.027–034) and shafts (s01.036–044): the painted sail head is a 60 px rotating mask. Replacing it would change landmark identity and the rotation draw. No isolated wheel and backing cells exist for broken spokes.
+- Crossings: abutments (s03.010–014) carry painted water and grass. Arch rings (s16.035–041) would double the painted arch edge. No deck mask or foundation survey.
+- Tournament: bench, rail and fence cells (s04.006–013, s04.046–053, s03.022–027, s14.110–112) are thin square-cut timber. The painted fence and stands are thick painterly logs and tiered planks, so overlays read as a second structure.
+
+### Missing perspectives and gaps
+
+- Windows, shutters and doors: no compatible cells. Existing 9F panes and doors remain.
+- Panorama (P) keep, crossings and houses are too small for detail beyond roof and masonry faces.
+- Coast and Homestead: roofs of the cottage are owned by the legacy loss and ivy masks, so no 10B roof overlay was added there.
+- Collapse: no complete structural collapse. Needs accurate replacement masks and background reconstruction for every view.
+- Still open from 9F: turret roof, keep gate in P and K, broken spokes, shaft, foundations, decks, K stands, missing rails, torn cloth.
+
+### Limits
+
+Owner visual review is open for all 10B faces. The author reviewed a small set of Chromium crops (roofs, chimneys, keep faces in damaged and restored states), then replaced the door sprite with a leaf face after seeing ghosting. The leaf face and the final packaged frames were not visually inspected. Roof gap overlays soften the dark 9F holes rather than replacing them.
+Packaged check (`python engine/architecture_review.py REFERENCE_HTML OUTPUT`): protected Grove, Spring and Sanctuary frames identical in ten states. Median 26.35 ms per frame across six views in cloud Chromium, against 29.29 for the 9F package in the same run (noise level). No TV profiling.
