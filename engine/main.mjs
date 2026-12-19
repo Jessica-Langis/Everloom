@@ -14,16 +14,8 @@ const byId=id=>document.getElementById(id)
 const observer=director()
 let world,db,storage='',offline='',hideTimer
 
-let titles=false,requestAngle=false,capturePending=false,arrivedAt=null
+let requestAngle=false,capturePending=false,arrivedAt=null
 const lensFor=observationLens()
-try{titles=localStorage.getItem('everloom.titles')==='on'}catch{}
-function showTitle(view){
-  const caption=byId('caption')
-  caption.getAnimations().forEach(a=>a.cancel())
-  if(!titles||!nav.hidden)return
-  caption.textContent=byId('places').querySelector('[data-view="'+view+'"]').textContent
-  caption.animate([{opacity:0},{opacity:.92,offset:.24},{opacity:.92,offset:.58},{opacity:0}],{duration:4100})
-}
 function capturePainting(surface){
   capturePending=false
   byId('capture').lastChild.textContent='Capture'
@@ -48,16 +40,13 @@ let borders=true
 try{borders=localStorage.getItem('everloom.borders')!=='off'}catch{}
 function refresh(){
   byId('border').setAttribute('aria-pressed',String(borders))
-  for(const button of nav.querySelectorAll('[data-view]')){
-    button.setAttribute('aria-pressed',String(Number(button.dataset.view)===observer.target))
-  }
+  byId('border').textContent=borders?'Borders On':'Borders Off'
   byId('auto').setAttribute('aria-pressed',String(observer.automatic))
   nav.querySelector('output').textContent=[storage,offline].filter(Boolean).join(' · ')
 }
 
 function reveal(){
   refresh()
-  byId("caption").getAnimations().forEach(a=>a.cancel())
   nav.hidden=false
   scheduleHide()
 }
@@ -86,13 +75,6 @@ function enableControls(){
     byId(id).insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
   }
   byId('settings').onclick=()=>{settings(byId('preferences').hidden);scheduleHide()}
-  byId('titles').setAttribute('aria-pressed',String(titles))
-  byId('titles').onclick=()=>{
-    titles=!titles
-    byId('titles').setAttribute('aria-pressed',String(titles))
-    try{localStorage.setItem('everloom.titles',titles?'on':'off')}catch{}
-    scheduleHide()
-  }
   byId('angle').onclick=()=>{requestAngle=true;hideControls()}
   byId('capture').onclick=()=>{
     capturePending=true
@@ -115,14 +97,8 @@ function enableControls(){
     if(document.fullscreenElement)hideControls()
     else reveal()
   })
-  for(const [index,view] of views.entries()){
-    if(!view.water)continue
-    const button=document.createElement('button')
-    button.dataset.view=index
-    button.textContent=view.label
-    byId('places').append(button)
-  }
-  nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>manual(Number(b.dataset.view)))
+  byId('previous').onclick=()=>manual((observer.target+views.length-1)%views.length)
+  byId('next').onclick=()=>manual((observer.target+1)%views.length)
   byId('border').onclick=()=>{
     borders=!borders
     try{localStorage.setItem('everloom.borders',borders?'on':'off')}catch{}
@@ -213,11 +189,8 @@ async function start(){
     requestAngle=false
     if(settled&&capturePending)scene.capture=capturePainting
     if(arrivedAt!==(settled?depth:null)){
-      const previousView=arrivedAt
       arrivedAt=settled?depth:null
       byId('angle').hidden=!settled||!compositions[views[depth].id]
-      if(settled&&previousView===null&&dt>0)showTitle(depth)
-      else byId('caption').getAnimations().forEach(a=>a.cancel())
     }
     if(diagnostics.active){
       const begin=performance.now()

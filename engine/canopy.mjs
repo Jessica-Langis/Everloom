@@ -23,17 +23,18 @@ const crownSites=[
    [532,117,22],[578,131,24],[484,140,15,1],[212,149,13,1],[131,147,12,1]],
   [[35,31,27],[129,18,20],[215,33,26],[244,55,27],[267,23,21],
    [313,47,27],[345,22,22],[382,61,27],[427,37,28],[467,69,23],
-   [514,35,27],[571,52,30],[560,102,21],[198,116,15,1],[298,123,13,1]]
+   [514,35,27],[571,52,30],[560,102,21],[198,116,15,1],[298,123,13,1],
+   [78,69,17],[158,52,16],[327,81,12],[406,95,14],[486,86,16],[539,129,12]]
 ]
 
 // Build a small transparent atlas once per painter. The feathered masks
 // select pigmented leaves and reject sky, trunk shadows and bare ground.
-function crownAtlas(source,sites,life){
+export function crownAtlas(source,sites,life,surveyWidth=600,surveyHeight=337.5){
   const atlas=document.createElement('canvas')
   atlas.width=128*sites.length
   atlas.height=128
   const g=atlas.getContext('2d',{willReadFrequently:true})
-  const sx=source.width/600,sy=source.height/337.5
+  const sx=source.width/surveyWidth,sy=source.height/surveyHeight
   sites.forEach(([x,y,r],i)=>g.drawImage(source,(x-r)*sx,(y-r)*sy,2*r*sx,2*r*sy,i*128,0,128,128))
   const pixels=g.getImageData(0,0,atlas.width,128),a=pixels.data
   for(let p=0;p<a.length;p+=4){

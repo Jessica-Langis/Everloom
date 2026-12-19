@@ -23,12 +23,12 @@ const detailFlights={
 export const smallVisits={}
 for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
   smallVisits[place]=excursionEngine({
-    salt:84711+i,interval:186,
+    salt:84711+i,interval:132,
     plan(ctx){
-      ctx.add({hidden:true},6+ctx.random()*132)
+      ctx.add({hidden:true},6+ctx.random()*91)
       const roll=ctx.random()
-      if(roll>.82 || visibleNight(ctx.time)>.04 || rainfall(ctx.seed,ctx.time).rain>.37)return
-      const extra=roll>.68
+      if(roll>.91 || visibleNight(ctx.time)>.04 || rainfall(ctx.seed,ctx.time).rain>.37)return
+      const extra=roll>.74
       if(extra&&!detailFlights[place]&&place!=='grove')return
       const kind=extra?(place==='grove'?'butterfly':'pass'):options[Math.floor(ctx.random()*options.length)]
       if(kind==='gray' && place==='grove'){
@@ -55,8 +55,24 @@ export function smallVisitorPainter(art){
     grove:new Path2D('M206 238L290 251L320 281L253 278L210 263Z'),
     coast:new Path2D('M82 299L133 293L126 313L87 318Z')
   }
+  const flowerSites=[385,631,949]
   return (c,s,place)=>{
-    const a=smallVisits[place]?.sample(s.seed,s.seconds)
+    // Separate visits at the cabin verge and the two flower patches.
+    // Keep the same weather and season checks as the original route.
+    if(place==='panorama'){
+      for(const x of flowerSites){
+        const visit=smallVisits.panorama.sample(x===631?s.seed:(s.seed^x)>>>0,s.seconds)
+        if(!visit || rainfall(s.seed,visit.start).rain>.37)continue
+        c.save()
+        c.translate(x-631,x===385?-42:0)
+        paintVisit(c,s,place,visit)
+        c.restore()
+      }
+      return
+    }
+    paintVisit(c,s,place,smallVisits[place]?.sample(s.seed,s.seconds))
+  }
+  function paintVisit(c,s,place,a){
     if(place==='grove')chick(c,s)
     if(!a)return
     const {kind,u,elapsed}=a

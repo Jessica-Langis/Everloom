@@ -18,7 +18,8 @@ export const panoramaRegions=[
 
 // Downstream polylines. Highlights travel in this direction only.
 const panoramaFlows={
-  estuary:[[[236,255],[205,261],[172,267],[140,269],[110,262],[80,255],[50,250],[20,246],[0,244]],
+  estuary:[[[218,253],[209,259],[187,263],[164,267]],
+    [[139,282],[112,286],[83,289],[50,291]],[[236,255],[205,261],[172,267],[140,269],[110,262],[80,255],[50,250],[20,246],[0,244]],
     [[142,232],[110,226],[80,222],[50,218],[20,214],[0,212]],
     [[172,300],[132,305],[92,310],[52,318],[12,325]],
     [[152,344],[112,350],[72,357],[32,364],[0,368]],
@@ -189,7 +190,7 @@ export function panoramaWater(image,K=2){
   function currents(g,r,t,energy,speed){
     g.lineCap='round'
     r.flows.forEach((flow,f)=>{
-      const count=Math.max(3,Math.round(flow.total/8))
+      const count=Math.max(3,Math.round(flow.total/6))
       for(let k=0;k<count;k++){
         const h=waterHash(f*31+k)
         const v=speed*(.75+.5*h)
@@ -287,7 +288,7 @@ export function panoramaWater(image,K=2){
     }
     const site=s.environment?.sites[0]
     const wind=Math.min(1.2,site?.wind??s.wind??.4)
-    const energy=Math.min(1.25,.82+.3*wind+.25*(site?.rain??0))
+    const energy=Math.min(1.32,1.02+.3*wind+.25*(site?.rain??0))
     for(const r of regions){
       if(r.x+r.w<offset || r.x>offset+span)continue
       const g=r.g
@@ -303,11 +304,11 @@ export function panoramaWater(image,K=2){
       g.globalAlpha=1
       g.clearRect(0,0,r.w*K,r.h*K)
       g.setTransform(K,0,0,K,-r.x*K,-r.y*K)
-      const calm=r.name==='lake'?.8:r.name==='stream'?.5:r.name==='sea'?1.15:.8
+      const calm=r.name==='lake'?.8:r.name==='stream'?.81:r.name==='sea'?1.32:1.04
       shimmer(g,r,t,calm*(.75+.35*wind),r.name==='sea'?.62:r.name==='lake'?.38:.9)
       if(r.name==='sea')swell(g,t,energy)
       if(r.name==='lake')stillWater(g,r,t,energy)
-      currents(g,r,t,energy,r.name==='stream'?13:r.name==='lake'?9:6)
+      currents(g,r,t,energy,r.name==='stream'?17:r.name==='lake'?11:9)
       cascades(g,r,t,energy)
       g.setTransform(1,0,0,1,0,0)
       g.globalAlpha=1

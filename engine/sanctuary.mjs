@@ -14,18 +14,18 @@ export function sunkenSanctuary(){
   const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[103,103,718,147],openWater:distant,glide:true,haze:.69}
   const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[65,80,757,116],openWater:distant,glide:true,haze:.51}
   const schools=[
-    visit(swimStrip('shoal',72,28,8,107),7183,86,.96,18,[102,92,719,192],ruins,9),
+    visit(swimStrip('shoal',72,28,8,107),7183,86,.99,18,[102,92,719,192],ruins,11),
     {life:aquaticVisit({salt:7315,interval:292,chance:.42,group:2,night:.25,passage:72}),
       alternates:[dolphin,dolphin,dolphin,dolphin,dolphin,shark,shark,whale]},
-    visit(swimStrip('speckle',108,46,5,132),7316,117,.62,21,[90,166,710,247],reef,3),
+    visit(swimStrip('speckle',108,46,5,132),7316,109,.79,21,[90,166,710,247],reef,3),
     {...visit(swimStrip('octopus',112,57,5,300),7317,184,.55,30,[342,307,561,312],
       'M378 262H503L517 305L482 328H396Z',1,.92),bed:[318,302,312,306]},
     {...visit(swimStrip('shoreCrab',78,51,5,137),7318,131,.74,14,[400,376,603,376],
       'M427 336H549L565 371L554 389H442Z',1,.89),sideways:true,bed:[376,388,375,366]},
 
     visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[111,206,702,272],reef,5),
-    visit(swimStrip('reefFish',64,49,8,164),7185,132,.8,15,[99,235,684,284],reef,4),
-    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[-12,120,812,184],null),glide:true},
+    visit(swimStrip('reefFish',64,49,8,164),7185,121,.9,15,[99,235,684,284],reef,4),
+    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[-12,118,812,164],null),glide:true},
     visit(swimStrip('ray',176,74,8,208),7245,212,.53,71,[56,147,753,240],channel),
     visit(swimStrip('jelly',90,100,10,203),7249,188,.66,24,[112,128,730,237],channel,3,1),
     visit(swimStrip('seahorse',44,62,8,194),7251,144,.68,11,[524,299,678,327],

@@ -1,5 +1,11 @@
 # Future scope and backlog
 
+## Assignment 7C review
+
+Owner TV review remains open for both borderless pans, dives, opaque cloud edges, cabin foliage, wheel alignment, cloth, aquatic crossings and animal exits. Check the near palomino through the pivot. Keep the consolidated 7B list below. Add registered wheel faces, paddle drums and clean support plates if baked edges remain visible. Isolated pavilion occupants and a curtain matte would allow small gestures. Seated figures remain still. Spring uses a narrower channel pending a full root matte. Dedicated bee and juvenile rabbit cycles are still absent from this pass.
+
+Claude 7D owns herd decisions, predator and rabbit interactions and director awareness. Include the inherited frozen-scene manual-resume test in director review. 6D remains deferred.
+
 ## Assignment 7B review and outstanding artwork
 
 Check the near and distant pasture pivots, herd exits, hare readability, turtle passes in both directions and rooted kelp on the owner's display. Check the quiet stretches in both panorama halves as well as the overview. The ground cover is a procedural silhouette. All six moving marine cutouts now use offline pigment masks. Check the left and right stalks, crossing speeds, and the new close-up passes before commissioning replacements. Both need visual acceptance.

@@ -9,8 +9,8 @@ import {dragonflyPose,paintDragonfly} from '../animals/dragonfly.mjs'
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 export const poolLife={}
 for(const [id,salt,interval,chance,min,span] of [
-  ['frog',1723,107,.72,11,24],['dragonfly',8321,78,.8,9,5],
-  ['butterfly',961,94,.76,10,7],['deer',2999,277,.42,8,5]
+  ['frog',1723,107,.72,11,24],['dragonfly',8321,65,.88,9,5],
+  ['butterfly',961,79,.86,10,7],['deer',2999,277,.42,8,5]
 ]){
   poolLife[id]=excursionEngine({
     salt,interval,

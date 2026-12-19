@@ -6,15 +6,15 @@ export function ancientSpringSurvey(){
   const trout=boardStrip(0,7,143,48,17)
   const schools=[]
   schools.push({
-    ...minnows,life:aquaticVisit({salt:6301,interval:83,group:6,chance:.94}),
-    size:19,lane:[86,220,566,305],
+    ...minnows,life:aquaticVisit({salt:6301,interval:75,group:8,chance:.94}),
+    size:19,lane:[192,269,507,302],
     // Swim through the central opening behind the diagonal roots.
-    openWater:'M174 205L153 249L208 278L233 314L425 316L451 277L497 231L534 207Z'
+    openWater:'M277 245L247 271L263 287L259 308L405 314L449 272L466 236Z'
   })
   schools.push({
-    ...trout,upstream:true,life:aquaticVisit({salt:6341,interval:137,group:2,chance:.79}),
-    size:43,lane:[52,231,816,311],
-    openWater:'M177 204L145 250L198 280L235 314L412 317L457 267L508 228L533 209Z M556 280Q604 207 651 262L647 294L614 310L575 297Z M698 230L740 243L715 308L678 320L694 281Z'
+    ...trout,upstream:true,life:aquaticVisit({salt:6341,interval:120,group:3,chance:.89}),
+    size:43,lane:[175,268,520,301],
+    openWater:'M283 236L249 271L267 293L264 312L415 312L441 280L474 231Z'
   })
   // One small visitor at most, always entering behind a root or rock.
   schools.push({life:aquaticVisit({salt:6441,interval:128,chance:.75,group:3,night:.7}),
