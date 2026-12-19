@@ -24,6 +24,9 @@ nav{padding:8px 12px;box-shadow:0 6px 28px #06100855}
 #preferences{border-top:1px solid #bfa87555;padding-top:8px;margin-top:4px}
 select{font:inherit;background:#182c24;color:inherit;border:1px solid #aa9266;border-radius:4px;padding:5px}
 svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:none;stroke:#d6bb86;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#time summary{cursor:pointer;padding:5px 7px;color:#f1dbac}
+#time[open]{flex-basis:100%;display:block}
+#time label{display:inline-block;margin:2px 5px}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
@@ -41,6 +44,10 @@ svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:non
 <label>Observation <select id="style">
 <option>Contemplative</option><option>Balanced</option><option>Curious</option><option>Naturalist</option><option>Historian</option>
 </select></label>
+<details id="time"><summary>Time &amp; History</summary>
+<label>Environment <select id="environment"></select></label>
+<label>Architecture <select id="architecture"></select></label>
+</details>
 <button id="sound" aria-pressed="false">Sound off</button>
 <button id="export">Save a copy</button>
 <output></output>
@@ -2162,7 +2169,7 @@ function lifePulse(phase,centre,radius){
 // A fixed window of showers. Cache only the sampled weather, never camera
 // visits. Before birth there is no accumulated litter or storm damage.
 let weatherArchive
-function traces(seed,t){
+function traces(seed,t,aging=t){
   const block=Math.floor(t/240)
   if(weatherArchive?.seed!==seed || weatherArchive.block!==block){
     const events=[]
@@ -2183,7 +2190,7 @@ function traces(seed,t){
     soil+=weight*wet
     storm=Math.max(storm,weight*fadeClimate((stress-.76)/.44))
   }
-  const days=Math.max(0,(t-seed%997)/86400)
+  const days=Math.max(0,(aging-seed%997)/86400)
   return {soil:boundClimate(soil/22),storm,
     moss:1-Math.exp(-days/19),sapling:fadeClimate((days-3-seed%5)/31),
     decay:1-Math.exp(-days/34)}
@@ -2216,7 +2223,7 @@ function environmentAt(scene){
   const tau=2*Math.PI
   const hour=(t/3600+8)%24
   const sun=Math.cos(tau*(hour-13)/24)
-  const history=traces(seed,t)
+  const history=traces(seed,t,scene.environmentSeconds)
   const temp=airTemperature(seed,t,rain)
   // Seasonal environmental memory (Assignment 6A); see engine/ENVIRONMENT.md.
   const memory=memoryAt(seed,t)
@@ -2256,7 +2263,7 @@ function environmentAt(scene){
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
   // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
   // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
-  const ecology=ecologyAt(seed,t)
+  const ecology=ecologyAt(seed,t,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear)
   return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.
@@ -2739,27 +2746,57 @@ const HOUR = 3600000
 const LIMIT = 100000000000000
 const validTime = value => Number.isSafeInteger(value) && value >= 0 && value <= LIMIT
 
+const historyRates=[0,.25,1,5,30]
+const domains=['environment','architecture','civilization']
+function migrate(data){
+  const clocks=Object.fromEntries(domains.map(key=>[key,{elapsed:data.age,rate:1}]))
+  return {...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR))}
+}
+function changeRate(world,now,key,rate){
+  if(!domains.includes(key)||!historyRates.includes(rate))throw RangeError('Invalid history rate')
+  const next=advance(world,now)
+  return {...next,clocks:{...next.clocks,[key]:{...next.clocks[key],rate}}}
+}
+
 function createWorld(now, seed) {
   if (!validTime(now) || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new RangeError('Invalid initial clock or seed')
-  return {version: 1, seed, age: 0, through: now}
+  return migrate({seed,age:0,through:now})
 }
 
 function advance(world, now) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
   if (now <= world.through) return world
-  return {...world, age: world.age + (now - world.through), through: now}
+  if(!world.clocks)world=migrate(world)
+  const dt=now-world.through
+  const clocks={...world.clocks}
+  for(const key of domains){
+    const c=clocks[key]
+    if(c.rate)clocks[key]={...c,elapsed:c.elapsed+dt*c.rate}
+  }
+  const hour=Math.floor(clocks.architecture.elapsed/HOUR)
+  const structures=world.structures.hour===hour?world.structures:structuralHistory(world.seed,hour,world.structures)
+  return {...world,age:world.age+dt,through:now,clocks,structures}
 }
 
-// Provisional timing for the two prepared Homestead layers.
+// Camera-independent snapshot. Legacy study fixtures can still supply age only.
 function observe(world) {
   const {seed,age} = world
   const seconds=age / 1000 + seed % 997
-  const scene={
+  const environmentSeconds=(world.clocks?.environment.elapsed??age)/1000+seed%997
+  const architectureSeconds=(world.clocks?.architecture.elapsed??age)/1000+seed%997
+  const cottage=world.structures?.buildings['fold.cottage'].components
+  const garden=world.structures?.buildings['fold.garden'].components
+  const lane=world.structures?.buildings['fold.lane'].components
+  const scene={environmentSeconds,architectureSeconds,
+    gardenWear:garden?Math.min(1,(1-garden.wall.condition)*3):1,
+    laneWear:lane?Math.min(1,(1-lane.verge.condition)*3):1,
+    roofWear:cottage?Math.min(1,(1-cottage.roof.condition)/.6):1,
+    wallWear:cottage?Math.min(1,(1-cottage.masonry.condition)/.2):1,
     seed,seconds,
     ...wildlife(seed,seconds),
-    growth: age >= (24 + seed % 24) * HOUR,
-    roof: age >= (168 + seed % 72) * HOUR
+    growth: cottage?cottage.masonry.condition<=.8:age >= (24 + seed % 24) * HOUR,
+    roof: cottage?cottage.roof.condition<=.4:age >= (168 + seed % 72) * HOUR
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.environment=environmentAt(scene)
@@ -2775,13 +2812,18 @@ function recover(primary, backup) {
     if (typeof raw !== 'string') continue
     let data
     try { data = JSON.parse(raw) } catch { continue }
-    if (Number.isInteger(data?.version) && data.version > 1)
+    if (Number.isInteger(data?.version) && (data.version > 2 || data.structures?.version>1))
       return {status:'newer'}
-    if (data?.version !== 1 || !validTime(data.age) || !validTime(data.through)
+    if (![1,2].includes(data?.version) || !validTime(data.age) || !validTime(data.through)
         || data.age > data.through) continue
     try {
-      const world = createWorld(data.through, data.seed)
-      return {status,world:{...world,age:data.age}}
+      if(!Number.isInteger(data.seed)||data.seed<0||data.seed>0xffffffff)continue
+      if(data.version===1)return {status,world:migrate(data)}
+      if(!domains.every(key=>{
+        const c=data.clocks?.[key]
+        return historyRates.includes(c?.rate)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age
+      })||!validStructures(data.structures,Math.floor(data.clocks.architecture.elapsed/HOUR)))continue
+      return {status,world:data}
     } catch { continue }
   }
   return {status:'damaged'}
@@ -2803,7 +2845,7 @@ function openHistory() {
   })
 }
 
-function checkpoint(db,now) {
+function checkpoint(db,now,setting,intervention) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('history','readwrite')
     const history=tx.objectStore('history')
@@ -2817,7 +2859,8 @@ function checkpoint(db,now) {
       }
       if(!result.world) return
       const previous=JSON.stringify(result.world)
-      result.world=advance(result.world,now)
+      result.world=setting?changeRate(result.world,now,setting.key,setting.rate):advance(result.world,now)
+      if(intervention)result.world=intervene(result.world,intervention.id,intervention.action)
       if(result.status!=='recovered') history.put(previous,'backup')
       history.put(JSON.stringify(result.world),'current')
     }
@@ -8872,14 +8915,16 @@ function ecoBlend(a,b,u){
 // two surrounding hour boundaries and blended (in 15-second steps); tracks
 // and fresh foraging marks use full time. See engine/ENVIRONMENT.md.
 let ecoResult
-function ecologyAt(seed,t){
+function ecologyAt(seed,t,natural=t,built=t,roof=1,wall=1,garden=1,lane=1){
   if(!Number.isSafeInteger(seed)||seed<0)seed=0
   const birth=seed%997
   if(!Number.isFinite(t)||t<birth)t=birth
   // Half-second resolution: one evaluation serves every frame in the step.
   t=Math.max(birth,Math.floor(t*2)/2)
   ecoReset(seed)
-  if(ecoResult?.t===t)return ecoResult.value
+  const growthStep=Math.floor(natural/15),buildingStep=Math.floor(built/15)
+  const stamp=[growthStep,buildingStep,roof,wall,garden,lane].join('/')
+  if(ecoResult?.t===t&&ecoResult.stamp===stamp)return ecoResult.value
   const record=memoryRecord(seed,t)
   const p=ecoSums(record)
   const hour=Math.floor(t/ecoHour)
@@ -8888,9 +8933,19 @@ function ecologyAt(seed,t){
     ecoSeasonCache={hour,record,a,b}
   }
   const step=Math.floor(t/15)
-  if(ecoFrame?.step!==step||ecoFrame.hour!==hour){
+  if(ecoFrame?.step!==step||ecoFrame.hour!==hour||ecoFrame.stamp!==stamp){
     const u=ecoClamp((step*15-hour*ecoHour)/ecoHour)
-    ecoFrame={step,hour,seasonal:ecoBlend(ecoSeasonCache.a,ecoSeasonCache.b,u),durable:continuityDurable(seed,step*15)}
+    const durable=continuityDurable(seed,growthStep*15)
+    if(buildingStep!==growthStep)durable.reclamation=continuityDurable(seed,buildingStep*15).reclamation
+    const r=durable.reclamation
+    r.mossRoof*=roof
+    r.ivyDensity*=wall
+    r.mossGarden=r.mossWall*garden
+    r.mossWall*=wall
+    r.mossSteps*=wall
+    r.yardReclaim*=lane
+    r.architectureVisible=1-(.12*r.ivyDensity+.06*r.mossRoof)
+    ecoFrame={step,hour,stamp,seasonal:ecoBlend(ecoSeasonCache.a,ecoSeasonCache.b,u),durable}
   }
   const {seasonal,durable}=ecoFrame
   const nesting=ecoNesting(seed,t,p)
@@ -8901,7 +8956,7 @@ function ecologyAt(seed,t){
     tracks:ecoTracks(seed,t,p,birth),foraging:ecoForaging(seed,t,p,birth),
     trails:seasonal.trails,grazing:seasonal.grazing,regulars:seasonal.regulars,resting:seasonal.resting,
     nesting,reclamation:durable.reclamation}
-  ecoResult={t,value}
+  ecoResult={t,stamp,value}
   return value
 }
 
@@ -9206,7 +9261,7 @@ function groundPainter(view,art){
     [[0,215,360,180],[420,100,380,225]]
   let stamp,seed,palette,tiles
   return (c,scene)=>{
-    const t=scene.seconds,origin=scene.seed%997
+    const t=scene.environmentSeconds??scene.seconds,origin=scene.seed%997
     const sample=origin+Math.floor((t-origin)/60)*60
     if(!tiles){
       palette=groundPalette(art)
@@ -9217,17 +9272,23 @@ function groundPainter(view,art){
         return {x,y,w,h,tile,g:tile.getContext('2d')}
       })
     }
-    if(sample!==stamp || seed!==scene.seed){
+    const built=grove?sample:origin+Math.floor(((scene.architectureSeconds??t)-origin)/60)*60
+    const key=[sample,built,scene.roofWear,scene.wallWear,Math.floor(scene.seconds/60)].join('/')
+    if(key!==stamp || seed!==scene.seed){
       seed=scene.seed
-      stamp=sample
+      stamp=key
       const s=successionAt(seed,sample,view)
-      const season=meadow(seed,sample)
+      const season=meadow(seed,Math.floor(scene.seconds/60)*60)
       const durable=continuityDurable(seed,sample)
       for(const {x,y,w,h,g} of tiles){
         g.setTransform(2.4,0,0,2.4,-2.4*x,-2.4*y)
         g.clearRect(x,y,w,h)
         if(!grove){
-          if(x)reclaimWall(g,palette,s,durable.reclamation)
+          if(x){
+            const aging=built===sample?s:successionAt(seed,built,view)
+            reclaimWall(g,palette,{...aging,tiles:aging.tiles*(scene.roofWear??1),ivy:aging.ivy*(scene.wallWear??1)},
+              scene.environment?.ecology?.reclamation??durable.reclamation)
+          }
           else wornLane(g,s.wear,seed)
         }
         groundFall(g,art,palette,s,grove,seed)
@@ -11186,7 +11247,7 @@ function composeKey(site){
 }
 function* compose(m,key){
   if(m.key===key)return
-  const [moist,sat,cover,melt]=key.split('/').map(Number)
+  const [moist,sat,cover,melt,fade]=key.split('/').map(Number)
   const wet=traceEase((moist-.42)/.45)
   const sheen=traceEase((sat-.12)/.6)
   const d=m.data.data,n=m.w*m.h
@@ -11198,6 +11259,8 @@ function* compose(m,key){
     const S=m.shelter[i],N=m.noise[i],G=m.grain[i]
     let cr=0,cg=0,cb=0,a=0
     const layer=(Rc,Gc,B,al)=>{if(al<=0)return;cr=Rc*al+cr*(1-al);cg=Gc*al+cg*(1-al);cb=B*al+cb*(1-al);a=al+a*(1-al)}
+    // Desaturate only painted terracotta through the existing roof mask.
+    if(r>0&&fade>0)layer(155,137,109,r*fade*(.05+.09*G+.04*N))
     // Damp soil darkens unevenly; shade stays wet longer.
     const damp=g*(wet*(.55+.45*N)*(.8+.3*S)+.5*melt*cover)
     layer(36,29,15,.34*traceClamp(damp))
@@ -11584,13 +11647,14 @@ function acornPass(c,s,eco,art){
 // (architectureVisible bounds the roof and wall cover).
 const yardMoss={
   roof:[[312,166],[338,161],[366,157],[392,152],[421,148],[449,145],[478,141],[506,137],[534,133],[352,146],[430,134],[503,124]],
-  wall:[[306,272],[338,274],[470,271],[515,270],[548,268],[600,224],[640,222],[690,221],[735,224],[770,226]],
+  wall:[[306,272],[338,274],[470,271],[515,270],[548,268]],
+  garden:[[600,224],[640,222],[690,221],[735,224],[770,226]],
   steps:[[388,272],[404,276],[425,277],[442,273]]
 }
 function yardReclaimPass(c,rec,trails){
   if(!rec)return
   const cover=traceClamp((1-rec.architectureVisible)/.12)
-  const parts=[['roof',rec.mossRoof*(.5+.5*cover),'#66702f',5.5,1.8],['wall',rec.mossWall,'#56662a',6,1.7],['steps',rec.mossSteps,'#5f6d2d',4.5,1.3]]
+  const parts=[['roof',rec.mossRoof*(.5+.5*cover),'#66702f',5.5,1.8],['wall',rec.mossWall,'#56662a',6,1.7],['garden',rec.mossGarden??rec.mossWall,'#686537',6,1.7],['steps',rec.mossSteps,'#5f6d2d',4.5,1.3]]
   for(const [name,amount,colour,w,h] of parts){
     if(amount<.02)continue
     yardMoss[name].forEach(([x,y],i)=>{
@@ -11654,7 +11718,7 @@ function tracePainter(art){
   }
   function* rebuild(entry,m,job){
     const {key,site,levels,eco,routes,id,map,viewId,cottage,memory}=job
-    yield* compose(m,composeKey(site))
+    yield* compose(m,composeKey(site)+'/'+job.fade)
     const s=m.s,g=entry.g
     g.setTransform(1,0,0,1,0,0)
     g.clearRect(0,0,g.canvas.width,g.canvas.height)
@@ -11711,11 +11775,13 @@ function tracePainter(art){
     const eco=ecologyFor(env.ecology,view)
     const routes=routesView===view?eco:ecologyFor(env.ecology,routesView)
     const id=routesView.id,map=routeMap(id)
-    const key=[viewId,scene.seed,composeKey(site),traceQ(site.standing,40),traceQ(site.ice,40),
+    const fade=viewId==='homestead'?traceQ(scene.roofWear??0,16):0
+    const key=[viewId,scene.seed,Math.floor(scene.environmentSeconds/60),Math.floor(scene.architectureSeconds/60),
+      fade,scene.wallWear,scene.gardenWear,scene.laneWear,composeKey(site),traceQ(site.standing,40),traceQ(site.ice,40),
       ...levels.map(l=>Math.round(l*30)),Math.floor(scene.seconds/60)].join('/')
     if(entry.key!==key&&!entry.busy){
       entry.busy=true
-      waterSteps(rebuild(entry,m,{key,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory}),()=>{entry.busy=false})
+      waterSteps(rebuild(entry,m,{key,fade,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory}),()=>{entry.busy=false})
     }
     if(!entry.ready)return
     const alpha=c.globalAlpha
@@ -12282,6 +12348,214 @@ function railOpening(){
   return mask
 }
 return {paintPeople,civilization}})()
+const {structuralHistory,validStructures,structuresFor,intervene,stage,registry}=(()=>{
+
+// Anchors are in native pixels unless the view has its own logical survey.
+// One panorama anchor also covers both crops, subject to their clip bounds.
+const cottage={roof:'tile',chimney:'stone',masonry:'stone',timber:'oak',windows:'oak',door:'oak',foundation:'stone'}
+const house={...cottage,shutters:'pine'}
+const fort={masonry:'stone',foundation:'stone',battlements:'stone'}
+const bridge={arch:'stone',parapet:'stone',foundation:'stone',deck:'gravel'}
+const rail={posts:'oak',rails:'pine'}
+const road={surface:'gravel',verge:'earth'}
+const registry={}
+function register(id,district,limit,parts,anchors){
+  if(!civilization(district)||Object.hasOwn(registry,id))throw Error('Invalid structural district or ID')
+  registry[id]={district,limit,parts,anchors}
+}
+register('fold.cottage','homestead',.94,cottage,{panorama:[700,497],coast:[513,275],homestead:[419,166]})
+register('fold.garden','homestead',.91,{wall:'stone',gate:'oak'},{homestead:[690,221]})
+register('fold.lane','homestead',1,road,{panorama:[457,474],coast:[235,298],homestead:[170,351]})
+register('fold.mill','coast',.82,{roof:'tile',masonry:'stone',timber:'oak',wheel:'oak'},{panorama:[387,367],coast:[212,202]})
+register('fold.crossing','coast',.69,bridge,{panorama:[357,402],coast:[160,223]})
+register('valley.mill','kingdom',.84,{...house,wheel:'oak'},{kingdom:[1490,466],tournament:[338,450]})
+register('valley.windmill','panorama',.87,{masonry:'stone',sails:'linen',shaft:'oak'},{panorama:[2104,207]})
+register('valley.crossing','kingdom',.68,bridge,{panorama:[1657,415],kingdom:[1128,549]})
+register('village.crossing','kingdom',.76,bridge,{panorama:[1538,332],tournament:[581,454]})
+register('keep.tower','kingdom',.51,{...fort,windows:'oak',banner:'linen'},{panorama:[1695,156],kingdom:[1389,133],tournament:[1343,112]})
+register('keep.turret','kingdom',.59,{roof:'tile',masonry:'stone',windows:'oak'},{panorama:[1664,176],kingdom:[1226,190],tournament:[1280,135]})
+register('keep.curtain','kingdom',.62,fort,{panorama:[1726,202],kingdom:[1432,230],tournament:[1190,232]})
+register('keep.gate','kingdom',.72,{arch:'stone',doors:'oak'},{panorama:[1703,202],kingdom:[1187,230],tournament:[1469,234]})
+register('keep.garden','kingdom',1,{terrace:'stone',beds:'earth'},{kingdom:[1026,305],tournament:[1140,410]})
+register('lists.gallery','tournament',1,{posts:'oak',benches:'pine',canopy:'linen',trim:'linen'},{panorama:[1861,328],kingdom:[1127,432],tournament:[852,533]})
+register('lists.rail','tournament',1,rail,{panorama:[1854,355],kingdom:[957,493],tournament:[919,620]})
+register('lists.approach','tournament',.93,road,{panorama:[1776,400],kingdom:[1155,484],tournament:[1162,769]})
+register('lists.fence','tournament',1,rail,{tournament:[441,722]})
+// Hearths one and two are common village landmarks. The third regional
+// hearth belongs to the watermill, not the panorama's downstream cottage.
+register('village.one','kingdom',.89,house,{panorama:[1416,280],kingdom:[194,388],tournament:[417,389]})
+register('village.two','kingdom',.92,house,{panorama:[1355,297],kingdom:[213,395],tournament:[233,384]})
+register('village.bank','kingdom',.96,house,{panorama:[1496,402]})
+
+function structuresFor(history,view){
+  const id=view?.id
+  if(view?.water||!['tapestry','overview','east','coast','homestead','kingdom','tournament'].includes(id))return {}
+  return Object.fromEntries(Object.entries(history.buildings).filter(([key])=>{
+    const a=registry[key]?.anchors
+    if(id==='overview')return !!a?.panorama
+    if(id==='tapestry'||id==='east'){
+      const x=a?.panorama?.[0]*1350/2172
+      return id==='east'?x>=550:x<=800
+    }
+    return !!a?.[id]
+  }))
+}
+
+// Hourly dose in a seeded representative seasonal year. Prefix sums keep
+// catch-up independent of elapsed years. Samples use the shared weather rules.
+const year=28*24
+const fields=['moisture','rain','thaw','sun','wind','storm','vegetation']
+let climateSeed,sums
+function climate(seed,hour){
+  if(seed!==climateSeed){
+    climateSeed=seed
+    sums=[fields.map(()=>0)]
+  }
+  const cycles=Math.floor(hour/year),tail=hour%year
+  while(sums.length<=(cycles?year:tail)){
+    const t=seed%997+(sums.length-.5)*3600
+    const {rain,damp}=rainfall(seed,t),w=synoptic(seed,t)
+    const temp=airTemperature(seed,t,rain)
+    const thaw=Number(temp>0&&airTemperature(seed,t-3600)<=0)
+    const samples=[damp+w.moisture,rain,thaw,sunElevation(t)*(1-w.cover),w.wind,w.storm,
+      Math.min(1,Math.max(0,temp)/15)*(.25+damp)]
+    sums.push(samples.map((n,i)=>sums.at(-1)[i]+Math.round(100*Math.max(0,n))))
+  }
+  return Object.fromEntries(fields.map((f,i)=>[f,((cycles?sums[year][i]*cycles:0)+sums[tail][i])/100]))
+}
+
+// Coefficients per exposure channel in fields order, followed by ordinary use.
+const wear={
+  stone:[.2,.2,9,.02,.04,2,.3,.2], tile:[.2,.5,6,.3,.4,7,.2,.1],
+  oak:[.9,.6,1,.6,.2,4,.8,.6], pine:[1.3,.8,2,.9,.4,6,1,1],
+  linen:[.7,.3,.2,4,2,9,.3,.4], gravel:[.2,2,3,0,.1,3,1,2], earth:[.1,2,1,.3,.4,2,3,1]
+}
+function stage(condition){
+  return ['maintained','weathered','neglected','damaged','ruined'][Math.min(4,Math.floor((1-condition)*5+1e-9))]
+}
+function initialBuildings(){
+  const buildings={}
+  for(const [id,{district,parts}] of Object.entries(registry)){
+    const {occupied,maintenance}=civilization(district)
+    const components={}
+    for(const [part,material] of Object.entries(parts)){
+      components[part]={material,condition:1,generation:1,exposure:{},maintenance:0,damage:0,
+        repair:0,events:[],work:null}
+    }
+    buildings[id]={occupied,resources:Number(maintenance),components}
+  }
+  return buildings
+}
+function note(c,hour,kind,amount){
+  c.events=[...c.events.slice(-11),{hour,kind,amount,generation:c.generation}]
+}
+function sensitivity(seed,name){
+  for(const ch of name)seed=Math.imul(seed^ch.charCodeAt(0),16777619)
+  return .85+(seed>>>0)/2**32*.3
+}
+function dose(c,exposure,hour,building,salt){
+  const coefficients=wear[c.material]
+  const stress=fields.reduce((sum,f,i)=>sum+exposure[f]*coefficients[i],0)
+  const use=building.occupied?hour*coefficients.at(-1):0
+  return salt*(.4*hour+stress+use)/12000
+}
+function structuralHistory(seed,hour,previous){
+  if(previous?.hour===hour)return previous
+  const buildings=previous?structuredClone(previous.buildings):initialBuildings()
+  const exposure=climate(seed,hour)
+  for(const [id,b] of Object.entries(buildings)){
+    const care=b.occupied?b.resources:0
+    for(const [part,c] of Object.entries(b.components)){
+      // Re-evaluate from the last policy/event boundary, never from the last
+      // rendered frame or checkpoint. No compounding or save-cadence drift.
+      const base=c.base
+      const elapsed=hour-(base?.hour??0)
+      const salt=sensitivity(seed,id+part)
+      const gross=dose(c,exposure,hour,b,salt)-(base?.dose??0)
+      const raw=gross*(b.occupied?1:2.6)
+      const upkeep=care*(raw*.91+elapsed/120000)
+      const work=c.work?c.work.amount*Math.min(1,elapsed/c.work.hours):0
+      // The two legacy masks must still arrive at the same seeded hours.
+      let milestone=0
+      if(id==='fold.cottage'&&!base){
+        if(part==='roof')milestone=.6*Math.min(1,hour/(168+seed%72))
+        if(part==='masonry')milestone=.2*Math.min(1,hour/(24+seed%24))
+      }
+      const loss=1-(base?.condition??1)+Math.max(raw,milestone)-upkeep-(work+(base?.restored??0))
+      c.condition=1-Math.min(registry[id].limit,Math.max(0,loss))
+      c.exposure={...exposure,use:(base?.use??0)+(b.occupied?elapsed:0),vacant:(base?.vacant??0)+(b.occupied?0:elapsed)}
+      c.damage=(base?.damage??0)+Math.max(raw,milestone)
+      c.maintenance=(base?.maintenance??0)+care*elapsed
+      c.repair=(base?.repair??0)+work
+      if(c.work&&elapsed>=c.work.hours){
+        note(c,base.hour+c.work.hours,'completed',work)
+        // Retain the completed contribution in the same calculation interval.
+        base.repair+=work
+        base.restored=(base.restored??0)+work
+        c.work=null
+      }
+    }
+  }
+  return {version:1,hour,buildings}
+}
+
+// Call on an advanced world, inside the same transaction as a future policy
+// decision. No autonomous era transitions or human events in this module.
+function intervene(world,id,action){
+  const history=structuredClone(world.structures)
+  if(!Object.hasOwn(registry,id))throw RangeError('Unknown structure')
+  const b=history.buildings[id],h=history.hour
+  const {part,kind,amount,hours}=action
+  const policy=kind==='policy'
+  if(policy){
+    if(typeof action.occupied!=='boolean'||!(Number.isFinite(action.resources)&&action.resources>=0&&action.resources<=1))throw RangeError('Invalid policy')
+    b.occupied=action.occupied
+    b.resources=action.resources
+  }else if(!Object.hasOwn(b.components,part)||!['damage','repair','restore','rebuild'].includes(kind)||
+    !(Number.isFinite(amount)&&amount>0&&amount<=1)||kind!=='damage'&&!(Number.isSafeInteger(hours)&&hours>0))throw RangeError('Invalid intervention')
+  for(const [name,c] of Object.entries(b.components)){
+    if(!policy&&name!==part)continue
+    const pending=c.work
+    if(pending){
+      const left=Math.max(0,pending.hours-(h-c.base.hour))
+      c.work=left?{hours:left,amount:pending.amount*left/pending.hours}:null
+    }
+    if(kind==='damage'){
+      c.condition=Math.max(1-registry[id].limit,c.condition-amount)
+      c.damage+=amount
+    }else if(!policy){
+      if(kind==='rebuild')c.generation++
+      c.work={hours,amount:Math.min(1-c.condition,amount)}
+    }
+    note(c,h,kind,policy?Number(b.occupied)*b.resources:amount)
+    c.base={hour:h,condition:c.condition,damage:c.damage,maintenance:c.maintenance,repair:c.repair,
+      use:c.exposure.use,vacant:c.exposure.vacant,dose:dose(c,c.exposure,h,b,sensitivity(world.seed,id+name))}
+  }
+  return {...world,structures:history}
+}
+
+function validStructures(s,hour){
+  const positive=n=>Number.isFinite(n)&&n>=0
+  const unit=n=>positive(n)&&n<=1
+  if(s?.version!==1||s.hour!==hour||!s.buildings)return false
+  if(Object.keys(s.buildings).some(id=>!Object.hasOwn(registry,id)))return false
+  for(const [id,{parts}] of Object.entries(registry)){
+    const b=s.buildings[id]
+    if(typeof b?.occupied!=='boolean'||!unit(b.resources)||!b.components||Object.keys(b.components).some(k=>!Object.hasOwn(parts,k)))return false
+    for(const [part,material] of Object.entries(parts)){
+      const c=b.components?.[part]
+      if(c?.material!==material||!unit(c.condition)||!Number.isSafeInteger(c.generation)||c.generation<1||
+        ![c.damage,c.maintenance,c.repair].every(positive)||
+        ![...fields,'use','vacant'].every(k=>positive(c.exposure?.[k]))||
+        !Array.isArray(c.events)||c.events.length>12||!c.events.every(e=>positive(e?.hour)&&e.hour<=hour&&positive(e.amount)&&typeof e.kind==='string'))return false
+      const a=c.base
+      if(a&&(!unit(a.condition)||![a.hour,a.damage,a.maintenance,a.repair,a.use,a.vacant,a.dose,a.restored??0].every(positive)||a.hour>hour))return false
+      if(c.work&&(!a||!unit(c.work.amount)||!Number.isSafeInteger(c.work.hours)||c.work.hours<1))return false
+    }
+  }
+  return true
+}
+return {structuralHistory,validStructures,structuresFor,intervene,stage,registry}})()
 
 // The owner's RGB frame sheets have solid presentation mats. Remove only
 // the connected centre, retaining dark embroidery and light thread outside.
@@ -13141,6 +13415,7 @@ function capturePainting(surface){
   },'image/png')
 }
 function settings(open){
+  if(!open)byId('time').open=false
   byId('preferences').hidden=!open
   byId('settings').setAttribute('aria-expanded',String(open))
 }
@@ -13193,6 +13468,20 @@ function enableControls(){
     byId('capture').lastChild.textContent='Capture pending'
     scheduleHide()
   }
+  for(const key of ['environment','architecture']){
+    const control=byId(key)
+    historyRates.forEach((rate,i)=>{
+      const label=['Frozen','Generational','Natural','Accelerated','Rapid'][i]
+      control.add(new Option(label+' · '+rate+'×',rate))
+    })
+    control.value=world.clocks[key].rate
+    control.onchange=async()=>{
+      const rate=Number(control.value)
+      if(db)await save({key,rate})
+      if(!db)world=changeRate(world,Date.now(),key,rate)
+      reveal()
+    }
+  }
   const style=byId('style')
   try{observer.style=localStorage.getItem('everloom.observation')}catch{}
   style.value=observer.style
@@ -13232,7 +13521,7 @@ function enableControls(){
     setTimeout(()=>URL.revokeObjectURL(link.href),10000)
   }
   document.addEventListener('keydown',event=>{
-    if(event.target===style || event.altKey||event.ctrlKey||event.metaKey) return
+    if(event.target.tagName==='SELECT' || event.altKey||event.ctrlKey||event.metaKey) return
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
     if(event.key==='ArrowDown'){
@@ -13251,15 +13540,16 @@ function enableControls(){
   })
 }
 
-async function save(){
+async function save(setting){
   try {
-    const result=await checkpoint(db,Date.now())
+    const result=await checkpoint(db,Date.now(),setting)
     if(!result.world){
       storage=result.status==='newer'?'Newer save protected':'Damaged saves protected'
       db.close()
       db=null
     } else {
       world=result.world
+      for(const key of ['environment','architecture'])byId(key).value=world.clocks[key].rate
       if(result.status==='recovered') storage='Recovered from backup'
       else if(!storage) storage='Saved on this device'
     }
@@ -13290,7 +13580,10 @@ async function start(){
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
-    const scene=observe(advance(world,Date.now()))
+    const current=advance(world,Date.now())
+    // Retain hourly results between checkpoints, even in session-only mode.
+    if(current.structures!==world.structures)world=current
+    const scene=observe(current)
     scene.borders=borders
     const prior=observer.target
     observer.tick(dt,travel.current,scene)

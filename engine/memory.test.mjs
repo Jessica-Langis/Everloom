@@ -238,7 +238,7 @@ test('memory reconstruction cost and caches stay bounded over years',()=>{
   assert.ok(windows<=672*15+1080+64+64,`${windows} cached windows`)
 })
 
-test('durable milestones and the v1 save are untouched by memory',()=>{
+test('durable milestones and the current save are untouched by memory',()=>{
   // Values recorded on main before Assignment 6A: age-only, weather-independent.
   const pinned=[[1,30,true,false,0.00010008177960517952,0],[1,200,true,true,0.10645608195067603,0.002779245080049952],
     [77,400,true,true,0.3948010692374527,0.12930140422663047],[77,2000,true,true,1,1]]
@@ -247,8 +247,8 @@ test('durable milestones and the v1 save are untouched by memory',()=>{
     const before=JSON.stringify(world)
     const scene=observe(world)
     assert.equal(JSON.stringify(world),before,'observing never writes the save')
-    assert.deepEqual(Object.keys(world).sort(),['age','seed','through','version'])
-    assert.equal(world.version,1)
+    assert.deepEqual(Object.keys(world).sort(),['age','clocks','seed','structures','through','version'])
+    assert.equal(world.version,2)
     assert.equal(scene.growth,growth);assert.equal(scene.roof,roof)
     const s=successionAt(seed,scene.seconds,2)
     assert.equal(s.ivy,ivy);assert.equal(s.tiles,tiles)

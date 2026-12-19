@@ -244,7 +244,7 @@ test('continuous viewing and returning after an absence agree; saves are unchang
   const restored=recover('corrupt',saved)
   assert.equal(restored.status,'recovered')
   assert.deepEqual(observe(restored.world).environment.ecology,observe(primary).environment.ecology)
-  assert.deepEqual(Object.keys(primary).sort(),['age','seed','through','version'])
+  assert.deepEqual(Object.keys(primary).sort(),['age','clocks','seed','structures','through','version'])
   assert.equal(JSON.stringify(primary),saved,'observing never writes the save')
 })
 

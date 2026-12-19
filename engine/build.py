@@ -44,7 +44,7 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','field-animals.mjs','panorama-life.mjs','panorama-wildlife.mjs','small-visits.mjs','kingdom-life.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','director.mjs','woodland.mjs','sea-motion.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','moonlight.mjs','valley-motion.mjs','panorama-water.mjs','traces.mjs','people-cells.mjs','grandstand.mjs','population.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
+               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','field-animals.mjs','panorama-life.mjs','panorama-wildlife.mjs','small-visits.mjs','kingdom-life.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','director.mjs','woodland.mjs','sea-motion.mjs','coast-motion.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','moonlight.mjs','valley-motion.mjs','panorama-water.mjs','traces.mjs','people-cells.mjs','grandstand.mjs','population.mjs','structures.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
     if module == 'small-visits.mjs':
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),
@@ -59,6 +59,7 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
     # Keep private route names (habitats, clock, etc.) local to 7A.
     exports = {
         'grandstand.mjs':'paintBanksAt',
+        'structures.mjs':'structuralHistory,validStructures,structuresFor,intervene,stage,registry',
         'population.mjs':'paintPeople,civilization',
         'sea-motion.mjs':'seaEnergy,shipMotion,shipPainter',
         'field-animals.mjs':'yardRabbits,gateStamp,foxStamp,hareStamp',

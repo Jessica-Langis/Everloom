@@ -5,7 +5,7 @@ import {environmentalInterest} from './environment.mjs'
 import {yardDoe} from '../art/doe/visit.mjs'
 
 const at=(t,seed=1)=>observe(advance(createWorld(0,seed),Math.round(t*1000)))
-test('environment reconstructs after absence, intervening seeds and v1 recovery',()=>{
+test('environment reconstructs after absence, intervening seeds and recovery',()=>{
   for(const seed of [0,1,997,4294967295]){
     const start=createWorld(0,seed)
     const end=97*86400000+123456
@@ -14,7 +14,7 @@ test('environment reconstructs after absence, intervening seeds and v1 recovery'
     at(30000,(seed^1)>>>0)
     const saved=recover(JSON.stringify(advance(start,end/2)),null)
     assert.deepEqual(observe(advance(saved.world,end)),direct)
-    assert.deepEqual(Object.keys(world),['version','seed','age','through'])
+    assert.deepEqual(Object.keys(world),['seed','age','through','version','clocks','structures'])
     assert.ok(direct.environment.history.sapling>.95)
   }
 })

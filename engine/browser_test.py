@@ -45,10 +45,29 @@ def exercise(browser, url, site):
     page.goto(url)
     ready(page)
     first=json.loads(store(page,'current'))
+    # Exercise migration through the production transaction with a real v1 record.
+    old={key:first[key] for key in ('seed','age','through')}
+    old.update(version=1,age=10*86400000)
+    store(page,'current',json.dumps(old))
+    page.reload()
+    ready(page)
+    migrated=json.loads(store(page,'current'))
+    assert migrated['version']==2 and migrated['age']>=old['age']
+    assert migrated['structures']['buildings']['fold.cottage']['components']['roof']['condition']<=.4
+    page.click('#settings')
+    page.click('#time summary')
+    assert page.locator('#time select').count()==2
+    page.select_option('#architecture','0')
+    page.select_option('#environment','5')
+    page.wait_for_function("document.querySelector('#architecture').value==='0'")
+    page.click('#hide')
+    assert page.locator('nav').is_hidden()
     second=context.new_page()
     second.goto(url)
     ready(second)
     assert json.loads(store(second,'current'))['seed']==first['seed']
+    assert second.input_value('#environment')=='5' and second.input_value('#architecture')=='0'
+    frozen=json.loads(store(second,'current'))['structures']
     second.close()
     page.wait_for_function("!!navigator.serviceWorker.controller")
     page.keyboard.press('ArrowRight')
@@ -70,6 +89,9 @@ def exercise(browser, url, site):
     ready(page)
     advanced=json.loads(store(page,'current'))
     assert advanced['age']>=12*86400000 and advanced['seed']==first['seed']
+    assert advanced['structures']==frozen
+    assert advanced['clocks']['environment']['elapsed']>=old['age']+60*86400000
+    print('Legacy migration, compact history controls and independent offline rates passed')
     # Saving a copy lives in the Settings group.
     page.click('#settings')
     with page.expect_download() as download:

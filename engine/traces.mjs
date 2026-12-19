@@ -237,7 +237,7 @@ function composeKey(site){
 }
 function* compose(m,key){
   if(m.key===key)return
-  const [moist,sat,cover,melt]=key.split('/').map(Number)
+  const [moist,sat,cover,melt,fade]=key.split('/').map(Number)
   const wet=traceEase((moist-.42)/.45)
   const sheen=traceEase((sat-.12)/.6)
   const d=m.data.data,n=m.w*m.h
@@ -249,6 +249,8 @@ function* compose(m,key){
     const S=m.shelter[i],N=m.noise[i],G=m.grain[i]
     let cr=0,cg=0,cb=0,a=0
     const layer=(Rc,Gc,B,al)=>{if(al<=0)return;cr=Rc*al+cr*(1-al);cg=Gc*al+cg*(1-al);cb=B*al+cb*(1-al);a=al+a*(1-al)}
+    // Desaturate only painted terracotta through the existing roof mask.
+    if(r>0&&fade>0)layer(155,137,109,r*fade*(.05+.09*G+.04*N))
     // Damp soil darkens unevenly; shade stays wet longer.
     const damp=g*(wet*(.55+.45*N)*(.8+.3*S)+.5*melt*cover)
     layer(36,29,15,.34*traceClamp(damp))
@@ -635,13 +637,14 @@ function acornPass(c,s,eco,art){
 // (architectureVisible bounds the roof and wall cover).
 const yardMoss={
   roof:[[312,166],[338,161],[366,157],[392,152],[421,148],[449,145],[478,141],[506,137],[534,133],[352,146],[430,134],[503,124]],
-  wall:[[306,272],[338,274],[470,271],[515,270],[548,268],[600,224],[640,222],[690,221],[735,224],[770,226]],
+  wall:[[306,272],[338,274],[470,271],[515,270],[548,268]],
+  garden:[[600,224],[640,222],[690,221],[735,224],[770,226]],
   steps:[[388,272],[404,276],[425,277],[442,273]]
 }
 function yardReclaimPass(c,rec,trails){
   if(!rec)return
   const cover=traceClamp((1-rec.architectureVisible)/.12)
-  const parts=[['roof',rec.mossRoof*(.5+.5*cover),'#66702f',5.5,1.8],['wall',rec.mossWall,'#56662a',6,1.7],['steps',rec.mossSteps,'#5f6d2d',4.5,1.3]]
+  const parts=[['roof',rec.mossRoof*(.5+.5*cover),'#66702f',5.5,1.8],['wall',rec.mossWall,'#56662a',6,1.7],['garden',rec.mossGarden??rec.mossWall,'#686537',6,1.7],['steps',rec.mossSteps,'#5f6d2d',4.5,1.3]]
   for(const [name,amount,colour,w,h] of parts){
     if(amount<.02)continue
     yardMoss[name].forEach(([x,y],i)=>{
@@ -705,7 +708,7 @@ export function tracePainter(art){
   }
   function* rebuild(entry,m,job){
     const {key,site,levels,eco,routes,id,map,viewId,cottage,memory}=job
-    yield* compose(m,composeKey(site))
+    yield* compose(m,composeKey(site)+'/'+job.fade)
     const s=m.s,g=entry.g
     g.setTransform(1,0,0,1,0,0)
     g.clearRect(0,0,g.canvas.width,g.canvas.height)
@@ -762,11 +765,13 @@ export function tracePainter(art){
     const eco=ecologyFor(env.ecology,view)
     const routes=routesView===view?eco:ecologyFor(env.ecology,routesView)
     const id=routesView.id,map=routeMap(id)
-    const key=[viewId,scene.seed,composeKey(site),traceQ(site.standing,40),traceQ(site.ice,40),
+    const fade=viewId==='homestead'?traceQ(scene.roofWear??0,16):0
+    const key=[viewId,scene.seed,Math.floor(scene.environmentSeconds/60),Math.floor(scene.architectureSeconds/60),
+      fade,scene.wallWear,scene.gardenWear,scene.laneWear,composeKey(site),traceQ(site.standing,40),traceQ(site.ice,40),
       ...levels.map(l=>Math.round(l*30)),Math.floor(scene.seconds/60)].join('/')
     if(entry.key!==key&&!entry.busy){
       entry.busy=true
-      waterSteps(rebuild(entry,m,{key,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory}),()=>{entry.busy=false})
+      waterSteps(rebuild(entry,m,{key,fade,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory}),()=>{entry.busy=false})
     }
     if(!entry.ready)return
     const alpha=c.globalAlpha

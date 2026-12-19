@@ -1,7 +1,7 @@
 import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
-import {advance,createWorld,observe} from './world.mjs'
+import {advance,createWorld,observe,historyRates,changeRate} from './world.mjs'
 import {director} from './director.mjs'
 import {views} from './destinations.mjs'
 import {navigation,composeTrip,compositions,observationLens} from './navigation.mjs'
@@ -29,6 +29,7 @@ function capturePainting(surface){
   },'image/png')
 }
 function settings(open){
+  if(!open)byId('time').open=false
   byId('preferences').hidden=!open
   byId('settings').setAttribute('aria-expanded',String(open))
 }
@@ -81,6 +82,20 @@ function enableControls(){
     byId('capture').lastChild.textContent='Capture pending'
     scheduleHide()
   }
+  for(const key of ['environment','architecture']){
+    const control=byId(key)
+    historyRates.forEach((rate,i)=>{
+      const label=['Frozen','Generational','Natural','Accelerated','Rapid'][i]
+      control.add(new Option(label+' · '+rate+'×',rate))
+    })
+    control.value=world.clocks[key].rate
+    control.onchange=async()=>{
+      const rate=Number(control.value)
+      if(db)await save({key,rate})
+      if(!db)world=changeRate(world,Date.now(),key,rate)
+      reveal()
+    }
+  }
   const style=byId('style')
   try{observer.style=localStorage.getItem('everloom.observation')}catch{}
   style.value=observer.style
@@ -120,7 +135,7 @@ function enableControls(){
     setTimeout(()=>URL.revokeObjectURL(link.href),10000)
   }
   document.addEventListener('keydown',event=>{
-    if(event.target===style || event.altKey||event.ctrlKey||event.metaKey) return
+    if(event.target.tagName==='SELECT' || event.altKey||event.ctrlKey||event.metaKey) return
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
     if(event.key==='ArrowDown'){
@@ -139,15 +154,16 @@ function enableControls(){
   })
 }
 
-async function save(){
+async function save(setting){
   try {
-    const result=await checkpoint(db,Date.now())
+    const result=await checkpoint(db,Date.now(),setting)
     if(!result.world){
       storage=result.status==='newer'?'Newer save protected':'Damaged saves protected'
       db.close()
       db=null
     } else {
       world=result.world
+      for(const key of ['environment','architecture'])byId(key).value=world.clocks[key].rate
       if(result.status==='recovered') storage='Recovered from backup'
       else if(!storage) storage='Saved on this device'
     }
@@ -178,7 +194,10 @@ async function start(){
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
-    const scene=observe(advance(world,Date.now()))
+    const current=advance(world,Date.now())
+    // Retain hourly results between checkpoints, even in session-only mode.
+    if(current.structures!==world.structures)world=current
+    const scene=observe(current)
     scene.borders=borders
     const prior=observer.target
     observer.tick(dt,travel.current,scene)

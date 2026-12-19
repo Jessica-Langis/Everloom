@@ -31,3 +31,5 @@ For the current local test build, read the [85-inch TV instructions and diagnost
 The owner approved [The Sheltered Fold with selected coastal additions](GEOGRAPHY.md). Both original proposals remain available there. The owner also approved the [Coastal Breeze prototype](study/README.md) at `dfd772a`. The owner accepted the cloud evidence for progression. The [three-level visual foundation](gallery/README.md) is approved at `c98c2ce`. [Phase 4 · Core engine](engine/README.md) now has a working browser slice.
 
 See [Living Kingdom](ARCHITECTURE.md#living-kingdom--assignment-8) and the [human artwork ledger](art/people/README.md) for population rules, fair timing, source checksums and extraction. Run `node --test engine/population.test.mjs` for the targeted population checks.
+
+See [Assignment 9A structural history and the reserved 9B lifecycle](ARCHITECTURE.md#assignment-9a--structural-history-and-9b-contract) and the [architectural artwork inventory](art/ARCHITECTURE.md).

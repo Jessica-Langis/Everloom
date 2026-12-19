@@ -206,9 +206,9 @@ test('a long unattended session stays bounded and keeps moving naturally',()=>{
   assert.ok(most<.4*2*day,String(most))
 })
 
-test('v1 saves stay unchanged and reproduce the same weather and events',()=>{
+test('current saves round-trip and reproduce the same weather and events',()=>{
   const world=advance(createWorld(0,77),3*day*1000+4321)
-  assert.deepEqual(Object.keys(world),['version','seed','age','through'])
+  assert.deepEqual(Object.keys(world),['seed','age','through','version','clocks','structures'])
   const restored=recover(JSON.stringify(world),null).world
   assert.deepEqual(observe(restored),observe(world))
   assert.deepEqual(observe(world).environment.weather,observe(advance(advance(createWorld(0,77),1000),3*day*1000+4321)).environment.weather)

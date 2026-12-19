@@ -5,7 +5,7 @@ import {red} from '../art/animals/visitors.mjs'
 import {createWorld,advance,recover,observe} from './world.mjs'
 const day=86400
 
-test('old v1 worlds regain the same ground after absence, rollback and backup recovery',()=>{
+test('saved worlds regain the same ground after absence, rollback and backup recovery',()=>{
   for(const seed of [0,1,997,0xffffffff]){
     const start=createWorld(5000,seed)
     const later=advance(start,5000+36*day*1000)
@@ -17,7 +17,7 @@ test('old v1 worlds regain the same ground after absence, rollback and backup re
     successionAt(12,887503,3)
     assert.deepEqual(from(advance(restored,later.through)),expected)
     assert.deepEqual(from(advance(later,15)),expected)
-    assert.deepEqual(Object.keys(later),['version','seed','age','through'])
+    assert.deepEqual(Object.keys(later),['seed','age','through','version','clocks','structures'])
     assert.equal(expected[0].recruits.length,0)
     assert.equal(expected[1].wear,0)
   }

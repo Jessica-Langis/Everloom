@@ -28,7 +28,7 @@ function lifePulse(phase,centre,radius){
 // A fixed window of showers. Cache only the sampled weather, never camera
 // visits. Before birth there is no accumulated litter or storm damage.
 let weatherArchive
-function traces(seed,t){
+function traces(seed,t,aging=t){
   const block=Math.floor(t/240)
   if(weatherArchive?.seed!==seed || weatherArchive.block!==block){
     const events=[]
@@ -49,7 +49,7 @@ function traces(seed,t){
     soil+=weight*wet
     storm=Math.max(storm,weight*fadeClimate((stress-.76)/.44))
   }
-  const days=Math.max(0,(t-seed%997)/86400)
+  const days=Math.max(0,(aging-seed%997)/86400)
   return {soil:boundClimate(soil/22),storm,
     moss:1-Math.exp(-days/19),sapling:fadeClimate((days-3-seed%5)/31),
     decay:1-Math.exp(-days/34)}
@@ -82,7 +82,7 @@ export function environmentAt(scene){
   const tau=2*Math.PI
   const hour=(t/3600+8)%24
   const sun=Math.cos(tau*(hour-13)/24)
-  const history=traces(seed,t)
+  const history=traces(seed,t,scene.environmentSeconds)
   const temp=airTemperature(seed,t,rain)
   // Seasonal environmental memory (Assignment 6A); see engine/ENVIRONMENT.md.
   const memory=memoryAt(seed,t)
@@ -122,7 +122,7 @@ export function environmentAt(scene){
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
   // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
   // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
-  const ecology=ecologyAt(seed,t)
+  const ecology=ecologyAt(seed,t,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear)
   return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.

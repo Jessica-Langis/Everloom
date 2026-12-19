@@ -674,14 +674,16 @@ function ecoBlend(a,b,u){
 // two surrounding hour boundaries and blended (in 15-second steps); tracks
 // and fresh foraging marks use full time. See engine/ENVIRONMENT.md.
 let ecoResult
-export function ecologyAt(seed,t){
+export function ecologyAt(seed,t,natural=t,built=t,roof=1,wall=1,garden=1,lane=1){
   if(!Number.isSafeInteger(seed)||seed<0)seed=0
   const birth=seed%997
   if(!Number.isFinite(t)||t<birth)t=birth
   // Half-second resolution: one evaluation serves every frame in the step.
   t=Math.max(birth,Math.floor(t*2)/2)
   ecoReset(seed)
-  if(ecoResult?.t===t)return ecoResult.value
+  const growthStep=Math.floor(natural/15),buildingStep=Math.floor(built/15)
+  const stamp=[growthStep,buildingStep,roof,wall,garden,lane].join('/')
+  if(ecoResult?.t===t&&ecoResult.stamp===stamp)return ecoResult.value
   const record=memoryRecord(seed,t)
   const p=ecoSums(record)
   const hour=Math.floor(t/ecoHour)
@@ -690,9 +692,19 @@ export function ecologyAt(seed,t){
     ecoSeasonCache={hour,record,a,b}
   }
   const step=Math.floor(t/15)
-  if(ecoFrame?.step!==step||ecoFrame.hour!==hour){
+  if(ecoFrame?.step!==step||ecoFrame.hour!==hour||ecoFrame.stamp!==stamp){
     const u=ecoClamp((step*15-hour*ecoHour)/ecoHour)
-    ecoFrame={step,hour,seasonal:ecoBlend(ecoSeasonCache.a,ecoSeasonCache.b,u),durable:continuityDurable(seed,step*15)}
+    const durable=continuityDurable(seed,growthStep*15)
+    if(buildingStep!==growthStep)durable.reclamation=continuityDurable(seed,buildingStep*15).reclamation
+    const r=durable.reclamation
+    r.mossRoof*=roof
+    r.ivyDensity*=wall
+    r.mossGarden=r.mossWall*garden
+    r.mossWall*=wall
+    r.mossSteps*=wall
+    r.yardReclaim*=lane
+    r.architectureVisible=1-(.12*r.ivyDensity+.06*r.mossRoof)
+    ecoFrame={step,hour,stamp,seasonal:ecoBlend(ecoSeasonCache.a,ecoSeasonCache.b,u),durable}
   }
   const {seasonal,durable}=ecoFrame
   const nesting=ecoNesting(seed,t,p)
@@ -703,7 +715,7 @@ export function ecologyAt(seed,t){
     tracks:ecoTracks(seed,t,p,birth),foraging:ecoForaging(seed,t,p,birth),
     trails:seasonal.trails,grazing:seasonal.grazing,regulars:seasonal.regulars,resting:seasonal.resting,
     nesting,reclamation:durable.reclamation}
-  ecoResult={t,value}
+  ecoResult={t,stamp,value}
   return value
 }
 

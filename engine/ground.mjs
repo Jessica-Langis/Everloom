@@ -275,7 +275,7 @@ export function groundPainter(view,art){
     [[0,215,360,180],[420,100,380,225]]
   let stamp,seed,palette,tiles
   return (c,scene)=>{
-    const t=scene.seconds,origin=scene.seed%997
+    const t=scene.environmentSeconds??scene.seconds,origin=scene.seed%997
     const sample=origin+Math.floor((t-origin)/60)*60
     if(!tiles){
       palette=groundPalette(art)
@@ -286,17 +286,23 @@ export function groundPainter(view,art){
         return {x,y,w,h,tile,g:tile.getContext('2d')}
       })
     }
-    if(sample!==stamp || seed!==scene.seed){
+    const built=grove?sample:origin+Math.floor(((scene.architectureSeconds??t)-origin)/60)*60
+    const key=[sample,built,scene.roofWear,scene.wallWear,Math.floor(scene.seconds/60)].join('/')
+    if(key!==stamp || seed!==scene.seed){
       seed=scene.seed
-      stamp=sample
+      stamp=key
       const s=successionAt(seed,sample,view)
-      const season=meadow(seed,sample)
+      const season=meadow(seed,Math.floor(scene.seconds/60)*60)
       const durable=continuityDurable(seed,sample)
       for(const {x,y,w,h,g} of tiles){
         g.setTransform(2.4,0,0,2.4,-2.4*x,-2.4*y)
         g.clearRect(x,y,w,h)
         if(!grove){
-          if(x)reclaimWall(g,palette,s,durable.reclamation)
+          if(x){
+            const aging=built===sample?s:successionAt(seed,built,view)
+            reclaimWall(g,palette,{...aging,tiles:aging.tiles*(scene.roofWear??1),ivy:aging.ivy*(scene.wallWear??1)},
+              scene.environment?.ecology?.reclamation??durable.reclamation)
+          }
           else wornLane(g,s.wear,seed)
         }
         groundFall(g,art,palette,s,grove,seed)

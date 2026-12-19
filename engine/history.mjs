@@ -1,4 +1,5 @@
-import {advance,createWorld,recover} from './world.mjs'
+import {intervene} from './structures.mjs'
+import {advance,changeRate,createWorld,recover} from './world.mjs'
 
 // One read/write transaction serializes checkpoints across tabs. Each writer
 // advances the latest stored clock, never a stale local copy.
@@ -16,7 +17,7 @@ export function openHistory() {
   })
 }
 
-export function checkpoint(db,now) {
+export function checkpoint(db,now,setting,intervention) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('history','readwrite')
     const history=tx.objectStore('history')
@@ -30,7 +31,8 @@ export function checkpoint(db,now) {
       }
       if(!result.world) return
       const previous=JSON.stringify(result.world)
-      result.world=advance(result.world,now)
+      result.world=setting?changeRate(result.world,now,setting.key,setting.rate):advance(result.world,now)
+      if(intervention)result.world=intervene(result.world,intervention.id,intervention.action)
       if(result.status!=='recovered') history.put(previous,'backup')
       history.put(JSON.stringify(result.world),'current')
     }

@@ -29,7 +29,7 @@ test('missing, damaged, recovered and future histories stay distinct',()=>{
   assert.equal(recover(null,null).status,'empty')
   assert.equal(recover('oops',good).status,'recovered')
   assert.equal(recover(good,'oops').status,'current')
-  assert.equal(recover('{"version":2}',good).status,'newer')
+  assert.equal(recover('{"version":3}',good).status,'newer')
   assert.equal(recover('oops','oops').status,'damaged')
   assert.equal(recover(good.replace('"age":0','"age":101'),null).status,'damaged')
 })

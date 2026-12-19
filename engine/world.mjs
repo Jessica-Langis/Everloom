@@ -1,3 +1,4 @@
+import {structuralHistory,validStructures} from './structures.mjs'
 import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
@@ -8,27 +9,57 @@ const HOUR = 3600000
 const LIMIT = 100000000000000
 const validTime = value => Number.isSafeInteger(value) && value >= 0 && value <= LIMIT
 
+export const historyRates=[0,.25,1,5,30]
+const domains=['environment','architecture','civilization']
+function migrate(data){
+  const clocks=Object.fromEntries(domains.map(key=>[key,{elapsed:data.age,rate:1}]))
+  return {...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR))}
+}
+export function changeRate(world,now,key,rate){
+  if(!domains.includes(key)||!historyRates.includes(rate))throw RangeError('Invalid history rate')
+  const next=advance(world,now)
+  return {...next,clocks:{...next.clocks,[key]:{...next.clocks[key],rate}}}
+}
+
 export function createWorld(now, seed) {
   if (!validTime(now) || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new RangeError('Invalid initial clock or seed')
-  return {version: 1, seed, age: 0, through: now}
+  return migrate({seed,age:0,through:now})
 }
 
 export function advance(world, now) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
   if (now <= world.through) return world
-  return {...world, age: world.age + (now - world.through), through: now}
+  if(!world.clocks)world=migrate(world)
+  const dt=now-world.through
+  const clocks={...world.clocks}
+  for(const key of domains){
+    const c=clocks[key]
+    if(c.rate)clocks[key]={...c,elapsed:c.elapsed+dt*c.rate}
+  }
+  const hour=Math.floor(clocks.architecture.elapsed/HOUR)
+  const structures=world.structures.hour===hour?world.structures:structuralHistory(world.seed,hour,world.structures)
+  return {...world,age:world.age+dt,through:now,clocks,structures}
 }
 
-// Provisional timing for the two prepared Homestead layers.
+// Camera-independent snapshot. Legacy study fixtures can still supply age only.
 export function observe(world) {
   const {seed,age} = world
   const seconds=age / 1000 + seed % 997
-  const scene={
+  const environmentSeconds=(world.clocks?.environment.elapsed??age)/1000+seed%997
+  const architectureSeconds=(world.clocks?.architecture.elapsed??age)/1000+seed%997
+  const cottage=world.structures?.buildings['fold.cottage'].components
+  const garden=world.structures?.buildings['fold.garden'].components
+  const lane=world.structures?.buildings['fold.lane'].components
+  const scene={environmentSeconds,architectureSeconds,
+    gardenWear:garden?Math.min(1,(1-garden.wall.condition)*3):1,
+    laneWear:lane?Math.min(1,(1-lane.verge.condition)*3):1,
+    roofWear:cottage?Math.min(1,(1-cottage.roof.condition)/.6):1,
+    wallWear:cottage?Math.min(1,(1-cottage.masonry.condition)/.2):1,
     seed,seconds,
     ...wildlife(seed,seconds),
-    growth: age >= (24 + seed % 24) * HOUR,
-    roof: age >= (168 + seed % 72) * HOUR
+    growth: cottage?cottage.masonry.condition<=.8:age >= (24 + seed % 24) * HOUR,
+    roof: cottage?cottage.roof.condition<=.4:age >= (168 + seed % 72) * HOUR
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.environment=environmentAt(scene)
@@ -44,13 +75,18 @@ export function recover(primary, backup) {
     if (typeof raw !== 'string') continue
     let data
     try { data = JSON.parse(raw) } catch { continue }
-    if (Number.isInteger(data?.version) && data.version > 1)
+    if (Number.isInteger(data?.version) && (data.version > 2 || data.structures?.version>1))
       return {status:'newer'}
-    if (data?.version !== 1 || !validTime(data.age) || !validTime(data.through)
+    if (![1,2].includes(data?.version) || !validTime(data.age) || !validTime(data.through)
         || data.age > data.through) continue
     try {
-      const world = createWorld(data.through, data.seed)
-      return {status,world:{...world,age:data.age}}
+      if(!Number.isInteger(data.seed)||data.seed<0||data.seed>0xffffffff)continue
+      if(data.version===1)return {status,world:migrate(data)}
+      if(!domains.every(key=>{
+        const c=data.clocks?.[key]
+        return historyRates.includes(c?.rate)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age
+      })||!validStructures(data.structures,Math.floor(data.clocks.architecture.elapsed/HOUR)))continue
+      return {status,world:data}
     } catch { continue }
   }
   return {status:'damaged'}

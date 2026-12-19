@@ -630,3 +630,9 @@ See [environment inventory](engine/ENVIRONMENT.md#assignment-8e--ships-and-heart
 A 110-second arrival and 95-second departure surround the scheduled entertainment. Bench occupancy targets 61–89% in playable jousting conditions, with a larger second bout. Daylight between events has a few seated visitors. Night, severe storms and abandonment suppress added activity. Base artwork remains intact. Only the competitors use the two jousting lanes.
 
 For a targeted check run `node --test engine/sea-motion.test.mjs engine/population.test.mjs`. Seed 45 with meadow phase 0.3 and calm weather exercises arrivals at 2050, reactions at 2117.5, departures at 2190 and the second joust at 3316 world seconds. Review the Western Realm and whole panorama at the same time to compare ship registration.
+
+## Assignment 9A · Architectural aging
+
+Based on published 8E at 37f0804. See ARCHITECTURE.md for the clocks, migration, maintenance, limitations and reserved lifecycle, and art/ARCHITECTURE.md for the 21 landmarks and missing variations. Only the Homestead has registered aging artwork. The weather sample repeats after one seasonal year. Review pending. No 9B implementation.
+
+Five focused Node tests passed. Chromium verified v1 migration, selectors across tabs, offline advancement, backup recovery and update integrity. Final packaged startup passed via local HTTP interception with subrequests blocked. Direct file URLs were blocked by browser policy. HTML and worker digest matched. The broader suite was not a clean pass. The director's fixed 500-tick visit test reached nine of ten views, reproduced on untouched 8E. No director change was made.
