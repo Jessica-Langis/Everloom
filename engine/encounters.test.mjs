@@ -15,7 +15,7 @@ test('opportunities use the exact unbroken route time and expire after arrival',
   assert.equal(travelSeconds(views[2],views[3]),3.6)
   assert.equal(travelSeconds(views[3],views[3]),0)
   assert.equal(encounterAt('homestead',1,38141).bonus,.35)
-  assert.equal(encounterAt('homestead',1,38149).bonus,0)
+  assert.equal(encounterAt('homestead',1,38152).bonus,0)
   assert.equal(encounterAt('homestead',1,893481).bonus,.36)
   assert.equal(encounterAt('homestead',1,511230).bonus,.26)
   assert.equal(encounterAt('coast',1,11).through,heronReach(11)+11.2)

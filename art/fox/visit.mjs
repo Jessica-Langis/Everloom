@@ -23,10 +23,28 @@ export const gateFox=excursionEngine({
       x=to
     }
     const walk=to=>step(0,Math.abs(to-x)/speed,to)
-    if(ctx.random()<.8){
+    // Most visits come to the gate, test the air and sniff where rabbits
+    // were feeding. Some investigate a second spot, double back or simply
+    // pass. Every stop stays inside the surveyed lane behind the fence.
+    const sniff=()=>step(ctx.random()<.6?2:3,1.4+ctx.random()*2)
+    const visit=ctx.random()
+    if(visit<.8){
       walk(226-14*sign+ctx.random()*2)
       step(1,.65+ctx.random())
-      step(ctx.random()<.6?2:3,1.4+ctx.random()*2)
+      sniff()
+      if(visit<.45){
+        // Continue exploring along the fence, away from the first stop.
+        walk(x+sign*(9+ctx.random()*16))
+        step(1,.5+ctx.random()*.6)
+        sniff()
+      }else if(visit<.6){
+        // Hesitate, withdraw a few steps, then return to the first scent.
+        const mark=x
+        walk(x-sign*(8+ctx.random()*10))
+        step(1,.8+ctx.random()*.9)
+        walk(mark+sign*(2+ctx.random()*3))
+        sniff()
+      }
       step(1,.6+ctx.random()*.9)
     }
     walk(230+64*sign)

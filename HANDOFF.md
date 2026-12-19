@@ -1,3 +1,19 @@
+# Assignment 7D — Wildlife behavior
+
+Based on main 54e204d including 7C. Branch `claude/assignment-7d`. No merge or deployment. Planner changes only; no artwork, painter, camera, renderer, lighting, UI, save or ecology change. All embedded image sources are untouched.
+
+- **Homestead fox** (`art/fox/visit.mjs`): visits now vary. Most reach the gate, go alert and sniff. Some then explore a second spot along the fence, some hesitate, withdraw and return to the first scent, some simply pass. Entry and exit stay behind the post ends and the painter's fence-gap clip, so the fox cannot cross the fence. Appearance chance, dusk and night gating and the from/to contract used by continuity are unchanged. Fox visits are independent of rabbits.
+- **Homestead rabbit** (`engine/hare-life.mjs`): the alarm now triggers as the fox approaches (lane 175–285) and an exposed rabbit retreats to the best cover on the side away from the fox, falling back to the old choice only when no such site exists. No pursuit or hunt.
+- **Panorama herds** (`engine/panorama-life.mjs`, shared by Western, Eastern and Whole Tapestry, so positions agree across overlapping views): deer groups of 1, 2, 3 or 4; members start and finish each move on their own clocks (a waiting member stands alert, an early arrival grazes); one sentinel deer looks up more often; each member has its own graze/look rhythm; second grazing stops are likelier for groups of three or more, so groups travel, graze and resume; juveniles keep closer behind an adult. Every member still completes its departure beyond cover (tested).
+- **Hares** in the panorama: solitary 60%, pairs 27%, families of three 13% with juveniles at the existing .68 scale. Foxes in the panorama pause at a second stop more often.
+- **Everyday wildlife**: finch parties gain 8 points of chance (second flight type 8) with occasional singles or pairs; swallow parties may be singles. Daylight, weather and season gates and protected areas are unchanged.
+
+Tests: 138 Node tests, 137 pass. The one failure, "manual selection holds indefinitely and resumed visits cover all depths", is the inherited frozen-scene manual-resume failure, identical on main. New tests cover fox variety and lane bounds, rabbit retreat direction, herd sizes, stagger, juveniles, sentinels and departures. One fixture moved: the `encounterAt('homestead',1,…)` expiry probe went from 38149 to 38152 because the longer fox investigation is still in progress at 38149. The assertion (`bonus === 0` once the encounter has ended) is unchanged. The 48-animal bound test forced the largest groups down to four deer and three hares. No browser checks were run for 7D.
+
+Package: `python3 engine/build.py` output index.html SHA-256 2f4dfa237cf679f5cb0382d6db0db9bd630e9a3d20d2d0734329ab581db31815 (30210778 bytes). sw.js carries that digest (sw.js file SHA-256 f853160ae1f624fdb8d615ef442a34205a07213ef3beea11c4a4aaa2e080d2a1). Owner visual acceptance pending.
+
+Deferred: director awareness for herd and fox/rabbit events (a lingering hook changed pinned director scenarios, so it needs its own pass), butterfly/dragonfly/insect activity, Homestead rabbit pairs and families, panorama fox/rabbit interaction.
+
 # 7C visual corrections
 
 Based on main 45f9c7a. The moving opaque banks previously covered the sky feather. All three panorama views now composite them beneath one color-matched join that tapers above the skyline. Sanctuary uses traveling caustic highlights and ray movement over fixed artwork. A small feathered water sample covers the painted school below the former strip effect. Chimney puffs rise before drifting. Grove chickadee, kingfisher and owl use local canopy and weather color adjustments before the night wash.
