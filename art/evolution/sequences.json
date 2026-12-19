@@ -1,0 +1,377 @@
+{
+  "s07.guardWalk": {
+    "keys": [
+      "s07.002",
+      "s07.003",
+      "s07.004",
+      "s07.009",
+      "s07.005"
+    ],
+    "heights": [
+      123,
+      123,
+      123,
+      122,
+      123
+    ],
+    "adjacentIoU": [
+      0.647,
+      0.686,
+      0.719,
+      0.754
+    ],
+    "seamIoU": 0.654,
+    "loopApproved": false
+  },
+  "s07.mountedWalk": {
+    "keys": [
+      "s07.015",
+      "s07.016",
+      "s07.017",
+      "s07.018",
+      "s07.019"
+    ],
+    "heights": [
+      139,
+      138,
+      138,
+      139,
+      139
+    ],
+    "adjacentIoU": [
+      0.843,
+      0.888,
+      0.761,
+      0.688
+    ],
+    "seamIoU": 0.685,
+    "loopApproved": false
+  },
+  "s07.messengerWalk": {
+    "keys": [
+      "s07.034",
+      "s07.035",
+      "s07.036",
+      "s07.037",
+      "s07.038"
+    ],
+    "heights": [
+      118,
+      118,
+      117,
+      118,
+      117
+    ],
+    "adjacentIoU": [
+      0.888,
+      0.671,
+      0.735,
+      0.584
+    ],
+    "seamIoU": 0.732,
+    "loopApproved": false
+  },
+  "s07.runnerWalk": {
+    "keys": [
+      "s07.045",
+      "s07.046",
+      "s07.047",
+      "s07.048",
+      "s07.049"
+    ],
+    "heights": [
+      106,
+      106,
+      106,
+      106,
+      106
+    ],
+    "adjacentIoU": [
+      0.889,
+      0.909,
+      0.808,
+      0.78
+    ],
+    "seamIoU": 0.88,
+    "loopApproved": false
+  },
+  "s07.runnerSprint": {
+    "keys": [
+      "s07.056",
+      "s07.057",
+      "s07.050",
+      "s07.051",
+      "s07.052"
+    ],
+    "heights": [
+      105,
+      105,
+      106,
+      106,
+      106
+    ],
+    "adjacentIoU": [
+      0.63,
+      0.677,
+      0.478,
+      0.631
+    ],
+    "seamIoU": 0.454,
+    "loopApproved": false
+  },
+  "s07.heraldWalk": {
+    "keys": [
+      "s07.072",
+      "s07.073",
+      "s07.079",
+      "s07.074"
+    ],
+    "heights": [
+      142,
+      142,
+      141,
+      142
+    ],
+    "adjacentIoU": [
+      0.891,
+      0.803,
+      0.758
+    ],
+    "seamIoU": 0.805,
+    "loopApproved": false
+  },
+  "s08.fatherWalk": {
+    "keys": [
+      "s08.002",
+      "s08.000",
+      "s08.004",
+      "s08.005"
+    ],
+    "heights": [
+      113,
+      114,
+      112,
+      109
+    ],
+    "adjacentIoU": [
+      0.823,
+      0.735,
+      0.701
+    ],
+    "seamIoU": 0.711,
+    "loopApproved": false
+  },
+  "s08.porterWalk": {
+    "keys": [
+      "s08.010",
+      "s08.012",
+      "s08.011",
+      "s08.015",
+      "s08.013"
+    ],
+    "heights": [
+      104,
+      103,
+      103,
+      102,
+      103
+    ],
+    "adjacentIoU": [
+      0.732,
+      0.792,
+      0.803,
+      0.823
+    ],
+    "seamIoU": 0.698,
+    "loopApproved": false
+  },
+  "s08.motherWalk": {
+    "keys": [
+      "s08.032",
+      "s08.033",
+      "s08.034",
+      "s08.035",
+      "s08.036"
+    ],
+    "heights": [
+      107,
+      106,
+      106,
+      105,
+      105
+    ],
+    "adjacentIoU": [
+      0.702,
+      0.787,
+      0.883,
+      0.789
+    ],
+    "seamIoU": 0.824,
+    "loopApproved": false
+  },
+  "s11.servantWalk": {
+    "keys": [
+      "s11.039",
+      "s11.040",
+      "s11.037",
+      "s11.038"
+    ],
+    "heights": [
+      116,
+      114,
+      116,
+      116
+    ],
+    "adjacentIoU": [
+      0.772,
+      0.873,
+      0.825
+    ],
+    "seamIoU": 0.701,
+    "loopApproved": false
+  },
+  "s11.lordWalk": {
+    "keys": [
+      "s11.049",
+      "s11.047",
+      "s11.050",
+      "s11.048"
+    ],
+    "heights": [
+      115,
+      115,
+      114,
+      116
+    ],
+    "adjacentIoU": [
+      0.796,
+      0.813,
+      0.808
+    ],
+    "seamIoU": 0.851,
+    "loopApproved": false
+  },
+  "s11.ladyWalk": {
+    "keys": [
+      "s11.052",
+      "s11.053",
+      "s11.054",
+      "s11.055"
+    ],
+    "heights": [
+      112,
+      112,
+      112,
+      112
+    ],
+    "adjacentIoU": [
+      0.899,
+      0.852,
+      0.773
+    ],
+    "seamIoU": 0.821,
+    "loopApproved": false
+  },
+  "s11.courierWalk": {
+    "keys": [
+      "s11.076",
+      "s11.074",
+      "s11.075",
+      "s11.077"
+    ],
+    "heights": [
+      144,
+      144,
+      144,
+      142
+    ],
+    "adjacentIoU": [
+      0.772,
+      0.665,
+      0.587
+    ],
+    "seamIoU": 0.727,
+    "loopApproved": false
+  },
+  "s12.timberWalk": {
+    "keys": [
+      "s12.002",
+      "s12.003",
+      "s12.005",
+      "s12.006"
+    ],
+    "heights": [
+      144,
+      141,
+      138,
+      137
+    ],
+    "adjacentIoU": [
+      0.857,
+      0.722,
+      0.807
+    ],
+    "seamIoU": 0.715,
+    "loopApproved": false
+  },
+  "s12.stoneWalk": {
+    "keys": [
+      "s12.017",
+      "s12.018",
+      "s12.019",
+      "s12.020"
+    ],
+    "heights": [
+      149,
+      149,
+      146,
+      146
+    ],
+    "adjacentIoU": [
+      0.794,
+      0.768,
+      0.724
+    ],
+    "seamIoU": 0.725,
+    "loopApproved": false
+  },
+  "s12.sackWalk": {
+    "keys": [
+      "s12.039",
+      "s12.042",
+      "s12.040"
+    ],
+    "heights": [
+      143,
+      137,
+      137
+    ],
+    "adjacentIoU": [
+      0.743,
+      0.848
+    ],
+    "seamIoU": 0.744,
+    "loopApproved": false
+  },
+  "s12.smithWalk": {
+    "keys": [
+      "s12.053",
+      "s12.054",
+      "s12.055",
+      "s12.056"
+    ],
+    "heights": [
+      152,
+      149,
+      149,
+      149
+    ],
+    "adjacentIoU": [
+      0.779,
+      0.863,
+      0.788
+    ],
+    "seamIoU": 0.783,
+    "loopApproved": false
+  }
+}

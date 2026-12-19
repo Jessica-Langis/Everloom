@@ -1,3 +1,7 @@
+## 10A · Artwork preparation only
+
+From b075df1. Read [the asset map](art/evolution/README.md) and filter cells.tsv by task and group. All four new collections are prepared offline. No new placement, behavior or build. 10B remains unstarted. Two oversized legacy Merchant archives remain unverified.
+
 # Assignment 7E — Field wildlife
 
 Based on main 5fb7059 with 7D. Review branch codex/assignment-7e. No merge or deployment.

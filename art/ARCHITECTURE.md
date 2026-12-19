@@ -114,3 +114,7 @@ registered losses. The supplied pixel ruins, monuments, wells, graves and
 whole structures have no matching painterly replacement sites. New well,
 arch, foundation and former-path remnants need historical identity and
 matched plates. No new settlement, clock, save key or permanent prop logic.
+
+## 10A · Candidate coverage
+
+[Sheet and group map for all 21 IDs](evolution/README.md#assignment-map). Existing 9F placement contracts remain unchanged.
