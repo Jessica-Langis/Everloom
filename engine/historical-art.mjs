@@ -1,3 +1,4 @@
+import {lightOffset} from './night.mjs'
 import {visualState,stage,registry} from './structures.mjs'
 import {ownerOf} from './settlements.mjs'
 import {historyCells} from '../art/history/cells.mjs'
@@ -146,6 +147,8 @@ site('coast','homestead','verge',487,524,31,9,'growth')
 function strength(row,s){
   const {district,rule}=row,life=s.life?.[district]
   if(!life)return 0
+  if(rule==='leftBehind')return life.era==='fall'||life.era==='raid'?life.departing:life.era==='abandonment'||life.era==='rediscovery'?.9:0
+  if(rule==='observer')return life.era==='rediscovery'?daylight(s):0
   const summer=1-(s.plants?.[0]?.winter??0)
   if(rule==='growth')return Math.min(1,life.reclaim*1.5)*(.52+.48*summer)
   if(rule==='crop'){
@@ -167,3 +170,13 @@ function paintGround(c,atlas,view,s,left,right){
     c.restore()
   }
 }
+
+function daylight(s){
+  const hour=(lightOffset(s.seconds)+24)%24
+  return Math.max(0,Math.min(1,hour-7,18-hour))*(1-(s.rain??0))
+}
+// Broken handcart on the verge, clear of the procession. A standing pose
+// pauses beside the approach only while visitors are rediscovering the site.
+site('tournament','tournament','cart',1113,770,55,35,'leftBehind')
+site('tournament','tournament','scout',1252,743,18,27,'observer')
+site('kingdom','kingdom','cart',340,481,22,14,'leftBehind')

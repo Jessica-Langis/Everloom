@@ -73,3 +73,15 @@ test('reclamation and recultivation stay local and seasonal',()=>{
   s.plants[0].winter=1
   assert.equal(stamps(s,'kingdom').length,active-1)
 })
+test('departures leave carts, rediscovery adds a stationary observer only by day',()=>{
+  const s=scene(),life=s.life.tournament
+  s.seconds=2400
+  Object.assign(life,{era:'raid',departing:.5})
+  assert.equal(stamps(s,'tournament').length,1)
+  life.era='rediscovery'
+  assert.equal(stamps(s,'tournament').length,2)
+  s.seconds=9600
+  assert.equal(stamps(s,'tournament').length,1)
+  life.era='return'
+  assert.deepEqual(stamps(s,'tournament'),[])
+})
