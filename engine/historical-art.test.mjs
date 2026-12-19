@@ -6,7 +6,7 @@ import {paintHistory} from './historical-art.mjs'
 const scene=()=>observe(createWorld(0,17))
 function stamps(s,view='panorama',left=0,width=1350){
   const result=[]
-  const c={save(){},restore(){},globalAlpha:1,scale(){},transform(...v){result.push(v)},
+  const c={beginPath(){},arc(){},lineTo(){},clip(){},save(){},restore(){},globalAlpha:1,scale(){},transform(...v){result.push(v)},
     drawImage(_, ...args){assert.equal(args.length,8);assert.ok(args.every(Number.isFinite));result.push(args)}}
   paintHistory(c,{},view,s,left,width)
   return result
@@ -25,4 +25,14 @@ test('plate, wear, rebuild, patch and inheritance at each village perspective',(
   }
   assert.deepEqual(stamps(s,'panorama',0,800),[])
   for(const v of ['grove','spring','ocean','sanctuary'])assert.deepEqual(stamps(s,v),[])
+})
+test('keep uses its own history and only closes the surveyed opening',()=>{
+  const s=scene()
+  assert.deepEqual(stamps(s,'kingdom'),[])
+  s.life.tournament.closed=true
+  assert.equal(stamps(s,'tournament').length,2)
+  assert.deepEqual(stamps(s,'kingdom'),[])
+  s.life.tournament.closed=false
+  s.settlements.keep.generation++
+  for(const v of ['panorama','kingdom','tournament'])assert.ok(stamps(s,v).length)
 })
