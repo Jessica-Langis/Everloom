@@ -85,3 +85,16 @@ test('departures leave carts, rediscovery adds a stationary observer only by day
   life.era='return'
   assert.deepEqual(stamps(s,'tournament'),[])
 })
+test('worksite follows the specific pending job with fixed footing',()=>{
+  const s=scene(),c=s.buildings['valley.crossing'].components.parapet
+  s.seconds=2400
+  c.work={kind:'repair'}
+  const a=stamps(s,'kingdom')
+  assert.equal(a.length,4)
+  s.seconds+=1
+  const b=stamps(s,'kingdom')
+  assert.notDeepEqual(a[2],b[2])
+  assert.deepEqual(a[2].slice(4),b[2].slice(4))
+  c.work=null
+  assert.deepEqual(stamps(s,'kingdom'),[])
+})

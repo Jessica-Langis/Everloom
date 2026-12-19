@@ -147,6 +147,12 @@ site('coast','homestead','verge',487,524,31,9,'growth')
 function strength(row,s){
   const {district,rule}=row,life=s.life?.[district]
   if(!life)return 0
+  if(rule==='work'){
+    const b=s.buildings[row.id]
+    if(!b?.components[row.part].work||b.remnant)return 0
+    if(row.key==='mason')return life.residents>0?daylight(s):0
+    return .92
+  }
   if(rule==='leftBehind')return life.era==='fall'||life.era==='raid'?life.departing:life.era==='abandonment'||life.era==='rediscovery'?.9:0
   if(rule==='observer')return life.era==='rediscovery'?daylight(s):0
   const summer=1-(s.plants?.[0]?.winter??0)
@@ -166,7 +172,8 @@ function paintGround(c,atlas,view,s,left,right){
     if(!(opacity>.005))continue
     c.save()
     c.globalAlpha*=opacity
-    c.drawImage(atlas,...historyCells[key],x-w/2,y-h,w,h)
+    const pose=key==="mason"?"mason"+trowel[Math.floor(s.seconds*4)%trowel.length]:key
+    c.drawImage(atlas,...historyCells[pose],x-w/2,y-h,w,h)
     c.restore()
   }
 }
@@ -180,3 +187,15 @@ function daylight(s){
 site('tournament','tournament','cart',1113,770,55,35,'leftBehind')
 site('tournament','tournament','scout',1252,743,18,27,'observer')
 site('kingdom','kingdom','cart',340,481,22,14,'leftBehind')
+
+// Native ground contacts outside traffic lanes. No additional walk routes.
+// The seven mortar poses share a fixed bucket and footing.
+const trowel=[0,0,1,2,3,4,5,6,6,5,4,3,2,1]
+site('kingdom','kingdom','mason',931,515,18,16,'work','valley.crossing','parapet')
+site('kingdom','kingdom','stone',954,514,15,11,'work','valley.crossing','parapet')
+site('kingdom','kingdom','scaffold',1451,453,44,39,'work','valley.mill','masonry')
+site('tournament','tournament','timber',449,769,48,27,'work','lists.fence','rails')
+site('tournament','tournament','wagon',1117,780,64,37,'work','lists.approach','surface')
+site('tournament','tournament','scaffold',737,601,41,47,'work','lists.gallery','posts')
+site('panorama','kingdom','scaffold',1430,338,19,17,'work','village.one','roof')
+site('coast','coast','timber',390,439,20,10,'work','fold.mill','timber')
