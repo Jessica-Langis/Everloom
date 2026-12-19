@@ -1,3 +1,15 @@
+# Assignment 7C — Immersion and presentation
+
+Based on main 8bf4956 including 7B. Review branch codex/assignment-7c only. No merge or deployment.
+
+- Both dives now follow the live land dissolve in reverse on ascent. The old approach plates remain packaged. Equal-width pans keep an exact 800-unit span so rounding cannot briefly activate the overview margins. Opaque sky banks and cabin crowns use bounded crops of the original panorama.
+- The mills use projected paddles and fixed bearings. Check the Kingdom right wheel, Tournament left wheel and the tiny Western bridge wheel for residual baked edges. Check the bridge currents, Spring central channel, Sanctuary kelp over the turtle and surface refraction. The palomino uses a lighter five-cell frontal pivot. There is no isolated rear sequence.
+- Larger hill groups are daytime visitors. The second feeding point stays inside the route. Smaller finch flocks leave capacity for deer and bird pairs. No new simulation, director code, save format or dependencies. Previous and Next wrap. Keyboard controls retain the existing order. Titles and named buttons are gone.
+
+Syntax checks passed. Offline Chromium rendered all ten destinations and sampled the pan and both dives in both directions with borders off. All 79 embedded images match main. Module inclusion, WebP lengths and service worker digest verified. SHA-256 e1da024af57cb7560f79a3767f4f769990698596ad7f1308afac56d4e9b3aad9.
+
+All 14 focused panorama and encounter checks passed after tuning. The inherited frozen-scene manual-resume check still reaches nine of ten destinations on both main and 7C. The long unattended test was stopped. Owner visual acceptance remains open. See BACKLOG.md for art and 7D follow-up.
+
 # Assignment 7B — Wildlife animation and living habitats
 
 Branch `codex/assignment-7b` starts at `08d3cd5`, the checked main head containing 7A and `a5351ea`. No merge or deployment. The repository supplied all artwork. Both external archives exceeded the transfer limit. See BACKLOG.md for the prioritized artwork list.

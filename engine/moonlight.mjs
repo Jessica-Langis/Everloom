@@ -221,7 +221,7 @@ export function paintNight(c,v,s,place,offset=0){
     water('creek',800/1671)
     water('pond',800/1671)
   }
-  if(k.flies&&map.flies)for(let i=0;i<38;i++){
+  if(k.flies&&map.flies)for(let i=0;i<48;i++){
     const [x,y]=map.flies[i%4]
     const u=t*(.29+.36*r(i))+i*67
     const pulse=k.flies*Math.max(0,sin(u*1.67+.7*sin(.54*u)))**2
@@ -341,13 +341,12 @@ export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   const extent=wide?width:place?304:v===2?246:438
   for(let i=0;i<(wide?15:7);i++){
     const far=i%3===1,w=(far?84:148)+i*53%76,h=w*(.19+.045*(i%4))
-    const cycle=(t*((far?3.2:6.8)+i*.37)+i*313)/(extent+w)
+    const cycle=(t*((far?1.7:3.6)+i*.23)+i*313)/(extent+w)
     const u=cycle%1,x=left+u*(extent+w)-w
     if(x+w<offset||x>offset+span)continue
-    if(wide&&i>=7&&span<=800)continue
     const y=(wide&&i>=7?-34-((i*43)%108):map.horizon*(far?.66:.13+.09*(i%5)))-h*.5+4*Math.sin(t*.09+i)
     const fade=Math.min(1,u*9,(1-u)*9)*(.78+.22*Math.sin(t*.13+3*i))
-    c.globalAlpha=fade*((far?.27:.49)+storm*.12)
+    c.globalAlpha=fade*((far?.39:.69)+storm*.12)
     c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
     if(storm>.01){
       c.globalAlpha=storm*fade*.68

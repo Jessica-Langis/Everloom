@@ -104,9 +104,10 @@ function hash(a,b,c=0){
 // Group sizes per species (Assignment 7A §7: small groups, never herds of
 // a size the painting cannot carry at that distance).
 function groupSize(name,ctx,zone){
-  if(name==='deer')return 1+Math.floor(ctx.random()*(zone.habitat==='far fields'||zone.habitat==='hills'?4.6:3.4))
+  if(name==='deer' && visibleNight(ctx.time)<.15 && (zone.habitat==='far fields'||zone.habitat==='hills'))return 2+Math.floor(ctx.random()**1.6*7)
+  if(name==='deer')return 1+Math.floor(ctx.random()*3.4)
   if(name==='horse')return 2+Math.floor(ctx.random()*2)
-  if(name==='hare')return ctx.random()<.22?2:1
+  if(name==='hare')return ctx.random()<.29?2:1
   return 1
 }
 
@@ -138,7 +139,10 @@ function groundEngine(zone,index){
       const L=line.total
       const enter=ctx.random()<.5?0:L
       const speed=pace[name]*scale*(.82+.36*ctx.random())
-      const feed=L*(.28+.44*ctx.random())
+      const fraction=.28+.44*ctx.random()
+      // Allow the final follower to emerge before the grazing pause.
+      const clearance=Math.min(.82,(members.at(-1).lag+H)/L)
+      const feed=L*(count<5?fraction:enter===0?Math.max(clearance,fraction):Math.min(1-clearance,fraction))
       const leave=ctx.random()<.6?L-enter:enter
       const burst=ctx.random()<(name==='hare'?.3:name==='deer'?.14:.08)
       const heron=name==='heron'
@@ -148,7 +152,7 @@ function groundEngine(zone,index){
       const arrive=heron?Math.max(3.2,crossing/32):Math.abs(feed-enter)/speed
       const stay={deer:[45,120],fox:[16,50],hare:[20,65],horse:[110,240],heron:[50,130],squirrel:[9,24]}[name]
       let hold=stay[0]+ctx.random()*(stay[1]-stay[0])
-      const second=!heron && ctx.random()<.35 ? feed+(ctx.random()<.5?-1:1)*L*(.12+.1*ctx.random()) : null
+      const second=!heron && ctx.random()<.35 ? Math.max(.08*L,Math.min(.92*L,feed+(ctx.random()<.5?-1:1)*L*(.12+.1*ctx.random()))) : null
       const shift=second==null?0:Math.abs(second-feed)/speed
       const from=second??feed
       const tail=leave===enter?0:members.at(-1).lag
@@ -348,15 +352,15 @@ function flightEngine(kind,index,options){
 const aerial=[
   ['swallow',{interval:110,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.7:0,count:c=>2+Math.floor(c.random()*4),
     wander:40,speed:9,spread:10,size:2.9,depth:.9}],
-  ['swallow',{interval:135,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.55:0,count:c=>1+Math.floor(c.random()*3),
+  ['swallow',{interval:135,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.55:0,count:c=>2+Math.floor(c.random()*2),
     wander:50,speed:9,spread:10,size:2.9,depth:.9}],
-  ['crow',{interval:95,chance:e=>e.day*(e.wet<.6?.62:.25),count:c=>1+Math.floor(c.random()*2.6),
+  ['crow',{interval:95,chance:e=>e.day*(e.wet<.6?.62:.25),count:c=>2+Math.floor(c.random()*2),
     wander:30,speed:7,spread:9,size:5.5}],
   ['crow',{interval:120,chance:e=>e.day*(e.wet<.6?.5:.2),count:c=>1+Math.floor(c.random()*3.2),
     wander:30,speed:7,spread:9,size:5.5}],
-  ['finch',{interval:105,chance:e=>e.day*(e.wet<.4?.62:.1),count:c=>4+Math.floor(c.random()*6),
+  ['finch',{interval:105,chance:e=>e.day*(e.wet<.4?.62:.1),count:c=>4+Math.floor(c.random()*3),
     wander:25,speed:8,spread:7,size:2.8}],
-  ['finch',{interval:140,chance:e=>e.day*(e.wet<.4?.54:.1),count:c=>3+Math.floor(c.random()*5),
+  ['finch',{interval:140,chance:e=>e.day*(e.wet<.4?.54:.1),count:c=>3+Math.floor(c.random()*3),
     wander:25,speed:8,spread:7,size:2.8}],
   ['heron',{interval:150,chance:e=>e.day*(e.wet<.55?.5:.15),count:()=>1,
     wander:15,speed:6.5,spread:0,size:8,depth:.8}],

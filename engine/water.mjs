@@ -9,7 +9,7 @@ export function waterPainter(atlas){
   let falls
   // Trace the separated curtains below each rock lip in native pixels.
   const channels='M639 256L646 257L653 329H636Z M678 259L694 261L700 328L673 332Z M1405 316L1410 313L1411 352H1404Z M1416 308L1430 304L1424 355H1413Z M375 529H396L398 553H368Z M411 530L448 526L443 554H400Z'
-  const strength={submerged:.74,panorama:.55,kingdom:.82,tournament:.62,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
+  const strength={submerged:.88,panorama:.82,kingdom:.93,tournament:.86,horizon:.91,cloth:.53,coast:.84,puddle:.81,pond:.84,creek:.72}
   return (c,t,name,runs,marks=patches[name])=>{
     c.save()
     const front=coastalWeather(t)
@@ -76,7 +76,7 @@ export function waterPainter(atlas){
         // Stagger two travelling patches. Each fades before its next bend.
         const span=Math.abs(X-x)
         const swift=name==='cloth' && y<460
-        const period=name==='kingdom' ? (y<280?2.2:y<305?3.5:5.7)+.24*Math.sin(i) : swift ? 2.08+span*.018+.27*Math.sin(i*3)
+        const period=name==='kingdom' ? (y<280?1.8:y<305?2.8:4.3)+.24*Math.sin(i) : swift ? 2.08+span*.018+.27*Math.sin(i*3)
           : (name==='cloth'?3.1:2.7)+span*.022+.44*Math.sin(i*3)
         for(let j=0;j<2;j++){
           const phase=t/period+i*.618+j*.5
@@ -144,16 +144,16 @@ export function waterPainter(atlas){
 }
 
 export const waterPatches={
-    panorama:[[0,48,150,75,6],[1,57,183,45,4],[3,105,276,70,6],[3,73,336,86,7],
+    panorama:[[6,220,255,12,4],[4,197,262,26,4],[0,48,150,75,6],[1,57,183,45,4],[3,105,276,70,6],[3,73,336,86,7],
       [5,479,189,11,9],[5,546,154,10,6],[3,967,230,35,4],[3,1061,285,52,6],
       [3,1104,302,81,9],[3,1031,331,90,7],[3,1092,322,74,6]],
-    kingdom:[[5,308,139,5,27],[5,328,140,10,32],[5,673.5,159,4,18],[5,680,157,7,24],[5,184,258,10,9],[5,204,258,16,9],[3,217,277,56,5],
+    kingdom:[[6,186,267,22,5],[5,308,139,5,27],[5,328,140,10,32],[5,673.5,159,4,18],[5,680,157,7,24],[5,184,258,10,9],[5,204,258,16,9],[3,217,277,56,5],
       [3,388,321,85,6],[3,491,313,116,9],[3,529,335,122,8],[3,620,353,81,8],
       [4,451,312,65,5],[4,514,319,31,3],[4,578,320,29,4],
       [3,545,343,62,6],[4,499,346,47,4],[4,639,355,34,3],
       [6,531,374,19,4],[6,562,380,24,5],[6,593,382,23,4],
       [6,621,387,28,4],[4,653,388,19,3]],
-    tournament:[[3,175,243,53,4],[3,270,226,66,3]],
+    tournament:[[6,171,237,13,4],[4,180,240,18,3],[3,175,243,53,4],[3,270,226,66,3]],
     cloth:[
       [0,77,210,83,9],[0,150,218,88,10],[0,99,226,116,10],
       [0,57,249,46,11],[0,110,243,69,11],[0,78,264,85,13],

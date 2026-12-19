@@ -20,7 +20,7 @@ const railVisit=excursionEngine({
   salt:5017,interval:123,
   plan(ctx){
     ctx.add({hidden:true},4+ctx.random()*72)
-    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.38 || ctx.random()>.74)return
+    if(visibleNight(ctx.time)>0 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.38 || ctx.random()>.88)return
     // The same bird crosses the western meadow before reaching the rail.
     // Travel between these disjoint habitats is off camera.
     ctx.add({kind:'cross',individual:'rail-bird'},14)
@@ -106,7 +106,7 @@ export const bankVisit=excursionEngine({
   plan(ctx){
     ctx.add({hidden:true},8+ctx.random()*109)
     const dark=visibleNight(ctx.time),wet=rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain
-    if(wet>.62 || ctx.random()<.23)return
+    if(wet>.62 || ctx.random()<.15)return
     const winter=meadow(ctx.seed,ctx.time).phase>.78
     const species=ctx.choose([['deer',3],['fox',1+dark*4],['hare',(winter?1:3)*(1-dark)],['bird',(winter?1:3)*(1-dark)]])
     const end=125+ctx.random()*23
