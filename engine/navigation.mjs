@@ -67,26 +67,7 @@ export function navigation(destinations=views){
 // dissolve in place. Only an interrupted manual move freezes the outgoing mix.
 export function composeTrip(canvas,draw,destinations=views){
   const ctx=canvas.getContext('2d')
-  let buffer,masked=false
-  // Keep only one transition buffer. The ocean needs alpha for the soft
-  // opening through the shallows and the second opening around the ruins.
-  function oceanLayer(progress,x,y,z,dx,dy){
-    buffer.save()
-    buffer.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
-    buffer.drawImage(canvas,dx,dy,800*z,450*z)
-    if(progress>0){
-      const radius=progress*850
-      const opening=buffer.createRadialGradient(x,y,0,x,y,radius)
-      opening.addColorStop(0,'#000')
-      opening.addColorStop(.32,'#000')
-      opening.addColorStop(1,'#0000')
-      buffer.globalCompositeOperation='destination-out'
-      buffer.globalAlpha=journeyEase(progress*3)
-      buffer.fillStyle=opening
-      buffer.fillRect(0,0,800,450)
-    }
-    buffer.restore()
-  }
+  let buffer
   return (frame,scene)=>{
     if(typeof frame==='number')return draw(frame,scene)
     if(!buffer && frame.interrupted && !frame.capture)return draw(frame.to,scene)
@@ -94,121 +75,41 @@ export function composeTrip(canvas,draw,destinations=views){
     const start=destinations[from].offset,end=destinations[to].offset
     if(!interrupted && start!=null && end!=null)
       return draw(from,scene,false,start+(end-start)*mix,
-        (destinations[from].span??800)*(1-mix)+(destinations[to].span??800)*mix)
+        (destinations[from].span??800)+((destinations[to].span??800)-(destinations[from].span??800))*mix)
     const inward=!aligned || destinations[from].scale<destinations[to].scale
     const wide=inward?from:to,near=inward?to:from
     const blend=inward?mix:1-mix
     const a=destinations[wide],b=destinations[near]
     const grove=aligned && groveRoute(a,b)
-    const dive=aligned && b.water && draw.passage
-    // At the end of the aligned fade the wide layer is fully transparent.
-    // Keep the live near endpoint, avoiding a second render and full-size copy.
-    const spring=dive&&springRoute(a,b)
-    const sea=dive&&sanctuaryRoute(a,b)
-    const fade=sea?journeyEase((blend-.73)/.27)
-      :spring?journeyEase((blend-.39)/.61)
-      :dive?journeyEase((blend-.55)/.34)
+    const dive=aligned && b.water
+    const fade=dive?journeyEase((blend-.32)/.56)
       :grove?journeyEase((blend-.39)/.34)
       :aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
-    if(!buffer || (sea&&!masked)){
+    if(!buffer){
       const c=document.createElement('canvas')
       c.width=canvas.width
       c.height=canvas.height
-      masked=Boolean(sea)
-      buffer=c.getContext('2d',{alpha:masked})
+      buffer=c.getContext('2d',{alpha:false})
     }
-    if(sea){
-      // Both directions sample the same eased distance. Each adjacent pair
-      // expands concurrently, with the nearer image opening at the landmark.
-      const shore=journeyEase((blend-.065)/.26)
-      if(shore<1){
-        draw(wide,scene,true)
-        const [x,y]=b.water.entry
-        const q=blend/.325,z=1+1.24*q
-        const dx=Math.min(0,Math.max(800*(1-z),q*(342-x)-x*(z-1)))
-        const dy=Math.min(0,Math.max(450*(1-z),q*(222-y)-y*(z-1)))
-        oceanLayer(shore,x*z+dx,y*z+dy,z,dx,dy)
-      }
-      if(shore>0)draw.passage(b,scene,blend)
-      if(fade>0){
-        oceanLayer(fade,500,151,1,0,0)
-        draw(near,{...scene,reefArrival:fade},true)
-      }
-      if(shore<1||fade>0){
-        ctx.save()
-        ctx.setTransform(1,0,0,1,0,0)
-        ctx.globalAlpha=1-(shore<1?shore:fade)**3
-        ctx.drawImage(buffer.canvas,0,0)
-        ctx.restore()
-      }
-      const hem=journeyEase((blend-.46)/.28)
-      draw.border?.(wide,scene,1-hem)
-      draw.border?.(near,scene,hem)
-      return
-    }
+    // Both directions sample the same live layers and fixed water landmark.
     if(dive || grove){
-      // Use the existing transition buffer. Never composite all three
-      // paintings at once. Reverse travel samples exactly the same path.
-      const reveal=spring?journeyEase((blend-.07)/.29):dive?journeyEase((blend-.14)/.29):fade
-      if(reveal<1){
-        draw(wide,scene,true)
-        buffer.drawImage(canvas,0,0)
-      }
-      if(dive && reveal>0){
-        if(fade>0){
-          draw(near,scene,true)
-          buffer.drawImage(canvas,0,0)
-        }
-        draw.passage(b,scene,spring?journeyEase((blend-.07)/.93):journeyEase((blend-.14)/.75))
-      }else if(grove && reveal>0)draw(near,scene,true)
+      draw(wide,scene,true)
+      buffer.drawImage(canvas,0,0)
+      if(fade>0)draw(near,scene,true)
+      const [x,y,max]=grove || b.water.entry
+      const move=journeyEase(blend/(grove?.74:.95))
+      const zoom=1+((max??1.62)-1)*move
+      const pan=(size,point,goal)=>Math.max(size*(1-zoom),Math.min(0,(goal-point)*move-point*(zoom-1)))
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
-      if(reveal<1){
-        const [x,y,max]=grove || b.water.entry
-        const move=journeyEase(blend/(grove?.74:.45))
-        const zoom=1+((spring?1.83:max??2.36)-1)*move
-        // Clamp the focus pan to the painting bounds at every scale.
-        const pan=(size,point,goal)=>Math.max(size*(1-zoom),Math.min(0,(goal-point)*move-point*(zoom-1)))
-        ctx.translate(pan(800,x,400),pan(450,y,grove?182:190))
-        ctx.scale(zoom,zoom)
-        ctx.globalAlpha=1-reveal
-        ctx.drawImage(buffer.canvas,0,0,800,450)
-      }else if(spring&&fade>0){
-        // Align the live Spring image by its painted waterline. The submerged
-        // half rises into view first, while the distant shores dissolve.
-        const line=b.anchor[1]
-        const surface=line+(455-line)*(1-fade)
-        const top=surface-line
-        const unit=canvas.height/450
-        // Translate the shore without stretching trees. Feather its leading
-        // edge into the approach until it reaches the top of the screen.
-        const feather=Math.min(54,top*3)
-        const shore=journeyEase((fade-.21)/.79)
-        if(shore>0){
-          for(let i=0;i<12;i++){
-            const h=feather/12,y=i*h
-            ctx.globalAlpha=shore*journeyEase((i+.5)/12)
-            ctx.drawImage(buffer.canvas,0,y*unit,canvas.width,h*unit,0,top+y,800,h)
-          }
-          ctx.globalAlpha=shore
-          ctx.drawImage(buffer.canvas,0,feather*unit,canvas.width,(line-feather)*unit,
-            0,top+feather,800,line-feather)
-        }
-        ctx.globalAlpha=1
-        ctx.drawImage(buffer.canvas,0,line*unit,canvas.width,canvas.height-line*unit,
-          0,surface,800,450-line)
-      }else if(fade>0){
-        const scale=1+.095*(1-fade)
-        ctx.globalAlpha=fade
-        ctx.translate(400,225)
-        ctx.scale(scale,scale)
-        ctx.drawImage(buffer.canvas,-400,-225+(b.water.marine?-16:16)*(1-fade),800,450)
-      }
+      ctx.translate(pan(800,x,400),pan(450,y,grove?182:225))
+      ctx.scale(zoom,zoom)
+      ctx.globalAlpha=1-fade
+      ctx.drawImage(buffer.canvas,0,0,800,450)
       ctx.restore()
-      const hem=grove?fade:journeyEase((blend-.32)/.36)
-      draw.border?.(wide,scene,1-hem)
-      draw.border?.(near,scene,hem)
+      draw.border?.(wide,scene,1-fade)
+      draw.border?.(near,scene,fade)
       return
     }
     if(!interrupted)draw(wide,scene,true)

@@ -1,5 +1,28 @@
 # Future scope and backlog
 
+## 7E owner review and Claude dependencies
+
+Check rabbit spacing on reversals and offscreen exits, kits in the verge, fox readability through the closed gate at dusk, hillside scale, distant leverets and matching light across the panorama. Seed 5 at world second 3455 shows a clover family. At 128514.6 the fox tests a scent. Check changes between side and frontal artwork and the original digging pose.
+
+The paired hare courtship and boxing sheet stays in art/field/source.zip. Claude should supply a seasonal paired action with partner identities, synchronized phase, facing, shared ground anchor, contact spacing and entry/exit paths. No separate courtship timer was added. Homestead companions currently follow one track. Independent choices or persistent family identities need a planner contract. Gate investigation uses the 7D lane without a recorded scent target.
+
+## Remaining 7D follow-up
+
+- **Panorama:** cross-zone fox and rabbit interactions and dedicated juvenile deer art remain open. Review the original hillside group's ecological tracks separately if the older planner changes.
+- **Director:** recognize herd feeding, fox visits and hare families as holds only. A first attempt shifted pinned director scenarios and was reverted. It needs a probability-limited, tested pass.
+- **Everyday life:** review insect frequency separately from the 7E visibility changes. The inherited frozen-scene manual-resume test (test 47) remains failing on main and 7D.
+- **Owner TV review:** fox at the Homestead gate (sniff, second spot, retreat), rabbit retreat direction, staggered herd departures, hare pairs and families, finch and swallow variety.
+
+## 7C visual correction review
+
+On the TV, check the upper sky through overview zooms and side pans, Sanctuary ripple edges and the repaired school under the left light shafts. Check chimney puff origins and Grove bird brightness from shade into the clearing and at dusk.
+
+## Assignment 7C review
+
+Owner TV review remains open for both borderless pans, dives, opaque cloud edges, cabin foliage, wheel alignment, cloth, aquatic crossings and animal exits. Check the near palomino through the pivot. Keep the consolidated 7B list below. Add registered wheel faces, paddle drums and clean support plates if baked edges remain visible. Isolated pavilion occupants and a curtain matte would allow small gestures. Seated figures remain still. Spring uses a narrower channel pending a full root matte. Dedicated bee and juvenile rabbit cycles are still absent from this pass.
+
+Claude 7D owns herd decisions, predator and rabbit interactions and director awareness. Include the inherited frozen-scene manual-resume test in director review. 6D remains deferred.
+
 ## Assignment 7B review and outstanding artwork
 
 Check the near and distant pasture pivots, herd exits, hare readability, turtle passes in both directions and rooted kelp on the owner's display. Check the quiet stretches in both panorama halves as well as the overview. The ground cover is a procedural silhouette. All six moving marine cutouts now use offline pigment masks. Check the left and right stalks, crossing speeds, and the new close-up passes before commissioning replacements. Both need visual acceptance.

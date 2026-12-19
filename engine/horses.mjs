@@ -109,6 +109,19 @@ export function horseDetailSize(coat,span,turn){
   const height=coat==='bay'?171/250:coat==='chestnut'?190/250:109/171
   return span*(turn?height*64/51:1.17)
 }
+// The small quarter views are painted in darker gold than the pasture
+// sheet. Match their midtones once, retaining the alpha and hoof line.
+let lightPivot
+function palominoPivot(sheet){
+  if(lightPivot)return lightPivot
+  const tile=document.createElement('canvas')
+  tile.width=320
+  tile.height=64
+  const g=tile.getContext('2d')
+  g.filter='saturate(66%) brightness(120%)'
+  g.drawImage(sheet,0,128,320,64,0,0,320,64)
+  return lightPivot=tile
+}
 let pastureMasks
 export function paintHorses(c,art,s,near){
   const a=meadowHorses.sample(s.seed,s.seconds)
@@ -150,11 +163,12 @@ export function paintHorses(c,art,s,near){
 
     if(arc>0 || (!light && lower>0)){
       const row=light?2:coat==='bay'?0:1
-      const size=horseDetailSize(coat,span,arc>0)
-      const detail=(g,j)=>g.drawImage(art.details,j*64,row*64,64,64,-size/2,-size*62/64,size,size)
+      const size=light?scale*131*64/51:horseDetailSize(coat,span,arc>0)
+      const sheet=light?palominoPivot(art.details):art.details
+      const detail=(g,j)=>g.drawImage(sheet,j*64,light?0:row*64,64,64,-size/2,-size*62/64,size,size)
       // Ease through the registered profile before the narrower quarter
       // views. Only the frontal pose is mirrored across the midpoint.
-      const mix=arc>0?5*arc:lower
+      const mix=arc>0?Math.min(5,5.25*arc):lower
       if(mix<1){
         const [sx,sy,sw,sh]=horseCells[coat][0][0]
         blendPoses(c,mix,2,(g,j)=>{
@@ -163,7 +177,13 @@ export function paintHorses(c,art,s,near){
         })
       }else{
         const frame=arc>0?mix-1:5.5+.5*Math.sin(beat*1.15)
-        blendPoses(c,frame,7,detail)
+        if(light && frame===4){
+          // Hold the frontal stance while handing off the heading.
+          blendPoses(c,Math.min(1,.5+Math.abs(pivot-.5)*8),2,(g,j)=>{
+            if(!j)g.scale(-1,1)
+            detail(g,4)
+          })
+        }else blendPoses(c,frame,light?5:7,detail)
       }
       c.restore()
       return

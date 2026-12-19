@@ -9,8 +9,8 @@ import {dragonflyPose,paintDragonfly} from '../animals/dragonfly.mjs'
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 export const poolLife={}
 for(const [id,salt,interval,chance,min,span] of [
-  ['frog',1723,107,.72,11,24],['dragonfly',8321,78,.8,9,5],
-  ['butterfly',961,94,.76,10,7],['deer',2999,277,.42,8,5]
+  ['frog',1723,107,.72,11,24],['dragonfly',8321,65,.88,9,5],
+  ['butterfly',961,79,.86,10,7],['deer',2999,277,.42,8,5]
 ]){
   poolLife[id]=excursionEngine({
     salt,interval,
@@ -66,7 +66,7 @@ export function pondActors(image,seed,t,sheet,dragonfly){
     const edge=1-smooth(Math.min(b.u,1-b.u)/.24)
     const y=664-134*fly+fly*16*Math.sin(t*4.4)+540*edge
     c.globalAlpha=.85
-    butterfly(c,image,x,y,21,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
+    butterfly(c,image,x,y,23,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
   }
   const a=poolLife.dragonfly.sample(seed,t)
   if(a)actors.dragonfly=c=>paintDragonfly(c,dragonfly,dragonflyPose(a))

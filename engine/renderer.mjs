@@ -9,6 +9,7 @@ import {paintNight,driftingClouds} from './moonlight.mjs'
 import {groundPainter} from './ground.mjs'
 import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
+import {yardRabbits,gateStamp} from './field-animals.mjs'
 import {foxPainter} from '../art/fox/paint.mjs'
 import {songbirdPainter} from '../art/bird/paint.mjs'
 import {livingPainter} from './canopy.mjs'
@@ -69,7 +70,7 @@ export function renderer(canvas,art) {
       c.restore()
     }:null)
   })
-  const state={paintFox:foxPainter(art.fox),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
+  const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
     traceVerge:(c,scene)=>traces(c,scene,'homestead','verge')}
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
@@ -209,7 +210,7 @@ export function renderer(canvas,art) {
       hollow({...groveMotion(t,shelter,seed),scene,canopy:living[3],
         growth:climate?.history ? .84+.16*climate.history.sapling:1,
         decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{
-        owl:owlActor(art.owl,seed,t),
+        owl:owlActor(art.owl,seed,t,scene),
         ...groveActors(art.visitors,art.turn,seed,t,art.acorn),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
       }})
       ctx.restore()

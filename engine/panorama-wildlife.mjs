@@ -5,9 +5,7 @@
 // so distant animals are smooth reductions, never aliased atlas cells.
 import {panoramaActivity,maxAnimals} from './panorama-life.mjs'
 import {deerPainter} from '../art/doe/paint.mjs'
-import {drawFoxPose} from '../art/fox/paint.mjs'
-import {createHare} from '../study/hare.js'
-import {fieldHare} from './hare-painter.mjs'
+import {foxStamp,hareStamp} from './field-animals.mjs'
 import {horseCells,blendPoses,horseDetailSize} from './horses.mjs'
 
 const flightRows={swallow:0,crow:1,owl:2,hawk:3,sparrow:4,finch:5}
@@ -17,7 +15,7 @@ const tau=2*Math.PI
 export function panoramaWildlife(art){
   const cels=new Map()
   let budget=0,readability=1
-  let deer,hare
+  let deer
   // Reserve one build for each articulated species on its first visible
   // frame. Reuse its last complete pose under load. Simple atlas stamps
   // can draw directly without allocating another pair of canvases.
@@ -81,19 +79,6 @@ export function panoramaWildlife(art){
       g.fillRect(0,0,132,112)
     },0,'deer')
   }
-  function foxCel(frame,i){
-    return cel('fox'+frame+'-'+i,220,150,110,136,2,g=>
-      drawFoxPose(g,art.fox,{sign:1,frame,stride:i*tau/8,elapsed:0}),70,'fox')
-  }
-  function hareCel(kind,i){
-    return cel('hare'+kind+i,180,140,90,124,2,g=>{
-      hare??=createHare(art.sheet,fieldHare(art.forage))
-      g.scale(2,2)
-      const hop=kind==='hop'
-      hare(g,0,true,()=>0,{kind,x:0,y:0,direction:1,to:hop,phase:(i+.5)/7,
-        elapsed:kind==='graze'?[.5,1][i]:1,start:0,end:10,listen:-9})
-    },0,'hare')
-  }
   function horseCel(coat,gait,i){
     return cel('horse'+coat+gait+i,190,184,95,174,2,g=>{
       if(gait==='walk'){
@@ -126,7 +111,7 @@ export function panoramaWildlife(art){
       g.drawImage(art.flight,i*64,row*48,64,48,-32,-24,64,48))
   }
 
-  function ground(c,m){
+  function ground(c,m,scene){
     const {x,y,h,facing,pose}=m
     const haze=.91+.09*Math.min(1,Math.max(0,(y-130)/90))
     const alpha=m.alpha*haze
@@ -145,17 +130,13 @@ export function panoramaWildlife(art){
         break
       }
       case 'fox':{
-        const frame=moving?0:pose==='look'?1:pose==='graze'?3:2
-        const i=moving?((Math.floor(m.stride/(h*.6)*8)%8)+8)%8:0
-        put(c,foxCel(frame,i),x,y,120,h,facing,alpha)
+        const phase=(m.stride/(h*1.35))%1
+        foxStamp(c,art.fieldAnimals,scene,x,y,facing,h*readability,pose,phase,m.poseAge,m.turn,true)
         break
       }
       case 'hare':{
-        const cyc=m.stride/(h*1.5)
-        const v=moving?hareCel('hop',((Math.floor(cyc*7)%7)+7)%7):
-          pose==='graze'?hareCel('graze',Math.floor(performanceClock(c)*.9+m.stride)%2):
-          hareCel(m.turn>.3?'turn':pose==='look'?'listen':'rest',0)
-        put(c,v,x,y,86,h,facing,alpha)
+        const phase=(m.stride/(h*(pose==='run'?1.85:1.33)))%1
+        hareStamp(c,art.fieldAnimals,scene,x,y,facing,h*readability,pose,phase,clock+m.stride,m.turn,m.young,true)
         break
       }
       case 'horse':{
@@ -200,8 +181,8 @@ export function panoramaWildlife(art){
   }
   // Clip only the visitor. The original moving grass and terrain remain intact.
   const fringe=new Path2D('M-2 -3H2V0L1 -.04 .84 0 .72 -.11 .68 0 .5 -.04 .44 -.13 .4 0 .23 -.05 .16 -.12 .1 0 0 -.04 -.14 0 -.21 -.1 -.25 0 -.4 -.03 -.46 -.15 -.5 0 -.7 -.07 -.8 0 -1 -.05 -2 0Z')
-  function rooted(c,m){
-    if(!m.grass && m.cover===1)return ground(c,m)
+  function rooted(c,m,scene){
+    if(!m.grass && m.cover===1)return ground(c,m,scene)
     const h=m.h*readability,base=m.y-h*((m.grass?.06:0)+1.5*(1-m.cover))
     c.save()
     c.translate(m.x,base)
@@ -209,7 +190,7 @@ export function panoramaWildlife(art){
     c.clip(fringe)
     c.scale(1/h,1/h)
     c.translate(-m.x,-base)
-    ground(c,m)
+    ground(c,m,scene)
     c.restore()
   }
   function ring(c,x,y,h,q,alpha){
@@ -296,7 +277,7 @@ export function panoramaWildlife(art){
     for(const a of active){
       const party=(a.start*13|0)&1?'finch':'sparrow'
       for(const m of a.members){
-        if((m.species==='deer'||m.species==='fox'||m.species==='hare')&&!ready.has(m.species))pending.add(m.species)
+        if(m.species==='deer'&&!ready.has('deer'))pending.add('deer')
         const layer=m.airborne?flying:landed
         layer.push([m,party])
       }
@@ -304,7 +285,7 @@ export function panoramaWildlife(art){
     landed.sort((a,b)=>a[0].y-b[0].y)
     flying.sort((a,b)=>a[0].y-b[0].y)
     let drawn=0
-    for(const [m] of landed)if(drawn++<maxAnimals)rooted(c,m)
+    for(const [m] of landed)if(drawn++<maxAnimals)rooted(c,m,s)
     for(const [m,party] of flying)if(drawn++<maxAnimals)air(c,m,party)
   }
 }

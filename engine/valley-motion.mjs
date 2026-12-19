@@ -1,10 +1,11 @@
-import {mistBrush} from './canopy.mjs'
+import {mistBrush,crownAtlas} from './canopy.mjs'
 // Coordinates in the uncropped painting. Use small masks to move only
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
 const valleyDetails={
   panorama:{
     smoke:[[880,171],[845,184],[927,232]],
-    leaves:[[359,282,24,16],[540,285,26,19],[745,74,24,14],[1216,347,22,25]],
+    leaves:[[327,277,15],[345,255,16],[365,267,17],[392,275,13],
+      [480,283,16],[503,264,18],[528,251,16],[553,272,18],[571,283,13],[745,74,14],[1216,347,16]],
     sky:[268,59,180,26],
     windows:[[1028,117],[1044,106],[1053,96],[1065,119],[1079,122],[847,199],[865,201],[891,198],[917,193],[883,250],[905,254],[1004,194],[1061,199]],
     reflections:[[961,228,12],[1039,281,16],[1094,307,19]]
@@ -44,11 +45,25 @@ function valleyGlow(c,x,y,w,h,color,alpha){
 export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
   const {smoke,leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
+  if(place==='panorama'){
+    cabinLeaves??=crownAtlas(image,leaves,{bare:0,bud:0,gold:0},width,450).atlas
+    for(let i=0;i<leaves.length;i++){
+      const [x,y,r]=leaves[i]
+      if(x+r<offset || x-r>offset+span)continue
+      const wave=t*1.46-x*.012+i*.61
+      c.save()
+      c.translate(x,y+r)
+      c.rotate((.026+.052*front.gust(x)+.026*front.strength)*(Math.sin(wave)+.32*Math.sin(2.7*wave+i)))
+      c.drawImage(cabinLeaves,i*128,0,128,128,-r,-2*r,r*2,r*2)
+      c.restore()
+    }
+  }
   function patch(x,y,w,h,dx,dy){
     c.drawImage(image,x*image.width/width,y*image.height/450,w*image.width/width,h*image.height/450,x+dx,y+dy,w,h)
   }
   for(const group of [leaves,cloth])for(const [x,y,w,h] of group){
     const isLeaf=group===leaves
+    if(isLeaf && place==='panorama')continue
     const pivot=isLeaf?y+h:y
     const sway=(.16+.6*front.gust(x)+front.strength)*Math.sin(t*1.82+x)*.044
     c.save()
@@ -62,20 +77,16 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
   const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
-  if(place==='tournament'){
-    // Rotate only the recessed spokes inside the painted iron rim.
+  if(place==='panorama' && offset<260){
     c.save()
-    c.scale(800/image.width,450/image.height)
-    c.translate(360,471)
-    c.scale(13,17)
-    c.beginPath()
-    c.arc(0,0,1,0,2*Math.PI)
-    c.clip()
-    c.rotate(angle)
-    c.drawImage(image,347,454,26,34,-1,-1,2,2)
+    c.scale(width/image.width,450/image.height)
+    smallWheel(c,image,angle,393,381,8,12,6)
     c.restore()
+  }
+  if(place==='tournament'){
     c.save()
     c.scale(800/image.width,450/image.height)
+    smallWheel(c,image,angle,360,471,16,21,-10)
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -105,12 +116,15 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.save()
     c.translate(x,y)
     c.scale(size,size)
-    for(let j=0;j<6;j++){
-      const u=(t*.15+j/6+x*.37)%1
-      const drift=u*u*(7+front.strength*14+front.gust(x)*7+front.direction*12)+u*2*Math.sin(t*.66+x-u*3)
-      const h=5+u*17
-      c.globalAlpha=.61*fire*Math.min(1,u*9)*(1-u)**1.18
-      c.drawImage(plumeImage,drift-h*.48+u*Math.sin(t+x+u*4),-u*29-h*.87,h,h)
+    // Separate breaths rise vertically at the chimney before catching wind.
+    const breeze=front.direction*(3+front.strength*6+front.gust(x)*3)
+    for(let j=0;j<5;j++){
+      const u=(t*(.135+.013*Math.sin(x))+j/5+x*.37)%1
+      const phase=x+j*2.4
+      const drift=u*u*breeze+u*1.5*Math.sin(t*.84+phase)
+      const h=(4+u*14)*(1+.12*Math.sin(phase))
+      c.globalAlpha=.48*fire*Math.min(1,u*14)*(1-u)**1.45
+      c.drawImage(plumeImage,drift-h*.5,-u*33-h*.8,h,h)
     }
     c.restore()
   }
@@ -209,6 +223,43 @@ function turnSails(c,image,t,front){
 
 // Golden Valley native pixels. Only timber from the unobstructed upper
 // half supplies the turning wheel. The bearing, pier and rear wall stay put.
+let cabinLeaves
+// Project transverse paddles from the same angular position as the face.
+// The far half is hidden behind the rim.
+function paddles(c,angle,x,y,rx,ry,depth,count){
+  c.save()
+  c.translate(x,y)
+  c.beginPath()
+  c.ellipse(0,0,rx,ry,0,0,Math.PI*2)
+  c.ellipse(depth,0,rx,ry,0,0,Math.PI*2,true)
+  c.clip('evenodd')
+  // Conceal the fixed rungs on the exposed side only.
+  c.fillStyle='#211711'
+  c.fillRect(0,-ry,Math.sign(depth)*(rx+Math.abs(depth)),2*ry)
+  for(let i=0;i<count;i++){
+    const a=angle+2*Math.PI*i/count
+    if(Math.cos(a)*depth<0)continue
+    const u=rx*Math.cos(a),v=ry*Math.sin(a)
+    c.fillStyle='#291b10'
+    c.fillRect(Math.min(u,u+depth),v-ry*.065,Math.abs(depth),ry*.13)
+    c.fillStyle='#b68a53'
+    c.fillRect(Math.min(u,u+depth),v-ry*.052,Math.abs(depth),ry*.035)
+  }
+  c.restore()
+}
+function smallWheel(c,image,angle,x,y,rx,ry,depth){
+  paddles(c,angle,x,y,rx,ry,depth,16)
+  c.save()
+  c.translate(x,y)
+  c.scale(rx,ry)
+  c.beginPath()
+  c.arc(0,0,1,0,2*Math.PI)
+  c.clip()
+  c.rotate(angle)
+  c.drawImage(image,x-rx,y-ry,2*rx,2*ry,-1,-1,2,2)
+  c.restore()
+  c.drawImage(image,x-2,y-2,4,4,x-2,y-2,4,4)
+}
 const wheelParts=new WeakMap()
 function paintedWheel(c,image,angle){
   let parts=wheelParts.get(image)
@@ -265,12 +316,16 @@ function paintedWheel(c,image,angle){
     parts={back:back.canvas,rim:rim.canvas}
     wheelParts.set(image,parts)
   }
+  paddles(c,angle,1446,533,50,66,26,12)
+  c.save()
+  c.translate(-5,0)
   c.drawImage(parts.back,1401,467,100,132)
   c.save()
   c.translate(1451,533)
   c.scale(50,66)
   c.rotate(angle)
   c.drawImage(parts.rim,-1,-1,2,2)
+  c.restore()
   c.restore()
   c.save()
   c.clip(new Path2D('M1410 598L1419 540L1434 540Q1427 525 1444 524Q1459 513 1461 539L1467 541L1470 590L1484 590L1490 565L1508 563V603H1410Z'))
@@ -440,7 +495,7 @@ function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
   }
   return (c,t,front,worldX)=>{
     const gust=front.gust(worldX)
-    const power=Math.min(1,.48+.28*front.strength+.32*gust)
+    const power=Math.min(1,(hanging?.42:.64)+.26*front.strength+.36*gust)
     const rate=(rooted?1.36:hanging?1.85:4.4)+.26*Math.sin(phase)
     const pose=(phase+t*rate+.45*gust+.23*Math.sin(t*.83+phase)+.12*Math.sin(t*1.7-worldX*.013))*6/Math.PI
     const i=Math.floor(pose),f=pose-i

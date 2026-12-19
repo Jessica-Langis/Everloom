@@ -153,7 +153,7 @@ function waterPlant(art,[sheet,x,y,w,h,flex],surface,marine){
   const reach=flex*(blade?1.4:1)*(1-.45*(y-surface)/(450-surface))
   return (c,t,current)=>{
     const phase=x*.14+y*.17
-    const sway=reach*(current+.38*Math.sin((marine?.72+.24*Math.sin(phase):.89)*t+phase))
+    const sway=reach*(marine?1.46:1.22)*(current+.38*Math.sin((marine?.72+.24*Math.sin(phase):.89)*t+phase))
     // Left and right leaf tips move independently, sharing one rooted base.
     const split=sheet==='springReeds'||sheet==='springRushes'||sheet==='reefGrass'
     const sections=split?2:1
@@ -218,7 +218,8 @@ function springCurrent(c,bed,surface){
     }
     if(light>.002){
       c.globalCompositeOperation='screen'
-      c.globalAlpha=light*(.136+.047*Math.sin(t*1.31+.58*Math.sin(t*.74))+.033*Math.sin(t*2.19)+.019*Math.sin(t*3.86))
+      c.globalAlpha=light*(.19+.074*Math.sin(t*1.31+.58*Math.sin(t*.74))+.033*Math.sin(t*2.19)+.019*Math.sin(t*3.86))
+      c.translate(3*Math.sin(t*.63),2*Math.cos(t*.81))
       c.fillStyle=tunnel
       c.fillRect(584,252,54,54)
     }
@@ -226,13 +227,33 @@ function springCurrent(c,bed,surface){
   }
 }
 
+// Small fixed school below the left sunbeams. Sample clear water just
+// beneath each silhouette, keeping the vertical light shafts registered.
+function sanctuaryRepair(bed){
+  const tile=document.createElement('canvas')
+  tile.width=224
+  tile.height=64
+  const g=tile.getContext('2d')
+  g.filter='blur(2px)'
+  g.fillStyle='#fff'
+  for(const [x,y,w,h] of [[510,332,19,7],[551,305,27,11],[556,326,30,10],
+    [602,319,35,13],[650,335,22,9]]){
+    g.beginPath()
+    g.ellipse(x-466,y-284,w,h,.14,0,Math.PI*2)
+    g.fill()
+  }
+  g.filter='none'
+  g.globalCompositeOperation='source-in'
+  g.drawImage(bed,466,333,224,64,0,0,224,64)
+  return tile
+}
+
 export function aquaticPainter(c,art,water,view){
   const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
   const bed=art[view.art]
+  const repair=marine?sanctuaryRepair(bed):null
   const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
   const foliage=plants.map(p=>waterPlant(art,p,surface,marine))
-  const distant=plants.findIndex(p=>p[0]==='kelpTip')
-  const turtle=schools.findIndex(p=>p.sheet==='turtle')
   // Restore only the painted stems over the channel, leaving open water
   // between individual leaves. Keep this pass registered with the bed.
   const stems=marine?[[62,75,162,150],[650,68,98,148]].map(([x,y,w,h])=>{
@@ -276,14 +297,37 @@ export function aquaticPainter(c,art,water,view){
     c.scale(scale,scale)
     c.translate(-400,-225)
     c.drawImage(bed,0,0,800,450)
+    if(repair)c.drawImage(repair,466*800/bed.width,284*450/bed.height,224*800/bed.width,64*450/bed.height)
     c.save()
     c.globalAlpha=.4+.6*light
     water(c,t,'submerged',null,waterMarks)
     c.restore()
     const wavePhase=t*(2*Math.PI*2/5.4)
     if(current)current(t,light,wavePhase)
+    if(marine && light>.002){
+      // Light travels across fixed pigment. Each crest fades before it
+      // wraps, with a separate glint carried along its curved path.
+      c.save()
+      c.globalCompositeOperation='screen'
+      for(let i=0;i<17;i++){
+        const u=(t*(.082+.018*Math.sin(i*7))+i*.618034)%1
+        const phase=t*(.78+.23*Math.cos(i))+i*13
+        const x=243+(i*137%314)+48*(u-.5)+flow*3
+        const y=33+(i*19%36)+u*25+2*Math.sin(phase)
+        const w=37+12*Math.sin(phase*.6)
+        c.globalAlpha=light*(.18+.09*Math.cos(phase))*Math.sin(Math.PI*u)**2
+        c.drawImage(art.caustic,x-w,y-5,w*2,9+3*Math.cos(phase))
+        c.globalAlpha*=.82+.17*Math.sin(phase*2)
+        c.drawImage(art.caustic,x-w*.43+14*Math.sin(phase),y+1,w*.86,4)
+      }
+      c.restore()
+    }
     for(const [sheet,x,y,w,h] of pads){
-      c.drawImage(art[sheet],x+flow,y+.72*Math.sin(t*.83+x),w,h)
+      c.save()
+      c.translate(x+w/2+flow*1.5,y+h/2+1.13*Math.sin(t*.83+x))
+      c.rotate(.019*Math.sin(t*1.07+x+flow))
+      c.drawImage(art[sheet],-w/2,-h/2,w,h)
+      c.restore()
     }
     if(shore){
       const actors=pondActors(art.pool,s.seed,t,art.frog,art.dragonfly)
@@ -300,11 +344,10 @@ export function aquaticPainter(c,art,water,view){
     c.save()
     c.clip(pool)
     for(let i=0;i<shoals.length;i++){
-      if(i===turtle && distant>=0)foliage[distant](c,t,flow)
       shoals[i](c,s,flow)
     }
     for(const patch of stems)c.drawImage(...patch)
-    for(let i=0;i<foliage.length;i++)if(i!==distant||turtle<0)foliage[i](c,t,flow)
+    for(let i=0;i<foliage.length;i++)foliage[i](c,t,flow)
 
     c.fillStyle=depths
     c.fillRect(0,surface,800,450-surface)
@@ -313,9 +356,9 @@ export function aquaticPainter(c,art,water,view){
       c.fillStyle=rays
       for(let i=0;i<shafts.length;i++){
         c.save()
-        const ripple=current?Math.sin(wavePhase+(130*i+38)*.034):0
-        c.globalAlpha=light*(.102+.041*Math.sin(t*.38+i)+.021*ripple)
-        c.translate(130*i+38+13*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
+        const ripple=(current||marine)?Math.sin(wavePhase+(130*i+38)*.034):0
+        c.globalAlpha=light*(.137+.063*Math.sin(t*.38+i)+.021*ripple)
+        c.translate(130*i+38+18*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
         c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
         c.fill(shafts[i])
         c.restore()
@@ -323,13 +366,13 @@ export function aquaticPainter(c,art,water,view){
       for(const [mask,x,marks] of caustics){
         c.save()
         c.clip(mask)
-        c.globalAlpha=.23*light
-        marks[0][1]=x+flow*6
+        c.globalAlpha=.32*light
+        marks[0][1]=x+flow*9
         water(c,t*.72,'submerged',null,marks)
         const [[,cx,cy,w,h]]=marks
         for(let j=0;j<2;j++){
           const phase=t*.39+x+j*2.7
-          c.globalAlpha=light*(.10+.06*Math.sin(phase))
+          c.globalAlpha=light*(.14+.079*Math.sin(phase))
           c.drawImage(art.caustic,cx+w*(j*.35-.56+.09*Math.sin(phase)),
             cy-h*(.76+.18*Math.cos(phase)),w*(.82+.09*Math.cos(phase)),h*(1.54+.15*Math.sin(phase)))
         }

@@ -26,11 +26,11 @@ export const hillHerd=excursionEngine({
   pose(a,u){
     const travel=u*(a.end-a.start)*a.speed
     const herd=[]
-    for(const m of a.members){
+    for(const [index,m] of a.members.entries()){
       const d=travel-m.lag
       if(d<0 || d>640)continue
       const {x,y}=herdGround(a.sign,d,m)
-      herd.push({x,y,size:m.size,distance:(d+3*Math.sin(m.phase+d/37))/m.size+10})
+      herd.push({index,x,y,size:m.size,distance:(d+3*Math.sin(m.phase+d/37))/m.size+10})
     }
     return {herd:herd.sort((a,b)=>a.y-b.y)}
   }
@@ -83,10 +83,13 @@ export function herdPainter(atlas){
     c.scale(1/2.4,1/2.4)
     c.clip(clearing)
     c.imageSmoothingEnabled=true
-    for(const {x,y,size,distance} of passage.herd){
+    for(const {index,x,y,size,distance} of passage.herd){
+      // Preserve the legacy plan for tracks. Use stable identities so a
+      // fifth member never appears when a leader exits the clearing.
+      if(index>=4)continue
       c.save()
       c.translate(x,y)
-      c.scale(passage.sign*size,size)
+      c.scale(passage.sign*size*1.2,size*1.2)
       c.drawImage(strideFrame(distance),-55,-104,132,112)
       c.restore()
     }

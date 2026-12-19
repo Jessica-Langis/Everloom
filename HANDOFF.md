@@ -1,3 +1,46 @@
+# Assignment 7E — Field wildlife
+
+Based on main 5fb7059 with 7D. Review branch codex/assignment-7e. No merge or deployment.
+
+- The 96-pose atlas in art/field replaces the primary rabbit, hare and fox stamps. See art/field/README.md for the source archive, frame map and offline preparation. The original digging paw and gate and verge occlusion remain. Color adjustments affect individual stamps only.
+- Homestead uses the existing hareLife rabbit track. A deterministic presentation choice per 330-second block gives a single adult, adult pair, adult with one kit or adult with two kits. Companions sample that same plan independently through the last landing. They do not add simulated residents or new visits. The rounder wild rabbit sheet supplies kit poses at reduced scale. The dedicated leveret sheet follows the panorama young flag.
+- Gate frames 2 and 3 both lower the head to investigate. Gate visits remain independent of rabbit presence. The separate cabin hillside painter enlarges deer 20% about their footing and displays the first four stable identities from the older 3–6 animal plan. The 7D planner, its four-deer limit and 48-animal panorama cap are unchanged. Butterfly size, dragonfly wing visibility and firefly size received small local adjustments.
+- Syntax checks and 34 focused wildlife checks passed. Offline Chromium exercised family poses, alarm and sprint, fox scent, panorama hares, leverets, foxes and deer, and Kingdom startup. All 79 previous embedded assets matched main. The added WebP matches the extracted file. Page and service worker digest c91a68e08efcf832e9ab149eee4fb042cd3586db3499f8df7e13c595290bb358. Owner TV acceptance remains open.
+
+# Assignment 7D — Wildlife behavior
+
+Based on main 54e204d including 7C. Branch `claude/assignment-7d`. No merge or deployment. Planner changes only; no artwork, painter, camera, renderer, lighting, UI, save or ecology change. All embedded image sources are untouched.
+
+- **Homestead fox** (`art/fox/visit.mjs`): visits now vary. Most reach the gate, go alert and sniff. Some then explore a second spot along the fence, some hesitate, withdraw and return to the first scent, some simply pass. Entry and exit stay behind the post ends and the painter's fence-gap clip, so the fox cannot cross the fence. Appearance chance, dusk and night gating and the from/to contract used by continuity are unchanged. Fox visits are independent of rabbits.
+- **Homestead rabbit** (`engine/hare-life.mjs`): the alarm now triggers as the fox approaches (lane 175–285) and an exposed rabbit retreats to the best cover on the side away from the fox, falling back to the old choice only when no such site exists. No pursuit or hunt.
+- **Panorama herds** (`engine/panorama-life.mjs`, shared by Western, Eastern and Whole Tapestry, so positions agree across overlapping views): deer groups of 1, 2, 3 or 4; members start and finish each move on their own clocks (a waiting member stands alert, an early arrival grazes); one sentinel deer looks up more often; each member has its own graze/look rhythm; second grazing stops are likelier for groups of three or more, so groups travel, graze and resume; juveniles keep closer behind an adult. Every member still completes its departure beyond cover (tested).
+- **Hares** in the panorama: solitary 60%, pairs 27%, families of three 13% with juveniles at the existing .68 scale. Foxes in the panorama pause at a second stop more often.
+- **Everyday wildlife**: finch parties gain 8 points of chance (second flight type 8) with occasional singles or pairs; swallow parties may be singles. Daylight, weather and season gates and protected areas are unchanged.
+
+Tests: 138 Node tests, 137 pass. The one failure, "manual selection holds indefinitely and resumed visits cover all depths", is the inherited frozen-scene manual-resume failure, identical on main. New tests cover fox variety and lane bounds, rabbit retreat direction, herd sizes, stagger, juveniles, sentinels and departures. One fixture moved: the `encounterAt('homestead',1,…)` expiry probe went from 38149 to 38152 because the longer fox investigation is still in progress at 38149. The assertion (`bonus === 0` once the encounter has ended) is unchanged. The 48-animal bound test forced the largest groups down to four deer and three hares. No browser checks were run for 7D.
+
+Package: `python3 engine/build.py` output index.html SHA-256 2f4dfa237cf679f5cb0382d6db0db9bd630e9a3d20d2d0734329ab581db31815 (30210778 bytes). sw.js carries that digest (sw.js file SHA-256 f853160ae1f624fdb8d615ef442a34205a07213ef3beea11c4a4aaa2e080d2a1). Owner visual acceptance pending.
+
+Deferred: director awareness for herd and fox/rabbit events (a lingering hook changed pinned director scenarios, so it needs its own pass), butterfly/dragonfly/insect activity, Homestead rabbit pairs and families, panorama fox/rabbit interaction.
+
+# 7C visual corrections
+
+Based on main 45f9c7a. The moving opaque banks previously covered the sky feather. All three panorama views now composite them beneath one color-matched join that tapers above the skyline. Sanctuary uses traveling caustic highlights and ray movement over fixed artwork. A small feathered water sample covers the painted school below the former strip effect. Chimney puffs rise before drifting. Grove chickadee, kingfisher and owl use local canopy and weather color adjustments before the night wash.
+
+Changed modules passed syntax checks. Offline Chromium sampled all three panorama views and both directions between each pair with borders on and off, plus Sanctuary, Grove birds and mill views. All 79 embedded images match main. Package and worker SHA-256 match at 05a2aa29460320b2d02dc75c948b0d599fa9dc84b822228b44a57d93a17718ca. Owner acceptance pending.
+
+# Assignment 7C — Immersion and presentation
+
+Based on main 8bf4956 including 7B. Review branch codex/assignment-7c only. No merge or deployment.
+
+- Both dives now follow the live land dissolve in reverse on ascent. The old approach plates remain packaged. Equal-width pans keep an exact 800-unit span so rounding cannot briefly activate the overview margins. Opaque sky banks and cabin crowns use bounded crops of the original panorama.
+- The mills use projected paddles and fixed bearings. Check the Kingdom right wheel, Tournament left wheel and the tiny Western bridge wheel for residual baked edges. Check the bridge currents, Spring central channel, Sanctuary kelp over the turtle and surface refraction. The palomino uses a lighter five-cell frontal pivot. There is no isolated rear sequence.
+- Larger hill groups are daytime visitors. The second feeding point stays inside the route. Smaller finch flocks leave capacity for deer and bird pairs. No new simulation, director code, save format or dependencies. Previous and Next wrap. Keyboard controls retain the existing order. Titles and named buttons are gone.
+
+Syntax checks passed. Offline Chromium rendered all ten destinations and sampled the pan and both dives in both directions with borders off. All 79 embedded images match main. Module inclusion, WebP lengths and service worker digest verified. SHA-256 e1da024af57cb7560f79a3767f4f769990698596ad7f1308afac56d4e9b3aad9.
+
+All 14 focused panorama and encounter checks passed after tuning. The inherited frozen-scene manual-resume check still reaches nine of ten destinations on both main and 7C. The long unattended test was stopped. Owner visual acceptance remains open. See BACKLOG.md for art and 7D follow-up.
+
 # Assignment 7B — Wildlife animation and living habitats
 
 Branch `codex/assignment-7b` starts at `08d3cd5`, the checked main head containing 7A and `a5351ea`. No merge or deployment. The repository supplied all artwork. Both external archives exceeded the transfer limit. See BACKLOG.md for the prioritized artwork list.

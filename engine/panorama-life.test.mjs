@@ -181,3 +181,31 @@ test('flights enter beyond the frame or under a bank at full scale',()=>{
     }
   }
 })
+
+test('7D: herds vary in size, stagger their moves and every member departs',()=>{
+  const sizes=new Set(),hareSizes=new Set()
+  let staggered=0,young=0,sentinels=0
+  for(const {life,kind} of panoramaLife){
+    if(kind!=='ground')continue
+    for(let b=0;b<1200;b++){
+      const plan=life.plan(11,b)
+      for(const a of plan){
+        if(a.hidden)continue
+        if(a.species==='deer')sizes.add(a.flock)
+        if(a.species==='hare')hareSizes.add(a.flock)
+        if(a.species==='deer' && a.stagger>0 && a.kind==='move')staggered++
+        young+=a.members.some(m=>m.young)?1:0
+        sentinels+=a.members.some(m=>m.sentinel)?1:0
+      }
+      // The last movement ends with every member out of cover.
+      const last=plan.filter(a=>!a.hidden).at(-1)
+      if(last?.kind==='move' && last.species==='deer'){
+        const end=life.sample(11,last.end-.001)
+        assert.ok(!end || end.members.every(m=>m.cover<.35),'a herd member is still exposed at the end')
+      }
+    }
+  }
+  assert.ok([...sizes].includes(1) && Math.max(...sizes)>=4)
+  assert.ok(hareSizes.has(1) && hareSizes.has(2) && hareSizes.has(3))
+  assert.ok(staggered>20 && young>20 && sentinels>20)
+})

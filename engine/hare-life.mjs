@@ -47,12 +47,19 @@ function planHare(ctx){
         (.1+hunger*b.food+curiosity*random()+(1-safety+rain)*b.cover)]))
     if(exits.includes(site)){travel(move());continue}
     const fox=site.x<360 && gateFox.sample(seed,ctx.time)
-    if(fox && fox.x>190 && fox.x<263 && last!=='alarm'){
+    // The fox is heard and scented as it nears the gate, before it is seen.
+    if(fox && fox.x>175 && fox.x<285 && last!=='alarm'){
       ctx.add({kind:'listen',site,direction,listen:2,tempo:1,alarm:true,
         needs:{hunger,energy,curiosity,alertness:1,safety:0}},2.6)
       alertness=1
       last='alarm'
-      if(site.cover<.7)travel(nearby().reduce((a,b)=>a.cover>b.cover?a:b),true)
+      // Retreat to the best cover on the far side from the fox.
+      if(site.cover<.7){
+        const away=Math.sign(site.x-fox.x)||-fox.sign
+        const refuge=nearby().filter(b=>Math.sign(b.x-site.x)===away)
+        const pool=refuge.length?refuge:nearby()
+        travel(pool.reduce((a,b)=>a.cover>b.cover?a:b),true)
+      }
       continue
     }
     const choices=[

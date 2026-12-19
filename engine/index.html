@@ -19,29 +19,19 @@ nav:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:2px;ali
 output{flex-basis:100%}output:empty{display:none}
 button:focus-visible,select:focus-visible{outline:2px solid #e5d1a2}
 nav{padding:8px 12px;box-shadow:0 6px 28px #06100855}
-#places,#preferences{flex-basis:100%;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+#preferences{flex-basis:100%;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
 #preferences[hidden]{display:none}
-#places{border-bottom:1px solid #bfa87555;padding-bottom:6px;margin-bottom:4px}
 #preferences{border-top:1px solid #bfa87555;padding-top:8px;margin-top:4px}
 select{font:inherit;background:#182c24;color:inherit;border:1px solid #aa9266;border-radius:4px;padding:5px}
 svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:none;stroke:#d6bb86;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#caption{pointer-events:none;position:fixed;bottom:11%;color:#fff2cd;text-shadow:0 2px 7px #102116,0 0 18px #000;font-size:clamp(18px,2vw,38px);letter-spacing:.08em;opacity:0}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
-<div id="caption"></div>
 <nav hidden aria-label="Explore">
-<div id="places" role="group" aria-label="Destinations">
-<button data-view="0">Western Realm</button>
-<button data-view="1">Untamed Coast</button>
-<button data-view="2">Forgotten Homestead</button>
-<button data-view="3">Ancient Grove</button>
-<button data-view="4">Eastern Tapestry</button>
-<button data-view="5">Forgotten Kingdom</button>
-<button data-view="6">Castle &amp; Tournament Grounds</button>
-<button data-view="7">Whole tapestry</button>
-</div>
+<button id="previous">Previous</button>
 <button id="auto">Observe</button>
+<button id="next">Next</button>
+<button id="border" aria-pressed="true">Borders On</button>
 <button id="angle">Next framing</button>
 <button id="capture">Capture</button>
 <button id="full">Full screen</button>
@@ -51,8 +41,6 @@ svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:non
 <label>Observation <select id="style">
 <option>Contemplative</option><option>Balanced</option><option>Curious</option><option>Naturalist</option><option>Historian</option>
 </select></label>
-<button id="border" aria-pressed="true">Borders</button>
-<button id="titles" aria-pressed="false">Destination titles</button>
 <button id="sound" aria-pressed="false">Sound off</button>
 <button id="export">Save a copy</button>
 <output></output>

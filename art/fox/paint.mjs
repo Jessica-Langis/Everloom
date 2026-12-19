@@ -1,6 +1,6 @@
 import {gateFox} from './visit.mjs'
 
-export function foxPainter(sheet){
+export function foxPainter(sheet,paint){
   // Gate survey at 3 pixels per yard unit. The rails, posts and both
   // braces remain in the original painting, in front of the visitor.
   const gaps=new Path2D('M205 101L310 101L287 121L225 120Z M206 109L218 120H206Z M206 137L234 138L255 157H206Z M258 138H273L265 145Z M206 173H239L219 190H206Z M206 202H209L206 205Z M335 106V121H321Z M302 138H336V158H281Z M286 174H336V192H306Z M263 175L281 192H242Z M226 205L300 206L314 216H214Z M324 207H335V217Z M205 222L337 224V233H205Z')
@@ -12,7 +12,8 @@ export function foxPainter(sheet){
     c.scale(1/3,1/3)
     c.clip(gaps)
     c.translate((a.x-140)*3,201)
-    drawFoxPose(c,sheet,a)
+    if(paint)paint(c,sheet,scene,a)
+    else drawFoxPose(c,sheet,a)
     c.restore()
   }
 }

@@ -58,12 +58,35 @@ function paintedMargin(image,width,sky){
   const depth=Math.ceil(sky?fit.sky:fit.ground)
   const layer=document.createElement('canvas')
   layer.width=Math.ceil(width*1.5)
-  layer.height=Math.ceil((depth+20)*1.5)
+  const height=depth+(sky?74:20)
+  layer.height=Math.ceil(height*1.5)
   const g=layer.getContext('2d')
-  g.scale(layer.width/width,layer.height/(depth+20))
+  g.scale(layer.width/width,layer.height/height)
   if(sky){
     // Continuous upper sky from Golden Clouds Over Snowy Peaks.
-    g.drawImage(image,0,0,image.width,Math.round(image.width*(depth+20)/width),0,0,width,depth+20)
+    g.filter='saturate(78%) sepia(19%)'
+    g.drawImage(image,0,0,image.width,Math.round(image.width*height/width),0,0,width,height)
+    // Warm the lower sky and feather across open sky only. The western
+    // headland leaves more room than the high central oaks and east peaks.
+    const pixels=g.getImageData(0,0,layer.width,layer.height)
+    const rgba=pixels.data
+    for(let i=0;i<layer.width;i++){
+      const x=i*width/layer.width
+      const west=Math.max(0,Math.min(1,(540-x)/200))
+      const reach=17+west*43+3*Math.sin(x*.038)+2*Math.cos(x*.082)
+      for(let j=0;j<layer.height;j++){
+        const y=j*height/layer.height-depth
+        const p=4*(j*layer.width+i)
+        const u=Math.min(1,Math.max(0,(y-1)/reach))
+        const warmth=Math.max(0,Math.min(1,(y+102)/106))
+        rgba[p]+=24*warmth
+        rgba[p+1]+=6*warmth
+        rgba[p+2]-=13*warmth
+        rgba[p+3]*=1-u*u*(3-2*u)
+      }
+    }
+    g.putImageData(pixels,0,0)
+    return c=>c.drawImage(layer,0,-depth,width,height)
   }else{
     // Overlap differently sized samples with soft edges. No scene resampling
     // during playback. Source coordinates use a 960-wide composition survey.
@@ -100,12 +123,12 @@ function paintedMargin(image,width,sky){
     }
   }
   g.globalCompositeOperation='destination-in'
-  const join=g.createLinearGradient(0,sky?depth+20:0,0,sky?depth+1:20)
+  const join=g.createLinearGradient(0,0,0,20)
   join.addColorStop(0,'#0000')
   join.addColorStop(1,'#000')
   g.fillStyle=join
   g.fillRect(0,0,width,depth+20)
-  return (c)=>c.drawImage(layer,0,sky?-depth:430,width,depth+20)
+  return (c)=>c.drawImage(layer,0,430,width,height)
 }
 
 export function framePainter(c,art){
@@ -229,12 +252,47 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
 export function kingdomPainter(c,art,props,water,herd,details,traces){
   // Assignment 6C: sea, river, lake and falls across the whole panorama.
   const panWater=panoramaWater(art.panorama)
+  // Sample the opaque cloud banks once. Feather into the fixed ridgeline
+  // and pin the panorama ends. Each band moves on its own slow wind cycle.
+  const banks=[[12,0,379,82],[389,0,151,35],[804,0,515,24]]
+  function driftBanks(image,t,wind,offset,span){
+    for(const bank of banks){
+      const [x,y,w,h]=bank
+      if(x+w+12<offset||x-12>offset+span)continue
+      if(!bank.tile){
+        const tile=document.createElement('canvas')
+        const scale=image.height/450
+        tile.width=Math.round(w*scale)
+        tile.height=Math.round(h*scale)
+        const g=tile.getContext('2d')
+        g.drawImage(image,x*scale,y*scale,w*scale,h*scale,0,0,tile.width,tile.height)
+        g.globalCompositeOperation='destination-in'
+        const fade=g.createLinearGradient(0,0,0,tile.height)
+        fade.addColorStop(0,'#fff')
+        fade.addColorStop(.54,'#fff')
+        fade.addColorStop(1,'#fff0')
+        g.fillStyle=fade
+        g.fillRect(0,0,tile.width,tile.height)
+        const edge=g.createLinearGradient(0,0,tile.width,0)
+        edge.addColorStop(0,'#fff0')
+        edge.addColorStop(.09,'#fff')
+        edge.addColorStop(.91,'#fff')
+        edge.addColorStop(1,'#fff0')
+        g.fillStyle=edge
+        g.fillRect(0,0,tile.width,tile.height)
+        bank.tile=tile
+      }
+      const phase=t*(.041+h*.00051)+x
+      const dx=(4+h*.06)*Math.sin(phase+.28*wind)+1.2*Math.sin(t*.134+x)
+      c.drawImage(bank.tile,x+dx,y,w,h)
+    }
+  }
   let meadowPatch,skyMargin,groundMargin
   // Refract only narrow strips of the actual bridge reflection below each pier.
   // Water curtains, upstream pools, three arch openings and downstream
   // shallows. Leave the island, wader rock and bridge piers untouched.
   const riverMask=new Path2D('M300 110H341V164H300Z M665 136H692V174H665Z M163 243L234 234L220 260L206 269L249 285L312 290L350 305L435 300V289H461V302H478V289H496V315H529V290H554V315H584V292H607L600 309L556 320L590 327L625 339L681 347L669 358L732 352V373L664 372L657 393L508 389L522 370L493 359L468 347L400 337L352 328L254 309L210 281L178 267Z')
-  const ripples=[[437,318,41],[474,322,50],[488,327,67],[502,332,53],
+  const ripples=[[437,302,21],[480,304,15],[532,305,20],[586,303,13],[437,318,41],[474,322,50],[488,327,67],[502,332,53],
     [499,339,60],[528,344,52],[565,348,51],[581,354,62],[612,359,43]]
   function reflect(t,s){
     const image=art.kingdom
@@ -245,7 +303,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
         const dy=y+i*1.25
         c.globalAlpha=.42+.18*Math.sin(phase)
         c.drawImage(image,x*image.width/800,dy*image.height/450,w*image.width/800,2,
-          x+1.35*Math.sin(phase),dy+.45*Math.cos(phase),w,1)
+          x+2.15*Math.sin(phase),dy+.45*Math.cos(phase),w,1)
       }
       // Narrow broken echoes of sky and riverbank below the arches.
       const wave=t*1.32+x*.17
@@ -281,7 +339,8 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
   }
   // Short runs inside the painted banks, using the shared feathered atlas.
   const currents={
-    kingdom:[[220,237,188,247,4],[179,269,209,272,5],[199,273,248,281,4],
+    kingdom:[[437,297,454,306,5],[481,300,494,311,5],
+      [531,298,550,310,6],[587,301,600,307,4],[220,237,188,247,4],[179,269,209,272,5],[199,273,248,281,4],
       [231,280,286,284,4],[285,292,342,302,4],[357,309,421,311,5],[419,306,489,310,5],
       [481,324,550,332,6],[510,345,581,350,5],[563,358,644,362,5],
       [203,245,183,248,3],[198,266,217,268,4],[258,293,321,306,5],
@@ -290,7 +349,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       [419,339,509,351,7],[486,337,561,350,6],[531,351,594,359,5],
       [583,367,638,375,5],[646,359,672,363,4],[703,363,730,367,4],
       [501,317,529,320,3],[558,316,586,319,3]],
-    tournament:[[249,225,293,226,3],[155,243,192,244,3]],
+    tournament:[[168,238,193,242,4],[249,225,293,226,3],[155,243,192,244,3]],
     panorama:[[1037,281,1080,290,4],[1072,299,1120,306,5]]
   }
   function flowers(image,x,y,width,t,front,alpha){
@@ -329,10 +388,15 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     c.save()
     c.translate(-offset,0)
     c.drawImage(image,0,0,width,450)
-    if(fit){
+    // Keep the feathered join above the opaque moving banks at every
+    // zoom. The same overlap remains visible in both half views.
+    if(master){
+      driftBanks(image,t,front.strength,offset,span)
       skyMargin??=paintedMargin(art.westernSky,width,true)
-      groundMargin??=paintedMargin(image,width,false)
       skyMargin(c)
+    }
+    if(fit){
+      groundMargin??=paintedMargin(image,width,false)
       groundMargin(c)
     }
     if(place==='kingdom'){
@@ -350,7 +414,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     if(master)panWater(c,t,s,offset,fit?width:span)
     // Memory and ecology traces (6C), beneath animals and moving foliage.
     traces?.(c,s,views[v].id)
-    const runs=master && (span>800 || offset+span<1037)?undefined:currents[place]
+    const runs=currents[place]
     if(place==='kingdom'){
       c.save()
       c.clip(riverMask)
