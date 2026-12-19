@@ -1,4 +1,5 @@
 export const artwork={
+  "fieldAnimals": "../art/field/field.webp",
   "details": "../art/details/details.webp",
   "visiting": "../art/details/visiting.webp",
   "flight": "../art/flight/flight.webp",

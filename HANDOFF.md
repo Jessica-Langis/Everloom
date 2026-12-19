@@ -1,3 +1,12 @@
+# Assignment 7E — Field wildlife
+
+Based on main 5fb7059 with 7D. Review branch codex/assignment-7e. No merge or deployment.
+
+- The 96-pose atlas in art/field replaces the primary rabbit, hare and fox stamps. See art/field/README.md for the source archive, frame map and offline preparation. The original digging paw and gate and verge occlusion remain. Color adjustments affect individual stamps only.
+- Homestead uses the existing hareLife rabbit track. A deterministic presentation choice per 330-second block gives a single adult, adult pair, adult with one kit or adult with two kits. Companions sample that same plan independently through the last landing. They do not add simulated residents or new visits. The rounder wild rabbit sheet supplies kit poses at reduced scale. The dedicated leveret sheet follows the panorama young flag.
+- Gate frames 2 and 3 both lower the head to investigate. Gate visits remain independent of rabbit presence. The separate cabin hillside painter enlarges deer 20% about their footing and displays the first four stable identities from the older 3–6 animal plan. The 7D planner, its four-deer limit and 48-animal panorama cap are unchanged. Butterfly size, dragonfly wing visibility and firefly size received small local adjustments.
+- Syntax checks and 34 focused wildlife checks passed. Offline Chromium exercised family poses, alarm and sprint, fox scent, panorama hares, leverets, foxes and deer, and Kingdom startup. All 79 previous embedded assets matched main. The added WebP matches the extracted file. Page and service worker digest c91a68e08efcf832e9ab149eee4fb042cd3586db3499f8df7e13c595290bb358. Owner TV acceptance remains open.
+
 # Assignment 7D — Wildlife behavior
 
 Based on main 54e204d including 7C. Branch `claude/assignment-7d`. No merge or deployment. Planner changes only; no artwork, painter, camera, renderer, lighting, UI, save or ecology change. All embedded image sources are untouched.

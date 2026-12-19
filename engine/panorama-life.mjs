@@ -208,7 +208,7 @@ function groundPose(zone,a,u){
   const members=[]
   for(let i=0;i<a.members.length;i++){
     const m=a.members[i]
-    let turn=0,lower=0,s,pose='walk',facing,travel=0,lift=0,flap=0
+    let poseAge=elapsed,turn=0,lower=0,s,pose='walk',facing,travel=0,lift=0,flap=0
     if(a.kind==='move'){
       const dir=Math.sign(a.to-a.from)||1
       // Spacing is fixed against the arrival direction for the whole visit:
@@ -244,6 +244,7 @@ function groundPose(zone,a,u){
       s=a.at-a.sign*m.lag+drift
       facing=pivot>.5?a.outDir:a.inDir
       travel=Math.abs(reach)*(outward+back)
+      poseAge=Math.min(elapsed,elapsed+m.phase-k*seg)
       const r=hash(k,i,a.start|0)
       pose=step?(a.species==='hare'?'hop':'walk'):
         a.species==='heron'?(a.fish && r<.3?'strike':r<.7?'stand':'watch'):
@@ -281,7 +282,7 @@ function groundPose(zone,a,u){
     const height=a.H*(m.young?.68:1)*perspective(y)/perspective(zone.midY)
     // Keep each animal's gait phase independent of changes in lane depth.
     const stride=travel*height/(a.H*(m.young?.68:1))+m.phase*height
-    members.push({species:a.species,x:p.x,y,h:height,facing:(facing||1)*(p.dx||1),
+    members.push({species:a.species,young:m.young,poseAge,x:p.x,y,h:height,facing:(facing||1)*(p.dx||1),
       pose,coat:a.species==='horse'?(m.phase<20?'bay':'chestnut'):undefined,stride,alpha:1,cover,turn,lower,grass:Boolean(zone.grass),lift,flap})
   }
   return {members}

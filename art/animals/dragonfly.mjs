@@ -54,7 +54,7 @@ function dragonWings(c,atlas,p,near){
     c.translate(hind?-.9:.7,-1)
     c.rotate(angle)
     c.scale((near?1:.74)*(1-.22*p.wings*stroke*stroke),near?1:-.87)
-    c.globalAlpha=(near?1:.8)*(1-.25*p.wings)
+    c.globalAlpha=(near?1:.86)*(1-.17*p.wings)
     c.drawImage(atlas,0,hind?112:80,74,32,-72*scale,(hind?-7:-17)*scale,74*scale,32*scale)
     c.restore()
   }

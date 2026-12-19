@@ -70,7 +70,8 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       pool(t,gust(740))
       state.poolRings?.(ctx,state.conditions?.environment ? {...state.conditions,rain:state.conditions.environment.sites[2].rain}:state.conditions)
       state.paintLeaf?.(ctx,state.leaf)
-      if(state.visit!==null) hare(ctx,t,state.rig,shadowAt,state.visit)
+      if(state.paintRabbits)state.paintRabbits(ctx,state.conditions,shadowAt,hare)
+      else if(state.visit!==null) hare(ctx,t,state.rig,shadowAt,state.visit)
       state.paintMeadow?.(ctx,state.conditions,shadowAt)
       ctx.save()
       // Keep faint stray alpha above the tallest seed head off the walls.
