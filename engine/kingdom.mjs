@@ -57,12 +57,35 @@ function paintedMargin(image,width,sky){
   const depth=Math.ceil(sky?fit.sky:fit.ground)
   const layer=document.createElement('canvas')
   layer.width=Math.ceil(width*1.5)
-  layer.height=Math.ceil((depth+20)*1.5)
+  const height=depth+(sky?74:20)
+  layer.height=Math.ceil(height*1.5)
   const g=layer.getContext('2d')
-  g.scale(layer.width/width,layer.height/(depth+20))
+  g.scale(layer.width/width,layer.height/height)
   if(sky){
     // Continuous upper sky from Golden Clouds Over Snowy Peaks.
-    g.drawImage(image,0,0,image.width,Math.round(image.width*(depth+20)/width),0,0,width,depth+20)
+    g.filter='saturate(78%) sepia(19%)'
+    g.drawImage(image,0,0,image.width,Math.round(image.width*height/width),0,0,width,height)
+    // Warm the lower sky and feather across open sky only. The western
+    // headland leaves more room than the high central oaks and east peaks.
+    const pixels=g.getImageData(0,0,layer.width,layer.height)
+    const rgba=pixels.data
+    for(let i=0;i<layer.width;i++){
+      const x=i*width/layer.width
+      const west=Math.max(0,Math.min(1,(540-x)/200))
+      const reach=17+west*43+3*Math.sin(x*.038)+2*Math.cos(x*.082)
+      for(let j=0;j<layer.height;j++){
+        const y=j*height/layer.height-depth
+        const p=4*(j*layer.width+i)
+        const u=Math.min(1,Math.max(0,(y-1)/reach))
+        const warmth=Math.max(0,Math.min(1,(y+102)/106))
+        rgba[p]+=24*warmth
+        rgba[p+1]+=6*warmth
+        rgba[p+2]-=13*warmth
+        rgba[p+3]*=1-u*u*(3-2*u)
+      }
+    }
+    g.putImageData(pixels,0,0)
+    return c=>c.drawImage(layer,0,-depth,width,height)
   }else{
     // Overlap differently sized samples with soft edges. No scene resampling
     // during playback. Source coordinates use a 960-wide composition survey.
@@ -99,12 +122,12 @@ function paintedMargin(image,width,sky){
     }
   }
   g.globalCompositeOperation='destination-in'
-  const join=g.createLinearGradient(0,sky?depth+20:0,0,sky?depth+1:20)
+  const join=g.createLinearGradient(0,0,0,20)
   join.addColorStop(0,'#0000')
   join.addColorStop(1,'#000')
   g.fillStyle=join
   g.fillRect(0,0,width,depth+20)
-  return (c)=>c.drawImage(layer,0,sky?-depth:430,width,depth+20)
+  return (c)=>c.drawImage(layer,0,430,width,height)
 }
 
 export function framePainter(c,art){
@@ -364,10 +387,15 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     c.save()
     c.translate(-offset,0)
     c.drawImage(image,0,0,width,450)
-    if(fit){
+    // Keep the feathered join above the opaque moving banks at every
+    // zoom. The same overlap remains visible in both half views.
+    if(master){
+      driftBanks(image,t,front.strength,offset,span)
       skyMargin??=paintedMargin(art.westernSky,width,true)
-      groundMargin??=paintedMargin(image,width,false)
       skyMargin(c)
+    }
+    if(fit){
+      groundMargin??=paintedMargin(image,width,false)
       groundMargin(c)
     }
     if(place==='kingdom'){
@@ -381,7 +409,6 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       else c.drawImage(art.waderBank,1386,698)
       c.restore()
     }
-    if(master)driftBanks(image,t,front.strength,offset,span)
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
     if(master)panWater(c,t,s,offset,fit?width:span)
     // Memory and ecology traces (6C), beneath animals and moving foliage.

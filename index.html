@@ -910,7 +910,20 @@ const birdCells=[
   [80,92,68,132,43],[78,100,80,131,43],[89,97,82,137,36],
   [79,96,81,112,96],[46,104,93,80,56],[62,96,81,106,34],[88,108,93,133,58]
 ]
-function songbirdPainter(sheet,visitor=yardBird){
+// Grove survey coordinates. Broad light wells above the stream and pond
+// interrupt the dark oak canopy. The scene's night wash still follows.
+function groveBirdLight(c,scene,x,y){
+  if(!scene?.environment)return
+  const env=scene.environment,site=env.sites[3]
+  const day=1-(scene.sky?.shade??0)
+  const clearing=Math.exp(-(((x-488)/106)**2+((y-159)/127)**2))
+  const pond=Math.exp(-(((x-592)/172)**2+((y-280)/67)**2))
+  const sun=Math.min(1,clearing+.7*pond)*env.bright*day*(1-.5*site.cover)
+  const brightness=.58+.15*day+.17*sun-.07*site.rain
+  const warmth=.06+.09*day+.08*sun
+  c.filter='saturate('+(.69+.14*day+.09*sun)+') sepia('+warmth+') contrast('+(.88+.08*site.visibility)+') brightness('+brightness+')'
+}
+function songbirdPainter(sheet,visitor=yardBird,lighting){
   function drawLining(c,lining){
       for(let i=0;i<19;i++){
         c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
@@ -951,6 +964,7 @@ function songbirdPainter(sheet,visitor=yardBird){
       c.closePath()
       c.clip()
     }
+    lighting?.(c,scene,a.x,a.y)
     c.translate(a.x,a.y)
     if(a.left)c.scale(-1,1)
     const scale=.157*a.scale
@@ -4915,7 +4929,7 @@ function watchPond(c,image,p,attention){
   }
 }
 const talons={4:[90,118],5:[103,119],6:[101,121],7:[94,120],11:[83,118],12:[93,116]}
-function owlActor(image,seed,t){
+function owlActor(image,seed,t,scene){
   const p=duskOwl.sample(seed,t)
   if(!p)return
   // A real frog visit can draw a glance. Never start a second visit.
@@ -4933,6 +4947,7 @@ function owlActor(image,seed,t){
       c.fill()
       c.globalAlpha=1
     }
+    groveBirdLight(c,scene,p.x*800/1671,p.y*450/941)
     c.translate(p.x,p.y)
     c.scale(p.size,p.size)
     // Brief compression on landing and a forward lean before pushing off.
@@ -4986,7 +5001,7 @@ const groveChickadee=songbirdRoute('hollow','chickadee',9237,[
 ])
 const streamPass={coast:[127,263,12],grove:[549,296,17],kingdom:[385,324,11]}
 function smallVisitorPainter(art){
-  const chick=songbirdPainter(art.chickadee,groveChickadee)
+  const chick=songbirdPainter(art.chickadee,groveChickadee,groveBirdLight)
   const roots={
     homestead:new Path2D('M60 263L98 263L185 300L166 317L78 303Z'),
     grove:new Path2D('M206 238L290 251L320 281L253 278L210 263Z'),
@@ -5036,7 +5051,9 @@ function smallVisitorPainter(art){
       const dx=445+(405-x)*Math.tanh(2*p)/Math.tanh(2)
       const skim=Math.exp(-p*p*64)
       const frame=[1,2,3,4,5,4,3,2][Math.floor(elapsed*11)%8]
-      c.translate(x+dx*p,y-39-37*p*p+34*skim)
+      const px=x+dx*p,py=y-39-37*p*p+34*skim
+      if(place==='grove')groveBirdLight(c,s,px,py)
+      c.translate(px,py)
       c.drawImage(art.visiting,64*frame,448,64,64,-w,-w,w*2,w*2)
       if(p>0 && p<.4){
         c.restore()
@@ -5501,9 +5518,31 @@ function springCurrent(c,bed,surface){
   }
 }
 
+// Small fixed school below the left sunbeams. Sample clear water just
+// beneath each silhouette, keeping the vertical light shafts registered.
+function sanctuaryRepair(bed){
+  const tile=document.createElement('canvas')
+  tile.width=224
+  tile.height=64
+  const g=tile.getContext('2d')
+  g.filter='blur(2px)'
+  g.fillStyle='#fff'
+  for(const [x,y,w,h] of [[510,332,19,7],[551,305,27,11],[556,326,30,10],
+    [602,319,35,13],[650,335,22,9]]){
+    g.beginPath()
+    g.ellipse(x-466,y-284,w,h,.14,0,Math.PI*2)
+    g.fill()
+  }
+  g.filter='none'
+  g.globalCompositeOperation='source-in'
+  g.drawImage(bed,466,333,224,64,0,0,224,64)
+  return tile
+}
+
 function aquaticPainter(c,art,water,view){
   const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
   const bed=art[view.art]
+  const repair=marine?sanctuaryRepair(bed):null
   const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
   const foliage=plants.map(p=>waterPlant(art,p,surface,marine))
   // Restore only the painted stems over the channel, leaving open water
@@ -5549,21 +5588,28 @@ function aquaticPainter(c,art,water,view){
     c.scale(scale,scale)
     c.translate(-400,-225)
     c.drawImage(bed,0,0,800,450)
+    if(repair)c.drawImage(repair,466*800/bed.width,284*450/bed.height,224*800/bed.width,64*450/bed.height)
     c.save()
     c.globalAlpha=.4+.6*light
     water(c,t,'submerged',null,waterMarks)
     c.restore()
     const wavePhase=t*(2*Math.PI*2/5.4)
     if(current)current(t,light,wavePhase)
-    if(marine){
-      // Refract the painted surface between the kelp beds.
-      const sx=bed.width/800,sy=bed.height/450
+    if(marine && light>.002){
+      // Light travels across fixed pigment. Each crest fades before it
+      // wraps, with a separate glint carried along its curved path.
       c.save()
-      for(let i=0;i<24;i++){
-        const y=29+3*i
-        const dx=(3.6*Math.sin(wavePhase*.63-i*.34)+flow*2)*Math.sin(Math.PI*i/24)
-        c.globalAlpha=.74*Math.sin(Math.PI*i/24)
-        c.drawImage(bed,194*sx,y*sy,405*sx,3*sy,194+dx,y,405,3.1)
+      c.globalCompositeOperation='screen'
+      for(let i=0;i<17;i++){
+        const u=(t*(.082+.018*Math.sin(i*7))+i*.618034)%1
+        const phase=t*(.78+.23*Math.cos(i))+i*13
+        const x=243+(i*137%314)+48*(u-.5)+flow*3
+        const y=33+(i*19%36)+u*25+2*Math.sin(phase)
+        const w=37+12*Math.sin(phase*.6)
+        c.globalAlpha=light*(.18+.09*Math.cos(phase))*Math.sin(Math.PI*u)**2
+        c.drawImage(art.caustic,x-w,y-5,w*2,9+3*Math.cos(phase))
+        c.globalAlpha*=.82+.17*Math.sin(phase*2)
+        c.drawImage(art.caustic,x-w*.43+14*Math.sin(phase),y+1,w*.86,4)
       }
       c.restore()
     }
@@ -5601,7 +5647,7 @@ function aquaticPainter(c,art,water,view){
       c.fillStyle=rays
       for(let i=0;i<shafts.length;i++){
         c.save()
-        const ripple=current?Math.sin(wavePhase+(130*i+38)*.034):0
+        const ripple=(current||marine)?Math.sin(wavePhase+(130*i+38)*.034):0
         c.globalAlpha=light*(.137+.063*Math.sin(t*.38+i)+.021*ripple)
         c.translate(130*i+38+18*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
         c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
@@ -9741,12 +9787,15 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
     c.save()
     c.translate(x,y)
     c.scale(size,size)
-    for(let j=0;j<6;j++){
-      const u=(t*.15+j/6+x*.37)%1
-      const drift=u*u*(7+front.strength*14+front.gust(x)*7+front.direction*12)+u*2*Math.sin(t*.66+x-u*3)
-      const h=5+u*17
-      c.globalAlpha=.61*fire*Math.min(1,u*9)*(1-u)**1.18
-      c.drawImage(plumeImage,drift-h*.48+u*Math.sin(t+x+u*4),-u*29-h*.87,h,h)
+    // Separate breaths rise vertically at the chimney before catching wind.
+    const breeze=front.direction*(3+front.strength*6+front.gust(x)*3)
+    for(let j=0;j<5;j++){
+      const u=(t*(.135+.013*Math.sin(x))+j/5+x*.37)%1
+      const phase=x+j*2.4
+      const drift=u*u*breeze+u*1.5*Math.sin(t*.84+phase)
+      const h=(4+u*14)*(1+.12*Math.sin(phase))
+      c.globalAlpha=.48*fire*Math.min(1,u*14)*(1-u)**1.45
+      c.drawImage(plumeImage,drift-h*.5,-u*33-h*.8,h,h)
     }
     c.restore()
   }
@@ -11383,12 +11432,35 @@ function paintedMargin(image,width,sky){
   const depth=Math.ceil(sky?fit.sky:fit.ground)
   const layer=document.createElement('canvas')
   layer.width=Math.ceil(width*1.5)
-  layer.height=Math.ceil((depth+20)*1.5)
+  const height=depth+(sky?74:20)
+  layer.height=Math.ceil(height*1.5)
   const g=layer.getContext('2d')
-  g.scale(layer.width/width,layer.height/(depth+20))
+  g.scale(layer.width/width,layer.height/height)
   if(sky){
     // Continuous upper sky from Golden Clouds Over Snowy Peaks.
-    g.drawImage(image,0,0,image.width,Math.round(image.width*(depth+20)/width),0,0,width,depth+20)
+    g.filter='saturate(78%) sepia(19%)'
+    g.drawImage(image,0,0,image.width,Math.round(image.width*height/width),0,0,width,height)
+    // Warm the lower sky and feather across open sky only. The western
+    // headland leaves more room than the high central oaks and east peaks.
+    const pixels=g.getImageData(0,0,layer.width,layer.height)
+    const rgba=pixels.data
+    for(let i=0;i<layer.width;i++){
+      const x=i*width/layer.width
+      const west=Math.max(0,Math.min(1,(540-x)/200))
+      const reach=17+west*43+3*Math.sin(x*.038)+2*Math.cos(x*.082)
+      for(let j=0;j<layer.height;j++){
+        const y=j*height/layer.height-depth
+        const p=4*(j*layer.width+i)
+        const u=Math.min(1,Math.max(0,(y-1)/reach))
+        const warmth=Math.max(0,Math.min(1,(y+102)/106))
+        rgba[p]+=24*warmth
+        rgba[p+1]+=6*warmth
+        rgba[p+2]-=13*warmth
+        rgba[p+3]*=1-u*u*(3-2*u)
+      }
+    }
+    g.putImageData(pixels,0,0)
+    return c=>c.drawImage(layer,0,-depth,width,height)
   }else{
     // Overlap differently sized samples with soft edges. No scene resampling
     // during playback. Source coordinates use a 960-wide composition survey.
@@ -11425,12 +11497,12 @@ function paintedMargin(image,width,sky){
     }
   }
   g.globalCompositeOperation='destination-in'
-  const join=g.createLinearGradient(0,sky?depth+20:0,0,sky?depth+1:20)
+  const join=g.createLinearGradient(0,0,0,20)
   join.addColorStop(0,'#0000')
   join.addColorStop(1,'#000')
   g.fillStyle=join
   g.fillRect(0,0,width,depth+20)
-  return (c)=>c.drawImage(layer,0,sky?-depth:430,width,depth+20)
+  return (c)=>c.drawImage(layer,0,430,width,height)
 }
 
 function framePainter(c,art){
@@ -11690,10 +11762,15 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
     c.save()
     c.translate(-offset,0)
     c.drawImage(image,0,0,width,450)
-    if(fit){
+    // Keep the feathered join above the opaque moving banks at every
+    // zoom. The same overlap remains visible in both half views.
+    if(master){
+      driftBanks(image,t,front.strength,offset,span)
       skyMargin??=paintedMargin(art.westernSky,width,true)
-      groundMargin??=paintedMargin(image,width,false)
       skyMargin(c)
+    }
+    if(fit){
+      groundMargin??=paintedMargin(image,width,false)
       groundMargin(c)
     }
     if(place==='kingdom'){
@@ -11707,7 +11784,6 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
       else c.drawImage(art.waderBank,1386,698)
       c.restore()
     }
-    if(master)driftBanks(image,t,front.strength,offset,span)
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
     if(master)panWater(c,t,s,offset,fit?width:span)
     // Memory and ecology traces (6C), beneath animals and moving foliage.
@@ -11989,7 +12065,7 @@ function renderer(canvas,art) {
       hollow({...groveMotion(t,shelter,seed),scene,canopy:living[3],
         growth:climate?.history ? .84+.16*climate.history.sapling:1,
         decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{
-        owl:owlActor(art.owl,seed,t),
+        owl:owlActor(art.owl,seed,t,scene),
         ...groveActors(art.visitors,art.turn,seed,t,art.acorn),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
       }})
       ctx.restore()

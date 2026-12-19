@@ -116,12 +116,15 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.save()
     c.translate(x,y)
     c.scale(size,size)
-    for(let j=0;j<6;j++){
-      const u=(t*.15+j/6+x*.37)%1
-      const drift=u*u*(7+front.strength*14+front.gust(x)*7+front.direction*12)+u*2*Math.sin(t*.66+x-u*3)
-      const h=5+u*17
-      c.globalAlpha=.61*fire*Math.min(1,u*9)*(1-u)**1.18
-      c.drawImage(plumeImage,drift-h*.48+u*Math.sin(t+x+u*4),-u*29-h*.87,h,h)
+    // Separate breaths rise vertically at the chimney before catching wind.
+    const breeze=front.direction*(3+front.strength*6+front.gust(x)*3)
+    for(let j=0;j<5;j++){
+      const u=(t*(.135+.013*Math.sin(x))+j/5+x*.37)%1
+      const phase=x+j*2.4
+      const drift=u*u*breeze+u*1.5*Math.sin(t*.84+phase)
+      const h=(4+u*14)*(1+.12*Math.sin(phase))
+      c.globalAlpha=.48*fire*Math.min(1,u*14)*(1-u)**1.45
+      c.drawImage(plumeImage,drift-h*.5,-u*33-h*.8,h,h)
     }
     c.restore()
   }
