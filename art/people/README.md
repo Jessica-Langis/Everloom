@@ -14,3 +14,7 @@ Survey of all 20 human sheets, in ledger order starting at zero
 ## Assignment 8E · Tournament gallery
 
 The grandstand uses the existing seated villager, seated farm woman and elderly bench poses. Side galleries use the standing applause, raised-hand, conversation and reply artwork. The waving and clapping motions pivot a small part of the existing sleeve and hand. The standard bearer adjusts the supplied banner. Additional seated costume variants, rear and three-quarter back views on benches, matched seated applause cycles and a dedicated flag-tying sequence would improve variety. Painted figures already inside tents are integrated with the furniture and remain part of the landscape.
+
+## 10A · Additional people
+
+See [offline registration](../evolution/README.md) for sheets 07–12, 14 and 15 and movement candidates. The production source list remains unchanged.

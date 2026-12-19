@@ -22,3 +22,7 @@ Only optional source processing uses the library. Run art/animals/pack-*.mjs, ar
 ## Storage
 
 Removing tracked artwork shrinks the current checkout. Previous commits still reference it. For a smaller additional checkout after library backup, use a fresh Git clone with --filter=blob:none and select the cleaned branch. Old file contents download on demand. Keep the original checkout and remote intact. Ordinary Git maintenance may compress loose objects but cannot discard reachable history. No history rewrite is part of this migration.
+
+## 10A · Offline preparation
+
+[Inventory, atlas registry and exclusions](evolution/README.md) cover the four new collections. These derivatives are outside the production inventory.

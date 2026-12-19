@@ -1,5 +1,9 @@
 # Future scope and backlog
 
+n## Assignment 10 after preparation
+
+See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C needs reclamation sites. 10D needs foot contacts, routes and cadence. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
+
 ## 7E owner review and Claude dependencies
 
 Check rabbit spacing on reversals and offscreen exits, kits in the verge, fox readability through the closed gate at dusk, hillside scale, distant leverets and matching light across the panorama. Seed 5 at world second 3455 shows a clover family. At 128514.6 the fox tests a scent. Check changes between side and frontal artwork and the original digging pose.

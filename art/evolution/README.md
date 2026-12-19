@@ -1,0 +1,80 @@
+# 10A artwork handoff
+
+Start with [cells.tsv](cells.tsv). The four WebPs are offline candidates only.
+The existing people, field and history atlases remain authoritative for shipped art.
+No changes to landmark registration, runtime, saves, build or service worker.
+
+## Provenance and reproduction
+
+20 accessible uploads, 13 distinct ZIPs by SHA-256, 85 PNG occurrences,
+56 distinct PNGs. [inventory.json](inventory.json) maps archive digests to every
+filename occurrence and member hash. Follow historySource for the 39 exact
+matches already surveyed in [history](../history/README.md), including the
+people and field sources. The 17 new sheets have numeric IDs 0 through 16.
+Both Medieval Merchant Animation Sprite Sheet-1 ZIPs (original and Copy)
+exceeded the 32 MiB transfer cap. Neither archive was hashed. Mason contains
+the ledger-matching Merchant 1 PNG and Shepherd contains Renaissance Merchant
+Market 5. Additional contents of those two unavailable archives are unknown.
+
+Keep originals in the external library. No source files are written by preparation.
+From the root run `python art/evolution/prepare.py ../attachments` with one
+copy of each of the 13 distinct ZIPs under that directory. Use Pillow 13.0.0,
+NumPy 2.3.5 and SciPy 1.17.0. The first survey preserves upload multiplicity.
+Rebuild checks the archive and sheet digest sets. The committed derivatives
+and coordinates suffice for selection without the ZIPs.
+
+## Registration
+
+Each sNN.III identifies sheet NN and its zero-based connected component III.
+[selection.txt](selection.txt) records reviewed groups and explicit frame order.
+Ranges include both ends. The extractor isolates eight-connected alpha above
+80 (161 on mills and 165 on caravans to remove haze), discards detached marks
+under 500 pixels, and rescales surviving alpha. Fine reins, dust, stray tools
+and detached highlights may be lost. [rejected.json](rejected.json) gives
+98 excluded components with reasons and bounds. Every other component has
+one row in cells.tsv. Source boxes are exclusive xyxy, atlas rectangles xywh
+from top left. Use task to select the atlas in [atlases.json](atlases.json).
+Source scale is 5/8 for sheets 07–12 and 15, otherwise 1/2, rounded per axis.
+Allow three transparent pixels on all sides. Start with lower centre for ground
+contact. Workstations, mounts and loads require individual contact offsets.
+Use the hub for sails and surveyed corners for wall pieces.
+
+## Assignment map
+
+These are candidate matches for the [21 IDs and viewpoints](../ARCHITECTURE.md).
+Group order describes variants. It does not assign condition thresholds.
+
+| Task | Registry targets or activity | Sheets and groups | Constraints |
+|---|---|---|---|
+| 10B | fold.cottage, village.one, village.two, village.bank | 00 roof through door, 14 house and components, 16 dormer, beam, arch | Match pitch, flue and door. Whole houses are references until aligned. |
+| 10B | keep.tower, keep.turret, keep.curtain, keep.gate | 02 tower, roof, curtain, battlements, gate, 16 arch | Preserve existing animated flags and skyline. |
+| 10B | fold.mill, valley.mill, valley.windmill | 01 watermill, base, shaft, windmill, sails | Wheel variants include masonry and water. Need isolated wheel and backing. |
+| 10B | fold.crossing, valley.crossing, village.crossing | 03 abutment, 16 arch | Full spans carry painted water. Require native deck masks. |
+| 10B | lists.gallery, lists.rail, lists.approach, lists.fence | 04 gallery, bench, rail, approach, 03 fence, 14 fence | Check seat spacing and cloth overlap. |
+| 10B/C | fold.garden, keep.garden, fold.lane | 02 garden, 03 gate, gardenWall and lane, 06 lane | Survey stone edges and perspective. |
+| 10C | Fields and inherited remains | 05 fallow, cultivation, bed, plot, implements, growth, ruin, 06 foundations, well and shells, 13 remnant | Keep inherited stones during recovery. No approved new well site. |
+| 10D | Patrols, arrivals, departures and work | 07 guards, runners and heralds, 08 migration, 09 daily life, 10 pack transport, 11 household and trades | Use population identities. Groups can contain multiple people. Gate attendants need clean separation. |
+| 10E | Scheduled work only | 12 timber, stone, roof, smith and clearing, 13 scaffold and supplies, 14 mixed repairs, 15 trades and gardening, 16 scaffold and stock | Some stations include fixed embers or scenery. Use only with matching job and footing. |
+| 10F | All four atlases | 350 architectural, 113 reclamation, 414 people and transport, 293 rebuilding | Review shadows, contrast, clipping, occlusion, cadence and concurrent loads at actual scale. |
+
+## Review evidence and limits
+
+Reviewed extracted silhouettes on muted green and sampled final WebPs on dark
+ground. Retained painted textures for small-scale use. Dense outlines on ruins
+and small figures need a distance check before any close use. Collapse masks,
+clean backgrounds, registration across views and owner review remain open.
+Do not place people in Ancient Grove, Ancient Spring, Ocean or Sunken Sanctuary.
+
+[sequences.json](sequences.json) orders 74 poses in 17 motion studies. Heights
+are source pixels. Adjacent and seam scores measure intersection over union of
+ground-centred alpha silhouettes. This caught a joined family in the father row.
+Removed that frame, a mounted turn and a sack stop from movement lists.
+The sprint has the weakest adjacent overlap (0.478). Check stride and seams
+visually before looping. Other groups are stills or variants, including the
+changing family composition, bending elder and different pack loads.
+No animation timing, route, job trigger or loop is approved here.
+
+WebP quality 89 with verified lossless alpha. Combined 4,516,000 bytes on disk,
+26.35 MiB decoded RGBA before overhead. No runtime cost added. Select only
+needed cells for a future build. Run `python art/evolution/verify.py` without
+the archives to verify the handoff.
