@@ -8,3 +8,4 @@ Run `git log --oneline 9261183..HEAD` for phase commits.
 - B · Partial. Roof faces on all three village homes, selected flues, walls, sill, shutters, door and timber. Fold retains existing three-view masks. One eight-scenario culling and material test passed.
 - C · Partial. Keep wall faces, battlements, terrace and Tournament gate. Flags untouched. Two tests passed including Keep ownership and closure.
 - D · Partial. Both mills and three crossings have native face patches, wheels use their turning transforms. Windmill stone foot and Fold road only. Three tests passed.
+- E · Partial. Registered seating timber, rail, fence and approach. Suppressed seated and side spectators during structural work, vacancy or unsafe conditions. Four tests passed.

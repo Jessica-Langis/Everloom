@@ -1,4 +1,4 @@
-import {paintBanksAt} from './grandstand.mjs'
+import {paintBanksAt,usableGallery} from './grandstand.mjs'
 import {skyHash,lightOffset} from "./night.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
@@ -340,6 +340,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
     const spectator=p.occupation==='spectator'
+    if(spectator&&!usableGallery(s))continue
     if(p.routine==='event' && !event.kind && !spectator)continue
     if(p.routine==='duty' && !policy.maintenance)continue
     if(event.kind && (p.id==='tent'||(event.kind==='procession'&&p.id==='bridge')))continue

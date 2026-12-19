@@ -47,3 +47,16 @@ test('infrastructure states resolve, moving wheel has its own independent patch'
   rimWear(c,{},s,'fold.mill')
   assert.equal(n,1)
 })
+import {usableGallery,attendance} from './grandstand.mjs'
+test('unsafe, empty or rebuilding banks suppress their audience',()=>{
+  const s=scene(),b=s.buildings['lists.gallery']
+  assert.ok(usableGallery(s))
+  for(const patch of [{condition:.4},{condition:.95,work:{}}]){
+    Object.assign(b.components.posts,patch)
+    assert.equal(attendance(s,{}),0)
+    assert.ok(stamps(s,'tournament').length)
+  }
+  b.components.posts.work=null
+  b.occupied=false
+  assert.equal(usableGallery(s),false)
+})

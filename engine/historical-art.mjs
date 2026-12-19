@@ -27,6 +27,7 @@ place('village.one','door','entry',{panorama:[1429,323,7,14],kingdom:[198,453,9,
 place('village.one','foundation','wall',{panorama:[1411,336,14,5]})
 
 function material(kind,state){
+  if(kind==='path')return ({inherited:'worn',weathered:'worn',restored:'paving',rebuilding:'gravel'})[state]??'turf'
   if(kind==='road')return ({weathered:'track',inherited:'track',damaged:'rut',rebuilding:'gravel',restored:'paving'})[state]??'verge'
   if(kind==='fort')return ({neglected:'lichen',damaged:'breach',ruined:'foliage'})[state]??material('wall',state)
   if(kind==='gate')return ({closed:'portcullis',damaged:'gateBreach',ruined:'gateMoss'})[state]
@@ -114,3 +115,11 @@ export function rimWear(c,atlas,s,id){
   c.drawImage(atlas,...historyCells[key],-.34,-.98,.68,.16)
   c.restore()
 }
+
+place('lists.gallery','benches','beam',{tournament:[743,564,105,6,0,-1]})
+place('lists.gallery','benches','beam',{tournament:[875,572,113,6,0,-2]})
+place('lists.gallery','posts','beam',{panorama:[1835,338,99,6],tournament:[733,548,84,5]})
+place('lists.rail','rails','beam',{panorama:[1780,353,34,3,0,9],kingdom:[925,485,87,4,0,-3],tournament:[731,610,108,6,0,-5]})
+place('lists.fence','rails','beam',{tournament:[394,721,166,16,0,23]})
+place('lists.fence','rails','beam',{tournament:[196,678,167,15,0,30]})
+place('lists.approach','surface','path',{kingdom:[1119,492,46,9],tournament:[1190,748,75,62,-87]})

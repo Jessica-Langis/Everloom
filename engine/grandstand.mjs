@@ -14,7 +14,14 @@ const clamp=x=>Math.min(1,Math.max(0,x))
 
 // The two bouts share the calendar but the second draws a larger audience.
 // The audience's window extends on both sides of the performers' booking.
+export function usableGallery(s){
+  const b=s.buildings?.["lists.gallery"]
+  if(!b)return true
+  return b.occupied&&!b.remnant&&[b.components.benches,b.components.posts].every(c=>c.condition>.4&&!c.work)
+}
+
 export function attendance(s,context){
+  if(!usableGallery(s))return 0
   const {policy,stress,phase,hour,event}=context
   if(!policy.occupied || !policy.density || (policy.occupations&&!policy.occupations.includes('spectator')))return 0
   const daylight=clamp((hour-6.5)/1.5)*clamp((19-hour)/1.5)
