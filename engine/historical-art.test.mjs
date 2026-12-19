@@ -60,3 +60,16 @@ test('unsafe, empty or rebuilding banks suppress their audience',()=>{
   b.occupied=false
   assert.equal(usableGallery(s),false)
 })
+test('reclamation and recultivation stay local and seasonal',()=>{
+  const s=scene()
+  s.life.kingdom.reclaim=.5
+  s.life.tournament.reclaim=0
+  assert.equal(stamps(s,'kingdom').length,1)
+  assert.deepEqual(stamps(s,'tournament'),[])
+  s.life.kingdom.reclaim=0
+  s.settlements.village.generation=2
+  s.plants=[{winter:0}]
+  const active=stamps(s,'kingdom').length
+  s.plants[0].winter=1
+  assert.equal(stamps(s,'kingdom').length,active-1)
+})

@@ -69,6 +69,7 @@ export function paintHistory(c,atlas,view,s,left=0,span=800){
     c.drawImage(atlas,...historyCells[key],0,0,w,h)
     c.restore()
   }
+  paintGround(c,atlas,view,s,left/scale,(left+span)/scale)
   c.restore()
 }
 
@@ -123,3 +124,46 @@ place('lists.rail','rails','beam',{panorama:[1780,353,34,3,0,9],kingdom:[925,485
 place('lists.fence','rails','beam',{tournament:[394,721,166,16,0,23]})
 place('lists.fence','rails','beam',{tournament:[196,678,167,15,0,30]})
 place('lists.approach','surface','path',{kingdom:[1119,492,46,9],tournament:[1190,748,75,62,-87]})
+
+// Ground contacts in native pixels. Fields belong to settlements, not new
+// buildings. Strength follows the same habitation and occupancy as 9C.
+const ground={panorama:[],kingdom:[],tournament:[],coast:[]}
+function site(view,district,key,x,y,w,h,rule,id,part){
+  ground[view].push({district,key,x,y,w,h,rule,id,part})
+}
+site('panorama','kingdom','fallow',1994,270,86,19,'growth')
+site('panorama','kingdom','shoots',1994,270,86,19,'crop')
+site('kingdom','kingdom','fallow',873,396,62,12,'growth')
+site('kingdom','kingdom','shoots',873,396,62,12,'crop')
+site('kingdom','tournament','bush',1006,301,29,15,'growth')
+site('tournament','tournament','bush',1144,391,32,18,'growth')
+site('tournament','tournament','sapling',1098,389,14,21,'growth')
+site('tournament','tournament','verge',1038,812,115,31,'growth')
+site('tournament','tournament','turf',1259,786,103,29,'growth')
+site('panorama','tournament','turf',1809,364,58,10,'growth')
+site('coast','homestead','verge',487,524,31,9,'growth')
+
+function strength(row,s){
+  const {district,rule}=row,life=s.life?.[district]
+  if(!life)return 0
+  const summer=1-(s.plants?.[0]?.winter??0)
+  if(rule==='growth')return Math.min(1,life.reclaim*1.5)*(.52+.48*summer)
+  if(rule==='crop'){
+    const u=s.settlements?.village
+    return u?.generation>1?life.farming*u.progress*summer*.82:0
+  }
+  return 0
+}
+
+function paintGround(c,atlas,view,s,left,right){
+  for(const row of ground[view]){
+    const {x,y,w,h,key}=row
+    if(x+w/2<left||x-w/2>right)continue
+    const opacity=strength(row,s)
+    if(!(opacity>.005))continue
+    c.save()
+    c.globalAlpha*=opacity
+    c.drawImage(atlas,...historyCells[key],x-w/2,y-h,w,h)
+    c.restore()
+  }
+}
