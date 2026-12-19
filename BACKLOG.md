@@ -1,5 +1,13 @@
 # Future scope and backlog
 
+## 7D follow-up
+
+- **Renderer (Codex):** The Homestead draws one hare from `hareLife`. Rabbit pairs and small families there need a companion draw path (second and third hare, juvenile scale) and a plan that carries member offsets. A rabbit atlas set was supplied for reference (adult rabbit, leveret, red fox pose and hare sheets, 7 PNGs, unpacked nowhere and not packaged). Check it for family and juvenile poses, and for fox alert, sniff, stand and trot poses, before commissioning anything.
+- **Panorama:** a fox-flees-rabbit or rabbit-alert interaction across zone engines; deer graze-walk steps; dedicated juvenile deer, leveret and fox sniffing cycles at panorama scale.
+- **Director:** recognize herd feeding, fox visits and hare families as holds only. A first attempt shifted pinned director scenarios and was reverted. It needs a probability-limited, tested pass.
+- **Everyday life:** butterfly, dragonfly and insect frequency; the inherited frozen-scene manual-resume test (test 47) remains failing on main and 7D.
+- **Owner TV review:** fox at the Homestead gate (sniff, second spot, retreat), rabbit retreat direction, staggered herd departures, hare pairs and families, finch and swallow variety.
+
 ## 7C visual correction review
 
 On the TV, check the upper sky through overview zooms and side pans, Sanctuary ripple edges and the repaired school under the left light shafts. Check chimney puff origins and Grove bird brightness from shade into the clearing and at dusk.

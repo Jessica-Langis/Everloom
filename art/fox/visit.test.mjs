@@ -36,3 +36,24 @@ test('an exposed rabbit lands before its alarm and reaches cover',()=>{
   assert.equal(p[i+1].kind,'sprint')
   assert.ok(p[i+1].to.cover>p[i].site.cover)
 })
+
+test('7D: fox visits vary, stay in the lane and rabbits retreat away from the approach',()=>{
+  const shapes=new Set()
+  let away=0,toward=0
+  for(let i=0;i<4000;i++){
+    const p=gateFox.plan(3,i)
+    if(!p.length)continue
+    for(const a of p.slice(1)){assert.ok(a.from>=150 && a.from<=310 && a.to>=150 && a.to<=310)}
+    shapes.add(p.slice(1).filter(a=>a.frame>1).length+':'+p.length)
+  }
+  assert.ok(shapes.size>=4)
+  for(let i=0;i<1500;i++){
+    for(const a of hareLife.plan(5,i).map((a,j,l)=>[a,l[j+1]]).filter(([a])=>a.alarm)){
+      const [alarm,next]=a
+      const fox=gateFox.sample(5,alarm.start)
+      if(!fox || !next?.to)continue
+      Math.sign(next.to.x-alarm.site.x)===Math.sign(alarm.site.x-fox.x)?away++:toward++
+    }
+  }
+  assert.ok(away>0 && away>=toward*3,`away ${away} toward ${toward}`)
+})

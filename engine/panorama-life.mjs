@@ -105,9 +105,17 @@ function hash(a,b,c=0){
 // a size the painting cannot carry at that distance).
 function groupSize(name,ctx,zone){
   if(name==='deer' && visibleNight(ctx.time)<.15 && (zone.habitat==='far fields'||zone.habitat==='hills'))return 2+Math.floor(ctx.random()**1.6*7)
-  if(name==='deer')return 1+Math.floor(ctx.random()*3.4)
+  if(name==='deer'){
+    // Singles, pairs, small parties and the occasional larger herd.
+    const r=ctx.random()
+    return r<.28?1:r<.55?2:r<.8?3:4
+  }
   if(name==='horse')return 2+Math.floor(ctx.random()*2)
-  if(name==='hare')return ctx.random()<.29?2:1
+  if(name==='hare'){
+    // Mostly solitary, then pairs, with a small family now and then.
+    const r=ctx.random()
+    return r<.6?1:r<.87?2:3
+  }
   return 1
 }
 
@@ -132,10 +140,19 @@ function groundEngine(zone,index){
       const H=stature[name]*scale
       const count=groupSize(name,ctx,zone)
       const members=[]
-      for(let i=0;i<count;i++)members.push({
-        lag:i?members[i-1].lag+H*(name==='horse'?1.7:1.15)*(.75+.6*ctx.random()):0,
-        lane:(ctx.random()-.5)*H*.35,phase:ctx.random()*40,
-        young:name==='deer' && i>0 && ctx.random()<.25})
+      const family=name==='deer'||name==='hare'
+      // One watchful deer keeps its head up more than the rest.
+      const sentinel=name==='deer' && count>2?Math.floor(ctx.random()*count):-1
+      for(let i=0;i<count;i++){
+        const young=family && i>0 && ctx.random()<(name==='hare'?.5:.25)
+        members.push({
+          // Juveniles stay close behind an adult.
+          lag:i?members[i-1].lag+H*(name==='horse'?1.7:1.15)*(young?.7:1)*(.75+.6*ctx.random()):0,
+          lane:(ctx.random()-.5)*H*.35,phase:ctx.random()*40,young,
+          sentinel:i===sentinel,delay:name==='deer'&&i?ctx.random():0})
+      }
+      // Herd members start and finish each move on their own clocks.
+      const stagger=name==='deer' && count>1?2.5+ctx.random()*5:0
       const L=line.total
       const enter=ctx.random()<.5?0:L
       const speed=pace[name]*scale*(.82+.36*ctx.random())
@@ -152,7 +169,7 @@ function groundEngine(zone,index){
       const arrive=heron?Math.max(3.2,crossing/32):Math.abs(feed-enter)/speed
       const stay={deer:[45,120],fox:[16,50],hare:[20,65],horse:[110,240],heron:[50,130],squirrel:[9,24]}[name]
       let hold=stay[0]+ctx.random()*(stay[1]-stay[0])
-      const second=!heron && ctx.random()<.35 ? Math.max(.08*L,Math.min(.92*L,feed+(ctx.random()<.5?-1:1)*L*(.12+.1*ctx.random()))) : null
+      const second=!heron && ctx.random()<(name==='fox'?.7:name==='deer'&&count>2?.55:.35) ? Math.max(.08*L,Math.min(.92*L,feed+(ctx.random()<.5?-1:1)*L*(.12+.1*ctx.random()))) : null
       const shift=second==null?0:Math.abs(second-feed)/speed
       const from=second??feed
       const tail=leave===enter?0:members.at(-1).lag
@@ -163,7 +180,7 @@ function groundEngine(zone,index){
         hold-=(total-room)/(second==null?1:1.6)
         if(hold<6)return
       }
-      const base={species:name,zone:zone.id,members,H,flock:count,sign:Math.sign(feed-enter)||1,x:mid.x}
+      const base={species:name,zone:zone.id,members,H,flock:count,stagger,sign:Math.sign(feed-enter)||1,x:mid.x}
       if(heron){
         ctx.add({...base,kind:'land',at:feed,side},arrive)
         ctx.add({...base,kind:'feed',at:feed,inDir:-side*line.at(feed).dx,outDir:side*line.at(feed).dx,fish:ctx.random()<.7},hold)
@@ -199,15 +216,20 @@ function groundPose(zone,a,u){
       // Carry the last follower all the way behind cover before expiry.
       const tail=a.tail??0
       const distance=Math.abs(a.to-a.from)+tail
-      const ramp=Math.min(.1,1/duration)
-      const q=u<ramp?u*u/(2*ramp):u>1-ramp?1-ramp-(1-u)**2/(2*ramp):u-ramp/2
+      const lead=Math.min(a.stagger||0,duration*.3)
+      const span=duration-lead
+      const mu=Math.max(0,Math.min(1,(elapsed-(m.delay||0)*lead)/span))
+      const ramp=Math.min(.1,1/span)
+      const q=mu<ramp?mu*mu/(2*ramp):mu>1-ramp?1-ramp-(1-mu)**2/(2*ramp):mu-ramp/2
       travel=distance*q/(1-ramp)
       s=a.from+dir*travel-a.sign*m.lag
       facing=dir
       pose=a.burst?'run':'walk'
       if(a.species==='hare')pose=a.burst?'run':'hop'
+      // A member waiting its turn stands alert; one that arrived early grazes.
+      if(lead>0 && a.species==='deer' && (mu<=0||mu>=1))pose=mu<=0?'look':'graze'
     }else if(a.kind==='feed'){
-      const seg=3.6,k=Math.floor((elapsed+m.phase)/seg)
+      const seg=3.6+(m.phase%1)*2.4,k=Math.floor((elapsed+m.phase)/seg)
       // A forager that doubles back takes a few steps beyond the stop,
       // pivots once while planted, then walks back on its outgoing heading.
       const reverse=a.species!=='horse' && a.outDir && a.inDir!==a.outDir
@@ -226,7 +248,7 @@ function groundPose(zone,a,u){
       pose=step?(a.species==='hare'?'hop':'walk'):
         a.species==='heron'?(a.fish && r<.3?'strike':r<.7?'stand':'watch'):
         a.species==='squirrel'?(r<.5?'sit':'forage'):
-        r<.6?'graze':r<.86?'look':a.species==='fox'?'sit':'rest'
+        r<(m.sentinel?.3:.6)?'graze':r<(m.sentinel?.9:.86)?'look':a.species==='fox'?'sit':'rest'
       if(pivot>0 && pivot<1){
         turn=2*Math.min(pivot,1-pivot)
         pose='turn'
@@ -352,15 +374,15 @@ function flightEngine(kind,index,options){
 const aerial=[
   ['swallow',{interval:110,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.7:0,count:c=>2+Math.floor(c.random()*4),
     wander:40,speed:9,spread:10,size:2.9,depth:.9}],
-  ['swallow',{interval:135,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.55:0,count:c=>2+Math.floor(c.random()*2),
+  ['swallow',{interval:135,chance:e=>e.night<.3&&e.wet<.35&&e.season>.2&&e.season<.7?.55:0,count:c=>1+Math.floor(c.random()*3),
     wander:50,speed:9,spread:10,size:2.9,depth:.9}],
   ['crow',{interval:95,chance:e=>e.day*(e.wet<.6?.62:.25),count:c=>2+Math.floor(c.random()*2),
     wander:30,speed:7,spread:9,size:5.5}],
   ['crow',{interval:120,chance:e=>e.day*(e.wet<.6?.5:.2),count:c=>1+Math.floor(c.random()*3.2),
     wander:30,speed:7,spread:9,size:5.5}],
-  ['finch',{interval:105,chance:e=>e.day*(e.wet<.4?.62:.1),count:c=>4+Math.floor(c.random()*3),
+  ['finch',{interval:105,chance:e=>e.day*(e.wet<.4?.7:.1),count:c=>c.random()<.3?1+Math.floor(c.random()*2):4+Math.floor(c.random()*3),
     wander:25,speed:8,spread:7,size:2.8}],
-  ['finch',{interval:140,chance:e=>e.day*(e.wet<.4?.54:.1),count:c=>3+Math.floor(c.random()*3),
+  ['finch',{interval:140,chance:e=>e.day*(e.wet<.4?.62:.1),count:c=>3+Math.floor(c.random()*3),
     wander:25,speed:8,spread:7,size:2.8}],
   ['heron',{interval:150,chance:e=>e.day*(e.wet<.55?.5:.15),count:()=>1,
     wander:15,speed:6.5,spread:0,size:8,depth:.8}],
