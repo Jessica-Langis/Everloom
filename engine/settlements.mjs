@@ -20,6 +20,20 @@ export function ownerOf(structure){
 }
 export const members=Object.fromEntries(Object.keys(settlements).map(id=>
   [id,Object.keys(registry).filter(key=>ownerOf(key)===id)]))
+// Rebuilding priority: shelter, then roads and crossings, then productive and
+// agricultural works, then civic and ceremonial buildings.
+const klass={'fold.cottage':0,'village.one':0,'village.two':0,'village.bank':0,
+  'fold.lane':1,'fold.crossing':1,'valley.crossing':1,'village.crossing':1,'lists.approach':1,'keep.gate':1,
+  'fold.mill':2,'valley.mill':2,'valley.windmill':2,'fold.garden':2,'keep.garden':2,
+  'keep.tower':3,'keep.turret':3,'keep.curtain':3,'lists.gallery':3,'lists.rail':3,'lists.fence':3}
+const essential=new Set(['roof','chimney','door','doors','windows','masonry','foundation','arch','deck','surface','wheel','shaft','sails','terrace','wall'])
+const secondary=new Set(['timber','parapet','battlements','verge','gate','posts','rails'])
+export const tier=part=>essential.has(part)?0:secondary.has(part)?1:2
+const byRank=(a,b)=>klass[a]-klass[b]||(a<b?-1:1)
+const order=Object.fromEntries(Object.entries(members).map(([id,keys])=>[id,[...keys].sort(byRank)]))
+const items=Object.fromEntries(Object.entries(order).map(([id,keys])=>[id,keys.flatMap(key=>
+  Object.keys(registry[key].parts).map(part=>[key,part]))
+  .sort((a,b)=>klass[a[0]]-klass[b[0]]||tier(a[1])-tier(b[1])||(a[0]+a[1]<b[0]+b[1]?-1:1))]))
 export function settlementFor(view){
   const district=humanDistrict(view)
   return district?owner[district]:undefined
@@ -30,10 +44,8 @@ const pacing={prosperity:[30,90],unrest:[3,10],raid:[10/1440,30/1440],fall:[3,14
   rediscovery:[3,10],return:[7,21],restoration:[14,45],renaissance:[30,90]}
 const fields=['population','prosperity','food','trade','stability','maintenance','security','habitation']
 const capacity={prosperity:1,unrest:.9,raid:.8,fall:0,abandonment:0,rediscovery:.08,return:.6,restoration:.85,renaissance:1}
-// 9C stops the lifecycle at rediscovery. Resettlement and rebuilding (9D) stay
-// off until that assignment sets this true. Saves already past rediscovery
-// are held where they are rather than rebuilt.
-export const lifecycle={resettlement:false}
+// 9D enables the whole lifecycle. Tests may switch it off to examine decline alone.
+export const lifecycle={resettlement:true}
 const MAX_STEPS=512        // work per advance; the remainder resumes later
 const HORIZON=3650         // days of history replayed; older absence is summarized
 const CHRONICLE=24
@@ -66,7 +78,7 @@ export function createSettlements(seed,cursor){
   const units={}
   for(const [id,{start}] of Object.entries(settlements)){
     const open=policies[start].occupied
-    const u={era:start,since:cursor,until:cursor,generation:1,cycles:0,chronicle:[{era:start,at:cursor,generation:1,cause:'founding record'}],
+    const u={era:start,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,chronicle:[{era:start,at:cursor,generation:1,cause:'founding record'}],
       health:{population:open?.9:0,prosperity:open?.8:0,food:open?.8:.5,trade:open?.7:0,stability:open?.8:.5,
         maintenance:open?.8:0,security:open?.6:.05,habitation:open?1:.5}}
     u.until=cursor+span(seed,id,u,start,cursor)
@@ -98,6 +110,15 @@ function tick(seed,id,u,day,r){
   x.habitation=clamp(x.habitation+repair,.3,1)
 }
 
+// A settlement that is mending can slip back into unrest. Its history,
+// generation and completed repairs stay; only the era changes.
+function setback(seed,id,u,x,r,u1,at,log){
+  const strain=1-(.35*x.stability+.25*x.food+.2*x.trade+.2*x.security)
+  if(u1>=clamp((strain-.35)*.4,0,.3)+.03*r.threat*.5)return false
+  x.stability=Math.min(x.stability,.5)
+  enter(seed,id,u,'unrest',at,'a setback',log)
+  return true
+}
 function decide(seed,id,u,day,at,r,log){
   const x=u.health,due=at>=u.until
   const u1=roll(seed,id,'x',u.generation,day,u.era)
@@ -149,17 +170,54 @@ function decide(seed,id,u,day,at,r,log){
       else enter(seed,id,u,'abandonment',at,'travellers moved on',log)
       break
     case 'return':
+      if(x.food<.35&&u1<.03){
+        enter(seed,id,u,'abandonment',at,'settlers gave up',log)
+        break
+      }
       if(lifecycle.resettlement&&due&&x.population>=.3&&x.food>=.4)enter(seed,id,u,'restoration',at,'rebuilding began',log)
       break
     case 'restoration':
+      if(setback(seed,id,u,x,r,u1,at,log))break
       if(lifecycle.resettlement&&due&&x.maintenance>=.55&&x.habitation>=.7)enter(seed,id,u,'renaissance',at,'works completed',log)
       break
     case 'renaissance':
+      if(setback(seed,id,u,x,r,u1,at,log))break
       if(due&&u1<.15){
         u.cycles++
         enter(seed,id,u,'prosperity',at,'a settled age',log)
       }
   }
+}
+// Saves from 9B and 9C lack the three work fractions. Occupied eras were fully
+// occupied and maintained, so default to what those builds showed.
+function complete(u){
+  const open=policies[u.era].occupied
+  u.occupancy??=open?1:0
+  u.progress??=open?1:0
+  u.upkeep??=open?1:0
+}
+const quarter=n=>Math.round(clamp(n)*4)/4
+const twentieth=n=>Math.round(clamp(n)*20)/20
+// Households, reconstruction and upkeep follow health and emit one record when
+// any steps. Reconcile applies them to the registry in priority order.
+function works(seed,id,u,at,log){
+  const x=u.health,open=policies[u.era].occupied,n=members[id].length
+  let occupancy=0
+  if(open){
+    occupancy=Math.round(n*clamp((x.population-.15)/.4))/n
+    if(u.era==='return'&&x.population>.1)occupancy=Math.max(occupancy,1/n)
+  }
+  let progress=u.progress
+  if(u.era==='fall'||u.era==='abandonment'||u.era==='rediscovery')progress=0
+  else if(u.era==='return')progress=Math.max(progress,twentieth(.25*clamp(x.maintenance/.7)))
+  else if(u.era==='restoration')progress=Math.max(progress,twentieth(Math.min(clamp((x.habitation-.3)/.55),clamp(x.maintenance/.7))))
+  else if(u.era==='renaissance'||u.era==='prosperity')progress=Math.max(progress,twentieth(clamp(x.maintenance/.7)))
+  const upkeep=occupancy?quarter(x.maintenance/.8):0
+  if(occupancy===u.occupancy&&progress===u.progress&&upkeep===u.upkeep)return
+  log.push({id,kind:'works',at,occupancy,progress,previous:u.progress,resources:upkeep})
+  u.occupancy=occupancy
+  u.progress=progress
+  u.upkeep=upkeep
 }
 function arrive(u,era){
   const x=u.health
@@ -179,6 +237,7 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
   const log=[]
   if(target<=state.cursor)return {state,log}
   const s=structuredClone(state)
+  for(const [id,u] of Object.entries(s.units))complete(u)
   if(target-s.cursor>HORIZON*DAY&&cap!==Infinity){
     // Beyond the replay horizon the intervening centuries are summarized. The
     // result depends only on the seed and the destination, so one long absence
@@ -215,6 +274,7 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
         if(entry.generation)u.generation++
         arrive(u,entry.era)
       }
+      if(whole||log.length>before)works(seed,id,u,end,log)
     }
   }
   return {state:s,log}
@@ -228,6 +288,7 @@ export function validSettlements(s,seed){
     return eras.includes(u?.era)&&finite(u.since)&&finite(u.until)&&u.until>=u.since&&Number.isSafeInteger(u.generation)&&u.generation>=1&&
       Number.isSafeInteger(u.cycles)&&u.cycles>=0&&Array.isArray(u.chronicle)&&u.chronicle.length>=1&&u.chronicle.length<=CHRONICLE&&
       u.chronicle.every(e=>eras.includes(e?.era)||e?.era==='epoch')&&
+      ['occupancy','progress','upkeep'].every(k=>u[k]===undefined||u[k]>=0&&u[k]<=1)&&
       fields.every(k=>u.health?.[k]>=0&&u.health[k]<=1)
   })
 }
@@ -248,18 +309,22 @@ export function lifeOf(unit,elapsed=unit.since){
   if(unit.era==='raid'){
     const t=clamp((elapsed-unit.since)/Math.max(1,unit.until-unit.since))
     residents*=1-.5*Math.min(1,t*4)
+  }else if(unit.era==='prosperity'&&unit.chronicle?.at(-2)?.era==='raid'){
+    // Those who sheltered return over a couple of days, not at once.
+    residents*=.5+.5*clamp((elapsed-unit.since)/(2*DAY))
   }
+  const occupancy=unit.occupancy??(open?1:0)
   const trade=open&&p.trade?clamp(x.trade/.55)*(1-.5*strain):0
   return {era:unit.era,residents,trade,
     festivals:open&&p.festivals?clamp((x.stability-.45)/.25):0,
     attendance:open&&p.festivals?clamp((x.stability-.3)/.5)*residents:0,
     travel:open?Math.min(1,.2+trade):0,
     farming:open&&p.maintenance?clamp(x.food/.6)*(1-.4*strain)*residents:open?.2*residents:0,
-    smoke:open?clamp((x.population-.05)/.4):0,
-    mill:open&&x.population>.15&&x.maintenance>.1?1:0,
+    smoke:open?Math.min(clamp((x.population-.05)/.4),clamp(occupancy*1.5)):0,
+    mill:open?clamp(Math.min((x.population-.1)/.3,(x.maintenance-.05)/.2)):0,
     visitors:open?1:unit.era==='rediscovery'?1:.3,
     unrest:strain,closed:unit.era==='raid',departing:unit.era==='fall'||unit.era==='raid'?1-residents:0,
-    reclaim:open?0:clamp(1-x.habitation)}
+    reclaim:clamp(1-x.habitation)*(1-occupancy)}
 }
 // By district, for the existing population, smoke and wheel interfaces.
 export function settlementLife(state,elapsed){
@@ -271,22 +336,53 @@ export function settlementLife(state,elapsed){
 // the architecture hour of the transition. Policy handoff first, then any
 // damage or repair order; 9A limits still protect the strong landmarks.
 export function reconcile(world,entry){
-  const policy=policies[entry.era],list=[]
-  for(const key of members[entry.id]){
-    const b=world.structures.buildings[key]
-    if(b.occupied!==policy.occupied||b.resources!==policy.resources)
-      list.push([key,{kind:'policy',occupied:policy.occupied,resources:policy.resources}])
-    const parts=Object.keys(b.components)
-    if(entry.damage){
-      const part=parts[Math.floor(roll(world.seed,key,'hit',entry.at)*parts.length)]
-      const amount=Math.max(.01,(.12+.2*roll(world.seed,key,'harm',entry.at))*entry.damage)
+  const {seed}=world,all=world.structures.buildings,list=[]
+  if(entry.damage){
+    for(const key of members[entry.id]){
+      const parts=Object.keys(all[key].components)
+      const part=parts[Math.floor(roll(seed,key,'hit',entry.at)*parts.length)]
+      const amount=Math.max(.01,(.12+.2*roll(seed,key,'harm',entry.at))*entry.damage)
       list.push([key,{kind:'damage',part,amount}])
     }
-    if(entry.era==='restoration'){
-      for(const [part,c] of Object.entries(b.components)){
-        if(c.condition<.85)list.push([key,{kind:'repair',part,amount:Math.min(1-c.condition,.7),hours:504}])
-      }
+  }
+  if(entry.kind==='works'){
+    const keys=order[entry.id],condition=key=>{
+      const cs=Object.values(all[key].components)
+      return cs.reduce((a,c)=>a+c.condition,0)/cs.length
     }
+    // Some badly ruined landmarks are never rebuilt. The choice is seeded and
+    // stable: it is judged only on buildings already below this condition.
+    const remnant=new Set(keys.filter(key=>klass[key]>=2&&roll(seed,key,'remnant')<.15&&condition(key)<.45))
+    const ordered=new Map()
+    const list2=items[entry.id].filter(([key])=>!remnant.has(key))
+    const lo=Math.round(entry.previous*list2.length),hi=Math.round(entry.progress*list2.length)
+    for(const [key,part] of list2.slice(lo,Math.max(lo,hi))){
+      const c=all[key].components[part],deficit=1-c.condition,t=tier(part)
+      if(deficit<=.05||c.work)continue
+      const amount=Math.min(1,deficit*[1,.8,.6][t])
+      ordered.set(key+'.'+part,amount)
+      list.push([key,{kind:c.condition<.3&&t===0?'rebuild':'repair',part,amount,hours:[168,336,504][t]}])
+    }
+    // Shelter counts as habitable once its essential parts are sound or
+    // under repair, so settlers can camp in a building they are mending.
+    const habitable=key=>{
+      const parts=Object.entries(all[key].components),core=parts.filter(([p])=>tier(p)===0)
+      const use=core.length?core:parts
+      return use.reduce((a,[p,c])=>a+Math.min(1,c.condition+(c.work?.amount??0)+(ordered.get(key+'.'+p)??0)),0)/use.length>=.45
+    }
+    const live=keys.filter(key=>!remnant.has(key))
+    let homes=Math.round(entry.occupancy*live.length)
+    if(entry.occupancy>0&&!homes)homes=1
+    const settle=(key,occupied,resources)=>{
+      const b=all[key]
+      if(b.occupied!==occupied||b.resources!==resources)list.unshift([key,{kind:'policy',occupied,resources}])
+    }
+    live.forEach((key,i)=>{
+      if(i<homes){
+        if(all[key].occupied||habitable(key))settle(key,true,entry.resources)
+      }else settle(key,false,0)
+    })
+    for(const key of remnant)settle(key,false,0)
   }
   return list.length?interveneAll(world,list):world
 }

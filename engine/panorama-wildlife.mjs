@@ -3,7 +3,7 @@
 // atlases, plus the flight atlas (art/flight). Each pose is articulated
 // once into a small cached cel at about twice its largest display size,
 // so distant animals are smooth reductions, never aliased atlas cells.
-import {panoramaActivity,maxAnimals} from './panorama-life.mjs'
+import {panoramaActivity,maxAnimals,wary} from './panorama-life.mjs'
 import {deerPainter} from '../art/doe/paint.mjs'
 import {foxStamp,hareStamp} from './field-animals.mjs'
 import {horseCells,blendPoses,horseDetailSize} from './horses.mjs'
@@ -275,6 +275,7 @@ export function panoramaWildlife(art){
     const active=panoramaActivity(s.seed,s.seconds,left,right)
     const landed=[],flying=[]
     for(const a of active){
+      if(wary(a.id,a.species,a.start,s.life))continue
       const party=(a.start*13|0)&1?'finch':'sparrow'
       for(const m of a.members){
         if(m.species==='deer'&&!ready.has('deer'))pending.add('deer')

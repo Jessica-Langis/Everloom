@@ -101,7 +101,7 @@ function enableControls(){
   byId('preview').onclick=()=>{
     const days=Number(byId('horizon').value),p=previewHistory(advance(world,Date.now()),days,advance)
     byId('projection').textContent=Object.entries(p.units).map(([id,u])=>{
-      const steps=p.log.filter(e=>e.id===id).map(e=>e.era+' d'+Math.ceil((e.at-p.start)/864e5))
+      const steps=p.log.filter(e=>e.id===id&&e.era).map(e=>e.era+' d'+Math.ceil((e.at-p.start)/864e5))
       return u.name+': '+(steps.join(' → ')||'no change')+' · '+Math.round(u.condition*100)+'% sound'
     }).join('\n')
     scheduleHide()

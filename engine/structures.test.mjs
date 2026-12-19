@@ -49,10 +49,13 @@ test('material wear, maintenance, vacancy, exposure and structural limits',()=>{
   assert.ok(b.timber.exposure.vacant===672&&a.timber.exposure.use===672)
   for(const f of ['moisture','rain','sun','wind','vegetation','thaw','storm'])assert.ok(a.roof.exposure[f]>0,f)
   assert.deepEqual([1,.8,.6,.4,.2].map(stage),['maintained','weathered','neglected','damaged','ruined'])
-  const far=advance(start,10**13)
+  // This test is about structural limits, so freeze the civilization clock.
+  // With 9D running, a resettled Fold would be mended (see settlements.test.mjs).
+  const frozen=changeRate(start,0,'civilization',0)
+  const far=advance(frozen,10**13)
   assert.equal(stage(parts(far).roof.condition),'ruined')
   assert.ok(parts(far,'keep.tower').foundation.condition>.4)
-  assert.deepEqual(far,advance(load(occupied),far.through))
+  assert.deepEqual(far,advance(load(advance(frozen,28*D)),far.through))
 })
 
 test('repair, restoration and rebuilding span checkpoints with bounded records',()=>{

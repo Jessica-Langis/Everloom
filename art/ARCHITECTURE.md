@@ -53,3 +53,17 @@ The behaviors below exist as state or thinning only. Nothing was painted, filter
 | Raid damage variants: scorched or breached timber, gate, tile and banner for the keep and village landmarks | raid | Localized to registered components. Damage is stored in 9A components and limits. |
 | Traveler variants with packs on the abandoned approach roads, walking and pausing | rediscovery | Existing visitor, rider and walking sheets are reused. |
 | Wildlife that reclaims abandoned lanes and yards | abandonment | `life.reclaim` is exposed but no wildlife consumer reads it yet. |
+
+## Assignment 9D · Missing reconstruction artwork
+
+State and behavior exist for these items. Nothing was painted or filtered. Landmark aging art is still unsupplied for the 20 other landmarks and for every rebuilt state, so rebuilt buildings keep their original plates and show no visual difference.
+
+| Need | Used by | Notes |
+| --- | --- | --- |
+| Mason, carpenter, blacksmith and laborer working poses with surveyed routes at each rebuilt landmark: lifting, setting stone, sawing, hammering, carrying | restoration | The ledger holds a masonry sheet reserved for repair (0), a carpenter needing haze removal (9) and a smith with a baked checkerboard (17). Clean transparent versions and routes are needed. Only the Kingdom carpenter and field farmer routes exist today. |
+| Scaffolding, ladders, stacked timber and stone, and a worksite shadow, per landmark | restoration | Props registered to each anchor. |
+| Repaired variants that keep traces of earlier work: patched tile, repointed stone, rehung and replacement timber, restitched linen, resurfaced gravel | restoration, renaissance | Listed per material in the first table of this file. They are required for every landmark. |
+| Rebuilt and replacement components after a rebuild (generation increases): roofs, doors, wheels | restoration | Needed where a component falls below 0.3. |
+| Permanent ruin states for the 15% of civic and productive buildings that are never rebuilt | restoration | Ruin plates should show gutted roofs and fallen masonry, kept distinct from damage states. |
+| Cleared and replanted garden, lane and field plates for the other settlements, plus tilled and sown field overlays | return, renaissance | The Fold already follows its component condition. The valley fields have none. |
+| Settlement-specific wildlife retreat poses and tracks near restored areas | return | Visibility is thinned by hash. No new animals. |

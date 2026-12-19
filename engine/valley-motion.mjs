@@ -41,6 +41,19 @@ function valleyGlow(c,x,y,w,h,color,alpha){
   c.restore()
 }
 
+// A mill coming into or out of use cross-fades the turning wheel over its
+// resting pose as the settlement's mill factor changes by day, rather than
+// switching on or off. 1 turns freely and 0 holds the wheel still.
+export const millRest=.4
+export function spin(c,mill,angle,draw){
+  if(mill<=.001)return draw(millRest)
+  if(mill>=.999)return draw(angle)
+  draw(millRest)
+  c.save()
+  c.globalAlpha*=mill
+  draw(angle)
+  c.restore()
+}
 export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
@@ -78,18 +91,18 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
   // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
   // the shore's; the valley mill belongs to the village.
-  const idle=s.life&&!s.life.kingdom.mill
-  const angle=idle?.4:t*.24+.28*Math.sin(t*.13)+.28*s.damp
+  const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
+  const village=s.life?.kingdom.mill??1
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    smallWheel(c,image,s.life&&!s.life.coast.mill?.4:angle,393,381,8,12,6)
+    spin(c,s.life?.coast.mill??1,angle,a=>smallWheel(c,image,a,393,381,8,12,6))
     c.restore()
   }
   if(place==='tournament'){
     c.save()
     c.scale(800/image.width,450/image.height)
-    smallWheel(c,image,angle,360,471,16,21,-10)
+    spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10))
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -97,7 +110,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='kingdom'){
     c.save()
     c.scale(800/image.width,450/image.height)
-    paintedWheel(c,image,angle)
+    spin(c,village,angle,a=>paintedWheel(c,image,a))
     valleyBoughs(c,image,t,front)
     valleySeasons(c,leafGroups,s,front)
     c.restore()

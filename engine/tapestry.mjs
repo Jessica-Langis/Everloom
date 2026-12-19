@@ -298,7 +298,7 @@ export function tapestryMotion(source,paintWater){
     c.globalAlpha=1
     if(!only)paintWater?.(c,t,'cloth',wovenChannels)
     if(!only || only==='sails')for(let i=0;i<boats.length;i++)boats[i](c,t,scene,i)
-    if(!only || only==='wheel')wheel(c,scene.life&&!scene.life.coast.mill?0:t)
+    if(!only || only==='wheel'){const m=scene.life?.coast.mill??1;if(m<.999)wheel(c,0);if(m>.001){c.save();c.globalAlpha*=m<.999?m:1;wheel(c,t);c.restore()}}
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){
       if(only && only!==kind)continue

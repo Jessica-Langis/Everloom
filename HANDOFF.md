@@ -652,3 +652,9 @@ Runtime and performance notes for 9B. The full Node suite takes several minutes 
 See [ARCHITECTURE.md](ARCHITECTURE.md#assignment-9c--visible-decline) and the [missing artwork list](art/ARCHITECTURE.md#assignment-9c--missing-decline-artwork). Changes are in `settlements.mjs`, `population.mjs`, `grandstand.mjs`, `valley-motion.mjs`, `tapestry.mjs`, `coast-motion.mjs` and `world.mjs`. No artwork, save format or control was added. Saves stay at version 2. The Homestead and other settlements no longer reach return, restoration or renaissance until 9D.
 
 Owner review is open for how quickly crowds thin, how often events are cancelled, hearths going cold and mills stopping, none of which have been judged visually. Visual verification was not done. The deferred art is in the inventory.
+
+## Assignment 9D · Return, reconstruction and recovery
+
+See [ARCHITECTURE.md](ARCHITECTURE.md#assignment-9d--return-reconstruction-and-recovery) and the [missing reconstruction art](art/ARCHITECTURE.md#assignment-9d--missing-reconstruction-artwork). Saves stay at version 2 with three additive per-settlement fractions. `lifecycle.resettlement` is true. Changes are in `settlements.mjs`, `panorama-life.mjs`, `panorama-wildlife.mjs`, `valley-motion.mjs`, `coast-motion.mjs`, `tapestry.mjs`, `main.mjs` and the tests.
+
+Owner review is open for the pace of return and rebuilding, how soon the Fold is resettled (about five weeks after a new save at Natural speed), wheel cross-fades, wildlife thinning near active settlements, and which buildings stay ruins. No visual verification was done. The director test known failure is unchanged. No construction crews or architectural variants exist.

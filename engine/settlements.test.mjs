@@ -89,8 +89,7 @@ test('civilization clock controls are independent of the other clocks',()=>{
 })
 
 test('pacing follows the approved ranges and collapse is not inevitable',()=>{
-  lifecycle.resettlement=true
-  try{
+  {
   const seen=new Set(),through=new Map()
   let recoveries=0,raids=0,collapses=0,maxRaid=0,minRaid=Infinity
   for(let seed=1;seed<=24;seed++){
@@ -103,11 +102,13 @@ test('pacing follows the approved ranges and collapse is not inevitable',()=>{
     const at=new Map()
     for(const id of Object.keys(settlements))at.set(id,{era:settlements[id].start,since:0})
     for(const e of log){
+      if(e.kind==='works')continue
       const prev=at.get(e.id)
+      const early=['a setback','settlers gave up'].includes(e.cause)
       seen.add(e.era)
       if(prev.since>0||e.from!=='abandonment'||prev.era!=='abandonment'){
         const [lo]=ranges[prev.era],days=(e.at-prev.since)/D
-        if(prev.era==='fall'||prev.era==='prosperity'||prev.since>0)assert.ok(days>=lo-1e-9||prev.era==='prosperity',prev.era+' '+days)
+        if(!early&&(prev.era==='fall'||prev.era==='prosperity'||prev.since>0))assert.ok(days>=lo-1e-9||prev.era==='prosperity',prev.era+' '+days)
         if(prev.era==='raid'){minRaid=Math.min(minRaid,days*1440);maxRaid=Math.max(maxRaid,days*1440)}
       }
       if(e.era==='raid')raids++
@@ -120,24 +121,21 @@ test('pacing follows the approved ranges and collapse is not inevitable',()=>{
   assert.deepEqual([...eras].filter(e=>!seen.has(e)),[])
   assert.ok(recoveries>raids&&raids>0&&collapses<raids,[recoveries,raids,collapses].join())
   assert.ok(minRaid>=10-1e-6&&maxRaid<=30+1e-6,minRaid+' '+maxRaid)
-  }finally{lifecycle.resettlement=false}
+  }
 })
 
 test('policy and damage reach structures in step with the settlement era',()=>{
-  lifecycle.resettlement=true
-  try{
+  {
   let checked=0
   for(let seed=1;seed<=24&&checked<6;seed++){
     const log=[],w=createWorld(0,seed)
     const end=advance(w,1500*D,log)
     const units=history(end).units
     for(const [id,keys] of Object.entries(members)){
-      const p=policies[units[id].era]
-      for(const key of keys){
-        const b=end.structures.buildings[key]
-        assert.equal(b.occupied,p.occupied,id+' '+units[id].era)
-        assert.equal(b.resources,p.resources)
-      }
+      const u=units[id],states=keys.map(k=>end.structures.buildings[k])
+      if(['abandonment','rediscovery'].includes(u.era))assert.ok(states.every(b=>!b.occupied&&b.resources===0),id+' '+u.era)
+      if(u.era==='prosperity'&&u.cycles===0&&u.generation===1)assert.ok(states.every(b=>b.occupied),id)
+      for(const b of states)if(b.occupied)assert.equal(b.resources,u.upkeep,id)
     }
     if(log.some(e=>e.damage)){
       checked++
@@ -147,7 +145,7 @@ test('policy and damage reach structures in step with the settlement era',()=>{
     }
   }
   assert.ok(checked>0)
-  }finally{lifecycle.resettlement=false}
+  }
 })
 
 test('historical preview is non-destructive and matches later real progression',()=>{
@@ -207,17 +205,20 @@ test('raid eases in, fall drains residents and smoke before abandonment',()=>{
   assert.ok(visited.visitors>gone.visitors)
 })
 
-test('rediscovery brings visitors only: no resettlement or rebuilding before 9D',()=>{
-  const seen=new Set()
-  for(let seed=1;seed<=20;seed++){
-    const log=[]
-    const end=advance(createWorld(0,seed),1800*D,log)
-    for(const e of log)seen.add(e.era)
-    assert.ok(history(end).units.fold.era!=='return'&&history(end).units.fold.generation===1)
+test('lifecycle can be held at rediscovery, and otherwise resettles',()=>{
+  const eraSet=(flag)=>{
+    lifecycle.resettlement=flag
+    const seen=new Set()
+    try{for(let seed=1;seed<=12;seed++){
+      const log=[]
+      advance(createWorld(0,seed),1200*D,log)
+      for(const e of log)if(e.era)seen.add(e.era)
+    }}finally{lifecycle.resettlement=true}
+    return seen
   }
-  assert.ok(seen.has('rediscovery'))
-  for(const era of ['return','restoration','renaissance'])assert.ok(!seen.has(era),era)
-  assert.equal(lifecycle.resettlement,false)
+  const held=eraSet(false),open=eraSet(true)
+  assert.ok(held.has('rediscovery'))
+  for(const era of ['return','restoration','renaissance'])assert.ok(!held.has(era)&&open.has(era),era)
 })
 
 test('settlements decline independently and consequences persist through reloads',()=>{
@@ -275,4 +276,87 @@ test('existing painters thin with life: crowds, attendance and abandoned distric
   const low=attendance(base,ctx(lifeOf(unit('prosperity',{stability:.35})),policies.prosperity))
   assert.ok(high>low)
   assert.equal(attendance(base,ctx(lifeOf(unit('abandonment',{population:0})),policies.abandonment)),0)
+})
+
+// Assignment 9D · return and reconstruction
+function foldHistory(seed){
+  const log=[],w=createWorld(0,seed)
+  const end=advance(w,700*D,log)
+  return {log,end}
+}
+test('settlers return gradually: occupancy, smoke and works rise in steps',()=>{
+  const {log,end}=foldHistory(4)
+  const works=log.filter(e=>e.id==='fold'&&e.kind==='works')
+  const first=log.findIndex(e=>e.id==='fold'&&e.era==='return')
+  assert.ok(first>=0)
+  const afterReturn=works.filter(e=>e.at>=log[first].at)
+  const levels=[...new Set(afterReturn.map(e=>e.occupancy))]
+  assert.ok(levels.length>=3,levels.join())
+  assert.ok(afterReturn[0].occupancy<=1/3+1e-9,'first household only')
+  assert.ok(afterReturn.some(e=>e.progress>e.previous)&&afterReturn.every(e=>e.progress<=1))
+  const u=history(end).units.fold
+  const early=lifeOf({...u,era:'return',occupancy:1/3,health:{...u.health,population:.25,maintenance:.2,habitation:.5}})
+  const later=lifeOf({...u,era:'restoration',occupancy:2/3,health:{...u.health,population:.5,maintenance:.5}})
+  const full=lifeOf({...u,era:'prosperity',occupancy:1,health:{...u.health,population:.9,maintenance:.8}})
+  for(const k of ['residents','smoke','trade','farming','mill','festivals'])assert.ok(early[k]<=later[k]&&later[k]<=full[k],k)
+  assert.ok(early.smoke<1&&early.mill<1&&full.mill===1)
+  assert.ok(early.reclaim>full.reclaim)
+})
+
+test('reconstruction mends shelter and essentials first and keeps the records',()=>{
+  let w=createWorld(0,4)
+  const log=[]
+  const ends=[]
+  for(let day=40;day<=700;day+=20){w=advance(w,day*D,log);ends.push([day,w])}
+  const cottage=w.structures.buildings['fold.cottage'].components
+  const repaired=Object.entries(cottage).filter(([,c])=>c.events.some(e=>e.kind==='repair'||e.kind==='rebuild'))
+  assert.ok(repaired.length>0)
+  assert.ok(Object.values(cottage).every(c=>c.events.length<=12&&c.generation>=1))
+  const firstOrders=ends.find(([,x])=>Object.values(x.structures.buildings).some(b=>Object.values(b.components).some(c=>c.work)))
+  assert.ok(firstOrders)
+  const pending=Object.entries(firstOrders[1].structures.buildings).flatMap(([k,b])=>Object.entries(b.components).filter(([,c])=>c.work).map(([p])=>[k,p]))
+  assert.ok(pending.every(([k,p])=>['fold.cottage','fold.lane','fold.crossing','fold.mill','fold.garden'].includes(k)))
+  assert.ok(pending.some(([k])=>k==='fold.cottage'))
+  const damaged=Object.values(cottage).some(c=>c.damage>0)
+  assert.ok(damaged)
+})
+
+test('maintenance is reintroduced continuously rather than at era boundaries',()=>{
+  const {log}=foldHistory(3)
+  const levels=log.filter(e=>e.id==='fold'&&e.kind==='works'&&e.occupancy>0).map(e=>e.resources)
+  assert.ok(new Set(levels).size>=3,levels.join())
+  assert.ok(levels.every(n=>[0,.25,.5,.75,1].includes(n)))
+})
+
+test('setbacks keep the history and a repelled raid recovers over days',()=>{
+  const base=unit('prosperity',{},{chronicle:[{era:'raid'},{era:'prosperity'}],since:0})
+  const day=864e5
+  const a=lifeOf(base,0).residents,b=lifeOf(base,day).residents,c=lifeOf(base,3*day).residents
+  assert.ok(a<b&&b<c)
+  assert.ok(Math.abs(c-lifeOf(unit('prosperity',{}),3*day).residents)<1e-9)
+  let setbacks=0
+  for(let seed=1;seed<=30;seed++){
+    const log=[]
+    const end=advance(createWorld(0,seed),1500*D,log)
+    for(const e of log)if(e.cause==='a setback'||e.cause==='settlers gave up')setbacks++
+    assert.ok(history(end).units.fold.chronicle.length>=1)
+  }
+  assert.ok(setbacks>0)
+})
+
+test('wildlife near a settlement responds to its residents but never vanishes',async()=>{
+  const {wary}=await import('./panorama-life.mjs')
+  const active={kingdom:{residents:1},tournament:{residents:1},coast:{residents:1}}
+  const empty={kingdom:{residents:0},tournament:{residents:0},coast:{residents:0}}
+  let hiddenActive=0,hiddenEmpty=0,visible=0
+  for(let i=0;i<400;i++){
+    if(wary('mid-foreground','deer',i*37.31,active))hiddenActive++
+    else visible++
+    if(wary('mid-foreground','deer',i*37.31,empty))hiddenEmpty++
+  }
+  assert.ok(hiddenActive>40&&hiddenActive<160&&visible>240)
+  assert.equal(hiddenEmpty,0)
+  assert.equal(wary('west-hills','deer',3,active),false)
+  assert.equal(wary('mid-foreground','heron',3,active),false)
+  assert.equal(wary('mid-foreground','deer',3,undefined),false)
 })

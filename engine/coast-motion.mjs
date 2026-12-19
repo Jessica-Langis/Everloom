@@ -133,9 +133,18 @@ export function coastMotion(source,paintWater){
   const wheelFace=new Path2D()
   wheelFace.ellipse(460,435,17.8,29,0,0,tauCoast)
   const paddles=path('M424 447 Q422 414 447 405 Q432 422 437 453Z')
-  let idleMill=false
+  let millShare=1
   function mill(c,t){
-    const angle=idleMill?0:t*.34+.17*sin(t*.27)
+    if(millShare<.999)millFace(c,0)
+    if(millShare>.001){
+      c.save()
+      if(millShare<.999)c.globalAlpha*=millShare
+      millFace(c,t)
+      c.restore()
+    }
+  }
+  function millFace(c,t){
+    const angle=t*.34+.17*sin(t*.27)
     c.save()
     c.clip(path("M430 390 H485 V460 L430 450Z"))
     c.clip(wheelFace)
@@ -286,7 +295,7 @@ export function coastMotion(source,paintWater){
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
   return (c,t,base,only,season=0,scene={seconds:t})=>{
-    idleMill=!!scene.life&&!scene.life.coast.mill
+    millShare=scene.life?.coast.mill??1
     c.save()
     c.scale(800/1672,450/941)
     c.lineCap='round'

@@ -287,3 +287,9 @@ Engineering choices made under this delegation (proposals, not owner approvals):
 Owner direction: make unrest, the Great Raid, fall and abandonment, and rediscovery visible through the 9B settlement history. Rediscovery only brings occasional travelers. Resettlement and reconstruction belong to 9D. Reuse approved assets, never fabricate damage, document missing art, keep protected environments free of human activity, and add no permanent controls.
 
 Engineering choice made under that direction (a proposal, not an owner approval): the 9B lifecycle is stopped at rediscovery by `lifecycle.resettlement=false`. This also keeps the Forgotten Homestead abandoned. 9D should enable it.
+
+### Assignment 9D return, reconstruction and recovery · 2026-12-19
+
+Owner direction: enable resettlement; return gradually through households, smoke, agriculture, trade and commerce; reconstruct through the 9A registry with shelter and infrastructure first; let selected ruins stay; connect `life.reclaim` to wildlife and vegetation; resume markets, mills and celebrations in renaissance; keep recovery conditional with setbacks that do not reset history; and refine the 9C limitations. Do not begin 9E.
+
+Engineering choices under that direction (proposals, not owner approvals): the three saved fractions, the rebuilding order and tiers, the 15% ruin probability, a quarter-capped wildlife shyness near active settlements, mill cross-fades, and the structures test now freezing the civilization clock to test structural limits.

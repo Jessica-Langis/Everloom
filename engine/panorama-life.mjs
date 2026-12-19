@@ -491,6 +491,17 @@ export function panoramaInterest(seed,t,left=0,right=panoramaWidth){
   if(active.length<2 && !notable)return 0
   return Math.min(.12,.02*Math.min(3,active.length)+notable)
 }
+// Wild land animals near a settlement keep somewhat clear of its people.
+// Active settlements hide up to a quarter of their visits, and the hidden share
+// returns as residents depart, so reclaimed ground is never emptier than before.
+// The hash makes the same encounter always answer the same way.
+const settled={'mill-meadow':'coast','west-foreground':'coast','mid-foreground':'kingdom','central-meadow':'kingdom',
+  'east-pasture':'kingdom','east-fields':'kingdom','east-foreground':'tournament'}
+export function wary(zone,species,start,life){
+  const l=life?.[settled[zone]]
+  if(!l||!['deer','hare','fox'].includes(species))return false
+  return (Math.imul(Math.floor(start*100),2654435761)>>>0)/2**32<.25*l.residents
+}
 export function viewRange(id){
   return id==='east'?[550,1350]:id==='tapestry'?[0,800]:[0,1350]
 }
