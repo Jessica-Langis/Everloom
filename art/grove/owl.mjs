@@ -1,3 +1,4 @@
+import {groveBirdLight} from '../bird/paint.mjs'
 import {visibleNight} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {resident} from '../../engine/resident.mjs'
@@ -98,7 +99,7 @@ function watchPond(c,image,p,attention){
   }
 }
 const talons={4:[90,118],5:[103,119],6:[101,121],7:[94,120],11:[83,118],12:[93,116]}
-export function owlActor(image,seed,t){
+export function owlActor(image,seed,t,scene){
   const p=duskOwl.sample(seed,t)
   if(!p)return
   // A real frog visit can draw a glance. Never start a second visit.
@@ -116,6 +117,7 @@ export function owlActor(image,seed,t){
       c.fill()
       c.globalAlpha=1
     }
+    groveBirdLight(c,scene,p.x*800/1671,p.y*450/941)
     c.translate(p.x,p.y)
     c.scale(p.size,p.size)
     // Brief compression on landing and a forward lean before pushing off.

@@ -1,5 +1,9 @@
 # Future scope and backlog
 
+## 7C visual correction review
+
+On the TV, check the upper sky through overview zooms and side pans, Sanctuary ripple edges and the repaired school under the left light shafts. Check chimney puff origins and Grove bird brightness from shade into the clearing and at dusk.
+
 ## Assignment 7C review
 
 Owner TV review remains open for both borderless pans, dives, opaque cloud edges, cabin foliage, wheel alignment, cloth, aquatic crossings and animal exits. Check the near palomino through the pivot. Keep the consolidated 7B list below. Add registered wheel faces, paddle drums and clean support plates if baked edges remain visible. Isolated pavilion occupants and a curtain matte would allow small gestures. Seated figures remain still. Spring uses a narrower channel pending a full root matte. Dedicated bee and juvenile rabbit cycles are still absent from this pass.

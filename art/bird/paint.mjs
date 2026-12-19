@@ -8,7 +8,20 @@ const birdCells=[
   [80,92,68,132,43],[78,100,80,131,43],[89,97,82,137,36],
   [79,96,81,112,96],[46,104,93,80,56],[62,96,81,106,34],[88,108,93,133,58]
 ]
-export function songbirdPainter(sheet,visitor=yardBird){
+// Grove survey coordinates. Broad light wells above the stream and pond
+// interrupt the dark oak canopy. The scene's night wash still follows.
+export function groveBirdLight(c,scene,x,y){
+  if(!scene?.environment)return
+  const env=scene.environment,site=env.sites[3]
+  const day=1-(scene.sky?.shade??0)
+  const clearing=Math.exp(-(((x-488)/106)**2+((y-159)/127)**2))
+  const pond=Math.exp(-(((x-592)/172)**2+((y-280)/67)**2))
+  const sun=Math.min(1,clearing+.7*pond)*env.bright*day*(1-.5*site.cover)
+  const brightness=.58+.15*day+.17*sun-.07*site.rain
+  const warmth=.06+.09*day+.08*sun
+  c.filter='saturate('+(.69+.14*day+.09*sun)+') sepia('+warmth+') contrast('+(.88+.08*site.visibility)+') brightness('+brightness+')'
+}
+export function songbirdPainter(sheet,visitor=yardBird,lighting){
   function drawLining(c,lining){
       for(let i=0;i<19;i++){
         c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
@@ -49,6 +62,7 @@ export function songbirdPainter(sheet,visitor=yardBird){
       c.closePath()
       c.clip()
     }
+    lighting?.(c,scene,a.x,a.y)
     c.translate(a.x,a.y)
     if(a.left)c.scale(-1,1)
     const scale=.157*a.scale

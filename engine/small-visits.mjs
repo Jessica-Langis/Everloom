@@ -3,7 +3,7 @@ import {visibleNight} from './night.mjs'
 import {rainfall} from './rainfall.mjs'
 import {rampCoast} from './heron.mjs'
 import {songbirdRoute} from '../art/bird/visit.mjs'
-import {songbirdPainter} from '../art/bird/paint.mjs'
+import {songbirdPainter,groveBirdLight} from '../art/bird/paint.mjs'
 import {butterfly} from '../art/grove/pool.mjs'
 import {red} from '../art/animals/visitors.mjs'
 import {meadow} from './meadow.mjs'
@@ -49,7 +49,7 @@ const groveChickadee=songbirdRoute('hollow','chickadee',9237,[
 ])
 const streamPass={coast:[127,263,12],grove:[549,296,17],kingdom:[385,324,11]}
 export function smallVisitorPainter(art){
-  const chick=songbirdPainter(art.chickadee,groveChickadee)
+  const chick=songbirdPainter(art.chickadee,groveChickadee,groveBirdLight)
   const roots={
     homestead:new Path2D('M60 263L98 263L185 300L166 317L78 303Z'),
     grove:new Path2D('M206 238L290 251L320 281L253 278L210 263Z'),
@@ -99,7 +99,9 @@ export function smallVisitorPainter(art){
       const dx=445+(405-x)*Math.tanh(2*p)/Math.tanh(2)
       const skim=Math.exp(-p*p*64)
       const frame=[1,2,3,4,5,4,3,2][Math.floor(elapsed*11)%8]
-      c.translate(x+dx*p,y-39-37*p*p+34*skim)
+      const px=x+dx*p,py=y-39-37*p*p+34*skim
+      if(place==='grove')groveBirdLight(c,s,px,py)
+      c.translate(px,py)
       c.drawImage(art.visiting,64*frame,448,64,64,-w,-w,w*2,w*2)
       if(p>0 && p<.4){
         c.restore()

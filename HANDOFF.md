@@ -1,3 +1,9 @@
+# 7C visual corrections
+
+Based on main 45f9c7a. The moving opaque banks previously covered the sky feather. All three panorama views now composite them beneath one color-matched join that tapers above the skyline. Sanctuary uses traveling caustic highlights and ray movement over fixed artwork. A small feathered water sample covers the painted school below the former strip effect. Chimney puffs rise before drifting. Grove chickadee, kingfisher and owl use local canopy and weather color adjustments before the night wash.
+
+Changed modules passed syntax checks. Offline Chromium sampled all three panorama views and both directions between each pair with borders on and off, plus Sanctuary, Grove birds and mill views. All 79 embedded images match main. Package and worker SHA-256 match at 05a2aa29460320b2d02dc75c948b0d599fa9dc84b822228b44a57d93a17718ca. Owner acceptance pending.
+
 # Assignment 7C — Immersion and presentation
 
 Based on main 8bf4956 including 7B. Review branch codex/assignment-7c only. No merge or deployment.
