@@ -1,6 +1,6 @@
 ## 10A · Artwork preparation only
 
-From b075df1. Read [the asset map](art/evolution/README.md) and filter cells.tsv by task and group. All four new collections are prepared offline. No new placement, behavior or build. 10B remains unstarted. Two oversized legacy Merchant archives remain unverified.
+From 10B (a9054c5) plus 10C. Read [the asset map](art/evolution/README.md) and the [10C ledger](art/ARCHITECTURE.md#10c--natural-reclamation-ledger). Reclamation cells are in the history atlas and bound in engine/historical-art.mjs. 10D remains unstarted. Two oversized legacy Merchant archives remain unverified.
 
 # Assignment 7E — Field wildlife
 

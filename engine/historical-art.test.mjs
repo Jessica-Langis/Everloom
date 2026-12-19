@@ -168,10 +168,10 @@ test('10B leaves 9F cell rectangles, the atlas bounds and protected parts untouc
   assert.equal(Object.keys(legacy).length,61)
   assert.equal(createHash('sha256').update(JSON.stringify(legacy)).digest('hex'),
     '5de71d1adaf0cd13e32bb65adb582cd40712d07e190ed764bf4909c3d8adc373')
-  for(const [k,[x,y,w,h]] of Object.entries(historyCells))assert.ok(x>=0&&y>=0&&x+w<=768&&y+h<=877,k)
+  for(const [k,[x,y,w,h]] of Object.entries(historyCells))assert.ok(x>=0&&y>=0&&x+w<=768&&y+h<=1016,k)
   const evolved=Object.entries(json).filter(([,c])=>c.evolution)
-  assert.equal(evolved.length,10)
-  assert.ok(evolved.every(([,c])=>c.sheet==='art/evolution/10B.webp'&&c.mask==='face'))
+  assert.equal(evolved.length,16)
+  assert.ok(evolved.every(([,c])=>/^art\/evolution\/10[BC]\.webp$/.test(c.sheet)))
   for(const rows of Object.values(historyFaces)){
     assert.ok(rows.every(r=>!['banner','sails','shaft','wheel'].includes(r.part)))
     assert.ok(!rows.some(r=>r.id==='fold.cottage'&&r.kind==='gap'))
@@ -221,4 +221,45 @@ test('a loaded 10B world draws a bounded number of cells and repeats exactly',()
     assert.deepEqual(a,stamps(s,view))
     assert.ok(cellsOf(a).length<=60,view)
   }
+})
+
+// 10C natural reclamation
+test('10C overgrowth rises with reclamation, recedes with restoration and keeps permanent stone',()=>{
+  const s=scene(),seen=r=>{s.life.kingdom.reclaim=r;return cellsOf(stamps(s,'kingdom'))}
+  s.plants=[{winter:0}]
+  const has=(a,k)=>a.includes(key(k))
+  assert.ok(!has(seen(.5),'fallowOvergrown'))
+  assert.ok(has(seen(.7),'fallowOvergrown')&&has(seen(1),'fallowOvergrown'))
+  assert.ok(!has(seen(.2),'fallowOvergrown'))
+  // Permanent remnant: footing and debris stay at zero reclamation, growth needs reclamation.
+  s.buildings['valley.mill'].remnant=true
+  assert.ok(has(seen(0),'foundationLow')&&has(seen(0),'fallen')&&!has(seen(0),'ivyMound'))
+  assert.ok(has(seen(.8),'foundationLow')&&has(seen(.8),'ivyMound'))
+  s.buildings['valley.mill'].remnant=false
+  assert.ok(!has(seen(.8),'foundationLow')&&!has(seen(.8),'ivyMound'))
+})
+test('10C tilled soil follows restoration and an abandoned plough leaves with the return',()=>{
+  const s=scene()
+  s.plants=[{winter:0}]
+  s.life.kingdom.reclaim=0
+  const has=k=>cellsOf(stamps(s,'kingdom')).includes(key(k))
+  s.settlements.village.generation=2
+  s.settlements.village.progress=0
+  assert.ok(!has('tilled'))
+  s.settlements.village.progress=.6
+  s.life.kingdom.farming=1
+  assert.ok(has('tilled'))
+  s.settlements.village.generation=1
+  assert.ok(!has('tilled'))
+  s.life.kingdom.era='abandonment'
+  assert.ok(has('plough'))
+  s.life.kingdom.era='prosperity'
+  assert.ok(!has('plough'))
+})
+test('10C lane is grown over when neglected and reuses gravel and paving when restored',()=>{
+  assert.equal(material('road','neglected'),'laneOvergrown')
+  assert.equal(material('road','ruined'),'laneOvergrown')
+  assert.equal(material('road','rebuilding'),'gravel')
+  assert.equal(material('road','restored'),'paving')
+  assert.ok(historyCells.laneOvergrown)
 })

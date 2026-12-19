@@ -2,7 +2,7 @@
 
 n## Assignment 10 after preparation
 
-See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C needs reclamation sites. 10D needs foot contacts, routes and cadence. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
+See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C left gardens, wells, extra foundations and non-Kingdom fields unplaced for lack of surveyed sites (see the 10C ledger). 10D needs foot contacts, routes and cadence. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
 
 ## 7E owner review and Claude dependencies
 

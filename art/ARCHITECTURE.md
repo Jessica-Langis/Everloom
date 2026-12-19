@@ -160,3 +160,33 @@ Unchanged by design: flags and banners, the keep skyline, mill and windmill rota
 
 Owner visual review is open for all 10B faces. The author reviewed a small set of Chromium crops (roofs, chimneys, keep faces in damaged and restored states), then replaced the door sprite with a leaf face after seeing ghosting. The leaf face and the final packaged frames were not visually inspected. Roof gap overlays soften the dark 9F holes rather than replacing them.
 Packaged check (`python engine/architecture_review.py REFERENCE_HTML OUTPUT`): protected Grove, Spring and Sanctuary frames identical in ten states. Median 26.35 ms per frame across six views in cloud Chromium, against 29.29 for the 9F package in the same run (noise level). No TV profiling.
+
+## 10C · Natural reclamation ledger
+
+Reuses the 9F/10B renderer (`paintHistory`, `historySites`, `material`), `life.reclaim`, village `generation`/`progress`, `life.farming`, building `remnant` and the existing seasonal factor. No new simulation, save field, registry ID or dependency.
+Six cells from 10A sheets 03, 05 and 06 were appended below the 10B region of `history.webp` (768 × 877 → 768 × 1016, +77 KB; the 71 earlier cells and their rectangles are unchanged). Rebuild with `python art/evolution/integrate_10c.py`. Rollback is the a9054c5 atlas, cells and manifest.
+
+| Cell | Rule | Where | Behaviour |
+|---|---|---|---|
+| `fallowOvergrown` (s05.000) | `overgrown`: (reclaim − .5)/.4, summer-weighted | Existing Kingdom field footprint, P and K | Starts only past half reclamation, layered on 9F `fallow`. Recedes as habitation returns |
+| `tilled` (s05.008) | `tilled`: farming × restoration progress, generation > 1 | Same field | Cleared soil precedes 9D `shoots`. Absent in generation 1 |
+| `plough` (s05.024) | `leftBehind` (fall, raid, abandonment, rediscovery) | Kingdom field, inside the surveyed footprint | Leaves when the village returns |
+| `foundationLow` (s06.019) | `remnant`, valley.mill | Kingdom, under the 9F `fallen` debris | Permanent once the registry records the loss. Never faded by growth |
+| `ivyMound` (s05.039) | `remnantGrowth`: reclaim × 1.5, only with a remnant | Beside the same debris | Grows over time, never covers the stone |
+| `laneOvergrown` (s03.015) | `material('road','neglected'|'ruined')` | fold.lane P, Coast | Restored and rebuilding keep 9F paving and gravel |
+
+Existing 9F `fallow`, `bush`, `sapling`, `verge`, `turf`, `rubble`, `fallen` are unchanged, so earlier reclamation still reads.
+
+### Rejected or deferred artwork
+
+- Neglected and restored gardens (s05 beds and plots, s03 gardenWall, s02 garden): no surveyed garden bed in any view. Only the Fold garden wall exists, in Homestead, and its painted plane has no overlay room. Not placed.
+- Wells (s06): no approved well site, per the 10A table.
+- Mill, tower, cottage and ruin whole-structure cells (sheets 01, 02, 05 ruin, 06 shells): silhouette changes need clean plates, as in 10B.
+- Cobble and paving lane variants, garden walls, stairs, urns, fountain, barrels, sacks: no surveyed site. Paving and gravel remain the 9F cells.
+- Other fallow, cultivation (green crop rows, wheat), bed and implement cells (barrow, rake, spade, plough 2): no extra footprint. Wheat and crop rows would duplicate 9D `shoots`.
+- Foundations and remnants at Fold mill, windmill, curtain and Lists: footprints are 15–49 px, too small to carry a 70 px source cell. Not added.
+- Tournament, Coast and Homestead fields: no surveyed field footprint exists there.
+
+### Limits
+
+Panorama sites are 19–22 px high; at that size the new cells read as texture and value change, not detail. Kingdom footprints for the plough, foundation and ivy mound are placed from the existing field and debris rectangles, not a new survey. One representative review (prosperity, abandonment, restoration, six views): prosperity frames identical to 10B, protected Grove, Spring and Sanctuary frames identical in ten states, changed pixels only in abandonment and restoration states. The crop reviewed did not isolate the field and debris sites, so the owner should check them. Median 22.29 ms per frame in cloud Chromium (not comparable to the 26.35 ms of 10B, different machine load). No TV profiling.

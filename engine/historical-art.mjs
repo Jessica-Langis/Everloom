@@ -41,7 +41,8 @@ place('fold.garden','wall','fort',{homestead:[583,235,46,26,0,-3]})
 export function material(kind,state){
   if(kind==='patch')return ['restored','rebuilding','inherited'].includes(state)?material('roof',state):null
   if(kind==='path')return ({inherited:'worn',weathered:'worn',restored:'paving',rebuilding:'gravel'})[state]??'turf'
-  if(kind==='road')return ({weathered:'track',inherited:'track',damaged:'rut',rebuilding:'gravel',restored:'paving'})[state]??'verge'
+  // 10C. A neglected or lost lane is grown over. Restoration reuses the 9F gravel and paving.
+  if(kind==='road')return ({weathered:'track',inherited:'track',damaged:'rut',rebuilding:'gravel',restored:'paving',neglected:'laneOvergrown',ruined:'laneOvergrown'})[state]??'verge'
   if(kind==='fort')return ({neglected:'lichen',damaged:'breach',ruined:'foliage'})[state]??material('wall',state)
   if(kind==='gate')return ({closed:'portcullis',damaged:'gateBreach',ruined:'gateMoss'})[state]
   const worn=state==='neglected'||state==='inherited'
@@ -168,8 +169,12 @@ function site(view,district,key,x,y,w,h,rule,id,part){
   historySites[view].push({district,key,x,y,w,h,rule,id,part})
 }
 site('panorama','kingdom','fallow',1994,270,86,19,'growth')
+site('panorama','kingdom','fallowOvergrown',1994,270,86,19,'overgrown')
+site('panorama','kingdom','tilled',1994,270,86,19,'tilled')
 site('panorama','kingdom','shoots',1994,270,86,19,'crop')
 site('kingdom','kingdom','fallow',873,396,62,12,'growth')
+site('kingdom','kingdom','fallowOvergrown',873,396,62,12,'overgrown')
+site('kingdom','kingdom','tilled',873,396,62,12,'tilled')
 site('kingdom','kingdom','shoots',873,396,62,12,'crop')
 site('kingdom','tournament','bush',1006,301,29,15,'growth')
 site('tournament','tournament','bush',1144,391,32,18,'growth')
@@ -195,6 +200,14 @@ function strength(row,s){
   }
   if(rule==='observer')return life.era==='rediscovery'?daylight(s):0
   const summer=1-(s.plants?.[0]?.winter??0)
+  // 10C. Overgrowth begins once reclamation passes half, so ordinary fallow stays 9F.
+  // It recedes as habitation returns; tilled soil follows restoration progress.
+  if(rule==='overgrown')return Math.min(1,Math.max(0,(life.reclaim-.5)/.4))*(.6+.4*summer)
+  if(rule==='tilled'){
+    const u=s.settlements?.village
+    return u?.generation>1?life.farming*u.progress*.85:0
+  }
+  if(rule==='remnantGrowth')return s.buildings[row.id]?.remnant?Math.min(1,life.reclaim*1.5)*.8*(.5+.5*summer):0
   if(rule==='growth')return Math.min(1,life.reclaim*1.5)*(.52+.48*summer)
   if(rule==='crop'){
     const u=s.settlements?.village
@@ -232,6 +245,8 @@ function daylight(s){
 site('tournament','tournament','cart',1113,770,55,35,'leftBehind')
 site('tournament','tournament','scout',1252,743,18,27,'observer')
 site('kingdom','kingdom','cart',340,481,22,14,'leftBehind')
+// 10C. Plough left inside the surveyed Kingdom field footprint (x 842-904).
+site('kingdom','kingdom','plough',860,398,26,15,'leftBehind')
 
 // Native ground contacts outside traffic lanes. No additional walk routes.
 // The seven mortar poses share a fixed bucket and footing.
@@ -246,7 +261,10 @@ site('panorama','kingdom','scaffold',1430,338,19,17,'work','village.one','roof')
 site('coast','coast','timber',390,439,20,10,'work','fold.mill','timber')
 
 // A loss in the registry is the only permission to leave permanent debris.
+// 10C. Inherited footing beneath the same debris, and growth that never covers the stone.
+site('kingdom','kingdom','foundationLow',1538,577,47,22,'remnant','valley.mill')
 site('kingdom','kingdom','fallen',1538,577,47,31,'remnant','valley.mill')
+site('kingdom','kingdom','ivyMound',1560,577,22,14,'remnantGrowth','valley.mill')
 site('tournament','kingdom','rubble',318,481,27,14,'remnant','valley.mill')
 site('coast','coast','rubble',392,443,35,14,'remnant','fold.mill')
 site('panorama','coast','rubble',367,385,15,7,'remnant','fold.mill')

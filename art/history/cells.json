@@ -1630,5 +1630,179 @@
       52,
       36
     ]
+  },
+  "laneOvergrown": {
+    "sheet": "art/evolution/10C.webp",
+    "evolution": "s03.015",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "source": [
+      9,
+      421,
+      256,
+      546
+    ],
+    "material": "earth",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      880,
+      124,
+      62
+    ]
+  },
+  "fallowOvergrown": {
+    "sheet": "art/evolution/10C.webp",
+    "evolution": "s05.000",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "source": [
+      626,
+      11,
+      928,
+      143
+    ],
+    "material": "earth",
+    "state": "ruined",
+    "mask": "piece",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      133,
+      880,
+      151,
+      66
+    ]
+  },
+  "tilled": {
+    "sheet": "art/evolution/10C.webp",
+    "evolution": "s05.008",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "source": [
+      302,
+      155,
+      626,
+      259
+    ],
+    "material": "earth",
+    "state": "restored",
+    "mask": "piece",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      290,
+      880,
+      162,
+      52
+    ]
+  },
+  "plough": {
+    "sheet": "art/evolution/10C.webp",
+    "evolution": "s05.024",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "source": [
+      248,
+      608,
+      430,
+      711
+    ],
+    "material": "timber",
+    "state": "neglected",
+    "mask": "piece",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      458,
+      880,
+      91,
+      52
+    ]
+  },
+  "foundationLow": {
+    "sheet": "art/evolution/10C.webp",
+    "evolution": "s06.019",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "source": [
+      8,
+      612,
+      322,
+      752
+    ],
+    "material": "stone",
+    "state": "inherited",
+    "mask": "piece",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      555,
+      880,
+      157,
+      70
+    ]
+  },
+  "ivyMound": {
+    "sheet": "art/evolution/10C.webp",
+    "evolution": "s05.039",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "source": [
+      559,
+      739,
+      720,
+      853
+    ],
+    "material": "earth",
+    "state": "inherited",
+    "mask": "piece",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      956,
+      80,
+      57
+    ]
   }
 }
