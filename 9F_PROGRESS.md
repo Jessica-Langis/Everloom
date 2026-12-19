@@ -1,0 +1,7 @@
+# 9F · Making history visible
+
+Verified origin/main 9261183. See art/history/README.md for external sources,
+exclusions and manifest conventions. Owner visual acceptance open throughout.
+Run `git log --oneline 9261183..HEAD` for phase commits.
+
+- A · Surveyed eight rounds, 39 unique PNGs including 27 previously registered. Checked duplicate ZIP hashes, source dimensions, alpha and extracted atlas on contrasting ground. 59 prepared cells, alignment pending. No landscape changes.

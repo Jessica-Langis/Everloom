@@ -1,0 +1,1300 @@
+{
+  "roofWeathered": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      366,
+      261,
+      459,
+      319
+    ],
+    "material": "tile",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      3,
+      58,
+      36
+    ]
+  },
+  "roofNeglected": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      577,
+      256,
+      684,
+      318
+    ],
+    "material": "tile",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      3,
+      58,
+      34
+    ]
+  },
+  "roofDamaged": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      778,
+      255,
+      885,
+      317
+    ],
+    "material": "tile",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      3,
+      58,
+      34
+    ]
+  },
+  "roofRuined": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      991,
+      250,
+      1075,
+      317
+    ],
+    "material": "tile",
+    "state": "ruined",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      195,
+      3,
+      58,
+      46
+    ]
+  },
+  "roofRebuilding": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1150,
+      250,
+      1260,
+      318
+    ],
+    "material": "tile",
+    "state": "rebuilding",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      259,
+      3,
+      58,
+      36
+    ]
+  },
+  "roofRestored": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1400,
+      253,
+      1495,
+      318
+    ],
+    "material": "tile",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      323,
+      3,
+      58,
+      40
+    ]
+  },
+  "roofInherited": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1604,
+      256,
+      1702,
+      319
+    ],
+    "material": "tile",
+    "state": "inherited",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      387,
+      3,
+      58,
+      37
+    ]
+  },
+  "wallWeathered": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      300,
+      340,
+      483,
+      406
+    ],
+    "material": "stone",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      451,
+      3,
+      58,
+      21
+    ]
+  },
+  "wallNeglected": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      517,
+      340,
+      693,
+      406
+    ],
+    "material": "stone",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      67,
+      58,
+      22
+    ]
+  },
+  "wallDamaged": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      730,
+      340,
+      903,
+      406
+    ],
+    "material": "stone",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      67,
+      58,
+      22
+    ]
+  },
+  "wallRuined": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      943,
+      340,
+      1115,
+      406
+    ],
+    "material": "stone",
+    "state": "ruined",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      67,
+      58,
+      22
+    ]
+  },
+  "wallRebuilding": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1142,
+      339,
+      1312,
+      409
+    ],
+    "material": "stone",
+    "state": "rebuilding",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      195,
+      67,
+      58,
+      24
+    ]
+  },
+  "wallRestored": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1345,
+      340,
+      1514,
+      405
+    ],
+    "material": "stone",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      259,
+      67,
+      58,
+      22
+    ]
+  },
+  "wallInherited": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1550,
+      340,
+      1732,
+      405
+    ],
+    "material": "stone",
+    "state": "inherited",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      323,
+      67,
+      58,
+      21
+    ]
+  },
+  "beamWeathered": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      285,
+      420,
+      470,
+      441
+    ],
+    "material": "oak",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      387,
+      67,
+      58,
+      7
+    ]
+  },
+  "beamNeglected": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      507,
+      419,
+      684,
+      442
+    ],
+    "material": "oak",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      451,
+      67,
+      58,
+      8
+    ]
+  },
+  "beamDamaged": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      722,
+      418,
+      890,
+      441
+    ],
+    "material": "oak",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      131,
+      58,
+      8
+    ]
+  },
+  "beamRuined": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      927,
+      420,
+      1105,
+      485
+    ],
+    "material": "oak",
+    "state": "ruined",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      131,
+      58,
+      21
+    ]
+  },
+  "beamRebuilding": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1143,
+      434,
+      1315,
+      460
+    ],
+    "material": "oak",
+    "state": "rebuilding",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      131,
+      58,
+      9
+    ]
+  },
+  "beamRestored": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1340,
+      419,
+      1518,
+      441
+    ],
+    "material": "oak",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      195,
+      131,
+      58,
+      7
+    ]
+  },
+  "beamInherited": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1557,
+      420,
+      1730,
+      442
+    ],
+    "material": "oak",
+    "state": "inherited",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      259,
+      131,
+      58,
+      7
+    ]
+  },
+  "brokenPane": {
+    "sheet": "Everloom Residential Sprite Sheet.png",
+    "source": [
+      762,
+      185,
+      975,
+      308
+    ],
+    "material": "pine",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      323,
+      131,
+      58,
+      34
+    ]
+  },
+  "ivyPane": {
+    "sheet": "Everloom Residential Sprite Sheet.png",
+    "source": [
+      1258,
+      181,
+      1475,
+      310
+    ],
+    "material": "pine",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      387,
+      131,
+      58,
+      34
+    ]
+  },
+  "boarded": {
+    "sheet": "Everloom Residential Sprite Sheet.png",
+    "source": [
+      1010,
+      183,
+      1224,
+      309
+    ],
+    "material": "oak",
+    "state": "ruined",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      451,
+      131,
+      58,
+      34
+    ]
+  },
+  "brokenDoor": {
+    "sheet": "Everloom Residential Sprite Sheet.png",
+    "source": [
+      714,
+      367,
+      808,
+      490
+    ],
+    "material": "oak",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      195,
+      44,
+      58
+    ]
+  },
+  "barred": {
+    "sheet": "Everloom Residential Sprite Sheet.png",
+    "source": [
+      906,
+      372,
+      1057,
+      492
+    ],
+    "material": "oak",
+    "state": "closed",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      195,
+      58,
+      46
+    ]
+  },
+  "chimney": {
+    "sheet": "Everloom Residential Sprite Sheet.png",
+    "source": [
+      744,
+      48,
+      851,
+      156
+    ],
+    "material": "stone",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      195,
+      57,
+      58
+    ]
+  },
+  "portcullis": {
+    "sheet": "Painted Medieval Castle Asset Sheet.png",
+    "source": [
+      325,
+      511,
+      413,
+      604
+    ],
+    "material": "oak",
+    "state": "closed",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      195,
+      195,
+      55,
+      58
+    ]
+  },
+  "gateBreach": {
+    "sheet": "Painted Medieval Castle Asset Sheet.png",
+    "source": [
+      826,
+      521,
+      916,
+      606
+    ],
+    "material": "oak",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      259,
+      195,
+      58,
+      55
+    ]
+  },
+  "gateMoss": {
+    "sheet": "Painted Medieval Castle Asset Sheet.png",
+    "source": [
+      570,
+      517,
+      658,
+      601
+    ],
+    "material": "oak",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      323,
+      195,
+      58,
+      55
+    ]
+  },
+  "lichen": {
+    "sheet": "Painted Medieval Castle Asset Sheet.png",
+    "source": [
+      548,
+      49,
+      617,
+      138
+    ],
+    "material": "stone",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      387,
+      195,
+      45,
+      58
+    ]
+  },
+  "breach": {
+    "sheet": "Painted Medieval Castle Asset Sheet.png",
+    "source": [
+      937,
+      94,
+      992,
+      159
+    ],
+    "material": "stone",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      451,
+      195,
+      49,
+      58
+    ]
+  },
+  "foliage": {
+    "sheet": "Painted Medieval Castle Asset Sheet.png",
+    "source": [
+      1448,
+      760,
+      1563,
+      867
+    ],
+    "material": "stone",
+    "state": "ruined",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      259,
+      58,
+      54
+    ]
+  },
+  "rut": {
+    "sheet": "Medieval Mill and Bridge Asset Sprite Sheet.png",
+    "source": [
+      1330,
+      609,
+      1518,
+      664
+    ],
+    "material": "earth",
+    "state": "damaged",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      259,
+      58,
+      17
+    ]
+  },
+  "paving": {
+    "sheet": "Medieval Mill and Bridge Asset Sprite Sheet.png",
+    "source": [
+      21,
+      609,
+      211,
+      663
+    ],
+    "material": "earth",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      259,
+      58,
+      16
+    ]
+  },
+  "track": {
+    "sheet": "Medieval Mill and Bridge Asset Sprite Sheet.png",
+    "source": [
+      1118,
+      610,
+      1290,
+      663
+    ],
+    "material": "earth",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      195,
+      259,
+      58,
+      18
+    ]
+  },
+  "verge": {
+    "sheet": "Medieval Mill and Bridge Asset Sprite Sheet.png",
+    "source": [
+      906,
+      607,
+      1080,
+      664
+    ],
+    "material": "earth",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      259,
+      259,
+      58,
+      19
+    ]
+  },
+  "turf": {
+    "sheet": "Medieval Tournament Grounds Asset Sheet.png",
+    "source": [
+      1000,
+      750,
+      1167,
+      808
+    ],
+    "material": "earth",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      323,
+      259,
+      58,
+      20
+    ]
+  },
+  "worn": {
+    "sheet": "Medieval Tournament Grounds Asset Sheet.png",
+    "source": [
+      220,
+      750,
+      381,
+      809
+    ],
+    "material": "earth",
+    "state": "weathered",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      387,
+      259,
+      58,
+      21
+    ]
+  },
+  "gravel": {
+    "sheet": "Medieval Tournament Grounds Asset Sheet.png",
+    "source": [
+      406,
+      751,
+      578,
+      808
+    ],
+    "material": "earth",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      451,
+      259,
+      58,
+      19
+    ]
+  },
+  "fallow": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      1384,
+      450,
+      1541,
+      509
+    ],
+    "material": "earth",
+    "state": "neglected",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      323,
+      58,
+      22
+    ]
+  },
+  "shoots": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      236,
+      452,
+      360,
+      507
+    ],
+    "material": "earth",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      323,
+      58,
+      26
+    ]
+  },
+  "bush": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      1019,
+      647,
+      1149,
+      759
+    ],
+    "material": "vegetation",
+    "state": "neglected",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      323,
+      58,
+      50
+    ]
+  },
+  "sapling": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      1402,
+      645,
+      1475,
+      762
+    ],
+    "material": "vegetation",
+    "state": "neglected",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      195,
+      323,
+      36,
+      58
+    ]
+  },
+  "cart": {
+    "sheet": "Unrest, Departure, and Rediscovery Assets.png",
+    "source": [
+      690,
+      202,
+      835,
+      296
+    ],
+    "material": "oak",
+    "state": "fall",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      259,
+      323,
+      58,
+      38
+    ]
+  },
+  "scout": {
+    "sheet": "Unrest, Departure, and Rediscovery Assets.png",
+    "source": [
+      451,
+      588,
+      555,
+      747
+    ],
+    "material": "traveler",
+    "state": "rediscovery",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      323,
+      323,
+      38,
+      58
+    ]
+  },
+  "scaffold": {
+    "sheet": "Medieval Cottage Asset Sprite Sheet.png",
+    "source": [
+      1139,
+      776,
+      1292,
+      880
+    ],
+    "material": "oak",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      387,
+      323,
+      58,
+      39
+    ]
+  },
+  "stone": {
+    "sheet": "Medieval Village Rebuilding Sprite Sheet-1.png",
+    "source": [
+      460,
+      477,
+      572,
+      586
+    ],
+    "material": "stone",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      451,
+      323,
+      58,
+      56
+    ]
+  },
+  "timber": {
+    "sheet": "Medieval Village Rebuilding Sprite Sheet-1.png",
+    "source": [
+      575,
+      490,
+      690,
+      584
+    ],
+    "material": "oak",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      387,
+      58,
+      47
+    ]
+  },
+  "wagon": {
+    "sheet": "Medieval Village Reconstruction Sprite Sheet-2.png",
+    "source": [
+      447,
+      510,
+      626,
+      614
+    ],
+    "material": "stone",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      387,
+      58,
+      34
+    ]
+  },
+  "rubble": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      241,
+      773,
+      383,
+      871
+    ],
+    "material": "stone",
+    "state": "remnant",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      387,
+      58,
+      40
+    ]
+  },
+  "fallen": {
+    "sheet": "Unrest, Departure, and Rediscovery Assets.png",
+    "source": [
+      1523,
+      745,
+      1664,
+      879
+    ],
+    "material": "stone",
+    "state": "remnant",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      195,
+      387,
+      58,
+      55
+    ]
+  },
+  "mason0": {
+    "sheet": "Medieval Mason Construction Sprite Sheet-3.png",
+    "source": [
+      0,
+      560,
+      218,
+      770
+    ],
+    "material": "worker",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      259,
+      387,
+      58,
+      56
+    ]
+  },
+  "mason1": {
+    "sheet": "Medieval Mason Construction Sprite Sheet-3.png",
+    "source": [
+      219,
+      560,
+      437,
+      770
+    ],
+    "material": "worker",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      323,
+      387,
+      58,
+      56
+    ]
+  },
+  "mason2": {
+    "sheet": "Medieval Mason Construction Sprite Sheet-3.png",
+    "source": [
+      438,
+      560,
+      656,
+      770
+    ],
+    "material": "worker",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      387,
+      387,
+      58,
+      56
+    ]
+  },
+  "mason3": {
+    "sheet": "Medieval Mason Construction Sprite Sheet-3.png",
+    "source": [
+      657,
+      560,
+      875,
+      770
+    ],
+    "material": "worker",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      451,
+      387,
+      58,
+      56
+    ]
+  },
+  "mason4": {
+    "sheet": "Medieval Mason Construction Sprite Sheet-3.png",
+    "source": [
+      876,
+      560,
+      1094,
+      770
+    ],
+    "material": "worker",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      3,
+      451,
+      58,
+      56
+    ]
+  },
+  "mason5": {
+    "sheet": "Medieval Mason Construction Sprite Sheet-3.png",
+    "source": [
+      1095,
+      560,
+      1313,
+      770
+    ],
+    "material": "worker",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      67,
+      451,
+      58,
+      56
+    ]
+  },
+  "mason6": {
+    "sheet": "Medieval Mason Construction Sprite Sheet-3.png",
+    "source": [
+      1314,
+      560,
+      1532,
+      770
+    ],
+    "material": "worker",
+    "state": "rebuilding",
+    "mask": "silhouette",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      131,
+      451,
+      58,
+      56
+    ]
+  }
+}
