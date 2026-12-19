@@ -1,0 +1,28 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createWorld,observe} from './world.mjs'
+import {paintHistory} from './historical-art.mjs'
+
+const scene=()=>observe(createWorld(0,17))
+function stamps(s,view='panorama',left=0,width=1350){
+  const result=[]
+  const c={save(){},restore(){},globalAlpha:1,scale(){},transform(...v){result.push(v)},
+    drawImage(_, ...args){assert.equal(args.length,8);assert.ok(args.every(Number.isFinite));result.push(args)}}
+  paintHistory(c,{},view,s,left,width)
+  return result
+}
+test('plate, wear, rebuild, patch and inheritance at each village perspective',()=>{
+  const s=scene(),roof=s.buildings['village.one'].components.roof
+  for(const v of ['panorama','kingdom','tournament']){
+    const renders=new Set()
+    for(const props of [{},{condition:.71},{condition:.5},{condition:.32},{condition:.14},{work:{}},
+        {condition:1,work:null,repairs:1},{repairs:0,built:1}]){
+      Object.assign(roof,props)
+      s.settlements.village.generation=props.built?2:1
+      renders.add(JSON.stringify(stamps(s,v)))
+    }
+    assert.equal(renders.size,8)
+  }
+  assert.deepEqual(stamps(s,'panorama',0,800),[])
+  for(const v of ['grove','spring','ocean','sanctuary'])assert.deepEqual(stamps(s,v),[])
+})

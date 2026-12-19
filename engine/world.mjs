@@ -114,6 +114,8 @@ export function observe(world) {
     roof: cottage?cottage.roof.condition<=.4:age >= (168 + seed % 72) * HOUR
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
+  scene.buildings=world.structures?.buildings
+  scene.settlements=world.clocks?.civilization.history?.units
   scene.eras=settlementEras(world.clocks?.civilization.history)
   scene.life=settlementLife(world.clocks?.civilization.history,world.clocks?.civilization.elapsed)
   scene.environment=environmentAt(scene)

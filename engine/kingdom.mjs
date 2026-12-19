@@ -1,3 +1,4 @@
+import {paintHistory} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {paintPeople} from './population.mjs'
 import {waterWeather} from './water.mjs'
@@ -412,6 +413,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       else c.drawImage(art.waderBank,1386,698)
       c.restore()
     }
+    paintHistory(c,art.historyArt,place,s,offset,fit?width:span)
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
     if(master){
       panWater(c,t,s,offset,fit?width:span)
