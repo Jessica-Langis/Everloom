@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+import {population,humanDistrict,civilization} from './population.mjs'
+import {peopleCells} from './people-cells.mjs'
+assert.equal(new Set(population.map(p=>p.id)).size,population.length)
+for(const p of population)assert.ok(peopleCells[p.variant])
+for(const id of ['grove','spring','ancientSpring','ocean','sanctuary','unknown']){
+  assert.equal(humanDistrict({id}),undefined)
+  assert.equal(civilization(id),null)
+}
+assert.equal(humanDistrict({id:'coast',water:true}),undefined)
+assert.equal(civilization('homestead').occupied,false)
+import {inhabitants,routes} from './population.mjs'
+const scene={seed:44,seconds:0,rain:0,wind:0}
+function sample(id,t,extra={}){
+  return inhabitants({id},{...scene,seconds:t,...extra})
+}
+for(const id of ['grove','spring','ocean','sanctuary','other'])
+  assert.deepEqual(sample(id,42),[])
+for(const id of ['kingdom','overview','coast','homestead']){
+  assert.deepEqual(sample(id,9600),[])
+  assert.deepEqual(sample(id,40,{storm:1}),[])
+  assert.deepEqual(sample(id,40,{rain:1}),[])
+  const seen=new Set()
+  for(let t=0;t<5400;t+=7){
+    const actors=sample(id,t)
+    for(const a of actors){
+      assert.ok(a.x>=0&&a.y>0&&a.opacity>=0&&a.opacity<=1)
+      assert.ok(peopleCells[a.animation][a.frame])
+      if(id==='homestead')assert.equal(a.person.occupation,'visitor')
+      seen.add(a.activity)
+    }
+  }
+  assert.ok(seen.has('walk')&&seen.has('rest'),id)
+}
+assert.ok(routes.bridge.every(([x,y])=>x>=425&&x<=586&&y<=251))
+for(const [phase,expected] of [[.1,'sow'],[.35,'hoe'],[.65,'reap'],[.9,null]]){
+  const crops=new Set()
+  for(let t=0;t<400;t+=5){
+    const actors=sample('overview',t,{plants:[{phase}]})
+    assert.ok(actors.filter(a=>a.person.routine==='trade').length<=1)
+    for(const a of actors)if(a.person.id==='field')crops.add(a.animation)
+  }
+  assert.deepEqual([...crops],expected?[expected]:[])
+}
+import {calendar,budgets} from './population.mjs'
+const fair={seed:45,plants:[{phase:.3}]}
+const at=t=>sample('tournament',2100+t,fair)
+for(let t=3;t<50;t+=.25){
+  const actors=at(t)
+  assert.ok(actors.length<=budgets.tournament)
+  const [blue,red]=actors.filter(a=>a.person.occupation==='knight').sort((a,b)=>a.person.id.localeCompare(b.person.id))
+  assert.equal(blue.person.id,'blue')
+  assert.equal(red.person.id,'red')
+  assert.ok(Math.abs(blue.x+red.x-906)<1e-6)
+  if(Math.abs(blue.x-red.x)<24)assert.ok(red.y-blue.y>14)
+  assert.notEqual(blue.left,red.left)
+}
+assert.equal(at(16).find(a=>a.person.id==="stand0").activity,'cheer')
+assert.equal(at(16).filter(a=>a.activity==='pass').length,2)
+assert.ok(at(35).some(a=>a.activity==='return'))
+assert.ok(!at(60).some(a=>a.person.routine==='event'))
+assert.deepEqual(at(16).map(a=>a.person.id),[...new Set(at(16).map(a=>a.person.id))])
+assert.equal(calendar({...fair,seconds:2116},.9).kind,null)
+assert.ok(sample('kingdom',924,fair).some(a=>a.activity==='procession'))
+assert.ok(sample('tournament',2720,fair).some(a=>a.animation==='dance'))
+assert.ok(sample('kingdom',500,fair).some(a=>a.activity==='active'))
+
+// Aliases project the same encounter, including its stride and position.
+// Separate paintings cannot spend the same identifier twice.
+for(const t of [0,25,45,109,210,570,1300,2116,2350,4300,5450]){
+  const s={...scene,seconds:t}
+  const full=inhabitants({id:'overview',span:1350},s)
+  for(const [id,offset] of [['tapestry',0],['east',550]]){
+    const crop=inhabitants({id,offset},s)
+    assert.deepEqual(crop,full.filter(a=>a.x+2*a.h>=offset&&a.x-2*a.h<=offset+800))
+  }
+  const ids=[...full,...['coast','homestead','kingdom','tournament'].flatMap(id=>sample(id,t))].map(a=>a.person.id)
+  assert.equal(new Set(ids).size,ids.length)
+}
+for(const id of ['ancientSpring','sunkenSanctuary','grove']){
+  assert.deepEqual(sample(id,2116,fair),[])
+}
+for(const t of [2115,2116,2117]){
+  const clips=[]
+  const fake={save(){},restore(){},beginPath(){},scale(){},translate(){},ellipse(){},fill(){},
+    clip(mask){clips.push(mask)},drawImage(){},globalAlpha:1}
+  globalThis.Path2D=class {moveTo(){} lineTo(){} closePath(){}}
+  const {paintPeople}=await import('./population.mjs')
+  paintPeople(fake,{}, {id:'tournament'}, {...scene,...fair,seconds:t})
+  assert.equal(clips.length,2)
+  assert.equal(clips[0],clips[1])
+  delete globalThis.Path2D
+}
+for(const t of [5400,5500,5600,5700]){
+  assert.ok(sample('kingdom',t).filter(a=>a.person.id==='bridge').every(a=>a.left))
+}
