@@ -40,5 +40,8 @@ export function cloudShadow(ctx,centre,width=800,height=450) {
   wash.addColorStop(.5,'#1b304757')
   wash.addColorStop(1,'#1b304700')
   ctx.fillStyle=wash
-  ctx.fillRect(0,0,width,height)
+  // 10F.4B. The wash is transparent outside its band, so fill only the band (with the
+  // slant's 1/4 * height margin) and nothing at all while the front is off the picture.
+  const left=Math.max(0,Math.floor(centre-450-height/4-2)),right=Math.min(width,Math.ceil(centre+450+2))
+  if(right>left)ctx.fillRect(left,0,right-left,height)
 }
