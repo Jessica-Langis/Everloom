@@ -293,7 +293,7 @@ export function coastMotion(source,paintWater,atlas){
     tree:windPatch(crowns,0,'tree'),
     grass:windPatch(grasses,crowns.length,'grass'),
     reed:windPatch(reeds,crowns.length+grasses.length,'reed'),
-    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>{currents(c,t,sea,'sea');headlandSurf(c,t)},
+    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>{currents(c,t,sea,'sea');headlandSurf(c,t,coastRough(millScene))},
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
@@ -316,15 +316,25 @@ export function coastMotion(source,paintWater,atlas){
 
 // Native toe of the cliff and offshore stacks. Inland channels never break.
 const impactSites=[[276,239,28],[324,244,36],[383,248,23],[461,253,21],[153,315,18],[102,313,13]]
-function headlandSurf(c,t){
+// 10F.3B.3. Sea state 0-1 from the same wind, storm and rain that rock the ships.
+function coastRough(scene){
+  const site=scene?.environment?.sites?.[0]
+  const wind=Math.min(1.2,site?.wind??scene?.wind??.4)
+  return Math.max(0,Math.min(1,(wind-.25)*.85+.5*(scene?.environment?.weather?.storm??0)+.3*(site?.rain??0)))
+}
+function headlandSurf(c,t,rough=.4){
   const front=coastalWeather(t)
   c.save()
   c.fillStyle='#fff9df'
   c.strokeStyle='#e7f4f0'
   for(let i=0;i<impactSites.length;i++){
     const [x,y,size]=impactSites[i]
-    const cycle=(t-x*.012)/(5.8+.38*Math.sin(i*3))+i*.17
-    const u=cycle%1,force=.68+.22*Math.sin(Math.floor(cycle)*4+i)+.32*front.strength
+    // The interval wanders (a slow warp of time per site) and shortens in rough water, so
+    // the toe is not struck on a fixed beat. Calm water sometimes passes with only a lap.
+    const warp=t-x*.012+1.9*Math.sin(t*.21+i*2.3)+1.1*Math.sin(t*.083+i)
+    const cycle=warp/((5.8+.38*Math.sin(i*3))*(1.25-.5*rough))+i*.17
+    const round=Math.floor(cycle),lull=Math.sin(round*12.9898+i*78.233)*43758.5453%1
+    const u=cycle%1,force=(.5+.5*rough)*(.68+.22*Math.sin(round*4+i)+.32*front.strength)*(Math.abs(lull)<.3*(1-rough)?.42:1)
     const run=rampCoast(u/.33),back=rampCoast((u-.34)/.66)
     const toe=x-43*(1-run)-17*back,base=y+6*(1-run)+4*back
     const wash=Math.sin(Math.PI*u)**.8
