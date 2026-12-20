@@ -24,5 +24,17 @@ GROUPS = {
     'packBay': (['s10.005', 's10.007', 's10.008', 's10.009'], 'move', 'kinFather'),
     'packGrey': (['s10.010', 's10.011', 's10.012'], 'move', 'kinFather'),
 }
+# 10D.3 calibration: wagons and pack horses were framed to the same cell height as a
+# person, so the animals and vehicles looked too small. K multiplies the father-derived
+# scale (see engine/scale.mjs): horse and wagon length measured against adult height.
+K = {'haulWagon': 1.2, 'packBay': 1.3, 'packGrey': 1.3}
+
 if __name__ == '__main__':
     i1.build(GROUPS, 'migrants', 'migrant-cells', 'migrantCells', '08')
+    import json, re
+    f = Path(__file__).resolve().parent.parent / 'people' / 'migrant-cells.mjs'
+    data = json.loads(f.read_text().split('=', 1)[1])
+    for g, k in K.items():
+        for c in data[g]:
+            c[5] = round(c[5] * k, 4)
+    f.write_text('export const migrantCells=' + json.dumps(data, separators=(',', ':')) + '\n')

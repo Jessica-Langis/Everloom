@@ -11951,7 +11951,7 @@ const peopleCells={
   bench:[[500,650,37,57,18],[541,650,34,56,17],[579,650,31,57,15]]
 }
 const guardCells={"guardStand":[[2,2,29,78,14.0,0.9275],[34,2,32,78,13.8,0.9275],[69,2,29,78,14.4,0.9275],[101,2,25,77,9.5,0.9275],[129,2,32,77,14.0,0.9275],[164,2,32,76,13.4,0.9275]],"attendant":[[199,2,24,72,12.5,0.9552],[226,2,28,71,13.2,0.9552],[257,2,28,72,13.1,0.9552]],"guardWalk":[[288,2,36,77,17.4,0.9143],[327,2,36,77,18.9,0.9143],[366,2,38,77,18.6,0.9143],[407,2,35,76,17.3,0.9143],[445,2,33,77,15.8,0.9143]],"mountedWalk":[[2,83,91,87,45.2,0.9143],[96,83,91,86,45.2,0.9143],[190,83,91,86,45.9,0.9143],[284,83,92,87,45.6,0.9143],[379,83,84,87,40.0,0.9143]],"mountedStand":[[2,173,84,87,51.2,0.9143],[89,173,65,88,41.1,0.9143]],"messengerWalk":[[157,173,51,74,25.4,0.9275],[211,173,51,74,25.2,0.9275],[265,173,42,73,22.9,0.9275],[310,173,39,74,21.3,0.9275],[352,173,49,73,22.9,0.9275]],"messengerStand":[[404,173,30,74,15.7,0.9552]],"heraldWalk":[[437,173,51,89,24.6,0.7529],[2,265,52,89,24.5,0.7529],[57,265,54,88,26.3,0.7529],[114,265,48,89,21.9,0.7529]],"herald":[[165,265,61,92,21.6,0.7356],[229,265,71,92,27.9,0.7356],[303,265,64,91,22.8,0.7356],[370,265,51,89,27.3,0.7356],[424,265,62,89,22.5,0.7356]]}
-const migrantCells={"kinFamily":[[2,2,69,64,29.4,1.0],[74,2,69,64,29.3,1.0],[146,2,72,64,32.5,1.0],[221,2,69,64,28.0,1.0]],"kinFather":[[293,2,49,71,22.3,1.0],[345,2,46,71,21.8,1.0],[394,2,40,70,20.0,1.0],[437,2,48,68,22.5,1.0]],"kinMother":[[2,76,44,67,20.9,1.0],[49,76,52,66,28.1,1.0],[104,76,53,66,27.7,1.0],[160,76,54,66,28.2,1.0],[217,76,51,66,25.0,1.0]],"kinPorter":[[271,76,49,65,22.8,1.0],[323,76,50,64,23.1,1.0],[376,76,46,64,22.1,1.0],[425,76,51,64,24.7,1.0],[2,146,54,64,26.2,1.0]],"haulWagon":[[59,146,199,67,82.0,1.0],[261,146,193,66,78.0,1.0],[2,216,186,66,76.4,1.0]],"haulCart":[[191,216,132,59,72.2,1.0],[326,216,136,58,78.7,1.0],[2,285,141,59,83.1,1.0]],"packBay":[[146,285,86,61,40.9,1.0],[235,285,84,60,38.7,1.0],[322,285,79,60,38.1,1.0],[404,285,81,59,37.4,1.0]],"packGrey":[[2,349,83,59,39.2,1.0],[88,349,83,59,37.9,1.0],[174,349,87,58,41.5,1.0]]}
+const migrantCells={"kinFamily":[[2,2,69,64,29.4,1.0],[74,2,69,64,29.3,1.0],[146,2,72,64,32.5,1.0],[221,2,69,64,28.0,1.0]],"kinFather":[[293,2,49,71,22.3,1.0],[345,2,46,71,21.8,1.0],[394,2,40,70,20.0,1.0],[437,2,48,68,22.5,1.0]],"kinMother":[[2,76,44,67,20.9,1.0],[49,76,52,66,28.1,1.0],[104,76,53,66,27.7,1.0],[160,76,54,66,28.2,1.0],[217,76,51,66,25.0,1.0]],"kinPorter":[[271,76,49,65,22.8,1.0],[323,76,50,64,23.1,1.0],[376,76,46,64,22.1,1.0],[425,76,51,64,24.7,1.0],[2,146,54,64,26.2,1.0]],"haulWagon":[[59,146,199,67,82.0,1.2],[261,146,193,66,78.0,1.2],[2,216,186,66,76.4,1.2]],"haulCart":[[191,216,132,59,72.2,1.0],[326,216,136,58,78.7,1.0],[2,285,141,59,83.1,1.0]],"packBay":[[146,285,86,61,40.9,1.3],[235,285,84,60,38.7,1.3],[322,285,79,60,38.1,1.3],[404,285,81,59,37.4,1.3]],"packGrey":[[2,349,83,59,39.2,1.3],[88,349,83,59,37.9,1.3],[174,349,87,58,41.5,1.3]]}
 
 // Shared conventions for painted figures (10D.1). Heights are in 64-unit people
 // units: a standing adult is 64 units, drawn at a.h/64 plate pixels per unit.
@@ -11987,6 +11987,25 @@ function groupAt(anchor,offsets){
   return offsets.map(([dx,dy=0])=>({x:anchor.x+dx*anchor.h,y:anchor.y+dy*anchor.h,h:anchor.h*(1+dy*.04)}))
     .sort((a,b)=>a.y-b.y)
 }
+// Scale conventions (10D.3). One adult is 64 people units at route height h.
+// h itself comes from the painted ground plane; this file fixes only ratios.
+//
+// Ratios to a standing adult at the same depth, from measured proportions
+// (horse withers about .85 of adult height, horse and rider about 1.35,
+// pack horse with load about 1.2, covered wagon and horse about 1.25 tall and
+// 3.7 adults long). Old atlas cells were each framed to a 64-66 unit height,
+// so animals and vehicles looked as small as a person. They are lifted here;
+// new sheets carry the same ratios in their cell `k`.
+const proportion=Object.freeze({
+  rider:1.35,blue:1.35,red:1.35,   // mounted figures in people.webp
+  wagon:1.2,pack:1.3               // freight and pack train in people.webp
+})
+const sizeOf=animation=>proportion[animation]??1
+
+// Tournament ground plane: adult height grows with ground y (perspective).
+// Fitted to the seated-box ushers (y 261, 9), the bunting (278, 11), the
+// tents and musicians (310-316, 16-17).
+const tournamentAdult=y=>9+(y-261)*.132
 
 // Castle activity (10D.1). Pure policy: it reads the existing era, life, hour
 // and weather the population already resolves and keeps no state of its own.
@@ -12007,8 +12026,8 @@ function garrison(policy,life){
 }
 
 const posts=Object.freeze([
-  {id:'post-a',at:[541,139,5.8],variant:'guardStand',frame:0,left:false,threshold:.1},
-  {id:'post-b',at:[563,138,5.8],variant:'guardStand',frame:2,left:true,threshold:.45}
+  {id:'post-a',at:[541,139,6.5],variant:'guardStand',frame:0,left:false,threshold:.1},
+  {id:'post-b',at:[563,138,6.5],variant:'guardStand',frame:2,left:true,threshold:.45}
 ])
 
 // A guard at a post stands still in all weather short of storm, and keeps to
@@ -12094,7 +12113,7 @@ function rider(entry,s,hour,stress,level){
 // slowly. Attends while the gate is in use (morning to late afternoon), so it
 // is the one castle figure kept in prosperity.
 const attendants=Object.freeze([
-  {id:'gate-attendant',at:[552,139.5,5.8],variant:'attendant',threshold:.1,opens:7,closes:17.5}
+  {id:'gate-attendant',at:[552,139.5,6.5],variant:'attendant',threshold:.1,opens:7,closes:17.5}
 ])
 function attendant(entry,s,hour,stress,level){
   const spec=attendants.find(q=>q.id===entry.p.id)
@@ -12112,7 +12131,7 @@ function attendant(entry,s,hour,stress,level){
 // procession over the bridge. They follow the existing dated programme.
 const heralds=Object.freeze([
   {id:'herald-lists',district:'tournament',kinds:['joust','celebration'],speed:5,
-    path:[[246,316,14],[296,312,14]]},
+    path:[[246,316,16.2],[296,312,15.7]]},
   {id:'herald-parade',district:'kingdom',kinds:['procession'],speed:4,lead:6,
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]]}
 ])
@@ -12188,6 +12207,9 @@ const flows=Object.freeze([
   // Pack animals: belongings leaving, household stock arriving.
   {id:'exodus-pack',variant:'packBay',kind:'exodus',dir:-1,speed:3.1,strides:1.3,period:109,threshold:.35,gain:1.6,maxStress:.35},
   {id:'return-pack',variant:'packGrey',kind:'settlers',dir:1,speed:3.1,strides:1.3,period:123,threshold:.4,gain:1.6,maxStress:.35},
+  // Supply for restoration, only while rebuilding is under way.
+  {id:'caravan-wagon',variant:'haulWagon',kind:'supply',dir:1,speed:2.9,strides:1.8,period:173,threshold:.35,gain:1.5,maxStress:.3},
+  {id:'caravan-pack',variant:'packBay',kind:'supply',dir:1,speed:3.1,strides:1.3,period:137,threshold:.5,gain:1.5,maxStress:.35},
   {id:'party-lead',district:'homestead',variant:'kinFather',kind:'party',dir:1,speed:2.4,strides:1.25,period:211,threshold:.1,gain:1.4,maxStress:.4,pause:14,
     path:[[111,205,19],[123,218,21],[154,233,23]]},
   {id:'party-porter',district:'homestead',variant:'kinPorter',kind:'party',dir:1,speed:2.4,strides:1.25,period:211,threshold:.3,gain:1.4,maxStress:.4,pause:14,lag:4,
@@ -12423,8 +12445,8 @@ const population=[
 const budgets={panorama:8,kingdom:12,tournament:12,coast:1,homestead:1}
 // Closed walkable corridors in painting units [x, ground, adult height].
 const routes={
-  blue:[[333,302,13],[573,287,13]],
-  red:[[573,303,14],[333,318,14]],
+  blue:[[333,302,14.8],[573,287,12.8]],
+  red:[[573,303,14.9],[333,318,16.8]],
   flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[174,311,17]],
   // Covered side box, east landing and stair aisle. All above the lists.
   stand0:[[320,272,10]],stand1:[[329,272,10]],stand2:[[337,272,10]],
@@ -12766,7 +12788,8 @@ function paintPeople(c,art,view,s,left,right){
     }
     c.translate(a.x,a.y)
     if(a.adjust)c.rotate(a.adjust)
-    c.scale((a.left?-1:1)*a.h/64,a.h/64)
+    const size=sizeOf(a.animation)
+    c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)
     c.fillStyle='rgba(58,39,22,.26)'
     c.beginPath()
     c.ellipse(0,-1,cellWidth(cell)*.39,3,0,0,Math.PI*2)

@@ -20,8 +20,8 @@ export function garrison(policy,life){
 }
 
 export const posts=Object.freeze([
-  {id:'post-a',at:[541,139,5.8],variant:'guardStand',frame:0,left:false,threshold:.1},
-  {id:'post-b',at:[563,138,5.8],variant:'guardStand',frame:2,left:true,threshold:.45}
+  {id:'post-a',at:[541,139,6.5],variant:'guardStand',frame:0,left:false,threshold:.1},
+  {id:'post-b',at:[563,138,6.5],variant:'guardStand',frame:2,left:true,threshold:.45}
 ])
 
 // A guard at a post stands still in all weather short of storm, and keeps to
@@ -107,7 +107,7 @@ export function rider(entry,s,hour,stress,level){
 // slowly. Attends while the gate is in use (morning to late afternoon), so it
 // is the one castle figure kept in prosperity.
 export const attendants=Object.freeze([
-  {id:'gate-attendant',at:[552,139.5,5.8],variant:'attendant',threshold:.1,opens:7,closes:17.5}
+  {id:'gate-attendant',at:[552,139.5,6.5],variant:'attendant',threshold:.1,opens:7,closes:17.5}
 ])
 export function attendant(entry,s,hour,stress,level){
   const spec=attendants.find(q=>q.id===entry.p.id)
@@ -125,7 +125,7 @@ export function attendant(entry,s,hour,stress,level){
 // procession over the bridge. They follow the existing dated programme.
 export const heralds=Object.freeze([
   {id:'herald-lists',district:'tournament',kinds:['joust','celebration'],speed:5,
-    path:[[246,316,14],[296,312,14]]},
+    path:[[246,316,16.2],[296,312,15.7]]},
   {id:'herald-parade',district:'kingdom',kinds:['procession'],speed:4,lead:6,
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]]}
 ])

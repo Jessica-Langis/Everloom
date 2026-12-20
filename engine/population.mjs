@@ -3,6 +3,7 @@ import {skyHash,lightOffset} from "./night.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,drawCell,cellWidth} from "./animation.mjs"
+import {sizeOf} from "./scale.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
 import {garrison,posts,post,patrols,patrol,riders,rider,attendants,attendant,heralds,herald,wallTop} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
@@ -90,8 +91,8 @@ export const population=[
 export const budgets={panorama:8,kingdom:12,tournament:12,coast:1,homestead:1}
 // Closed walkable corridors in painting units [x, ground, adult height].
 export const routes={
-  blue:[[333,302,13],[573,287,13]],
-  red:[[573,303,14],[333,318,14]],
+  blue:[[333,302,14.8],[573,287,12.8]],
+  red:[[573,303,14.9],[333,318,16.8]],
   flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[174,311,17]],
   // Covered side box, east landing and stair aisle. All above the lists.
   stand0:[[320,272,10]],stand1:[[329,272,10]],stand2:[[337,272,10]],
@@ -433,7 +434,8 @@ export function paintPeople(c,art,view,s,left,right){
     }
     c.translate(a.x,a.y)
     if(a.adjust)c.rotate(a.adjust)
-    c.scale((a.left?-1:1)*a.h/64,a.h/64)
+    const size=sizeOf(a.animation)
+    c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)
     c.fillStyle='rgba(58,39,22,.26)'
     c.beginPath()
     c.ellipse(0,-1,cellWidth(cell)*.39,3,0,0,Math.PI*2)
