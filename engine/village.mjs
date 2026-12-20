@@ -44,7 +44,14 @@ export const village=Object.freeze([
   {id:'lady',district:'kingdom',variant:'ladyWalk',occupation:'noble',speed:1.3,strides:1.3,key:21,lag:4,
     path:ledge,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.2,share:nobility},
   {id:'castle-servant',district:'kingdom',variant:'servantWalk',occupation:'servant',speed:1.5,strides:1.2,key:21,lag:14,
-    path:ledge,oneway:true,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.3,share:nobility}
+    path:ledge,oneway:true,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.3,share:nobility},
+  // Social gathering on market days: two villagers meet in front of the stall and talk.
+  {id:'gather-a',district:'kingdom',variant:'walk',occupation:'villager',speed:2.8,key:31,market:true,
+    path:[[100,229,7],[160,225,7]],stays:[{at:1,secs:70,animation:'talk',rate:.45,activity:'converse'}],
+    start:[9.5,12],threshold:.3,maxStress:.35},
+  {id:'gather-b',district:'kingdom',variant:'stroll',occupation:'villager',speed:2.8,key:31,market:true,lag:1,
+    path:[[215,228,6.5],[165,225,7]],stays:[{at:1,secs:70,animation:'reply',rate:.4,activity:'converse',left:true}],
+    start:[9.5,12],threshold:.3,maxStress:.35,left:true}
 ])
 export function everyday(entry,s,hour,stress,life,policy,event){
   const spec=village.find(q=>q.id===entry.p.id)

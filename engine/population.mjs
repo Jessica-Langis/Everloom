@@ -313,8 +313,12 @@ function gallery({p,path,salt},s,event,hour){
   const animation=chat?(seat===1?'talk':'reply'):seat===5?'cheer':'watch'
   const pose=chat?Math.floor((1+Math.sin(t*1.37+offset*5))*2.49):[0,2,5,3,6,5][seat]
   const beat=t*(gesture==='wave'?5:14)+offset*6
+  // Independent shifting of weight, recovered from the superseded spectator branch
+  // as a concept only: each seat has its own period and delay and a brief lean.
+  const period=9+skyHash(salt,21)*8,u=((t+skyHash(salt,22)*period)%period)/2.8
+  const shift=u<1?Math.sin(Math.PI*u)**2*(skyHash(salt,23)<.5?-1:1)*.022:0
   return {...loc,y:loc.y-rise*.8,animation,phase:pose,left:seat===2 || seat>3,
-    activity:chat?'converse':react?gesture:'watch',opacity,destination:loc,
+    activity:chat?'converse':react?gesture:'watch',opacity,destination:loc,adjust:shift,
     gesture:react?(gesture==='wave'?.37:.19)*Math.sin(beat)*rise:0}
 }
 

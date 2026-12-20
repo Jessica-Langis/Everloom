@@ -82,3 +82,13 @@ test('the household promenades the ledge together in settled times only',()=>{
   assert.ok(run('lord','kingdom','unrest',life('unrest',{unrest:.8}),{days:6,step:2}).length<lord.length)
   assert.equal(run('lord','kingdom','prosperity',l,{days:4,step:3,extra:{rain:1,snow:0,wind:1,temperature:10}}).length,0)
 })
+
+test('market-day gatherers meet in front of the stall and talk together',()=>{
+  const l=life('prosperity')
+  const a=run('gather-a','kingdom','prosperity',l,{days:9,step:2}),b=run('gather-b','kingdom','prosperity',l,{days:9,step:2})
+  const ta=a.filter(x=>x.activity==='converse'),tb=b.filter(x=>x.activity==='converse')
+  assert.ok(ta.length>0&&tb.length>0)
+  assert.ok(Math.abs(ta[0].x-tb[0].x)<8)
+  for(const d of new Set(a.map(x=>Math.floor((x.t+4800)/14400))))assert.equal((d+7)%3,0)
+  assert.equal(run('gather-a','kingdom','fall',life('fall',{residents:.1}),{days:9,step:6}).length,0)
+})

@@ -132,3 +132,11 @@ for(let t=1990;t<2248;t+=.25){
   }
 }
 for(const activity of ['arrange','inspect','converse','clap','wave','cheer'])assert.ok(actions.has(activity),activity)
+
+// 10D.3: spectators shift weight on their own clocks, never together.
+{
+  const shifts=new Set()
+  for(let t=1990;t<2250;t+=.5)for(const a of at(t-2100))if(a.person.occupation==='spectator'&&a.adjust)shifts.add(a.person.id+':'+Math.sign(a.adjust))
+  assert.ok(shifts.size>=3,'several seats shift')
+  for(let t=1990;t<2250;t+=.5)for(const a of at(t-2100))if(a.person.occupation==='spectator')assert.ok(Math.abs(a.adjust??0)<=.03)
+}
