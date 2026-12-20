@@ -339,3 +339,4 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 - 10G.5: borders remain in code (disabled via `scene.borders=false`) and may be deleted or reintroduced by a later owner decision.
 - `environment_browser_test.py` fails at `atmosphere motion` with pinned timestamps (suspected obsolete since 10G.2; unconfirmed). Re-pin or diagnose in 10F.
 - 10F.1 leftovers: night guards and watch fires (population gate removes all people after 19.5h); maritime workers (art); Homestead established plate (MISSING_ART #1); live joust frame review for VIS-001; Panorama chimney smoke check. Map to 10F.2.
+- 10F.2 leftovers: night watch (design decision on the no-people-at-night contract), unrest defences, Kingdom-scale exodus and return art, trade sheets, generational variety, Kingdom/Coast crew sheets for non-existing sites. Map to 10F.3 (era differentiation) and 10F.5.

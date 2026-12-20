@@ -14,3 +14,21 @@ Priority: H blocks Golden Age acceptance, M improves it, L later. "Considered" i
 | 8 | Kingdom wall patrols at larger scale | `guards.webp` | Wall figures are about 5-6.5 units; legible but small at TV distance | Optional larger wall-top set | Kingdom wall plane | L | No |
 
 Rejected sources: Six Stages of a Medieval Cottage (soft 3D render, different pitch, chimney and porch) and the Homestead reference plate above (does not register).
+
+## Added by 10F.2 (not duplicating 10F.1 items)
+
+Legend: **M** missing artwork, **I** incompatible artwork, **U** functionality unimplemented for lack of either.
+
+| # | Type | Scene / era | Required | Considered | Why not | Perspective, scale, poses | Pri | Blocks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | M | Kingdom, Coast: unrest defences (barricades, extra watch fires, boarded shutters) | Barricade, sandbag and boarded-door overlays | `shutters` cells in the history atlas | Only shutter faces on two houses; no barricade art | Kingdom lane plane, adult 7-10 units; alpha overlays | M | No |
+| 10 | M | Raid and fall: localized damage on gates and walls | Scorch, breach and broken-door faces for `keep.gate`, `keep.curtain` in Kingdom and Panorama | `gateBreach`, `breach` cells | Only Tournament has a registered gate opening; Kingdom/Panorama gate arches have no surveyed face | Native 1672 x 941 and master 724-high plates | M | No |
+| 11 | M | Abandonment: debris (fallen shutters, rubble heaps, broken carts) beyond the Homestead | Debris sprites per plate | Unrest cart, Reclamation stones | Registered only at the sites listed in `historySites` | Per-plate ground contact | L | No |
+| 12 | M | Fall: exodus wagons in the Kingdom and Coast views | Wagon and pack cells at Kingdom scale | `haulWagon`, `packBay` (Panorama scale) | They are about 4-6 px tall at Kingdom lane scale and have no survey for the Kingdom road | Kingdom road plane, adult 7-10 units | M | No |
+| 13 | M | Return: families arriving with household goods and livestock | Walking family with child and handcart on the lane | `kinFamily`, `haulCart` (Panorama scale) | No Kingdom or Coast scale sheet | As above | M | No |
+| 14 | M | Daily life: planting, pruning, feeding poultry and livestock; shepherd with sheep at Kingdom scale | Gardener and feeder cycles; flock at Kingdom scale | `garden`, `water`, `flock` | `garden` exists, others do not; `flock` is Panorama only | Kingdom 6-8 units | M | No |
+| 15 | M | Trades: blacksmith, mason at work, stable hand, fisher, quay hand | Worker sheets without baked props | `hammer`, `mason` rows in `works.webp` | Smith art has the forge baked in; no stable or fishing sheets | Kingdom lane and coast plane | M | No |
+| 16 | U | Night watch and watch fires | Guard at post with lit brazier, night grade | Existing guard cells | The population layer deliberately returns nobody between 19.5 and 6 h (contract in `population.test.mjs`); changing it is a design decision, not artwork | Kingdom wall plane | M | No |
+| 17 | U | Farm -> grain wagon -> mill -> village as one visible chain | Flour sack carts with unload pose at the mill door | `millCarry` (coast), `harvest-carrier` (panorama) | Both legs exist separately in different views; no shared vehicle or unload animation | Mill door plane | L | No |
+| 18 | U | Livestock moved between pastures | Flock route between two surveyed pastures | `pasture` route (Panorama) | Only one grazing area is surveyed | Panorama plate | L | No |
+| 19 | M | Generational architecture (a second prosperity differing from the first) | Alternate roof, banner and garden faces | `inherited` states only | Atlas has no second-generation art; Phase 11E | Per building face | L | No |

@@ -27,3 +27,4 @@
 
 - **10G.2** Unified world clock and historical pacing: implemented and validated by targeted tests and a Chromium startup/migration check; awaiting owner approval. See HANDOFF and DECISIONS.
 - 10F.1 · Visual calibration and Golden Age (see HANDOFF "10F.1 handoff", MISSING_ART.md, reference/10F.1). Scale audit encoded as tests, occupancy-gated valley lighting, coast return traffic, Homestead artwork vetting. Awaiting owner visual approval of the benchmark; 10F.2 not started.
+- 10F.2 · Civilization lifecycle and purposeful activity (A-F) complete in code and tests; see HANDOFF "10F.2 handoff", MISSING_ART.md items 9-19, reference/10F.2. Awaiting owner visual review; 10F.3 not started.

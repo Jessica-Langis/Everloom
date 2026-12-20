@@ -41,3 +41,5 @@ Artistic quality is partly subjective and cannot be guaranteed by numerical scor
 10G.3-10G.5 status (implementation complete, awaiting owner review): Director/event behavior covered by `events.test.mjs`; Homestead hearth by `hearth.test.mjs` plus a three-image visual check; public interface verified in Chromium and by `browser_test.py`. Owner visual review is required for hearth placement in Coast and Panorama and for the simplified controls. Gate not marked complete.
 
 10F.1 status: implementation complete, awaiting owner review of `reference/10F.1`. Golden Age acceptance is blocked for the Homestead by MISSING_ART #1.
+
+10F.2 status: implemented and tested; visual acceptance needs owner review of reference/10F.2 and live observation. Deferred items listed in MISSING_ART.md 9-19 are not marked complete.
