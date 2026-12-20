@@ -1,0 +1,967 @@
+{
+ "household/Woman": [
+  "household/hhWomanWalk",
+  "household/hhWomanBasket"
+ ],
+ "household/Man": [
+  "household/hhManWalk",
+  "household/hhManFirewood"
+ ],
+ "household/Boy": [
+  "household/hhBoyRun",
+  "household/hhBoyDog"
+ ],
+ "household/Girl": [
+  "household/hhGirlRun",
+  "household/hhGirlLavender"
+ ],
+ "household/Sweep": [
+  "household/hhSweepWalk",
+  "household/hhSweep"
+ ],
+ "household/Elder": [
+  "household/hhElderWalk",
+  "household/hhElderSit",
+  "household/hhElderTalk"
+ ],
+ "household/hhHammerBench": [
+  "household/hhHammerBench"
+ ],
+ "household/hhHarvest": [
+  "household/hhHarvest"
+ ],
+ "household/hhDig": [
+  "household/hhDig"
+ ],
+ "household/hhWaterCan": [
+  "household/hhWaterCan"
+ ],
+ "household/hhFeedHens": [
+  "household/hhFeedHens"
+ ],
+ "household/hhLaundry": [
+  "household/hhLaundry"
+ ],
+ "household/hsLadderUp": [
+  "household/hsLadderUp"
+ ],
+ "household/hsMason": [
+  "household/hsMason"
+ ],
+ "household/hsBeamWalk": [
+  "household/hsBeamWalk"
+ ],
+ "household/hsPlane": [
+  "household/hsPlane"
+ ],
+ "household/hsSaw": [
+  "household/hsSaw"
+ ],
+ "household/hsHammer": [
+  "household/hsHammer"
+ ],
+ "household/hsRake": [
+  "household/hsRake"
+ ],
+ "household/hsWater": [
+  "household/hsWater"
+ ],
+ "household/hsPlantKneel": [
+  "household/hsPlantKneel"
+ ],
+ "household/hsFlowerWalk": [
+  "household/hsFlowerWalk"
+ ],
+ "household/p_scaffoldA": [
+  "household/p_scaffoldA"
+ ],
+ "household/p_scaffoldB": [
+  "household/p_scaffoldB"
+ ],
+ "household/p_scaffoldC": [
+  "household/p_scaffoldC"
+ ],
+ "household/p_ladderA": [
+  "household/p_ladderA"
+ ],
+ "household/p_ladderB": [
+  "household/p_ladderB"
+ ],
+ "household/p_ladderC": [
+  "household/p_ladderC"
+ ],
+ "household/p_sawhorse": [
+  "household/p_sawhorse"
+ ],
+ "household/p_barrels": [
+  "household/p_barrels"
+ ],
+ "household/p_stoneMound": [
+  "household/p_stoneMound"
+ ],
+ "household/p_wheelbarrow": [
+  "household/p_wheelbarrow"
+ ],
+ "household/p_rope": [
+  "household/p_rope"
+ ],
+ "household/p_bucket": [
+  "household/p_bucket"
+ ],
+ "household/p_basket": [
+  "household/p_basket"
+ ],
+ "household/p_logs": [
+  "household/p_logs"
+ ],
+ "household/p_timberStack": [
+  "household/p_timberStack"
+ ],
+ "household/p_stones": [
+  "household/p_stones"
+ ],
+ "household/p_stoneMoundB": [
+  "household/p_stoneMoundB"
+ ],
+ "household/p_tileStack": [
+  "household/p_tileStack"
+ ],
+ "household/p_gateA": [
+  "household/p_gateA"
+ ],
+ "household/p_gateB": [
+  "household/p_gateB"
+ ],
+ "household/p_gateC": [
+  "household/p_gateC"
+ ],
+ "household/p_wall0": [
+  "household/p_wall0"
+ ],
+ "household/p_wall1": [
+  "household/p_wall1"
+ ],
+ "household/p_wall2": [
+  "household/p_wall2"
+ ],
+ "household/p_wall3": [
+  "household/p_wall3"
+ ],
+ "household/p_steps": [
+  "household/p_steps"
+ ],
+ "people/rider": [
+  "people/rider"
+ ],
+ "people/wagon": [
+  "people/wagon"
+ ],
+ "people/pack": [
+  "people/pack"
+ ],
+ "people/sailor": [
+  "people/sailor"
+ ],
+ "people/walk": [
+  "people/walk"
+ ],
+ "people/hoe": [
+  "people/hoe"
+ ],
+ "people/sow": [
+  "people/sow"
+ ],
+ "people/reap": [
+  "people/reap"
+ ],
+ "people/rake": [
+  "people/rake"
+ ],
+ "people/basket": [
+  "people/basket"
+ ],
+ "people/garden": [
+  "people/garden"
+ ],
+ "people/flute": [
+  "people/flute"
+ ],
+ "people/drum": [
+  "people/drum"
+ ],
+ "people/dance": [
+  "people/dance"
+ ],
+ "people/watch": [
+  "people/watch"
+ ],
+ "people/blue": [
+  "people/blue"
+ ],
+ "people/red": [
+  "people/red"
+ ],
+ "people/standard": [
+  "people/standard"
+ ],
+ "people/child": [
+  "people/child"
+ ],
+ "people/cheer": [
+  "people/cheer"
+ ],
+ "people/talk": [
+  "people/talk"
+ ],
+ "people/sit": [
+  "people/sit"
+ ],
+ "people/stroll": [
+  "people/stroll"
+ ],
+ "people/reply": [
+  "people/reply"
+ ],
+ "people/rest": [
+  "people/rest"
+ ],
+ "people/hammer": [
+  "people/hammer"
+ ],
+ "people/mason": [
+  "people/mason"
+ ],
+ "people/water": [
+  "people/water"
+ ],
+ "people/shepherd": [
+  "people/shepherd"
+ ],
+ "people/flock": [
+  "people/flock"
+ ],
+ "people/market": [
+  "people/market"
+ ],
+ "people/sale": [
+  "people/sale"
+ ],
+ "people/play": [
+  "people/play"
+ ],
+ "people/elder": [
+  "people/elder"
+ ],
+ "people/cane": [
+  "people/cane"
+ ],
+ "people/bench": [
+  "people/bench"
+ ],
+ "guards/guardStand": [
+  "guards/guardStand"
+ ],
+ "guards/attendant": [
+  "guards/attendant"
+ ],
+ "guards/guardWalk": [
+  "guards/guardWalk"
+ ],
+ "guards/mountedWalk": [
+  "guards/mountedWalk"
+ ],
+ "guards/mountedStand": [
+  "guards/mountedStand"
+ ],
+ "guards/messengerWalk": [
+  "guards/messengerWalk"
+ ],
+ "guards/messengerStand": [
+  "guards/messengerStand"
+ ],
+ "guards/heraldWalk": [
+  "guards/heraldWalk"
+ ],
+ "guards/herald": [
+  "guards/herald"
+ ],
+ "migrants/kinFamily": [
+  "migrants/kinFamily"
+ ],
+ "migrants/kinFather": [
+  "migrants/kinFather"
+ ],
+ "migrants/kinMother": [
+  "migrants/kinMother"
+ ],
+ "migrants/kinPorter": [
+  "migrants/kinPorter"
+ ],
+ "migrants/haulWagon": [
+  "migrants/haulWagon"
+ ],
+ "migrants/haulCart": [
+  "migrants/haulCart"
+ ],
+ "migrants/packBay": [
+  "migrants/packBay"
+ ],
+ "migrants/packGrey": [
+  "migrants/packGrey"
+ ],
+ "works/stoneWalk": [
+  "works/stoneWalk"
+ ],
+ "works/rubbleBarrow": [
+  "works/rubbleBarrow"
+ ],
+ "works/brushClear": [
+  "works/brushClear"
+ ],
+ "works/stand15": [
+  "works/stand15"
+ ],
+ "works/weed": [
+  "works/weed"
+ ],
+ "works/timberWalk": [
+  "works/timberWalk"
+ ],
+ "works/sackWalk": [
+  "works/sackWalk"
+ ],
+ "works/sawWork": [
+  "works/sawWork"
+ ],
+ "works/ladderUp": [
+  "works/ladderUp"
+ ],
+ "works/masonLay": [
+  "works/masonLay"
+ ],
+ "works/masonTap": [
+  "works/masonTap"
+ ],
+ "works/benchWork": [
+  "works/benchWork"
+ ],
+ "works/beamWalk": [
+  "works/beamWalk"
+ ],
+ "works/scaffold": [
+  "works/scaffold"
+ ],
+ "works/scaffoldTarp": [
+  "works/scaffoldTarp"
+ ],
+ "works/timberStack": [
+  "works/timberStack"
+ ],
+ "works/tileStack": [
+  "works/tileStack"
+ ],
+ "works/stoneCart": [
+  "works/stoneCart"
+ ],
+ "works/crates": [
+  "works/crates"
+ ],
+ "works/barrel": [
+  "works/barrel"
+ ],
+ "works/barrow": [
+  "works/barrow"
+ ],
+ "works/hoist": [
+  "works/hoist"
+ ],
+ "civic/millCarry": [
+  "civic/millCarry"
+ ],
+ "civic/servantWalk": [
+  "civic/servantWalk"
+ ],
+ "civic/lordWalk": [
+  "civic/lordWalk"
+ ],
+ "civic/ladyWalk": [
+  "civic/ladyWalk"
+ ],
+ "fieldAnimals/adultRabbit": [
+  "fieldAnimals/adultRabbit"
+ ],
+ "fieldAnimals/kitRabbit": [
+  "fieldAnimals/kitRabbit"
+ ],
+ "fieldAnimals/fox": [
+  "fieldAnimals/fox"
+ ],
+ "fieldAnimals/hare": [
+  "fieldAnimals/hareRest",
+  "fieldAnimals/hareRun"
+ ],
+ "fieldAnimals/leveret": [
+  "fieldAnimals/leveret"
+ ],
+ "chickadee": [
+  "chickadee/chickadee"
+ ],
+ "frog": [
+  "frog/frog"
+ ],
+ "owl": [
+  "owl/owl"
+ ],
+ "fox": [
+  "fox/foxRig"
+ ],
+ "bay": [
+  "bay/bay0",
+  "bay/bay1"
+ ],
+ "chestnut": [
+  "chestnut/chestnut0"
+ ],
+ "palomino": [
+  "palomino/palomino0",
+  "palomino/palomino1",
+  "palomino/palomino2",
+  "palomino/palomino3",
+  "palomino/palomino4",
+  "palomino/palomino5",
+  "palomino/palomino6"
+ ],
+ "visitors/tit": [
+  "visitors/tit"
+ ],
+ "visitors/squirrel": [
+  "visitors/squirrel"
+ ],
+ "doe": [
+  "doe/doe"
+ ],
+ "dragonfly/dragonfly": [
+  "dragonfly/dragonfly"
+ ],
+ "hare/takeoff": [
+  "hare/takeoff"
+ ],
+ "forage/forage": [
+  "forage/forage"
+ ],
+ "flight/swallow": [
+  "flight/swallow"
+ ],
+ "flight/crow": [
+  "flight/crow"
+ ],
+ "flight/owl": [
+  "flight/owl"
+ ],
+ "flight/hawk": [
+  "flight/hawk"
+ ],
+ "flight/sparrow": [
+  "flight/sparrow"
+ ],
+ "flight/finch": [
+  "flight/finch"
+ ],
+ "details/bay": [
+  "details/bay"
+ ],
+ "details/chestnut": [
+  "details/chestnut"
+ ],
+ "details/pale": [
+  "details/pale"
+ ],
+ "details/heron": [
+  "details/heron"
+ ],
+ "visiting/trout": [
+  "visiting/trout"
+ ],
+ "visiting/fry": [
+  "visiting/fry"
+ ],
+ "visiting/fish": [
+  "visiting/fish"
+ ],
+ "visiting/benthic": [
+  "visiting/benthic"
+ ],
+ "visiting/bottom": [
+  "visiting/bottom"
+ ],
+ "visiting/shark": [
+  "visiting/shark"
+ ],
+ "visiting/whale": [
+  "visiting/whale"
+ ],
+ "visiting/kingfisher": [
+  "visiting/kingfisher"
+ ],
+ "visiting/gray": [
+  "visiting/gray"
+ ],
+ "wader": [
+  "wader/wader"
+ ],
+ "dolphin/dolphin": [
+  "dolphin/dolphin"
+ ],
+ "shoal/shoal": [
+  "shoal/shoal"
+ ],
+ "speckle/speckle": [
+  "speckle/speckle"
+ ],
+ "octopus/octopus": [
+  "octopus/octopus"
+ ],
+ "shoreCrab/shoreCrab": [
+  "shoreCrab/shoreCrab"
+ ],
+ "reefFish/reefFish": [
+  "reefFish/reefFish"
+ ],
+ "turtle/turtle": [
+  "turtle/turtle"
+ ],
+ "ray/ray": [
+  "ray/ray"
+ ],
+ "jelly/jelly": [
+  "jelly/jelly"
+ ],
+ "seahorse/seahorse": [
+  "seahorse/seahorse"
+ ],
+ "dace/dace": [
+  "dace/dace"
+ ],
+ "water": [
+  "water/water0",
+  "water/water1",
+  "water/water2",
+  "water/water3",
+  "water/water4",
+  "water/water5",
+  "water/water6"
+ ],
+ "botany/botany": [
+  "botany/botany"
+ ],
+ "pink/pink": [
+  "pink/pink"
+ ],
+ "buttercup/buttercup": [
+  "buttercup/buttercup"
+ ],
+ "flowers/flowers": [
+  "flowers/flowers"
+ ],
+ "drapes/curtain": [
+  "drapes/curtain"
+ ],
+ "standards/redFlag": [
+  "standards/redFlag"
+ ],
+ "standards/blueFlag": [
+  "standards/blueFlag"
+ ],
+ "standards/lion": [
+  "standards/lion"
+ ],
+ "history/roof": [
+  "historyArt/roofWeathered",
+  "historyArt/roofNeglected",
+  "historyArt/roofDamaged",
+  "historyArt/roofRuined",
+  "historyArt/roofRebuilding",
+  "historyArt/roofRestored",
+  "historyArt/roofInherited"
+ ],
+ "history/wall": [
+  "historyArt/wallWeathered",
+  "historyArt/wallNeglected",
+  "historyArt/wallDamaged",
+  "historyArt/wallRuined",
+  "historyArt/wallRebuilding",
+  "historyArt/wallRestored",
+  "historyArt/wallInherited"
+ ],
+ "history/beam": [
+  "historyArt/beamWeathered",
+  "historyArt/beamNeglected",
+  "historyArt/beamDamaged",
+  "historyArt/beamRuined",
+  "historyArt/beamRebuilding",
+  "historyArt/beamRestored",
+  "historyArt/beamInherited"
+ ],
+ "history/rehung": [
+  "historyArt/rehung"
+ ],
+ "history/oldDoor": [
+  "historyArt/oldDoor"
+ ],
+ "history/brokenPane": [
+  "historyArt/brokenPane"
+ ],
+ "history/ivyPane": [
+  "historyArt/ivyPane"
+ ],
+ "history/boarded": [
+  "historyArt/boarded"
+ ],
+ "history/brokenDoor": [
+  "historyArt/brokenDoor"
+ ],
+ "history/barred": [
+  "historyArt/barred"
+ ],
+ "history/chimney": [
+  "historyArt/chimney"
+ ],
+ "history/portcullis": [
+  "historyArt/portcullis"
+ ],
+ "history/gateBreach": [
+  "historyArt/gateBreach"
+ ],
+ "history/gateMoss": [
+  "historyArt/gateMoss"
+ ],
+ "history/lichen": [
+  "historyArt/lichen"
+ ],
+ "history/breach": [
+  "historyArt/breach"
+ ],
+ "history/foliage": [
+  "historyArt/foliage"
+ ],
+ "history/rut": [
+  "historyArt/rut"
+ ],
+ "history/paving": [
+  "historyArt/paving"
+ ],
+ "history/track": [
+  "historyArt/track"
+ ],
+ "history/verge": [
+  "historyArt/verge"
+ ],
+ "history/turf": [
+  "historyArt/turf"
+ ],
+ "history/worn": [
+  "historyArt/worn"
+ ],
+ "history/gravel": [
+  "historyArt/gravel"
+ ],
+ "history/fallow": [
+  "historyArt/fallow"
+ ],
+ "history/shoots": [
+  "historyArt/shoots"
+ ],
+ "history/bush": [
+  "historyArt/bush"
+ ],
+ "history/sapling": [
+  "historyArt/sapling"
+ ],
+ "history/cart": [
+  "historyArt/cart"
+ ],
+ "history/scout": [
+  "historyArt/scout"
+ ],
+ "history/scaffold": [
+  "historyArt/scaffold"
+ ],
+ "history/stone": [
+  "historyArt/stone"
+ ],
+ "history/timber": [
+  "historyArt/timber"
+ ],
+ "history/wagon": [
+  "historyArt/wagon"
+ ],
+ "history/rubble": [
+  "historyArt/rubble"
+ ],
+ "history/fallen": [
+  "historyArt/fallen"
+ ],
+ "history/mason": [
+  "historyArt/mason0",
+  "historyArt/mason1",
+  "historyArt/mason2",
+  "historyArt/mason3",
+  "historyArt/mason4",
+  "historyArt/mason5",
+  "historyArt/mason6"
+ ],
+ "history/door": [
+  "historyArt/doorNeglected"
+ ],
+ "history/flue": [
+  "historyArt/flueWeathered",
+  "historyArt/flueNeglected",
+  "historyArt/flueRestored"
+ ],
+ "history/roofGap": [
+  "historyArt/roofGap"
+ ],
+ "history/roofRafters": [
+  "historyArt/roofRafters"
+ ],
+ "history/roofRepair": [
+  "historyArt/roofRepair"
+ ],
+ "history/keep": [
+  "historyArt/keepWeathered",
+  "historyArt/keepRestored",
+  "historyArt/keepInherited"
+ ],
+ "history/laneOvergrown": [
+  "historyArt/laneOvergrown"
+ ],
+ "history/fallowOvergrown": [
+  "historyArt/fallowOvergrown"
+ ],
+ "history/tilled": [
+  "historyArt/tilled"
+ ],
+ "history/plough": [
+  "historyArt/plough"
+ ],
+ "history/foundationLow": [
+  "historyArt/foundationLow"
+ ],
+ "history/ivyMound": [
+  "historyArt/ivyMound"
+ ],
+ "cottage/roof": [
+  "hsWearHomestead/roofTone",
+  "hsWearHomestead/roofMoss",
+  "hsWearHomestead/roofOpen1",
+  "hsWearHomestead/roofOpen2",
+  "hsWearHomestead/roofOpen3",
+  "hsWearHomestead/roofFresh",
+  "hsWearCoast/roofTone",
+  "hsWearCoast/roofMoss",
+  "hsWearCoast/roofOpen1",
+  "hsWearCoast/roofOpen2",
+  "hsWearCoast/roofOpen3",
+  "hsWearCoast/roofFresh",
+  "hsWearTapestry/roofTone",
+  "hsWearTapestry/roofMoss",
+  "hsWearTapestry/roofOpen1",
+  "hsWearTapestry/roofOpen2",
+  "hsWearTapestry/roofOpen3",
+  "hsWearTapestry/roofFresh",
+  "hsWearPanorama/roofTone",
+  "hsWearPanorama/roofMoss",
+  "hsWearPanorama/roofOpen1",
+  "hsWearPanorama/roofOpen2",
+  "hsWearPanorama/roofOpen3",
+  "hsWearPanorama/roofFresh"
+ ],
+ "cottage/wall": [
+  "hsWearHomestead/wallStainF",
+  "hsWearHomestead/wallStainG",
+  "hsWearHomestead/wallMossF",
+  "hsWearHomestead/wallMossG",
+  "hsWearHomestead/wallCracksF",
+  "hsWearHomestead/wallCracksG",
+  "hsWearHomestead/wallBreachF",
+  "hsWearHomestead/wallBreachG",
+  "hsWearHomestead/wallFreshF",
+  "hsWearHomestead/wallFreshG",
+  "hsWearCoast/wallStainF",
+  "hsWearCoast/wallStainG",
+  "hsWearCoast/wallMossF",
+  "hsWearCoast/wallMossG",
+  "hsWearCoast/wallCracksF",
+  "hsWearCoast/wallCracksG",
+  "hsWearCoast/wallBreachF",
+  "hsWearCoast/wallBreachG",
+  "hsWearCoast/wallFreshF",
+  "hsWearCoast/wallFreshG",
+  "hsWearTapestry/wallStainF",
+  "hsWearTapestry/wallStainG",
+  "hsWearTapestry/wallMossF",
+  "hsWearTapestry/wallMossG",
+  "hsWearTapestry/wallCracksF",
+  "hsWearTapestry/wallCracksG",
+  "hsWearTapestry/wallBreachF",
+  "hsWearTapestry/wallBreachG",
+  "hsWearTapestry/wallFreshF",
+  "hsWearTapestry/wallFreshG",
+  "hsWearPanorama/wallStainF",
+  "hsWearPanorama/wallStainG",
+  "hsWearPanorama/wallMossF",
+  "hsWearPanorama/wallMossG",
+  "hsWearPanorama/wallCracksF",
+  "hsWearPanorama/wallCracksG",
+  "hsWearPanorama/wallBreachF",
+  "hsWearPanorama/wallBreachG",
+  "hsWearPanorama/wallFreshF",
+  "hsWearPanorama/wallFreshG"
+ ],
+ "cottage/chimney": [
+  "hsWearHomestead/chimneyMoss",
+  "hsWearHomestead/chimneyCracks",
+  "hsWearCoast/chimneyMoss",
+  "hsWearCoast/chimneyCracks",
+  "hsWearTapestry/chimneyMoss",
+  "hsWearTapestry/chimneyCracks",
+  "hsWearPanorama/chimneyMoss",
+  "hsWearPanorama/chimneyCracks"
+ ],
+ "cottage/win": [
+  "hsWearHomestead/win0Weathered",
+  "hsWearHomestead/win1Weathered",
+  "hsWearHomestead/win0Cracked",
+  "hsWearHomestead/win1Cracked",
+  "hsWearHomestead/win0Broken",
+  "hsWearHomestead/win1Broken",
+  "hsWearCoast/win0Weathered",
+  "hsWearCoast/win1Weathered",
+  "hsWearCoast/win0Cracked",
+  "hsWearCoast/win1Cracked",
+  "hsWearCoast/win0Broken",
+  "hsWearCoast/win1Broken",
+  "hsWearTapestry/win0Weathered",
+  "hsWearTapestry/win1Weathered",
+  "hsWearTapestry/win2Weathered",
+  "hsWearTapestry/win0Cracked",
+  "hsWearTapestry/win1Cracked",
+  "hsWearTapestry/win2Cracked",
+  "hsWearTapestry/win0Broken",
+  "hsWearTapestry/win1Broken",
+  "hsWearTapestry/win2Broken",
+  "hsWearPanorama/win0Weathered",
+  "hsWearPanorama/win1Weathered",
+  "hsWearPanorama/win2Weathered",
+  "hsWearPanorama/win0Cracked",
+  "hsWearPanorama/win1Cracked",
+  "hsWearPanorama/win2Cracked",
+  "hsWearPanorama/win0Broken",
+  "hsWearPanorama/win1Broken",
+  "hsWearPanorama/win2Broken"
+ ],
+ "cottage/door": [
+  "hsWearHomestead/doorWeathered",
+  "hsWearHomestead/doorDamaged",
+  "hsWearHomestead/doorBroken",
+  "hsWearCoast/doorWeathered",
+  "hsWearCoast/doorDamaged",
+  "hsWearCoast/doorBroken",
+  "hsWearTapestry/doorWeathered",
+  "hsWearTapestry/doorDamaged",
+  "hsWearTapestry/doorBroken",
+  "hsWearPanorama/doorWeathered",
+  "hsWearPanorama/doorDamaged",
+  "hsWearPanorama/doorBroken"
+ ],
+ "cottage/gate": [
+  "hsWearHomestead/gateTone",
+  "hsWearHomestead/gateMoss",
+  "hsWearHomestead/gateRot"
+ ],
+ "buck/buck": [
+  "buck/buck"
+ ],
+ "acorn/acorn": [
+  "acorn/acorn"
+ ],
+ "plume/plume": [
+  "plume/plume"
+ ],
+ "springLilies/springLilies": [
+  "springLilies/springLilies"
+ ],
+ "springLily/springLily": [
+  "springLily/springLily"
+ ],
+ "springPads/springPads": [
+  "springPads/springPads"
+ ],
+ "springReeds/springReeds": [
+  "springReeds/springReeds"
+ ],
+ "springRushes/springRushes": [
+  "springRushes/springRushes"
+ ],
+ "anemone/anemone": [
+  "anemone/anemone"
+ ],
+ "archAlgae/archAlgae": [
+  "archAlgae/archAlgae"
+ ],
+ "kelpLeaf/kelpLeaf": [
+  "kelpLeaf/kelpLeaf"
+ ],
+ "kelpTip/kelpTip": [
+  "kelpTip/kelpTip"
+ ],
+ "reefFan/reefFan": [
+  "reefFan/reefFan"
+ ],
+ "reefGrass/reefGrass": [
+  "reefGrass/reefGrass"
+ ],
+ "caustic/caustic": [
+  "caustic/caustic"
+ ],
+ "verge/verge": [
+  "verge/verge"
+ ],
+ "panorama/vessel": [
+  "panorama/sail0",
+  "panorama/sail1"
+ ],
+ "coast/vessel": [
+  "coast/sail0",
+  "coast/sail1",
+  "coast/sail2"
+ ],
+ "fold/vessel": [
+  "fold/woven0",
+  "fold/woven1"
+ ],
+ "lights/lamp": [
+  "lights/lamp"
+ ],
+ "lights/torch": [
+  "lights/torch"
+ ],
+ "atlas/grass": [
+  "atlas/grass"
+ ],
+ "aged/damage": [
+  "aged/damage"
+ ],
+ "aged/growth": [
+  "aged/growth"
+ ],
+ "turn/squirrelTurn": [
+  "turn/squirrelTurn"
+ ],
+ "pool/butterfly": [
+  "pool/butterfly"
+ ],
+ "pool/bankDeer": [
+  "pool/bankDeer"
+ ]
+}

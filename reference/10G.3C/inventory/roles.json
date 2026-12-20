@@ -1,0 +1,3796 @@
+{
+ "population": [
+  {
+   "id": "blue",
+   "district": "tournament",
+   "type": "traveler",
+   "variant": "blue",
+   "home": "mill-village",
+   "occupation": "knight",
+   "speed": 32,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "red",
+   "district": "tournament",
+   "type": "traveler",
+   "variant": "red",
+   "home": "mill-village",
+   "occupation": "knight",
+   "speed": 32,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "flute",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "flute",
+   "home": "mill-village",
+   "occupation": "performer",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "drum",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "drum",
+   "home": "mill-village",
+   "occupation": "performer",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "dance",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "dance",
+   "home": "mill-village",
+   "occupation": "performer",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "standard",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "standard",
+   "home": "mill-village",
+   "occupation": "performer",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "stand0",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "watch",
+   "home": "mill-village",
+   "occupation": "spectator",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "stand1",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "watch",
+   "home": "mill-village",
+   "occupation": "spectator",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "stand2",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "watch",
+   "home": "mill-village",
+   "occupation": "spectator",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "stand3",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "watch",
+   "home": "mill-village",
+   "occupation": "spectator",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "stand4",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "watch",
+   "home": "mill-village",
+   "occupation": "spectator",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "stand5",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "watch",
+   "home": "mill-village",
+   "occupation": "spectator",
+   "speed": 0,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "parade0",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stroll",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 4,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "parade1",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "basket",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 4,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "parade2",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 4,
+   "routine": "event",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "freight",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "wagon",
+   "home": "mill-village",
+   "occupation": "merchant",
+   "speed": 4,
+   "routine": "trade",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "courier",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "rider",
+   "home": "mill-village",
+   "occupation": "rider",
+   "speed": 7,
+   "routine": "trade",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "packtrain",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "pack",
+   "home": "mill-village",
+   "occupation": "merchant",
+   "speed": 3,
+   "routine": "trade",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "field",
+   "district": "panorama",
+   "type": "resident",
+   "variant": "hoe",
+   "home": "mill-village",
+   "occupation": "farmer",
+   "speed": 0,
+   "routine": "work",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "pasture",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "flock",
+   "home": "mill-village",
+   "occupation": "shepherd",
+   "speed": 1.4,
+   "routine": "herd",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "produce",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "basket",
+   "home": "mill-village",
+   "occupation": "farmwife",
+   "speed": 2.6,
+   "routine": "day",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "stall",
+   "district": "kingdom",
+   "type": "resident",
+   "variant": "market",
+   "home": "mill-village",
+   "occupation": "merchant",
+   "speed": 0,
+   "routine": "work",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "workshop",
+   "district": "kingdom",
+   "type": "resident",
+   "variant": "hammer",
+   "home": "mill-village",
+   "occupation": "carpenter",
+   "speed": 0,
+   "routine": "work",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "orchard",
+   "district": "kingdom",
+   "type": "resident",
+   "variant": "garden",
+   "home": "mill-village",
+   "occupation": "gardener",
+   "speed": 0,
+   "routine": "work",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "square",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "play",
+   "home": "mill-village",
+   "occupation": "child",
+   "speed": 5,
+   "routine": "play",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "seat",
+   "district": "kingdom",
+   "type": "resident",
+   "variant": "bench",
+   "home": "mill-village",
+   "occupation": "elder",
+   "speed": 0,
+   "routine": "work",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "usher",
+   "district": "tournament",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "attendant",
+   "speed": 2.2,
+   "routine": "duty",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "bunting",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "standard",
+   "home": "mill-village",
+   "occupation": "attendant",
+   "speed": 0,
+   "routine": "duty",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "tent",
+   "district": "tournament",
+   "type": "resident",
+   "variant": "rake",
+   "home": "mill-village",
+   "occupation": "groundskeeper",
+   "speed": 0,
+   "routine": "work",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "west-road",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "stroll",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 3,
+   "routine": "day",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "bridge",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 5,
+   "routine": "day",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "lane",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stroll",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 3,
+   "routine": "day",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "grandfather",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "elder",
+   "home": "mill-village",
+   "occupation": "elder",
+   "speed": 1.6,
+   "routine": "day",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "mill-walk",
+   "district": "coast",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "visitor",
+   "speed": 3,
+   "routine": "occasional",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "gate-walk",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "stroll",
+   "home": "mill-village",
+   "occupation": "visitor",
+   "speed": 5,
+   "routine": "occasional",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "post-a",
+   "district": "kingdom",
+   "type": "resident",
+   "variant": "guardStand",
+   "home": "mill-village",
+   "occupation": "guard",
+   "speed": 0,
+   "routine": "post",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "post-b",
+   "district": "kingdom",
+   "type": "resident",
+   "variant": "guardStand",
+   "home": "mill-village",
+   "occupation": "guard",
+   "speed": 0,
+   "routine": "post",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "patrol-wall",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "guardWalk",
+   "home": "mill-village",
+   "occupation": "guard",
+   "speed": 2.4,
+   "routine": "patrol",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "patrol-road",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "mountedWalk",
+   "home": "mill-village",
+   "occupation": "guard",
+   "speed": 6,
+   "routine": "ride",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "messenger-road",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "messengerWalk",
+   "home": "mill-village",
+   "occupation": "messenger",
+   "speed": 4.6,
+   "routine": "ride",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "gate-attendant",
+   "district": "kingdom",
+   "type": "resident",
+   "variant": "attendant",
+   "home": "mill-village",
+   "occupation": "attendant",
+   "speed": 0,
+   "routine": "gate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "herald-lists",
+   "district": "tournament",
+   "type": "traveler",
+   "variant": "heraldWalk",
+   "home": "mill-village",
+   "occupation": "herald",
+   "speed": 5,
+   "routine": "herald",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "herald-parade",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "heraldWalk",
+   "home": "mill-village",
+   "occupation": "herald",
+   "speed": 4,
+   "routine": "herald",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "exodus-family",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "kinFamily",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.1,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "exodus-father",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "kinFather",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.6,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "exodus-porter",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "kinPorter",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.8,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "return-mother",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "kinMother",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.5,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "exodus-cart",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "haulCart",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.2,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "exodus-wagon",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "haulWagon",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.9,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "return-wagon",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "haulWagon",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.9,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "exodus-pack",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "packBay",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 3.1,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "return-pack",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "packGrey",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 3.1,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "caravan-wagon",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "haulWagon",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.9,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "caravan-pack",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "packBay",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 3.1,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "party-lead",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "kinFather",
+   "home": "mill-village",
+   "occupation": "visitor",
+   "speed": 2.4,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "party-porter",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "kinPorter",
+   "home": "mill-village",
+   "occupation": "visitor",
+   "speed": 2.4,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "return-family",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "kinFamily",
+   "home": "mill-village",
+   "occupation": "migrant",
+   "speed": 2.1,
+   "routine": "migrate",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-sweep",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhSweepWalk",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 2.1,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-water",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhWomanWalk",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 2.2,
+   "routine": "routine",
+   "seasons": 3,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-plant",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hsFlowerWalk",
+   "home": "mill-village",
+   "occupation": "gardener",
+   "speed": 2.2,
+   "routine": "routine",
+   "seasons": 3,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-lavender",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhGirlRun",
+   "home": "mill-village",
+   "occupation": "child",
+   "speed": 3.2,
+   "routine": "routine",
+   "seasons": 2,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-hens",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhWomanWalk",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 2.2,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-elder-sit",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhElderWalk",
+   "home": "mill-village",
+   "occupation": "elder",
+   "speed": 1.3,
+   "routine": "routine",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-harvest",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhWomanBasket",
+   "home": "mill-village",
+   "occupation": "farmwife",
+   "speed": 2.1,
+   "routine": "routine",
+   "seasons": 6,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-boy",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhBoyRun",
+   "home": "mill-village",
+   "occupation": "child",
+   "speed": 3.6,
+   "routine": "routine",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-girl",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhGirlRun",
+   "home": "mill-village",
+   "occupation": "child",
+   "speed": 3.4,
+   "routine": "routine",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-dog",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhBoyRun",
+   "home": "mill-village",
+   "occupation": "child",
+   "speed": 3.4,
+   "routine": "routine",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-talk",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhElderWalk",
+   "home": "mill-village",
+   "occupation": "elder",
+   "speed": 1.3,
+   "routine": "routine",
+   "seasons": 7,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-firewood",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhManFirewood",
+   "home": "mill-village",
+   "occupation": "farmer",
+   "speed": 2.1,
+   "routine": "routine",
+   "seasons": 14,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "hh-basket",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "hhWomanBasket",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 2.2,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "harvest-carrier",
+   "district": "panorama",
+   "type": "traveler",
+   "variant": "millCarry",
+   "home": "mill-village",
+   "occupation": "farmer",
+   "speed": 1.5,
+   "routine": "routine",
+   "seasons": 6,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "gossip-a",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stroll",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 3,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "gossip-b",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 3,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "child-b",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "child",
+   "home": "mill-village",
+   "occupation": "child",
+   "speed": 4,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "mill-hand",
+   "district": "coast",
+   "type": "traveler",
+   "variant": "millCarry",
+   "home": "mill-village",
+   "occupation": "miller",
+   "speed": 2.2,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "traveller-bridge",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "visitor",
+   "speed": 2.6,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "traveller-lane",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stroll",
+   "home": "mill-village",
+   "occupation": "visitor",
+   "speed": 2.2,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "mill-hand-home",
+   "district": "coast",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "miller",
+   "speed": 2.2,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "market-delivery",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "servantWalk",
+   "home": "mill-village",
+   "occupation": "merchant",
+   "speed": 2.6,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "lord",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "lordWalk",
+   "home": "mill-village",
+   "occupation": "noble",
+   "speed": 1.3,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "lady",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "ladyWalk",
+   "home": "mill-village",
+   "occupation": "noble",
+   "speed": 1.3,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "castle-servant",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "servantWalk",
+   "home": "mill-village",
+   "occupation": "servant",
+   "speed": 1.5,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "gather-a",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "walk",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 2.8,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "gather-b",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stroll",
+   "home": "mill-village",
+   "occupation": "villager",
+   "speed": 2.8,
+   "routine": "routine",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "clear-brush",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "clear-weeds",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "house-a-roofer",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "house-a-carpenter",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "house-a-carrier",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "timberWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "house-b-carpenter",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "house-b-carrier",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "sackWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "span-mason",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "span-carrier",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "gate-mason",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "mill-carpenter",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "mill-carrier",
+   "district": "kingdom",
+   "type": "traveler",
+   "variant": "timberWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "cottage-roofer",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "cottage-carpenter",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "cottage-carrier",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "timberWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "garden-mason",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "stoneWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  },
+  {
+   "id": "garden-carrier",
+   "district": "homestead",
+   "type": "traveler",
+   "variant": "sackWalk",
+   "home": "mill-village",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "routine": "works",
+   "seasons": 15,
+   "eligible": [
+    "prosperity",
+    "unrest",
+    "raid",
+    "fall",
+    "return",
+    "restoration",
+    "renaissance"
+   ],
+   "household": null,
+   "generation": 0
+  }
+ ],
+ "household": [
+  {
+   "id": "hh-sweep",
+   "district": "homestead",
+   "variant": "hhSweepWalk",
+   "occupation": "villager",
+   "speed": 2.1,
+   "strides": 1.25,
+   "path": [
+    [
+     515,
+     306,
+     45.2
+    ],
+    [
+     440,
+     298,
+     43.9
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 15,
+   "left": true,
+   "start": [
+    7,
+    9
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 150,
+     "animation": "hhSweep",
+     "rate": 0.9,
+     "activity": "sweep"
+    }
+   ]
+  },
+  {
+   "id": "hh-water",
+   "district": "homestead",
+   "variant": "hhWomanWalk",
+   "occupation": "villager",
+   "speed": 2.2,
+   "strides": 1.25,
+   "path": [
+    [
+     338,
+     326,
+     48.2
+    ],
+    [
+     364,
+     302,
+     44.5
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 3,
+   "start": [
+    8,
+    10.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 130,
+     "animation": "hhWaterCan",
+     "rate": 0.7,
+     "activity": "water"
+    }
+   ]
+  },
+  {
+   "id": "hh-plant",
+   "district": "homestead",
+   "variant": "hsFlowerWalk",
+   "occupation": "gardener",
+   "speed": 2.2,
+   "strides": 1.25,
+   "path": [
+    [
+     566,
+     320,
+     47.3
+    ],
+    [
+     500,
+     303,
+     44.7
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 3,
+   "left": true,
+   "start": [
+    9,
+    11.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 170,
+     "animation": "hsPlantKneel",
+     "rate": 0.6,
+     "activity": "plant"
+    }
+   ]
+  },
+  {
+   "id": "hh-lavender",
+   "district": "homestead",
+   "variant": "hhGirlRun",
+   "occupation": "child",
+   "speed": 3.2,
+   "strides": 1.25,
+   "path": [
+    [
+     268,
+     332,
+     49.1
+    ],
+    [
+     312,
+     304,
+     44.8
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 2,
+   "start": [
+    10,
+    12.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 110,
+     "animation": "hhGirlLavender",
+     "rate": 0.8,
+     "activity": "gather"
+    }
+   ]
+  },
+  {
+   "id": "hh-hens",
+   "district": "homestead",
+   "variant": "hhWomanWalk",
+   "occupation": "villager",
+   "speed": 2.2,
+   "strides": 1.25,
+   "path": [
+    [
+     425,
+     298,
+     43.9
+    ],
+    [
+     366,
+     330,
+     48.8
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 15,
+   "left": true,
+   "start": [
+    9.5,
+    11.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 120,
+     "animation": "hhFeedHens",
+     "rate": 0.8,
+     "activity": "feed"
+    }
+   ]
+  },
+  {
+   "id": "hh-elder-sit",
+   "district": "homestead",
+   "variant": "hhElderWalk",
+   "occupation": "elder",
+   "speed": 1.3,
+   "strides": 1.25,
+   "path": [
+    [
+     470,
+     312,
+     46.1
+    ],
+    [
+     522,
+     298,
+     43.9
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 7,
+   "start": [
+    10.5,
+    12.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 320,
+     "animation": "hhElderSit",
+     "rate": 0.35,
+     "activity": "rest",
+     "pong": true
+    }
+   ]
+  },
+  {
+   "id": "hh-harvest",
+   "district": "homestead",
+   "variant": "hhWomanBasket",
+   "occupation": "farmwife",
+   "speed": 2.1,
+   "strides": 1.25,
+   "path": [
+    [
+     560,
+     318,
+     47
+    ],
+    [
+     486,
+     306,
+     45.2
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 6,
+   "left": true,
+   "start": [
+    11,
+    13.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 140,
+     "animation": "hhHarvest",
+     "rate": 0.75,
+     "activity": "harvest"
+    }
+   ]
+  },
+  {
+   "id": "hh-boy",
+   "district": "homestead",
+   "variant": "hhBoyRun",
+   "occupation": "child",
+   "speed": 3.6,
+   "strides": 1.25,
+   "path": [
+    [
+     330,
+     342,
+     50.6
+    ],
+    [
+     520,
+     346,
+     51.2
+    ]
+   ],
+   "threshold": 0.35,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 7,
+   "start": [
+    13,
+    16
+   ],
+   "key": 71
+  },
+  {
+   "id": "hh-girl",
+   "district": "homestead",
+   "variant": "hhGirlRun",
+   "occupation": "child",
+   "speed": 3.4,
+   "strides": 1.25,
+   "path": [
+    [
+     525,
+     356,
+     52.7
+    ],
+    [
+     335,
+     360,
+     53.3
+    ]
+   ],
+   "threshold": 0.35,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 7,
+   "left": true,
+   "start": [
+    13,
+    16
+   ],
+   "key": 71,
+   "lag": 4
+  },
+  {
+   "id": "hh-dog",
+   "district": "homestead",
+   "variant": "hhBoyRun",
+   "occupation": "child",
+   "speed": 3.4,
+   "strides": 1.25,
+   "path": [
+    [
+     330,
+     328,
+     48.5
+    ],
+    [
+     430,
+     336,
+     49.7
+    ]
+   ],
+   "threshold": 0.35,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 7,
+   "start": [
+    14.5,
+    16.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 100,
+     "animation": "hhBoyDog",
+     "rate": 1.1,
+     "activity": "play"
+    }
+   ]
+  },
+  {
+   "id": "hh-talk",
+   "district": "homestead",
+   "variant": "hhElderWalk",
+   "occupation": "elder",
+   "speed": 1.3,
+   "strides": 1.25,
+   "path": [
+    [
+     330,
+     346,
+     51.2
+    ],
+    [
+     430,
+     326,
+     48.2
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 7,
+   "start": [
+    14.5,
+    16.5
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 220,
+     "animation": "hhElderTalk",
+     "rate": 0.5,
+     "activity": "converse"
+    }
+   ]
+  },
+  {
+   "id": "hh-firewood",
+   "district": "homestead",
+   "variant": "hhManFirewood",
+   "occupation": "farmer",
+   "speed": 2.1,
+   "strides": 1.25,
+   "path": [
+    [
+     620,
+     334,
+     49.4
+    ],
+    [
+     500,
+     306,
+     45.2
+    ],
+    [
+     448,
+     294,
+     43.3
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 14,
+   "left": true,
+   "oneway": true,
+   "start": [
+    14,
+    16.5
+   ]
+  },
+  {
+   "id": "hh-basket",
+   "district": "homestead",
+   "variant": "hhWomanBasket",
+   "occupation": "villager",
+   "speed": 2.2,
+   "strides": 1.25,
+   "path": [
+    [
+     286,
+     340,
+     50.3
+    ],
+    [
+     350,
+     318,
+     47
+    ],
+    [
+     412,
+     298,
+     43.9
+    ]
+   ],
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.35,
+   "seasons": 15,
+   "oneway": true,
+   "start": [
+    15.5,
+    17.5
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "exodus-family",
+   "variant": "kinFamily",
+   "kind": "exodus",
+   "dir": -1,
+   "speed": 2.1,
+   "strides": 1.1,
+   "period": 97,
+   "threshold": 0.05,
+   "gain": 1.6,
+   "maxStress": 0.4
+  },
+  {
+   "id": "exodus-father",
+   "variant": "kinFather",
+   "kind": "exodus",
+   "dir": -1,
+   "speed": 2.6,
+   "strides": 1.25,
+   "period": 113,
+   "threshold": 0.2,
+   "gain": 1.6,
+   "maxStress": 0.4
+  },
+  {
+   "id": "exodus-porter",
+   "variant": "kinPorter",
+   "kind": "exodus",
+   "dir": -1,
+   "speed": 2.8,
+   "strides": 1.25,
+   "period": 131,
+   "threshold": 0.4,
+   "gain": 1.6,
+   "maxStress": 0.4
+  },
+  {
+   "id": "return-mother",
+   "variant": "kinMother",
+   "kind": "settlers",
+   "dir": 1,
+   "speed": 2.5,
+   "strides": 1.2,
+   "period": 101,
+   "threshold": 0.05,
+   "gain": 1.6,
+   "maxStress": 0.4
+  },
+  {
+   "id": "exodus-cart",
+   "variant": "haulCart",
+   "kind": "exodus",
+   "dir": -1,
+   "speed": 2.2,
+   "strides": 1.1,
+   "period": 139,
+   "threshold": 0.5,
+   "gain": 1.6,
+   "maxStress": 0.3
+  },
+  {
+   "id": "exodus-wagon",
+   "variant": "haulWagon",
+   "kind": "exodus",
+   "dir": -1,
+   "speed": 2.9,
+   "strides": 1.8,
+   "period": 157,
+   "threshold": 0.65,
+   "gain": 1.8,
+   "maxStress": 0.3
+  },
+  {
+   "id": "return-wagon",
+   "variant": "haulWagon",
+   "kind": "settlers",
+   "dir": 1,
+   "speed": 2.9,
+   "strides": 1.8,
+   "period": 149,
+   "threshold": 0.45,
+   "gain": 1.6,
+   "maxStress": 0.3
+  },
+  {
+   "id": "exodus-pack",
+   "variant": "packBay",
+   "kind": "exodus",
+   "dir": -1,
+   "speed": 3.1,
+   "strides": 1.3,
+   "period": 109,
+   "threshold": 0.35,
+   "gain": 1.6,
+   "maxStress": 0.35
+  },
+  {
+   "id": "return-pack",
+   "variant": "packGrey",
+   "kind": "settlers",
+   "dir": 1,
+   "speed": 3.1,
+   "strides": 1.3,
+   "period": 123,
+   "threshold": 0.4,
+   "gain": 1.6,
+   "maxStress": 0.35
+  },
+  {
+   "id": "caravan-wagon",
+   "variant": "haulWagon",
+   "kind": "supply",
+   "dir": 1,
+   "speed": 2.9,
+   "strides": 1.8,
+   "period": 173,
+   "threshold": 0.35,
+   "gain": 1.5,
+   "maxStress": 0.3
+  },
+  {
+   "id": "caravan-pack",
+   "variant": "packBay",
+   "kind": "supply",
+   "dir": 1,
+   "speed": 3.1,
+   "strides": 1.3,
+   "period": 137,
+   "threshold": 0.5,
+   "gain": 1.5,
+   "maxStress": 0.35
+  },
+  {
+   "id": "party-lead",
+   "district": "homestead",
+   "variant": "kinFather",
+   "kind": "party",
+   "dir": 1,
+   "speed": 2.4,
+   "strides": 1.25,
+   "period": 211,
+   "threshold": 0.1,
+   "gain": 1.4,
+   "maxStress": 0.4,
+   "pause": 14,
+   "path": [
+    [
+     111,
+     205,
+     19
+    ],
+    [
+     123,
+     218,
+     21
+    ],
+    [
+     154,
+     233,
+     23
+    ]
+   ]
+  },
+  {
+   "id": "party-porter",
+   "district": "homestead",
+   "variant": "kinPorter",
+   "kind": "party",
+   "dir": 1,
+   "speed": 2.4,
+   "strides": 1.25,
+   "period": 211,
+   "threshold": 0.3,
+   "gain": 1.4,
+   "maxStress": 0.4,
+   "pause": 14,
+   "lag": 4,
+   "path": [
+    [
+     111,
+     205,
+     19
+    ],
+    [
+     123,
+     218,
+     21
+    ],
+    [
+     154,
+     233,
+     23
+    ]
+   ]
+  },
+  {
+   "id": "return-family",
+   "variant": "kinFamily",
+   "kind": "settlers",
+   "dir": 1,
+   "speed": 2.1,
+   "strides": 1.1,
+   "period": 127,
+   "threshold": 0.3,
+   "gain": 1.6,
+   "maxStress": 0.4
+  }
+ ],
+ "works": [
+  {
+   "id": "clear-brush",
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "key": 41,
+   "path": [
+    [
+     176,
+     229,
+     7
+    ],
+    [
+     148,
+     227,
+     7
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1100,
+     "animation": "brushClear",
+     "rate": 0.9,
+     "pong": true,
+     "activity": "clear"
+    }
+   ],
+   "start": [
+    7.5,
+    10
+   ],
+   "threshold": 0.3,
+   "gain": 1.4,
+   "maxStress": 0.4,
+   "seasons": 15,
+   "crew": true,
+   "job": "clear"
+  },
+  {
+   "id": "clear-weeds",
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "key": 42,
+   "path": [
+    [
+     232,
+     229,
+     6.2
+    ],
+    [
+     203,
+     227,
+     6.2
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1100,
+     "animation": "weed",
+     "rate": 0.9,
+     "pong": true,
+     "activity": "clear"
+    }
+   ],
+   "start": [
+    8,
+    11
+   ],
+   "threshold": 0.15,
+   "gain": 1.4,
+   "maxStress": 0.4,
+   "seasons": 15,
+   "crew": true,
+   "job": "clear"
+  }
+ ],
+ "crews": [
+  {
+   "id": "house-a-roofer",
+   "site": "house-a",
+   "role": "roofer",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "key": 51,
+   "start": [
+    7.5,
+    9
+   ],
+   "path": [
+    [
+     62,
+     229,
+     7
+    ],
+    [
+     84,
+     221,
+     6.5
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1500,
+     "animation": "ladderUp",
+     "rate": 0.45,
+     "pong": true,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "house-a-carpenter",
+   "site": "house-a",
+   "role": "carpenter",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "key": 51,
+   "lag": 20,
+   "start": [
+    7.5,
+    9
+   ],
+   "path": [
+    [
+     190,
+     229,
+     7
+    ],
+    [
+     152,
+     228,
+     7
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1500,
+     "animation": "benchWork",
+     "rate": 2.2,
+     "pong": true,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "house-a-carrier",
+   "site": "house-a",
+   "role": "carrier",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "timberWalk",
+   "key": 52,
+   "start": [
+    8,
+    10.5
+   ],
+   "oneway": true,
+   "pending": true,
+   "path": [
+    [
+     232,
+     229,
+     6.5
+    ],
+    [
+     176,
+     229,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "house-b-carpenter",
+   "site": "house-b",
+   "role": "carpenter",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "key": 53,
+   "start": [
+    8,
+    9.5
+   ],
+   "path": [
+    [
+     232,
+     229,
+     6.5
+    ],
+    [
+     176,
+     229,
+     7
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1500,
+     "animation": "sawWork",
+     "rate": 2,
+     "pong": true,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "house-b-carrier",
+   "site": "house-b",
+   "role": "carrier",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "sackWalk",
+   "key": 54,
+   "start": [
+    9,
+    11.5
+   ],
+   "oneway": true,
+   "pending": true,
+   "path": [
+    [
+     240,
+     229,
+     6.3
+    ],
+    [
+     206,
+     227,
+     6.3
+    ]
+   ]
+  },
+  {
+   "id": "span-mason",
+   "site": "span",
+   "role": "mason",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "key": 55,
+   "start": [
+    7.5,
+    9.5
+   ],
+   "progress": true,
+   "path": [
+    [
+     440,
+     251,
+     9
+    ],
+    [
+     520,
+     246,
+     9
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 2000,
+     "animation": "masonLay",
+     "rate": 0,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "span-carrier",
+   "site": "span",
+   "role": "carrier",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "key": 56,
+   "start": [
+    8,
+    11
+   ],
+   "oneway": true,
+   "pending": true,
+   "path": [
+    [
+     430,
+     251,
+     9
+    ],
+    [
+     500,
+     246,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "gate-mason",
+   "site": "gate",
+   "role": "mason",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "key": 57,
+   "start": [
+    7.5,
+    9.5
+   ],
+   "progress": true,
+   "path": [
+    [
+     565,
+     142,
+     6.5
+    ],
+    [
+     552,
+     141,
+     6.5
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 2000,
+     "animation": "masonLay",
+     "rate": 0,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "mill-carpenter",
+   "site": "mill",
+   "role": "carpenter",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "stoneWalk",
+   "key": 58,
+   "start": [
+    7.5,
+    9.5
+   ],
+   "path": [
+    [
+     772,
+     292,
+     11
+    ],
+    [
+     712,
+     293,
+     11
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1500,
+     "animation": "sawWork",
+     "rate": 2,
+     "pong": true,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "mill-carrier",
+   "site": "mill",
+   "role": "carrier",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "kingdom",
+   "variant": "timberWalk",
+   "key": 59,
+   "start": [
+    8.5,
+    11
+   ],
+   "oneway": true,
+   "pending": true,
+   "path": [
+    [
+     776,
+     291,
+     11
+    ],
+    [
+     728,
+     293,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "cottage-roofer",
+   "site": "cottage",
+   "role": "roofer",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "homestead",
+   "variant": "stoneWalk",
+   "key": 61,
+   "start": [
+    7.5,
+    9
+   ],
+   "path": [
+    [
+     566,
+     318,
+     47
+    ],
+    [
+     474,
+     296,
+     43.6
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1500,
+     "animation": "hsLadderUp",
+     "rate": 0.45,
+     "pong": true,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "cottage-carpenter",
+   "site": "cottage",
+   "role": "carpenter",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "homestead",
+   "variant": "stoneWalk",
+   "key": 61,
+   "lag": 25,
+   "start": [
+    7.5,
+    9
+   ],
+   "path": [
+    [
+     604,
+     326,
+     48.2
+    ],
+    [
+     520,
+     318,
+     47
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 1500,
+     "animation": "hhHammerBench",
+     "rate": 2.2,
+     "pong": true,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "cottage-carrier",
+   "site": "cottage",
+   "role": "carrier",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "homestead",
+   "variant": "timberWalk",
+   "key": 62,
+   "start": [
+    8,
+    10.5
+   ],
+   "oneway": true,
+   "pending": true,
+   "path": [
+    [
+     650,
+     340,
+     50.3
+    ],
+    [
+     552,
+     318,
+     47
+    ]
+   ]
+  },
+  {
+   "id": "garden-mason",
+   "site": "garden",
+   "role": "mason",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "homestead",
+   "variant": "stoneWalk",
+   "key": 63,
+   "start": [
+    7.5,
+    9.5
+   ],
+   "progress": true,
+   "path": [
+    [
+     350,
+     316,
+     46.7
+    ],
+    [
+     292,
+     304,
+     44.8
+    ]
+   ],
+   "stays": [
+    {
+     "at": 1,
+     "secs": 2000,
+     "animation": "hsMason",
+     "rate": 0,
+     "activity": "repair"
+    }
+   ]
+  },
+  {
+   "id": "garden-carrier",
+   "site": "garden",
+   "role": "carrier",
+   "occupation": "laborer",
+   "speed": 2.2,
+   "strides": 1.25,
+   "seasons": 15,
+   "crew": true,
+   "threshold": 0.1,
+   "gain": 1.3,
+   "maxStress": 0.4,
+   "district": "homestead",
+   "variant": "sackWalk",
+   "key": 64,
+   "start": [
+    8.5,
+    11
+   ],
+   "oneway": true,
+   "pending": true,
+   "path": [
+    [
+     420,
+     344,
+     50.9
+    ],
+    [
+     330,
+     318,
+     47
+    ]
+   ]
+  }
+ ],
+ "guards": {
+  "attendants": [
+   {
+    "id": "gate-attendant",
+    "at": [
+     552,
+     139.5,
+     6.5
+    ],
+    "variant": "attendant",
+    "threshold": 0.1,
+    "opens": 7,
+    "closes": 17.5
+   }
+  ],
+  "garrisonByEra": {
+   "prosperity": 0.25,
+   "unrest": 0.85,
+   "raid": 0.45,
+   "fall": 0.2,
+   "return": 0.3,
+   "restoration": 0.45,
+   "renaissance": 0.3
+  },
+  "heralds": [
+   {
+    "id": "herald-lists",
+    "district": "tournament",
+    "kinds": [
+     "joust",
+     "celebration"
+    ],
+    "speed": 5,
+    "path": [
+     [
+      246,
+      316,
+      16.2
+     ],
+     [
+      296,
+      312,
+      15.7
+     ]
+    ]
+   },
+   {
+    "id": "herald-parade",
+    "district": "kingdom",
+    "kinds": [
+     "procession"
+    ],
+    "speed": 4,
+    "lead": 6,
+    "path": [
+     [
+      425,
+      251,
+      9
+     ],
+     [
+      465,
+      245,
+      9
+     ],
+     [
+      509,
+      243,
+      9
+     ],
+     [
+      555,
+      245,
+      9
+     ],
+     [
+      586,
+      248,
+      9
+     ]
+    ]
+   }
+  ],
+  "patrols": [
+   {
+    "id": "patrol-wall",
+    "variant": "guardWalk",
+    "stance": "guardStand",
+    "stanceFrame": 3,
+    "speed": 2.4,
+    "pause": 7,
+    "threshold": 0.2,
+    "path": [
+     [
+      470,
+      149.75,
+      5
+     ],
+     [
+      512,
+      144.5,
+      5
+     ]
+    ]
+   }
+  ],
+  "posts": [
+   {
+    "id": "post-a",
+    "at": [
+     541,
+     139,
+     6.5
+    ],
+    "variant": "guardStand",
+    "frame": 0,
+    "left": false,
+    "threshold": 0.1
+   },
+   {
+    "id": "post-b",
+    "at": [
+     563,
+     138,
+     6.5
+    ],
+    "variant": "guardStand",
+    "frame": 2,
+    "left": true,
+    "threshold": 0.45
+   }
+  ],
+  "riders": [
+   {
+    "id": "patrol-road",
+    "variant": "mountedWalk",
+    "speed": 6,
+    "threshold": 0.45,
+    "strides": 1.7,
+    "maxStress": 0.25,
+    "hours": [
+     [
+      6.5,
+      10.5
+     ],
+     [
+      15,
+      18.5
+     ]
+    ],
+    "path": [
+     [
+      425,
+      251,
+      9
+     ],
+     [
+      465,
+      245,
+      9
+     ],
+     [
+      509,
+      243,
+      9
+     ],
+     [
+      555,
+      245,
+      9
+     ],
+     [
+      586,
+      248,
+      9
+     ]
+    ]
+   },
+   {
+    "id": "messenger-road",
+    "variant": "messengerWalk",
+    "speed": 4.6,
+    "threshold": 0.1,
+    "strides": 1.25,
+    "maxStress": 0.4,
+    "hours": [
+     [
+      6.5,
+      18.5
+     ]
+    ],
+    "path": [
+     [
+      425,
+      251,
+      9
+     ],
+     [
+      465,
+      245,
+      9
+     ],
+     [
+      509,
+      243,
+      9
+     ],
+     [
+      555,
+      245,
+      9
+     ],
+     [
+      586,
+      248,
+      9
+     ]
+    ]
+   }
+  ]
+ },
+ "routines": {}
+}
