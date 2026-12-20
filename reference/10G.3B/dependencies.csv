@@ -1,0 +1,303 @@
+asset,group,cells,decision,dependency or review scope
+art/homestead/household.webp,hhWomanWalk,6,Retain,homestead
+art/homestead/household.webp,hhWomanBasket,6,Retain,homestead
+art/homestead/household.webp,hhManWalk,6,Retain,Homestead / household and works
+art/homestead/household.webp,hhManFirewood,6,Retain,homestead
+art/homestead/household.webp,hhBoyRun,6,Retain,homestead
+art/homestead/household.webp,hhBoyDog,5,Retain,homestead
+art/homestead/household.webp,hhGirlRun,6,Retain,homestead
+art/homestead/household.webp,hhGirlLavender,5,Retain,homestead
+art/homestead/household.webp,hhSweepWalk,6,Retain,homestead
+art/homestead/household.webp,hhSweep,5,Retain,homestead
+art/homestead/household.webp,hhElderWalk,5,Retain,homestead
+art/homestead/household.webp,hhElderSit,6,Retain,homestead
+art/homestead/household.webp,hhHammerBench,4,Retain,homestead
+art/homestead/household.webp,hhHarvest,5,Retain,homestead
+art/homestead/household.webp,hhElderTalk,4,Retain,homestead
+art/homestead/household.webp,hhDig,4,Retain,Homestead / household and works
+art/homestead/household.webp,hhWaterCan,4,Retain,homestead
+art/homestead/household.webp,hhFeedHens,5,Retain,homestead
+art/homestead/household.webp,hhLaundry,5,Retain,Homestead / household and works
+art/homestead/household.webp,hsLadderUp,2,Retain,homestead
+art/homestead/household.webp,hsMason,8,Retain,homestead
+art/homestead/household.webp,hsBeamWalk,2,Retain,Homestead / household and works
+art/homestead/household.webp,hsPlane,2,Retain,Homestead / household and works
+art/homestead/household.webp,hsSaw,1,Retain,Homestead / household and works
+art/homestead/household.webp,hsHammer,2,Retain,Homestead / household and works
+art/homestead/household.webp,hsRake,4,Retain,Homestead / household and works
+art/homestead/household.webp,hsWater,3,Retain,Homestead / household and works
+art/homestead/household.webp,hsPlantKneel,4,Retain,homestead
+art/homestead/household.webp,hsFlowerWalk,3,Retain,homestead
+art/homestead/household.webp,p_scaffoldA,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_scaffoldB,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_scaffoldC,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_ladderA,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_ladderB,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_ladderC,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_sawhorse,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_barrels,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_stoneMound,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_wheelbarrow,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_rope,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_bucket,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_basket,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_logs,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_timberStack,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_stones,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_stoneMoundB,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_tileStack,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_gateA,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_gateB,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_gateC,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_wall0,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_wall1,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_wall2,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_wall3,1,Retain,Homestead / household and works
+art/homestead/household.webp,p_steps,1,Retain,Homestead / household and works
+art/people/people.webp,rider,4,Retain,panorama
+art/people/people.webp,wagon,3,Retain,panorama
+art/people/people.webp,pack,4,Retain,panorama
+art/people/people.webp,sailor,2,Retain,population / village and kingdom
+art/people/people.webp,walk,8,Retain,"coast, kingdom, tournament"
+art/people/people.webp,hoe,7,Retain,panorama
+art/people/people.webp,sow,7,Retain,population / village and kingdom
+art/people/people.webp,reap,6,Retain,population / village and kingdom
+art/people/people.webp,rake,7,Retain,tournament
+art/people/people.webp,basket,8,Retain,"kingdom, panorama"
+art/people/people.webp,garden,7,Retain,kingdom
+art/people/people.webp,flute,4,Retain,tournament
+art/people/people.webp,drum,4,Retain,tournament
+art/people/people.webp,dance,7,Retain,tournament
+art/people/people.webp,watch,8,Retain,tournament
+art/people/people.webp,blue,4,Retain,tournament
+art/people/people.webp,red,4,Retain,tournament
+art/people/people.webp,standard,1,Retain,tournament
+art/people/people.webp,child,3,Retain,kingdom
+art/people/people.webp,cheer,6,Retain,population / village and kingdom
+art/people/people.webp,talk,7,Retain,population / village and kingdom
+art/people/people.webp,sit,6,Retain,population / village and kingdom
+art/people/people.webp,stroll,8,Retain,"homestead, kingdom, panorama"
+art/people/people.webp,reply,6,Retain,population / village and kingdom
+art/people/people.webp,rest,6,Retain,population / village and kingdom
+art/people/people.webp,hammer,5,Retain,kingdom
+art/people/people.webp,mason,7,Retain,population / village and kingdom
+art/people/people.webp,water,4,Retain,population / village and kingdom
+art/people/people.webp,shepherd,8,Retain,population / village and kingdom
+art/people/people.webp,flock,5,Retain,panorama
+art/people/people.webp,market,4,Retain,kingdom
+art/people/people.webp,sale,7,Retain,population / village and kingdom
+art/people/people.webp,play,3,Retain,kingdom
+art/people/people.webp,elder,6,Retain,kingdom
+art/people/people.webp,cane,2,Retain,population / village and kingdom
+art/people/people.webp,bench,3,Retain,kingdom
+art/people/guards.webp,guardStand,6,Retain,kingdom
+art/people/guards.webp,attendant,3,Retain,kingdom
+art/people/guards.webp,guardWalk,5,Retain,kingdom
+art/people/guards.webp,mountedWalk,5,Retain,kingdom
+art/people/guards.webp,mountedStand,2,Retain,castle / patrol / tournament
+art/people/guards.webp,messengerWalk,5,Retain,kingdom
+art/people/guards.webp,messengerStand,1,Retain,castle / patrol / tournament
+art/people/guards.webp,heraldWalk,4,Retain,"kingdom, tournament"
+art/people/guards.webp,herald,5,Retain,castle / patrol / tournament
+art/people/migrants.webp,kinFamily,4,Retain,route
+art/people/migrants.webp,kinFather,4,Retain,"homestead, route"
+art/people/migrants.webp,kinMother,5,Retain,route
+art/people/migrants.webp,kinPorter,5,Retain,"homestead, route"
+art/people/migrants.webp,haulWagon,3,Retain,route
+art/people/migrants.webp,haulCart,3,Retain,route
+art/people/migrants.webp,packBay,4,Retain,route
+art/people/migrants.webp,packGrey,3,Retain,route
+art/people/works.webp,stoneWalk,4,Retain,"homestead, kingdom"
+art/people/works.webp,rubbleBarrow,3,Retain,repair sites
+art/people/works.webp,brushClear,4,Retain,kingdom
+art/people/works.webp,stand15,1,Retain,repair sites
+art/people/works.webp,weed,5,Retain,kingdom
+art/people/works.webp,timberWalk,4,Retain,"homestead, kingdom"
+art/people/works.webp,sackWalk,3,Retain,"homestead, kingdom"
+art/people/works.webp,sawWork,3,Retain,kingdom
+art/people/works.webp,ladderUp,5,Retain,kingdom
+art/people/works.webp,masonLay,6,Retain,kingdom
+art/people/works.webp,masonTap,3,Retain,repair sites
+art/people/works.webp,benchWork,4,Retain,kingdom
+art/people/works.webp,beamWalk,4,Retain,repair sites
+art/people/works.webp,scaffold,1,Retain,repair sites
+art/people/works.webp,scaffoldTarp,1,Retain,repair sites
+art/people/works.webp,timberStack,1,Retain,repair sites
+art/people/works.webp,tileStack,1,Retain,repair sites
+art/people/works.webp,stoneCart,1,Retain,repair sites
+art/people/works.webp,crates,1,Retain,repair sites
+art/people/works.webp,barrel,1,Retain,repair sites
+art/people/works.webp,barrow,1,Retain,repair sites
+art/people/works.webp,hoist,1,Retain,repair sites
+art/people/civic.webp,millCarry,4,Retain,"coast, panorama"
+art/people/civic.webp,servantWalk,4,Retain,kingdom
+art/people/civic.webp,lordWalk,4,Retain,kingdom
+art/people/civic.webp,ladyWalk,4,Retain,kingdom
+art/field/field.webp,adultRabbit,16,Retain,Homestead / Grove / field
+art/field/field.webp,kitRabbit,14,Retain,Homestead / Grove / field
+art/field/field.webp,fox,18,Retain,Homestead / Grove / field
+art/field/field.webp,hareRest,14,Retain,Homestead / Grove / field
+art/field/field.webp,hareRun,16,Retain,Homestead / Grove / field
+art/field/field.webp,leveret,18,Retain,Homestead / Grove / field
+art/bird/chickadee.png,chickadee,13,Retain,art/bird/paint.mjs
+art/animals/frog.png,frog,10,Retain,art/animals/frog.mjs
+art/animals/owl.png,owl,14,Retain,art/animals/owl.mjs
+art/fox/fox.png,foxRig,4,Retain,art/fox/paint.mjs
+art/animals/visitors.png,tit,3,Retain,art/animals/visitors.mjs
+art/animals/visitors.png,squirrel,6,Retain,art/animals/visitors.mjs
+art/doe/doe.png,doe,14,Retain,Homestead / art/doe/paint.mjs
+study/art/hare.png,takeoff,9,Retain,study/hare.js
+engine/forage.png,forage,9,Retain,engine/hare-painter.mjs
+art/flight/flight.webp,swallow,6,Retain,small-visits / panorama
+art/flight/flight.webp,crow,5,Retain,small-visits / panorama
+art/flight/flight.webp,owl,5,Retain,small-visits / panorama
+art/flight/flight.webp,hawk,4,Retain,small-visits / panorama
+art/flight/flight.webp,sparrow,5,Retain,small-visits / panorama
+art/flight/flight.webp,finch,4,Retain,small-visits / panorama
+art/details/visiting.webp,trout,7,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,fry,4,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,fish,7,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,benthic,6,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,bottom,6,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,shark,6,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,whale,7,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,kingfisher,6,Retain,spring-survey / sanctuary / small-visits
+art/details/visiting.webp,gray,5,Retain,Homestead / Grove / panorama
+art/water/water.png,water0,16,Retain,engine/water.mjs
+art/water/water.png,water1,16,Retain,engine/water.mjs
+art/water/water.png,water2,12,Retain,engine/water.mjs
+art/water/water.png,water3,16,Retain,engine/water.mjs
+art/water/water.png,water4,11,Retain,engine/water.mjs
+art/water/water.png,water5,12,Retain,engine/water.mjs
+art/water/water.png,water6,12,Retain,engine/water.mjs
+art/grass/botany.png,botany,4,Retain,grove / ground / kingdom / meadow
+engine/meadow.png,flowers,4,Retain,grove / ground / kingdom / meadow
+art/history/history.webp,roofWeathered,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofNeglected,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofDamaged,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofRuined,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofRebuilding,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofRestored,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofInherited,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wallWeathered,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wallNeglected,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wallDamaged,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wallRuined,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wallRebuilding,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wallRestored,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wallInherited,1,Retain,engine/historical-art.mjs
+art/history/history.webp,beamWeathered,1,Retain,engine/historical-art.mjs
+art/history/history.webp,beamNeglected,1,Retain,engine/historical-art.mjs
+art/history/history.webp,beamDamaged,1,Retain,engine/historical-art.mjs
+art/history/history.webp,beamRuined,1,Retain,engine/historical-art.mjs
+art/history/history.webp,beamRebuilding,1,Retain,engine/historical-art.mjs
+art/history/history.webp,beamRestored,1,Retain,engine/historical-art.mjs
+art/history/history.webp,beamInherited,1,Retain,engine/historical-art.mjs
+art/history/history.webp,rehung,1,Retain,engine/historical-art.mjs
+art/history/history.webp,oldDoor,1,Retain,engine/historical-art.mjs
+art/history/history.webp,brokenPane,1,Retain,engine/historical-art.mjs
+art/history/history.webp,ivyPane,1,Retain,engine/historical-art.mjs
+art/history/history.webp,boarded,1,Retain,engine/historical-art.mjs
+art/history/history.webp,brokenDoor,1,Retain,engine/historical-art.mjs
+art/history/history.webp,barred,1,Retain,engine/historical-art.mjs
+art/history/history.webp,chimney,1,Retain,engine/historical-art.mjs
+art/history/history.webp,portcullis,1,Retain,engine/historical-art.mjs
+art/history/history.webp,gateBreach,1,Retain,engine/historical-art.mjs
+art/history/history.webp,gateMoss,1,Retain,engine/historical-art.mjs
+art/history/history.webp,lichen,1,Retain,engine/historical-art.mjs
+art/history/history.webp,breach,1,Retain,engine/historical-art.mjs
+art/history/history.webp,foliage,1,Retain,engine/historical-art.mjs
+art/history/history.webp,rut,1,Retain,engine/historical-art.mjs
+art/history/history.webp,paving,1,Retain,engine/historical-art.mjs
+art/history/history.webp,track,1,Retain,engine/historical-art.mjs
+art/history/history.webp,verge,1,Retain,engine/historical-art.mjs
+art/history/history.webp,turf,1,Retain,engine/historical-art.mjs
+art/history/history.webp,worn,1,Retain,engine/historical-art.mjs
+art/history/history.webp,gravel,1,Retain,engine/historical-art.mjs
+art/history/history.webp,fallow,1,Retain,engine/historical-art.mjs
+art/history/history.webp,shoots,1,Retain,engine/historical-art.mjs
+art/history/history.webp,bush,1,Retain,engine/historical-art.mjs
+art/history/history.webp,sapling,1,Retain,engine/historical-art.mjs
+art/history/history.webp,cart,1,Retain,engine/historical-art.mjs
+art/history/history.webp,scout,1,Retain,engine/historical-art.mjs
+art/history/history.webp,scaffold,1,Retain,engine/historical-art.mjs
+art/history/history.webp,stone,1,Retain,engine/historical-art.mjs
+art/history/history.webp,timber,1,Retain,engine/historical-art.mjs
+art/history/history.webp,wagon,1,Retain,engine/historical-art.mjs
+art/history/history.webp,rubble,1,Retain,engine/historical-art.mjs
+art/history/history.webp,fallen,1,Retain,engine/historical-art.mjs
+art/history/history.webp,mason0,1,Retain,engine/historical-art.mjs
+art/history/history.webp,mason1,1,Retain,engine/historical-art.mjs
+art/history/history.webp,mason2,1,Retain,engine/historical-art.mjs
+art/history/history.webp,mason3,1,Retain,engine/historical-art.mjs
+art/history/history.webp,mason4,1,Retain,engine/historical-art.mjs
+art/history/history.webp,mason5,1,Retain,engine/historical-art.mjs
+art/history/history.webp,mason6,1,Retain,engine/historical-art.mjs
+art/history/history.webp,doorNeglected,1,Retain,engine/historical-art.mjs
+art/history/history.webp,flueWeathered,1,Retain,engine/historical-art.mjs
+art/history/history.webp,flueNeglected,1,Retain,engine/historical-art.mjs
+art/history/history.webp,flueRestored,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofGap,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofRafters,1,Retain,engine/historical-art.mjs
+art/history/history.webp,roofRepair,1,Retain,engine/historical-art.mjs
+art/history/history.webp,keepWeathered,1,Retain,engine/historical-art.mjs
+art/history/history.webp,keepRestored,1,Retain,engine/historical-art.mjs
+art/history/history.webp,keepInherited,1,Retain,engine/historical-art.mjs
+art/history/history.webp,laneOvergrown,1,Retain,engine/historical-art.mjs
+art/history/history.webp,fallowOvergrown,1,Retain,engine/historical-art.mjs
+art/history/history.webp,tilled,1,Retain,engine/historical-art.mjs
+art/history/history.webp,plough,1,Retain,engine/historical-art.mjs
+art/history/history.webp,foundationLow,1,Retain,engine/historical-art.mjs
+art/history/history.webp,ivyMound,1,Retain,engine/historical-art.mjs
+art/homestead/wear-homestead.webp,roofTone,1,Retain,homestead
+art/homestead/wear-homestead.webp,roofMoss,1,Retain,homestead
+art/homestead/wear-homestead.webp,roofOpen1,1,Retain,homestead
+art/homestead/wear-homestead.webp,roofOpen2,1,Retain,homestead
+art/homestead/wear-homestead.webp,roofOpen3,1,Retain,homestead
+art/homestead/wear-homestead.webp,roofFresh,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallStainF,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallStainG,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallMossF,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallMossG,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallCracksF,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallCracksG,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallBreachF,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallBreachG,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallFreshF,1,Retain,homestead
+art/homestead/wear-homestead.webp,wallFreshG,1,Retain,homestead
+art/homestead/wear-homestead.webp,chimneyMoss,1,Retain,homestead
+art/homestead/wear-homestead.webp,chimneyCracks,1,Retain,homestead
+art/homestead/wear-homestead.webp,win0Weathered,1,Retain,homestead
+art/homestead/wear-homestead.webp,win1Weathered,1,Retain,homestead
+art/homestead/wear-homestead.webp,win0Cracked,1,Retain,homestead
+art/homestead/wear-homestead.webp,win1Cracked,1,Retain,homestead
+art/homestead/wear-homestead.webp,win0Broken,1,Retain,homestead
+art/homestead/wear-homestead.webp,win1Broken,1,Retain,homestead
+art/homestead/wear-homestead.webp,doorWeathered,1,Retain,homestead
+art/homestead/wear-homestead.webp,doorDamaged,1,Retain,homestead
+art/homestead/wear-homestead.webp,doorBroken,1,Retain,homestead
+art/homestead/wear-homestead.webp,gateTone,1,Retain,homestead
+art/homestead/wear-homestead.webp,gateMoss,1,Retain,homestead
+art/homestead/wear-homestead.webp,gateRot,1,Retain,homestead
+art/doe/buck.png,buck,1,Retain,renderer.mjs / buck
+art/medieval/plume.png,plume,1,Retain,renderer.mjs / plume
+study/art/verge.png,verge,1,Retain,renderer.mjs / verge
+study/art/atlas.png,grass,1,Retain,study/paint.js
+study/art/aged.png,damage,1,Retain,study/paint.js legacy
+study/art/aged.png,growth,1,Retain,study/paint.js legacy
+art/grove/pool.png,butterfly,1,Retain,Grove / Homestead / small-visits
+art/grove/pool.png,bankDeer,1,Retain,Grove / bankDeer
+study/art/yard.png,base,1,Refine,new registered yard
+art/homestead/homestead.webp,base,1,Refine,new RGB inside original alpha
+engine/spring.webp,environment,,Retain,unchanged
+engine/autumn.webp,environment,,Retain,unchanged
+engine/winter.webp,environment,,Retain,unchanged
+engine/canopy.mjs,environment,,Retain,unchanged
+engine/ground.mjs,environment,,Retain,unchanged
+engine/weather.mjs,environment,,Retain,unchanged
+engine/hearth.mjs,environment,,Retain,unchanged
+engine/night.mjs,environment,,Retain,unchanged
+engine/memory.mjs,environment,,Retain,unchanged
+engine/grass.mjs,environment,,Retain,unchanged
+engine/water.mjs,environment,,Retain,unchanged
+engine/traces.mjs,environment,,Retain,unchanged
