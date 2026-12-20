@@ -26,3 +26,31 @@ Startup in the same environment: decoding all paintings 1650.7 ms, building the 
 3. The new 10F.3B layers are cheap: isolating layers shows Tapestry clouds about +4.5 ms (software) and every other Tapestry layer under 0.5 ms; Coast layers together about +7 ms over its base. Ancient Spring (with the undersurface refraction slices) is the cheapest scene at 16 ms.
 4. A first run of the profiler showed a 29 ms Kingdom cost that was the border painter: the probe had not set `scene.borders=false` as the application does. Fixed in the probe; borders are off in the product.
 5. No frame over 33 ms occurs in steady scenes except coast-rough and night Kingdom, which sit just over 30 ms in software.
+
+## Test categories and commands (10F.4E)
+
+Run from `engine/`. Node 20+, no dependencies. Browser suites need Playwright
+Chromium (`PATH` must expose a `chromium`).
+
+| Category | Command | Notes |
+|---|---|---|
+| Fast regression (seconds) | `node --test core.test.mjs clock.test.mjs persistence.test.mjs continuity.test.mjs migration.test.mjs events.test.mjs village.test.mjs cloudshadow.test.mjs nightwatch.test.mjs` | run before every commit |
+| Integration | `node --test *.test.mjs` except the two below | minutes |
+| Slow integration | `node --test intelligence.test.mjs`, `node --test settlements.test.mjs` | settlements ≈ 400 s |
+| Endurance | `node clock_endurance.mjs` | clocks over long spans, deterministic |
+| Browser | `python3 browser_test.py PACKAGE_DIR`, `python3 environment_browser_test.py PACKAGE/index.html`, `python3 tapestry_test.py PACKAGE/index.html` | service worker, offline, saves, layers |
+| Performance | `python3 perf_probe.py PACKAGE/index.html OUT.json` (also `perf_profile.py`, `perf_ops.py`) | headless software canvas; not TV numbers |
+
+Service-worker note (10F.4D): `browser_test.py` previously failed
+intermittently at the `data-revision` assertion. Cause: a waiting worker
+activates only after the old tab is retired, which Chromium does
+asynchronously; opening the app too early is correctly served by the old
+worker. The test now waits for activation (observed from an out-of-scope page)
+instead of sleeping. One further unexplained failure occurred in a later run
+(1 of 7) and could not be reproduced under a bounded budget; cause unknown.
+
+Tapestry weather note: the `weather` key compared a fully lit scene with the
+unlit painting and counted the former frame area as forbidden. Both premises
+are obsolete (day-cycle lighting; borderless interface), so the fixture now
+compares rain against the same instant without rain and skips the border
+check for weather only.
