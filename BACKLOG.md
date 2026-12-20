@@ -283,3 +283,12 @@ Reconciliation: codex/spectator-motion (6e5f2fa) is the only branch with unpubli
 ## 10D.2 leftovers
 
 Routes for Coast and Homestead departures and arrivals (needs surveyed roads). Wheel-measured wagon and cart cadence. Dedicated walking pack-horse cycle. Larger migrant sprites for the east and Kingdom zooms.
+
+## 10F owner-reported visual bugs
+
+Reported by the owner during 10D.2. Not fixed in 10D.
+
+* **VIS-001** Tournament Grounds: human-to-horse scale is inconsistent. Human figures appear too small.
+* **VIS-002** Castle Grounds: the walking character appears too small relative to the surrounding environment.
+
+10F audit: check human, horse, mounted rider and transport proportions across every inhabited view (Panorama, Kingdom, Tournament, Coast, Homestead), accounting for perspective, depth and ground anchors. Start from the people `a.h` heights in `engine/population.mjs` routes and the `k` scale in `art/people/guard-cells.mjs` and `migrant-cells.mjs`. 10D.1 and 10D.2 reuse the existing route heights; the 10D.1 wall and gate figures are about 5 units tall and the 10D.2 causeway figures about 4.5, so both are candidates.
