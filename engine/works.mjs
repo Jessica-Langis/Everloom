@@ -90,7 +90,12 @@ export function activity(site,s,life,policy){
     progress+=Math.min(1,Math.max(0,t));n++;rebuild||=c.work.kind==='rebuild'
   }
   if(n)return {level:.95,progress:progress/n,rebuild,pending:true}
-  if(site.upkeep&&policy.maintenance&&b.occupied)return {level:effort(life,policy),progress:0,rebuild:false,pending:false}
+  if(site.upkeep&&policy.maintenance&&b.occupied){
+    // A freshly restored house must not immediately rebook the same crew
+    // as ordinary upkeep. Resume normal eligibility as its fabric wears.
+    if(Object.values(b.components).every(c=>c.base?.condition===1&&c.condition===1))return
+    return {level:effort(life,policy),progress:0,rebuild:false,pending:false}
+  }
 }
 const bySite=Object.fromEntries(sites.map(q=>[q.id,q]))
 export const siteOf=id=>bySite[id]

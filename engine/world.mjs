@@ -1,6 +1,6 @@
-import {structuralHistory,validStructures} from './structures.mjs'
+import {structuralHistory,validStructures,restoreBuildings} from './structures.mjs'
 import {historicalEvents,communityEvents} from './events.mjs'
-import {catchUp,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,recordLosses,settlementEras,settlementLife} from './settlements.mjs'
+import {catchUp,restoreSettlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,recordLosses,settlementEras,settlementLife} from './settlements.mjs'
 import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
@@ -168,6 +168,16 @@ function advanceBy(world, now, trace, allowance, active) {
   if(hour!==structures.hour)structures=structuralHistory(seed,hour,structures)
   clocks.civilization={...clocks.civilization,history:{...state,pending:queue}}
   return {...world,age:world.age+dt,through:now,clocks,structures}
+}
+
+// Restore at the current checkpoint. Resolve already-earned history before
+// superseding its deadlines, keeping every clock on the same instant.
+export function restoreProsperity(world){
+  while(owed(world))world=settle(world)
+  const {clocks,seed}=world
+  const history=restoreSettlements(seed,clocks.civilization.history)
+  return {...world,structures:restoreBuildings(world),
+    clocks:{...clocks,civilization:{...clocks.civilization,history}}}
 }
 
 // Camera-independent snapshot. Legacy study fixtures can still supply age only.

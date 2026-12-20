@@ -208,9 +208,37 @@ function apply(history,seed,id,action){
       c.work={hours,amount:Math.min(1-c.condition,amount),kind}
     }
     note(c,h,kind,policy?Number(b.occupied)*b.resources:remnant?0:amount)
-    c.base={hour:h,condition:c.condition,damage:c.damage,maintenance:c.maintenance,repair:c.repair,
-      use:c.exposure.use,vacant:c.exposure.vacant,dose:dose(c,c.exposure,h,b,sensitivity(seed,id+name))}
+    rebase(c,b,h,seed,id+name)
   }
+}
+
+function rebase(c,b,h,seed,key){
+  c.base={hour:h,condition:c.condition,damage:c.damage,maintenance:c.maintenance,repair:c.repair,
+    use:c.exposure.use,vacant:c.exposure.vacant,dose:dose(c,c.exposure,h,b,sensitivity(seed,key))}
+}
+
+// Immediate owner intervention. Keep the material, lineage, exposure and
+// accumulated wear. Future wear starts at this hour under the new policy.
+export function restoreBuildings(world){
+  const structures=structuredClone(world.structures)
+  const established=initialBuildings(true)
+  for(const [id,b] of Object.entries(structures.buildings)){
+    if(b.remnant)continue
+    const ready=established[id]
+    b.occupied=ready.occupied
+    b.resources=ready.resources
+    for(const [name,c] of Object.entries(b.components)){
+      const repaired=ready.components[name].condition-c.condition
+      if(repaired>0){
+        c.repair+=repaired
+        c.repairs=(c.repairs??0)+1
+      }
+      c.condition=ready.components[name].condition
+      c.work=null
+      rebase(c,b,structures.hour,world.seed,id+name)
+    }
+  }
+  return structures
 }
 
 // Provenance of a component. Remnants and abandoned parts are permanent.

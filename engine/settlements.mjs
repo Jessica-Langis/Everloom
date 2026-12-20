@@ -141,6 +141,31 @@ function orderedIds(){
   return [...Object.keys(settlements).filter(id=>lead.has(id)),...Object.keys(settlements).filter(id=>!lead.has(id))]
 }
 
+// Bypass enter(): an intervention is neither a repelled raid nor a new
+// generation. Reuse established health and the authority's seeded clocks.
+const interventionCause='viewer restored prosperity'
+export function restoreSettlements(seed,state){
+  const history=structuredClone(state),at=history.cursor
+  const established=createSettlements(seed,at)
+  for(const realm of Object.values(history.realms)){
+    const id=realm.authority,lead=history.units[id]
+    const until=at+span(seed,id,lead,'prosperity',at)
+    realm.pace=PACE
+    for(const member of realm.members){
+      const u=history.units[member]
+      const {health,occupancy,progress,upkeep}=established.units[member]
+      Object.assign(u,{era:'prosperity',since:at,until,health,occupancy,progress,upkeep})
+      delete u.fateAt
+      const last=u.chronicle.at(-1)
+      if(last.cause!==interventionCause||last.at!==at)
+        u.chronicle=[...u.chronicle.slice(1-CHRONICLE),
+          {era:u.era,at,generation:u.generation,cause:interventionCause}]
+    }
+    lead.fateAt=fate(seed,id,lead.generation,at,true)
+  }
+  return history
+}
+
 // Version 1 histories gave every settlement its own era. Adopt the authority's
 // era, keeping each settlement's health, generation, remnants, progress, annals
 // and tally. A differing earlier era is recorded in `legacy` and the chronicle,
@@ -439,7 +464,7 @@ export function lifeOf(unit,elapsed=unit.since){
   if(unit.era==='raid'){
     const t=clamp((elapsed-unit.since)/Math.max(1,unit.until-unit.since))
     residents*=1-.5*Math.min(1,t*4)
-  }else if(unit.era==='prosperity'&&unit.chronicle?.at(-2)?.era==='raid'){
+  }else if(unit.era==='prosperity'&&unit.chronicle?.at(-2)?.era==='raid'&&unit.chronicle.at(-1).cause!==interventionCause){
     // Those who sheltered return over a couple of days, not at once.
     residents*=.5+.5*clamp((elapsed-unit.since)/(2*DAY))
   }
