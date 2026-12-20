@@ -297,6 +297,19 @@ export function aquaticPainter(c,art,water,view){
     c.scale(scale,scale)
     c.translate(-400,-225)
     c.drawImage(bed,0,0,800,450)
+    // 10F.3B.4. Seen from below, the water just under the surface refracts the bed:
+    // thin horizontal slices of the same painting slide sideways by a pixel or two,
+    // most near the waterline and fading with depth, so the undersurface breathes
+    // without moving any painted object. Calm water ripples less than wind-ruffled.
+    {
+      const sx=bed.width/800,sy=bed.height/450,ripple=.55+.45*Math.min(1.2,site?.wind??s.wind??.3)
+      const reach=44
+      for(let y=surface;y<surface+reach;y+=2){
+        const depth=(y-surface)/reach,fade=(1-depth)**1.6
+        const dx=fade*ripple*(1.5*Math.sin(y*.19+t*1.7)+.9*Math.sin(y*.071-t*1.1+1.3)+.5*flow)
+        c.drawImage(bed,0,y*sy,bed.width,2*sy,dx,y,800,2)
+      }
+    }
     if(repair)c.drawImage(repair,466*800/bed.width,284*450/bed.height,224*800/bed.width,64*450/bed.height)
     c.save()
     c.globalAlpha=.4+.6*light
@@ -357,12 +370,25 @@ export function aquaticPainter(c,art,water,view){
       for(let i=0;i<shafts.length;i++){
         c.save()
         const ripple=(current||marine)?Math.sin(wavePhase+(130*i+38)*.034):0
-        c.globalAlpha=light*(.137+.063*Math.sin(t*.38+i)+.021*ripple)
+        c.globalAlpha=light*(.137+.063*Math.sin(t*.38+i)+.021*ripple)*(1+.14*Math.sin(t*1.9+i*2.1)*Math.sin(t*.57+i))
         c.translate(130*i+38+18*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
         c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
         c.fill(shafts[i])
         c.restore()
       }
+      // The underside of the surface: a thin bright band that undulates with the same
+      // swell that moves the slices above, brightening where the surface crests.
+      c.save()
+      c.globalAlpha=light*.34
+      c.strokeStyle='#effff0'
+      c.lineWidth=1.6
+      c.beginPath()
+      for(let x=0;x<=800;x+=8){
+        const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
+        x?c.lineTo(x,y):c.moveTo(x,y)
+      }
+      c.stroke()
+      c.restore()
       for(const [mask,x,marks] of caustics){
         c.save()
         c.clip(mask)
