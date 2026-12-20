@@ -53,6 +53,7 @@ function reveal(){
 }
 function scheduleHide(){
   clearTimeout(hideTimer)
+  if(byId("prosperity").open)return
   hideTimer=setTimeout(()=>{
     if(!nav.matches(":focus-visible, :has(:focus-visible)"))hideControls()
   },document.fullscreenElement?3200:4600)
@@ -74,6 +75,35 @@ function enableControls(){
     byId(id).insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
   }
   byId('settings').onclick=()=>{settings(byId('preferences').hidden);scheduleHide()}
+  const dialog=byId('prosperity'),cancel=byId('cancel-prosperity')
+  const confirm=byId('confirm-prosperity'),error=byId('restore-error')
+  byId('restore-prosperity').onclick=()=>{
+    error.hidden=true
+    dialog.showModal()
+    clearTimeout(hideTimer)
+  }
+  dialog.onclose=scheduleHide
+  cancel.onclick=()=>dialog.close()
+  dialog.oncancel=e=>{if(confirm.disabled)e.preventDefault()}
+  confirm.onclick=async()=>{
+    if(confirm.disabled)return
+    cancel.disabled=confirm.disabled=true
+    error.hidden=true
+    try{
+      if(!db)throw Error('Storage unavailable')
+      const result=await checkpoint(db,Date.now(),null,{kind:'prosperity'})
+      // Commit to the live renderer only after IndexedDB has committed.
+      world=result.world
+      byId('speed').value=world.speed
+      dialog.close()
+    }catch{
+      error.textContent='Prosperity could not be restored. Your world is unchanged. Check device storage and try again.'
+      error.hidden=false
+    }finally{
+      cancel.disabled=confirm.disabled=false
+      if(dialog.open)cancel.focus()
+    }
+  }
   byId('capture').onclick=()=>{
     capturePending=true
     byId('capture').lastChild.textContent='Capture pending'
@@ -136,6 +166,7 @@ function enableControls(){
     setTimeout(()=>URL.revokeObjectURL(link.href),10000)
   }
   document.addEventListener('keydown',event=>{
+    if(dialog.open)return
     if(event.target.tagName==='SELECT' || event.altKey||event.ctrlKey||event.metaKey) return
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
