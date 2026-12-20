@@ -7,6 +7,7 @@ import {views} from './destinations.mjs'
 import {phenomenonInterest} from './phenomena.mjs'
 import {chooseFraming} from './framing.mjs'
 import {skyHash} from './night.mjs'
+import {eventPull,coverageNeed} from './events.mjs'
 
 // Patience, discovery, encounter, scenery and historic detail.
 const observerStyles={
@@ -37,6 +38,9 @@ export function director(destinations=views){
   if(target<0)throw Error('No ready composition')
   let automatic=true,elapsed=0,next=0,arrived=false,previous=-1
   let through=null,style='Contemplative',watched=0,wideTime=0,framing
+  // Seconds each historical event has been watched, and which have already
+  // interrupted a stay. Per session only; the events themselves are saved history.
+  const covered={},reacted=new Set()
   const live=destinations===views
   const surface=Math.max(1,destinations.filter(v=>!v.water).length)
   function frame(view,scene,arrival=false){
@@ -104,6 +108,19 @@ export function director(destinations=views){
         next=elapsed+(here.dwell??16)*hold*(here.id==='overview'?1.55:1)*vary*(1+.5*beauty)+Math.floor(now%8)
         if(live&&automatic)frame(here,scene,true)
       }
+      // Historical developments (10G.3). Only automatic viewing ever looks at
+      // them: a viewer who chose a destination is never moved.
+      const events=live&&automatic?scene.events??[]:[]
+      for(const e of events){
+        const here_=e.views.includes(here.id)
+        if(here_&&(e.state==='active'||e.eta<=e.lead))covered[e.id]=(covered[e.id]??0)+dt
+        // A major development reaches a stay in progress once, so it is met before it begins.
+        if(e.tier===1&&!here_&&!reacted.has(e.id)&&(e.state==='active'||e.eta<=e.lead+10)&&(covered[e.id]??0)<coverageNeed[1]){
+          reacted.add(e.id)
+          next=Math.min(next,elapsed)
+          through=null
+        }
+      }
       if(!automatic||elapsed<next)return
       if(here.id==='homestead' && scene.hare?.to){
         next=elapsed+scene.hare.end-now+.35
@@ -161,7 +178,9 @@ export function director(destinations=views){
         const inland=view.id==='kingdom'||view.id==='tournament'
         const approaching=inland?(scene.environment?.valley?.approach??0):0
         const follow=inland && here.id==='tapestry' && railCrossing(scene.seed,now)?.13:0
-        const score=.1*approaching*scenery+follow*interest+returnToLand+event*scenery+opportunity*interest+admire+wander+heritage+
+        const history_=eventPull(events,view.id,i===target?0:lead,covered).score
+        const attend=i===target&&history_>0?.25*history_:0
+        const score=history_+attend+.1*approaching*scenery+follow*interest+returnToLand+event*scenery+opportunity*interest+admire+wander+heritage+
           (view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery*novelty+
           story+linger-revisit-repeated+variation+fair+related
         if(score>high){best=i;high=score}

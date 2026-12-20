@@ -49,9 +49,11 @@ test('manual selection holds indefinitely and resumed visits cover all depths',(
   for(let i=0;i<500;i++) camera.tick(1,2,frame)
   assert.equal(camera.target,2)
   camera.resume()
+  // The clock moves, as it does in the application: a frozen clock freezes every
+  // time-varying term of the Director's scoring, so the ranking never changes.
   const visits=new Set()
-  for(let i=0;i<500;i++){
-    camera.tick(1,camera.target,frame)
+  for(let i=0;i<900;i++){
+    camera.tick(1,camera.target,{...frame,seconds:frame.seconds+i})
     visits.add(camera.target)
   }
   assert.equal(visits.size,views.length)

@@ -728,3 +728,6 @@ Limitations: the day is now six real hours (was four), a visible change; wildlif
 # Assignment 10G.2.1 — corrections
 
 Wildlife dawn, dusk and night follow the world light (`hourOfDay`); footprints are placed by physical passes and weather in world time (`ecologyAt` `now`); the lunar phase is continuous through migration (`calendar.lunar`) and runs on the 28-world-day month; `clock_endurance.mjs` and the oak-recruit noon use the 21,600 s day. Tests: `clock.test.mjs` (10, three new), plus continuity, environment, succession, night, resident, encounters, memory, population, village, migration, wildlife-clip, field-animals, panorama-life; `clock_endurance.mjs` passes (112 checkpoints, three seeds). Not re-run: settlements (unchanged since 10G.2), `intelligence` and the Python browser suites (deferred to the 10G closeout).
+
+## 10G.3 handoff
+`events.mjs` + `events.test.mjs` (8 tests); `scene.events` set in `world.observe`; Director consumes via `eventPull`. Re-verified: realm, visible-history, continuity, environment, migration, structures, succession, memory, clock, encounters, core (26/26).

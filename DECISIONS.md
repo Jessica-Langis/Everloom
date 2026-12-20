@@ -378,3 +378,12 @@ Owner conditions on 10G.2 (accepted: 6 real hours per world day, 28-day seasons,
 - **Obsolete constants.** `clock_endurance.mjs` uses the 21,600 s day and settles owed history before comparing; the oak-recruit search noon (`succession.mjs`) is now hour 12 of the world day.
 - **Known cadence effect (not changed).** The timestamp and order of a structural-loss annal depend on how far the structures had caught up when history was replayed; everything else is cadence-independent. Logged in BACKLOG.
 - **Re-surveyed tests (deliberate):** owl and fox visits, resident blocks and nut-burial blocks, encounter opportunity times, the director owl scenario (the light-phase pin from 10G.2 is removed), night review events.
+
+## 10G.3 — Historical events and Director coordination
+
+- `engine/events.mjs` derives lightweight events (id, type, tier, state active/anticipated/aftermath, location, views, lead/eta/left) from the Western Realm authority unit. Nothing is stored; events are a pure function of persisted civilization history, so they cannot run while closed, survive reloads and do not restart on scene change.
+- Tiers: 1 raid/collapse; 2 unrest, rediscovery, return, reconstruction milestones; 3 abandonment/celebration. Rare wildlife/weather and scenery remain the Director's existing scoring.
+- Director: arrives ahead of anticipated events (lead time vs travel), observes until a per-tier coverage need is met, then damps the pull to avoid repeated coverage. Manual mode is untouched.
+- Windows are real-second attention windows, so events stay observable at 1×–32× without a second historical rate. No captions or chronicle.
+- Sunken Sanctuary: reachable (about 575 s automatically; manual previous/next cycles all 10 views). The failing core fixture froze `seconds`, which froze Director scoring; fixture corrected, not the navigation.
+- Limitation: no fair/tournament event is derived from the calendar; tournaments are covered through view activity.
