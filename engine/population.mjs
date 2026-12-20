@@ -286,11 +286,30 @@ function performance({p,path,salt},event){
     destination:loc,opacity}
 }
 
+// Share of the day garrison that keeps watch after dark, by era. Prosperity and
+// renaissance keep a limited routine watch; unrest doubles down; a falling or
+// raided castle keeps fewer posts, and those lapse at times; the return and
+// restoration rebuild it with the residents. Abandonment and rediscovery have none.
+export const nightWatch=Object.freeze({prosperity:.6,renaissance:.6,unrest:1,raid:.5,fall:.7,return:.5,restoration:.6})
+export function watchLevel(policy,life,s,salt){
+  const share=nightWatch[policy.era]
+  if(!share||!life)return 0
+  let level=garrison(policy,life)*share
+  if(policy.era==='return'||policy.era==='restoration')level*=Math.min(1,life.residents/.7)
+  // Disrupted: a post is unmanned for part of the night while the castle is in turmoil.
+  if((policy.era==='raid'||policy.era==='fall')&&skyHash(s.seed,Math.floor(s.seconds/90)+salt)>=.55)return 0
+  return level
+}
+
 export function populationContext(view,s){
   const district=humanDistrict(view),policy=civilization(district,s.eras?.[district])
   const hour=(lightOffset(s.seconds)+24)%24
   const life=s.life?.[district]
-  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && (life?life.residents:policy.density)<=.02) || hour<6 || hour>19.5)return null
+  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && (life?life.residents:policy.density)<=.02))return null
+  // 10F.3B.7. The one exception to "nobody is out after dark": a small night watch at the
+  // castle, in occupied eras only. Everyone else stays indoors.
+  const night=hour<6||hour>19.5
+  if(night&&!(district==='kingdom'&&policy.occupied&&life&&nightWatch[policy.era]))return null
   const env=s.environment
   const site=(district==='kingdom'||district==='tournament'?env?.valley:
     env?.sites[district==='coast'?1:district==='homestead'?2:0])??s
@@ -299,11 +318,11 @@ export function populationContext(view,s){
   if(stress>=.88)return null
   const phase=s.plants?.[0]?.phase??meadow(s.seed,s.seconds).phase
   const event=calendar(s,phase)
-  if(!policy.festivals || stress>=.46)event.kind=null
-  if(!policy.festivals)event.audience=null
+  if(night||!policy.festivals || stress>=.46)event.kind=null
+  if(night||!policy.festivals)event.audience=null
   // Declining stability cancels a growing share of dated events. Same day, same answer.
   if(life&&event.kind&&skyHash(s.seed,event.day*7+3)>=life.festivals){event.kind=null;event.audience=null}
-  return {district,policy,hour,stress,phase,event,life}
+  return {district,policy,hour,stress,phase,event,life,night}
 }
 
 function gallery({p,path,salt},s,event,hour){
@@ -367,13 +386,14 @@ function presence(p,policy,life){
 }
 export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
-  const {district,policy,hour,stress,phase,event,life}=context
+  const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
   let crowd=0,travellers=0,crew=0
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
     // Migration has its own small cap so a falling village is not hidden by its shrinking crowd budget.
     if(p.routine==='works'?crew>=(crewCap[district]??0):p.routine==='migrate'?travellers>=3:crowd>=cap)continue
+    if(night&&p.routine!=='post'&&p.routine!=='patrol')continue
     const spectator=p.occupation==='spectator'
     if(spectator&&!usableGallery(s))continue
     if(p.routine==='event' && !event.kind && !spectator)continue
@@ -391,7 +411,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue

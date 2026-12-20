@@ -35,10 +35,10 @@ export const village=Object.freeze([
   // resettlement never has strangers in residents' places.
   {id:'traveller-bridge',district:'kingdom',variant:'walk',occupation:'visitor',speed:2.6,strides:1.25,
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],left:false,start:[9,15],threshold:.12,gain:2,maxStress:.4,
-    share:(life,policy)=>policy.occupied?0:life.visitors},
+    share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   {id:'traveller-lane',district:'kingdom',variant:'stroll',occupation:'visitor',speed:2.2,strides:1.3,
     path:[[220,228,6],[174,226,6],[135,228,7],[97,229,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
-    share:(life,policy)=>policy.occupied?0:life.visitors},
+    share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   // 10F.1. The hand walks back empty-handed in the afternoon, so the lane has
   // purposeful traffic in both directions rather than a single vanishing trip.
   {id:'mill-hand-home',district:'coast',variant:'walk',occupation:'miller',speed:2.2,strides:1.25,
