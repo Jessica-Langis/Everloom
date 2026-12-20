@@ -50,3 +50,7 @@ Registered cottage cut-outs in four views, per-component wear layers bound to `f
 ## 10F.5B.1 · Visual immersion and spatial continuity
 
 Localized rendering corrections implemented on the 10F.5B base. [Visual checks](reference/10F.5B.1/) await owner review. The master remains geographic authority. Kingdom reconciliation needs a separate art study. This assignment stops here.
+
+## 10F.5C · One Continuous World (engineering corrections complete; owner visual acceptance pending)
+
+Landmark registry and annotated atlas ([LANDMARKS.md](LANDMARKS.md)), runtime corrections (keep registration during East→Kingdom→Tournament, window/lamp/hearth/smoke ownership by structural ID, Sanctuary dive aimed offshore, Valley crossing and mill contacts) and 52 matched before/after frames ([reference/10F.5C/frames](reference/10F.5C/frames/)). No artwork was regenerated. Remaining silhouette conflicts need the art in [MISSING_ART.md](MISSING_ART.md). Stops here; not merged or deployed.

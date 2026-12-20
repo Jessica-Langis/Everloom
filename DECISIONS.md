@@ -407,3 +407,10 @@ The action requires a valid current save and a verified rollback point. Keep the
 2. Homestead per-district caps rise: population budget 1→3, crew cap 1→3. Global budgets are unchanged. This is a deviation from "do not raise population limits" for one cottage; revert by restoring the two numbers.
 3. Art state is derived from structural condition each frame; nothing is saved and no migration is needed.
 4. Old-plate history faces for `fold.cottage` and `fold.garden` and the aged-plate patches are skipped while `homesteadArt.active`.
+
+## 10F.5C • Engineering decisions (proposals pending owner acceptance)
+1. The Whole Tapestry remains geographic master. No IDs were merged or renamed; Valley crossing/mill and the spire keep their records.
+2. Keep registration is a camera correction only (anchors and a steeper blend in `composeTrip` when the source landmark is the keep). No roof, tower or gate was redrawn.
+3. Lights, lamps, smoke and sails are bound to the structural building they depict, through `valleyOccupied`/`valleyActivity`. Neighbouring settlements without a surveyed owner fall back to the village.
+4. Restored Valley crossing arches draw no replacement rectangles because the painted stones are already sound.
+5. Owner decisions needed: (a) which crossing is seen behind the Tournament rail; (b) whether Kingdom's spire stays as an unmatched landmark or gets a lower profile; (c) approval of the P1 artwork requests in MISSING_ART.md. Until then these remain documented discrepancies.
