@@ -35,3 +35,6 @@ play. Pivots refer to the lower centre of the rectangle before shear.
 The renderer uses logical 800 × 450 coordinates for Homestead and native
 source coordinates elsewhere. Wheel samples use the existing rotating
 unit-circle transforms. The 9F review kept larger source crops on close faces.
+
+## 10G.4 vetting note
+`Six Stages of a Medieval Cottage.png` was reviewed again: a soft 3D render with a different roof pitch, chimney and porch than the painted Homestead. It is incompatible, not committed. Missing: a repainted established-state Homestead plate (without the baked ivy and roof holes) and matching window/door overlays.

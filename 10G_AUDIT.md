@@ -108,3 +108,6 @@ Status key: **satisfied** · **partial** · **conflicting** · **missing**. Incr
 ## 7. Not verified
 
 No browser, performance or visual run was made. The H2 transition branching was not read in full. The attached sprite zips were listed by name only, not extracted, provenance-checked or used; `Local Backup.zip` was not opened. Ecology/season claims were read from code, not run in the live engine.
+
+## Closeout status (10G.2.1-10G.5)
+Completed: unified clock follow-ups, event-driven Director, Homestead hearth, simplified UI. Unresolved: see BACKLOG (10G.3/10G.4/10G.5 follow-ups). Deferred validation: owner visual review; exhaustive multi-year simulation (focused regressions only).

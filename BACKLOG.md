@@ -334,3 +334,6 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 - `core.test.mjs` Sanctuary view fixture: 10G.3.
 - 10G.2 follow-ups: align wildlife dawn/dusk gates with the world day; `ecologyAt` tracks under non-default speed; update `clock_endurance.mjs` to the 21,600 s day; run `intelligence.test.mjs` and the Python browser suites before release; remove `premigration-2` after a release proves the migration.
 - 10G.2.1 known effect: the timestamp/order of a structural-loss annal depends on how far structures had caught up at replay (`clock_endurance.mjs` excludes `annals` from its cadence comparison). Everything else is cadence-independent.
+- 10G.4 follow-ups: repainted "established" Homestead base plate (baked ivy and roof holes remain); Coast and Panorama hearth anchors are estimated and need owner visual review; window glow in those views is minimal because windows are barely visible. Map to 10F.
+- 10G.3 follow-ups: no calendar-derived fair/tournament event (covered by view activity only); coverage and lead constants (events.mjs) need live observation tuning. Map to 10F.
+- 10G.5: borders remain in code (disabled via `scene.borders=false`) and may be deleted or reintroduced by a later owner decision.
