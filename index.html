@@ -12450,6 +12450,22 @@ const cellWidth=cell=>cell[2]*(cell[5]??1)
 function stridePhase(distance,height,frames,strides=1.25){
   return distance/height*frames/strides
 }
+// Integrate distance in body heights along the surveyed path. Dividing
+// total distance by the current height would change previous steps as
+// the walker approaches. Each segment has linearly varying height.
+function routePhase(path,d,frames,strides=1.25,reverse=false){
+  let units=0
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],length=b.length-a.length
+    const start=reverse?Math.max(d,a.length):a.length
+    const end=reverse?b.length:Math.min(d,b.length)
+    if(end<=start)continue
+    const slope=(b.body-a.body)/length
+    const h=a.body+slope*(start-a.length)
+    units+=slope?Math.log1p(slope*(end-start)/h)/slope:(end-start)/h
+  }
+  return stridePhase(units,1,frames,strides)
+}
 // Loop only where the 10A seam overlap is at least .6; otherwise ping-pong.
 function frameAt(phase,frames,loop=true){
   const n=Math.floor(phase)
@@ -12463,25 +12479,30 @@ function groupAt(anchor,offsets){
   return offsets.map(([dx,dy=0])=>({x:anchor.x+dx*anchor.h,y:anchor.y+dy*anchor.h,h:anchor.h*(1+dy*.04)}))
     .sort((a,b)=>a.y-b.y)
 }
-// Scale conventions (10D.3). One adult is 64 people units at route height h.
-// h itself comes from the painted ground plane; this file fixes only ratios.
-//
-// Ratios to a standing adult at the same depth, from measured proportions
-// (horse withers about .85 of adult height, horse and rider about 1.35,
-// pack horse with load about 1.2, covered wagon and horse about 1.25 tall and
-// 3.7 adults long). Old atlas cells were each framed to a 64-66 unit height,
-// so animals and vehicles looked as small as a person. They are lifted here;
-// new sheets carry the same ratios in their cell `k`.
+// 10F.5A. One standing body is 64 units. Only legacy composites need
+// an additional ratio. The newer atlases already include it in cell k.
+// The pack leader fills the cell alongside the animal.
 const proportion=Object.freeze({
-  rider:1.35,blue:1.35,red:1.35,   // mounted figures in people.webp
-  wagon:1.2,pack:1.3               // freight and pack train in people.webp
+  rider:1.4,blue:1.45,red:1.45,wagon:1.3,pack:1,
+  standard:1.32 // 48 rows of bearer below the banner
 })
 const sizeOf=animation=>proportion[animation]??1
 
-// Tournament ground plane: adult height grows with ground y (perspective).
-// Fitted to the seated-box ushers (y 261, 9), the bunting (278, 11), the
-// tents and musicians (310-316, 16-17).
-const tournamentAdult=y=>9+(y-261)*.132
+// Plate units at the feet. Fit the gallery landing, list rails and horse
+// by the tents separately from the much steeper foreground paintings.
+const tournamentAdult=y=>12+(y-261)*.24
+function bodyHeight(district,y,h){
+  switch(district){
+    case 'tournament':return tournamentAdult(y)
+    case 'homestead':return h*1.65 // distant bend behind the gate
+    case 'coast':return h*1.48
+    case 'panorama':return h*1.32
+    case 'kingdom':
+      // Keep and curtain wall, village lanes, bridge and mill.
+      return h*(y<180?1.52:y<240?1.25:1.42)
+    default:return h
+  }
+}
 
 // Castle activity (10D.1). Pure policy: it reads the existing era, life, hour
 // and weather the population already resolves and keeps no state of its own.
@@ -12549,7 +12570,7 @@ function patrol(entry,s,hour,stress,level){
   if(fade<=0)return
   return pausing?
     {x,y,h,animation:spec.stance,phase:spec.stanceFrame,activity:'post',left:!out,destination:{x,y,h},opacity:fade}:
-    {x,y,h,animation:spec.variant,phase:stridePhase(d+(out?0:length),h,frameCount(spec.variant)),
+    {x,y,h,animation:spec.variant,phase:routePhase(entry.path,d,frameCount(spec.variant),1.25,!out),
       activity:'patrol',left:!out,destination:{x:out?b[0]:a[0],y:out?b[1]:a[1],h},opacity:fade}
 }
 
@@ -12580,7 +12601,7 @@ function rider(entry,s,hour,stress,level){
   const i=Math.max(0,seg.findIndex(v=>v>=d)),from=i?seg[i-1]:0,u=(d-from)/(seg[i]-from)
   const a=pts[i],b=pts[i+1]
   return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,h:a[2],animation:spec.variant,
-    phase:stridePhase(back?length-d:d,a[2],frameCount(spec.variant),spec.strides),activity:'patrol',
+    phase:routePhase(entry.path,d,frameCount(spec.variant),spec.strides,back),activity:'patrol',
     left:back,destination:back?{x:pts[0][0],y:pts[0][1],h:a[2]}:{x:b[0],y:b[1],h:b[2]},
     opacity:Math.min(1,t/4,(travel-t)/4)}
 }
@@ -12629,7 +12650,7 @@ function herald(entry,s,event){
   const {elapsed:t,duration}=event,length=lengthOf(spec.path),n=frameCount('heraldWalk')
   const fade=Math.min(1,t/2,(duration-t)/2)
   if(fade<=0)return
-  const walking=(d,left)=>({...pointAt(spec.path,d),animation:'heraldWalk',phase:stridePhase(d,spec.path[0][2],n),
+  const walking=(d,left)=>({...pointAt(spec.path,d),animation:'heraldWalk',phase:routePhase(entry.path,d,n,1.25,left),
     activity:event.kind==='procession'?'procession':'walk',left,destination:pointAt(spec.path,left?0:length),opacity:fade})
   if(event.kind==='procession'){
     const d=(t-10-spec.lead)*spec.speed
@@ -12706,8 +12727,8 @@ function migrant(entry,s,hour,stress,life,era){
   if(spec.kind==='party')return party(spec,path,length,entry,s,t)
   const d=t*spec.speed
   if(d>=length)return
-  const at=spec.dir>0?d:length-d,h=path[0][2],n=frameCount(spec.variant)
-  return {...pointAt(path,at),animation:spec.variant,phase:stridePhase(d,h,n,spec.strides),
+  const at=spec.dir>0?d:length-d,n=frameCount(spec.variant)
+  return {...pointAt(path,at),animation:spec.variant,phase:routePhase(entry.path,at,n,spec.strides,spec.dir<0),
     activity:spec.kind==='exodus'?'depart':spec.kind==='settlers'?'arrive':'haul',left:spec.dir<0,
     destination:pointAt(path,spec.dir>0?length:0),opacity:mease(Math.min(d,length-d)/11)}
 }
@@ -12720,9 +12741,8 @@ function party(spec,path,length,entry,s,t){
   if(t<0||t>=total)return
   const going=t<travel,waiting=t>=travel&&t<travel+spec.pause
   const d=going?spec.speed*t:waiting?length:length-spec.speed*(t-travel-spec.pause)
-  const h=path[0][2],n=frameCount(spec.variant)
-  const walked=going?d:waiting?length:2*length-d
-  return {...pointAt(path,d),animation:spec.variant,phase:waiting?0:stridePhase(walked,h,n,spec.strides),
+  const n=frameCount(spec.variant)
+  return {...pointAt(path,d),animation:spec.variant,phase:waiting?0:routePhase(entry.path,d,n,spec.strides,!going),
     activity:waiting?'visit':'explore',left:!going,destination:pointAt(path,going?length:0),
     opacity:mease(Math.min(t,total-t)/3)}
 }
@@ -12767,7 +12787,7 @@ function routine(spec,entry,s,hour,stress,life,policy){
   const outEnd=clock+(full-done)/spec.speed
   const total=spec.oneway?outEnd:outEnd+legSecs
   if(t>=total)return
-  const h=pts[0][2],fade=rease(Math.min(t,total-t)/3)
+  const fade=rease(Math.min(t,total-t)/3)
   const stay=timeline.find(q=>t>=q.from&&t<q.to)
   if(stay){
     const here=pointAt(pts,stay.at)
@@ -12784,7 +12804,7 @@ function routine(spec,entry,s,hour,stress,life,policy){
   }else{dist=full-(t-outEnd)*spec.speed;backwards=true}
   const n=frameCount(spec.variant)
   const left=spec.left?!backwards:backwards
-  return {...pointAt(pts,dist),animation:spec.variant,phase:stridePhase(backwards?full-dist+full:dist,h,n,spec.strides??1.25),
+  return {...pointAt(pts,dist),animation:spec.variant,phase:routePhase(entry.path,dist,n,spec.strides,backwards),
     activity:'walk',left,destination:pointAt(pts,backwards?0:full),opacity:fade}
 }
 
@@ -12909,7 +12929,7 @@ function propsOf(s,district,policy,life){
     for(const p of site.props){
       if(p.rebuild&&!a.rebuild)continue
       const fade=Math.min(1,Math.max(0,(a.progress-p.from)/.04),Math.max(0,(p.to-a.progress)/.06))
-      if(fade>0)out.push({...p,opacity:fade,site:site.id})
+      if(fade>0)out.push({...p,h:bodyHeight(district,p.y,p.h),opacity:fade,site:site.id})
     }
   }
   return out.sort((a,b)=>a.y-b.y)
@@ -13060,7 +13080,7 @@ function paintBanks(g,atlas,seats,count,context,t){
   g.clearRect(0,0,g.canvas.width,g.canvas.height)
   g.save()
   g.scale(2,2)
-  g.translate(-724,-529)
+  g.translate(-724,-521)
   const event=context.event
   for(const seat of seats){
     const {x,y,row,rank,jitter,index}=seat
@@ -13070,7 +13090,7 @@ function paintBanks(g,atlas,seats,count,context,t){
     const react=event.kind==='joust' && since>0 && since<3+jitter && index%3!==1
     const lift=react?Math.sin(Math.PI*since/(3+jitter)):0
     const lean=Math.sin(t*(.47+jitter*.35)+index)*.3
-    const h=18+row*1.2+jitter*1.6
+    const h=23+row*1.4+jitter*1.4
     const type=jitter<.24?'bench':jitter<.61?'sit':'rest'
     const frame=type==='bench'?Math.floor(seat.order*3):Math.min(5,3+Math.floor(seat.order*3))
     const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
@@ -13099,7 +13119,7 @@ function paintBanksAt(c,atlas,s,context){
   let group=cache.get(atlas)
   const seed=s.seed^Math.imul(context.event.day,761)
   if(!group || group.seed!==seed){
-    group={g:group?.g??plate(584,128),seats:seating(seed),seed}
+    group={g:group?.g??plate(584,144),seats:seating(seed),seed}
     cache.set(atlas,group)
   }
   const tick=Math.floor(s.seconds*5)
@@ -13108,7 +13128,7 @@ function paintBanksAt(c,atlas,s,context){
     group.tick=tick
     group.count=count
   }
-  c.drawImage(group.g.canvas,724*800/1672,529*450/941,292*800/1672,64*450/941)
+  c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
 }
 return {paintBanksAt,usableGallery}})()
 const {paintPeople,civilization,eras,policies,humanDistrict,calendar}=(()=>{
@@ -13201,7 +13221,7 @@ const budgets={panorama:8,kingdom:12,tournament:12,coast:2,homestead:1}
 const routes={
   blue:[[333,302,14.8],[573,287,12.8]],
   red:[[573,303,14.9],[333,318,16.8]],
-  flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[174,311,17]],
+  flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[139,311,17]],
   // Covered side box, east landing and stair aisle. All above the lists.
   stand0:[[320,272,10]],stand1:[[329,272,10]],stand2:[[337,272,10]],
   stand3:[[478,271,9]],stand4:[[486,277,9]],stand5:[[493,277,9]],
@@ -13212,12 +13232,12 @@ const routes={
   pasture:[[1076,223,4.5],[1094,228,4.6],[1116,233,4.8]],
   produce:[[827,215,5],[858,215,5],[885,213,5],[913,213,5]],
   stall:[[181,225,7]],workshop:[[648,286,10]],orchard:[[93,225,7]],
-  square:[[113,224,4.5],[128,224,4.5]],seat:[[161,224,6]],
+  square:[[113,224,4.5],[128,224,4.5]],seat:[[161,224,7]],
   tent:[[169,310,17]],
   'west-road':[[768,257,6],[782,247,5.6],[806,240,5]],
   bridge:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],
   lane:[[97,229,7],[126,228,7],[151,229,7],[174,226,6]],
-  grandfather:[[192,228,6],[206,226,6],[226,224,5.5]],
+  grandfather:[[192,228,7],[206,226,7],[226,224,7]],
   'mill-walk':[[282,318,11],[232,299,10],[201,281,9],[213,266,8],[239,250,7]],
   'gate-walk':[[111,205,19],[123,218,21],[154,233,23]],
   ...Object.fromEntries(posts.map(q=>[q.id,[q.at]])),
@@ -13234,11 +13254,11 @@ function ease(x){
   const u=clamp(x)
   return u*u*(3-2*u)
 }
-function routeData(points){
+function routeData(points,district){
   let length=0
   return points.map(([x,y,h],i)=>{
     if(i)length+=Math.hypot(x-points[i-1][0],y-points[i-1][1])
-    return {x,y,h,length}
+    return {x,y,h,length,body:bodyHeight(district,y,h)}
   })
 }
 function along(path,d){
@@ -13251,9 +13271,9 @@ const byDistrict=new Map()
 for(const p of population){
   if(!byDistrict.has(p.district))byDistrict.set(p.district,[])
   const salt=[...p.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0),0)
-  const path=routeData(p.id.startsWith('parade')?routes.bridge:routes[p.id])
+  const path=routeData(p.id.startsWith('parade')?routes.bridge:routes[p.id],p.district)
   byDistrict.get(p.district).push({p,salt,path,
-    minX:Math.min(...path.map(q=>q.x-2*q.h)),maxX:Math.max(...path.map(q=>q.x+2*q.h))})
+    minX:Math.min(...path.map(q=>q.x-2*q.body)),maxX:Math.max(...path.map(q=>q.x+2*q.body))})
 }
 
 // Stationary tools stay registered to the bench or soil throughout a stroke.
@@ -13291,8 +13311,12 @@ function journey({p,path,salt},s,hour,event){
     // the village) in the morning and leave in the afternoon; other days are mixed.
     const market=event?.market?(hour<12?.12:.88):.5
     const left=skyHash(s.seed,slot+761)<market
+    // The freight wheel spans about 25 source pixels. The loaded migration
+    // wagon has a different wheel and its own stride in migration.mjs.
+    const strides=p.id==='freight'?Math.PI*25*sizeOf('wagon')/64:p.id==='courier'?1.7:1.25
     return {...along(path,left?length-d:d),left,activity:'travel',animation:p.variant,
-      phase:t*(p.id==='courier'?5:3),destination:left?path[0]:path.at(-1),
+      phase:routePhase(path,left?length-d:d,frameCount(p.variant),strides,left),
+      destination:left?path[0]:path.at(-1),
       opacity:ease(Math.min(d,length-d)/11)}
   }
   const length=path.at(-1).length,travel=length/p.speed
@@ -13323,7 +13347,7 @@ function journey({p,path,salt},s,hour,event){
   const loc=along(path,d)
   const animation=resting?({walk:'talk',stroll:'reply',elder:'cane'}[p.variant]??p.variant):p.variant
   return {...loc,animation,activity:resting?'rest':reverse?'return':'walk',
-    phase:resting?0:elapsed*p.speed/path[0].h*peopleCells[animation].length*1.25,
+    phase:resting?0:routePhase(path,d,frameCount(animation),1.25,reverse),
     left:reverse!==(path[0].x>path.at(-1).x),destination:reverse?path[0]:path.at(-1),
     opacity:ease(Math.min(t,travel+pause-t)/2)}
 }
@@ -13370,7 +13394,7 @@ function performance({p,path,salt},event){
     const u=back?1-ease((t-26)/24):ease((t-10)/12)
     const activity=t<10?'prepare':t<15?'charge':t<17?'pass':t<22?'slow':back?'return':'turn'
     const d=end.length*u
-    return {...along(path,d),animation:p.variant,phase:d/4,activity,
+    return {...along(path,d),animation:p.variant,phase:routePhase(path,d,frameCount(p.variant),1.7,back),activity,
       left:(p.id==='red')!==back,destination:back?loc:end,
       opacity:opacity*ease(Math.abs(t-25)/1.8)}
   }
@@ -13378,7 +13402,7 @@ function performance({p,path,salt},event){
     if(kind!=='procession')return
     const d=(t-10-Number(p.id.at(-1))*4)*p.speed
     if(d<=0 || d>=end.length)return
-    return {...along(path,d),animation:p.variant,activity:'procession',phase:d*.68,
+    return {...along(path,d),animation:p.variant,activity:'procession',phase:routePhase(path,d,frameCount(p.variant)),
       destination:end,opacity:ease(Math.min(d,end.length-d)/8)}
   }
   if(p.id==='standard'?kind!=='joust':!['music','dance','celebration'].includes(kind))return
@@ -13471,7 +13495,7 @@ function duty({p,path,salt},s,event){
   const distance=end.length*(ease(u/16)-ease((u-27)/17))
   const inspecting=u>=16 && u<27
   return {...along(path,distance),animation:inspecting?'talk':'walk',left:returning,
-    phase:inspecting?0:distance*.84,activity:inspecting?'inspect':'walk',
+    phase:inspecting?0:routePhase(path,distance,frameCount('walk'),1.25,returning),activity:inspecting?'inspect':'walk',
     destination:returning?loc:end,opacity:ease(Math.min(u,44-u)/3)}
 }
 
@@ -13517,7 +13541,9 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
     const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
-    if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
+    if(!a)continue
+    a.h=bodyHeight(district,a.y,a.h)
+    if(a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure*keep
     a.person=p
     a.frame=a.pong?frameAt(a.phase,frameCount(a.animation),false):Math.floor(a.phase)%frameCount(a.animation)
@@ -13545,7 +13571,7 @@ function paintPeople(c,art,view,s,left,right){
     // Keep the cottage wall, bridge parapet and willows in front.
     if(a.person.id==='gate-walk'||a.person.id.startsWith('party-')){
       c.beginPath()
-      c.rect(106,164,65,65)
+      c.rect(90,158,88,75)
       c.clip()
     }
     if(a.person.id==='patrol-wall'){
@@ -13558,7 +13584,7 @@ function paintPeople(c,art,view,s,left,right){
       c.closePath()
       c.clip()
     }
-    if(a.person.id==='bridge'||a.person.id.startsWith('span-')||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
+    if(a.person.id==='bridge'||a.person.id==='traveller-bridge'||a.person.id.startsWith('span-')||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
       c.beginPath()
       c.moveTo(431,210)
       c.lineTo(584,210)
@@ -13571,9 +13597,9 @@ function paintPeople(c,art,view,s,left,right){
       arenaRail??=railOpening()
       c.clip(arenaRail)
     }
-    if(a.person.id.startsWith('stand') && a.x<345){
+    if(a.person.occupation==='spectator' && a.x<345){
       c.beginPath()
-      c.rect(314,252,30,18)
+      c.rect(313,250,32,20)
       c.clip()
     }
     c.translate(a.x,a.y)
@@ -13607,10 +13633,10 @@ let arenaRail
 function railOpening(){
   const mask=new Path2D()
   const rail=x=>302-(x-313)*.057
-  mask.moveTo(298,238)
+  mask.moveTo(280,238)
   mask.lineTo(645,238)
   mask.lineTo(645,rail(645)-2)
-  mask.lineTo(298,rail(298)-2)
+  mask.lineTo(280,rail(280)-2)
   mask.closePath()
   for(const [a,b] of [[322,345],[347,373],[376,404],[417,438],[441,467],
     [477,496],[498,530],[540,555],[557,574],[582,597],[599,617],[624,645]]){
