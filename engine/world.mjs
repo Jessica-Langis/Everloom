@@ -1,5 +1,5 @@
 import {structuralHistory,validStructures} from './structures.mjs'
-import {historicalEvents} from './events.mjs'
+import {historicalEvents,communityEvents} from './events.mjs'
 import {catchUp,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,recordLosses,settlementEras,settlementLife} from './settlements.mjs'
 import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
@@ -201,7 +201,7 @@ export function observe(world) {
   scene.settlements=world.clocks?.civilization.history?.units
   scene.eras=settlementEras(world.clocks?.civilization.history)
   scene.life=settlementLife(world.clocks?.civilization.history,world.clocks?.civilization.elapsed)
-  scene.events=historicalEvents(world.clocks?.civilization.history,world.speed??4)
+  scene.events=[...historicalEvents(world.clocks?.civilization.history,world.speed??4),...communityEvents(scene)].sort((a,b)=>a.tier-b.tier)
   scene.environment=environmentAt(scene)
   scene.sky=nightSky(scene)
   // Assignment 5 optional sky envelopes, from the weather actually present.

@@ -1,3 +1,5 @@
+import {calendar} from './population.mjs'
+import {skyHash} from './night.mjs'
 // 10G.3 · historical events for the Director.
 //
 // A pure, read-only view of the shared realm's history. Nothing here advances
@@ -97,3 +99,25 @@ export function eventPull(events,viewId,travel=0,covered={}){
   return {score:best,id}
 }
 export const coverageNeed=need
+
+// 10F.2F. Fairs, jousts and festivals come from the authoritative calendar
+// (population.mjs `calendar`), not from the history: a pure function of the
+// world clock and seed, so the day, the programme and the reload all agree.
+// Times are physical seconds (performances run on real time). Festivals are
+// cancelled exactly as the population layer cancels them, so a declining realm
+// holds none, and a tournament never shows an event the painting will not.
+const festive={joust:'joust',music:'fair',dance:'fair',celebration:'fair',procession:'procession'}
+export function communityEvents(s){
+  const life=s?.life?.tournament
+  if(!life||!s.seconds&&s.seconds!==0)return []
+  const cal=calendar(s,s.plants?.[0]?.phase??.3)
+  const a=cal.audience
+  if(!a||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
+  const length=a.kind==='joust'?52:120
+  const type=festive[a.kind]??'fair'
+  const before=Math.max(0,-a.age),left=Math.max(0,length+95-Math.max(0,a.age))
+  const state=a.age<0?'anticipated':'active'
+  if(state==='anticipated'&&before>60)return []
+  return [{id:`${type}:${cal.day}:${a.kind}`,type,tier:3,state,location:'keep',
+    views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
+}

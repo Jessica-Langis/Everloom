@@ -112,3 +112,21 @@ test('every destination, Sunken Sanctuary included, is reachable manually and au
   for(let n=0;n<900;n++){auto.tick(1,auto.target,{...base,seconds:base.seconds+n});seen.add(ids[auto.target])}
   assert.equal(seen.size,views.length,[...seen].join())
 })
+
+import {communityEvents} from './events.mjs'
+test('fairs and jousts are calendar events that follow the authoritative calendar and the realm\'s mood (10F.2F)',()=>{
+  const s=observe(world(3*D)),found=new Set()
+  let anticipated=0,active=0
+  for(let t=0;t<21600*8;t+=15){
+    const e=communityEvents({...s,seconds:t,plants:[{phase:.3}]})
+    for(const x of e){found.add(x.type);if(x.state==='anticipated'){anticipated++;assert.ok(x.eta<=60)}else active++
+      assert.ok(x.tier===3&&x.views.includes('tournament')&&x.left>=0)}
+  }
+  assert.ok(found.has('joust')&&anticipated>0&&active>0,[...found].join())
+  // No festival while the realm is in unrest-to-fall conditions (festivals policy off)
+  const fall=observe(world(at('fall')+30*S))
+  for(let t=0;t<21600*8;t+=60)assert.deepEqual(communityEvents({...fall,seconds:t,plants:[{phase:.3}]}),[])
+  // Same inputs, same answer (reload safe)
+  const a=communityEvents({...s,seconds:123456,plants:[{phase:.3}]}),b=communityEvents({...s,seconds:123456,plants:[{phase:.3}]})
+  assert.deepEqual(a,b)
+})
