@@ -66,7 +66,9 @@ window.measure=(key)=>{
         }
         return total
       }
-      const best=Math.min(...Array.from({length:11},(_,i)=>error(12+i)))
+      // 10F.3B.2: cloud speed now swells and fades (about 0.4 to 2.5 px/s) and the lower bank
+      // is slower, so the drift is searched over a wider range of shifts.
+      const best=Math.min(...Array.from({length:33},(_,i)=>error(6+i)))
       if(best>error(0)*.65)throw Error('Cloud drift lost at '+start)
     }
   }

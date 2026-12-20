@@ -61,11 +61,27 @@ function wovenSky(source){
   // A single continuous strip avoids fractional-pixel seams during travel.
   const roll=plate(width+period+2,height)
   for(let x=0;x<roll.canvas.width;x+=period)roll.drawImage(tile.canvas,x,0)
+  // 10F.3B.2. One painted tile repeating every 835 px read as a loop. The lower
+  // cloud bank now travels as its own layer, slower and half a tile out of phase,
+  // crossfaded into the upper bank over a soft band, and both layers speed up and
+  // slow down with long swells of wind. They realign only after hours.
+  const lower=plate(width,height),band=plate(width,height)
+  const ramp=band.createLinearGradient(0,0,0,height)
+  ramp.addColorStop(0,'#0000');ramp.addColorStop(.3,'#0000');ramp.addColorStop(.58,'#000f');ramp.addColorStop(1,'#000f')
+  band.fillStyle=ramp;band.fillRect(0,0,width,height)
+  const travel=(t,rate,phase)=>rate*(t+60*Math.sin(.0113*t+phase)+12*Math.sin(.0291*t+2*phase))
   return (c,t)=>{
-    const drift=1.45*t+coastalWeather(t).direction*3+4*Math.sin(.047*t)+2*Math.sin(.083*t)
-    const offset=(((-drift)%period)+period)%period
+    const sway=coastalWeather(t).direction*3+4*Math.sin(.047*t)+2*Math.sin(.083*t)
+    const upper=(((-(travel(t,1.45,0)+sway))%period)+period)%period
+    const under=(((-(travel(t,1.12,1.7)+sway*.6)-period/2)%period)+period)%period
+    lower.globalCompositeOperation='copy'
+    lower.drawImage(roll.canvas,-under,0)
+    lower.globalCompositeOperation='destination-in'
+    lower.drawImage(band.canvas,0,0)
     sky.globalCompositeOperation='copy'
-    sky.drawImage(roll.canvas,-offset,0)
+    sky.drawImage(roll.canvas,-upper,0)
+    sky.globalCompositeOperation='source-over'
+    sky.drawImage(lower.canvas,0,0)
     sky.globalCompositeOperation='overlay'
     sky.globalAlpha=.36
     sky.drawImage(yarn.canvas,0,0)

@@ -92,7 +92,11 @@ export function livingPainter(view,source,botany,ground){
       const wave=t-local/205
       const gust=front.gust(local)*drive
       const sway=air*(.1+.74*gust+.18*site.wind)
-      const turn=sway*(.077+.065*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))
+      // 10F.3B.2. Each crown also breathes on its own slow period, so a calm day is not
+      // perfectly still and a breeze does not move every crown in step. Storms add
+      // to the independent roll, not to a shared lurch.
+      const roll=air*(.012+.034*gust+.02*site.wind)*Math.sin(t*(.5+.083*(i%7))+i*1.7)
+      const turn=sway*(.077+.065*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))+roll
       // The fork is planted. The tip rotates about the moving elbow.
       const side=Math.sin(i*9)>.1?1:-1
       c.save()

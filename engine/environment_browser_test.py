@@ -10,7 +10,7 @@ const art=await loadPaintings()
 const ctx=canvas.getContext('2d',{willReadFrequently:true})
 const render=renderer(canvas,art)
 const shot=()=>new Uint32Array(ctx.getImageData(0,0,1920,1080).data.buffer)
-const sceneAt=t=>observe(advance(createWorld(0,1),t*1000))
+const sceneAt=t=>observe(advance(createWorld(0,1),Math.round(t*1000)))
 window.verifySite=i=>{
   const scene=sceneAt(878960)
   const canopy=livingPainter(i,[art.coast,art.fold,art.yard,art.hollow][i],art.botany)
@@ -54,7 +54,7 @@ window.verifySite=i=>{
     if(Math.abs((lit[p]>>>24)-(shaded[p]>>>24))>10)changed++
   }
   if(changed<5000)throw Error('atmosphere motion '+[i,changed])
-  const wrap=Math.ceil((start+6)/38)*38-6
+  const wrap=Math.round(frontEnd(start)*1000)/1000
   const l=air(wrap-.001),r=air(wrap+.001)
   if(l.some((v,j)=>Math.abs((v>>>24)-(r[j]>>>24))>6))throw Error('cloud seam '+i)
   const early=fog(255721),later=fog(255728)
