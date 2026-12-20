@@ -1,3 +1,4 @@
+import {toWorld,worldShift,worldRate,dayLength,hourLength} from './timeline.mjs'
 // The existing world starts at 08:00. Every evening and its following
 // morning share a date. Calendar boundaries fall in full daylight.
 const duskEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -8,22 +9,29 @@ export function skyHash(seed,i){
   return ((k^(k>>>16))>>>0)/4294967296
 }
 // Pure lighting phase shared by planners and the painter. No clock mutation.
-export function lightOffset(seconds){
-  return (seconds%14400)/600-16
-}
-export function visibleNight(seconds){
-  return duskEase((5.55-Math.abs(lightOffset(seconds)))/1.61)
-}
+// A light cycle is one 24-hour world day. `...At` takes calendar seconds; the
+// plain names take physical seconds and read the installed timeline.
+export const lightOffsetAt=w=>((w+worldShift())%dayLength)/hourLength-16
+export const lightOffset=seconds=>lightOffsetAt(toWorld(seconds))
+export const visibleNightAt=w=>duskEase((5.55-Math.abs(lightOffsetAt(w)))/1.61)
+export const visibleNight=seconds=>visibleNightAt(toWorld(seconds))
+// Calendar date and hour (0-24, midnight 0) of a physical instant.
+// Real seconds since the civil day began, at the current world speed.
+export const dayTime=seconds=>(((toWorld(seconds)+worldShift()+dayLength/3)%dayLength)+dayLength)%dayLength/worldRate()
+export const civilDay=seconds=>Math.floor((toWorld(seconds)+worldShift()+dayLength/3)/dayLength)
+export const hourOfDay=seconds=>(lightOffset(seconds)+24)%24
 export function nightSky(scene){
   const {seconds:t,seed,environment:e}=scene
-  // Six light cycles per real day. Keep weather and lunar phase on world time.
-  const day=Math.floor(t/14400),h=lightOffset(t)
+  // One light cycle per world day. Light, moon and nightly events follow the
+  // calendar; the shimmer of cloud edges stays on physical time.
+  const w=toWorld(t)
+  const day=Math.floor((w+worldShift())/dayLength),h=lightOffsetAt(w)
   const random=i=>skyHash(seed^Math.imul(day+1,7117),i)
   const edge=Math.abs(h)
   const shade=duskEase((7.7-edge)/3.55)
   const amber=duskEase(1-Math.abs(edge-5.87)/1.61)
-  const night=visibleNight(t)
-  const phase=((t/86400+seed%28+4.4)%28)/28
+  const night=visibleNightAt(w)
+  const phase=((w/dayLength+seed%28+4.4)%28)/28
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
   const altitude=duskEase((5.4-Math.abs(arc))/2.4)

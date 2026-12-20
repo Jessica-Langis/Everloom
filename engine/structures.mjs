@@ -1,8 +1,8 @@
 import {civilization} from './population.mjs'
 import {rainfall} from './rainfall.mjs'
-import {synoptic} from './weather.mjs'
+import {synopticAt} from './weather.mjs'
 import {airTemperature} from './memory.mjs'
-import {sunElevation} from './phenomena.mjs'
+import {sunElevationAt} from './phenomena.mjs'
 
 // Anchors are in native pixels unless the view has its own logical survey.
 // One panorama anchor also covers both crops, subject to their clip bounds.
@@ -68,10 +68,10 @@ function climate(seed,hour){
   const cycles=Math.floor(hour/year),tail=hour%year
   while(sums.length<=(cycles?year:tail)){
     const t=seed%997+(sums.length-.5)*3600
-    const {rain,damp}=rainfall(seed,t),w=synoptic(seed,t)
+    const {rain,damp}=rainfall(seed,t,synopticAt),w=synopticAt(seed,t)
     const temp=airTemperature(seed,t,rain)
     const thaw=Number(temp>0&&airTemperature(seed,t-3600)<=0)
-    const samples=[damp+w.moisture,rain,thaw,sunElevation(t)*(1-w.cover),w.wind,w.storm,
+    const samples=[damp+w.moisture,rain,thaw,sunElevationAt(t)*(1-w.cover),w.wind,w.storm,
       Math.min(1,Math.max(0,temp)/15)*(.25+damp)]
     sums.push(samples.map((n,i)=>sums.at(-1)[i]+Math.round(100*Math.max(0,n))))
   }

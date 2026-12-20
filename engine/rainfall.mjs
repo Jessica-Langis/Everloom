@@ -18,12 +18,12 @@ function ease(x) {
 
 // Every window ends its rain and wet margin before the window after next,
 // so two windows always suffice: start <= 78, duration <= 214, wet <= 344.
-export function shower(seed,index) {
+export function shower(seed,index,synopticFor=synoptic) {
   const hour=index/15
   const band=Math.floor(hour)
   const local=chance(seed^3571,band)*(1-ease(hour-band))
     +chance(seed^3571,band+1)*ease(hour-band)
-  const air=synoptic(seed,index*240+120)
+  const air=synopticFor(seed,index*240+120)
   const wet=Math.min(1,.45*local+.55*air.precipitation+.3*air.storm)
   const start=index*240+20+chance(seed,index)*58
   const duration=52+wet*52+110*air.storm
@@ -32,11 +32,12 @@ export function shower(seed,index) {
   return {start,duration,strength,storm:air.storm}
 }
 
-export function rainfall(seed,seconds) {
+// Pass `synopticAt` as the third argument when `seconds` is calendar time.
+export function rainfall(seed,seconds,synopticFor=synoptic) {
   const index=Math.floor(seconds/240)
   let rain=0,damp=0
   for(let i=index-1;i<=index;i++){
-    const {start,duration,strength}=shower(seed,i)
+    const {start,duration,strength}=shower(seed,i,synopticFor)
     const age=seconds-start
     rain+=strength*ease(age/15)*ease((duration-age)/20)
     damp=Math.max(damp,strength*ease(age/38)*ease((duration+130-age)/130))

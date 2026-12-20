@@ -8,7 +8,9 @@ import {createWorld,advance,observe} from './world.mjs'
 import {duskOwl} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {heronReach} from './heron.mjs'
-const at=t=>observe(advance(createWorld(0,1),(t-1)*1000))
+// The owl survey was made under the 14,400-second light cycle. The world's
+// light phase is pinned so the same dusk falls on the same visit (10G.2).
+const at=t=>{const w=advance(createWorld(0,1),(t-1)*1000);w.clocks.calendar.shift=20613;return observe(w)}
 
 test('opportunities use the exact unbroken route time and expire after arrival',()=>{
   assert.equal(travelSeconds(views[0],views[2]),6.2)

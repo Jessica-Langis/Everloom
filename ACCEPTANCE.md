@@ -35,3 +35,5 @@ Artistic quality is partly subjective and cannot be guaranteed by numerical scor
 | Director | Major developments get top priority; arrival before the event where practical; manual override intact (10G.3) |
 | Public UI | Only the approved control set is public; borders off; no captions, chronicle or dashboards; developer previews leave saves unchanged (10G.5) |
 | Known failures | `continuity.test.mjs` and `core.test.mjs` failures (see audit §2) resolved or documented before 10G closes |
+
+10G.2 status: speed, calendar, offline pause, migration and pacing criteria are covered by `clock.test.mjs` and the targeted suites above; owner approval pending. Visual acceptance of the longer day is the owner's.

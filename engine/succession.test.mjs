@@ -17,7 +17,7 @@ test('saved worlds regain the same ground after absence, rollback and backup rec
     successionAt(12,887503,3)
     assert.deepEqual(from(advance(restored,later.through)),expected)
     assert.deepEqual(from(advance(later,15)),expected)
-    assert.deepEqual(Object.keys(later),['seed','age','through','version','clocks','structures'])
+    assert.deepEqual(Object.keys(later),['seed','age','through','version','speed','clocks','structures'])
     assert.equal(expected[0].recruits.length,0)
     assert.equal(expected[1].wear,0)
   }

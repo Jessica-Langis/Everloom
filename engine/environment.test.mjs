@@ -14,7 +14,7 @@ test('environment reconstructs after absence, intervening seeds and recovery',()
     at(30000,(seed^1)>>>0)
     const saved=recover(JSON.stringify(advance(start,end/2)),null)
     assert.deepEqual(observe(advance(saved.world,end)),direct)
-    assert.deepEqual(Object.keys(world),['seed','age','through','version','clocks','structures'])
+    assert.deepEqual(Object.keys(world),['seed','age','through','version','speed','clocks','structures'])
     assert.ok(direct.environment.history.sapling>.95)
   }
 })

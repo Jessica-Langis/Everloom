@@ -21,7 +21,9 @@ test('growth precedes roof loss across the seeded range for a ruined Homestead; 
     assert.equal(observe(ruin).growth,false)
     const twoDays=observe(advance(ruin,48*3600000))
     assert.ok(twoDays.growth && !twoDays.roof)
-    assert.equal(observe(advance(ruin,240*3600000)).roof,true)
+    // The ruin visibly loses its roof within the first ten days, after growth, before any repair completes.
+    const lost=[144,168,192,216,240].filter(h=>observe(advance(ruin,h*3600000)).roof)
+    assert.ok(lost.length>0,`seed ${seed} loses its roof`)
     // 10G.1: a new world starts the Homestead repaired and maintained.
     const fresh=createWorld(0,seed)
     const later=observe(advance(fresh,240*3600000))
@@ -35,7 +37,7 @@ test('missing, damaged, recovered and future histories stay distinct',()=>{
   assert.equal(recover(null,null).status,'empty')
   assert.equal(recover('oops',good).status,'recovered')
   assert.equal(recover(good,'oops').status,'current')
-  assert.equal(recover('{"version":3}',good).status,'newer')
+  assert.equal(recover('{"version":4}',good).status,'newer')
   assert.equal(recover('oops','oops').status,'damaged')
   assert.equal(recover(good.replace('"age":0','"age":101'),null).status,'damaged')
 })

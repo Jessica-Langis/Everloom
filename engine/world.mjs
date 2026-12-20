@@ -5,16 +5,54 @@ import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
 import {wildlife} from './ecology.mjs'
 import {skyEvents} from './phenomena.mjs'
+import {speeds,defaultSpeed,setTimeline,resetTimeline,dayLength,hourLength} from './timeline.mjs'
 // World time is independent of rendering, frame rate and camera selection.
 const HOUR = 3600000
 const LIMIT = 100000000000000
 const validTime = value => Number.isSafeInteger(value) && value >= 0 && value <= LIMIT
 
-export const historyRates=[0,.25,1,5,30]
-const domains=['environment','architecture','civilization']
+// One authoritative speed (world seconds per real second) drives every clock.
+// Four clocks keep their own offsets, so no saved phase ever jumps:
+//   calendar      daylight, seasons and weather (legacy world seconds)
+//   environment   ecological recovery
+//   architecture  structural ageing, repairs and construction
+//   civilization  settlement history and generations
+// Calendar and environment also run while the application is closed.
+// Architecture and civilization only run while it is open: an interval longer
+// than ACTIVE_GAP is treated as time away and never replayed as history.
+export const worldSpeeds=speeds
+export const ACTIVE_GAP=300000
+const domains=['calendar','environment','architecture','civilization']
+const rateOf=speed=>speed/defaultSpeed
+export const WORLD_VERSION=3
+// The marks tie physical time to the calendar and keep the past's own speed.
+const markOf=(world,speed)=>[world.age,world.clocks.calendar.elapsed,rateOf(speed)]
+// Legacy light cycles were 14,400 s of 24 "hours"; a world day is now 21,600 s.
+// Shift the new cycle so the hour of day does not jump when a save is migrated.
+function lightShift(seed,ms){
+  const w=ms/1000+seed%997
+  return ((((w%14400)/600)*hourLength-(w%dayLength))%dayLength+dayLength)%dayLength
+}
 function migrate(data,fresh=false){
-  const clocks=Object.fromEntries(domains.map(key=>[key,{elapsed:data.age,rate:1}]))
-  return withHistory({...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR),undefined,fresh)},fresh)
+  const calendar={elapsed:data.age,shift:fresh?0:lightShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
+  const clocks={calendar,...Object.fromEntries(domains.slice(1).map(key=>[key,{elapsed:data.age}]))}
+  return withHistory({...data,version:WORLD_VERSION,speed:defaultSpeed,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR),undefined,fresh)},fresh)
+}
+// A version 2 save had three clocks with their own rates. Their elapsed values
+// are kept; the calendar starts where the old real-time clock stood, so seasons,
+// weather and the lunar phase are unchanged. History that was owed but never
+// simulated is not replayed: those clocks go back to what had been resolved.
+function toV3(data){
+  const c=structuredClone(data.clocks),h=c.civilization.history
+  if(h?.pending?.length){
+    const owedCiv=h.pending.reduce((a,p)=>a+p[0],0),owedArch=h.pending.reduce((a,p)=>a+p[1],0)
+    c.civilization.elapsed=Math.max(0,c.civilization.elapsed-owedCiv)
+    c.architecture.elapsed=Math.max(0,c.architecture.elapsed-owedArch)
+    h.pending=[]
+  }
+  for(const k of Object.keys(c))delete c[k].rate
+  c.calendar={elapsed:data.age,shift:lightShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
+  return {...data,version:WORLD_VERSION,speed:defaultSpeed,clocks:{calendar:c.calendar,environment:c.environment,architecture:c.architecture,civilization:c.civilization}}
 }
 // Settlement history lives with the civilization clock, so a world saved by
 // 9A (which has no history) starts one at its current civilization time.
@@ -32,10 +70,14 @@ function withHistory(world,fresh=false){
   }
   return {...world,clocks:{...world.clocks,civilization:{...c,history:createSettlements(world.seed,c.elapsed,!fresh)}}}
 }
-export function changeRate(world,now,key,rate){
-  if(!domains.includes(key)||!historyRates.includes(rate))throw RangeError('Invalid history rate')
-  const next=advance(world,now)
-  return {...next,clocks:{...next.clocks,[key]:{...next.clocks[key],rate}}}
+// Change the world speed. The clocks are first brought to `now`, then the
+// calendar gets a new mark, so nothing already shown moves.
+export function setSpeed(world,now,speed){
+  if(!speeds.includes(speed))throw RangeError('Invalid world speed')
+  const next=progress(world,now)
+  if(next.speed===speed)return next
+  const calendar={...next.clocks.calendar,marks:[...next.clocks.calendar.marks,markOf(next,speed)].slice(-12)}
+  return {...next,speed,clocks:{...next.clocks,calendar}}
 }
 
 export function createWorld(now, seed) {
@@ -44,10 +86,20 @@ export function createWorld(now, seed) {
   return migrate({seed,age:0,through:now},true)
 }
 
+// Move to `now` treating the whole interval as time the application was open.
+// Tools, previews and tests use this; the application uses `progress`.
 export function advance(world, now, trace) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
   if (now <= world.through) return world
-  return advanceBy(world, now, trace, catchUp)
+  return advanceBy(world, now, trace, catchUp, true)
+}
+
+// The application's clock. A gap longer than ACTIVE_GAP is time away: the
+// calendar and environment follow it, civilization and architecture do not.
+export function progress(world, now, trace) {
+  if (!validTime(now)) throw new RangeError('Invalid clock')
+  if (now <= world.through) return world
+  return advanceBy(world, now, trace, catchUp, now-world.through<=ACTIVE_GAP)
 }
 
 // Settlement history still owed after a long absence. Until it is resolved the
@@ -60,23 +112,23 @@ export function owed(world) {
 // whole absence in small steps would, never a different or summarized one.
 export function settle(world, steps = catchUp) {
   if (!owed(world)) return world
-  return advanceBy(world, world.through, undefined, steps)
+  return advanceBy(world, world.through, undefined, steps, true)
 }
 
-function advanceBy(world, now, trace, allowance) {
-  world=withHistory(world.clocks?world:migrate(world))
+function advanceBy(world, now, trace, allowance, active) {
+  world=withHistory(world.clocks?world.version===WORLD_VERSION?world:toV3(world):migrate(world))
   const dt=now-world.through
   const clocks={...world.clocks}
+  const k=rateOf(world.speed)
   for(const key of domains){
-    const c=clocks[key]
-    if(c.rate)clocks[key]={...c,elapsed:c.elapsed+dt*c.rate}
+    if(active||key==='calendar'||key==='environment')clocks[key]={...clocks[key],elapsed:clocks[key].elapsed+dt*k}
   }
   const {seed}=world
   // Settlement history is resolved in order, a bounded amount per call. What is
   // still owed is kept as segments of [civilization ms, architecture ms], so a
   // long absence is replayed over later frames with nothing skipped or reset.
   // Structures advance only as far as the settlement history has been resolved.
-  const rc=world.clocks.civilization.rate,ra=world.clocks.architecture.rate
+  const rc=active?k:0,ra=active?k:0
   let state=world.clocks.civilization.history,structures=world.structures
   const queue=state.pending.map(p=>[...p]),add=[dt*rc,dt*ra]
   if(add[0]||add[1]){
@@ -114,6 +166,12 @@ function advanceBy(world, now, trace, allowance) {
 // Camera-independent snapshot. Legacy study fixtures can still supply age only.
 export function observe(world) {
   const {seed,age} = world
+  // Daylight, seasons and weather read the calendar; motion reads `seconds`.
+  const calendar=world.clocks?.calendar
+  if(calendar){
+    const off=seed%997
+    setTimeline({marks:calendar.marks.map(([a,c,k])=>[a/1000+off,c/1000+off,k]),shift:calendar.shift})
+  }else resetTimeline()
   const seconds=age / 1000 + seed % 997
   const environmentSeconds=(world.clocks?.environment.elapsed??age)/1000+seed%997
   const architectureSeconds=(world.clocks?.architecture.elapsed??age)/1000+seed%997
@@ -149,18 +207,25 @@ export function recover(primary, backup) {
     if (typeof raw !== 'string') continue
     let data
     try { data = JSON.parse(raw) } catch { continue }
-    if (Number.isInteger(data?.version) && (data.version > 2 || data.structures?.version>1))
+    if (Number.isInteger(data?.version) && (data.version > WORLD_VERSION || data.structures?.version>1))
       return {status:'newer'}
-    if (![1,2].includes(data?.version) || !validTime(data.age) || !validTime(data.through)
+    if (![1,2,WORLD_VERSION].includes(data?.version) || !validTime(data.age) || !validTime(data.through)
         || data.age > data.through) continue
     try {
       if(!Number.isInteger(data.seed)||data.seed<0||data.seed>0xffffffff)continue
       if(data.version===1)return {status,world:migrate(data)}
-      if(!domains.every(key=>{
+      const old=data.version===2
+      const legacyRates=[0,.25,1,5,30]
+      if(!domains.slice(old?1:0).every(key=>{
         const c=data.clocks?.[key]
-        return historyRates.includes(c?.rate)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age
+        return Number.isFinite(c?.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age&&(!old||legacyRates.includes(c.rate))
       })||(data.clocks.civilization.history&&!validSettlements(data.clocks.civilization.history,data.seed))||
         !validStructures(data.structures,Math.floor((data.clocks.architecture.elapsed-(data.clocks.civilization.history?.pending?.reduce((a,p)=>a+p[1],0)??0)+.5)/HOUR)))continue
+      if(old)return {status,world:withHistory(toV3(data))}
+      const cal=data.clocks.calendar
+      if(!speeds.includes(data.speed)||!(Number.isFinite(cal.shift)&&cal.shift>=0&&cal.shift<dayLength)||
+        !Array.isArray(cal.marks)||cal.marks.length<1||cal.marks.length>12||
+        !cal.marks.every(m=>Array.isArray(m)&&m.length===3&&m.every(Number.isFinite)&&m[2]>0&&m[0]>=0&&m[0]<=data.age))continue
       return {status,world:withHistory(data)}
     } catch { continue }
   }

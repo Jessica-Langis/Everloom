@@ -47,9 +47,22 @@ export function settlementFor(view){
   return district?owner[district]:undefined
 }
 
-// Pacing in civilization days; raids are minutes. Approximate, not deadlines.
-const pacing={prosperity:[30,90],unrest:[3,10],raid:[10/1440,30/1440],fall:[3,14],abandonment:[14,45],
-  rediscovery:[3,10],return:[7,21],restoration:[14,45],renaissance:[30,90]}
+// Pacing in civilization days (86,400,000 civilization ms: 24 real hours, or
+// four world days, at the default 4x speed); raids are minutes. A whole cycle
+// through every era is about 30 days of open running at the default speed, with
+// the middle of each range summing to roughly that. Approximate, not deadlines.
+const pacing={prosperity:[6,10],unrest:[1.5,3],raid:[10/1440,30/1440],fall:[.75,2],abandonment:[2,4],
+  rediscovery:[.75,1.5],return:[1.5,2.5],restoration:[2.5,4.5],renaissance:[3.5,6]}
+const PACE=2     // realms saved with an older pacing are rescaled once
+// The health model and the daily chances were tuned for a cycle of about 200
+// days. One step now stands for TEMPO of those days, so a settlement recovers,
+// strains and decides at the pace of the shorter eras above.
+const TEMPO=6       // confined to this module: settlement health and decision odds only
+const through=p=>1-Math.pow(1-p,TEMPO)     // chance of at least one event in a step
+// Every age ends. Counted from the settlers' return (or the founding), the
+// realm's good fortune holds out for a bounded, seeded number of days, after
+// which prosperity gives way, unrest turns to the raid and the raid succeeds.
+const fate=(seed,id,gen,at,first)=>at+Math.round((first?8+6*roll(seed,id,'fate0'):14+8*roll(seed,id,'fate',gen,at))*DAY)
 const fields=['population','prosperity','food','trade','stability','maintenance','security','habitation']
 const capacity={prosperity:1,unrest:.9,raid:.8,fall:0,abandonment:0,rediscovery:.08,return:.6,restoration:.85,renaissance:1}
 // 9D enables the whole lifecycle. Tests may switch it off to examine decline alone.
@@ -93,6 +106,7 @@ function enter(seed,id,u,era,at,cause,log,extra){
     else{t.repelled++;mark(u,'raid',at,0)}
   }
   if(era==='raid')t.raids++
+  if(era==='return')u.fateAt=fate(seed,id,u.generation+(extra?.generation?1:0),at)
   if(era==='fall'){t.collapses++;mark(u,'collapse',at,from==='raid'?1:0)}
   if(era==='abandonment'){t.abandonments++;if(from!=='fall')mark(u,'abandonment',at)}
   if(era==='rediscovery'&&from==='abandonment'){t.rediscoveries++;mark(u,'rediscovery',at)}
@@ -120,7 +134,7 @@ export function createSettlements(seed,cursor,legacy=false){
   }
   return {version:2,cursor,skipped:0,pending:[],units,realms:Object.fromEntries(Object.keys(realms).map(k=>[k,newRealm(k)]))}
 }
-const newRealm=k=>({authority:realms[k].authority,members:Object.keys(settlements).filter(id=>realmOf(id)===k),legacy:[]})
+const newRealm=k=>({pace:PACE,authority:realms[k].authority,members:Object.keys(settlements).filter(id=>realmOf(id)===k),legacy:[]})
 // Authorities first, so members can follow what they decided in the same step.
 function orderedIds(){
   const lead=new Set(Object.values(realms).map(x=>x.authority))
@@ -138,6 +152,7 @@ export function unifyRealms(state){
   s.realms={}
   for(const k of Object.keys(realms)){
     const r=newRealm(k)
+    delete r.pace          // histories from before 10G.2 are rescaled to the new pacing
     // The designated authority when valid, else the first sound member.
     const pick=[r.authority,...realms[k].fallback].find(id=>sound(s.units[id]))
     if(pick)r.authority=pick
@@ -161,45 +176,48 @@ export function unifyRealms(state){
 
 // Influences shared by every settlement. Each is stepwise and seeded.
 function regional(seed,day){
+  day*=TEMPO
   const f=(k,n)=>roll(seed,'region',k,Math.floor(day/n))
   return {harvest:.3+.7*f('harvest',28),market:.25+.75*f('market',14),contact:f('contact',7),threat:f('threat',21)**2}
 }
 
 function tick(seed,id,u,day,r){
   const era=u.era,p=policies[era],x=u.health,o=p.occupied
-  const n=k=>roll(seed,id,'n',u.generation,day,k)*2-1
-  const rate=era==='fall'?.3:.05
-  x.population=clamp(x.population+rate*(capacity[era]*(.5+.5*x.habitation)*(.35+.65*x.food)-x.population))
+  const n=k=>(roll(seed,id,'n',u.generation,day,k)*2-1)*Math.sqrt(TEMPO)
+  const by=k=>through(k)       // a per-step share of what the old model moved per day
+  // An empty ground in a prosperous realm refills at its own slow, visible pace
+  const rate=era==='fall'?.3:era==='prosperity'?.05/TEMPO:.05
+  x.population=clamp(x.population+by(rate)*(capacity[era]*(.5+.5*x.habitation)*(.35+.65*x.food)-x.population))
   const food=clamp(.2+.6*r.harvest+.2*x.maintenance-.25*Math.max(0,x.population-.8))
-  x.food=clamp(x.food+.1*((o?food:.3)-x.food)+.03*n('food'))
-  x.trade=clamp(x.trade+.08*((o&&p.trade?.15+.5*r.market+.35*x.security:0)-x.trade))
+  x.food=clamp(x.food+by(.1)*((o?food:.3)-x.food)+.03*n('food'))
+  x.trade=clamp(x.trade+by(.08)*((o&&p.trade?.15+.5*r.market+.35*x.security:0)-x.trade))
   const calm=.25+.3*x.food+.2*x.trade+.15*x.prosperity+.1*x.security-.15*r.threat
-  x.stability=clamp(x.stability+.07*((o?calm:.4)-x.stability)+(era==='unrest'?.06:.03)*n('stability'))
-  x.maintenance=clamp(x.maintenance+.08*((o&&p.maintenance?(.4+.6*x.prosperity)*p.resources:0)-x.maintenance))
-  x.security=clamp(x.security+.06*((o?.3+.35*x.maintenance+.25*x.stability+.1*x.population-.2*r.threat:.05)-x.security))
-  x.prosperity=clamp(x.prosperity+.05*((o?(x.food+x.trade+x.stability+x.maintenance)/4:0)-x.prosperity))
+  x.stability=clamp(x.stability+by(.07)*((o?calm:.4)-x.stability)+(era==='unrest'?.06:.03)*n('stability'))
+  x.maintenance=clamp(x.maintenance+by(era==='prosperity'?.08/TEMPO:.08)*((o&&p.maintenance?(.4+.6*x.prosperity)*p.resources:0)-x.maintenance))
+  x.security=clamp(x.security+by(.06)*((o?.3+.35*x.maintenance+.25*x.stability+.1*x.population-.2*r.threat:.05)-x.security))
+  x.prosperity=clamp(x.prosperity+by(.05)*((o?(x.food+x.trade+x.stability+x.maintenance)/4:0)-x.prosperity))
   const repair=era==='restoration'?.012:o&&x.maintenance>.3?.004*(.5+x.maintenance):o?-.002:-.003
-  x.habitation=clamp(x.habitation+repair,.3,1)
+  x.habitation=clamp(x.habitation+repair*(era==='restoration'||era==='return'?TEMPO:1),.3,1)
 }
 
 // A settlement that is mending can slip back into unrest. Its history,
 // generation and completed repairs stay; only the era changes.
 function setback(seed,id,u,x,r,u1,at,log){
   const strain=1-(.35*x.stability+.25*x.food+.2*x.trade+.2*x.security)
-  if(u1>=clamp((strain-.35)*.4,0,.3)+.03*r.threat*.5)return false
+  if(u1>=through(clamp((strain-.35)*.4,0,.3)+.03*r.threat*.5))return false
   x.stability=Math.min(x.stability,.5)
   enter(seed,id,u,'unrest',at,'a setback',log)
   return true
 }
 function decide(seed,id,u,day,at,r,log){
-  const x=u.health,due=at>=u.until
+  const x=u.health,due=at>=u.until,fated=at>=(u.fateAt??Infinity)
   const u1=roll(seed,id,'x',u.generation,day,u.era)
   switch(u.era){
     case 'prosperity':{
       const strain=1-(.35*x.stability+.25*x.food+.2*x.trade+.2*x.security)
       if(due||x.stability<.3){
         const risk=clamp((strain-.35)*.4,0,.3)+.03*r.threat+.0006
-        if(u1<risk){
+        if(u1<through(risk)||fated&&due){
           x.stability=Math.min(x.stability,.5)
           enter(seed,id,u,'unrest',at,x.food<.5?'food shortage':x.trade<.4?'failing trade':'discontent',log)
         }
@@ -208,10 +226,10 @@ function decide(seed,id,u,day,at,r,log){
     }
     case 'unrest':
       if(!due)break
-      if(u1<clamp(x.stability*.8+x.security*.2-.3)){
+      if(!fated&&u1<through(clamp(x.stability*.8+x.security*.2-.3))){
         x.stability=Math.max(x.stability,.6)
         enter(seed,id,u,'prosperity',at,'order restored',log)
-      }else if(roll(seed,id,'r',u.generation,day)<clamp((.55-x.stability)+(.5-x.security)*.6+r.threat*.4,0,.5)*.5){
+      }else if(fated||roll(seed,id,'r',u.generation,day)<through(clamp((.55-x.stability)+(.5-x.security)*.6+r.threat*.4,0,.5)*.5)){
         enter(seed,id,u,'raid',at,'the Great Raid',log)
       }
       break
@@ -219,7 +237,7 @@ function decide(seed,id,u,day,at,r,log){
       if(!due)break
       const strength=.35+.5*r.threat+.25*roll(seed,id,'strength',u.generation,at)
       const defence=x.security*(.6+.4*x.maintenance)*(.5+.5*x.population)+.3
-      if(defence>strength){
+      if(defence>strength&&!fated){
         x.stability*=.85
         x.security=clamp(x.security+.1)
         enter(seed,id,u,'prosperity',at,'raid repelled',log,{damage:.35})
@@ -234,7 +252,7 @@ function decide(seed,id,u,day,at,r,log){
       if(x.population<.05||due&&x.population<.15)enter(seed,id,u,'abandonment',at,'last residents left',log)
       break
     case 'abandonment':
-      if(due&&u1<.01+.08*r.contact*(.4+.6*x.habitation))enter(seed,id,u,'rediscovery',at,'travellers found the ruins',log)
+      if(due&&(u1<through(.01+.08*r.contact*(.4+.6*x.habitation))||at>=u.until+2*DAY))enter(seed,id,u,'rediscovery',at,'travellers found the ruins',log)
       break
     case 'rediscovery':
       if(!due||u1>=.5)break
@@ -242,11 +260,11 @@ function decide(seed,id,u,day,at,r,log){
       else enter(seed,id,u,'abandonment',at,'travellers moved on',log)
       break
     case 'return':
-      if(x.food<.35&&u1<.03){
+      if(x.food<.35&&u1<through(.03)){
         enter(seed,id,u,'abandonment',at,'settlers gave up',log)
         break
       }
-      if(lifecycle.resettlement&&due&&x.population>=.3&&x.food>=.4)enter(seed,id,u,'restoration',at,'rebuilding began',log)
+      if(lifecycle.resettlement&&due&&(x.population>=.3&&x.food>=.4||at>=u.until+2*DAY))enter(seed,id,u,'restoration',at,'rebuilding began',log)
       break
     case 'restoration':
       if(setback(seed,id,u,x,r,u1,at,log))break
@@ -254,7 +272,7 @@ function decide(seed,id,u,day,at,r,log){
       break
     case 'renaissance':
       if(setback(seed,id,u,x,r,u1,at,log))break
-      if(due&&u1<.15){
+      if(due&&(u1<through(.15)||at>=u.until+3*DAY)){
         u.cycles++
         enter(seed,id,u,'prosperity',at,'a settled age',log)
       }
@@ -344,6 +362,15 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
   if(target<=state.cursor)return {state,log,steps:0}
   const s=structuredClone(state)
   for(const [id,u] of Object.entries(s.units))complete(u)
+  for(const [k,realm] of Object.entries(s.realms)){
+    const lead=s.units[realm.authority]
+    lead.fateAt??=fate(seed,realm.authority,lead.generation,s.cursor,true)
+    if(realm.pace!==PACE){
+      realm.pace=PACE
+      lead.until=Math.min(lead.until,Math.max(lead.since,s.cursor)+span(seed,realm.authority,lead,lead.era,s.cursor))
+      for(const id of realm.members)s.units[id].until=lead.until
+    }
+  }
   let n=0
   for(;s.cursor<target&&n<cap;n++){
     let end=Math.min(target,(Math.floor(s.cursor/DAY)+1)*DAY)
@@ -386,6 +413,7 @@ export function validSettlements(s,seed){
       (u.annals===undefined||Array.isArray(u.annals)&&u.annals.length>=1&&u.annals.length<=ANNALS+1&&u.annals.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&finite(a[1])))&&
       (u.ruins===undefined||Array.isArray(u.ruins)&&u.ruins.every(k=>members[id].includes(k)))&&
       (u.tally===undefined||Object.keys(blank).every(k=>Number.isSafeInteger(u.tally[k])&&u.tally[k]>=0))&&
+      (u.fateAt===undefined||finite(u.fateAt))&&
       ['occupancy','progress','upkeep'].every(k=>u[k]===undefined||u[k]>=0&&u[k]<=1)&&
       fields.every(k=>u.health?.[k]>=0&&u.health[k]<=1)
   })
@@ -541,7 +569,7 @@ export function chronicle(state,id){
 export function previewSession(world,days,advanceWorld,slice=60){
   if(!Number.isInteger(days)||days<1||days>3650)throw RangeError('Invalid preview span')
   let copy=structuredClone(world),done=0
-  for(const key of ['architecture','civilization'])copy.clocks[key].rate=1
+  copy.speed=4         // a preview counts civilization days, whatever the world speed
   const log=[],start=copy.clocks.civilization.elapsed,begin=copy.through
   return {
     get done(){return done>=days},

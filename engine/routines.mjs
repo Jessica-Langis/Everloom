@@ -1,4 +1,5 @@
-import {skyHash} from './night.mjs'
+import {skyHash,civilDay} from './night.mjs'
+import {hourSeconds} from './timeline.mjs'
 import {frameCount,stridePhase} from './animation.mjs'
 import {pointAt} from './guards.mjs'
 
@@ -16,7 +17,7 @@ import {pointAt} from './guards.mjs'
 const rclamp=x=>Math.min(1,Math.max(0,x))
 const rease=x=>{const u=rclamp(x);return u*u*(3-2*u)}
 const lengthTo=(pts,i)=>{let n=0;for(let k=1;k<=i;k++)n+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);return n}
-export const dayOf=seconds=>Math.floor((seconds+4800)/14400)
+export const dayOf=civilDay
 
 // Presence from life and policy: ordinary activity falls with unrest and decline.
 export const ordinary=(life,policy)=>life?life.residents*(1-.5*life.unrest):policy.density
@@ -28,7 +29,7 @@ export function routine(spec,entry,s,hour,stress,life,policy){
   if(skyHash(s.seed^entry.salt,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
   const [h0,h1]=spec.start
   const begin=h0+(h1-h0)*skyHash(s.seed^(spec.key??entry.salt),day*3+2)
-  const t=(hour-begin)*600-(spec.lag??0)
+  const t=(hour-begin)*hourSeconds()-(spec.lag??0)
   if(t<0)return
   const pts=spec.path,stays=(spec.stays??[]).slice().sort((a,b)=>a.at-b.at)
   const full=lengthTo(pts,pts.length-1),legSecs=full/spec.speed

@@ -1,8 +1,8 @@
-import {meadow} from './meadow.mjs'
+import {meadowAt} from './meadow.mjs'
 import {shower} from './rainfall.mjs'
-import {synoptic} from './weather.mjs'
-import {visibleNight} from './night.mjs'
-import {sunElevation} from './phenomena.mjs'
+import {synopticAt} from './weather.mjs'
+import {visibleNightAt,lightOffsetAt} from './night.mjs'
+import {sunElevationAt} from './phenomena.mjs'
 
 // Environmental memory (Assignment 6A). Seasonal consequences of the shared
 // weather: soil moisture, standing water, frost, snowpack, leaf litter, storm
@@ -45,8 +45,8 @@ export const memoryHabitats=[
 // The single source of the shared air temperature (also used by
 // environmentAt): season, the 24-hour world clock, rain and slow drift.
 export function airTemperature(seed,t,rain=0){
-  const {phase}=meadow(seed,t)
-  const hour=(t/3600+8)%24
+  const {phase}=meadowAt(seed,t)
+  const hour=(lightOffsetAt(t)+24)%24
   const sun=Math.cos(memoryTau*(hour-13)/24)
   return 10+11*Math.cos(memoryTau*(phase-.375))+3*sun-3*rain+1.8*Math.sin(t/13703)
 }
@@ -59,13 +59,13 @@ function windowInput(seed,i){
   if(memorySeed!==seed){memoryInputs.clear();memoryHours.clear();memorySeed=seed}
   let v=memoryInputs.get(i)
   if(v)return v
-  const s=shower(seed,i)
+  const s=shower(seed,i,synopticAt)
   const mid=i*memoryWindow+memoryWindow/2
-  const air=synoptic(seed,mid)
+  const air=synopticAt(seed,mid)
   const precip=s.strength*Math.max(0,s.duration-17.5)/memoryWindow
-  const light=sunElevation(mid)
+  const light=sunElevationAt(mid)
   v={precip,temp:airTemperature(seed,mid,precip),cover:air.cover,wind:air.wind*.5,
-    storm:air.storm,phase:air.phase,night:visibleNight(mid),sun:light*(1-.7*air.cover)}
+    storm:air.storm,phase:air.phase,night:visibleNightAt(mid),sun:light*(1-.7*air.cover)}
   memoryInputs.set(i,v)
   return v
 }

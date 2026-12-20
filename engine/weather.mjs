@@ -1,4 +1,5 @@
-import {meadow} from './meadow.mjs'
+import {meadowAt} from './meadow.mjs'
+import {toWorld} from './timeline.mjs'
 
 // Synoptic weather shared by every destination. A pure function of seed and
 // world time: no stored state, catch-up loop or camera input. The existing
@@ -49,7 +50,7 @@ export function seasonalClimate(phase){
 
 function stormIn(seed,epoch){
   const mid=(epoch+.5)*stormEpoch
-  const chance=seasonalClimate(meadow(seed,mid).phase).storm
+  const chance=seasonalClimate(meadowAt(seed,mid).phase).storm
   return weatherHash(seed^0x5f0d,epoch)<chance
 }
 
@@ -91,8 +92,10 @@ export function windDrive(weather){
   return w<1.05?.75+(Math.max(.8,w)-.8):1+1.2*Math.min(.5,w-1.05)
 }
 
-export function synoptic(seed,t){
-  const phase=meadow(seed,t).phase
+// `synopticAt` takes calendar seconds; `synoptic` takes physical seconds.
+export const synoptic=(seed,t)=>synopticAt(seed,toWorld(t))
+export function synopticAt(seed,t){
+  const phase=meadowAt(seed,t).phase
   const climate=seasonalClimate(phase)
   const raw=.62*weatherNoise(seed^0x41c3,t/weatherSlowKnot)+.38*weatherNoise(seed^0x1d8f,t/weatherFastKnot)
   const {storm,after,front}=stormLevel(seed,t)

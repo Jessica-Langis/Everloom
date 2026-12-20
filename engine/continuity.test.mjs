@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ecologyAt,ecologyFor,continuityDurable,continuityVersion,continuitySpecies} from './continuity.mjs'
 import {memoryRecord,memoryRecordFields} from './memory.mjs'
-import {createWorld,advance,recover,observe,owed,settle} from './world.mjs'
+import {createWorld,advance,progress,recover,observe,owed,settle} from './world.mjs'
 import {views} from './destinations.mjs'
 import {yardDoe,yardCompanion} from '../art/doe/visit.mjs'
 import {hareLife} from './hare-life.mjs'
@@ -225,23 +225,28 @@ test('parent and nested views share one ecological state',()=>{
   assert.equal(ecologyFor(e,null),null)
 })
 
-test('continuous viewing and returning after an absence agree; saves are unchanged',()=>{
+test('returning after an absence follows the environment and leaves civilization paused; saves are unchanged',()=>{
   for(const seed of [1,996]){
     const start=createWorld(0,seed)
     for(const away of [2*hour,3*day,40*day,2*365*day]){
-      let walk=start
-      // A cold arrival resolves the history it owes before anything is drawn,
-      // exactly as the application does on start and resume.
-      let later=advance(start,away*1000)
-      while(owed(later))later=settle(later)
-      // Watch the last minutes in small steps, then compare with a cold arrival.
-      for(let s=away-600;s<=away;s+=37)walk=advance(walk,s*1000)
-      walk=advance(walk,later.through)
-      while(owed(walk))walk=settle(walk)
-      const watched=observe(walk).environment.ecology
-      ecologyAt(seed+1,birth(seed)+5*day)
-      const arrived=observe(later).environment.ecology
-      assert.deepEqual(arrived,watched,`seed ${seed} after ${away}`)
+      // Closed for `away` seconds: a single gap, or the same gap taken as
+      // several closed spans. Both must land on one identical world.
+      const once=progress(start,away*1000)
+      let pieces=start
+      for(let i=1;i<=4;i++)pieces=progress(pieces,Math.round(away*1000*i/4))
+      assert.equal(owed(once),false,'nothing is owed: closed time is never replayed')
+      // Environment follows the closed time ...
+      assert.equal(once.clocks.calendar.elapsed,start.clocks.calendar.elapsed+away*1000*(once.speed/4)/1)
+      assert.equal(once.clocks.environment.elapsed,once.clocks.calendar.elapsed)
+      // ... civilization, architecture and generations do not.
+      for(const k of ['architecture','civilization'])assert.deepEqual(once.clocks[k],start.clocks[k],k+' paused')
+      assert.deepEqual(once.structures,start.structures,'no restoration or aging while closed')
+      assert.deepEqual(pieces.clocks,once.clocks,`seed ${seed} after ${away}: splitting the absence changes nothing`)
+      assert.deepEqual(observe(pieces).environment.ecology,observe(once).environment.ecology)
+      // First paint is never stale: the arrival world is already resolved.
+      assert.equal(JSON.stringify(settle(once)),JSON.stringify(once))
+      // Repeated reloads at the same instant add nothing.
+      assert.equal(progress(once,once.through),once)
     }
   }
   const primary=advance(createWorld(1000,9),60*day*1000)
@@ -249,8 +254,25 @@ test('continuous viewing and returning after an absence agree; saves are unchang
   const restored=recover('corrupt',saved)
   assert.equal(restored.status,'recovered')
   assert.deepEqual(observe(restored.world).environment.ecology,observe(primary).environment.ecology)
-  assert.deepEqual(Object.keys(primary).sort(),['age','clocks','seed','structures','through','version'])
+  assert.deepEqual(Object.keys(primary).sort(),['age','clocks','seed','speed','structures','through','version'])
   assert.equal(JSON.stringify(primary),saved,'observing never writes the save')
+})
+
+test('watching continuously and arriving cold agree where both are active',()=>{
+  // With the whole span active (tools, preview), history is owed in a cold
+  // arrival and settled before drawing: the result equals watching it in steps.
+  for(const seed of [1,996]){
+    const start=createWorld(0,seed)
+    for(const away of [3*day,40*day]){
+      let later=advance(start,away*1000)
+      while(owed(later))later=settle(later)
+      let walk=start
+      for(let s=away-600;s<=away;s+=37)walk=advance(walk,s*1000)
+      walk=advance(walk,later.through)
+      while(owed(walk))walk=settle(walk)
+      assert.deepEqual(observe(later).environment.ecology,observe(walk).environment.ecology,`seed ${seed} after ${away}`)
+    }
+  }
 })
 
 test('invalid input falls back safely',()=>{

@@ -1,7 +1,7 @@
 import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
-import {advance,createWorld,observe,historyRates,changeRate,owed,settle} from './world.mjs'
+import {advance,progress,createWorld,observe,worldSpeeds,setSpeed,owed,settle} from './world.mjs'
 import {previewSession,chronicle,settlementFor} from './settlements.mjs'
 import {director} from './director.mjs'
 import {views} from './destinations.mjs'
@@ -83,17 +83,15 @@ function enableControls(){
     byId('capture').lastChild.textContent='Capture pending'
     scheduleHide()
   }
-  for(const key of ['environment','architecture']){
-    const control=byId(key)
-    historyRates.forEach((rate,i)=>{
-      const label=['Frozen','Generational','Natural','Accelerated','Rapid'][i]
-      control.add(new Option(label+' · '+rate+'×',rate))
-    })
-    control.value=world.clocks[key].rate
+  {
+    // One world speed governs the whole world; animation never follows it.
+    const control=byId('speed')
+    worldSpeeds.forEach(speed=>control.add(new Option(speed+'×',speed)))
+    control.value=world.speed
     control.onchange=async()=>{
-      const rate=Number(control.value)
-      if(db)await save({key,rate})
-      if(!db)world=changeRate(world,Date.now(),key,rate)
+      const speed=Number(control.value)
+      if(db)await save({speed})
+      if(!db)world=setSpeed(world,Date.now(),speed)
       reveal()
     }
   }
@@ -190,7 +188,7 @@ async function save(setting){
       db=null
     } else {
       world=result.world
-      for(const key of ['environment','architecture'])byId(key).value=world.clocks[key].rate
+      byId('speed').value=world.speed
       if(result.status==='recovered') storage='Recovered from backup'
       else if(!storage) storage='Saved on this device'
     }
@@ -221,7 +219,7 @@ async function start(){
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
-    const current=advance(world,Date.now())
+    const current=progress(world,Date.now())
     // After a long absence the structures lag the era. Resolve what is owed and
     // keep the last picture meanwhile, so a stale state is never painted.
     if(owed(current)){

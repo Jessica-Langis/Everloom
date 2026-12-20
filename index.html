@@ -48,8 +48,7 @@ svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:non
 <option>Contemplative</option><option>Balanced</option><option>Curious</option><option>Naturalist</option><option>Historian</option>
 </select></label>
 <details id="time"><summary>Time &amp; History</summary>
-<label>Environment <select id="environment"></select></label>
-<label>Architecture <select id="architecture"></select></label>
+<label>World speed <select id="speed"></select></label>
 <label>Preview <select id="horizon"><option value="90">3 months</option><option value="365">1 year</option><option value="1825">5 years</option><option value="3650">10 years</option></select></label>
 <button id="preview">Preview history</button>
 <label><input type="checkbox" id="chronicle"> Show history while observing</label>
@@ -325,7 +324,9 @@ function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
   return {paint,assets}
 }
 // Seasonal time is separate from the much faster local weather cycle.
-// A year lasts 28 days. Roots survive winter and regrow the next spring.
+// A year is 112 world days (four seasons of 28). In calendar seconds, which pass
+// four per world-second-per-real-second at the default 4x speed, that is 28 units
+// of 86,400. Roots survive winter and regrow the next spring.
 const daySeconds=86400
 const yearSeconds=28*daySeconds
 function abundance(seed,year){
@@ -334,7 +335,9 @@ function abundance(seed,year){
   return .72+.28*((x^(x>>>16))>>>0)/4294967296
 }
 
-function meadow(seed,seconds) {
+// `meadowAt` takes calendar seconds; `meadow` takes physical seconds.
+const meadow=(seed,seconds)=>meadowAt(seed,toWorld(seconds))
+function meadowAt(seed,seconds) {
   const shifted=seconds+(seed%7)*daySeconds
   const year=Math.floor(shifted/yearSeconds)
   const phase=shifted/yearSeconds-year
@@ -354,7 +357,7 @@ function meadow(seed,seconds) {
 // Tiny visitors move between flowering umbels. A bounding hare briefly
 // scatters them. All movements can be reconstructed from a saved instant.
 function visitors(meadow,seconds,rain,wind,hare) {
-  const hour=(8+seconds/3600)%24
+  const hour=(lightOffset(seconds)+24)%24
   const daylight=Math.max(0,Math.min(1,hour-5,20-hour))
   const light=1-visibleNight(seconds)
   const activity=light*daylight*Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
@@ -390,7 +393,7 @@ const patches=[
 ].map(p=>({...p,w:p.w*vergeScale,h:p.h*vergeScale}))
 
 function seasonFor(scene,seed,seasonSeconds){
-  const plants=patches.map(p=>meadow(seed,seasonSeconds-p.delay*daySeconds))
+  const plants=patches.map(p=>meadowAt(seed,toWorld(seasonSeconds)-p.delay*daySeconds))
   return {plants,insects:visitors(plants[0],scene.seconds,scene.rain,scene.wind,scene.hare)}
 }
 
@@ -443,7 +446,7 @@ function seasonalClimate(phase){
 
 function stormIn(seed,epoch){
   const mid=(epoch+.5)*stormEpoch
-  const chance=seasonalClimate(meadow(seed,mid).phase).storm
+  const chance=seasonalClimate(meadowAt(seed,mid).phase).storm
   return weatherHash(seed^0x5f0d,epoch)<chance
 }
 
@@ -485,8 +488,10 @@ function windDrive(weather){
   return w<1.05?.75+(Math.max(.8,w)-.8):1+1.2*Math.min(.5,w-1.05)
 }
 
-function synoptic(seed,t){
-  const phase=meadow(seed,t).phase
+// `synopticAt` takes calendar seconds; `synoptic` takes physical seconds.
+const synoptic=(seed,t)=>synopticAt(seed,toWorld(t))
+function synopticAt(seed,t){
+  const phase=meadowAt(seed,t).phase
   const climate=seasonalClimate(phase)
   const raw=.62*weatherNoise(seed^0x41c3,t/weatherSlowKnot)+.38*weatherNoise(seed^0x1d8f,t/weatherFastKnot)
   const {storm,after,front}=stormLevel(seed,t)
@@ -607,12 +612,12 @@ function ease(x) {
 
 // Every window ends its rain and wet margin before the window after next,
 // so two windows always suffice: start <= 78, duration <= 214, wet <= 344.
-function shower(seed,index) {
+function shower(seed,index,synopticFor=synoptic) {
   const hour=index/15
   const band=Math.floor(hour)
   const local=chance(seed^3571,band)*(1-ease(hour-band))
     +chance(seed^3571,band+1)*ease(hour-band)
-  const air=synoptic(seed,index*240+120)
+  const air=synopticFor(seed,index*240+120)
   const wet=Math.min(1,.45*local+.55*air.precipitation+.3*air.storm)
   const start=index*240+20+chance(seed,index)*58
   const duration=52+wet*52+110*air.storm
@@ -621,11 +626,12 @@ function shower(seed,index) {
   return {start,duration,strength,storm:air.storm}
 }
 
-function rainfall(seed,seconds) {
+// Pass `synopticAt` as the third argument when `seconds` is calendar time.
+function rainfall(seed,seconds,synopticFor=synoptic) {
   const index=Math.floor(seconds/240)
   let rain=0,damp=0
   for(let i=index-1;i<=index;i++){
-    const {start,duration,strength}=shower(seed,i)
+    const {start,duration,strength}=shower(seed,i,synopticFor)
     const age=seconds-start
     rain+=strength*ease(age/15)*ease((duration-age)/20)
     damp=Math.max(damp,strength*ease(age/38)*ease((duration+130-age)/130))
@@ -2229,12 +2235,14 @@ function environmentAt(scene){
   const front=coastalWeather(t)
   const weather=synoptic(seed,t)
   const tau=2*Math.PI
-  const hour=(t/3600+8)%24
+  const hour=(lightOffset(t)+24)%24
   const sun=Math.cos(tau*(hour-13)/24)
   const history=traces(seed,t,scene.environmentSeconds)
-  const temp=airTemperature(seed,t,rain)
+  // Temperature, memory and ecology are state of the calendar, not of motion.
+  const tw=toWorld(t)
+  const temp=airTemperature(seed,tw,rain)
   // Seasonal environmental memory (Assignment 6A); see engine/ENVIRONMENT.md.
-  const memory=memoryAt(seed,t)
+  const memory=memoryAt(seed,tw)
   const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
   const bright=boundClimate(.63+.34*sun-.55*rain-.24*weather.cover)
   const species=(offset)=>({
@@ -2271,7 +2279,7 @@ function environmentAt(scene){
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
   // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
   // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
-  const ecology=ecologyAt(seed,t,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear)
+  const ecology=ecologyAt(seed,tw,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear)
   return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.
@@ -2289,6 +2297,40 @@ function environmentalInterest(scene,view){
     (view<2?.15*e.approach:.13*e.clearing)+
     (view===3?.09*e.oak.fruit:0)+.07*local.wind*e.bright)
 }
+// One world calendar for every system that follows world progression (10G.2).
+//
+// Physical motion (people, animals, water, wind, smoke, camera) runs on real
+// time, the `scene.seconds` clock. Daylight, seasons and weather read the
+// calendar clock, which runs at the world speed. This module maps one onto the
+// other. `observe()` installs the line for the world being drawn; with none
+// installed (tests, tools) real time and calendar time are the same.
+//
+// Calendar seconds are the legacy world seconds: 28 of the 86,400-second
+// units make a year. At the default 4x speed they pass one per real second, so
+// a 24-hour world day (21,600 calendar seconds) lasts six real hours, a
+// 28-day season seven real days and a 112-day year 28 real days.
+const speeds=[1,4,8,16,32]
+const defaultSpeed=4
+const dayLength=21600      // calendar seconds in one 24-hour world day
+const hourLength=dayLength/24
+const yearDays=112
+const identity={marks:[[0,0,1]],shift:0}
+let line=identity
+
+function setTimeline(next){line=next??identity}
+function resetTimeline(){line=identity}
+// marks: [real seconds, calendar seconds, calendar seconds per real second],
+// one per speed change, oldest first, so the past keeps the speed it had.
+function toWorld(t){
+  const {marks}=line
+  let m=marks[0]
+  for(let i=marks.length-1;i>=0;i--)if(marks[i][0]<=t){m=marks[i];break}
+  return m[1]+(t-m[0])*m[2]
+}
+const worldShift=()=>line.shift
+// Real seconds in one world hour at the current speed.
+const worldRate=()=>line.marks.at(-1)[2]
+const hourSeconds=()=>hourLength/line.marks.at(-1)[2]
 // The existing world starts at 08:00. Every evening and its following
 // morning share a date. Calendar boundaries fall in full daylight.
 const duskEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -2299,22 +2341,29 @@ function skyHash(seed,i){
   return ((k^(k>>>16))>>>0)/4294967296
 }
 // Pure lighting phase shared by planners and the painter. No clock mutation.
-function lightOffset(seconds){
-  return (seconds%14400)/600-16
-}
-function visibleNight(seconds){
-  return duskEase((5.55-Math.abs(lightOffset(seconds)))/1.61)
-}
+// A light cycle is one 24-hour world day. `...At` takes calendar seconds; the
+// plain names take physical seconds and read the installed timeline.
+const lightOffsetAt=w=>((w+worldShift())%dayLength)/hourLength-16
+const lightOffset=seconds=>lightOffsetAt(toWorld(seconds))
+const visibleNightAt=w=>duskEase((5.55-Math.abs(lightOffsetAt(w)))/1.61)
+const visibleNight=seconds=>visibleNightAt(toWorld(seconds))
+// Calendar date and hour (0-24, midnight 0) of a physical instant.
+// Real seconds since the civil day began, at the current world speed.
+const dayTime=seconds=>(((toWorld(seconds)+worldShift()+dayLength/3)%dayLength)+dayLength)%dayLength/worldRate()
+const civilDay=seconds=>Math.floor((toWorld(seconds)+worldShift()+dayLength/3)/dayLength)
+const hourOfDay=seconds=>(lightOffset(seconds)+24)%24
 function nightSky(scene){
   const {seconds:t,seed,environment:e}=scene
-  // Six light cycles per real day. Keep weather and lunar phase on world time.
-  const day=Math.floor(t/14400),h=lightOffset(t)
+  // One light cycle per world day. Light, moon and nightly events follow the
+  // calendar; the shimmer of cloud edges stays on physical time.
+  const w=toWorld(t)
+  const day=Math.floor((w+worldShift())/dayLength),h=lightOffsetAt(w)
   const random=i=>skyHash(seed^Math.imul(day+1,7117),i)
   const edge=Math.abs(h)
   const shade=duskEase((7.7-edge)/3.55)
   const amber=duskEase(1-Math.abs(edge-5.87)/1.61)
-  const night=visibleNight(t)
-  const phase=((t/86400+seed%28+4.4)%28)/28
+  const night=visibleNightAt(w)
+  const phase=((w/dayLength+seed%28+4.4)%28)/28
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
   const altitude=duskEase((5.4-Math.abs(arc))/2.4)
@@ -2362,8 +2411,10 @@ function nocturnalInterest(s,i){
 
 // Sun height from the visible light clock: 0 at the dawn and dusk edges of
 // full daylight, 1 at midday. Day spans light offsets 7.7 → 8 → -16 → -7.7.
-function sunElevation(seconds){
-  const clock=(lightOffset(seconds)-7.7+24)%24
+// `...At` takes calendar seconds, the plain name physical seconds.
+const sunElevation=seconds=>sunElevationAt(toWorld(seconds))
+function sunElevationAt(world){
+  const clock=(lightOffsetAt(world)-7.7+24)%24
   return clock<8.6?Math.sin(Math.PI*clock/8.6):0
 }
 
@@ -2419,12 +2470,11 @@ function rainbowAt(seed,t,rain,cover,shade){
 
 // Lunar halo: a bright, high moon seen through thin high cloud, usually as a
 // front approaches. At most every other night; most eligible nights pass.
-const haloDay=14400
 function haloNight(seed,day){
   return skyHash(seed^0x4a10,day)<.3
 }
 function haloAt(seed,t,sky,rain,cover){
-  const day=Math.floor(t/haloDay)
+  const day=Math.floor((toWorld(t)+worldShift())/dayLength)
   if(!haloNight(seed,day)||haloNight(seed,day-1))return 0
   const veil=weatherEase(1-Math.abs(cover-.52)/.24)
   if(!veil||!sky.night)return 0
@@ -2499,8 +2549,8 @@ const memoryHabitats=[
 // The single source of the shared air temperature (also used by
 // environmentAt): season, the 24-hour world clock, rain and slow drift.
 function airTemperature(seed,t,rain=0){
-  const {phase}=meadow(seed,t)
-  const hour=(t/3600+8)%24
+  const {phase}=meadowAt(seed,t)
+  const hour=(lightOffsetAt(t)+24)%24
   const sun=Math.cos(memoryTau*(hour-13)/24)
   return 10+11*Math.cos(memoryTau*(phase-.375))+3*sun-3*rain+1.8*Math.sin(t/13703)
 }
@@ -2513,13 +2563,13 @@ function windowInput(seed,i){
   if(memorySeed!==seed){memoryInputs.clear();memoryHours.clear();memorySeed=seed}
   let v=memoryInputs.get(i)
   if(v)return v
-  const s=shower(seed,i)
+  const s=shower(seed,i,synopticAt)
   const mid=i*memoryWindow+memoryWindow/2
-  const air=synoptic(seed,mid)
+  const air=synopticAt(seed,mid)
   const precip=s.strength*Math.max(0,s.duration-17.5)/memoryWindow
-  const light=sunElevation(mid)
+  const light=sunElevationAt(mid)
   v={precip,temp:airTemperature(seed,mid,precip),cover:air.cover,wind:air.wind*.5,
-    storm:air.storm,phase:air.phase,night:visibleNight(mid),sun:light*(1-.7*air.cover)}
+    storm:air.storm,phase:air.phase,night:visibleNightAt(mid),sun:light*(1-.7*air.cover)}
   memoryInputs.set(i,v)
   return v
 }
@@ -2754,11 +2804,48 @@ const HOUR = 3600000
 const LIMIT = 100000000000000
 const validTime = value => Number.isSafeInteger(value) && value >= 0 && value <= LIMIT
 
-const historyRates=[0,.25,1,5,30]
-const domains=['environment','architecture','civilization']
+// One authoritative speed (world seconds per real second) drives every clock.
+// Four clocks keep their own offsets, so no saved phase ever jumps:
+//   calendar      daylight, seasons and weather (legacy world seconds)
+//   environment   ecological recovery
+//   architecture  structural ageing, repairs and construction
+//   civilization  settlement history and generations
+// Calendar and environment also run while the application is closed.
+// Architecture and civilization only run while it is open: an interval longer
+// than ACTIVE_GAP is treated as time away and never replayed as history.
+const worldSpeeds=speeds
+const ACTIVE_GAP=300000
+const domains=['calendar','environment','architecture','civilization']
+const rateOf=speed=>speed/defaultSpeed
+const WORLD_VERSION=3
+// The marks tie physical time to the calendar and keep the past's own speed.
+const markOf=(world,speed)=>[world.age,world.clocks.calendar.elapsed,rateOf(speed)]
+// Legacy light cycles were 14,400 s of 24 "hours"; a world day is now 21,600 s.
+// Shift the new cycle so the hour of day does not jump when a save is migrated.
+function lightShift(seed,ms){
+  const w=ms/1000+seed%997
+  return ((((w%14400)/600)*hourLength-(w%dayLength))%dayLength+dayLength)%dayLength
+}
 function migrate(data,fresh=false){
-  const clocks=Object.fromEntries(domains.map(key=>[key,{elapsed:data.age,rate:1}]))
-  return withHistory({...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR),undefined,fresh)},fresh)
+  const calendar={elapsed:data.age,shift:fresh?0:lightShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
+  const clocks={calendar,...Object.fromEntries(domains.slice(1).map(key=>[key,{elapsed:data.age}]))}
+  return withHistory({...data,version:WORLD_VERSION,speed:defaultSpeed,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR),undefined,fresh)},fresh)
+}
+// A version 2 save had three clocks with their own rates. Their elapsed values
+// are kept; the calendar starts where the old real-time clock stood, so seasons,
+// weather and the lunar phase are unchanged. History that was owed but never
+// simulated is not replayed: those clocks go back to what had been resolved.
+function toV3(data){
+  const c=structuredClone(data.clocks),h=c.civilization.history
+  if(h?.pending?.length){
+    const owedCiv=h.pending.reduce((a,p)=>a+p[0],0),owedArch=h.pending.reduce((a,p)=>a+p[1],0)
+    c.civilization.elapsed=Math.max(0,c.civilization.elapsed-owedCiv)
+    c.architecture.elapsed=Math.max(0,c.architecture.elapsed-owedArch)
+    h.pending=[]
+  }
+  for(const k of Object.keys(c))delete c[k].rate
+  c.calendar={elapsed:data.age,shift:lightShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
+  return {...data,version:WORLD_VERSION,speed:defaultSpeed,clocks:{calendar:c.calendar,environment:c.environment,architecture:c.architecture,civilization:c.civilization}}
 }
 // Settlement history lives with the civilization clock, so a world saved by
 // 9A (which has no history) starts one at its current civilization time.
@@ -2776,10 +2863,14 @@ function withHistory(world,fresh=false){
   }
   return {...world,clocks:{...world.clocks,civilization:{...c,history:createSettlements(world.seed,c.elapsed,!fresh)}}}
 }
-function changeRate(world,now,key,rate){
-  if(!domains.includes(key)||!historyRates.includes(rate))throw RangeError('Invalid history rate')
-  const next=advance(world,now)
-  return {...next,clocks:{...next.clocks,[key]:{...next.clocks[key],rate}}}
+// Change the world speed. The clocks are first brought to `now`, then the
+// calendar gets a new mark, so nothing already shown moves.
+function setSpeed(world,now,speed){
+  if(!speeds.includes(speed))throw RangeError('Invalid world speed')
+  const next=progress(world,now)
+  if(next.speed===speed)return next
+  const calendar={...next.clocks.calendar,marks:[...next.clocks.calendar.marks,markOf(next,speed)].slice(-12)}
+  return {...next,speed,clocks:{...next.clocks,calendar}}
 }
 
 function createWorld(now, seed) {
@@ -2788,10 +2879,20 @@ function createWorld(now, seed) {
   return migrate({seed,age:0,through:now},true)
 }
 
+// Move to `now` treating the whole interval as time the application was open.
+// Tools, previews and tests use this; the application uses `progress`.
 function advance(world, now, trace) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
   if (now <= world.through) return world
-  return advanceBy(world, now, trace, catchUp)
+  return advanceBy(world, now, trace, catchUp, true)
+}
+
+// The application's clock. A gap longer than ACTIVE_GAP is time away: the
+// calendar and environment follow it, civilization and architecture do not.
+function progress(world, now, trace) {
+  if (!validTime(now)) throw new RangeError('Invalid clock')
+  if (now <= world.through) return world
+  return advanceBy(world, now, trace, catchUp, now-world.through<=ACTIVE_GAP)
 }
 
 // Settlement history still owed after a long absence. Until it is resolved the
@@ -2804,23 +2905,23 @@ function owed(world) {
 // whole absence in small steps would, never a different or summarized one.
 function settle(world, steps = catchUp) {
   if (!owed(world)) return world
-  return advanceBy(world, world.through, undefined, steps)
+  return advanceBy(world, world.through, undefined, steps, true)
 }
 
-function advanceBy(world, now, trace, allowance) {
-  world=withHistory(world.clocks?world:migrate(world))
+function advanceBy(world, now, trace, allowance, active) {
+  world=withHistory(world.clocks?world.version===WORLD_VERSION?world:toV3(world):migrate(world))
   const dt=now-world.through
   const clocks={...world.clocks}
+  const k=rateOf(world.speed)
   for(const key of domains){
-    const c=clocks[key]
-    if(c.rate)clocks[key]={...c,elapsed:c.elapsed+dt*c.rate}
+    if(active||key==='calendar'||key==='environment')clocks[key]={...clocks[key],elapsed:clocks[key].elapsed+dt*k}
   }
   const {seed}=world
   // Settlement history is resolved in order, a bounded amount per call. What is
   // still owed is kept as segments of [civilization ms, architecture ms], so a
   // long absence is replayed over later frames with nothing skipped or reset.
   // Structures advance only as far as the settlement history has been resolved.
-  const rc=world.clocks.civilization.rate,ra=world.clocks.architecture.rate
+  const rc=active?k:0,ra=active?k:0
   let state=world.clocks.civilization.history,structures=world.structures
   const queue=state.pending.map(p=>[...p]),add=[dt*rc,dt*ra]
   if(add[0]||add[1]){
@@ -2858,6 +2959,12 @@ function advanceBy(world, now, trace, allowance) {
 // Camera-independent snapshot. Legacy study fixtures can still supply age only.
 function observe(world) {
   const {seed,age} = world
+  // Daylight, seasons and weather read the calendar; motion reads `seconds`.
+  const calendar=world.clocks?.calendar
+  if(calendar){
+    const off=seed%997
+    setTimeline({marks:calendar.marks.map(([a,c,k])=>[a/1000+off,c/1000+off,k]),shift:calendar.shift})
+  }else resetTimeline()
   const seconds=age / 1000 + seed % 997
   const environmentSeconds=(world.clocks?.environment.elapsed??age)/1000+seed%997
   const architectureSeconds=(world.clocks?.architecture.elapsed??age)/1000+seed%997
@@ -2893,18 +3000,25 @@ function recover(primary, backup) {
     if (typeof raw !== 'string') continue
     let data
     try { data = JSON.parse(raw) } catch { continue }
-    if (Number.isInteger(data?.version) && (data.version > 2 || data.structures?.version>1))
+    if (Number.isInteger(data?.version) && (data.version > WORLD_VERSION || data.structures?.version>1))
       return {status:'newer'}
-    if (![1,2].includes(data?.version) || !validTime(data.age) || !validTime(data.through)
+    if (![1,2,WORLD_VERSION].includes(data?.version) || !validTime(data.age) || !validTime(data.through)
         || data.age > data.through) continue
     try {
       if(!Number.isInteger(data.seed)||data.seed<0||data.seed>0xffffffff)continue
       if(data.version===1)return {status,world:migrate(data)}
-      if(!domains.every(key=>{
+      const old=data.version===2
+      const legacyRates=[0,.25,1,5,30]
+      if(!domains.slice(old?1:0).every(key=>{
         const c=data.clocks?.[key]
-        return historyRates.includes(c?.rate)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age
+        return Number.isFinite(c?.elapsed)&&c.elapsed>=0&&c.elapsed<=30*data.age&&(!old||legacyRates.includes(c.rate))
       })||(data.clocks.civilization.history&&!validSettlements(data.clocks.civilization.history,data.seed))||
         !validStructures(data.structures,Math.floor((data.clocks.architecture.elapsed-(data.clocks.civilization.history?.pending?.reduce((a,p)=>a+p[1],0)??0)+.5)/HOUR)))continue
+      if(old)return {status,world:withHistory(toV3(data))}
+      const cal=data.clocks.calendar
+      if(!speeds.includes(data.speed)||!(Number.isFinite(cal.shift)&&cal.shift>=0&&cal.shift<dayLength)||
+        !Array.isArray(cal.marks)||cal.marks.length<1||cal.marks.length>12||
+        !cal.marks.every(m=>Array.isArray(m)&&m.length===3&&m.every(Number.isFinite)&&m[2]>0&&m[0]>=0&&m[0]<=data.age))continue
       return {status,world:withHistory(data)}
     } catch { continue }
   }
@@ -2941,15 +3055,18 @@ function checkpoint(db,now,setting,intervention) {
       }
       if(!result.world) return
       const previous=JSON.stringify(result.world)
-      result.world=setting?changeRate(result.world,now,setting.key,setting.rate):advance(result.world,now)
+      result.world=setting?setSpeed(result.world,now,setting.speed):progress(result.world,now)
       // Owed history is resolved before the save, so a stored world is never
       // behind its own clock and no stale structure is ever shown after a load.
       while(owed(result.world))result.world=settle(result.world)
       if(intervention)result.world=intervene(result.world,intervention.id,intervention.action)
-      // The last save written before the shared-realm format is kept once, so a
-      // rollback is a key swap. Nothing else ever overwrites it.
-      if(typeof primary.result==='string'&&!primary.result.includes('"realms"'))history.get('premigration').onsuccess=e=>{
-        if(e.target.result===undefined)history.put(primary.result,'premigration')
+      // Last saves written before the shared-realm format and before the unified
+      // clock are kept once each, so a rollback is a key swap. Nothing else
+      // ever overwrites them.
+      if(typeof primary.result==='string'){
+        const keep=(key,test)=>{if(test)history.get(key).onsuccess=e=>{if(e.target.result===undefined)history.put(primary.result,key)}}
+        keep('premigration',!primary.result.includes('"realms"'))
+        keep('premigration-2',primary.result.includes('"realms"')&&!primary.result.includes('"speed"'))
       }
       if(result.status!=='recovered') history.put(previous,'backup')
       history.put(JSON.stringify(result.world),'current')
@@ -8344,7 +8461,7 @@ function successionAt(seed,t,view){
     const when=i*43200+240*Math.floor(178*groundNoise(seed,i))+99
     if(when<birth || when>=t)continue
     const age=(t-when)/successionDay
-    const rain=rainfall(seed,when).rain
+    const rain=rainfall(seed,when,synopticAt).rain
     const force=coastalWeather(when).gust(552)*rain
     const {phase}=meadow(seed,when)
     const fall=settleOver(1-Math.abs(phase-.707)/.132)
@@ -12295,7 +12412,7 @@ function party(spec,path,length,entry,s,t){
 const rclamp=x=>Math.min(1,Math.max(0,x))
 const rease=x=>{const u=rclamp(x);return u*u*(3-2*u)}
 const lengthTo=(pts,i)=>{let n=0;for(let k=1;k<=i;k++)n+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);return n}
-const dayOf=seconds=>Math.floor((seconds+4800)/14400)
+const dayOf=civilDay
 
 // Presence from life and policy: ordinary activity falls with unrest and decline.
 const ordinary=(life,policy)=>life?life.residents*(1-.5*life.unrest):policy.density
@@ -12307,7 +12424,7 @@ function routine(spec,entry,s,hour,stress,life,policy){
   if(skyHash(s.seed^entry.salt,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
   const [h0,h1]=spec.start
   const begin=h0+(h1-h0)*skyHash(s.seed^(spec.key??entry.salt),day*3+2)
-  const t=(hour-begin)*600-(spec.lag??0)
+  const t=(hour-begin)*hourSeconds()-(spec.lag??0)
   if(t<0)return
   const pts=spec.path,stays=(spec.stays??[]).slice().sort((a,b)=>a.at-b.at)
   const full=lengthTo(pts,pts.length-1),legSecs=full/spec.speed
@@ -12839,7 +12956,7 @@ function journey({p,path,salt},s,hour){
   const dice=i=>skyHash(s.seed^salt,visit*7+i)
   const pause=p.routine==='play'?0:5+dice(1)*12,stop=travel*(.38+.28*dice(2))
   if(t>=travel+pause || dice(3)>(p.routine==='occasional'?(s.roof?.035:.11):.88))return
-  const departure=hour-t/600
+  const departure=hour-t/hourSeconds()
   const reverse=departure>16 || (departure>10 && dice(4)<.5)
   const resting=t>=stop && t<stop+pause
   // Slow into the pause and recover stride without changing journey time.
@@ -12868,26 +12985,29 @@ function journey({p,path,salt},s,hour){
 // World seconds already include the seed offset. Anchor each date at visible
 // midnight and use the same season as the meadow, including after reload.
 function calendar(s,phase){
-  const day=Math.floor((s.seconds+4800)/14400)
-  const t=s.seconds+4800-day*14400
+  // Slots are world hours, so the schedule follows the world clock; the
+  // performances themselves last real seconds.
+  const H=hourSeconds()
+  const day=civilDay(s.seconds)
+  const t=dayTime(s.seconds)
   const date=day+s.seed
-  const market=date%3===0 && phase<.75 && t>=5100 && t<8700
+  const market=date%3===0 && phase<.75 && t>=8.5*H && t<14.5*H
   const fair=date%4===1 && phase<.75
-  const slot=Math.floor((t-5700)/600)
-  const elapsed=t-5700-600*slot
+  const slot=Math.floor((t-9.5*H)/H)
+  const elapsed=t-9.5*H-H*slot
   const program=['procession','music','joust','dance','joust','celebration','music']
   const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
   const duration=kind==='joust'?52:120
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
-  const next=elapsed>490
+  const next=elapsed>H-110
   const booking=slot+Number(next)
   const scheduled=fair?program[booking]:null
-  const age=next?elapsed-600:elapsed
+  const age=next?elapsed-H:elapsed
   const length=scheduled==='joust'?52:120
   const audience=scheduled && scheduled!=='procession' && age<length+95?
     {kind:scheduled,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
       fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
-  return {day,audience,market:market?stage(t-5100,3600):null,
+  return {day,audience,market:market?stage(t-8.5*H,6*H):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}
 }
 
@@ -13203,10 +13323,10 @@ function climate(seed,hour){
   const cycles=Math.floor(hour/year),tail=hour%year
   while(sums.length<=(cycles?year:tail)){
     const t=seed%997+(sums.length-.5)*3600
-    const {rain,damp}=rainfall(seed,t),w=synoptic(seed,t)
+    const {rain,damp}=rainfall(seed,t,synopticAt),w=synopticAt(seed,t)
     const temp=airTemperature(seed,t,rain)
     const thaw=Number(temp>0&&airTemperature(seed,t-3600)<=0)
-    const samples=[damp+w.moisture,rain,thaw,sunElevation(t)*(1-w.cover),w.wind,w.storm,
+    const samples=[damp+w.moisture,rain,thaw,sunElevationAt(t)*(1-w.cover),w.wind,w.storm,
       Math.min(1,Math.max(0,temp)/15)*(.25+damp)]
     sums.push(samples.map((n,i)=>sums.at(-1)[i]+Math.round(100*Math.max(0,n))))
   }
@@ -13443,9 +13563,22 @@ function settlementFor(view){
   return district?owner[district]:undefined
 }
 
-// Pacing in civilization days; raids are minutes. Approximate, not deadlines.
-const pacing={prosperity:[30,90],unrest:[3,10],raid:[10/1440,30/1440],fall:[3,14],abandonment:[14,45],
-  rediscovery:[3,10],return:[7,21],restoration:[14,45],renaissance:[30,90]}
+// Pacing in civilization days (86,400,000 civilization ms: 24 real hours, or
+// four world days, at the default 4x speed); raids are minutes. A whole cycle
+// through every era is about 30 days of open running at the default speed, with
+// the middle of each range summing to roughly that. Approximate, not deadlines.
+const pacing={prosperity:[6,10],unrest:[1.5,3],raid:[10/1440,30/1440],fall:[.75,2],abandonment:[2,4],
+  rediscovery:[.75,1.5],return:[1.5,2.5],restoration:[2.5,4.5],renaissance:[3.5,6]}
+const PACE=2     // realms saved with an older pacing are rescaled once
+// The health model and the daily chances were tuned for a cycle of about 200
+// days. One step now stands for TEMPO of those days, so a settlement recovers,
+// strains and decides at the pace of the shorter eras above.
+const TEMPO=6       // confined to this module: settlement health and decision odds only
+const through=p=>1-Math.pow(1-p,TEMPO)     // chance of at least one event in a step
+// Every age ends. Counted from the settlers' return (or the founding), the
+// realm's good fortune holds out for a bounded, seeded number of days, after
+// which prosperity gives way, unrest turns to the raid and the raid succeeds.
+const fate=(seed,id,gen,at,first)=>at+Math.round((first?8+6*roll(seed,id,'fate0'):14+8*roll(seed,id,'fate',gen,at))*DAY)
 const fields=['population','prosperity','food','trade','stability','maintenance','security','habitation']
 const capacity={prosperity:1,unrest:.9,raid:.8,fall:0,abandonment:0,rediscovery:.08,return:.6,restoration:.85,renaissance:1}
 // 9D enables the whole lifecycle. Tests may switch it off to examine decline alone.
@@ -13489,6 +13622,7 @@ function enter(seed,id,u,era,at,cause,log,extra){
     else{t.repelled++;mark(u,'raid',at,0)}
   }
   if(era==='raid')t.raids++
+  if(era==='return')u.fateAt=fate(seed,id,u.generation+(extra?.generation?1:0),at)
   if(era==='fall'){t.collapses++;mark(u,'collapse',at,from==='raid'?1:0)}
   if(era==='abandonment'){t.abandonments++;if(from!=='fall')mark(u,'abandonment',at)}
   if(era==='rediscovery'&&from==='abandonment'){t.rediscoveries++;mark(u,'rediscovery',at)}
@@ -13516,7 +13650,7 @@ function createSettlements(seed,cursor,legacy=false){
   }
   return {version:2,cursor,skipped:0,pending:[],units,realms:Object.fromEntries(Object.keys(realms).map(k=>[k,newRealm(k)]))}
 }
-const newRealm=k=>({authority:realms[k].authority,members:Object.keys(settlements).filter(id=>realmOf(id)===k),legacy:[]})
+const newRealm=k=>({pace:PACE,authority:realms[k].authority,members:Object.keys(settlements).filter(id=>realmOf(id)===k),legacy:[]})
 // Authorities first, so members can follow what they decided in the same step.
 function orderedIds(){
   const lead=new Set(Object.values(realms).map(x=>x.authority))
@@ -13534,6 +13668,7 @@ function unifyRealms(state){
   s.realms={}
   for(const k of Object.keys(realms)){
     const r=newRealm(k)
+    delete r.pace          // histories from before 10G.2 are rescaled to the new pacing
     // The designated authority when valid, else the first sound member.
     const pick=[r.authority,...realms[k].fallback].find(id=>sound(s.units[id]))
     if(pick)r.authority=pick
@@ -13557,45 +13692,48 @@ function unifyRealms(state){
 
 // Influences shared by every settlement. Each is stepwise and seeded.
 function regional(seed,day){
+  day*=TEMPO
   const f=(k,n)=>roll(seed,'region',k,Math.floor(day/n))
   return {harvest:.3+.7*f('harvest',28),market:.25+.75*f('market',14),contact:f('contact',7),threat:f('threat',21)**2}
 }
 
 function tick(seed,id,u,day,r){
   const era=u.era,p=policies[era],x=u.health,o=p.occupied
-  const n=k=>roll(seed,id,'n',u.generation,day,k)*2-1
-  const rate=era==='fall'?.3:.05
-  x.population=clamp(x.population+rate*(capacity[era]*(.5+.5*x.habitation)*(.35+.65*x.food)-x.population))
+  const n=k=>(roll(seed,id,'n',u.generation,day,k)*2-1)*Math.sqrt(TEMPO)
+  const by=k=>through(k)       // a per-step share of what the old model moved per day
+  // An empty ground in a prosperous realm refills at its own slow, visible pace
+  const rate=era==='fall'?.3:era==='prosperity'?.05/TEMPO:.05
+  x.population=clamp(x.population+by(rate)*(capacity[era]*(.5+.5*x.habitation)*(.35+.65*x.food)-x.population))
   const food=clamp(.2+.6*r.harvest+.2*x.maintenance-.25*Math.max(0,x.population-.8))
-  x.food=clamp(x.food+.1*((o?food:.3)-x.food)+.03*n('food'))
-  x.trade=clamp(x.trade+.08*((o&&p.trade?.15+.5*r.market+.35*x.security:0)-x.trade))
+  x.food=clamp(x.food+by(.1)*((o?food:.3)-x.food)+.03*n('food'))
+  x.trade=clamp(x.trade+by(.08)*((o&&p.trade?.15+.5*r.market+.35*x.security:0)-x.trade))
   const calm=.25+.3*x.food+.2*x.trade+.15*x.prosperity+.1*x.security-.15*r.threat
-  x.stability=clamp(x.stability+.07*((o?calm:.4)-x.stability)+(era==='unrest'?.06:.03)*n('stability'))
-  x.maintenance=clamp(x.maintenance+.08*((o&&p.maintenance?(.4+.6*x.prosperity)*p.resources:0)-x.maintenance))
-  x.security=clamp(x.security+.06*((o?.3+.35*x.maintenance+.25*x.stability+.1*x.population-.2*r.threat:.05)-x.security))
-  x.prosperity=clamp(x.prosperity+.05*((o?(x.food+x.trade+x.stability+x.maintenance)/4:0)-x.prosperity))
+  x.stability=clamp(x.stability+by(.07)*((o?calm:.4)-x.stability)+(era==='unrest'?.06:.03)*n('stability'))
+  x.maintenance=clamp(x.maintenance+by(era==='prosperity'?.08/TEMPO:.08)*((o&&p.maintenance?(.4+.6*x.prosperity)*p.resources:0)-x.maintenance))
+  x.security=clamp(x.security+by(.06)*((o?.3+.35*x.maintenance+.25*x.stability+.1*x.population-.2*r.threat:.05)-x.security))
+  x.prosperity=clamp(x.prosperity+by(.05)*((o?(x.food+x.trade+x.stability+x.maintenance)/4:0)-x.prosperity))
   const repair=era==='restoration'?.012:o&&x.maintenance>.3?.004*(.5+x.maintenance):o?-.002:-.003
-  x.habitation=clamp(x.habitation+repair,.3,1)
+  x.habitation=clamp(x.habitation+repair*(era==='restoration'||era==='return'?TEMPO:1),.3,1)
 }
 
 // A settlement that is mending can slip back into unrest. Its history,
 // generation and completed repairs stay; only the era changes.
 function setback(seed,id,u,x,r,u1,at,log){
   const strain=1-(.35*x.stability+.25*x.food+.2*x.trade+.2*x.security)
-  if(u1>=clamp((strain-.35)*.4,0,.3)+.03*r.threat*.5)return false
+  if(u1>=through(clamp((strain-.35)*.4,0,.3)+.03*r.threat*.5))return false
   x.stability=Math.min(x.stability,.5)
   enter(seed,id,u,'unrest',at,'a setback',log)
   return true
 }
 function decide(seed,id,u,day,at,r,log){
-  const x=u.health,due=at>=u.until
+  const x=u.health,due=at>=u.until,fated=at>=(u.fateAt??Infinity)
   const u1=roll(seed,id,'x',u.generation,day,u.era)
   switch(u.era){
     case 'prosperity':{
       const strain=1-(.35*x.stability+.25*x.food+.2*x.trade+.2*x.security)
       if(due||x.stability<.3){
         const risk=clamp((strain-.35)*.4,0,.3)+.03*r.threat+.0006
-        if(u1<risk){
+        if(u1<through(risk)||fated&&due){
           x.stability=Math.min(x.stability,.5)
           enter(seed,id,u,'unrest',at,x.food<.5?'food shortage':x.trade<.4?'failing trade':'discontent',log)
         }
@@ -13604,10 +13742,10 @@ function decide(seed,id,u,day,at,r,log){
     }
     case 'unrest':
       if(!due)break
-      if(u1<clamp(x.stability*.8+x.security*.2-.3)){
+      if(!fated&&u1<through(clamp(x.stability*.8+x.security*.2-.3))){
         x.stability=Math.max(x.stability,.6)
         enter(seed,id,u,'prosperity',at,'order restored',log)
-      }else if(roll(seed,id,'r',u.generation,day)<clamp((.55-x.stability)+(.5-x.security)*.6+r.threat*.4,0,.5)*.5){
+      }else if(fated||roll(seed,id,'r',u.generation,day)<through(clamp((.55-x.stability)+(.5-x.security)*.6+r.threat*.4,0,.5)*.5)){
         enter(seed,id,u,'raid',at,'the Great Raid',log)
       }
       break
@@ -13615,7 +13753,7 @@ function decide(seed,id,u,day,at,r,log){
       if(!due)break
       const strength=.35+.5*r.threat+.25*roll(seed,id,'strength',u.generation,at)
       const defence=x.security*(.6+.4*x.maintenance)*(.5+.5*x.population)+.3
-      if(defence>strength){
+      if(defence>strength&&!fated){
         x.stability*=.85
         x.security=clamp(x.security+.1)
         enter(seed,id,u,'prosperity',at,'raid repelled',log,{damage:.35})
@@ -13630,7 +13768,7 @@ function decide(seed,id,u,day,at,r,log){
       if(x.population<.05||due&&x.population<.15)enter(seed,id,u,'abandonment',at,'last residents left',log)
       break
     case 'abandonment':
-      if(due&&u1<.01+.08*r.contact*(.4+.6*x.habitation))enter(seed,id,u,'rediscovery',at,'travellers found the ruins',log)
+      if(due&&(u1<through(.01+.08*r.contact*(.4+.6*x.habitation))||at>=u.until+2*DAY))enter(seed,id,u,'rediscovery',at,'travellers found the ruins',log)
       break
     case 'rediscovery':
       if(!due||u1>=.5)break
@@ -13638,11 +13776,11 @@ function decide(seed,id,u,day,at,r,log){
       else enter(seed,id,u,'abandonment',at,'travellers moved on',log)
       break
     case 'return':
-      if(x.food<.35&&u1<.03){
+      if(x.food<.35&&u1<through(.03)){
         enter(seed,id,u,'abandonment',at,'settlers gave up',log)
         break
       }
-      if(lifecycle.resettlement&&due&&x.population>=.3&&x.food>=.4)enter(seed,id,u,'restoration',at,'rebuilding began',log)
+      if(lifecycle.resettlement&&due&&(x.population>=.3&&x.food>=.4||at>=u.until+2*DAY))enter(seed,id,u,'restoration',at,'rebuilding began',log)
       break
     case 'restoration':
       if(setback(seed,id,u,x,r,u1,at,log))break
@@ -13650,7 +13788,7 @@ function decide(seed,id,u,day,at,r,log){
       break
     case 'renaissance':
       if(setback(seed,id,u,x,r,u1,at,log))break
-      if(due&&u1<.15){
+      if(due&&(u1<through(.15)||at>=u.until+3*DAY)){
         u.cycles++
         enter(seed,id,u,'prosperity',at,'a settled age',log)
       }
@@ -13740,6 +13878,15 @@ function stepSettlements(seed,state,target,cap=MAX_STEPS){
   if(target<=state.cursor)return {state,log,steps:0}
   const s=structuredClone(state)
   for(const [id,u] of Object.entries(s.units))complete(u)
+  for(const [k,realm] of Object.entries(s.realms)){
+    const lead=s.units[realm.authority]
+    lead.fateAt??=fate(seed,realm.authority,lead.generation,s.cursor,true)
+    if(realm.pace!==PACE){
+      realm.pace=PACE
+      lead.until=Math.min(lead.until,Math.max(lead.since,s.cursor)+span(seed,realm.authority,lead,lead.era,s.cursor))
+      for(const id of realm.members)s.units[id].until=lead.until
+    }
+  }
   let n=0
   for(;s.cursor<target&&n<cap;n++){
     let end=Math.min(target,(Math.floor(s.cursor/DAY)+1)*DAY)
@@ -13782,6 +13929,7 @@ function validSettlements(s,seed){
       (u.annals===undefined||Array.isArray(u.annals)&&u.annals.length>=1&&u.annals.length<=ANNALS+1&&u.annals.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&finite(a[1])))&&
       (u.ruins===undefined||Array.isArray(u.ruins)&&u.ruins.every(k=>members[id].includes(k)))&&
       (u.tally===undefined||Object.keys(blank).every(k=>Number.isSafeInteger(u.tally[k])&&u.tally[k]>=0))&&
+      (u.fateAt===undefined||finite(u.fateAt))&&
       ['occupancy','progress','upkeep'].every(k=>u[k]===undefined||u[k]>=0&&u[k]<=1)&&
       fields.every(k=>u.health?.[k]>=0&&u.health[k]<=1)
   })
@@ -13937,7 +14085,7 @@ function chronicle(state,id){
 function previewSession(world,days,advanceWorld,slice=60){
   if(!Number.isInteger(days)||days<1||days>3650)throw RangeError('Invalid preview span')
   let copy=structuredClone(world),done=0
-  for(const key of ['architecture','civilization'])copy.clocks[key].rate=1
+  copy.speed=4         // a preview counts civilization days, whatever the world speed
   const log=[],start=copy.clocks.civilization.elapsed,begin=copy.through
   return {
     get done(){return done>=days},
@@ -15152,17 +15300,15 @@ function enableControls(){
     byId('capture').lastChild.textContent='Capture pending'
     scheduleHide()
   }
-  for(const key of ['environment','architecture']){
-    const control=byId(key)
-    historyRates.forEach((rate,i)=>{
-      const label=['Frozen','Generational','Natural','Accelerated','Rapid'][i]
-      control.add(new Option(label+' · '+rate+'×',rate))
-    })
-    control.value=world.clocks[key].rate
+  {
+    // One world speed governs the whole world; animation never follows it.
+    const control=byId('speed')
+    worldSpeeds.forEach(speed=>control.add(new Option(speed+'×',speed)))
+    control.value=world.speed
     control.onchange=async()=>{
-      const rate=Number(control.value)
-      if(db)await save({key,rate})
-      if(!db)world=changeRate(world,Date.now(),key,rate)
+      const speed=Number(control.value)
+      if(db)await save({speed})
+      if(!db)world=setSpeed(world,Date.now(),speed)
       reveal()
     }
   }
@@ -15259,7 +15405,7 @@ async function save(setting){
       db=null
     } else {
       world=result.world
-      for(const key of ['environment','architecture'])byId(key).value=world.clocks[key].rate
+      byId('speed').value=world.speed
       if(result.status==='recovered') storage='Recovered from backup'
       else if(!storage) storage='Saved on this device'
     }
@@ -15290,7 +15436,7 @@ async function start(){
   function tick(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
-    const current=advance(world,Date.now())
+    const current=progress(world,Date.now())
     // After a long absence the structures lag the era. Resolve what is owed and
     // keep the last picture meanwhile, so a stale state is never painted.
     if(owed(current)){

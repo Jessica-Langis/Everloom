@@ -17,7 +17,7 @@ function sample(id,t,extra={}){
 for(const id of ['grove','spring','ocean','sanctuary','other'])
   assert.deepEqual(sample(id,42),[])
 for(const id of ['kingdom','overview','coast','homestead']){
-  assert.deepEqual(sample(id,9600),[])
+  assert.deepEqual(sample(id,14400),[])
   assert.deepEqual(sample(id,40,{storm:1}),[])
   assert.deepEqual(sample(id,40,{rain:1}),[])
   const seen=new Set()
@@ -44,7 +44,10 @@ for(const [phase,expected] of [[.1,'sow'],[.35,'hoe'],[.65,'reap'],[.9,null]]){
 }
 import {calendar,budgets} from './population.mjs'
 const fair={seed:45,plants:[{phase:.3}]}
-const at=t=>sample('tournament',2100+t,fair)
+// Fair slots are world hours (900 s at 4x). Times below are written against the
+// original 600 s slots and mapped onto the same slot and offset.
+const slotted=s=>{const k=Math.floor((s-900)/600);const e=s-900-600*k;return 1350+900*k+(e>490?e+300:e)}
+const at=t=>sample('tournament',slotted(2100+t),fair)
 for(let t=3;t<50;t+=.25){
   const actors=at(t)
   assert.ok(actors.length<=budgets.tournament)
@@ -61,10 +64,10 @@ assert.ok(at(35).some(a=>a.activity==='return'))
 assert.ok(!at(60).some(a=>a.person.occupation==='knight'))
 assert.ok(at(60).some(a=>a.person.occupation==='spectator'))
 assert.deepEqual(at(16).map(a=>a.person.id),[...new Set(at(16).map(a=>a.person.id))])
-assert.equal(calendar({...fair,seconds:2116},.9).kind,null)
-assert.ok(sample('kingdom',924,fair).some(a=>a.activity==='procession'))
-assert.ok(sample('tournament',2720,fair).some(a=>a.animation==='dance'))
-assert.ok(sample('kingdom',500,fair).some(a=>a.activity==='active'))
+assert.equal(calendar({...fair,seconds:slotted(2116)},.9).kind,null)
+assert.ok(sample('kingdom',slotted(924),fair).some(a=>a.activity==='procession'))
+assert.ok(sample('tournament',slotted(2720),fair).some(a=>a.animation==='dance'))
+assert.ok(sample('kingdom',slotted(500),fair).some(a=>a.activity==='active'))
 
 // Aliases project the same encounter, including its stride and position.
 // Separate paintings cannot spend the same identifier twice.
@@ -79,7 +82,7 @@ for(const t of [0,25,45,109,210,570,1300,2116,2350,4300,5450]){
   assert.equal(new Set(ids).size,ids.length)
 }
 for(const id of ['ancientSpring','sunkenSanctuary','grove']){
-  assert.deepEqual(sample(id,2116,fair),[])
+  assert.deepEqual(sample(id,slotted(2116),fair),[])
 }
 for(const t of [2115,2116,2117]){
   const clips=[]
@@ -90,7 +93,7 @@ for(const t of [2115,2116,2117]){
     clip(mask){if(mask)clips.push(mask)},drawImage(){},globalAlpha:1}
   globalThis.Path2D=class {moveTo(){} lineTo(){} closePath(){}}
   const {paintPeople}=await import('./population.mjs')
-  paintPeople(fake,{people:{}}, {id:'tournament'}, {...scene,...fair,seconds:t})
+  paintPeople(fake,{people:{}}, {id:'tournament'}, {...scene,...fair,seconds:slotted(t)})
   assert.equal(clips.length,2)
   assert.equal(clips[0],clips[1])
   delete globalThis.Path2D
@@ -104,7 +107,7 @@ import {attendance,capacity,benches} from './grandstand.mjs'
 import {populationContext} from './population.mjs'
 const arena={id:'tournament'}
 function seats(seconds,rain=0,phase=.3){
-  const s={...scene,...fair,seconds,rain,plants:[{phase}]}
+  const s={...scene,...fair,seconds:slotted(seconds),rain,plants:[{phase}]}
   const ctx=populationContext(arena,s)
   return ctx?attendance(s,ctx):0
 }
@@ -118,9 +121,13 @@ for(const t of [2116,3316])for(const wet of [0,.2,.4]){
   const ratio=seats(t,wet)/capacity
   assert.ok(ratio>=.6&&ratio<=.9)
 }
-assert.equal(seats(9600),0)
+{ // deep night, no fair is on and nobody is seated (unmapped world seconds)
+  const night={...scene,...fair,seconds:14400,rain:0,plants:[{phase:.3}]}
+  const ctx=populationContext(arena,night)
+  assert.equal(ctx?attendance(night,ctx):0,0)
+}
 assert.equal(seats(2116,1),0)
-const abandoned={...populationContext(arena,{...fair,seconds:2116}),policy:civilization('homestead')}
+const abandoned={...populationContext(arena,{...fair,seconds:slotted(2116)}),policy:civilization('homestead')}
 assert.equal(attendance(fair,abandoned),0)
 assert.deepEqual(inhabitants(arena,fair,0,800,abandoned),[])
 for(const [y] of benches)assert.ok(y*450/941<282)

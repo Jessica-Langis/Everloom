@@ -1,4 +1,5 @@
-import {lightOffset,skyHash} from './night.mjs'
+import {lightOffsetAt,skyHash} from './night.mjs'
+import {toWorld,worldShift,dayLength} from './timeline.mjs'
 import {shower} from './rainfall.mjs'
 import {synoptic,weatherEase} from './weather.mjs'
 
@@ -10,8 +11,10 @@ import {synoptic,weatherEase} from './weather.mjs'
 
 // Sun height from the visible light clock: 0 at the dawn and dusk edges of
 // full daylight, 1 at midday. Day spans light offsets 7.7 → 8 → -16 → -7.7.
-export function sunElevation(seconds){
-  const clock=(lightOffset(seconds)-7.7+24)%24
+// `...At` takes calendar seconds, the plain name physical seconds.
+export const sunElevation=seconds=>sunElevationAt(toWorld(seconds))
+export function sunElevationAt(world){
+  const clock=(lightOffsetAt(world)-7.7+24)%24
   return clock<8.6?Math.sin(Math.PI*clock/8.6):0
 }
 
@@ -67,12 +70,11 @@ export function rainbowAt(seed,t,rain,cover,shade){
 
 // Lunar halo: a bright, high moon seen through thin high cloud, usually as a
 // front approaches. At most every other night; most eligible nights pass.
-const haloDay=14400
 function haloNight(seed,day){
   return skyHash(seed^0x4a10,day)<.3
 }
 export function haloAt(seed,t,sky,rain,cover){
-  const day=Math.floor(t/haloDay)
+  const day=Math.floor((toWorld(t)+worldShift())/dayLength)
   if(!haloNight(seed,day)||haloNight(seed,day-1))return 0
   const veil=weatherEase(1-Math.abs(cover-.52)/.24)
   if(!veil||!sky.night)return 0

@@ -1,5 +1,6 @@
 import {paintBanksAt,usableGallery} from './grandstand.mjs'
-import {skyHash,lightOffset} from "./night.mjs"
+import {skyHash,lightOffset,civilDay,dayTime} from "./night.mjs"
+import {hourSeconds} from "./timeline.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth} from "./animation.mjs"
@@ -195,7 +196,7 @@ function journey({p,path,salt},s,hour){
   const dice=i=>skyHash(s.seed^salt,visit*7+i)
   const pause=p.routine==='play'?0:5+dice(1)*12,stop=travel*(.38+.28*dice(2))
   if(t>=travel+pause || dice(3)>(p.routine==='occasional'?(s.roof?.035:.11):.88))return
-  const departure=hour-t/600
+  const departure=hour-t/hourSeconds()
   const reverse=departure>16 || (departure>10 && dice(4)<.5)
   const resting=t>=stop && t<stop+pause
   // Slow into the pause and recover stride without changing journey time.
@@ -224,26 +225,29 @@ function journey({p,path,salt},s,hour){
 // World seconds already include the seed offset. Anchor each date at visible
 // midnight and use the same season as the meadow, including after reload.
 export function calendar(s,phase){
-  const day=Math.floor((s.seconds+4800)/14400)
-  const t=s.seconds+4800-day*14400
+  // Slots are world hours, so the schedule follows the world clock; the
+  // performances themselves last real seconds.
+  const H=hourSeconds()
+  const day=civilDay(s.seconds)
+  const t=dayTime(s.seconds)
   const date=day+s.seed
-  const market=date%3===0 && phase<.75 && t>=5100 && t<8700
+  const market=date%3===0 && phase<.75 && t>=8.5*H && t<14.5*H
   const fair=date%4===1 && phase<.75
-  const slot=Math.floor((t-5700)/600)
-  const elapsed=t-5700-600*slot
+  const slot=Math.floor((t-9.5*H)/H)
+  const elapsed=t-9.5*H-H*slot
   const program=['procession','music','joust','dance','joust','celebration','music']
   const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
   const duration=kind==='joust'?52:120
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
-  const next=elapsed>490
+  const next=elapsed>H-110
   const booking=slot+Number(next)
   const scheduled=fair?program[booking]:null
-  const age=next?elapsed-600:elapsed
+  const age=next?elapsed-H:elapsed
   const length=scheduled==='joust'?52:120
   const audience=scheduled && scheduled!=='procession' && age<length+95?
     {kind:scheduled,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
       fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
-  return {day,audience,market:market?stage(t-5100,3600):null,
+  return {day,audience,market:market?stage(t-8.5*H,6*H):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}
 }
 

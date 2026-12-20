@@ -19,3 +19,5 @@
 - **10D.3** Everyday civilization, occupations, nobility and spectator refinements.
 - **10E** Construction and restoration.
 - **10F** Visual refinement and performance.
+
+- **10G.2** Unified world clock and historical pacing: implemented and validated by targeted tests and a Chromium startup/migration check; awaiting owner approval. See HANDOFF and DECISIONS.

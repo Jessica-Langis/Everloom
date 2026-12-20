@@ -2,6 +2,8 @@ import {yardDoe} from '../art/doe/visit.mjs'
 import {coastalWeather} from '../study/weather.js'
 import {rainfall} from './rainfall.mjs'
 import {synoptic} from './weather.mjs'
+import {toWorld} from './timeline.mjs'
+import {lightOffset} from './night.mjs'
 import {memoryAt,airTemperature} from './memory.mjs'
 import {ecologyAt} from './continuity.mjs'
 
@@ -80,12 +82,14 @@ export function environmentAt(scene){
   const front=coastalWeather(t)
   const weather=synoptic(seed,t)
   const tau=2*Math.PI
-  const hour=(t/3600+8)%24
+  const hour=(lightOffset(t)+24)%24
   const sun=Math.cos(tau*(hour-13)/24)
   const history=traces(seed,t,scene.environmentSeconds)
-  const temp=airTemperature(seed,t,rain)
+  // Temperature, memory and ecology are state of the calendar, not of motion.
+  const tw=toWorld(t)
+  const temp=airTemperature(seed,tw,rain)
   // Seasonal environmental memory (Assignment 6A); see engine/ENVIRONMENT.md.
-  const memory=memoryAt(seed,t)
+  const memory=memoryAt(seed,tw)
   const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
   const bright=boundClimate(.63+.34*sun-.55*rain-.24*weather.cover)
   const species=(offset)=>({
@@ -122,7 +126,7 @@ export function environmentAt(scene){
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
   // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
   // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
-  const ecology=ecologyAt(seed,t,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear)
+  const ecology=ecologyAt(seed,tw,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear)
   return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.

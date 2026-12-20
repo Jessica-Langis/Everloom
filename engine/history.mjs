@@ -1,5 +1,5 @@
 import {intervene} from './structures.mjs'
-import {advance,changeRate,createWorld,recover,owed,settle} from './world.mjs'
+import {progress,setSpeed,createWorld,recover,owed,settle} from './world.mjs'
 
 // One read/write transaction serializes checkpoints across tabs. Each writer
 // advances the latest stored clock, never a stale local copy.
@@ -31,15 +31,18 @@ export function checkpoint(db,now,setting,intervention) {
       }
       if(!result.world) return
       const previous=JSON.stringify(result.world)
-      result.world=setting?changeRate(result.world,now,setting.key,setting.rate):advance(result.world,now)
+      result.world=setting?setSpeed(result.world,now,setting.speed):progress(result.world,now)
       // Owed history is resolved before the save, so a stored world is never
       // behind its own clock and no stale structure is ever shown after a load.
       while(owed(result.world))result.world=settle(result.world)
       if(intervention)result.world=intervene(result.world,intervention.id,intervention.action)
-      // The last save written before the shared-realm format is kept once, so a
-      // rollback is a key swap. Nothing else ever overwrites it.
-      if(typeof primary.result==='string'&&!primary.result.includes('"realms"'))history.get('premigration').onsuccess=e=>{
-        if(e.target.result===undefined)history.put(primary.result,'premigration')
+      // Last saves written before the shared-realm format and before the unified
+      // clock are kept once each, so a rollback is a key swap. Nothing else
+      // ever overwrites them.
+      if(typeof primary.result==='string'){
+        const keep=(key,test)=>{if(test)history.get(key).onsuccess=e=>{if(e.target.result===undefined)history.put(primary.result,key)}}
+        keep('premigration',!primary.result.includes('"realms"'))
+        keep('premigration-2',primary.result.includes('"realms"')&&!primary.result.includes('"speed"'))
       }
       if(result.status!=='recovered') history.put(previous,'backup')
       history.put(JSON.stringify(result.world),'current')

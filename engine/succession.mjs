@@ -1,8 +1,9 @@
-import {meadow} from './meadow.mjs'
+import {meadowAt as meadow} from './meadow.mjs'
 import {red} from '../art/animals/visitors.mjs'
 import {yardDoe} from '../art/doe/visit.mjs'
 import {resident} from './resident.mjs'
 import {rainfall} from './rainfall.mjs'
+import {synopticAt} from './weather.mjs'
 import {coastalWeather} from '../study/weather.js'
 
 // Reconstruct a small number of visible traces from v1 world seconds.
@@ -101,7 +102,7 @@ export function successionAt(seed,t,view){
     const when=i*43200+240*Math.floor(178*groundNoise(seed,i))+99
     if(when<birth || when>=t)continue
     const age=(t-when)/successionDay
-    const rain=rainfall(seed,when).rain
+    const rain=rainfall(seed,when,synopticAt).rain
     const force=coastalWeather(when).gust(552)*rain
     const {phase}=meadow(seed,when)
     const fall=settleOver(1-Math.abs(phase-.707)/.132)

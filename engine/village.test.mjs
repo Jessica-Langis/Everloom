@@ -1,3 +1,4 @@
+import {civilDay} from './night.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {village} from './village.mjs'
@@ -9,7 +10,7 @@ const phaseOf=season=>season/4+.05
 const viewOf={panorama:'overview',kingdom:'kingdom',tournament:'tournament',homestead:'homestead',coast:'coast'}
 const run=(id,district,era,l,{season=2,step=4,days=4,extra={}}={})=>{
   const out=[]
-  for(let t=0;t<14400*days;t+=step)for(const a of inhabitants({id:viewOf[district]},{seed:7,seconds:t,eras:{[district]:era},life:{[district]:l},plants:[{phase:phaseOf(season)}],environment:null,...extra}))if(a.person.id===id)out.push({...a,t})
+  for(let t=0;t<21600*days;t+=step)for(const a of inhabitants({id:viewOf[district]},{seed:7,seconds:t,eras:{[district]:era},life:{[district]:l},plants:[{phase:phaseOf(season)}],environment:null,...extra}))if(a.person.id===id)out.push({...a,t})
   return out
 }
 test('village identities are unique, routed and use real cells',()=>{
@@ -64,7 +65,7 @@ test('market deliveries happen on market days only and follow trade',()=>{
   const a=run('market-delivery','kingdom','prosperity',life('prosperity'),{days:9,step:3})
   assert.ok(a.length>0)
   for(const x of a){assert.equal(x.animation,'servantWalk');assert.ok(x.x>=97&&x.x<=181)}
-  const days=new Set(a.map(x=>Math.floor((x.t+4800)/14400)))
+  const days=new Set(a.map(x=>civilDay(x.t)))
   for(const d of days)assert.equal((d+7)%3,0,'market day '+d)
   assert.equal(run('market-delivery','kingdom','prosperity',life('prosperity',{trade:0}),{days:9,step:6}).length,0)
   assert.equal(run('market-delivery','kingdom','raid',life('raid',{trade:0,residents:.2}),{days:9,step:6}).length,0)
@@ -89,6 +90,6 @@ test('market-day gatherers meet in front of the stall and talk together',()=>{
   const ta=a.filter(x=>x.activity==='converse'),tb=b.filter(x=>x.activity==='converse')
   assert.ok(ta.length>0&&tb.length>0)
   assert.ok(Math.abs(ta[0].x-tb[0].x)<8)
-  for(const d of new Set(a.map(x=>Math.floor((x.t+4800)/14400))))assert.equal((d+7)%3,0)
+  for(const d of new Set(a.map(x=>civilDay(x.t))))assert.equal((d+7)%3,0)
   assert.equal(run('gather-a','kingdom','fall',life('fall',{residents:.1}),{days:9,step:6}).length,0)
 })

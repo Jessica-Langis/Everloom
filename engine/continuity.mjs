@@ -1,5 +1,5 @@
 import {memoryRecord,memoryRecordFields,memoryHabitats} from './memory.mjs'
-import {meadow} from './meadow.mjs'
+import {meadowAt as meadow} from './meadow.mjs'
 import {yardDoe,yardCompanion,yardStep} from '../art/doe/visit.mjs'
 import {hareLife} from './hare-life.mjs'
 import {gateFox} from '../art/fox/visit.mjs'

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {advance,changeRate,createWorld,observe,recover,historyRates} from './world.mjs'
-import {registry,structuresFor,stage,intervene} from './structures.mjs'
+import {advance,progress,setSpeed,createWorld,observe,recover} from './world.mjs'
+import {registry,structuresFor,stage,intervene,structuralHistory} from './structures.mjs'
 import {views} from './destinations.mjs'
 
 const H=3600000,D=24*H
@@ -40,8 +40,10 @@ test('v1 milestones migrate, corrupt components recover and future records are p
 
 test('material wear, maintenance, vacancy, exposure and structural limits',()=>{
   const id='village.one'
-  const occupied=advance(start,28*D)
-  const vacant=advance(intervene(start,id,{kind:'policy',occupied:false,resources:1}),28*D)
+  // Structure wear alone, over 28 days: the settlement policy is not applied here.
+  const aged=w=>({structures:structuralHistory(41,28*24,w.structures,true)})
+  const occupied=aged(start)
+  const vacant=aged(intervene(start,id,{kind:'policy',occupied:false,resources:1}))
   const a=parts(occupied,id),b=parts(vacant,id)
   assert.ok(a.roof.condition>b.roof.condition)
   assert.ok(a.roof.maintenance>0&&b.roof.maintenance===0)
@@ -49,13 +51,13 @@ test('material wear, maintenance, vacancy, exposure and structural limits',()=>{
   assert.ok(b.timber.exposure.vacant===672&&a.timber.exposure.use===672)
   for(const f of ['moisture','rain','sun','wind','vegetation','thaw','storm'])assert.ok(a.roof.exposure[f]>0,f)
   assert.deepEqual([1,.8,.6,.4,.2].map(stage),['maintained','weathered','neglected','damaged','ruined'])
-  // This test is about structural limits, so freeze the civilization clock.
-  // With 9D running, a resettled Fold would be mended (see settlements.test.mjs).
-  const frozen=changeRate(start,0,'civilization',0)
-  const far=advance(frozen,10**13)
+  // This test is about structural limits, so age the structures alone: the
+  // settlement policy (which would mend a resettled Fold) is not applied.
+  const left=['fold.cottage','keep.tower'].reduce((w,b)=>intervene(w,b,{kind:'policy',occupied:false,resources:0}),start)
+  const far={structures:structuralHistory(41,Math.floor(10**13/H),left.structures)}
   assert.equal(stage(parts(far).roof.condition),'ruined')
   assert.ok(parts(far,'keep.tower').foundation.condition>.4)
-  assert.deepEqual(far,advance(load(advance(frozen,28*D)),far.through))
+  assert.deepEqual(far.structures,structuralHistory(41,Math.floor(10**13/H),load(left).structures))
 })
 
 test('repair, restoration and rebuilding span checkpoints with bounded records',()=>{
@@ -78,25 +80,24 @@ test('repair, restoration and rebuilding span checkpoints with bounded records',
   assert.deepEqual(load(next),next)
 })
 
-test('independent prospective rates, frozen domains, live sky and offline catch-up',()=>{
-  for(const rate of historyRates){
-    const w=changeRate(start,2*D,'architecture',rate)
+test('one world speed drives every clock, closed time pauses the built world, and the sky stays live',()=>{
+  for(const speed of [1,4,8,16,32]){
+    const w=setSpeed(advance(start,2*D),2*D,speed),k=speed/4
     const end=advance(load(w),4*D)
-    assert.equal(end.clocks.architecture.elapsed,(2+2*rate)*D)
-    assert.equal(end.clocks.environment.elapsed,4*D)
-    assert.equal(end.clocks.civilization.elapsed,4*D)
-    assert.deepEqual(observe(end).sky,observe(advance(start,4*D)).sky)
-    assert.deepEqual(observe(end).plants,observe(advance(start,4*D)).plants)
+    // The same real time passes, so every domain moves by the same world time.
+    for(const key of ['calendar','environment','architecture','civilization'])
+      assert.equal(end.clocks[key].elapsed,2*D+2*D*k,key+' at '+speed)
   }
-  const frozen=changeRate(start,D,'architecture',0)
-  const rapid=changeRate(frozen,D,'environment',30)
-  const future=advance(load(changeRate(rapid,D,'civilization',.25)),5*D)
-  assert.deepEqual(future.structures,frozen.structures)
-  assert.equal(future.clocks.civilization.elapsed,2*D)
-  assert.ok(observe(future).environment.history.sapling>.9)
-  assert.equal(observe(future).environment.ecology.reclamation.progress,0)
-  const still=advance(changeRate(start,0,'environment',0),120*D)
-  assert.equal(observe(still).environment.history.sapling,0)
-  assert.ok(observe(still).environment.ecology.reclamation.progress>0)
-  assert.throws(()=>changeRate(start,1,'architecture',3))
+  // Speed changes are continuous: the past keeps the speed it had.
+  const mixed=advance(setSpeed(advance(setSpeed(start,0,8),D),D,1),2*D)
+  assert.equal(mixed.clocks.calendar.elapsed,2.25*D)
+  assert.equal(mixed.clocks.architecture.elapsed,mixed.clocks.calendar.elapsed)
+  assert.throws(()=>setSpeed(start,1,3))
+  // Closed time: environment and calendar follow, the built world waits.
+  const closed=progress(load(advance(start,D)),40*D)
+  assert.equal(closed.clocks.environment.elapsed,40*D)
+  assert.equal(closed.clocks.architecture.elapsed,D)
+  assert.equal(closed.clocks.civilization.elapsed,D)
+  assert.deepEqual(closed.structures,advance(start,D).structures)
+  assert.ok(observe(closed).environment.ecology.reclamation.progress>=0)
 })

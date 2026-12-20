@@ -1,6 +1,9 @@
-import {visibleNight} from './night.mjs'
+import {visibleNight,lightOffset} from './night.mjs'
+import {toWorld} from './timeline.mjs'
 // Seasonal time is separate from the much faster local weather cycle.
-// A year lasts 28 days. Roots survive winter and regrow the next spring.
+// A year is 112 world days (four seasons of 28). In calendar seconds, which pass
+// four per world-second-per-real-second at the default 4x speed, that is 28 units
+// of 86,400. Roots survive winter and regrow the next spring.
 const daySeconds=86400
 const yearSeconds=28*daySeconds
 function abundance(seed,year){
@@ -9,7 +12,9 @@ function abundance(seed,year){
   return .72+.28*((x^(x>>>16))>>>0)/4294967296
 }
 
-export function meadow(seed,seconds) {
+// `meadowAt` takes calendar seconds; `meadow` takes physical seconds.
+export const meadow=(seed,seconds)=>meadowAt(seed,toWorld(seconds))
+export function meadowAt(seed,seconds) {
   const shifted=seconds+(seed%7)*daySeconds
   const year=Math.floor(shifted/yearSeconds)
   const phase=shifted/yearSeconds-year
@@ -29,7 +34,7 @@ export function meadow(seed,seconds) {
 // Tiny visitors move between flowering umbels. A bounding hare briefly
 // scatters them. All movements can be reconstructed from a saved instant.
 export function visitors(meadow,seconds,rain,wind,hare) {
-  const hour=(8+seconds/3600)%24
+  const hour=(lightOffset(seconds)+24)%24
   const daylight=Math.max(0,Math.min(1,hour-5,20-hour))
   const light=1-visibleNight(seconds)
   const activity=light*daylight*Math.max(0,Math.min(1,(meadow.bloom-.08)*2))
@@ -65,6 +70,6 @@ export const patches=[
 ].map(p=>({...p,w:p.w*vergeScale,h:p.h*vergeScale}))
 
 export function seasonFor(scene,seed,seasonSeconds){
-  const plants=patches.map(p=>meadow(seed,seasonSeconds-p.delay*daySeconds))
+  const plants=patches.map(p=>meadowAt(seed,toWorld(seasonSeconds)-p.delay*daySeconds))
   return {plants,insects:visitors(plants[0],scene.seconds,scene.rain,scene.wind,scene.hare)}
 }

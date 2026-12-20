@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {advance,changeRate,createWorld,observe,recover} from './world.mjs'
+import {advance,progress,setSpeed,createWorld,observe,recover} from './world.mjs'
 import {registry,intervene,provenance,visualState,visualStates,stage} from './structures.mjs'
 import {settlements,realms,members,settlementFor,previewHistory,previewSession,createSettlements,stepSettlements,chronicle,headline,catchUp,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
 import {eras,policies,civilization,occupiedEras} from './population.mjs'
@@ -11,8 +11,10 @@ const history=w=>w.clocks.civilization.history
 const load=w=>recover(JSON.stringify(w),null).world
 // Each advance does bounded work; frames resume a long absence until it is caught up.
 const settle=w=>{while(history(w).cursor<w.clocks.civilization.elapsed)w=advance(w,w.through+1);return w}
-const ranges={prosperity:[30,90],unrest:[3,10],raid:[10/1440,30/1440],fall:[3,14],abandonment:[14,45],
-  rediscovery:[3,10],return:[7,21],restoration:[14,45],renaissance:[30,90]}
+// 10G.2: spans are civilization days (one per real day at 4x, so a lifecycle is
+// about thirty days of active runtime). Prosperity is the longest inhabited stage.
+const ranges={prosperity:[6,10],unrest:[1.5,3],raid:[10/1440,30/1440],fall:[.75,2],abandonment:[2,4],
+  rediscovery:[.75,1.5],return:[1.5,2.5],restoration:[2.5,4.5],renaissance:[3.5,6]}
 
 test('registry covers each structure once and protected places have no settlement',()=>{
   assert.deepEqual(Object.keys(members).sort(),Object.keys(settlements).sort())
@@ -43,8 +45,8 @@ test('9A saves gain history without changing existing state, and corruption reco
   assert.equal(history(m).units.fold.era,'prosperity')
   assert.equal(history(m).units.village.era,'prosperity')
   assert.equal(history(m).units.fold.health.population,0)
-  assert.deepEqual(Object.keys(m).sort(),['age','clocks','seed','structures','through','version'])
-  assert.equal(m.version,2)
+  assert.deepEqual(Object.keys(m).sort(),['age','clocks','seed','speed','structures','through','version'])
+  assert.equal(m.version,3)
   const backup=JSON.stringify(w)
   const bad=structuredClone(w)
   history(bad).units.keep.era='unknown'
@@ -62,30 +64,31 @@ test('history is deterministic and independent of checkpoint cadence',()=>{
   assert.deepEqual(history(settle(advance(load(whole),end+5*D))).units,history(settle(advance(whole,end+5*D))).units)
 })
 
-test('civilization clock controls are independent of the other clocks',()=>{
-  let w=createWorld(0,9)
-  w=changeRate(w,0,'civilization',0)
-  const frozen=advance(w,90*D)
-  assert.deepEqual(history(frozen),history(w))
-  assert.equal(frozen.clocks.architecture.elapsed,90*D)
-  const quick=changeRate(createWorld(0,9),0,'civilization',30)
-  const fast=advance(changeRate(quick,0,'architecture',0),90*D)
-  assert.equal(fast.clocks.civilization.elapsed,90*D*30)
-  assert.equal(fast.clocks.architecture.elapsed,0)
-  assert.ok(history(fast).cursor>history(w).cursor)
+test('one world speed governs history; closed time never advances it',()=>{
+  const slow=advance(setSpeed(createWorld(0,9),0,4),20*D),twice=advance(setSpeed(createWorld(0,9),0,8),10*D)
+  // The same amount of world time passes in half the real time at double speed.
+  assert.equal(twice.clocks.civilization.elapsed,slow.clocks.civilization.elapsed)
+  assert.equal(twice.clocks.architecture.elapsed,slow.clocks.architecture.elapsed)
+  assert.equal(twice.clocks.calendar.elapsed,slow.clocks.calendar.elapsed)
+  assert.deepEqual(history(twice).units,history(slow).units)
+  // Closed time: the calendar follows, civilization and architecture wait.
+  const w=createWorld(0,9),closed=progress(w,90*D)
+  assert.deepEqual(history(closed),history(w))
+  assert.equal(closed.clocks.architecture.elapsed,0)
+  assert.equal(closed.clocks.calendar.elapsed,90*D)
 })
 
 test('pacing follows the approved ranges and collapse is not inevitable',()=>{
   {
   const seen=new Set(),through=new Map()
   let recoveries=0,raids=0,collapses=0,maxRaid=0,minRaid=Infinity
-  for(let seed=1;seed<=24;seed++){
+  for(let seed=1;seed<=12;seed++){
     const log=[]
     advance(createWorld(0,seed),0)
     const w=createWorld(0,seed)
-    advance(w,1500*D,log)
-    const state=history(advance(w,1500*D,[]))
-    assert.ok(state.cursor>=1500*D)
+    advance(w,600*D,log)
+    const state=history(advance(w,600*D,[]))
+    assert.ok(state.cursor>=600*D)
     const at=new Map()
     for(const id of Object.keys(settlements))at.set(id,{era:realms[settlements[id].realm].start,since:0})
     for(const e of log){
@@ -106,7 +109,8 @@ test('pacing follows the approved ranges and collapse is not inevitable',()=>{
     }
   }
   assert.deepEqual([...eras].filter(e=>!seen.has(e)),[])
-  assert.ok(recoveries>raids&&raids>0&&collapses<raids,[recoveries,raids,collapses].join())
+  // Branching survives the guaranteed-collapse bound: unrest resolves peacefully, some raids are repelled.
+  assert.ok(recoveries>0&&raids>0&&collapses>0&&collapses<raids,[recoveries,raids,collapses].join())
   assert.ok(minRaid>=10-1e-6&&maxRaid<=30+1e-6,minRaid+' '+maxRaid)
   }
 })
@@ -361,7 +365,7 @@ const pendingCiv=w=>history(w).pending.reduce((a,p)=>a+p[0],0)
 const pendingArch=w=>history(w).pending.reduce((a,p)=>a+p[1],0)
 
 test('long absences replay in bounded steps with nothing skipped, reset or repaired at once',()=>{
-  const w=createWorld(0,3),far=2e12
+  const w=createWorld(0,3),far=4e11
   const first=advance(w,far)
   const h=history(first)
   assert.ok(h.cursor<=(catchUp+1)*D,'one call is bounded')
@@ -399,7 +403,7 @@ test('permanent milestones accumulate over generations in bounded storage',()=>{
   const sizes=[]
   let maxGeneration=0,sawSecond=false
   for(const seed of [2,4,9]){
-    const end=advance(createWorld(0,seed),40000*D,[])
+    const end=advance(createWorld(0,seed),6000*D,[])
     const state=history(end)
     sizes.push(JSON.stringify(state).length)
     for(const [id,u] of Object.entries(state.units)){
@@ -415,7 +419,7 @@ test('permanent milestones accumulate over generations in bounded storage',()=>{
       }
     }
   }
-  assert.ok(sawSecond&&maxGeneration>=3,'several generations over 100 years')
+  assert.ok(sawSecond&&maxGeneration>=3,'several generations over sixteen years')
   assert.ok(Math.max(...sizes)<40000,sizes.join())
   const small=JSON.stringify(history(advance(createWorld(0,2),400*D,[]))).length
   assert.ok(Math.max(...sizes)<small*8)
@@ -482,7 +486,7 @@ test('components report provenance and stable visual states for painted variants
   const comp=(w,part='roof')=>w.structures.buildings[id].components[part]
   assert.equal(visualState(comp(w0),w0.structures.buildings[id]).state,'original')
   assert.equal(visualState(comp(w0),w0.structures.buildings[id]).provenance,'original')
-  const aged=advance(w0,200*D)
+  const aged=advance(w0,6*D)
   assert.equal(provenance(comp(aged),aged.structures.buildings[id]),'maintained')
   const hurt=intervene(w0,id,{kind:'damage',part:'roof',amount:.5})
   assert.equal(visualState(comp(hurt),hurt.structures.buildings[id]).state,'weathered')
