@@ -70,3 +70,29 @@ export function patrol(entry,s,hour,stress,level){
     {x,y,h,animation:spec.variant,phase:stridePhase(d+(out?0:length),h,frameCount(spec.variant)),
       activity:'patrol',left:!out,destination:{x:out?b[0]:a[0],y:out?b[1]:a[1],h},opacity:fade}
 }
+
+// Mounted patrol along the valley road and bridge. Two windows a day (morning
+// and late afternoon), only when the garrison is above restrained levels and the
+// weather is fair. One crossing per visit, direction alternating by visit.
+export const riders=Object.freeze([
+  {id:'patrol-road',variant:'mountedWalk',speed:6,threshold:.45,strides:1.7,
+    path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]]}
+])
+export function rider(entry,s,hour,stress,level){
+  const spec=riders.find(q=>q.id===entry.p.id)
+  if(!spec||level<spec.threshold||stress>=.25)return
+  if(!((hour>=6.5&&hour<10.5)||(hour>=15&&hour<18.5)))return
+  const pts=spec.path,seg=[];let length=0
+  for(let i=1;i<pts.length;i++){length+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(length)}
+  const travel=length/spec.speed,period=Math.ceil(travel+150+skyHash(entry.salt,3)*120)
+  const clock=s.seconds+skyHash(s.seed,entry.salt)*period
+  const visit=Math.floor(clock/period),t=clock-visit*period
+  if(t>=travel||skyHash(s.seed^entry.salt,visit*7+1)>=Math.min(1,level-.2))return
+  const back=visit%2===1,d=back?length-spec.speed*t:spec.speed*t
+  const i=Math.max(0,seg.findIndex(v=>v>=d)),from=i?seg[i-1]:0,u=(d-from)/(seg[i]-from)
+  const a=pts[i],b=pts[i+1]
+  return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,h:a[2],animation:spec.variant,
+    phase:stridePhase(back?length-d:d,a[2],frameCount(spec.variant),spec.strides),activity:'patrol',
+    left:back,destination:back?{x:pts[0][0],y:pts[0][1],h:a[2]}:{x:b[0],y:b[1],h:b[2]},
+    opacity:Math.min(1,t/4,(travel-t)/4)}
+}

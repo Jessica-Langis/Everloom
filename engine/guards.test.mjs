@@ -68,3 +68,21 @@ test('foot patrol walks the wall behind the parapet and is rarer in prosperity',
 test('patrols stay in when it rains',()=>{
   assert.equal(patrolling('unrest',{rain:1,snow:0,wind:1,temperature:10}),0)
 })
+
+import {riders} from './guards.mjs'
+test('mounted patrols follow the road in fair weather and only above a restrained garrison',()=>{
+  const q=riders[0],count=(era,extra)=>{
+    let n=0
+    for(let t=0;t<14400;t+=10)for(const a of guards(era,t,extra))if(a.person.id===q.id){
+      n++
+      assert.equal(a.animation,'mountedWalk')
+      assert.ok(a.x>=424.9&&a.x<=586.1)
+      assert.ok(a.frame>=0&&a.frame<5)
+    }
+    return n
+  }
+  assert.ok(count('unrest')>0)
+  assert.equal(count('prosperity'),0)
+  assert.equal(count('unrest',{rain:1,snow:0,wind:1,temperature:10}),0)
+  assert.equal(count('abandonment'),0)
+})
