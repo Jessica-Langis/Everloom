@@ -37,27 +37,19 @@ svg{width:1.12em;height:1.12em;vertical-align:-.17em;margin-right:.38em;fill:non
 <button id="previous">Previous</button>
 <button id="auto">Observe</button>
 <button id="next">Next</button>
-<button id="border" aria-pressed="true">Borders On</button>
-<button id="angle">Next framing</button>
-<button id="capture">Capture</button>
+<label>Speed <select id="speed" aria-label="World speed"></select></label>
 <button id="full">Full screen</button>
 <button id="settings" aria-expanded="false" aria-controls="preferences">Settings</button>
-<button id="hide">Hide</button>
 <div hidden id="preferences" role="group" aria-label="Settings">
-<label>Observation <select id="style">
-<option>Contemplative</option><option>Balanced</option><option>Curious</option><option>Naturalist</option><option>Historian</option>
-</select></label>
-<details id="time"><summary>Time &amp; History</summary>
-<label>World speed <select id="speed"></select></label>
+<button id="sound" aria-pressed="false">Sound off</button>
+<button id="capture">Capture</button>
+<button id="export">Save a copy</button>
+<details id="dev" hidden><summary>Developer preview</summary>
 <label>Preview <select id="horizon"><option value="90">3 months</option><option value="365">1 year</option><option value="1825">5 years</option><option value="3650">10 years</option></select></label>
 <button id="preview">Preview history</button>
-<label><input type="checkbox" id="chronicle"> Show history while observing</label>
 <div id="projection" role="status"></div>
 </details>
-<button id="sound" aria-pressed="false">Sound off</button>
-<button id="export">Save a copy</button>
-<output></output>
 </div>
+<output></output>
 </nav>
-<p id="caption" aria-live="off"></p>
 <script type="module" src="main.mjs"></script></html>

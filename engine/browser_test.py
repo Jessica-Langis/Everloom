@@ -52,21 +52,23 @@ def exercise(browser, url, site):
     page.reload()
     ready(page)
     migrated=json.loads(store(page,'current'))
-    assert migrated['version']==2 and migrated['age']>=old['age']
+    assert migrated['version']==3 and migrated['speed']==4 and migrated['age']>=old['age']
     assert migrated['structures']['buildings']['fold.cottage']['components']['roof']['condition']<=.4
-    page.click('#settings')
-    page.click('#time summary')
-    assert page.locator('#time select').count()==2
-    page.select_option('#architecture','0')
-    page.select_option('#environment','5')
-    page.wait_for_function("document.querySelector('#architecture').value==='0'")
-    page.click('#hide')
+    # 10G.5: one world speed in the primary controls; no era, border, framing,
+    # observation-style, chronicle or preview controls in the public interface.
+    for gone in ('#border','#angle','#style','#chronicle','#caption','#architecture','#environment'):
+        assert page.locator(gone).count()==0, gone
+    assert page.locator('#preview').is_hidden() and page.locator('select').count()>=1
+    assert page.locator('nav select').count()==1
+    page.select_option('#speed','16')
+    page.wait_for_function("document.querySelector('#speed').value==='16'")
+    page.click('canvas')
     assert page.locator('nav').is_hidden()
     second=context.new_page()
     second.goto(url)
     ready(second)
     assert json.loads(store(second,'current'))['seed']==first['seed']
-    assert second.input_value('#environment')=='5' and second.input_value('#architecture')=='0'
+    assert second.input_value('#speed')=='16'
     frozen=json.loads(store(second,'current'))['structures']
     second.close()
     page.wait_for_function("!!navigator.serviceWorker.controller")
@@ -90,7 +92,7 @@ def exercise(browser, url, site):
     advanced=json.loads(store(page,'current'))
     assert advanced['age']>=12*86400000 and advanced['seed']==first['seed']
     assert advanced['structures']==frozen
-    assert advanced['clocks']['environment']['elapsed']>=old['age']+60*86400000
+    assert advanced['clocks']['environment']['elapsed']>=old['age']+12*86400000*4
     print('Legacy migration, compact history controls and independent offline rates passed')
     # Saving a copy lives in the Settings group.
     page.click('#settings')
