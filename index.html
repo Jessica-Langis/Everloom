@@ -182,13 +182,34 @@ function createHare(sheet,field) {
   }
 }
 // A front travels inland. Leave room for its full penumbra outside both edges.
+// 10F.3B.2. Fronts keep their 38 s average but no longer arrive on a metronome:
+// each boundary is displaced by up to 6 s (a hash of its index, so any time can
+// be evaluated on its own) and each front has its own breadth. Every consumer
+// reads the same centre, so shade, rays, grass and canopy still agree.
+const frontHash=k=>{
+  let h=Math.imul(k+1013,2654435761)>>>0
+  h=Math.imul(h^(h>>>15),2246822519)>>>0
+  return ((h^(h>>>13))>>>0)/4294967296
+}
+const frontStart=k=>38*k-5+12*(frontHash(k)-.5)
+function frontIndex(t) {
+  let k=Math.floor((t+5)/38)+1
+  while(frontStart(k)>t)k--
+  return k
+}
+// Time at which the front current at t leaves the scene and the next begins.
+function frontEnd(t) { return frontStart(frontIndex(t)+1) }
 function coastalWeather(t) {
-  const centre = ((t+5)%38)*58-650
+  const k=frontIndex(t)
+  const breadth=450*(.8+.4*frontHash(k+4001))
+  // The sweep always starts and ends a full penumbra outside the scene (-650 to
+  // 1554 for the nominal breadth), so a new front never appears mid-picture.
+  const centre = -breadth-200+(t-frontStart(k))/(frontStart(k+1)-frontStart(k))*(1304+2*breadth)
   const gust = x => {
     const local = t-x/205
     return Math.pow(Math.max(0,Math.sin(local*.82)+.25*Math.sin(local*.39)),2)
   }
-  const cover = (x,y)=>Math.max(0,1-Math.abs(x+.25*y-centre)/450)
+  const cover = (x,y)=>Math.max(0,1-Math.abs(x+.25*y-centre)/breadth)
   // Prevailing onshore wind veers either side of east.
   const direction=.24*Math.sin(t/63)+.12*Math.sin(t/21)
   const strength=.12+.56*gust(552)+.08*Math.sin(.31*t)
@@ -6059,6 +6080,19 @@ function aquaticPainter(c,art,water,view){
     c.scale(scale,scale)
     c.translate(-400,-225)
     c.drawImage(bed,0,0,800,450)
+    // 10F.3B.4. Seen from below, the water just under the surface refracts the bed:
+    // thin horizontal slices of the same painting slide sideways by a pixel or two,
+    // most near the waterline and fading with depth, so the undersurface breathes
+    // without moving any painted object. Calm water ripples less than wind-ruffled.
+    {
+      const sx=bed.width/800,sy=bed.height/450,ripple=.55+.45*Math.min(1.2,site?.wind??s.wind??.3)
+      const reach=44
+      for(let y=surface;y<surface+reach;y+=2){
+        const depth=(y-surface)/reach,fade=(1-depth)**1.6
+        const dx=fade*ripple*(1.5*Math.sin(y*.19+t*1.7)+.9*Math.sin(y*.071-t*1.1+1.3)+.5*flow)
+        c.drawImage(bed,0,y*sy,bed.width,2*sy,dx,y,800,2)
+      }
+    }
     if(repair)c.drawImage(repair,466*800/bed.width,284*450/bed.height,224*800/bed.width,64*450/bed.height)
     c.save()
     c.globalAlpha=.4+.6*light
@@ -6119,12 +6153,25 @@ function aquaticPainter(c,art,water,view){
       for(let i=0;i<shafts.length;i++){
         c.save()
         const ripple=(current||marine)?Math.sin(wavePhase+(130*i+38)*.034):0
-        c.globalAlpha=light*(.137+.063*Math.sin(t*.38+i)+.021*ripple)
+        c.globalAlpha=light*(.137+.063*Math.sin(t*.38+i)+.021*ripple)*(1+.14*Math.sin(t*1.9+i*2.1)*Math.sin(t*.57+i))
         c.translate(130*i+38+18*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
         c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
         c.fill(shafts[i])
         c.restore()
       }
+      // The underside of the surface: a thin bright band that undulates with the same
+      // swell that moves the slices above, brightening where the surface crests.
+      c.save()
+      c.globalAlpha=light*.34
+      c.strokeStyle='#effff0'
+      c.lineWidth=1.6
+      c.beginPath()
+      for(let x=0;x<=800;x+=8){
+        const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
+        x?c.lineTo(x,y):c.moveTo(x,y)
+      }
+      c.stroke()
+      c.restore()
       for(const [mask,x,marks] of caustics){
         c.save()
         c.clip(mask)
@@ -7134,6 +7181,15 @@ function director(destinations=views){
         }
       }
       if(!automatic||elapsed<next)return
+      // 10F.3B.6. A development that has just begun in front of the camera is watched
+      // for its coverage time before the stay is reconsidered, in short renewals so a
+      // manual choice or the event ending still takes effect at once.
+      for(const e of events){
+        if(e.state==='active'&&e.tier<=2&&e.views.includes(here.id)&&(covered[e.id]??0)<coverageNeed[e.tier]){
+          next=elapsed+Math.min(6,coverageNeed[e.tier]-(covered[e.id]??0))
+          return
+        }
+      }
       if(here.id==='homestead' && scene.hare?.to){
         next=elapsed+scene.hare.end-now+.35
         return
@@ -7631,7 +7687,7 @@ function coastMotion(source,paintWater,atlas){
     tree:windPatch(crowns,0,'tree'),
     grass:windPatch(grasses,crowns.length,'grass'),
     reed:windPatch(reeds,crowns.length+grasses.length,'reed'),
-    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>{currents(c,t,sea,'sea');headlandSurf(c,t)},
+    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>{currents(c,t,sea,'sea');headlandSurf(c,t,coastRough(millScene))},
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }
@@ -7654,15 +7710,25 @@ function coastMotion(source,paintWater,atlas){
 
 // Native toe of the cliff and offshore stacks. Inland channels never break.
 const impactSites=[[276,239,28],[324,244,36],[383,248,23],[461,253,21],[153,315,18],[102,313,13]]
-function headlandSurf(c,t){
+// 10F.3B.3. Sea state 0-1 from the same wind, storm and rain that rock the ships.
+function coastRough(scene){
+  const site=scene?.environment?.sites?.[0]
+  const wind=Math.min(1.2,site?.wind??scene?.wind??.4)
+  return Math.max(0,Math.min(1,(wind-.25)*.85+.5*(scene?.environment?.weather?.storm??0)+.3*(site?.rain??0)))
+}
+function headlandSurf(c,t,rough=.4){
   const front=coastalWeather(t)
   c.save()
   c.fillStyle='#fff9df'
   c.strokeStyle='#e7f4f0'
   for(let i=0;i<impactSites.length;i++){
     const [x,y,size]=impactSites[i]
-    const cycle=(t-x*.012)/(5.8+.38*Math.sin(i*3))+i*.17
-    const u=cycle%1,force=.68+.22*Math.sin(Math.floor(cycle)*4+i)+.32*front.strength
+    // The interval wanders (a slow warp of time per site) and shortens in rough water, so
+    // the toe is not struck on a fixed beat. Calm water sometimes passes with only a lap.
+    const warp=t-x*.012+1.9*Math.sin(t*.21+i*2.3)+1.1*Math.sin(t*.083+i)
+    const cycle=warp/((5.8+.38*Math.sin(i*3))*(1.25-.5*rough))+i*.17
+    const round=Math.floor(cycle),lull=Math.sin(round*12.9898+i*78.233)*43758.5453%1
+    const u=cycle%1,force=(.5+.5*rough)*(.68+.22*Math.sin(round*4+i)+.32*front.strength)*(Math.abs(lull)<.3*(1-rough)?.42:1)
     const run=rampCoast(u/.33),back=rampCoast((u-.34)/.66)
     const toe=x-43*(1-run)-17*back,base=y+6*(1-run)+4*back
     const wash=Math.sin(Math.PI*u)**.8
@@ -7752,11 +7818,27 @@ function wovenSky(source){
   // A single continuous strip avoids fractional-pixel seams during travel.
   const roll=plate(width+period+2,height)
   for(let x=0;x<roll.canvas.width;x+=period)roll.drawImage(tile.canvas,x,0)
+  // 10F.3B.2. One painted tile repeating every 835 px read as a loop. The lower
+  // cloud bank now travels as its own layer, slower and half a tile out of phase,
+  // crossfaded into the upper bank over a soft band, and both layers speed up and
+  // slow down with long swells of wind. They realign only after hours.
+  const lower=plate(width,height),band=plate(width,height)
+  const ramp=band.createLinearGradient(0,0,0,height)
+  ramp.addColorStop(0,'#0000');ramp.addColorStop(.3,'#0000');ramp.addColorStop(.58,'#000f');ramp.addColorStop(1,'#000f')
+  band.fillStyle=ramp;band.fillRect(0,0,width,height)
+  const travel=(t,rate,phase)=>rate*(t+60*Math.sin(.0113*t+phase)+12*Math.sin(.0291*t+2*phase))
   return (c,t)=>{
-    const drift=1.45*t+coastalWeather(t).direction*3+4*Math.sin(.047*t)+2*Math.sin(.083*t)
-    const offset=(((-drift)%period)+period)%period
+    const sway=coastalWeather(t).direction*3+4*Math.sin(.047*t)+2*Math.sin(.083*t)
+    const upper=(((-(travel(t,1.45,0)+sway))%period)+period)%period
+    const under=(((-(travel(t,1.12,1.7)+sway*.6)-period/2)%period)+period)%period
+    lower.globalCompositeOperation='copy'
+    lower.drawImage(roll.canvas,-under,0)
+    lower.globalCompositeOperation='destination-in'
+    lower.drawImage(band.canvas,0,0)
     sky.globalCompositeOperation='copy'
-    sky.drawImage(roll.canvas,-offset,0)
+    sky.drawImage(roll.canvas,-upper,0)
+    sky.globalCompositeOperation='source-over'
+    sky.drawImage(lower.canvas,0,0)
     sky.globalCompositeOperation='overlay'
     sky.globalAlpha=.36
     sky.drawImage(yarn.canvas,0,0)
@@ -7807,15 +7889,89 @@ const wovenChannels=[...wovenWater.river,...wovenWater.estuary].map(run=>{
   return [...run,width]
 })
 
-function threadFlow(c,t,kind,runs,wind){
+// 10F.3B.3. One sea state for the cloth, from the same wind, storm and rain that rock
+// the ships: 0 on a calm day to 1 in a gale.
+function seaState(scene){
+  const site=scene.environment?.sites?.[0]
+  const wind=Math.min(1.2,site?.wind??scene.wind??.4)
+  return Math.max(0,Math.min(1,(wind-.25)*.85+.5*(scene.environment?.weather?.storm??0)+.3*(site?.rain??0)))
+}
+const sprayHash=(a,b)=>{
+  let h=Math.imul(a*7919+b*104729+17,2654435761)>>>0
+  h=Math.imul(h^(h>>>15),2246822519)>>>0
+  return ((h^(h>>>13))>>>0)/4294967296
+}
+// Swell breaking on the far headland. Each of the four runs along its foot throws
+// spray at irregular intervals; the interval shortens and the plume rises as the sea
+// gets up. Every plume is a pure function of time, rises, hangs and falls in about
+// two seconds, and leaves a wash of foam that thins away along the rock.
+const cliffRuns=[[191,226,222,226],[219,230,255,230],[262,234,310,235],[324,236,370,239]]
+function cliffSurf(c,t,rough){
+  c.save()
+  c.lineCap='round'
+  cliffRuns.forEach(([x,y,X,Y],i)=>{
+    const mean=(9.5-5.5*rough)*(1+.18*i)
+    const slot=Math.floor(t/mean)
+    for(let k=slot-1;k<=slot;k++){
+      const lift=sprayHash(i+1,k)
+      if(lift>.3+.7*rough)continue            // calm water often passes without a burst
+      const start=(k+.15+.6*sprayHash(i+31,k))*mean,age=t-start
+      const life=2.3+1.2*rough
+      if(age<0||age>life+2.5)continue
+      const u=Math.min(1,age/life)
+      const reach=sprayHash(i+61,k)
+      const px=x+(X-x)*reach,py=y+(Y-y)*reach
+      const power=.35+.65*Math.min(1,.35*rough+.75*sprayHash(i+91,k))
+      const rise=Math.sin(Math.PI*Math.min(1,u*1.25))
+      // foam along the rock: a few broken dashes that thin out, not a single bar
+      const wash=Math.min(1,age/.5)*Math.max(0,1-age/(life+2.5))
+      c.strokeStyle='#fff0cd'
+      c.lineWidth=1.1
+      for(let j=0;j<4;j++){
+        const jx=px+(j-1.5)*4.2*power+3*Math.sin(j*5+k)
+        c.globalAlpha=.55*wash*power*(.6+.4*sprayHash(j+3,k))
+        c.beginPath()
+        c.moveTo(jx,py+.8+.4*j%2)
+        c.lineTo(jx+2.2+2*sprayHash(j+11,k),py+.8+.4*j%2)
+        c.stroke()
+      }
+      if(u>=1)continue
+      // a soft puff where the swell hits, then droplets thrown up and falling back
+      c.fillStyle='#fff6df'
+      c.globalAlpha=.7*Math.pow(1-u,1.2)*power
+      c.beginPath()
+      c.ellipse(px,py-2.5*rise,4.5+7*power*u,2+4.5*power*rise,0,0,Math.PI*2)
+      c.fill()
+      const n=6+Math.round(6*power)
+      for(let j=0;j<n;j++){
+        const a=(j/(n-1)-.5)*1.5+.3*Math.sin(j*3+k)
+        const h=(10+24*power)*(.5+.5*sprayHash(j+7,k+i*13))
+        for(let m=0;m<3;m++){               // each droplet leaves a short trail
+          const v=Math.max(0,u-m*.035)
+          const up=Math.sin(Math.PI*Math.min(1,v*1.2))
+          const fall=v*v*h*.5
+          c.globalAlpha=.8*Math.pow(1-u,1.3)*(.5+.5*power)*(1-m*.32)
+          c.beginPath()
+          c.arc(px+Math.sin(a)*h*.55*v,py-h*Math.cos(a)*up*.95+fall,.95+.9*power*(1-m*.3),0,Math.PI*2)
+          c.fill()
+        }
+      }
+    }
+  })
+  c.restore()
+}
+
+function threadFlow(c,t,kind,runs,wind,rough=0){
   const breakers=kind==='surf'
   const fast=kind==='falls'
   runs.forEach(([x,y,X,Y],i)=>{
     const vertical=fast && Math.abs(y-Y)>4 && Math.abs(x-X)<7
     const sea=kind==='sea', swell=sea || breakers
-    const rate=vertical?1.08:fast?.46:breakers?.19:sea?.13:kind==='river'?.29:y<460?.22:.16
+    const saltwater=sea||breakers
+    const rate=(vertical?1.08:fast?.46:breakers?.19:sea?.13:kind==='river'?.29:y<460?.22:.16)*(saltwater?1+.55*rough:1)
     const cycle=t*rate*(1+.18*Math.sin(x*.33))+x*.13+y*.07
-    const energy=.82+.12*Math.cos(t*.42+y)+.06*wind
+    // A calm sea is quiet; a rough one is brighter, longer and quicker.
+    const energy=(saltwater?.66+.34*rough:.82)+.12*Math.cos(t*.42+y)+.06*wind
     // Overlap two trains. Each fades out before wrapping back upstream.
     for(let k=0;k<2;k++){
       const phase=cycle+k*.5
@@ -7993,8 +8149,9 @@ function tapestryMotion(source,paintWater){
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){
       if(only && only!==kind)continue
-      threadFlow(c,t,kind,runs,scene.wind)
+      threadFlow(c,t,kind,runs,scene.wind,seaState(scene))
     }
+    if(!only||only==='surf')cliffSurf(c,t,seaState(scene))
     tips(c,t,weather,only)
     c.restore()
   }
@@ -9797,7 +9954,11 @@ function livingPainter(view,source,botany,ground){
       const wave=t-local/205
       const gust=front.gust(local)*drive
       const sway=air*(.1+.74*gust+.18*site.wind)
-      const turn=sway*(.077+.065*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))
+      // 10F.3B.2. Each crown also breathes on its own slow period, so a calm day is not
+      // perfectly still and a breeze does not move every crown in step. Storms add
+      // to the independent roll, not to a shared lurch.
+      const roll=air*(.012+.034*gust+.02*site.wind)*Math.sin(t*(.5+.083*(i%7))+i*1.7)
+      const turn=sway*(.077+.065*Math.sin(wave*1.81+i*.39)+.021*Math.sin(t*2.53+i))+roll
       // The fork is planted. The tip rotates about the moving elbow.
       const side=Math.sin(i*9)>.1?1:-1
       c.save()
@@ -12801,10 +12962,10 @@ const village=Object.freeze([
   // resettlement never has strangers in residents' places.
   {id:'traveller-bridge',district:'kingdom',variant:'walk',occupation:'visitor',speed:2.6,strides:1.25,
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],left:false,start:[9,15],threshold:.12,gain:2,maxStress:.4,
-    share:(life,policy)=>policy.occupied?0:life.visitors},
+    share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   {id:'traveller-lane',district:'kingdom',variant:'stroll',occupation:'visitor',speed:2.2,strides:1.3,
     path:[[220,228,6],[174,226,6],[135,228,7],[97,229,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
-    share:(life,policy)=>policy.occupied?0:life.visitors},
+    share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   // 10F.1. The hand walks back empty-handed in the afternoon, so the lane has
   // purposeful traffic in both directions rather than a single vanishing trip.
   {id:'mill-hand-home',district:'coast',variant:'walk',occupation:'miller',speed:2.2,strides:1.25,
@@ -13225,11 +13386,30 @@ function performance({p,path,salt},event){
     destination:loc,opacity}
 }
 
+// Share of the day garrison that keeps watch after dark, by era. Prosperity and
+// renaissance keep a limited routine watch; unrest doubles down; a falling or
+// raided castle keeps fewer posts, and those lapse at times; the return and
+// restoration rebuild it with the residents. Abandonment and rediscovery have none.
+const nightWatch=Object.freeze({prosperity:.6,renaissance:.6,unrest:1,raid:.5,fall:.7,return:.5,restoration:.6})
+function watchLevel(policy,life,s,salt){
+  const share=nightWatch[policy.era]
+  if(!share||!life)return 0
+  let level=garrison(policy,life)*share
+  if(policy.era==='return'||policy.era==='restoration')level*=Math.min(1,life.residents/.7)
+  // Disrupted: a post is unmanned for part of the night while the castle is in turmoil.
+  if((policy.era==='raid'||policy.era==='fall')&&skyHash(s.seed,Math.floor(s.seconds/90)+salt)>=.55)return 0
+  return level
+}
+
 function populationContext(view,s){
   const district=humanDistrict(view),policy=civilization(district,s.eras?.[district])
   const hour=(lightOffset(s.seconds)+24)%24
   const life=s.life?.[district]
-  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && (life?life.residents:policy.density)<=.02) || hour<6 || hour>19.5)return null
+  if(!policy || (district==='tournament' && !policy.occupied) || (policy.occupied && (life?life.residents:policy.density)<=.02))return null
+  // 10F.3B.7. The one exception to "nobody is out after dark": a small night watch at the
+  // castle, in occupied eras only. Everyone else stays indoors.
+  const night=hour<6||hour>19.5
+  if(night&&!(district==='kingdom'&&policy.occupied&&life&&nightWatch[policy.era]))return null
   const env=s.environment
   const site=(district==='kingdom'||district==='tournament'?env?.valley:
     env?.sites[district==='coast'?1:district==='homestead'?2:0])??s
@@ -13238,11 +13418,11 @@ function populationContext(view,s){
   if(stress>=.88)return null
   const phase=s.plants?.[0]?.phase??meadow(s.seed,s.seconds).phase
   const event=calendar(s,phase)
-  if(!policy.festivals || stress>=.46)event.kind=null
-  if(!policy.festivals)event.audience=null
+  if(night||!policy.festivals || stress>=.46)event.kind=null
+  if(night||!policy.festivals)event.audience=null
   // Declining stability cancels a growing share of dated events. Same day, same answer.
   if(life&&event.kind&&skyHash(s.seed,event.day*7+3)>=life.festivals){event.kind=null;event.audience=null}
-  return {district,policy,hour,stress,phase,event,life}
+  return {district,policy,hour,stress,phase,event,life,night}
 }
 
 function gallery({p,path,salt},s,event,hour){
@@ -13306,13 +13486,14 @@ function presence(p,policy,life){
 }
 function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
-  const {district,policy,hour,stress,phase,event,life}=context
+  const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
   let crowd=0,travellers=0,crew=0
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
     // Migration has its own small cap so a falling village is not hidden by its shrinking crowd budget.
     if(p.routine==='works'?crew>=(crewCap[district]??0):p.routine==='migrate'?travellers>=3:crowd>=cap)continue
+    if(night&&p.routine!=='post'&&p.routine!=='patrol')continue
     const spectator=p.occupation==='spectator'
     if(spectator&&!usableGallery(s))continue
     if(p.routine==='event' && !event.kind && !spectator)continue
@@ -13330,7 +13511,7 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
