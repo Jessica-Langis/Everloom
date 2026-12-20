@@ -33,3 +33,20 @@ test('harvest carrier works the harvest, walks one way and is absent otherwise',
 test('daylight only: nothing is seen in the dark hours',()=>{
   for(const x of run('harvest-carrier','panorama','prosperity',life('prosperity')))assert.ok(x.opacity>=0)
 })
+
+test('neighbours meet on the same clock, talk side by side, then go home',()=>{
+  const l=life('prosperity')
+  const a=run('gossip-a','kingdom','prosperity',l,{days:6,step:2}),b=run('gossip-b','kingdom','prosperity',l,{days:6,step:2})
+  assert.ok(a.some(x=>x.activity==='converse')&&b.some(x=>x.activity==='converse'))
+  const talkA=a.filter(x=>x.activity==='converse').map(x=>x.t),talkB=b.filter(x=>x.activity==='converse').map(x=>x.t)
+  const overlap=talkA.filter(t=>talkB.includes(t)).length
+  assert.ok(overlap>.7*Math.min(talkA.length,talkB.length),'both are there together')
+  assert.ok(Math.abs(a.find(x=>x.activity==='converse').x-b.find(x=>x.activity==='converse').x)<4)
+  assert.equal(run('gossip-a','kingdom','abandonment',life('abandonment',{residents:0}),{days:2}).length,0)
+  assert.ok(run('gossip-a','kingdom','unrest',life('unrest',{residents:.4,unrest:.9}),{days:6}).length<a.length)
+})
+test('the child plays in the square and the day has a quiet middle of the night',()=>{
+  const c=run('child-b','kingdom','prosperity',life('prosperity'),{days:6,step:2})
+  assert.ok(c.some(x=>x.activity==='play')&&c.some(x=>x.activity==='walk'))
+  for(const x of c)assert.ok(x.h<5)
+})
