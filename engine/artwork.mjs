@@ -12,7 +12,7 @@ export const artwork={
   "plume": "../art/medieval/plume.png",
   "drapes": "../art/medieval/folds.png",
   "lights": "../art/medieval/lights.png",
-  "panorama": "../art/Painterly Coastal Castle Valley.png",
+  "panorama": "../art/acrylic/panorama.webp",
   "buttercup": "../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
   "pink": "../art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
   "groveFrame": "../art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
