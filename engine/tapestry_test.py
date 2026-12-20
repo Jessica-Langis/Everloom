@@ -26,14 +26,21 @@ window.measure=(key)=>{
   const samples=[0,5.1,14.7,45,121,272.4]
   let moved=0,border=0,rigid=0,changed=0,prior
   for(const t of samples){
+    // The whole scene is now lit by the day cycle, so the unlit painting is
+    // no longer a valid reference for weather. Compare rain against the same
+    // instant without rain: only the cloth may differ.
+    let base=reference
+    if(key==='weather'){show(null,t,0);base=read()}
     show(cloth,t,key==='weather'?1:0)
     const data=read()
     for(let i=0;i<data.length;i++){
-      if(data[i]===reference[i])continue
+      if(data[i]===base[i])continue
       const x=(i%1920+.5)/1.6,y=(Math.floor(i/1920)+.5)/1.6
       changed++
       if(prior && data[i]!==prior[i])moved++
-      if(x<33||x>1167||y<43||y>632)border++
+      // Weather spans the whole borderless picture (10G.5); only cloth layers
+      // must stay inside the former frame.
+      if(key!=='weather'&&(x<33||x>1167||y<43||y>632))border++
       if(key==='clouds' && (y>145 || (x>662 && y>117) || x>891))rigid++
       if(key==='wheel'){
         const dx=x*1672/1200-537,dy=y*941/675-484
