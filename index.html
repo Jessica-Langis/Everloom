@@ -2994,7 +2994,7 @@ function observe(world) {
   scene.settlements=world.clocks?.civilization.history?.units
   scene.eras=settlementEras(world.clocks?.civilization.history)
   scene.life=settlementLife(world.clocks?.civilization.history,world.clocks?.civilization.elapsed)
-  scene.events=historicalEvents(world.clocks?.civilization.history,world.speed??4)
+  scene.events=[...historicalEvents(world.clocks?.civilization.history,world.speed??4),...communityEvents(scene)].sort((a,b)=>a.tier-b.tier)
   scene.environment=environmentAt(scene)
   scene.sky=nightSky(scene)
   // Assignment 5 optional sky envelopes, from the weather actually present.
@@ -6998,6 +6998,28 @@ function eventPull(events,viewId,travel=0,covered={}){
   return {score:best,id}
 }
 const coverageNeed=need
+
+// 10F.2F. Fairs, jousts and festivals come from the authoritative calendar
+// (population.mjs `calendar`), not from the history: a pure function of the
+// world clock and seed, so the day, the programme and the reload all agree.
+// Times are physical seconds (performances run on real time). Festivals are
+// cancelled exactly as the population layer cancels them, so a declining realm
+// holds none, and a tournament never shows an event the painting will not.
+const festive={joust:'joust',music:'fair',dance:'fair',celebration:'fair',procession:'procession'}
+function communityEvents(s){
+  const life=s?.life?.tournament
+  if(!life||!s.seconds&&s.seconds!==0)return []
+  const cal=calendar(s,s.plants?.[0]?.phase??.3)
+  const a=cal.audience
+  if(!a||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
+  const length=a.kind==='joust'?52:120
+  const type=festive[a.kind]??'fair'
+  const before=Math.max(0,-a.age),left=Math.max(0,length+95-Math.max(0,a.age))
+  const state=a.age<0?'anticipated':'active'
+  if(state==='anticipated'&&before>60)return []
+  return [{id:`${type}:${cal.day}:${a.kind}`,type,tier:3,state,location:'keep',
+    views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
+}
 
 // Patience, discovery, encounter, scenery and historic detail.
 const observerStyles={
@@ -12774,6 +12796,15 @@ const village=Object.freeze([
   {id:'mill-hand',district:'coast',variant:'millCarry',occupation:'miller',speed:2.2,strides:1.25,
     path:[[239,250,7],[213,266,8],[201,281,9],[232,299,10],[282,318,11]],oneway:true,left:false,
     start:[7.5,11],threshold:.3,gain:1.6,maxStress:.4,share:(life)=>life?life.mill*life.residents:0},
+  // 10F.2C. Rediscovery: travellers come over the bridge and look along the
+  // empty lane, then leave. They exist only while the valley is unoccupied, so
+  // resettlement never has strangers in residents' places.
+  {id:'traveller-bridge',district:'kingdom',variant:'walk',occupation:'visitor',speed:2.6,strides:1.25,
+    path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],left:false,start:[9,15],threshold:.12,gain:2,maxStress:.4,
+    share:(life,policy)=>policy.occupied?0:life.visitors},
+  {id:'traveller-lane',district:'kingdom',variant:'stroll',occupation:'visitor',speed:2.2,strides:1.3,
+    path:[[220,228,6],[174,226,6],[135,228,7],[97,229,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
+    share:(life,policy)=>policy.occupied?0:life.visitors},
   // 10F.1. The hand walks back empty-handed in the afternoon, so the lane has
   // purposeful traffic in both directions rather than a single vanishing trip.
   {id:'mill-hand-home',district:'coast',variant:'walk',occupation:'miller',speed:2.2,strides:1.25,
@@ -12916,7 +12947,7 @@ function paintBanksAt(c,atlas,s,context){
   c.drawImage(group.g.canvas,724*800/1672,529*450/941,292*800/1672,64*450/941)
 }
 return {paintBanksAt,usableGallery}})()
-const {paintPeople,civilization,eras,policies,humanDistrict}=(()=>{
+const {paintPeople,civilization,eras,policies,humanDistrict,calendar}=(()=>{
 // A route belongs to one world district. Camera aliases never own residents.
 // Unknown places, freshwater sanctuaries and all marine views fail closed.
 const districts=new Map([
@@ -13083,16 +13114,19 @@ function work({p,path,salt},s,hour,season,market){
     phase:pose,destination:path[0],opacity:ease(Math.min(t,duration-t)/3)}
 }
 
-function journey({p,path,salt},s,hour){
+function journey({p,path,salt},s,hour,event){
   if(p.routine==='trade'){
     // One booking per crossing, including the approaches. The same booking
     // is visible through either panorama crop.
     const slot=Math.floor(s.seconds/121),t=s.seconds%121
     const roll=skyHash(s.seed,slot+341)
-    if(p.id!==(roll<.18?'courier':roll<.62?'freight':'packtrain'))return
+    if(p.id!==(roll<.18?'courier':roll<(event?.market?.72:.62)?'freight':'packtrain'))return
     const d=t*p.speed,length=path.at(-1).length
     if(d>=length)return
-    const left=skyHash(s.seed,slot+761)<.5
+    // 10F.2E. On market days merchants arrive from the coast side (east, toward
+    // the village) in the morning and leave in the afternoon; other days are mixed.
+    const market=event?.market?(hour<12?.12:.88):.5
+    const left=skyHash(s.seed,slot+761)<market
     return {...along(path,left?length-d:d),left,activity:'travel',animation:p.variant,
       phase:t*(p.id==='courier'?5:3),destination:left?path[0]:path.at(-1),
       opacity:ease(Math.min(d,length-d)/11)}
@@ -13298,7 +13332,7 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
     const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
-      p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
+      p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure*keep
     a.person=p
@@ -13404,7 +13438,7 @@ function railOpening(){
   }
   return mask
 }
-return {paintPeople,civilization,eras,policies,humanDistrict}})()
+return {paintPeople,civilization,eras,policies,humanDistrict,calendar}})()
 const {structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates}=(()=>{
 
 // Anchors are in native pixels unless the view has its own logical survey.
@@ -14442,6 +14476,7 @@ site('tournament','tournament','turf',1259,786,103,29,'growth')
 site('panorama','tournament','turf',1809,364,58,10,'growth')
 site('coast','homestead','verge',487,524,31,9,'growth')
 
+const reclaimSpan=.3
 function strength(row,s){
   const {district,rule}=row,life=s.life?.[district]
   if(!life)return 0
@@ -14460,13 +14495,16 @@ function strength(row,s){
   const summer=1-(s.plants?.[0]?.winter??0)
   // 10C. Overgrowth begins once reclamation passes half, so ordinary fallow stays 9F.
   // It recedes as habitation returns; tilled soil follows restoration progress.
-  if(rule==='overgrown')return Math.min(1,Math.max(0,(life.reclaim-.5)/.4))*(.6+.4*summer)
+  // 10F.2B. The era model's reclamation tops out near .25 in a normal abandonment,
+  // so visual strength is read against that span, not against a full ruin.
+  const taken=Math.min(1,life.reclaim/reclaimSpan)
+  if(rule==='overgrown')return Math.min(1,Math.max(0,(taken-.5)/.4))*(.6+.4*summer)
   if(rule==='tilled'){
     const u=s.settlements?.village
     return u?.generation>1?life.farming*u.progress*.85:0
   }
-  if(rule==='remnantGrowth')return s.buildings[row.id]?.remnant?Math.min(1,life.reclaim*1.5)*.8*(.5+.5*summer):0
-  if(rule==='growth')return Math.min(1,life.reclaim*1.5)*(.52+.48*summer)
+  if(rule==='remnantGrowth')return s.buildings[row.id]?.remnant?Math.min(1,taken*1.5)*.8*(.5+.5*summer):0
+  if(rule==='growth')return Math.min(1,taken*1.5)*(.52+.48*summer)
   if(rule==='crop'){
     const u=s.settlements?.village
     return u?.generation>1?life.farming*u.progress*summer*.82:0
@@ -14635,7 +14673,7 @@ function paintChimney(c,plume,view,s,state=hearthState(s)){
 function litShare(s,owner){
   const u=s?.settlements?.[owner]
   if(!u)return 1
-  return hSmooth((u.occupancy-.1)*3.2)
+  return hSmooth((u.occupancy-.08)/.84)
 }
 const windowLit=(s,owner,i)=>{
   const share=litShare(s,owner)
