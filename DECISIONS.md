@@ -299,3 +299,12 @@ Engineering choices under that direction (proposals, not owner approvals): the t
 Owner direction: keep a rolling chronicle plus compact permanent milestones; remove the 3,650-day restart; make very long absences preserve identity, generations, condition and permanent ruins with bounded deterministic catch-up; record original, maintained, repaired, rebuilt, abandoned and remnant provenance; extend the Observe caption; keep Historical Preview non-destructive and bound all work per frame; add no artwork but prepare visual-state interfaces for 9F. Do not begin 9F.
 
 Engineering choices under that direction (proposals, not owner approvals): a saved queue of owed `[civilization, architecture]` intervals replayed 128 steps per call; structures lag until resolved; 40 annals plus a tally; remnants are inert; the seven `visualStates`; the caption format; sliced preview.
+
+
+### One civilization, shared historical era · 2026-12-20
+
+Owner decision (approved, **not implemented**; scheduled as Assignment 10G): all current settlements, including the Homestead, belong to one civilization and follow one shared historical era. Prosperity, unrest, raid, fall, abandonment, rediscovery, return, restoration and renaissance are synchronized across the existing world. Individual structural conditions, local occupancy, restoration progress, permanent remnants and historical records are preserved, and buildings need not deteriorate or recover at identical rates. During established prosperity the Homestead is repaired and inhabited, with warm window lighting at night and chimney smoke in colder weather. There is to be one authoritative civilization timeline, not independent clocks that happen to agree. Existing saves must keep accumulated history through a deterministic, non-destructive migration if one is needed. Settlement identities (`fold`, `shore`, `village`, `keep`) are retained so independent regional timelines can return with territorial expansion. Required tests: historical continuity, persistence and cross-view consistency.
+
+This supersedes the per-settlement eras of 9B for the Homestead's starting state (`start:'abandonment'` in `settlements.mjs`). Nothing in 10E changes it. HIST-001 (Homestead restoration and habitation, owner-requested 2026-12-20) depends on it and is also deferred to 10G.
+
+Engineering note (proposal, not an approval): 10E reads `scene.life[district].era` and `scene.eras`, so it will follow a shared era without change.

@@ -296,3 +296,9 @@ Reported by the owner during 10D.2. Not fixed in 10D.
 ## 10D.3 leftovers
 
 VIS-001 corrected for mounted, wagon and pack proportions (owner to confirm on TV). VIS-002 only partly supported: see HANDOFF; owner to point at the exact figure if still too small. 10F: audit every inhabited view for height against doors, arches and benches; stand spectators; larger castle ledge figures; blacksmith art without baked-in forge; stable and livestock handlers; indoor-absence cues (door opening) for routines.
+
+
+## After 10E
+
+- **10G (owner-approved deferral):** (a) one shared civilization timeline for all settlements including the Homestead (see DECISIONS.md, 2026-12-20), with deterministic non-destructive save migration and continuity, persistence and cross-view tests; (b) HIST-001 Homestead restoration and habitation: repaired roof, wall, window and door overlays, warm window light after dusk, wind- and temperature-driven chimney smoke at colder mornings and evenings, reduced with decline and gone in abandonment. Check first which compatible Homestead restoration artwork exists; document missing plates in the ledger instead of forcing assets.
+- 10E leftovers: live visual review of crew and prop placement; crews for Panorama, Coast, Tournament (lists.fence and gallery) and Homestead after surveys; empty-handed return walks for carriers; hoist and wheel-repair stations; fix `engine/works_review.py` (export `inhabitants` in `build.py`); `continuity.test.mjs` failures (2, pre-existing).

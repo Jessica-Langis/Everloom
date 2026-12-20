@@ -90,3 +90,12 @@ Packed by [integrate_10d2.py](integrate_10d2.py) into `art/people/migrants.webp`
 ## 10D.3 ledger (everyday and castle life)
 
 Packed by [integrate_10d3.py](integrate_10d3.py) into `art/people/civic.webp`: s11.011-014 sack carrier (adjacent .87 .77 .84, seam .88), s11.039/040/037/038 basket servant (seam .70), s11.049/047/050/048 lord (.85), s11.052-055 lady (.82). Each group is scaled by its own body height (k .94 to 1.06). Rejected: s11 shepherd with flock (seam .52; the shepherd with flock already exists in people.webp), s09 carriers (two different people mixed), s11 millstone, stable, stable care, market and servant stand cells (fixed scenery or paired animals), court and vista cells, s12 smith (baked-in embers, 10E). Scale calibration for old cells is in `engine/scale.mjs`; the 10D.2 wagon and pack groups were re-scaled in `integrate_10d2.py` (K table).
+
+
+## 10E artwork ledger
+
+`integrate_10e.py` packs `art/people/works.webp` (512 x 964, lossless) from the committed 10E atlas only; no archive was re-extracted. Scale: workers from a standing or walking reference of the same sheet (sheet 12 `stoneWalk`, sheet 15 `stand15`); props by height in adults.
+
+Used (sheet.component): stoneWalk 12.017-020; rubbleBarrow 12.041, 043, 044; brushClear 12.071, 072, 074, 073; weed 15.070, 071, 072, 067, 065; stand15 15.048; timberWalk 12.002, 003, 005, 006; sackWalk 12.039, 042, 040; sawWork 12.004, 008, 009; ladderUp 12.029, 028, 027, 026, 030; masonLay 12.024, 025, 023, 021, 022, 016; masonTap 15.019, 017, 018 (packed, not yet routed); benchWork 15.005, 007, 008, 009; beamWalk 15.002, 003, 006, 004 (packed, not yet routed); props scaffold 16.045, scaffoldTarp 13.004, timberStack 13.045, tileStack 13.049, stoneCart 13.025, crates 16.062, barrel 16.067, barrow 13.029 (packed, unused), hoist 13.007 (packed, unused).
+
+Rejected, not adapted: whole-building scaffolds with baked masonry or arches (13.000-002, 14.001, 16.044, 16.046); roofer cells with a painted roof section (12.031-037, 15.026-034); smith, forge and anvil cells (baked fire or fixtures); stock, market and bench-with-millstone cells; sheet 14 figures (half-scale, small, not needed). Still needed: clean empty-handed walk cycles, a carrier return pose, collapse or breach art (none supplied), Homestead restoration plates (10G).
