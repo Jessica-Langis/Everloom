@@ -28,7 +28,10 @@ const rates={
 export const flows=Object.freeze([
   {id:'exodus-family',variant:'kinFamily',kind:'exodus',dir:-1,speed:2.1,strides:1.1,period:97,threshold:.05,gain:1.6,maxStress:.4},
   {id:'exodus-father',variant:'kinFather',kind:'exodus',dir:-1,speed:2.6,strides:1.25,period:113,threshold:.2,gain:1.6,maxStress:.4},
-  {id:'exodus-porter',variant:'kinPorter',kind:'exodus',dir:-1,speed:2.8,strides:1.25,period:131,threshold:.4,gain:1.6,maxStress:.4}
+  {id:'exodus-porter',variant:'kinPorter',kind:'exodus',dir:-1,speed:2.8,strides:1.25,period:131,threshold:.4,gain:1.6,maxStress:.4},
+  // Settlers come back as occupancy recovers: a mother with a child first, a whole family later.
+  {id:'return-mother',variant:'kinMother',kind:'settlers',dir:1,speed:2.5,strides:1.2,period:101,threshold:.05,gain:1.6,maxStress:.4},
+  {id:'return-family',variant:'kinFamily',kind:'settlers',dir:1,speed:2.1,strides:1.1,period:127,threshold:.3,gain:1.6,maxStress:.4}
 ])
 export const kinds=Object.freeze(Object.keys(rates))
 

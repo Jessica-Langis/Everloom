@@ -54,3 +54,17 @@ test('real settlement life drives the same interface',()=>{
   const x=lifeOf({era:'fall',since:0,until:1e9,health:{population:.3,stability:.2,trade:0,food:.3,habitation:.5,maintenance:.2},occupancy:.5,chronicle:[]},0)
   assert.ok(x.departing>0&&x.unrest>0)
 })
+
+test('settlers return west to east, thicker as residents recover, none in prosperity or abandonment',()=>{
+  const sum=l=>trips('return','return',l).reduce((a,b)=>a+b,0)
+  const early=sum(life('return',{residents:.25}))
+  const late=sum(life('return',{residents:.8}))
+  assert.ok(early>0&&late>early,early+' '+late)
+  assert.equal(trips('return','prosperity',life('prosperity')).reduce((a,b)=>a+b,0),0)
+  assert.equal(trips('return','abandonment',life('abandonment',{residents:0})).reduce((a,b)=>a+b,0),0)
+  for(const x of seen('return-mother','return',life('return',{residents:.6}),3)){
+    assert.equal(x.left,false)
+    assert.equal(x.activity,'arrive')
+    assert.equal(x.destination.x,1098)
+  }
+})
