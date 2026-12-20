@@ -102,7 +102,7 @@ export function paintChimney(c,plume,view,s,state=hearthState(s)){
 export function litShare(s,owner){
   const u=s?.settlements?.[owner]
   if(!u)return 1
-  return hSmooth((u.occupancy-.1)*3.2)
+  return hSmooth((u.occupancy-.08)/.84)
 }
 export const windowLit=(s,owner,i)=>{
   const share=litShare(s,owner)
