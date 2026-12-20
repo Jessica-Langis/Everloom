@@ -54,3 +54,21 @@ unlit painting and counted the former frame area as forbidden. Both premises
 are obsolete (day-cycle lighting; borderless interface), so the fixture now
 compares rain against the same instant without rain and skips the border
 check for weather only.
+
+## 10F.4 results summary
+
+- **Measured improvement (software canvas, 1920×1080):** cloud-shadow wash filled
+  only where visible: Kingdom 26.6→19.8 ms, Night Kingdom 39.3→32.1 ms, Coast
+  rough 33.3→31.0 ms, Tapestry 21.8→20.1 ms; 25 frames pixel-identical.
+  Rejected: coast `repair()` bounding-box (within noise). Owner reports TV
+  performance is already very good; no further optimization was pursued.
+- **Persistence (new `persistence.test.mjs`, 6/6):** truncated/tampered saves
+  never half-load and fall back to backup or `damaged`; newer saves protected;
+  ten reloads leave state byte-identical; a 400-day absence advances only weather
+  with nothing owed and no replay; startup bounds hold. No save-schema change.
+- **Historical endurance (`historical_endurance.mjs`, 5 simulated years × seeds
+  2, 7, 4294967295, ~7 s each):** save size flat ≈133 KB, ≈5,200 log events,
+  20 reloads each, reloaded future identical to uninterrupted. `clock_endurance.mjs`
+  (28 days × 3 seeds) passes. This is simulated time, not wall-clock stability.
+- **Not done:** no bounded browser memory-over-time session (owner asked to
+  avoid extended runs); multi-day stability is not claimed.
