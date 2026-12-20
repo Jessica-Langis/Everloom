@@ -337,3 +337,4 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 - 10G.4 follow-ups: repainted "established" Homestead base plate (baked ivy and roof holes remain); Coast and Panorama hearth anchors are estimated and need owner visual review; window glow in those views is minimal because windows are barely visible. Map to 10F.
 - 10G.3 follow-ups: no calendar-derived fair/tournament event (covered by view activity only); coverage and lead constants (events.mjs) need live observation tuning. Map to 10F.
 - 10G.5: borders remain in code (disabled via `scene.borders=false`) and may be deleted or reintroduced by a later owner decision.
+- `environment_browser_test.py` fails at `atmosphere motion` with pinned timestamps (suspected obsolete since 10G.2; unconfirmed). Re-pin or diagnose in 10F.

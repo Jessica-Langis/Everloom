@@ -731,3 +731,11 @@ Wildlife dawn, dusk and night follow the world light (`hourOfDay`); footprints a
 
 ## 10G.3 handoff
 `events.mjs` + `events.test.mjs` (8 tests); `scene.events` set in `world.observe`; Director consumes via `eventPull`. Re-verified: realm, visible-history, continuity, environment, migration, structures, succession, memory, clock, encounters, core (26/26).
+
+## 10G closeout
+- Increments: 44e0eaf (10G.2.1), 8263d98 (10G.3), d243d45 (10G.4), b76deab (10G.5), plus closeout docs/package.
+- Closeout validation: `intelligence.test.mjs` 13 tests; the one failure was a stale key list (save v3 `speed`), fixed deliberately, now 13/13 on the targeted rerun. `browser_test.py` passes in full (selectors updated for 10G.5; shows v3 migration, one speed select, no border/angle/style/chronicle/caption controls, offline, recovery, future-save protection, service worker update). `succession_browser_test.py` runs clean. `environment_browser_test.py` FAILS (`atmosphere motion 1,8`): it uses hard-coded timestamps probably obsolete since the 10G.2 clock change; NOT confirmed, not fixed. Python browser tests need a Playwright venv and a `chromium` on PATH.
+- Startup delay from catch-up/migration was not separately profiled; Chromium startup took the usual few seconds with no console errors.
+- Not run: settlements suite (about 10 min) after 10G.2.1+; full multi-year simulations (owner excluded).
+- Owner visual review needed: Homestead hearth (all views), simplified controls, 4x day length.
+- Suggested 10F start: repainted established Homestead plate and Coast/Panorama hearth anchors, then performance and tuning of event lead/coverage constants.

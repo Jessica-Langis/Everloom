@@ -58,8 +58,8 @@ def exercise(browser, url, site):
     # observation-style, chronicle or preview controls in the public interface.
     for gone in ('#border','#angle','#style','#chronicle','#caption','#architecture','#environment'):
         assert page.locator(gone).count()==0, gone
-    assert page.locator('#preview').is_hidden() and page.locator('select').count()>=1
-    assert page.locator('nav select').count()==1
+    assert page.locator('#preview').is_hidden()
+    assert page.locator('nav select:visible').count()==1
     page.select_option('#speed','16')
     page.wait_for_function("document.querySelector('#speed').value==='16'")
     page.click('canvas')
