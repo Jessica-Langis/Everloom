@@ -37,7 +37,8 @@ export function oakRecruit(seed,t){
       const spring=(28*(autumn+1)-offset)*successionDay
       // Select at most one real, undisturbed burial in each mast season.
       search:for(let day=14;day<20;day++){
-        const noon=spring+(day-28)*successionDay+14400
+        // World noon (hour 12) of that day: 3,600 s into a 21,600 s world day, which starts at 08:00.
+        const noon=spring+(day-28)*successionDay+3600
         const block=Math.floor(noon/red.interval)
         for(let i=block-8;i<block+8;i++){
           if((i+1)*red.interval<seed%997)continue

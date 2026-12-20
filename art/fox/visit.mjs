@@ -1,4 +1,4 @@
-import {lightOffset,skyHash} from '../../engine/night.mjs'
+import {lightOffset,skyHash,hourOfDay} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
 
@@ -8,8 +8,9 @@ export const gateFox=excursionEngine({
   plan(ctx){
     if(ctx.random()>.23)return
     const delay=18+ctx.random()*204
-    const t=ctx.time+delay,hour=(8+t/3600)%24
-    if(hour>=4.5 && hour<17.5)return
+    const t=ctx.time+delay,hour=hourOfDay(t)
+    // Foxes keep to dusk and night; the rare daytime visit is an independent draw.
+    if(hour>=4.5 && hour<17.5 && skyHash(ctx.seed^40213,Math.floor(ctx.time/330))>.02)return
     if((hour>20||hour<4.5) && ctx.random()>.21)return
     if(rainfall(ctx.seed,t).rain>.46)return
     // Independent draw keeps retained routes and rabbit cues identical.

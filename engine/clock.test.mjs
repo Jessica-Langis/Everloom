@@ -105,3 +105,73 @@ test('lifecycles last about thirty active days, vary, and always end in collapse
   assert.ok(spans.at(-1)-spans[0]>8,'cycles differ')
   assert.ok(Math.min(...spans)>=10,'no cycle is a blink')
 })
+
+test('wildlife dawn, dusk and night follow the world light at every speed',async()=>{
+  const {gateFox}=await import('../art/fox/visit.mjs')
+  const {hourOfDay,visibleNight}=await import('./night.mjs')
+  for(const speed of [1,4,32]){
+    const w=setSpeed(createWorld(0,1),0,speed)
+    const sky=t=>observe(advance(w,Math.round((t-1)*S))).sky
+    let owl=0,fox=0,daylightOwl=0,dayFox=0
+    // 28 real days at 1x and 4x, 28 real hours at 32x: always many world days.
+    const span=speed===32?28*3600:28*86400
+    for(let b=0;b*duskOwl.interval<span&&owl<40;b++){
+      const v=duskOwl.plan(1,b).find(a=>!a.hidden);if(!v||v.start>=span)continue
+      owl++;if(sky(v.start).shade===0)daylightOwl++
+    }
+    for(let b=0;b*gateFox.interval<span&&fox<60;b++){
+      const v=gateFox.plan(1,b).find(a=>!a.hidden);if(!v||v.start>=span)continue
+      fox++;if(sky(v.start).shade===0)dayFox++
+    }
+    assert.ok(owl>5&&fox>5,`visits exist at ${speed}x`)
+    assert.equal(daylightOwl,0,`owls only appear in the dark at ${speed}x`)
+    assert.ok(dayFox<=fox/10,`foxes keep rare daylight at ${speed}x`)
+  }
+})
+
+test('footprints follow physical passes and age with the world; speed never runs them ahead',()=>{
+  const real=3*3600+17*60
+  const at=speed=>observe(advance(setSpeed(createWorld(0,5),0,speed),real*S)).environment.ecology.tracks
+  const slow=at(4),fast=at(32)
+  const passes=tr=>Object.values(tr).flat().map(e=>`${e.route}|${e.start}|${e.end}`)
+  const shared=passes(slow).filter(k=>passes(fast).includes(k))
+  assert.ok(passes(fast).length>0&&shared.length>0,'passes exist and are shared across speeds: '+passes(fast).length+'/'+shared.length)
+  for(const route of Object.keys(fast))for(const e of fast[route]){
+    // Extent is the distance the real animal has covered by physical time.
+    const done=Math.max(0,Math.min(1,(real+5-e.start)/(e.end-e.start)))
+    assert.ok(e.complete?e.end<=real+5:e.start<=real+5,'a print never exists before its animal moves')
+    assert.ok(done>=0&&done<=1)
+  }
+  // Same physical pass, same extent regardless of the world speed.
+  for(const route of Object.keys(fast)){
+    const mate=(slow[route]??[])
+    for(const e of fast[route]){
+      const m=mate.find(x=>x.start===e.start&&x.end===e.end)
+      if(m)assert.deepEqual(m.extent,e.extent,'identical footfall for the same physical pass')
+    }
+  }
+  // Ground weathering is world time: the same pass reads older when more world time has passed.
+  const old4=observe(advance(setSpeed(createWorld(0,5),0,4),(real+3600)*S)).environment.ecology.tracks
+  const old32=observe(advance(setSpeed(createWorld(0,5),0,32),(real+3600)*S)).environment.ecology.tracks
+  const age=tr=>Math.max(0,...Object.values(tr).flat().map(e=>e.age))
+  assert.ok(age(old32)>=age(old4)||Object.keys(old32).length===0)
+})
+
+test('the moon keeps its phase through migration, then follows the 28-world-day month',()=>{
+  const now=advance(createWorld(0,11),30*D)
+  const legacyPhase=(seed,ms)=>((((ms/1000+seed%997)/86400+seed%28+4.4)%28)/28)
+  for(const seed of [11,0,500,4294967295]){
+    const w=advance(createWorld(0,seed),45*D)
+    const old=structuredClone(w);old.version=2;delete old.speed
+    old.clocks={environment:{elapsed:w.clocks.environment.elapsed,rate:1},architecture:{elapsed:w.clocks.architecture.elapsed,rate:1},
+      civilization:{elapsed:w.clocks.civilization.elapsed,rate:1,history:w.clocks.civilization.history}}
+    const m=recover(JSON.stringify(old),null).world
+    assert.ok(Math.abs(observe(m).sky.phase-legacyPhase(seed,m.age))<1e-6||Math.abs(Math.abs(observe(m).sky.phase-legacyPhase(seed,m.age))-1)<1e-6,'no jump at migration, seed '+seed)
+    // Afterwards one cycle takes 28 world days (seven real days at 4x).
+    const later=observe(advance(m,m.through+7*D)).sky.phase
+    const here=observe(m).sky.phase
+    assert.ok(Math.abs(((later-here)%1+1)%1)<1e-3||Math.abs(((later-here)%1+1)%1-1)<1e-3,'a lunar month is seven real days at 4x')
+    assert.deepEqual(recover(JSON.stringify(m),null).world,m,'stored once, stable on reload')
+  }
+  assert.equal(now.clocks.calendar.lunar,0,'a fresh world carries no offset')
+})

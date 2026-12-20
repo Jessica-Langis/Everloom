@@ -8,41 +8,39 @@ import {createWorld,advance,observe} from './world.mjs'
 import {duskOwl} from '../art/grove/owl.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {heronReach} from './heron.mjs'
-// The owl survey was made under the 14,400-second light cycle. The world's
-// light phase is pinned so the same dusk falls on the same visit (10G.2).
-const at=t=>{const w=advance(createWorld(0,1),(t-1)*1000);w.clocks.calendar.shift=20613;return observe(w)}
+const at=t=>observe(advance(createWorld(0,1),(t-1)*1000))
 
 test('opportunities use the exact unbroken route time and expire after arrival',()=>{
   assert.equal(travelSeconds(views[0],views[2]),6.2)
   assert.equal(travelSeconds(views[2],views[3]),3.6)
   assert.equal(travelSeconds(views[3],views[3]),0)
-  assert.equal(encounterAt('homestead',1,38141).bonus,.35)
-  assert.equal(encounterAt('homestead',1,38152).bonus,0)
-  assert.equal(encounterAt('homestead',1,893481).bonus,.36)
-  assert.equal(encounterAt('homestead',1,511230).bonus,.26)
+  assert.equal(encounterAt('homestead',1,96817).bonus,.35)
+  assert.equal(encounterAt('homestead',1,96828).bonus,0)
+  assert.equal(encounterAt('homestead',1,893478).bonus,.36)
+  assert.equal(encounterAt('homestead',1,501759).bonus,.26)
   assert.equal(encounterAt('coast',1,11).through,heronReach(11)+11.2)
 })
 
 test('automatic viewing can arrive before a real owl and stay through its departure',()=>{
-  const d=director(),nav=navigation(),before=at(41226)
+  const d=director(),nav=navigation(),before=at(207946)
   d.tick(0,0,before)
-  d.tick(24,0,at(41250))
+  d.tick(24,0,at(207970))
   assert.equal(d.target,3)
-  assert.equal(duskOwl.sample(1,41250),null)
+  assert.equal(duskOwl.sample(1,207970),null)
   const approach=travelSeconds(views[0],views[3])
   assert.equal(nav.advance(approach,d.target),3)
-  assert.equal(duskOwl.sample(1,41250+approach),null)
-  d.tick(approach,3,at(41250+approach))
-  const owl=duskOwl.sample(1,41289)
+  assert.equal(duskOwl.sample(1,207970+approach),null)
+  d.tick(approach,3,at(207970+approach))
+  const owl=duskOwl.sample(1,208009)
   assert.equal(owl.phase,'leave')
-  d.tick(39-approach,3,at(41289))
-  d.tick(2.5,3,at(41291.5))
+  d.tick(39-approach,3,at(208009))
+  d.tick(2.5,3,at(208011.5))
   assert.equal(d.target,3)
-  assert.ok(encounterAt('grove',1,41289).through>owl.end)
+  assert.ok(encounterAt('grove',1,208009).through>owl.end)
   d.manual(2)
   assert.equal(d.target,2)
   assert.equal(d.automatic,false)
-  assert.deepEqual(before,at(41226))
+  assert.deepEqual(before,at(207946))
 })
 
 test('watching a leap preserves the splash and cannot force an absent animal',()=>{

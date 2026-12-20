@@ -33,8 +33,14 @@ function lightShift(seed,ms){
   const w=ms/1000+seed%997
   return ((((w%14400)/600)*hourLength-(w%dayLength))%dayLength+dayLength)%dayLength
 }
+// The lunar cycle is now 28 world days. This offset (days) keeps the moon's phase
+// exactly where the saved world had it at the moment of migration.
+function lunarShift(seed,ms){
+  const w=ms/1000+seed%997
+  return (((w/86400-w/dayLength)%28)+28)%28
+}
 function migrate(data,fresh=false){
-  const calendar={elapsed:data.age,shift:fresh?0:lightShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
+  const calendar={elapsed:data.age,shift:fresh?0:lightShift(data.seed,data.age),lunar:fresh?0:lunarShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
   const clocks={calendar,...Object.fromEntries(domains.slice(1).map(key=>[key,{elapsed:data.age}]))}
   return withHistory({...data,version:WORLD_VERSION,speed:defaultSpeed,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR),undefined,fresh)},fresh)
 }
@@ -51,7 +57,7 @@ function toV3(data){
     h.pending=[]
   }
   for(const k of Object.keys(c))delete c[k].rate
-  c.calendar={elapsed:data.age,shift:lightShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
+  c.calendar={elapsed:data.age,shift:lightShift(data.seed,data.age),lunar:lunarShift(data.seed,data.age),marks:[[data.age,data.age,1]]}
   return {...data,version:WORLD_VERSION,speed:defaultSpeed,clocks:{calendar:c.calendar,environment:c.environment,architecture:c.architecture,civilization:c.civilization}}
 }
 // Settlement history lives with the civilization clock, so a world saved by
@@ -170,7 +176,7 @@ export function observe(world) {
   const calendar=world.clocks?.calendar
   if(calendar){
     const off=seed%997
-    setTimeline({marks:calendar.marks.map(([a,c,k])=>[a/1000+off,c/1000+off,k]),shift:calendar.shift})
+    setTimeline({marks:calendar.marks.map(([a,c,k])=>[a/1000+off,c/1000+off,k]),shift:calendar.shift,lunar:calendar.lunar??0})
   }else resetTimeline()
   const seconds=age / 1000 + seed % 997
   const environmentSeconds=(world.clocks?.environment.elapsed??age)/1000+seed%997
@@ -223,7 +229,7 @@ export function recover(primary, backup) {
         !validStructures(data.structures,Math.floor((data.clocks.architecture.elapsed-(data.clocks.civilization.history?.pending?.reduce((a,p)=>a+p[1],0)??0)+.5)/HOUR)))continue
       if(old)return {status,world:withHistory(toV3(data))}
       const cal=data.clocks.calendar
-      if(!speeds.includes(data.speed)||!(Number.isFinite(cal.shift)&&cal.shift>=0&&cal.shift<dayLength)||
+      if(!speeds.includes(data.speed)||!(Number.isFinite(cal.shift)&&cal.shift>=0&&cal.shift<dayLength)||!(cal.lunar===undefined||Number.isFinite(cal.lunar)&&cal.lunar>=0&&cal.lunar<28)||
         !Array.isArray(cal.marks)||cal.marks.length<1||cal.marks.length>12||
         !cal.marks.every(m=>Array.isArray(m)&&m.length===3&&m.every(Number.isFinite)&&m[2]>0&&m[0]>=0&&m[0]<=data.age))continue
       return {status,world:withHistory(data)}

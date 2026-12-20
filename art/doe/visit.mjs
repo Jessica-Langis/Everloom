@@ -1,3 +1,4 @@
+import {hourOfDay} from '../../engine/night.mjs'
 import {meadow} from '../../engine/meadow.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
@@ -46,7 +47,7 @@ export const yardCompanion=excursionEngine({
     const delay=fawn?mother[0].end-ctx.time+2.15+ctx.random()*.45:12+ctx.random()*128
     ctx.add({hidden:true},delay)
     const {phase,year}=meadow(ctx.seed,ctx.time)
-    const hour=(8+ctx.time/3600)%24
+    const hour=hourOfDay(ctx.time)
     if(hour<5 || hour>20 || rainfall(ctx.seed,ctx.time).rain>.48)return
     if(fawn?(phase<.2 || phase>.47 || ctx.random()>.48):
       (phase<.42 || phase>.81 || ctx.random()>.16))return

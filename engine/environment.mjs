@@ -126,7 +126,7 @@ export function environmentAt(scene){
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
   // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
   // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
-  const ecology=ecologyAt(seed,tw,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear)
+  const ecology=ecologyAt(seed,tw,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear,t)
   return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.

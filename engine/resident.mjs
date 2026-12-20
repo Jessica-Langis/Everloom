@@ -1,3 +1,4 @@
+import {hourOfDay} from './night.mjs'
 import {meadow} from './meadow.mjs'
 import {rainfall} from './rainfall.mjs'
 
@@ -12,7 +13,7 @@ export function resident(seed,home,species,salt){
 export function departure(ctx,animal){
   const {rain,damp}=rainfall(ctx.seed,ctx.time)
   const {phase,winter}=meadow(ctx.seed,ctx.time)
-  const hour=(ctx.time/3600+8)%24
+  const hour=hourOfDay(ctx.time)
   const risk=rain*(.65+.35*animal.caution)
   return {shelter:hour<6 || hour>=19 || risk>.55,
     hunger:.32+.28*winter+.21*damp+.18*ctx.random(),

@@ -333,3 +333,4 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 - Remove `premigration` after a release proves the migration (it is kept once and never overwritten).
 - `core.test.mjs` Sanctuary view fixture: 10G.3.
 - 10G.2 follow-ups: align wildlife dawn/dusk gates with the world day; `ecologyAt` tracks under non-default speed; update `clock_endurance.mjs` to the 21,600 s day; run `intelligence.test.mjs` and the Python browser suites before release; remove `premigration-2` after a release proves the migration.
+- 10G.2.1 known effect: the timestamp/order of a structural-loss annal depends on how far structures had caught up at replay (`clock_endurance.mjs` excludes `annals` from its cadence comparison). Everything else is cadence-independent.

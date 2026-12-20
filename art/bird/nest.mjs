@@ -1,3 +1,4 @@
+import {hourOfDay} from '../../engine/night.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
 
 // Same seasonal origin as meadow. One departure per brood, even across seeks.
@@ -15,7 +16,7 @@ export function nestingCalendar(interval){
       // First sheltered-weather break after the young mature.
       let block=Math.ceil((start+(11+offset)*day)/interval)
       for(let i=0;i<1400;i++,block++){
-        const time=block*interval+12,h=(time/3600+8)%24
+        const time=block*interval+12,h=hourOfDay(time)
         if(h>=8 && h<17 && rainfall(seed,time).rain<.22)break
       }
       cached={seed,year,build,sit,feed,block}

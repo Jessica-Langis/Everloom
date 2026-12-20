@@ -1,4 +1,4 @@
-import {visibleNight} from '../../engine/night.mjs'
+import {visibleNight,hourOfDay} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {coastalWeather} from '../../study/weather.js'
 import {meadow} from '../../engine/meadow.mjs'
@@ -18,7 +18,7 @@ for(const [id,salt,interval,chance,min,span] of [
       const delay=2+ctx.random()*(interval-min-span-4)
       const weather=coastalWeather(ctx.time+delay)
       const exposure=id==='butterfly'?weather.cover(290,330):id==='dragonfly'?weather.gust(580)*.5:0
-      const hour=(8+(ctx.time+delay)/3600)%24
+      const hour=hourOfDay(ctx.time+delay)
       if((id==='dragonfly'||id==='butterfly') && visibleNight(ctx.time+delay)>0)return
       // Seasonal and weather availability (Assignment 5B). Insects fly from
       // late spring to early autumn and shelter from rain; frogs mostly lie

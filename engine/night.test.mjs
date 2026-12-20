@@ -89,6 +89,6 @@ test('fox retains occasional daylight, diurnal insects shelter and the pond glan
     }
   }
   assert.equal(visitors(meadow(0,7*86400),14400,0,0,null).length,0)
-  assert.equal(duskOwl.sample(1,558255).phase,'perch')
-  assert.ok(poolLife.frog.sample(1,558255))
+  assert.equal(duskOwl.sample(1,508421).phase,'perch')
+  assert.ok(poolLife.frog.sample(1,508421))
 })

@@ -1,5 +1,5 @@
 import {groveBirdLight} from '../bird/paint.mjs'
-import {visibleNight} from '../../engine/night.mjs'
+import {visibleNight,hourOfDay} from '../../engine/night.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 import {resident} from '../../engine/resident.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
@@ -16,7 +16,7 @@ export const duskOwl=excursionEngine({
   interval:540,salt:30787,
   plan(ctx){
     const delay=10+ctx.random()*463
-    const time=ctx.time+delay,hour=(time/3600+8)%24
+    const time=ctx.time+delay,hour=hourOfDay(time)
     if(hour>=4.5 && hour<19+1/60)return
     if((hour>=21.5||hour<4.5) && ctx.random()>.24)return
     // Admit a complete visit only in deep twilight or darker. Include

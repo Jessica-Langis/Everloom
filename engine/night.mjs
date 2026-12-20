@@ -1,4 +1,4 @@
-import {toWorld,worldShift,worldRate,dayLength,hourLength} from './timeline.mjs'
+import {toWorld,worldShift,worldLunar,worldRate,dayLength,hourLength} from './timeline.mjs'
 // The existing world starts at 08:00. Every evening and its following
 // morning share a date. Calendar boundaries fall in full daylight.
 const duskEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -31,7 +31,7 @@ export function nightSky(scene){
   const shade=duskEase((7.7-edge)/3.55)
   const amber=duskEase(1-Math.abs(edge-5.87)/1.61)
   const night=visibleNightAt(w)
-  const phase=((w/dayLength+seed%28+4.4)%28)/28
+  const phase=((w/dayLength+seed%28+4.4+worldLunar())%28)/28
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)
   const altitude=duskEase((5.4-Math.abs(arc))/2.4)

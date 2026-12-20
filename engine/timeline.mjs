@@ -15,7 +15,7 @@ export const defaultSpeed=4
 export const dayLength=21600      // calendar seconds in one 24-hour world day
 export const hourLength=dayLength/24
 export const yearDays=112
-const identity={marks:[[0,0,1]],shift:0}
+const identity={marks:[[0,0,1]],shift:0,lunar:0}
 let line=identity
 
 export function setTimeline(next){line=next??identity}
@@ -28,7 +28,15 @@ export function toWorld(t){
   for(let i=marks.length-1;i>=0;i--)if(marks[i][0]<=t){m=marks[i];break}
   return m[1]+(t-m[0])*m[2]
 }
+// The inverse of toWorld: real seconds at which the calendar read `c`.
+export function toReal(c){
+  const {marks}=line
+  let m=marks[0]
+  for(let i=marks.length-1;i>=0;i--)if(marks[i][1]<=c){m=marks[i];break}
+  return m[0]+(c-m[1])/m[2]
+}
 export const worldShift=()=>line.shift
+export const worldLunar=()=>line.lunar??0   // days added to the lunar phase (migration continuity)
 // Real seconds in one world hour at the current speed.
 export const worldRate=()=>line.marks.at(-1)[2]
 export const hourSeconds=()=>hourLength/line.marks.at(-1)[2]

@@ -1,3 +1,4 @@
+import {hourOfDay} from './night.mjs'
 import {gateFox} from '../art/fox/visit.mjs'
 import {excursionEngine} from './behavior.mjs'
 import {yardSites,trails} from './habitat.mjs'
@@ -10,7 +11,7 @@ function planHare(ctx){
   let hunger=.24+.7*random(), energy=.27+.66*random(), curiosity=random()
   let alertness=.08+.32*random()
   const delay=3+random()*87
-  const hour=(8+(ctx.time+delay)/3600)%24
+  const hour=hourOfDay(ctx.time+delay)
   const caution=hour<4.5||hour>21?.22:0
   if(random()<.1+caution+.24*rainfall(seed,ctx.time+delay).rain)return
   ctx.add({hidden:true},delay)

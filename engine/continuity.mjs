@@ -7,6 +7,7 @@ import {meadowHorses,paddocks,hoofPoint} from './horses.mjs'
 import {hillHerd,herdGround} from '../art/doe/herd.mjs'
 import {bankVisit,bankGround} from './kingdom-life.mjs'
 import {oakNest} from '../art/bird/visit.mjs'
+import {toWorld,toReal} from './timeline.mjs'
 import {yardSites,trails} from './habitat.mjs'
 
 // Ecological continuity (Assignment 6B). The traces living things leave:
@@ -235,17 +236,19 @@ function ecoSurface(p,habitat,x,species){
   if(species==='horse')return {surface:'dry',depth:.12,start:.22}
   return null
 }
+// `t` is physical time (when the animal walked); the ground ages in world time,
+// so rain, snow and thaw between the pass and now are read from the calendar.
 function ecoLegibility(p,habitat,pass,t){
-  const when=Math.min(t,pass.end),age=(t-when)/ecoHour
-  const rain=ecoSum(p,'rain',habitat,t)-ecoSum(p,'rain',habitat,when)
-  const fall=ecoSum(p,'fall',habitat,t)-ecoSum(p,'fall',habitat,when)
+  const wt=toWorld(t),ww=toWorld(Math.min(t,pass.end)),age=(wt-ww)/ecoHour
+  const rain=ecoSum(p,'rain',habitat,wt)-ecoSum(p,'rain',habitat,ww)
+  const fall=ecoSum(p,'fall',habitat,wt)-ecoSum(p,'fall',habitat,ww)
   let v=pass.start0
   let concealed=0
   if(pass.surface==='snow'){
-    const melt=ecoSum(p,'melt',habitat,t)-ecoSum(p,'melt',habitat,when)
-    v*=Math.exp(-age/40-fall/1.2-melt/1)*ecoEase(ecoState(p,'snow',habitat,t)/1)
+    const melt=ecoSum(p,'melt',habitat,wt)-ecoSum(p,'melt',habitat,ww)
+    v*=Math.exp(-age/40-fall/1.2-melt/1)*ecoEase(ecoState(p,'snow',habitat,wt)/1)
   }else{
-    const active=ecoSum(p,'active',habitat,t)-ecoSum(p,'active',habitat,when)
+    const active=ecoSum(p,'active',habitat,wt)-ecoSum(p,'active',habitat,ww)
     const tau={mud:30,damp:12,dry:5}[pass.surface]
     concealed=1-Math.exp(-fall/.8)
     v*=Math.exp(-active/tau-rain/.35)*(1-concealed)
@@ -255,23 +258,26 @@ function ecoLegibility(p,habitat,pass,t){
 // Candidate passes newest first: rebuilt only when a new plan block starts.
 let ecoTrackCache
 function ecoCandidates(seed,t,p,birth){
+  // Passes happen in physical time. How far back they still read is a span of
+  // world time (24 h of weathering), so it is mapped back to physical seconds.
+  const back=toReal(Math.max(0,toWorld(t)-ecoTrackSpan)),back6=toReal(Math.max(0,toWorld(t)-6*ecoHour))
   const blocks=ecoLives.map(({life})=>Math.floor(t/life.interval))
-  const key=blocks.join(',')
+  const key=blocks.join(',')+'/'+ecoLives.map(({life})=>Math.floor(back/life.interval)).join(',')+'/'+Math.floor(back6)
   if(ecoTrackCache?.key===key && ecoTrackCache.record===p.record)return ecoTrackCache
   const byKey=new Map(),filled=new Map(),feeding=[]
   ecoLives.forEach(({life},n)=>{
-    const first=Math.max(0,Math.floor((t-ecoTrackSpan)/life.interval))
+    const first=Math.max(0,Math.floor(back/life.interval))
     for(let b=blocks[n];b>=first;b--){
       if((b+1)*life.interval<birth)break
       for(const e of ecoBlockEvents(n,seed,b)){
-        if((e.kind==='graze'||e.kind==='dig') && e.start>=birth && e.end>=t-6*ecoHour-life.interval)feeding.push(e)
-        if(e.kind!=='pass' || e.start<birth || e.end<t-ecoTrackSpan)continue
+        if((e.kind==='graze'||e.kind==='dig') && e.start>=birth && e.end>=back6-life.interval)feeding.push(e)
+        if(e.kind!=='pass' || e.start<birth || e.end<back)continue
         // Each life scans newest first; nine passes per lane are enough.
         const count=filled.get(n+e.key)??0
         if(count>=9)continue
         const habitat=ecoRouteHabitat[e.route]
         // Ground as the animal set out: fixed for the pass, whenever it is read.
-        const surface=ecoSurface(p,habitat,e.start,e.species)
+        const surface=ecoSurface(p,habitat,toWorld(e.start),e.species)
         if(!surface)continue
         const item={...e,surface:surface.surface,depth:surface.depth,start0:surface.start,habitat}
         filled.set(n+e.key,count+1)
@@ -334,10 +340,11 @@ function ecoForaging(seed,t,p,birth){
   const out=[]
   {
     for(const e of ecoCandidates(seed,t,p,birth).feeding){
-      if(e.start>t || t-e.end>6*ecoHour)continue
+      if(e.start>t || toWorld(t)-toWorld(e.end)>6*ecoHour)continue
       const habitat=ecoRouteHabitat[e.route]
-      const when=Math.min(t,e.end),age=t-when
-      const rain=ecoSum(p,'rain',habitat,t)-ecoSum(p,'rain',habitat,when)
+      // Fresh marks follow the real stop; they weather in world time.
+      const when=Math.min(t,e.end),age=toWorld(t)-toWorld(when)
+      const rain=ecoSum(p,'rain',habitat,toWorld(t))-ecoSum(p,'rain',habitat,toWorld(when))
       const freshness=Math.exp(-age/(2*ecoHour)-rain/.5)*ecoEase(1-age/(6*ecoHour))*ecoEase((t-e.start)/20)
       if(freshness<.05)continue
       let at
@@ -674,15 +681,20 @@ function ecoBlend(a,b,u){
 // two surrounding hour boundaries and blended (in 15-second steps); tracks
 // and fresh foraging marks use full time. See engine/ENVIRONMENT.md.
 let ecoResult
-export function ecologyAt(seed,t,natural=t,built=t,roof=1,wall=1,garden=1,lane=1){
+// `t` is the world (calendar) time that drives weather, ground and growth.
+// `now` is physical time, the clock of every animal: passes and stops are
+// found, and footprints placed, along it, so accelerated world speed never
+// moves a footprint ahead of its animal. Without `now` the two are the same.
+export function ecologyAt(seed,t,natural=t,built=t,roof=1,wall=1,garden=1,lane=1,now=t){
   if(!Number.isSafeInteger(seed)||seed<0)seed=0
   const birth=seed%997
   if(!Number.isFinite(t)||t<birth)t=birth
   // Half-second resolution: one evaluation serves every frame in the step.
   t=Math.max(birth,Math.floor(t*2)/2)
+  now=Number.isFinite(now)?Math.max(birth,Math.floor(now*2)/2):t
   ecoReset(seed)
   const growthStep=Math.floor(natural/15),buildingStep=Math.floor(built/15)
-  const stamp=[growthStep,buildingStep,roof,wall,garden,lane].join('/')
+  const stamp=[growthStep,buildingStep,roof,wall,garden,lane,now].join('/')
   if(ecoResult?.t===t&&ecoResult.stamp===stamp)return ecoResult.value
   const record=memoryRecord(seed,t)
   const p=ecoSums(record)
@@ -712,7 +724,7 @@ export function ecologyAt(seed,t,natural=t,built=t,roof=1,wall=1,garden=1,lane=1
   for(const name of ecoLiving)habitats[name]={...seasonal.habitats[name],development:durable.development[name],
     slots:durable.slots[name]??[]}
   const value={version:continuityVersion,habitats,
-    tracks:ecoTracks(seed,t,p,birth),foraging:ecoForaging(seed,t,p,birth),
+    tracks:ecoTracks(seed,now,p,birth),foraging:ecoForaging(seed,now,p,birth),
     trails:seasonal.trails,grazing:seasonal.grazing,regulars:seasonal.regulars,resting:seasonal.resting,
     nesting,reclamation:durable.reclamation}
   ecoResult={t,stamp,value}
