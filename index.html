@@ -12169,7 +12169,9 @@ const mease=x=>{const u=mclamp(x);return u*u*(3-2*u)}
 const rates={
   exodus:(life,era)=>era==='unrest'?.35*life.unrest:era==='fall'||era==='raid'?mclamp(life.departing+.35*life.unrest):0,
   settlers:(life,era)=>era==='return'?.9*life.residents:era==='restoration'?.5*life.residents:0,
-  supply:(life,era)=>era==='restoration'?.3+.5*life.residents:0
+  supply:(life,era)=>era==='restoration'?.3+.5*life.residents:0,
+  // Rediscovery only: occasional visitors to a quiet settlement, never residents.
+  party:(life,era)=>era==='rediscovery'?.6*life.visitors:0
 }
 // threshold: demand needed before this identity travels, so traffic thickens
 // one household at a time. gain: how quickly its chance rises above that.
@@ -12186,6 +12188,10 @@ const flows=Object.freeze([
   // Pack animals: belongings leaving, household stock arriving.
   {id:'exodus-pack',variant:'packBay',kind:'exodus',dir:-1,speed:3.1,strides:1.3,period:109,threshold:.35,gain:1.6,maxStress:.35},
   {id:'return-pack',variant:'packGrey',kind:'settlers',dir:1,speed:3.1,strides:1.3,period:123,threshold:.4,gain:1.6,maxStress:.35},
+  {id:'party-lead',district:'homestead',variant:'kinFather',kind:'party',dir:1,speed:2.4,strides:1.25,period:211,threshold:.1,gain:1.4,maxStress:.4,pause:14,
+    path:[[111,205,19],[123,218,21],[154,233,23]]},
+  {id:'party-porter',district:'homestead',variant:'kinPorter',kind:'party',dir:1,speed:2.4,strides:1.25,period:211,threshold:.3,gain:1.4,maxStress:.4,pause:14,lag:4,
+    path:[[111,205,19],[123,218,21],[154,233,23]]},
   {id:'return-family',variant:'kinFamily',kind:'settlers',dir:1,speed:2.1,strides:1.1,period:127,threshold:.3,gain:1.6,maxStress:.4}
 ])
 const kinds=Object.freeze(Object.keys(rates))
@@ -12199,12 +12205,28 @@ function migrant(entry,s,hour,stress,life,era){
   const clock=s.seconds+skyHash(s.seed,entry.salt)*spec.period
   const slot=Math.floor(clock/spec.period),t=clock-slot*spec.period
   if(skyHash(s.seed^entry.salt,slot*5+2)>=Math.min(1,(rate-spec.threshold)*spec.gain))return
+  if(spec.kind==='party')return party(spec,path,length,entry,s,t)
   const d=t*spec.speed
   if(d>=length)return
   const at=spec.dir>0?d:length-d,h=path[0][2],n=frameCount(spec.variant)
   return {...pointAt(path,at),animation:spec.variant,phase:stridePhase(d,h,n,spec.strides),
     activity:spec.kind==='exodus'?'depart':spec.kind==='settlers'?'arrive':'haul',left:spec.dir<0,
     destination:pointAt(path,spec.dir>0?length:0),opacity:mease(Math.min(d,length-d)/11)}
+}
+
+// A small party walks in from the lane, lingers at the end of the route, and
+// walks back out the way it came. The porter follows a few seconds behind.
+function party(spec,path,length,entry,s,t){
+  t-=spec.lag??0
+  const travel=length/spec.speed,total=2*travel+spec.pause
+  if(t<0||t>=total)return
+  const going=t<travel,waiting=t>=travel&&t<travel+spec.pause
+  const d=going?spec.speed*t:waiting?length:length-spec.speed*(t-travel-spec.pause)
+  const h=path[0][2],n=frameCount(spec.variant)
+  const walked=going?d:waiting?length:2*length-d
+  return {...pointAt(path,d),animation:spec.variant,phase:waiting?0:stridePhase(walked,h,n,spec.strides),
+    activity:waiting?'visit':'explore',left:!going,destination:pointAt(path,going?length:0),
+    opacity:mease(Math.min(t,total-t)/3)}
 }
 const {paintBanksAt,usableGallery}=(()=>{
 
@@ -12395,7 +12417,7 @@ const population=[
   ...riders.map(q=>inhabitant(q.id,'kingdom',q.variant,q.id.startsWith('messenger')?'messenger':'guard',q.speed,'ride')),
   ...attendants.map(q=>inhabitant(q.id,'kingdom',q.variant,'attendant',0,'gate')),
   ...heralds.map(q=>inhabitant(q.id,q.district,'heraldWalk','herald',q.speed,'herald')),
-  ...flows.map(q=>inhabitant(q.id,q.district??'panorama',q.variant,'migrant',q.speed,'migrate'))
+  ...flows.map(q=>inhabitant(q.id,q.district??'panorama',q.variant,q.kind==='party'?'visitor':'migrant',q.speed,'migrate'))
 ]
 
 const budgets={panorama:8,kingdom:12,tournament:12,coast:1,homestead:1}
@@ -12709,7 +12731,7 @@ function paintPeople(c,art,view,s,left,right){
     c.save()
     c.globalAlpha*=a.opacity
     // Keep the cottage wall, bridge parapet and willows in front.
-    if(a.person.id==='gate-walk'){
+    if(a.person.id==='gate-walk'||a.person.id.startsWith('party-')){
       c.beginPath()
       c.rect(106,164,65,65)
       c.clip()

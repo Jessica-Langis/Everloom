@@ -84,7 +84,7 @@ export const population=[
   ...riders.map(q=>inhabitant(q.id,'kingdom',q.variant,q.id.startsWith('messenger')?'messenger':'guard',q.speed,'ride')),
   ...attendants.map(q=>inhabitant(q.id,'kingdom',q.variant,'attendant',0,'gate')),
   ...heralds.map(q=>inhabitant(q.id,q.district,'heraldWalk','herald',q.speed,'herald')),
-  ...flows.map(q=>inhabitant(q.id,q.district??'panorama',q.variant,'migrant',q.speed,'migrate'))
+  ...flows.map(q=>inhabitant(q.id,q.district??'panorama',q.variant,q.kind==='party'?'visitor':'migrant',q.speed,'migrate'))
 ]
 
 export const budgets={panorama:8,kingdom:12,tournament:12,coast:1,homestead:1}
@@ -398,7 +398,7 @@ export function paintPeople(c,art,view,s,left,right){
     c.save()
     c.globalAlpha*=a.opacity
     // Keep the cottage wall, bridge parapet and willows in front.
-    if(a.person.id==='gate-walk'){
+    if(a.person.id==='gate-walk'||a.person.id.startsWith('party-')){
       c.beginPath()
       c.rect(106,164,65,65)
       c.clip()

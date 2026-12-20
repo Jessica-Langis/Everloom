@@ -89,3 +89,20 @@ test('pack animals travel with their own demand and identity',()=>{
   for(const x of back){assert.equal(x.animation,'packGrey');assert.equal(x.left,false)}
   assert.equal(seen('exodus-pack','prosperity',life('prosperity'),20).length,0)
 })
+
+const homestead={id:'homestead'}
+const visits=(era,l,id='party-lead')=>{
+  const out=[]
+  for(let t=0;t<28800;t+=3)for(const a of inhabitants(homestead,{seed:5,seconds:t,eras:{homestead:era},life:{homestead:l},environment:null}))if(a.person.id===id)out.push(a)
+  return out
+}
+test('rediscovery parties visit, linger and leave; abandonment and recovery stay free of them',()=>{
+  const v=visits('rediscovery',life('rediscovery',{residents:0,visitors:1}))
+  assert.ok(v.length>0)
+  assert.ok(v.some(a=>a.activity==='visit')&&v.some(a=>a.activity==='explore'))
+  assert.ok(v.some(a=>a.left)&&v.some(a=>!a.left),'goes in and comes back out')
+  for(const a of v)assert.ok(a.x>=111&&a.x<=154)
+  assert.equal(visits('abandonment',life('abandonment',{residents:0,visitors:.3})).length,0)
+  assert.equal(visits('restoration',life('restoration',{residents:.6})).length,0)
+  assert.ok(visits('rediscovery',life('rediscovery',{residents:0,visitors:1}),'party-porter').length>0)
+})
