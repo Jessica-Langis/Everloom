@@ -30,6 +30,15 @@ export const village=Object.freeze([
   {id:'mill-hand',district:'coast',variant:'millCarry',occupation:'miller',speed:2.2,strides:1.25,
     path:[[239,250,7],[213,266,8],[201,281,9],[232,299,10],[282,318,11]],oneway:true,left:false,
     start:[7.5,11],threshold:.3,gain:1.6,maxStress:.4,share:(life)=>life?life.mill*life.residents:0},
+  // 10F.2C. Rediscovery: travellers come over the bridge and look along the
+  // empty lane, then leave. They exist only while the valley is unoccupied, so
+  // resettlement never has strangers in residents' places.
+  {id:'traveller-bridge',district:'kingdom',variant:'walk',occupation:'visitor',speed:2.6,strides:1.25,
+    path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],left:false,start:[9,15],threshold:.12,gain:2,maxStress:.4,
+    share:(life,policy)=>policy.occupied?0:life.visitors},
+  {id:'traveller-lane',district:'kingdom',variant:'stroll',occupation:'visitor',speed:2.2,strides:1.3,
+    path:[[220,228,6],[174,226,6],[135,228,7],[97,229,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
+    share:(life,policy)=>policy.occupied?0:life.visitors},
   // 10F.1. The hand walks back empty-handed in the afternoon, so the lane has
   // purposeful traffic in both directions rather than a single vanishing trip.
   {id:'mill-hand-home',district:'coast',variant:'walk',occupation:'miller',speed:2.2,strides:1.25,
