@@ -63,3 +63,7 @@ Automated coverage includes all nine eras, continuity, repairs, stale deadlines,
 
 ## 10F.5B • The Living Homestead (owner acceptance required)
 Check, on the television, the [reference set](reference/10F.5B/): prosperous, weathered, damaged, abandoned, active reconstruction, restored, occupied at night, Restore Prosperity before and after, and Homestead, Coast, Tapestry and Western Realm under matching conditions. Confirm the cottage keeps its place and identity across zoom transitions, deterioration reads gradual, crews and props leave when work completes, and no one appears in abandonment or rediscovery. Not visually verified: all seasons and weather over the cut-out edge, panorama chimney smoke alignment, Tapestry hearth (none), foreground occlusion of canopy crowns over the new roof in every season. Not marked complete.
+
+## 10F.5B.1 · Owner review pending
+
+Use the [19 reference pairs and surf clip](reference/10F.5B.1/). Check the Western and coastal hillside at television distance, then follow the chimney toward the close yard. Confirm the gate and steps emerge only where visible. At evening check both windows, the mill and the absence of lights in the foreground grass. Compare damaged, vacant, working and restored states for open roof holes, wheel use and work marks. Permanent remnants must stay cold. Watch the lower surf strip for continuous run-up and withdrawal. Review the Kingdom spire against the master with the wider skyline discrepancy still open. Engineering checks do not close this gate.

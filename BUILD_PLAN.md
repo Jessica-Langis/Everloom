@@ -46,3 +46,7 @@ Dependencies: 10G.1 → 10G.2 → 10G.3 → 10G.4 → 10G.5; Phase II after Phas
 
 ## 10F.5B • The Living Homestead (engineering complete; owner visual acceptance pending)
 Registered cottage cut-outs in four views, per-component wear layers bound to `fold.cottage` and `fold.garden` condition, repair art and crews bound to `c.work`, household life, hearth recalibration. Stopped here.
+
+## 10F.5B.1 · Visual immersion and spatial continuity
+
+Localized rendering corrections implemented on the 10F.5B base. [Visual checks](reference/10F.5B.1/) await owner review. The master remains geographic authority. Kingdom reconciliation needs a separate art study. This assignment stops here.

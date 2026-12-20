@@ -64,3 +64,11 @@ Legend: **M** missing artwork, **I** incompatible artwork, **U** functionality u
 | Gates and walls from Sheet-1 | Incompatible with the plate (own posts); not integrated |
 | Vegetation/ivy from Restoration Sheet-1 | Still missing; existing ivy and reclamation remain |
 | Limitation | Full-plate replacement (trees, water, foreground from the new paintings) needs a re-survey of canopy, verge, ground, water masks and stamps. Owner decision required |
+
+## 10F.5B.1 · Native architecture
+
+The coast and master now borrow roof courses from their own painting. Retain the 10F.5B yard and source archive. No full replacement cottage is needed.
+
+P1 requires a registered Kingdom study using the [master and close views](reference/10F.5B.1/). Project both river crossings, branch roads, left-bank houses, lists, ridge windmill and right-bank wheel onto a common plan. Mark sight lines and occlusion for the village spire. Reconcile the height, roof type and spacing of the red turrets with the square keep and rounds in Kingdom and Tournament before painting. Do not erase a tower on visibility alone or alter the approved eastern plate.
+
+P2 needs feathered stone and scaffold masks following the coastal arch, parapet and window reveals, plus fine tile retouch on the small Western roof. P3 can add separate aging of the distant chimney and visible masonry without revealing the concealed garden.

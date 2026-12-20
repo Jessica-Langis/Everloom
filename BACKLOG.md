@@ -351,3 +351,11 @@ VIS-001 and VIS-002 corrected pending owner visual acceptance. Review the [paire
 
 ## 10F.5B • The Living Homestead
 Done pending owner acceptance: see [HANDOFF.md](HANDOFF.md#10f5b--the-living-homestead). Deferred: full-plate replacement (needs re-survey and owner decision), vegetation sheet segmentation, timber/foundation layers, season-matched cut-out edge on Coast, a Homestead laundry cell, tapestry hearth.
+
+## 10F.5B.1 · Visual continuity
+
+* P0 corrected in code — weather could retime an entire cliff wave train on an old save.
+* P1 corrected in code — transplanted Western and coastal cottages, exposed slope, damaged prosperous mill, restored stone overlays and misplaced Western lights and smoke. Review [paired views and motion](reference/10F.5B.1/).
+* P1 open — reconcile Kingdom skyline, village steeple, crossings and mill geography with the approved master. Keep eastern composition fixed.
+* P2 adjusted — Fold approach anchors and village stream framing label. P2 open — soften temporary masonry work marks and finish the small remaining Western tile shadow.
+* P3 deferred — finer distant component wear. No civilization expansion.

@@ -816,3 +816,13 @@ From engine, node --test --test-concurrency=1 {prosperity,persistence,structures
 **Not verified.** Seasonal and weather behaviour over the cut-out edge (Coast uses seasonal blends of the old plate, so a faint edge can show off peak colours), panorama chimney smoke placement, canopy crowns over the roof, the individual household activities other than sweeping and the crews (scan-free fixtures were not captured), mobile framing.
 
 **Rollback.** `homesteadArt.active=false`.
+
+## 10F.5B.1 · Spatial continuity
+
+Started at d7e9f75. Renderer changes in d05c0cc. The [review set](reference/10F.5B.1/) records fixtures, scope, audit findings and deferred work. Owner acceptance remains open.
+
+homestead-art caches small feathered repairs from the original projection and reveals the existing breaches as roof condition falls. The yard retains its complete wear atlas. historical-art skips redundant mill roof and sound stone overlays. hearth, renderer, kingdom and valley-motion register lights, smoke and wheel use against native pixels and local occupation. destinations aligns the Fold approach around the chimney while keeping the frame covered. navigation corrects a stream label. No changes to saves, restoration logic, time, director, people, caps or scene membership.
+
+coast-motion had divided physical age by a weather-dependent period. The camera delta is capped separately, visibility resets its previous frame, and the water samples physical seconds on entry and resume. A pause may skip unseen action. No missed frames are replayed. The breaker phase now uses bounded modulation and positive wrapping. Weather changes impact strength. Legacy tapestry spray lifetime, droplet count and saltwater thread phase no longer jump with sea state.
+
+36 targeted Node checks passed across immersion, homestead-art, prosperity, structures, scale, sea-motion, core and water. The four immersion checks also passed after mask refinement. One production build used engine/build.py with the existing d7e9f75 embedded image dictionary in place of re-encoding. The index SHA-256 matches sw.js. Focused Chromium validation covered seeded scenes, transitions, surf, packaged startup, confirmed Restore Prosperity and travel to Coast without page errors. No endurance runs. Restore the d7e9f75 source and package together for a full rollback. The old art switch alone does not revert lamp transforms or wave timing.
