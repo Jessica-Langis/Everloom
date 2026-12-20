@@ -23,6 +23,8 @@ for line in (grove/'approved.sha256').read_text().splitlines():
     if asset not in sources: grove_files.append(asset)
 images = {}
 for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
+    if path == study/"art/yard.png" and "yard" in artwork:
+        continue  # The registered yard replaces the study fallback.
     if path.suffix == '.webp':
         data = path.read_bytes()
     else:
