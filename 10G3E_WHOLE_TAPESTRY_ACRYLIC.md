@@ -13,3 +13,9 @@ Brushwork concentrates on the meadow, canopy and cloud banks. Retain the castle,
 [Kingdom](reference/10G.3E/kingdom/day.jpg) · [Tournament](reference/10G.3E/tournament/day.jpg) · [Native kingdom](art/acrylic/kingdom.webp) · [Native grounds](art/acrylic/tournament.webp)
 
 Retain registered keep, village, bridge, wheel, stands, banner lanes and main tent areas. The raw generation moved masonry and included tent visitors and smoke. Exclude these regions. Retain the existing meadow repair, village air and wader bank masks. New rocks, water, foreground grass and path have more distinct marks. Check the contrast where the broad willow marks meet the old bridge. No new sheets requested.
+
+## 3 · Grove and Spring
+
+[Grove](reference/10G.3E/grove/day.jpg) · [Spring](reference/10G.3E/ancientSpring/day.jpg) · [Native grove](art/acrylic/hollow.webp) · [Native spring](art/acrylic/ancientSpring.webp)
+
+Retain the oak hollow, pool margins, cascade, Spring trim, surface split and deep root opening. The new Spring source had one extra column at the right trim, removed before registration. Verify the original Grove hash independently of the active derivative. No people added. Foreground fungi read more strongly beside the older botanical layers. Review underwater stroke scale against moving fish. No missing art.
