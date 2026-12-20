@@ -5,7 +5,7 @@ import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth} from "./animation.mjs"
 import {sizeOf} from "./scale.mjs"
 import {village,everyday} from "./village.mjs"
-import {works,labor,crewCap} from "./works.mjs"
+import {works,crews,labor,crewCap,propsOf,paintProps} from "./works.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
 import {garrison,posts,post,patrols,patrol,riders,rider,attendants,attendant,heralds,herald,wallTop} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
@@ -89,7 +89,7 @@ export const population=[
   ...heralds.map(q=>inhabitant(q.id,q.district,'heraldWalk','herald',q.speed,'herald')),
   ...flows.map(q=>inhabitant(q.id,q.district??'panorama',q.variant,q.kind==='party'?'visitor':'migrant',q.speed,'migrate')),
   ...village.map(q=>inhabitant(q.id,q.district,q.variant,q.occupation,q.speed,'routine',q.seasons??15)),
-  ...works.map(q=>inhabitant(q.id,q.district,q.variant,q.occupation,q.speed,'works',q.seasons??15))
+  ...[...works,...crews].map(q=>inhabitant(q.id,q.district,q.variant,q.occupation,q.speed,'works',q.seasons??15))
 ]
 
 export const budgets={panorama:8,kingdom:12,tournament:12,coast:2,homestead:1}
@@ -123,7 +123,7 @@ export const routes={
   ...Object.fromEntries(heralds.map(q=>[q.id,q.path])),
   ...Object.fromEntries(flows.map(q=>[q.id,q.path??causeway])),
   ...Object.fromEntries(village.map(q=>[q.id,q.path])),
-  ...Object.fromEntries(works.map(q=>[q.id,q.path]))
+  ...Object.fromEntries([...works,...crews].map(q=>[q.id,q.path]))
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(x){
@@ -401,6 +401,9 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
 }
 
 export function paintPeople(c,art,view,s,left,right){
+  // Construction equipment stays overnight, so it is not gated by the daylight context.
+  const site=humanDistrict(view),sitePolicy=site&&civilization(site,s.eras?.[site])
+  if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
   const context=populationContext(view,s)
   if(!context)return
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
@@ -425,7 +428,7 @@ export function paintPeople(c,art,view,s,left,right){
       c.closePath()
       c.clip()
     }
-    if(a.person.id==='bridge'||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
+    if(a.person.id==='bridge'||a.person.id.startsWith('span-')||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
       c.beginPath()
       c.moveTo(431,210)
       c.lineTo(584,210)

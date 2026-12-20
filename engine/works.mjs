@@ -1,4 +1,6 @@
 import {routine} from './routines.mjs'
+import {drawCell} from './animation.mjs'
+import {worksCells} from '../art/people/works-cells.mjs'
 
 // Construction and restoration (10E). Specs only; they use the 10D.3 routine
 // machinery, so every view and reload agrees and nothing is saved. Workers are
@@ -26,7 +28,118 @@ export const works=Object.freeze([
   clearing('clear-brush','kingdom',[[176,229,7],[148,227,7]],'brushClear',41,[7.5,10],.3),
   clearing('clear-weeds','kingdom',[[232,229,6.2],[203,227,6.2]],'weed',42,[8,11],.15)
 ])
+
+// ---- Construction sites (10E.2 to 10E.5) ----------------------------------
+// A site follows a registered building. Work exists only while one of its
+// components has a pending repair or rebuild order (`c.work`, set by the
+// settlement's restoration progress), plus occasional upkeep on dwellings in
+// prosperity, unrest and renaissance. When the order completes the building
+// has no `work`, so crews, deliveries and equipment all vanish with it.
+// Permanent remnants never receive crews. Coordinates are plate units, h is
+// the adult height at that depth. `klass` is the rebuilding priority from
+// settlements.mjs (0 shelter, 1 roads, crossings and gate, 2 productive, 3 civic).
+const sites=Object.freeze([
+  {id:'house-a',building:'village.one',district:'kingdom',klass:0,upkeep:true,props:[
+    {cell:'timberStack',x:163,y:229.5,h:7,from:0,to:.92},{cell:'barrel',x:171,y:230,h:7,from:.1,to:.9}]},
+  {id:'house-b',building:'village.two',district:'kingdom',klass:0,upkeep:true,props:[
+    {cell:'scaffold',x:197,y:222,h:6.5,from:.04,to:.9,rebuild:true},{cell:'tileStack',x:181,y:229.5,h:7,from:0,to:.85}]},
+  {id:'span',building:'valley.crossing',district:'kingdom',klass:1,props:[
+    {cell:'stoneCart',x:548,y:246.5,h:9,from:0,to:.9},{cell:'crates',x:560,y:246,h:9,from:.15,to:.88}]},
+  {id:'gate',building:'keep.gate',district:'kingdom',klass:1,props:[
+    {cell:'scaffold',x:536,y:141,h:6.5,from:.04,to:.92},{cell:'timberStack',x:578,y:143,h:6.5,from:0,to:.85}]},
+  {id:'mill',building:'valley.mill',district:'kingdom',klass:2,props:[
+    {cell:'scaffoldTarp',x:740,y:292,h:11,from:.04,to:.92},{cell:'timberStack',x:700,y:294,h:11,from:0,to:.85}]}
+])
+const slot=(site,role,o)=>({id:`${site}-${role}`,site,role,occupation:'laborer',speed:2.2,strides:1.25,seasons:15,crew:true,
+  threshold:.1,gain:1.3,maxStress:.4,...o})
+const dwell=(animation,rate,o={})=>[{at:1,secs:o.secs??1500,animation,rate,pong:true,activity:'repair'}]
+export const crews=Object.freeze([
+  slot('house-a','roofer',{district:'kingdom',variant:'stoneWalk',key:51,start:[7.5,9],
+    path:[[62,229,7],[84,221,6.5]],stays:dwell('ladderUp',.45)}),
+  slot('house-a','carpenter',{district:'kingdom',variant:'stoneWalk',key:51,lag:20,start:[7.5,9],
+    path:[[190,229,7],[152,228,7]],stays:dwell('benchWork',2.2)}),
+  slot('house-a','carrier',{district:'kingdom',variant:'timberWalk',key:52,start:[8,10.5],oneway:true,pending:true,
+    path:[[232,229,6.5],[176,229,7]]}),
+  slot('house-b','carpenter',{district:'kingdom',variant:'stoneWalk',key:53,start:[8,9.5],
+    path:[[232,229,6.5],[176,229,7]],stays:dwell('sawWork',2)}),
+  slot('house-b','carrier',{district:'kingdom',variant:'sackWalk',key:54,start:[9,11.5],oneway:true,pending:true,
+    path:[[240,229,6.3],[206,227,6.3]]}),
+  slot('span','mason',{district:'kingdom',variant:'stoneWalk',key:55,start:[7.5,9.5],progress:true,
+    path:[[440,251,9],[520,246,9]],stays:[{at:1,secs:2000,animation:'masonLay',rate:0,activity:'repair'}]}),
+  slot('span','carrier',{district:'kingdom',variant:'stoneWalk',key:56,start:[8,11],oneway:true,pending:true,
+    path:[[430,251,9],[500,246,9]]}),
+  slot('gate','mason',{district:'kingdom',variant:'stoneWalk',key:57,start:[7.5,9.5],progress:true,
+    path:[[565,142,6.5],[552,141,6.5]],stays:[{at:1,secs:2000,animation:'masonLay',rate:0,activity:'repair'}]}),
+  slot('mill','carpenter',{district:'kingdom',variant:'stoneWalk',key:58,start:[7.5,9.5],
+    path:[[772,292,11],[712,293,11]],stays:dwell('sawWork',2)}),
+  slot('mill','carrier',{district:'kingdom',variant:'timberWalk',key:59,start:[8.5,11],oneway:true,pending:true,
+    path:[[776,291,11],[728,293,11]]})
+])
+
+const eraOf=life=>life?.era
+const active=new Set(['prosperity','unrest','return','restoration','renaissance'])
+// What a site is doing now: {level, progress, rebuild} or nothing.
+export function activity(site,s,life,policy){
+  const b=s.buildings?.[site.building]
+  if(!b||b.remnant||!policy?.occupied||!life||!active.has(eraOf(life)))return
+  let progress=0,n=0,rebuild=false
+  for(const c of Object.values(b.components)){
+    if(!c.work)continue
+    const hour=s.structureHour,t=hour===undefined||!c.base?.hour&&c.base?.hour!==0?.5:(hour-c.base.hour)/c.work.hours
+    progress+=Math.min(1,Math.max(0,t));n++;rebuild||=c.work.kind==='rebuild'
+  }
+  if(n)return {level:.95,progress:progress/n,rebuild,pending:true}
+  if(site.upkeep&&policy.maintenance&&b.occupied)return {level:effort(life,policy),progress:0,rebuild:false,pending:false}
+}
+const bySite=Object.fromEntries(sites.map(q=>[q.id,q]))
+export const siteOf=id=>bySite[id]
+export const sitesFor=district=>sites.filter(q=>q.district===district)
+
 export function labor(entry,s,hour,stress,life,policy){
   const spec=works.find(q=>q.id===entry.p.id)
-  return spec&&routine(spec,entry,s,hour,stress,life,policy)
+  if(spec)return routine(spec,entry,s,hour,stress,life,policy)
+  const crew=crews.find(q=>q.id===entry.p.id)
+  if(!crew)return
+  const site=bySite[crew.site],a=activity(site,s,life,policy)
+  if(!a||crew.pending&&!a.pending)return
+  // Finishing: the crew stands down in the last stretch, equipment follows.
+  if(a.pending&&a.progress>.97)return
+  // Deliveries come while there is something left to build.
+  if(crew.pending&&a.progress>.8)return
+  const r=routine({...crew,share:()=>a.level,threshold:.1},entry,s,hour,stress,life,policy)
+  if(r&&crew.progress&&r.activity==='repair'){
+    // Courses rise with the work: the pose is chosen by progress, not by time.
+    const n=worksCells[r.animation].length
+    r.phase=Math.min(n-1,Math.floor(a.progress*n))
+  }
+  return r
+}
+
+export function propsOf(s,district,policy,life){
+  const out=[]
+  for(const site of sitesFor(district)){
+    const a=activity(site,s,life,policy)
+    if(!a?.pending)continue
+    for(const p of site.props){
+      if(p.rebuild&&!a.rebuild)continue
+      const fade=Math.min(1,Math.max(0,(a.progress-p.from)/.04),Math.max(0,(p.to-a.progress)/.06))
+      if(fade>0)out.push({...p,opacity:fade,site:site.id})
+    }
+  }
+  return out.sort((a,b)=>a.y-b.y)
+}
+export function paintProps(c,art,list,left,right){
+  for(const p of list){
+    if(p.x+p.h*3<left||p.x-p.h*3>right)continue
+    c.save()
+    c.globalAlpha*=p.opacity
+    c.translate(p.x,p.y)
+    c.scale(p.h/64,p.h/64)
+    c.fillStyle='rgba(58,39,22,.22)'
+    c.beginPath()
+    c.ellipse(0,-1,worksCells[p.cell][0][2]*worksCells[p.cell][0][5]*.42,2.6,0,0,Math.PI*2)
+    c.fill()
+    drawCell(c,art.works,worksCells[p.cell][0])
+    c.restore()
+  }
 }

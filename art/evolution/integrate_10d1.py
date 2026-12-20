@@ -67,10 +67,12 @@ def build(groups=None, atlas_name='guards', cells_name='guard-cells', export='gu
         order.append(g)
     scale = {}
     for g, (keys, kind, ref) in groups.items():
-        if not ref:
+        if isinstance(ref, float):  # props: fixed height in adults, from the cell's own height
+            scale[g] = round(64 * ref / statistics.median(figures[(g, k)][0].shape[0] for k in keys), 4)
+        elif not ref:
             scale[g] = round(64 / statistics.median(body_height(figures[(g, k)][0]) for k in keys), 4)
     for g, (keys, kind, ref) in groups.items():
-        if ref:
+        if isinstance(ref, str):
             scale[g] = scale[ref]
     u, v, shelf, cells = 2, 2, 0, {}
     placed = []

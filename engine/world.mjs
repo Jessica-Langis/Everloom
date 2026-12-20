@@ -115,6 +115,7 @@ export function observe(world) {
   }
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.buildings=world.structures?.buildings
+  scene.structureHour=world.structures?.hour
   scene.settlements=world.clocks?.civilization.history?.units
   scene.eras=settlementEras(world.clocks?.civilization.history)
   scene.life=settlementLife(world.clocks?.civilization.history,world.clocks?.civilization.elapsed)
