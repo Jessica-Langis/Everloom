@@ -14171,6 +14171,13 @@ function reconcile(world,entry){
       const part=parts[Math.floor(roll(seed,key,'hit',entry.at)*parts.length)]
       const amount=Math.max(.01,(.12+.2*roll(seed,key,'harm',entry.at))*entry.damage)
       list.push([key,{kind:'damage',part,amount}])
+      // 10F.3. A raid that succeeds leaves more than one mark, so the fall reads in
+      // the painting through existing breach, broken-pane and roof-gap faces.
+      // The repelled raid (damage below 1) keeps its single light hit.
+      if(entry.damage>=1)for(let k=1;k<3;k++){
+        const more=parts[Math.floor(roll(seed,key,'hit'+k,entry.at)*parts.length)]
+        if(more!==part)list.push([key,{kind:'damage',part:more,amount:.1+.15*roll(seed,key,'harm'+k,entry.at)}])
+      }
     }
   }
   if(entry.kind==='works'){
@@ -14330,6 +14337,9 @@ place('fold.cottage','door','entry',{homestead:[407,196,35,73]})
 place('fold.cottage','timber','beam',{homestead:[402,184,46,10]})
 place('fold.garden','wall','fort',{homestead:[583,235,46,26,0,-3]})
 
+// Fraction of a returning settlement's households in place (about a seventh to
+// three fifths during the return), eased from 0 so the first frame is unchanged.
+const settle=occupancy=>{const t=Math.min(1,Math.max(0,(occupancy-.12)/.45));return t*t*(3-2*t)}
 function material(kind,state){
   if(kind==='patch')return ['restored','rebuilding','inherited'].includes(state)?material('roof',state):null
   if(kind==='path')return ({inherited:'worn',weathered:'worn',restored:'paving',rebuilding:'gravel'})[state]??'turf'
@@ -14368,8 +14378,13 @@ function paintHistory(c,atlas,view,s,left=0,span=800){
     if(!key)continue
     const alpha=state==='weathered'?.18+1.6*(.8-component.condition):
       state==='inherited'?.38:state==='restored'?.62:state==='neglected'?.62:.86
+    // 10F.3. The new generation's survivors read as old only as settlers arrive,
+    // so the whole settlement never changes in one frame when the return begins.
+    const unit=s.settlements?.[owner]
+    const arrive=state==='inherited'&&unit?.era==='return'?settle((unit.occupancy??1)):1
+    if(arrive<=0)continue
     c.save()
-    c.globalAlpha*=view==='homestead'?alpha*.72:alpha
+    c.globalAlpha*=(view==='homestead'?alpha*.72:alpha)*arrive
     c.transform(1,dy/w,dx/h,1,x,y)
     if(kind==='gate'){
       c.beginPath()

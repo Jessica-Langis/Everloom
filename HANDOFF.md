@@ -757,3 +757,11 @@ Commits (branch to main): 10F.2A `evolution.test.mjs`; 10F.2B lit windows thin t
 - **Deferred:** see MISSING_ART.md items 9-19 (night watch is a contract decision). Not implemented: unrest defences, exodus in Kingdom view, generational variety beyond `inherited` states.
 - **Tests run:** lifecycle 8, evolution 5, productive 5, events 9, calibration 6, hearth 4, historical-art 19, core 26, clock 10, population 1, village 9, works 12, migration 10, structures 5, continuity 12; browser smoke of the rebuilt package. environment and settlements: see report. Not run: intelligence, endurance (10F.4).
 - **Owner review:** subtle eras at approved pacing (overgrowth, reclamation strength), market-day traffic, new visitors on the bridge and lane, festival Director behaviour.
+
+## 10F.3 handoff — era differentiation (existing art only)
+- Audit: a per-era signature (lit windows, residents, trade, festivals, unrest, closed gate, reclaim, departures, visitors, generation) is distinct for all eight eras; `differentiation.test.mjs` asserts this.
+- Fixed: a successful raid (fall) left at most one weathered face per building, so the fall was invisible in the plates. It now adds up to two lighter hits per building (`settlements.mjs reconcile`); a repelled raid keeps its single hit. Marks stay at weathered or neglected, no ruin, existing atlas faces only.
+- Fixed: at the start of a return every face of the new generation switched to the `inherited` overlay in one frame. The overlay now eases in with the settlers' occupancy (`historical-art.mjs settle`). Prior saves unaffected; no saved state changed.
+- Not fixable without art (see MISSING_ART 20-22): banners fly in every era, no breach faces for Kingdom/Panorama, no distinct second-generation architecture.
+- Tests run: differentiation 3, historical-art 19, settlements 28, lifecycle 8, evolution 5, events 9, calibration 6, hearth 4, works 12, migration 10, structures 5, continuity 12, clock 10, core 26; browser smoke below. Not run: intelligence, endurance. No new screenshots this phase.
+- Owner review: how strongly the fall should read in the paintings (damage constants are engineering defaults).

@@ -473,6 +473,13 @@ export function reconcile(world,entry){
       const part=parts[Math.floor(roll(seed,key,'hit',entry.at)*parts.length)]
       const amount=Math.max(.01,(.12+.2*roll(seed,key,'harm',entry.at))*entry.damage)
       list.push([key,{kind:'damage',part,amount}])
+      // 10F.3. A raid that succeeds leaves more than one mark, so the fall reads in
+      // the painting through existing breach, broken-pane and roof-gap faces.
+      // The repelled raid (damage below 1) keeps its single light hit.
+      if(entry.damage>=1)for(let k=1;k<3;k++){
+        const more=parts[Math.floor(roll(seed,key,'hit'+k,entry.at)*parts.length)]
+        if(more!==part)list.push([key,{kind:'damage',part:more,amount:.1+.15*roll(seed,key,'harm'+k,entry.at)}])
+      }
     }
   }
   if(entry.kind==='works'){

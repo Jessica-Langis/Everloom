@@ -38,6 +38,9 @@ place('fold.cottage','door','entry',{homestead:[407,196,35,73]})
 place('fold.cottage','timber','beam',{homestead:[402,184,46,10]})
 place('fold.garden','wall','fort',{homestead:[583,235,46,26,0,-3]})
 
+// Fraction of a returning settlement's households in place (about a seventh to
+// three fifths during the return), eased from 0 so the first frame is unchanged.
+const settle=occupancy=>{const t=Math.min(1,Math.max(0,(occupancy-.12)/.45));return t*t*(3-2*t)}
 export function material(kind,state){
   if(kind==='patch')return ['restored','rebuilding','inherited'].includes(state)?material('roof',state):null
   if(kind==='path')return ({inherited:'worn',weathered:'worn',restored:'paving',rebuilding:'gravel'})[state]??'turf'
@@ -76,8 +79,13 @@ export function paintHistory(c,atlas,view,s,left=0,span=800){
     if(!key)continue
     const alpha=state==='weathered'?.18+1.6*(.8-component.condition):
       state==='inherited'?.38:state==='restored'?.62:state==='neglected'?.62:.86
+    // 10F.3. The new generation's survivors read as old only as settlers arrive,
+    // so the whole settlement never changes in one frame when the return begins.
+    const unit=s.settlements?.[owner]
+    const arrive=state==='inherited'&&unit?.era==='return'?settle((unit.occupancy??1)):1
+    if(arrive<=0)continue
     c.save()
-    c.globalAlpha*=view==='homestead'?alpha*.72:alpha
+    c.globalAlpha*=(view==='homestead'?alpha*.72:alpha)*arrive
     c.transform(1,dy/w,dx/h,1,x,y)
     if(kind==='gate'){
       c.beginPath()

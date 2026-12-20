@@ -43,3 +43,5 @@ Artistic quality is partly subjective and cannot be guaranteed by numerical scor
 10F.1 status: implementation complete, awaiting owner review of `reference/10F.1`. Golden Age acceptance is blocked for the Homestead by MISSING_ART #1.
 
 10F.2 status: implemented and tested; visual acceptance needs owner review of reference/10F.2 and live observation. Deferred items listed in MISSING_ART.md 9-19 are not marked complete.
+
+10F.3 status: implemented and tested; visual acceptance pending owner review. Banners, breach faces and second-generation architecture are not done (MISSING_ART 20-22).

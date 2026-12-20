@@ -32,3 +32,11 @@ Legend: **M** missing artwork, **I** incompatible artwork, **U** functionality u
 | 17 | U | Farm -> grain wagon -> mill -> village as one visible chain | Flour sack carts with unload pose at the mill door | `millCarry` (coast), `harvest-carrier` (panorama) | Both legs exist separately in different views; no shared vehicle or unload animation | Mill door plane | L | No |
 | 18 | U | Livestock moved between pastures | Flock route between two surveyed pastures | `pasture` route (Panorama) | Only one grazing area is surveyed | Panorama plate | L | No |
 | 19 | M | Generational architecture (a second prosperity differing from the first) | Alternate roof, banner and garden faces | `inherited` states only | Atlas has no second-generation art; Phase 11E | Per building face | L | No |
+
+## Added by 10F.3 (era differentiation)
+
+| # | Type | Scene / era | Required | Considered | Why not | Pri | Blocks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | M | All views, abandonment and rediscovery: banners and pennants | Furled, tattered or absent cloth faces on keep and tournament fabric | Moving cloth tiles baked from the plate | The flag is painted into the plate and the cloth overlay animates it; there is no plate without it, so it flies in every era | M | No |
+| 21 | M | Fall: breach, scorch and broken-door faces for Kingdom and Panorama gates | See item 10 | `breach`, `brokenPane`, `roofGap` (drawn once a part is damaged) | Faces exist only where surveyed, so a fall reads mostly through weathering, lights and people | M | No |
+| 22 | M | Return and renaissance: a visibly different second generation | Alternate roofs, banners, gardens | `inherited`, `restored` overlays | Only overlays on existing faces exist (11E) | L | No |
