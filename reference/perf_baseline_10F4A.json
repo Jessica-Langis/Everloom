@@ -1,0 +1,136 @@
+{
+ "environment": {
+  "browser": "158.0.8127.88",
+  "viewport": "1920x1080",
+  "render": "headless software canvas",
+  "cpus": 4
+ },
+ "startup": {
+  "loadPaintingsMs": 1650.7,
+  "rendererMs": 255.7,
+  "absenceDays": 400,
+  "firstProgressMs": 0.1,
+  "settleCalls": 0,
+  "settleTotalMs": 0,
+  "worstSettleCallMs": 0
+ },
+ "scenarios": [
+  {
+   "name": "tapestry-prosperity",
+   "median": 22,
+   "p95": 25,
+   "max": 28.4,
+   "observeMedian": 0.3,
+   "drawMedian": 1.9,
+   "rasterMedian": 19.7,
+   "over33": 0,
+   "over16": 60,
+   "frames": 60,
+   "heapMB": 287.45
+  },
+  {
+   "name": "kingdom-reconstruction",
+   "median": 26.5,
+   "p95": 28.5,
+   "max": 30.1,
+   "observeMedian": 0.4,
+   "drawMedian": 2.2,
+   "rasterMedian": 24,
+   "over33": 0,
+   "over16": 60,
+   "frames": 60,
+   "heapMB": 297.64
+  },
+  {
+   "name": "tournament-prosperity",
+   "median": 22.3,
+   "p95": 24,
+   "max": 25.2,
+   "observeMedian": 0.3,
+   "drawMedian": 2.1,
+   "rasterMedian": 19.8,
+   "over33": 0,
+   "over16": 60,
+   "frames": 60,
+   "heapMB": 307.44
+  },
+  {
+   "name": "coast-rough",
+   "median": 33.1,
+   "p95": 36.6,
+   "max": 37.5,
+   "observeMedian": 0.3,
+   "drawMedian": 1.7,
+   "rasterMedian": 31.3,
+   "over33": 27,
+   "over16": 60,
+   "frames": 60,
+   "heapMB": 319.03
+  },
+  {
+   "name": "ancient-spring",
+   "median": 15.9,
+   "p95": 16.9,
+   "max": 17.4,
+   "observeMedian": 0.3,
+   "drawMedian": 0.4,
+   "rasterMedian": 15.2,
+   "over33": 0,
+   "over16": 3,
+   "frames": 60,
+   "heapMB": 324.16
+  },
+  {
+   "name": "sunken-sanctuary",
+   "median": 20.3,
+   "p95": 21.4,
+   "max": 21.6,
+   "observeMedian": 0.3,
+   "drawMedian": 0.6,
+   "rasterMedian": 19.4,
+   "over33": 0,
+   "over16": 60,
+   "frames": 60,
+   "heapMB": 326.1
+  },
+  {
+   "name": "kingdom-night",
+   "median": 37.7,
+   "p95": 41,
+   "max": 41.2,
+   "observeMedian": 0.3,
+   "drawMedian": 2.4,
+   "rasterMedian": 35,
+   "over33": 60,
+   "over16": 60,
+   "frames": 60,
+   "heapMB": 217.93
+  },
+  {
+   "name": "transition-coast-to-sanctuary",
+   "median": 57.2,
+   "p95": 60.8,
+   "max": 61.6,
+   "observeMedian": 0.3,
+   "drawMedian": 31.5,
+   "rasterMedian": 25.5,
+   "over33": 53,
+   "over16": 60,
+   "frames": 60,
+   "heapMB": 222.79
+  },
+  {
+   "name": "transition-grove-to-spring",
+   "median": 45.3,
+   "p95": 46.9,
+   "max": 47.8,
+   "observeMedian": 0.2,
+   "drawMedian": 23.7,
+   "rasterMedian": 21.5,
+   "over33": 53,
+   "over16": 53,
+   "frames": 60,
+   "heapMB": 234.82
+  }
+ ]
+}
