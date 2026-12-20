@@ -338,3 +338,4 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 - 10G.3 follow-ups: no calendar-derived fair/tournament event (covered by view activity only); coverage and lead constants (events.mjs) need live observation tuning. Map to 10F.
 - 10G.5: borders remain in code (disabled via `scene.borders=false`) and may be deleted or reintroduced by a later owner decision.
 - `environment_browser_test.py` fails at `atmosphere motion` with pinned timestamps (suspected obsolete since 10G.2; unconfirmed). Re-pin or diagnose in 10F.
+- 10F.1 leftovers: night guards and watch fires (population gate removes all people after 19.5h); maritime workers (art); Homestead established plate (MISSING_ART #1); live joust frame review for VIS-001; Panorama chimney smoke check. Map to 10F.2.
