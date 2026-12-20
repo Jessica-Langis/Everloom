@@ -4,6 +4,7 @@ import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,drawCell,cellWidth} from "./animation.mjs"
 import {sizeOf} from "./scale.mjs"
+import {village,everyday} from "./village.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
 import {garrison,posts,post,patrols,patrol,riders,rider,attendants,attendant,heralds,herald,wallTop} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
@@ -85,7 +86,8 @@ export const population=[
   ...riders.map(q=>inhabitant(q.id,'kingdom',q.variant,q.id.startsWith('messenger')?'messenger':'guard',q.speed,'ride')),
   ...attendants.map(q=>inhabitant(q.id,'kingdom',q.variant,'attendant',0,'gate')),
   ...heralds.map(q=>inhabitant(q.id,q.district,'heraldWalk','herald',q.speed,'herald')),
-  ...flows.map(q=>inhabitant(q.id,q.district??'panorama',q.variant,q.kind==='party'?'visitor':'migrant',q.speed,'migrate'))
+  ...flows.map(q=>inhabitant(q.id,q.district??'panorama',q.variant,q.kind==='party'?'visitor':'migrant',q.speed,'migrate')),
+  ...village.map(q=>inhabitant(q.id,q.district,q.variant,q.occupation,q.speed,'routine',q.seasons??15))
 ]
 
 export const budgets={panorama:8,kingdom:12,tournament:12,coast:1,homestead:1}
@@ -117,7 +119,8 @@ export const routes={
   ...Object.fromEntries(riders.map(q=>[q.id,q.path])),
   ...Object.fromEntries(attendants.map(q=>[q.id,[q.at]])),
   ...Object.fromEntries(heralds.map(q=>[q.id,q.path])),
-  ...Object.fromEntries(flows.map(q=>[q.id,q.path??causeway]))
+  ...Object.fromEntries(flows.map(q=>[q.id,q.path??causeway])),
+  ...Object.fromEntries(village.map(q=>[q.id,q.path]))
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(x){
@@ -366,15 +369,15 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     if(policy.occupations && !policy.occupations.includes(p.occupation))continue
     if(policy.occupied && !p.eligible.includes(policy.era))continue
     if(entry.maxX<left||entry.minX>right)continue
-    const share=life&&p.routine!=='migrate'?presence(p,policy,life):1
+    const share=life&&p.routine!=='migrate'&&p.routine!=='routine'?presence(p,policy,life):1
     const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
     if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
-    const exposure=p.routine==='post'||p.routine==='patrol'||p.routine==='ride'||p.routine==='gate'||p.routine==='migrate'?1:p.routine==='event'||p.routine==='herald'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
+    const exposure=p.routine==='post'||p.routine==='patrol'||p.routine==='ride'||p.routine==='gate'||p.routine==='migrate'||p.routine==='routine'?1:p.routine==='event'||p.routine==='herald'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
