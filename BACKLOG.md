@@ -302,3 +302,25 @@ VIS-001 corrected for mounted, wagon and pack proportions (owner to confirm on T
 
 - **10G (owner-approved deferral):** (a) one shared civilization timeline for all settlements including the Homestead (see DECISIONS.md, 2026-12-20), with deterministic non-destructive save migration and continuity, persistence and cross-view tests; (b) HIST-001 Homestead restoration and habitation: repaired roof, wall, window and door overlays, warm window light after dusk, wind- and temperature-driven chimney smoke at colder mornings and evenings, reduced with decline and gone in abandonment. Check first which compatible Homestead restoration artwork exists; document missing plates in the ledger instead of forcing assets.
 - 10E leftovers: live visual review of crew and prop placement; crews for Panorama, Coast, Tournament (lists.fence and gallery) and Homestead after surveys; empty-handed return walks for carriers; hoist and wheel-repair stations; fix `engine/works_review.py` (export `inhabitants` in `build.py`); `continuity.test.mjs` failures (2, pre-existing).
+
+## Vision 2.0 backlog mapping
+
+Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
+
+| Existing item | New home |
+|---|---|
+| 10G (a) shared civilization timeline, save migration | 10G.1 |
+| HIST-001 Homestead restoration, window light, smoke | 10G.4 (art vetting from the Six Stages Cottage zip first) |
+| Continuity test failure (reclamation after long absence) | 10G.1 |
+| `core.test.mjs` manual-selection / Sanctuary failure | 10G.3 |
+| `engine/browser_test.py` time-selector failure (10C, uninvestigated) | 10G.5 (selector removal) |
+| Borders control; chronicle toggle; Historical Preview; rate selectors | 10G.5 |
+| VIS-001, VIS-002, scale audit | 10F.1 |
+| 10A/10B architecture atlases, era visuals | 10F.3 |
+| 10C reclamation, 10E construction visual review | 10F.4 |
+| 10D.2/10D.3/10E leftovers (routes, carrier return walks, smith, hoist, other-view crews, `works_review.py` export) | 10F.5 |
+| `codex/spectator-motion` revisit | 10F.5 |
+| Raid animations, mass departures, unsupported collapse art (deferred in 9) | 10F.3/10F.4, 11A/11B |
+| Night and rain frames, performance, TV and endurance reruns | 10F.8 |
+| Underwater immersion | 10F.6 |
+| New: season length, offline rule, hazard floor, display settings | owner decisions Q1–Q6 |

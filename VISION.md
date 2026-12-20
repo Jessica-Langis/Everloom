@@ -1,6 +1,6 @@
 # Everloom — Vision
 
-Status: approved creative direction; implementation not started.
+Status: approved creative direction; implementation not started. **Vision 2.0 (2026-12-20)** supersedes conflicting statements below; see [DECISIONS.md](DECISIONS.md#vision-20--2026-12-20) (one shared world and civilization, 4× world speed, entirely visual storytelling, minimal controls).
 
 Everloom is a treasured historical tapestry containing an independent, believable, evolving natural world. A curious observer occasionally draws attention to its discoveries. The artwork is beautiful even when still. It is not a game, a camera-driven documentary, a management application or a collection of animated stickers.
 

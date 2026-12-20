@@ -308,3 +308,32 @@ Owner decision (approved, **not implemented**; scheduled as Assignment 10G): all
 This supersedes the per-settlement eras of 9B for the Homestead's starting state (`start:'abandonment'` in `settlements.mjs`). Nothing in 10E changes it. HIST-001 (Homestead restoration and habitation, owner-requested 2026-12-20) depends on it and is also deferred to 10G.
 
 Engineering note (proposal, not an approval): 10E reads `scene.life[district].era` and `scene.eras`, so it will follow a shared era without change.
+
+## Vision 2.0 · 2026-12-20
+
+Owner-approved governing vision; supersedes conflicting earlier requirements. Full text of the approved statement is kept here once; other documents link to it. Engineering consequences are in [10G_AUDIT.md](10G_AUDIT.md) and are proposals until approved.
+
+**World and civilization.** Finite, authored, connected territories; one persistent world shared by all perspectives. All existing Western Realm settlements, including the Homestead, share one authoritative civilization era (completes the 2026-12-20 decision above). Settlements keep local occupancy, structural condition, restoration progress and remnants. Future civilizations may have their own histories on the shared calendar. Western technology stays medieval to Renaissance. No human activity in the Ancient Grove, Ancient Spring or underwater.
+
+**Time and persistence.** Default world speed 4× real time; one adjustable speed governs daylight, seasons, weather, civilization, aging and restoration. Physical animations keep natural speed. Seasons last 28 world days (see open question Q1 in the audit). A full civilization lifecycle takes roughly one month of active runtime at default speed, with variation. Major developments wait until Everloom is open; routine environmental progression may continue between sessions. Never discard history for elapsed time. Saves migrate deterministically and non-destructively.
+
+**History.** Keep the nine stages. Allow branching, peaceful recovery, successful defense and decline without war. Eventual collapse is inevitable; timing and causes are not. Severe disasters may start or speed decline. Consequences accumulate selectively; rubble, broken trees, abandoned equipment and overgrowth clear naturally or by human work; permanent remnants are deliberate exceptions.
+
+**Population, architecture, environment.** Purposeful inhabitants with routines, occupations and generational turnover; shared routes for farming, transport, milling, trade and rebuilding; consistent entities across views. No individual lifetimes, currency, inventories or complex economy. Authored construction sites and stages; recognisable deterioration and restoration; architectural advances kept across generations. Rare disasters (wildfire, flood, drought, severe winter, windstorm) use lightweight condition-based consequences and authored art, not physics.
+
+**Director.** Adaptive with a scenic bias. Major historical developments have the highest automatic priority; arrive beforehand when practical and watch progression and aftermath. Manual observation overrides. Entirely visual storytelling: no public chronicle, captions, notifications or dashboards.
+
+**Art and UX.** Keep the classical oil-painted identity, realistic proportions, ground contact, lighting and occlusion; prefer camera position over larger sprites; scene-specific architectural art where overlays fail; prefer quality over entity counts. Public controls are minimal and auto-hiding: Previous/Next, Observe/Explore, world speed, limited display settings, fullscreen. Borders are disabled and their control removed; border assets are preserved. No civilization controls, peaceful mode or public era selection. Developer previews never alter persistent history.
+
+**Technical boundaries.** Reuse existing architecture; central world state; lightweight offscreen updates; bounded active entities; local persistence only; no rewrite; stable continuous operation on desktop and television hardware.
+
+### Superseded or amended by Vision 2.0
+- 9B "settlements keep independent histories" and `fold.start:'abandonment'`: superseded for the Western Realm (units persist as local state).
+- 9B "collapse is not inevitable": superseded; collapse is inevitable, timing unpredictable.
+- 9 "28-day seasonal cycle unchanged": **ambiguous** with "seasons last 28 world days"; unresolved (Q1).
+- 9A/9B three independent clock controls and Time & History panel; Historical Preview and "history information in Observe": no longer public (developer only).
+- VISION "independent clocks for different natural processes" and "no fixed era": clocks collapse to one world speed; Western Realm has a single shared era. "Sparse human presence" is retained as a restraint on scale, not a ban on inhabitants.
+- Border presentation (BUILD_PLAN release scope): disabled for now.
+
+### Open questions (not decided)
+Q1 season length; Q2 meaning of "active month"; Q3 offline rule for civilization time; Q4 hazard floor for collapse; Q5 which display settings stay public (Sound, observation style, export, Capture); Q6 which era a divergent existing save adopts. See [10G_AUDIT.md](10G_AUDIT.md#4-open-design-questions-owner).

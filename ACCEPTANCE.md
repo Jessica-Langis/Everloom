@@ -22,3 +22,16 @@ Unit: seeded randomness, clocks, geographic graph, state transitions, event rule
 
 ## Approval policy
 Artistic quality is partly subjective and cannot be guaranteed by numerical scores. Owner approval is required at geography, representative art/motion and final release gates. Do not claim a test passed if not run. Report blockers, defects, assumptions, changed files and test evidence. If a requirement fails, isolate cause before modifying assets. Preserve approved versions. Operational fallback does not waive final art/motion quality gate.
+
+## Vision 2.0 additions (proposed checks, not yet run)
+
+| Gate | Proposed check |
+|---|---|
+| One civilization | Every district reports the same era in every view at all times, across seeds and absences; units keep distinct condition (10G.1) |
+| Save continuity | Fixtures of every existing save shape migrate deterministically, idempotently and without data loss; rollback tested; cold load equals converged state with no first-paint jump (10G.1) |
+| World speed | One speed governs daylight, seasons, weather, civilization, aging and restoration; physical animation cadence unchanged at 1×, 4× and 30× (10G.2) |
+| Pacing | Central lifecycle about one month of active runtime at default speed, with variation across seeds (10G.2) |
+| Offline | Major transitions do not complete while closed; nothing discarded after 10 years (10G.1/10G.2) |
+| Director | Major developments get top priority; arrival before the event where practical; manual override intact (10G.3) |
+| Public UI | Only the approved control set is public; borders off; no captions, chronicle or dashboards; developer previews leave saves unchanged (10G.5) |
+| Known failures | `continuity.test.mjs` and `core.test.mjs` failures (see audit §2) resolved or documented before 10G closes |

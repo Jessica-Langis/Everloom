@@ -1,5 +1,7 @@
 # World design
 
+Vision 2.0 (2026-12-20): the Western Realm is one civilization with a single shared era and locally varying settlement condition; no humans in the Grove, Ancient Spring or underwater; future civilizations may add independent histories on the shared calendar. See [DECISIONS.md](DECISIONS.md#vision-20--2026-12-20). Geography below is unchanged.
+
 ## Greater world
 Beyond the Horizon: sprawling wilderness extending in all directions, with mountain-to-ocean connections and river systems. Original geography blending real natural inspirations. Distinct territories have their own vegetation, geology, climate, wildlife and architectural character. Establish permanent connections and continuity rules, not a complete planet map. Define the founding territory and immediate neighbors only; leave room for future inspiration. Rivers obey drainage and elevation; coastlines and climate transitions remain coherent. Gateways, open canvas and life beyond boundaries imply expansion, with selective visible distant territories and landmarks. No locked-region graphics, placeholders or artificial borders.
 
