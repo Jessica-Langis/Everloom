@@ -122,6 +122,15 @@ export function director(destinations=views){
         }
       }
       if(!automatic||elapsed<next)return
+      // 10F.3B.6. A development that has just begun in front of the camera is watched
+      // for its coverage time before the stay is reconsidered, in short renewals so a
+      // manual choice or the event ending still takes effect at once.
+      for(const e of events){
+        if(e.state==='active'&&e.tier<=2&&e.views.includes(here.id)&&(covered[e.id]??0)<coverageNeed[e.tier]){
+          next=elapsed+Math.min(6,coverageNeed[e.tier]-(covered[e.id]??0))
+          return
+        }
+      }
       if(here.id==='homestead' && scene.hare?.to){
         next=elapsed+scene.hare.end-now+.35
         return

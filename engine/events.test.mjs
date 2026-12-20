@@ -130,3 +130,17 @@ test('fairs and jousts are calendar events that follow the authoritative calenda
   const a=communityEvents({...s,seconds:123456,plants:[{phase:.3}]}),b=communityEvents({...s,seconds:123456,plants:[{phase:.3}]})
   assert.deepEqual(a,b)
 })
+
+test('a development that has begun in view is watched before the camera leaves (10F.3B.6)',()=>{
+  const first=observe(world(at('raid')+5*S)).events.find(x=>x.type==='raid'&&x.state==='active')
+  assert.ok(first,'the raid is active')
+  const place=first.views[0],cam=director()
+  cam.manual(ids.indexOf(place));cam.resume()
+  let moved=null
+  for(let t=0;t<200;t++){
+    const scene=observe(world(at('raid')+(5+t)*S))
+    cam.tick(1,cam.target,scene)
+    if(ids[cam.target]!==place&&moved===null)moved=t
+  }
+  assert.ok(moved===null||moved>=coverageNeed[first.tier]-6,'left a raid after '+moved+' s (needs '+coverageNeed[first.tier]+')')
+})
