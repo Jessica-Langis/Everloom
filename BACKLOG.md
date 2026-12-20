@@ -2,7 +2,7 @@
 
 n## Assignment 10 after preparation
 
-See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C left gardens, wells, extra foundations and non-Kingdom fields unplaced for lack of surveyed sites (see the 10C ledger). 10D.1 is done (guards, castle activity); 10D.2 and 10D.3 follow the approved definitions in 10_PROGRESS.md. 10D.1 leftovers: owner review of wall patrol scale, night watch, mounted sentries (mountedStand cells unused), runner and archer cells unused. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
+See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C left gardens, wells, extra foundations and non-Kingdom fields unplaced for lack of surveyed sites (see the 10C ledger). 10D.1 and 10D.2 are done; 10D.3 follows the approved definitions in 10_PROGRESS.md. 10D.1 leftovers: owner review of wall patrol scale, night watch, mounted sentries (mountedStand cells unused), runner and archer cells unused. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
 
 ## Uploaded source archives for future assignments (received during 10D.2)
 
@@ -279,3 +279,7 @@ See [Living world inventory and development checkpoints](art/EXPANSION.md) for t
 
 
 Reconciliation: codex/spectator-motion (6e5f2fa) is the only branch with unpublished work and is superseded by 8E and 9F. Revisit only if the owner wants the subtle staggered close-view crowd movement, and re-implement it on current valley-motion. Known failing test: engine/browser_test.py `#time select` assertion.
+
+## 10D.2 leftovers
+
+Routes for Coast and Homestead departures and arrivals (needs surveyed roads). Wheel-measured wagon and cart cadence. Dedicated walking pack-horse cycle. Larger migrant sprites for the east and Kingdom zooms.

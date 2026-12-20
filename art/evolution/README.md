@@ -82,3 +82,7 @@ the archives to verify the handoff.
 ## 10B use
 
 Ten cells were copied (cropped, feathered) into the shipped history atlas by `integrate_10b.py`. Rejections and gaps are in the [10B ledger](../ARCHITECTURE.md#10b--architectural-evolution-ledger). The four candidate atlases are unchanged.
+
+## 10D.2 ledger (migration and transport)
+
+Packed by [integrate_10d2.py](integrate_10d2.py) into `art/people/migrants.webp` and `migrant-cells.mjs`. Used: s08.006-009 family (seam .87), s08.002/000/004/005 father, s08.032-036 mother, s08.010/012/011/015/013 porter, s08.019-021 wagon (seam .84), s08.026/027/025 hand cart (seam .73), s10.005/007/008/009 bay pack horse (.73), s10.010-012 grey pack horse (.80). Scale k is 1.0 for every group (father body height 64, same 5/8 sheet scale). No cycle is approved by 10A for wagon, cart or pack cells; they loop only because adjacent and seam overlap are at least .6 in this pass. Rejected: s08.022-023 shortened wagons, s08.047-050 joined loading scenes, s08 unload, child, elder and handler stills, s08.073/071/076/074/072/068 pack horse poses (adjacent .62), s10 cart 43-48 (adjacent .57), s10 market and wagon mattes, riders, herd, workers.
