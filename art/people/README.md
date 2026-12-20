@@ -18,3 +18,15 @@ The grandstand uses the existing seated villager, seated farm woman and elderly 
 ## 10A · Additional people
 
 See [offline registration](../evolution/README.md) for sheets 07–12, 14 and 15 and movement candidates. The production source list remains unchanged.
+
+## Foot contact and ground anchors (10D.1)
+
+Shared by every painted figure. Code: `engine/animation.mjs`; guard atlas: `guards.webp` and `guard-cells.mjs`, rebuilt by `python art/evolution/integrate_10d1.py` from the committed 10D sheet (no resampling, no repeat of 10A extraction).
+
+* **Ground contact** is the lowest opaque row of the trimmed cell, which is the cell's bottom edge. Feet, hooves and wheel rims share it. The 3 px 10A padding is trimmed.
+* **Pivot** (cell field 5): locomotion cycles use the alpha-weighted x centroid of the whole silhouette, a stable body centre; stances use the centroid of the lowest 8 percent of rows (the feet).
+* **Scale** (field 6, `k`): 64 / median body height of the group, counting only rows at least 35 percent as wide as the torso, so spears, plumes, trumpets and banners do not count. Mounted groups reuse the foot guard `k`. A cell draws at `w*k` by `h*k` people units; standing adults are 64 units tall at `a.h/64` plate pixels per unit.
+* **Mounted figures, carts and groups** anchor at the hooves or wheels of the nearest contact. Groups use `groupAt`: fixed offsets in body heights from one anchor, painter order by y.
+* **Cadence**: phase is distance driven, `stridePhase(distance, height, frames, 1.25)`, so slowing, stopping and reversing never slide feet. Loop a cycle only when its 10A seam overlap is at least 0.6; otherwise ping-pong (`frameAt`). Rejected for looping: sprint (seam 0.45). Fused-to-gate guards, frontal mounted stills, archers and riderless horses are not used.
+
+Anchors and routes for each activity are recorded with the activity that uses them.
