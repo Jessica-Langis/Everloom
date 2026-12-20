@@ -6,6 +6,7 @@ import {inhabitants,policies,population,routes} from './population.mjs'
 const view={id:'kingdom'}
 const state=(era,seconds=3300,extra={})=>({seed:3,seconds,eras:{kingdom:era},environment:null,...extra})
 const guards=(era,seconds,extra)=>inhabitants(view,state(era,seconds,extra)).filter(a=>a.person.occupation==='guard')
+const stationed=(era,seconds,extra)=>guards(era,seconds,extra).filter(a=>a.person.routine==='post')
 
 test('military presence is restrained in prosperity and highest in unrest',()=>{
   assert.ok(garrisonByEra.prosperity<.3&&garrisonByEra.unrest>.7)
@@ -25,7 +26,7 @@ test('prosperity shows one post, unrest both, abandonment none',()=>{
   const noon=14400*.5+3300
   const seen=era=>{
     let max=0
-    for(let t=0;t<14400;t+=900)max=Math.max(max,guards(era,t).length)
+    for(let t=0;t<14400;t+=900)max=Math.max(max,stationed(era,t).length)
     return max
   }
   assert.equal(seen('prosperity'),1)
@@ -35,12 +36,35 @@ test('prosperity shows one post, unrest both, abandonment none',()=>{
 })
 test('posts use the guard atlas and stand still',()=>{
   for(let t=0;t<14400;t+=600){
-    for(const a of guards('unrest',t)){
+    for(const a of stationed('unrest',t)){
       assert.equal(a.animation,'guardStand')
       assert.equal(a.activity,'post')
     }
   }
 })
 test('storm sends the posts indoors',()=>{
-  for(let t=0;t<14400;t+=600)assert.equal(guards('unrest',t,{rain:1,snow:0,wind:2,temperature:10}).length,0)
+  for(let t=0;t<14400;t+=600)assert.equal(stationed('unrest',t,{rain:1,snow:0,wind:2,temperature:10}).length,0)
+})
+
+import {patrols,wallTop} from './guards.mjs'
+const patrolling=(era,extra)=>{
+  let seen=0
+  for(let t=0;t<14400;t+=5)for(const a of guards(era,t,extra))if(a.activity==='patrol')seen++
+  return seen
+}
+test('foot patrol walks the wall behind the parapet and is rarer in prosperity',()=>{
+  const q=patrols[0]
+  for(let t=0;t<14400;t+=7)for(const a of guards('unrest',t)){
+    if(a.person.id!==q.id)continue
+    assert.ok(a.x>=469.9&&a.x<=512.1)
+    assert.ok(Math.abs(a.y-(wallTop(a.x)+3))<.01)
+    assert.ok(['guardWalk','guardStand'].includes(a.animation))
+    assert.ok(a.frame>=0&&a.frame<5+5)
+  }
+  assert.ok(patrolling('unrest')>patrolling('prosperity'))
+  assert.ok(patrolling('unrest')>0)
+  assert.equal(patrolling('abandonment'),0)
+})
+test('patrols stay in when it rains',()=>{
+  assert.equal(patrolling('unrest',{rain:1,snow:0,wind:1,temperature:10}),0)
 })

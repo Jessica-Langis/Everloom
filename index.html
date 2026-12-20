@@ -12020,6 +12020,41 @@ function post(entry,s,hour,stress,level){
   return {x,y,h,animation:spec.variant,phase:spec.frame%frameCount(spec.variant),activity:'post',
     left:spec.left,destination:{x,y,h},opacity:fade}
 }
+
+// Parapet line of the outer curtain wall, the top of the merlons. Walkers keep
+// their feet 3 units behind it and the painter clips everything below it.
+const wallTop=x=>147-(x-468)*.125
+const patrols=Object.freeze([
+  {id:'patrol-wall',variant:'guardWalk',stance:'guardStand',stanceFrame:3,speed:2.4,pause:7,threshold:.2,
+    path:[[470,wallTop(470)+3,5],[512,wallTop(512)+3,5]]}
+])
+const len=path=>Math.hypot(path[1][0]-path[0][0],path[1][1]-path[0][1])
+// One out-and-back circuit per period with a pause at each end. A circuit
+// is seen when this visit's roll is under the garrison level, so a restrained
+// garrison walks rarely. The stride follows distance, never the clock.
+function patrol(entry,s,hour,stress,level){
+  const spec=patrols.find(q=>q.id===entry.p.id)
+  if(!spec||level<spec.threshold||stress>=.35)return
+  const [a,b]=spec.path,length=len(spec.path)
+  const travel=length/spec.speed,period=Math.ceil(2*travel+2*spec.pause+30+skyHash(entry.salt,3)*40)
+  const clock=s.seconds+skyHash(s.seed,entry.salt)*period
+  const visit=Math.floor(clock/period),t=clock-visit*period
+  if(skyHash(s.seed^entry.salt,visit*7+1)>=Math.min(1,(level-.1)*1.2))return
+  const total=2*travel+2*spec.pause
+  if(t>=total)return
+  let d,out,pausing=false
+  if(t<travel){d=spec.speed*t;out=true}
+  else if(t<travel+spec.pause){d=length;out=true;pausing=true}
+  else if(t<2*travel+spec.pause){d=length-spec.speed*(t-travel-spec.pause);out=false}
+  else{d=0;out=false;pausing=true}
+  const u=d/length,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,h=spec.path[0][2]
+  const fade=Math.min(1,t/3,(total-t)/3,(hour-6.2)*3,(19.2-hour)*3)
+  if(fade<=0)return
+  return pausing?
+    {x,y,h,animation:spec.stance,phase:spec.stanceFrame,activity:'post',left:!out,destination:{x,y,h},opacity:fade}:
+    {x,y,h,animation:spec.variant,phase:stridePhase(d+(out?0:length),h,frameCount(spec.variant)),
+      activity:'patrol',left:!out,destination:{x:out?b[0]:a[0],y:out?b[1]:a[1],h},opacity:fade}
+}
 const {paintBanksAt,usableGallery}=(()=>{
 
 // Native 1672 x 941 tournament plate. Each bank slopes and widens toward
@@ -12204,10 +12239,11 @@ const population=[
   inhabitant('grandfather','kingdom','elder','elder',1.6),
   inhabitant('mill-walk','coast','walk','visitor',3,'occasional'),
   inhabitant('gate-walk','homestead','stroll','visitor',5,'occasional'),
-  ...posts.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',0,'post'))
+  ...posts.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',0,'post')),
+  ...patrols.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',q.speed,'patrol'))
 ]
 
-const budgets={panorama:5,kingdom:9,tournament:12,coast:1,homestead:1}
+const budgets={panorama:5,kingdom:10,tournament:12,coast:1,homestead:1}
 // Closed walkable corridors in painting units [x, ground, adult height].
 const causeway=[[934,263,4.5],[978,257,4.5],[1009,247,4.5],[1030,245,4.5],[1057,249,4.5],[1098,259,4.5]]
 const routes={
@@ -12232,7 +12268,8 @@ const routes={
   grandfather:[[192,228,6],[206,226,6],[226,224,5.5]],
   'mill-walk':[[282,318,11],[232,299,10],[201,281,9],[213,266,8],[239,250,7]],
   'gate-walk':[[111,205,19],[123,218,21],[154,233,23]],
-  ...Object.fromEntries(posts.map(q=>[q.id,[q.at]]))
+  ...Object.fromEntries(posts.map(q=>[q.id,[q.at]])),
+  ...Object.fromEntries(patrols.map(q=>[q.id,q.path]))
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(x){
@@ -12482,11 +12519,11 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
     const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
     if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
-    const exposure=p.routine==='post'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
+    const exposure=p.routine==='post'||p.routine==='patrol'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
@@ -12513,6 +12550,16 @@ function paintPeople(c,art,view,s,left,right){
     if(a.person.id==='gate-walk'){
       c.beginPath()
       c.rect(106,164,65,65)
+      c.clip()
+    }
+    if(a.person.id==='patrol-wall'){
+      // Feet stay behind the parapet: clip everything below the merlon line.
+      c.beginPath()
+      c.moveTo(460,wallTop(460)+1.5)
+      c.lineTo(520,wallTop(520)+1.5)
+      c.lineTo(520,100)
+      c.lineTo(460,100)
+      c.closePath()
       c.clip()
     }
     if(a.person.id==='bridge'||a.activity==='procession'){

@@ -1,5 +1,5 @@
 import {skyHash} from './night.mjs'
-import {frameCount} from './animation.mjs'
+import {frameCount,stridePhase} from './animation.mjs'
 
 // Castle activity (10D.1). Pure policy: it reads the existing era, life, hour
 // and weather the population already resolves and keeps no state of its own.
@@ -34,4 +34,39 @@ export function post(entry,s,hour,stress,level){
   if(fade<=0)return
   return {x,y,h,animation:spec.variant,phase:spec.frame%frameCount(spec.variant),activity:'post',
     left:spec.left,destination:{x,y,h},opacity:fade}
+}
+
+// Parapet line of the outer curtain wall, the top of the merlons. Walkers keep
+// their feet 3 units behind it and the painter clips everything below it.
+export const wallTop=x=>147-(x-468)*.125
+export const patrols=Object.freeze([
+  {id:'patrol-wall',variant:'guardWalk',stance:'guardStand',stanceFrame:3,speed:2.4,pause:7,threshold:.2,
+    path:[[470,wallTop(470)+3,5],[512,wallTop(512)+3,5]]}
+])
+const len=path=>Math.hypot(path[1][0]-path[0][0],path[1][1]-path[0][1])
+// One out-and-back circuit per period with a pause at each end. A circuit
+// is seen when this visit's roll is under the garrison level, so a restrained
+// garrison walks rarely. The stride follows distance, never the clock.
+export function patrol(entry,s,hour,stress,level){
+  const spec=patrols.find(q=>q.id===entry.p.id)
+  if(!spec||level<spec.threshold||stress>=.35)return
+  const [a,b]=spec.path,length=len(spec.path)
+  const travel=length/spec.speed,period=Math.ceil(2*travel+2*spec.pause+30+skyHash(entry.salt,3)*40)
+  const clock=s.seconds+skyHash(s.seed,entry.salt)*period
+  const visit=Math.floor(clock/period),t=clock-visit*period
+  if(skyHash(s.seed^entry.salt,visit*7+1)>=Math.min(1,(level-.1)*1.2))return
+  const total=2*travel+2*spec.pause
+  if(t>=total)return
+  let d,out,pausing=false
+  if(t<travel){d=spec.speed*t;out=true}
+  else if(t<travel+spec.pause){d=length;out=true;pausing=true}
+  else if(t<2*travel+spec.pause){d=length-spec.speed*(t-travel-spec.pause);out=false}
+  else{d=0;out=false;pausing=true}
+  const u=d/length,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,h=spec.path[0][2]
+  const fade=Math.min(1,t/3,(total-t)/3,(hour-6.2)*3,(19.2-hour)*3)
+  if(fade<=0)return
+  return pausing?
+    {x,y,h,animation:spec.stance,phase:spec.stanceFrame,activity:'post',left:!out,destination:{x,y,h},opacity:fade}:
+    {x,y,h,animation:spec.variant,phase:stridePhase(d+(out?0:length),h,frameCount(spec.variant)),
+      activity:'patrol',left:!out,destination:{x:out?b[0]:a[0],y:out?b[1]:a[1],h},opacity:fade}
 }

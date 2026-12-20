@@ -3,7 +3,7 @@ import {skyHash,lightOffset} from "./night.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,drawCell,cellWidth} from "./animation.mjs"
-import {garrison,posts,post} from "./guards.mjs"
+import {garrison,posts,post,patrols,patrol,wallTop} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
 // Unknown places, freshwater sanctuaries and all marine views fail closed.
 const districts=new Map([
@@ -78,10 +78,11 @@ export const population=[
   inhabitant('grandfather','kingdom','elder','elder',1.6),
   inhabitant('mill-walk','coast','walk','visitor',3,'occasional'),
   inhabitant('gate-walk','homestead','stroll','visitor',5,'occasional'),
-  ...posts.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',0,'post'))
+  ...posts.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',0,'post')),
+  ...patrols.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',q.speed,'patrol'))
 ]
 
-export const budgets={panorama:5,kingdom:9,tournament:12,coast:1,homestead:1}
+export const budgets={panorama:5,kingdom:10,tournament:12,coast:1,homestead:1}
 // Closed walkable corridors in painting units [x, ground, adult height].
 const causeway=[[934,263,4.5],[978,257,4.5],[1009,247,4.5],[1030,245,4.5],[1057,249,4.5],[1098,259,4.5]]
 export const routes={
@@ -106,7 +107,8 @@ export const routes={
   grandfather:[[192,228,6],[206,226,6],[226,224,5.5]],
   'mill-walk':[[282,318,11],[232,299,10],[201,281,9],[213,266,8],[239,250,7]],
   'gate-walk':[[111,205,19],[123,218,21],[154,233,23]],
-  ...Object.fromEntries(posts.map(q=>[q.id,[q.at]]))
+  ...Object.fromEntries(posts.map(q=>[q.id,[q.at]])),
+  ...Object.fromEntries(patrols.map(q=>[q.id,q.path]))
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(x){
@@ -356,11 +358,11 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
     if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
-    const exposure=p.routine==='post'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
+    const exposure=p.routine==='post'||p.routine==='patrol'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
@@ -387,6 +389,16 @@ export function paintPeople(c,art,view,s,left,right){
     if(a.person.id==='gate-walk'){
       c.beginPath()
       c.rect(106,164,65,65)
+      c.clip()
+    }
+    if(a.person.id==='patrol-wall'){
+      // Feet stay behind the parapet: clip everything below the merlon line.
+      c.beginPath()
+      c.moveTo(460,wallTop(460)+1.5)
+      c.lineTo(520,wallTop(520)+1.5)
+      c.lineTo(520,100)
+      c.lineTo(460,100)
+      c.closePath()
       c.clip()
     }
     if(a.person.id==='bridge'||a.activity==='procession'){
