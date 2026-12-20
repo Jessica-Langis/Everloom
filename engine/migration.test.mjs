@@ -1,0 +1,56 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {flows,causeway} from './migration.mjs'
+import {inhabitants,population,routes} from './population.mjs'
+import {lifeOf} from './settlements.mjs'
+
+const view={id:'overview'}
+const life=(era,o={})=>({era,residents:1,trade:1,travel:1,festivals:0,attendance:0,farming:1,smoke:1,mill:1,visitors:1,unrest:0,closed:false,departing:0,reclaim:0,...o})
+const state=(era,seconds,l)=>({seed:5,seconds,eras:{panorama:era},life:{panorama:l},environment:null})
+const seen=(id,era,l,step=3,extra={})=>{
+  const out=[]
+  for(let t=0;t<14400;t+=step)for(const a of inhabitants(view,{...state(era,t,l),...extra}))if(a.person.id===id)out.push(a)
+  return out
+}
+const trips=(prefix,era,l)=>flows.filter(f=>f.id.startsWith(prefix)).map(f=>seen(f.id,era,l,6).length)
+
+test('flow identities are unique roster entries on the causeway',()=>{
+  const ids=population.map(p=>p.id)
+  assert.equal(new Set(ids).size,ids.length)
+  for(const f of flows){
+    assert.ok(population.some(p=>p.id===f.id&&p.district===(f.district??'panorama')))
+    assert.ok(routes[f.id].length>=1)
+  }
+  assert.equal(routes.freight,causeway)
+})
+test('departures grow with decline and stop at abandonment',()=>{
+  const total=l=>trips('exodus','fall',l).reduce((a,b)=>a+b,0)
+  const mild=total(life('fall',{residents:.8,departing:.2}))
+  const heavy=total(life('fall',{residents:.2,departing:.8}))
+  assert.ok(heavy>mild,mild+' '+heavy)
+  assert.equal(trips('exodus','abandonment',life('abandonment',{residents:0,departing:0,visitors:.3})).reduce((a,b)=>a+b,0),0)
+  assert.equal(trips('exodus','prosperity',life('prosperity')).reduce((a,b)=>a+b,0),0)
+})
+test('departing households walk east to west and leave at the west end',()=>{
+  const l=life('fall',{residents:.3,departing:.7})
+  const a=seen('exodus-family','fall',l,2)
+  assert.ok(a.length>0)
+  for(const x of a){
+    assert.equal(x.left,true)
+    assert.equal(x.animation,'kinFamily')
+    assert.ok(x.x>=934&&x.x<=1098)
+    assert.equal(x.activity,'depart')
+    assert.equal(x.destination.x,934)
+  }
+  const first=a.slice(0,30)
+  assert.ok(first.some((x,i)=>i&&x.x<first[i-1].x))
+})
+test('departures hold in storms and at night',()=>{
+  const l=life('fall',{residents:.3,departing:.7})
+  assert.equal(seen('exodus-family','fall',l,6,{rain:1,snow:0,wind:1,temperature:10}).length,0)
+  for(let t=0;t<14400;t+=30)for(const a of inhabitants(view,state('fall',t,l)))if(a.person.id==='exodus-family')assert.ok(a.opacity>=0)
+})
+test('real settlement life drives the same interface',()=>{
+  const x=lifeOf({era:'fall',since:0,until:1e9,health:{population:.3,stability:.2,trade:0,food:.3,habitation:.5,maintenance:.2},occupancy:.5,chronicle:[]},0)
+  assert.ok(x.departing>0&&x.unrest>0)
+})

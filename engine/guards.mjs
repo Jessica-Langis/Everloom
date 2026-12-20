@@ -130,7 +130,7 @@ export const heralds=Object.freeze([
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]]}
 ])
 const lengthOf=pts=>pts.slice(1).reduce((n,q,i)=>n+Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]),0)
-function pointAt(pts,d){
+export function pointAt(pts,d){
   let from=0
   for(let i=1;i<pts.length;i++){
     const seg=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])

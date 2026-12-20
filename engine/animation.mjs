@@ -1,13 +1,14 @@
 import {peopleCells} from './people-cells.mjs'
 import {guardCells} from '../art/people/guard-cells.mjs'
+import {migrantCells} from '../art/people/migrant-cells.mjs'
 
 // Shared conventions for painted figures (10D.1). Heights are in 64-unit people
 // units: a standing adult is 64 units, drawn at a.h/64 plate pixels per unit.
 // Ground contact is the cell's bottom edge (feet, hooves or cart wheels).
 // A cell is [x,y,w,h,pivot,k?]. pivot is the x offset of the ground anchor.
 // k scales the cell into people units (default 1). Pixels are never resampled.
-export const atlasOf=name=>guardCells[name]?'guards':'people'
-export const cellsOf=name=>guardCells[name]??peopleCells[name]
+export const atlasOf=name=>guardCells[name]?'guards':migrantCells[name]?'migrants':'people'
+export const cellsOf=name=>guardCells[name]??migrantCells[name]??peopleCells[name]
 export const frameCount=name=>cellsOf(name).length
 
 // Draw a cell with its ground anchor at the origin, facing right.

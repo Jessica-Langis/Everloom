@@ -1,0 +1,50 @@
+import {skyHash} from './night.mjs'
+import {frameCount,stridePhase} from './animation.mjs'
+import {pointAt} from './guards.mjs'
+
+// Migration and transport (10D.2). Pure policy over the existing settlement
+// life, era, hour and weather. No state of its own: each trip is a function of
+// the world seconds, so every view and every reload agrees.
+//
+// Direction. The causeway runs west to east, from the coast fold toward the
+// valley keep. Households leaving the failing village walk it eastward to
+// westward and fade out at the west end (the road to the coast and beyond).
+// Settlers returning, and supply for restoration, walk it west to east and
+// stop at the village end. A trip never loops: it starts at one end, finishes
+// at the other and fades out there.
+export const causeway=[[934,263,4.5],[978,257,4.5],[1009,247,4.5],[1030,245,4.5],[1057,249,4.5],[1098,259,4.5]]
+const clamp=x=>Math.min(1,Math.max(0,x))
+const ease=x=>{const u=clamp(x);return u*u*(3-2*u)}
+
+// Rate functions: 0..1 demand for this kind of traffic from life and era.
+// Departures climb as residents fall; abandonment and rediscovery give none.
+const rates={
+  exodus:(life,era)=>era==='unrest'?.35*life.unrest:era==='fall'||era==='raid'?clamp(life.departing+.35*life.unrest):0,
+  settlers:(life,era)=>era==='return'?.9*life.residents:era==='restoration'?.5*life.residents:0,
+  supply:(life,era)=>era==='restoration'?.3+.5*life.residents:0
+}
+// threshold: demand needed before this identity travels, so traffic thickens
+// one household at a time. gain: how quickly its chance rises above that.
+export const flows=Object.freeze([
+  {id:'exodus-family',variant:'kinFamily',kind:'exodus',dir:-1,speed:2.1,strides:1.1,period:97,threshold:.05,gain:1.6,maxStress:.4},
+  {id:'exodus-father',variant:'kinFather',kind:'exodus',dir:-1,speed:2.6,strides:1.25,period:113,threshold:.2,gain:1.6,maxStress:.4},
+  {id:'exodus-porter',variant:'kinPorter',kind:'exodus',dir:-1,speed:2.8,strides:1.25,period:131,threshold:.4,gain:1.6,maxStress:.4}
+])
+export const kinds=Object.freeze(Object.keys(rates))
+
+export function migrant(entry,s,hour,stress,life,era){
+  const spec=flows.find(q=>q.id===entry.p.id)
+  if(!spec||!life||stress>=spec.maxStress)return
+  const rate=rates[spec.kind](life,era)
+  if(rate<=spec.threshold)return
+  const path=spec.path??causeway,length=path.slice(1).reduce((n,q,i)=>n+Math.hypot(q[0]-path[i][0],q[1]-path[i][1]),0)
+  const clock=s.seconds+skyHash(s.seed,entry.salt)*spec.period
+  const slot=Math.floor(clock/spec.period),t=clock-slot*spec.period
+  if(skyHash(s.seed^entry.salt,slot*5+2)>=Math.min(1,(rate-spec.threshold)*spec.gain))return
+  const d=t*spec.speed
+  if(d>=length)return
+  const at=spec.dir>0?d:length-d,h=path[0][2],n=frameCount(spec.variant)
+  return {...pointAt(path,at),animation:spec.variant,phase:stridePhase(d,h,n,spec.strides),
+    activity:spec.kind==='exodus'?'depart':spec.kind==='settlers'?'arrive':'haul',left:spec.dir<0,
+    destination:pointAt(path,spec.dir>0?length:0),opacity:ease(Math.min(d,length-d)/11)}
+}

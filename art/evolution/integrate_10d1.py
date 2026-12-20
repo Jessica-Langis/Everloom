@@ -52,29 +52,30 @@ def pivot(a, kind):
         cols = alpha[rows[-n:]].sum(0)
     return round(float((cols * np.arange(len(cols))).sum() / cols.sum()), 1)
 
-def build():
+def build(groups=None, atlas_name='guards', cells_name='guard-cells', export='guardCells', sheet_no='07', W=512, height=None):
+    groups = groups or GROUPS
     tsv = {r['key']: r for r in csv.DictReader((root / 'cells.tsv').open(), delimiter='\t')}
     sheet = Image.open(root / 'atlases.json' and root / '10D.webp').convert('RGBA')
     figures, order = {}, []
-    for g, (keys, kind, ref) in GROUPS.items():
+    for g, (keys, kind, ref) in groups.items():
         for k in keys:
-            r = tsv['s07.' + k]
+            r = tsv[k if '.' in k else 's%s.' % sheet_no + k]
             assert r['task'] == '10D'
             x, y, w, h = map(int, r['atlas_xywh'].split(','))
             a = trim(np.array(sheet.crop((x, y, x + w, y + h))))
             figures[(g, k)] = (a, r, pivot(a, kind))
         order.append(g)
     scale = {}
-    for g, (keys, kind, ref) in GROUPS.items():
+    for g, (keys, kind, ref) in groups.items():
         if not ref:
             scale[g] = round(64 / statistics.median(body_height(figures[(g, k)][0]) for k in keys), 4)
-    for g, (keys, kind, ref) in GROUPS.items():
+    for g, (keys, kind, ref) in groups.items():
         if ref:
             scale[g] = scale[ref]
-    W, u, v, shelf, cells = 512, 2, 2, 0, {}
+    u, v, shelf, cells = 2, 2, 0, {}
     placed = []
     for g in order:
-        for k in GROUPS[g][0]:
+        for k in groups[g][0]:
             a = figures[(g, k)][0]
             h, w = a.shape[:2]
             if u + w + 2 > W:
@@ -87,8 +88,8 @@ def build():
         a, r, p = figures[(g, k)]
         atlas.paste(Image.fromarray(a), (x, y))
         cells.setdefault(g, []).append([x, y, a.shape[1], a.shape[0], p, scale[g]])
-    atlas.save(out / 'guards.webp', lossless=True, method=6)
-    (out / 'guard-cells.mjs').write_text('export const guardCells=' + json.dumps(cells, separators=(',', ':')) + '\n')
+    atlas.save(out / (atlas_name + '.webp'), lossless=True, method=6)
+    (out / (cells_name + '.mjs')).write_text('export const %s=' % export + json.dumps(cells, separators=(',', ':')) + '\n')
     print(atlas.size, {g: len(c) for g, c in cells.items()}, scale)
 
 if __name__ == '__main__':
