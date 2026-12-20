@@ -69,3 +69,16 @@ test('market deliveries happen on market days only and follow trade',()=>{
   assert.equal(run('market-delivery','kingdom','prosperity',life('prosperity',{trade:0}),{days:9,step:6}).length,0)
   assert.equal(run('market-delivery','kingdom','raid',life('raid',{trade:0,residents:.2}),{days:9,step:6}).length,0)
 })
+
+test('the household promenades the ledge together in settled times only',()=>{
+  const l=life('prosperity'),lord=run('lord','kingdom','prosperity',l,{days:6,step:2}),lady=run('lady','kingdom','prosperity',l,{days:6,step:2})
+  assert.ok(lord.length>0&&lady.length>0)
+  for(const x of lord.concat(lady)){assert.ok(x.x>=582&&x.x<=626);assert.ok(x.y>=133&&x.y<=138.1)}
+  const together=lord.filter(a=>lady.some(b=>b.t===a.t&&Math.abs(a.x-b.x)<10)).length
+  assert.ok(together>.5*lord.length,'walk side by side')
+  assert.ok(run('castle-servant','kingdom','prosperity',l,{days:6,step:4}).length>0)
+  for(const era of ['raid','fall','return','restoration','abandonment'])
+    assert.equal(run('lord','kingdom',era,life(era,{residents:.8}),{days:4,step:6}).length,0,era)
+  assert.ok(run('lord','kingdom','unrest',life('unrest',{unrest:.8}),{days:6,step:2}).length<lord.length)
+  assert.equal(run('lord','kingdom','prosperity',l,{days:4,step:3,extra:{rain:1,snow:0,wind:1,temperature:10}}).length,0)
+})

@@ -3,6 +3,8 @@ import {routine,ordinary} from './routines.mjs'
 // Everyday civilization (10D.3): who does what, where and when. Specs only.
 // Routes are on the same plates as population.mjs routes. Presence follows
 // `ordinary` (residents, reduced by unrest) unless a spec overrides it.
+const ledge=[[582,138,6.5],[600,136.5,6.5],[626,133.5,6.5]]
+const nobility=(life,policy)=>life&&policy.festivals?life.residents*(1-life.unrest):0
 const produce=[[827,215,5],[858,215,5],[885,213,5],[913,213,5]]
 export const village=Object.freeze([
   // Agriculture. Sacks go from the field edge to the village barn during harvest
@@ -32,7 +34,17 @@ export const village=Object.freeze([
   // stall along the lane to the houses. Trade, not just residents, sets how often.
   {id:'market-delivery',district:'kingdom',variant:'servantWalk',occupation:'merchant',speed:2.6,strides:1.2,
     path:[[181,225,7],[151,229,7],[126,228,7],[97,229,7]],oneway:true,left:true,market:true,
-    start:[9,11],threshold:.3,gain:1.6,maxStress:.35,share:(life)=>life?Math.min(life.trade,life.residents):0}
+    start:[9,11],threshold:.3,gain:1.6,maxStress:.35,share:(life)=>life?Math.min(life.trade,life.residents):0},
+  // Castle life. The household promenades the grass ledge east of the gate in
+  // fine afternoons: lord and lady together, a servant a few seconds behind.
+  // Nobility keeps to its own court when the realm is not at ease (no festivals
+  // policy) and thins as unrest grows.
+  {id:'lord',district:'kingdom',variant:'lordWalk',occupation:'noble',speed:1.3,strides:1.3,key:21,
+    path:ledge,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.2,share:nobility},
+  {id:'lady',district:'kingdom',variant:'ladyWalk',occupation:'noble',speed:1.3,strides:1.3,key:21,lag:4,
+    path:ledge,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.2,share:nobility},
+  {id:'castle-servant',district:'kingdom',variant:'servantWalk',occupation:'servant',speed:1.5,strides:1.2,key:21,lag:14,
+    path:ledge,oneway:true,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.3,share:nobility}
 ])
 export function everyday(entry,s,hour,stress,life,policy,event){
   const spec=village.find(q=>q.id===entry.p.id)
