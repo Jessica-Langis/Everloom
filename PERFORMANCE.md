@@ -72,3 +72,17 @@ check for weather only.
   (28 days × 3 seeds) passes. This is simulated time, not wall-clock stability.
 - **Not done:** no bounded browser memory-over-time session (owner asked to
   avoid extended runs); multi-day stability is not claimed.
+
+### Deferred / residual (10F.4)
+- `intelligence.test.mjs` timed out at the 550 s limit when run alone (no pass or
+  fail recorded). Deferred, not retried; needs splitting or a lighter fixture.
+- `settlements.test.mjs` 28/28 pass. Other suites run: persistence 6/6,
+  continuity 12/12, migration 10/10, clock 10/10, cloudshadow 1/1,
+  `clock_endurance.mjs` clean, `tapestry_test.py` all keys pass,
+  `environment_browser_test.py` passes, `browser_test.py` passes on the final package.
+- Service-worker residual flake: across ~12 `browser_test.py` runs, 3 failures
+  under load were seen: the `data-revision` race (fixed), one unexplained
+  `data-revision` failure after the fix, and one `staged=='installed'` got
+  `redundant` (an install rejected during CPU contention with another suite
+  running). Both of the latter passed on immediate rerun; cause not isolated.
+  Run browser suites alone, not alongside other suites.
