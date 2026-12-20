@@ -56,3 +56,17 @@ test('migrants and travellers differ from residents by sprite family',()=>{
   const resident=new Set(population.filter(p=>p.district==='panorama'&&p.type==='resident'&&p.routine!=='migrate').map(p=>p.variant))
   assert.ok(travellers.some(t=>!resident.has(t.variant)))
 })
+
+import {createWorld,advance,observe} from './world.mjs'
+import {inhabitants} from './population.mjs'
+import {views} from './destinations.mjs'
+import {hourOfDay} from './night.mjs'
+test('the coast lane has traffic in both directions through a prosperous day',()=>{
+  const base=observe(advance(createWorld(0,2),3*864e5)),v=views.find(x=>x.id==='coast')
+  const dirs=new Set()
+  for(let d=0;d<4;d++)for(let t=d*21600;t<(d+1)*21600;t+=30){
+    const h=hourOfDay(t);if(h<7||h>18)continue
+    for(const a of inhabitants(v,{...base,seconds:t}))if(a.activity==='walk')dirs.add(a.left?'up':'down')
+  }
+  assert.deepEqual([...dirs].sort(),['down','up'])
+})
