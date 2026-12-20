@@ -21,7 +21,7 @@ Seasonal change should be authored as separable, registered layers at native pla
 | Layer | What it contains | Driven by | Reusable across views |
 |---|---|---|---|
 | L0 Permanent | Rock, cliffs, water bodies, sky, buildings, bridges, castle, mill, fences, tents, paths | never seasonal | Locked plates and masks, as in 10F.5C |
-| L1 Deciduous | Oak, willow, orchard and ridge crowns: leaf mass states (bud, summer, gold, bare with twig structure) | foliage state | One set per tree mass, registered by landmark so Tapestry, Coast, and Homestead can share the Fold masses, and Tapestry, East, Kingdom and Tournament can share the valley masses |
+| L1 Deciduous | Oak, willow, orchard and ridge crowns: leaf mass states (bud, summer, gold, bare with twig structure) | foliage state | One identity and state per tree mass, registered by landmark, so Tapestry, Coast and Homestead show the same Fold masses in the same state and Tapestry, East, Kingdom and Tournament the same valley masses. Pixels are shared only where the angle allows; otherwise a perspective-specific layer is authored |
 | L2 Evergreen | Conifers and cypress. Mostly unchanged, with snow-load and frost-tint variants | snow cover, frost | Valley slopes, upland |
 | L3 Ground cover | Grass tone and sheen, meadow flowers, ferns, reeds, litter and leaf-fall carpet | meadow phase, litter | Tileable swatches plus localized masks per plate |
 | L4 Agricultural | Fields (green, ripe, stubble, fallow), orchard blossom and fruit, garden beds | meadow phase, settlement activity (later 10G.C/E) | Valley fields (E, K, T, M), Homestead garden |
@@ -40,7 +40,7 @@ Rendering guarantees to keep: layer weights come from the simulation, never the 
 | Forgotten Homestead (H) | yard plate | L1 for the canopy crowns; L3 yard grass, fern, litter; L4 garden beds and lavender; L5 snow on roof (live roof state exists) and on the gate and wall | Crowns shared with Coast and Tapestry Fold masses | Cottage, gate, steps, household, growth and wear layers |
 | Ancient Grove (G) | hollow plate | L1 canopy states (mostly oak), L3 fern and litter, L6 | Share crown style with the Fold set | Roots, pool, fixed wildlife windows |
 | East (E) and Overview | master east crop | L1 valley deciduous; L2 conifers; L3 meadow tone; L4 fields and orchard; L6 | Shared with K and T by landmark | Castle, village, spire, tents, bridges, mill, windmill, locked crop |
-| Kingdom (K) | 1672 × 941 | L1 willow, orchard, roadside trees, overhanging boughs; L3 meadow and bank grass; L4 fields beyond lists, orchard blossom; L5 snow on roofs, wall and ground in the style; L2 cypress states | Share with E and T | Keep, curtain, village roofs, spire, crossings, mill and its wheel |
+| Kingdom (K) | 1672 × 941 | L1 willow, orchard, roadside trees, overhanging boughs; L3 meadow and bank grass; L4 fields beyond lists, orchard blossom; L5 snow on roofs, wall and ground in the style; L2 cypress states | Share identity and state (not necessarily pixels) with E and T | Keep, curtain, village roofs, spire, crossings, mill and its wheel |
 | Tournament (T) | 1672 × 941 | L1 foreground oak and boughs, orchard, wisteria on the wall (flowering season); L3 lists grass and bank; L4 field and fair ground; L2; L5 | Share with E and K | Tents, grandstand, banners, rail, arch, mill |
 | Ancient Spring, Sunken Sanctuary | underwater | none for seasons | Keep the existing surface light and water-level inputs | No seasonal repaint; no humans |
 
@@ -49,7 +49,7 @@ Rendering guarantees to keep: layer weights come from the simulation, never the 
 Applies once the acrylic direction is approved. It is deliberately independent of the paint treatment.
 
 - Deliver each layer as a transparent RGBA overlay at the plate's native size, with a matching registered clean-background mask where a silhouette is displaced (the convention in [MISSING_ART.md](MISSING_ART.md)).
-- Name layers by landmark ID, layer code and state, for example `fold.oaks.L1.gold`. Register the same mass in every view through the registry. Do not paint view-specific variants of the same tree.
+- Name layers by landmark ID, layer code and state, for example `fold.oaks.L1.gold`. **Identity and seasonal state belong to the tree mass, not the picture:** the same mass keeps one ID, species, size class and state weights in every view that shows it. **Perspective-specific artwork is permitted** (and expected) where the viewing angle differs. Do not force one two-dimensional asset into an incompatible view; author a separate layer per perspective, registered to the same mass ID and driven by the same state.
 - Provide end states plus a variation map rather than every intermediate state; the renderer cross-weights states from the shared foliage values.
 - Keep source and provenance with each layer (the repository rule), plus reproducible optimized output.
 - Validate with matched frames across the year (phases 0.1, 0.25, 0.45, 0.65, 0.8, 0.9) at identical instants for every view that shows the same zone, after R7 so snow and puddles are included.

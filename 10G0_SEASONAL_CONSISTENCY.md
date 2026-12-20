@@ -138,3 +138,7 @@ R4 centralizes the shared definitions and must not flatten legitimate behaviour.
 | Coast plate keys | `woodland.mjs:3` | Replaced by R2 | Retired after owner acceptance |
 
 Preserved by design: habitat differences (R5 microsites), species activity windows, and the household task tables.
+
+## 10. Follow-up decisions (owner, 2026-12-20)
+
+Zone precipitation is shared, local differences are limited to the approved terms, zone boundaries blend smoothly, and the Grove is in the upland zone ([LANDMARKS.md](LANDMARKS.md#environmental-zones-proposal-r5)). Structural weathering follows actual calendar weather, which resolves G3 of the main audit in favor of the true calendar. Civilization decline may respond to accumulated environmental pressure, never to a single weather event. Offline protections are unchanged. Details and the approval boundary are in [DECISIONS.md](DECISIONS.md#10g0--zone-and-civilization-decisions-owner-2026-12-20).

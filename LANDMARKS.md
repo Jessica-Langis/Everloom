@@ -112,13 +112,17 @@ Owner decision (accepted with the seasonal audit): environmental conditions belo
 |---|---|---|---|
 | `fold` · Western Fold hillside and shore | Fold, Shore | M (west), W, C, H | habitats `tapestry`, `coast`, `homestead` |
 | `valley` · Eastern valley, castle slope and river | Keep, Village, Valley | M (east), E, K, T | habitat `valley` and `sites[0]` for East and Overview |
-| `upland` · wooded ridge and stones | Upland | M, W, E edge, C edge, G | habitat `grove` |
+| `upland` · wooded ridge, stones and the Ancient Grove | Upland, **Grove** | M, W, E edge, C edge, G | habitat `grove` |
 | Water bodies | Ocean, Spring, Sanctuary | S, P and every sea and river surface | `viewWaters` (kept, already geographic) |
 | `highlands` · unseen snowfields | none (feeds the valley river) | none | habitat `highlands` (unchanged) |
 
-**What a zone owns (identical in every view that shows it, at one instant):** season and phase, precipitation and its type, cloud and wind regime, base temperature, snow and frost *fall*, soil wetness inputs, regional water level of the river that crosses it.
+**What a zone owns (identical in every view that shows it, at one instant):** season and phase, **precipitation amount (the shared zone value; destination-specific `wet` multipliers are retired)**, cloud and wind regime, base temperature, regional water level of the river that crosses it. Precipitation *type* and snow and frost *accumulation* are then resolved locally from the zone value plus the local terms below.
 
-**What a landmark or microsite may modify (legitimate variation, from the registry):** elevation lapse (Homestead 92 m, Coast 38 m, keep cliff), exposure, canopy shade and litter supply (Grove, Homestead yard), drainage and hollows (the Homestead puddle, `yard-pond`), proximity to water (tidal flats, pool shore, spray), and local shelter. Each modifier is a numeric field next to the landmark it describes, so a view inherits it through the landmarks it contains.
+**What a landmark or microsite may modify (approved local variation, stored on the registry row):** elevation (temperature lapse), exposure (wind, drying), canopy interception and shade (Grove, Homestead yard), drainage and hollows (the Homestead puddle, `yard-pond`), shelter, and proximity to water (tidal flats, pool shore, spray). Local temperature may decide rain versus snow near freezing, so a higher or colder site can receive snow while a lower one in the same zone receives rain at that instant. The zone's precipitation amount never differs between sites; only how it lands, melts, drains or is intercepted.
+
+**Grove membership (confirmed by the owner).** Region Grove (landmarks 41 hollow oak, 42 woodland pool, 43 inlet falls) belongs to the `upland` zone with the wooded ridge (34) and the standing stones (33). The Grove keeps its dense canopy, shade, soak and drainage as microsite terms. The Ancient Spring continues the Grove pool as a water body fed by this zone.
+
+**Zone boundaries are gradients, not edges.** A zone map assigns each point a weight per neighbouring zone; conditions are the weighted blend of the zones, and microsite terms apply on top. Weights change smoothly over a feather distance set per boundary (Fold to valley across the master, Fold to upland, upland to valley). No quantity may step at a boundary. The weights live with the zone map in this file and the trace survey masks, are the same in every view that shows the point, and are tested for continuity (no frame-to-frame or pixel-to-pixel jump above a stated tolerance across a boundary).
 
 **Whole Tapestry and Overview.** They hold no habitat of their own. Each map region reads the zone of the landmarks it covers. The zone map for M is a set of regions keyed by zone ID, stored in this file with the survey masks the trace system already uses (`traceViews`, `survey` polygons in `traces.mjs`), so ground conditions can differ across the Tapestry only where zones differ.
 
@@ -129,4 +133,4 @@ Owner decision (accepted with the seasonal audit): environmental conditions belo
 4. No new geographic IDs. A row without a zone is a documentation error to be fixed in this file.
 5. Fixed-range checks: at one instant, zone-level quantities are equal across views; microsite differences stay inside the documented bounds.
 
-Planned in **10G.E step E.1**, after 10G.A corrects the interim East mapping (R1). Open for the owner: whether Coast and Homestead keep today's differing precipitation catch (`wet` 1.0, 0.88, Tapestry 0.48) as microsite terms or take the zone value. The recommendation is the zone value, with differences only through exposure and drainage.
+Planned in **10G.E step E.1**, after 10G.A corrects the interim East mapping (R1). **Decided by the owner:** Coast, Homestead and Tapestry take the shared zone precipitation value instead of today's `wet` multipliers (1.0, 0.88, 0.48). Local differences come only through the terms above.
