@@ -86,3 +86,19 @@ test('mounted patrols follow the road in fair weather and only above a restraine
   assert.equal(count('unrest',{rain:1,snow:0,wind:1,temperature:10}),0)
   assert.equal(count('abandonment'),0)
 })
+
+import {attendants} from './guards.mjs'
+test('gate attendant keeps clear of both posts and attends in prosperity by day',()=>{
+  const q=attendants[0]
+  for(const p of posts)assert.ok(Math.abs(p.at[0]-q.at[0])>=8)
+  let seen=0
+  for(let t=0;t<14400;t+=20)for(const a of inhabitants(view,state('prosperity',t)))if(a.person.id===q.id){
+    seen++
+    assert.equal(a.animation,'attendant')
+    assert.ok(a.frame>=0&&a.frame<3)
+  }
+  assert.ok(seen>0)
+  let night=0
+  for(let t=0;t<14400;t+=20)for(const a of inhabitants(view,state('abandonment',t)))if(a.person.id===q.id)night++
+  assert.equal(night,0)
+})

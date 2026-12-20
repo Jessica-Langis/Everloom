@@ -96,3 +96,20 @@ export function rider(entry,s,hour,stress,level){
     left:back,destination:back?{x:pts[0][0],y:pts[0][1],h:a[2]}:{x:b[0],y:b[1],h:b[2]},
     opacity:Math.min(1,t/4,(travel-t)/4)}
 }
+
+// Gate attendant: unarmed, stands between the two posts and shifts pose
+// slowly. Attends while the gate is in use (morning to late afternoon), so it
+// is the one castle figure kept in prosperity.
+export const attendants=Object.freeze([
+  {id:'gate-attendant',at:[552,139.5,5.8],variant:'attendant',threshold:.1,opens:7,closes:17.5}
+])
+export function attendant(entry,s,hour,stress,level){
+  const spec=attendants.find(q=>q.id===entry.p.id)
+  if(!spec||level<spec.threshold||stress>=.5)return
+  const fade=Math.min(1,(hour-spec.opens)*2,(spec.closes-hour)*2,(.5-stress)*6)
+  if(fade<=0)return
+  const [x,y,h]=spec.at,n=frameCount(spec.variant)
+  const frame=Math.floor((s.seconds+skyHash(entry.salt,5)*200)/45)%n
+  return {x,y,h,animation:spec.variant,phase:frame,activity:'post',left:skyHash(s.seed,entry.salt)<.5,
+    destination:{x,y,h},opacity:fade}
+}

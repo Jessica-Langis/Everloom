@@ -12081,6 +12081,23 @@ function rider(entry,s,hour,stress,level){
     left:back,destination:back?{x:pts[0][0],y:pts[0][1],h:a[2]}:{x:b[0],y:b[1],h:b[2]},
     opacity:Math.min(1,t/4,(travel-t)/4)}
 }
+
+// Gate attendant: unarmed, stands between the two posts and shifts pose
+// slowly. Attends while the gate is in use (morning to late afternoon), so it
+// is the one castle figure kept in prosperity.
+const attendants=Object.freeze([
+  {id:'gate-attendant',at:[552,139.5,5.8],variant:'attendant',threshold:.1,opens:7,closes:17.5}
+])
+function attendant(entry,s,hour,stress,level){
+  const spec=attendants.find(q=>q.id===entry.p.id)
+  if(!spec||level<spec.threshold||stress>=.5)return
+  const fade=Math.min(1,(hour-spec.opens)*2,(spec.closes-hour)*2,(.5-stress)*6)
+  if(fade<=0)return
+  const [x,y,h]=spec.at,n=frameCount(spec.variant)
+  const frame=Math.floor((s.seconds+skyHash(entry.salt,5)*200)/45)%n
+  return {x,y,h,animation:spec.variant,phase:frame,activity:'post',left:skyHash(s.seed,entry.salt)<.5,
+    destination:{x,y,h},opacity:fade}
+}
 const {paintBanksAt,usableGallery}=(()=>{
 
 // Native 1672 x 941 tournament plate. Each bank slopes and widens toward
@@ -12267,7 +12284,8 @@ const population=[
   inhabitant('gate-walk','homestead','stroll','visitor',5,'occasional'),
   ...posts.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',0,'post')),
   ...patrols.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',q.speed,'patrol')),
-  ...riders.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',q.speed,'ride'))
+  ...riders.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',q.speed,'ride')),
+  ...attendants.map(q=>inhabitant(q.id,'kingdom',q.variant,'attendant',0,'gate'))
 ]
 
 const budgets={panorama:5,kingdom:10,tournament:12,coast:1,homestead:1}
@@ -12297,7 +12315,8 @@ const routes={
   'gate-walk':[[111,205,19],[123,218,21],[154,233,23]],
   ...Object.fromEntries(posts.map(q=>[q.id,[q.at]])),
   ...Object.fromEntries(patrols.map(q=>[q.id,q.path])),
-  ...Object.fromEntries(riders.map(q=>[q.id,q.path]))
+  ...Object.fromEntries(riders.map(q=>[q.id,q.path])),
+  ...Object.fromEntries(attendants.map(q=>[q.id,[q.at]]))
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(x){
@@ -12547,11 +12566,11 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
     const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
     if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
-    const exposure=p.routine==='post'||p.routine==='patrol'||p.routine==='ride'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
+    const exposure=p.routine==='post'||p.routine==='patrol'||p.routine==='ride'||p.routine==='gate'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
