@@ -62,7 +62,7 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
         'structures.mjs':'structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates',
         'historical-art.mjs':'paintHistory,rimWear',
         'settlements.mjs':'ownerOf,catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife',
-        'population.mjs':'paintPeople,civilization,eras,policies,humanDistrict',
+        'population.mjs':'paintPeople,civilization,eras,policies,humanDistrict,calendar',
         'sea-motion.mjs':'seaEnergy,shipMotion,shipPainter',
         'field-animals.mjs':'yardRabbits,gateStamp,foxStamp,hareStamp',
         'panorama-life.mjs':'panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals,wary',
