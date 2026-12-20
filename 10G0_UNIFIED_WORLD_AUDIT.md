@@ -6,6 +6,8 @@ Documentation and read-only investigation. No runtime code, artwork, save schema
 
 **Method and evidence.** Existing docs read first (ARCHITECTURE, 10G_AUDIT, ENVIRONMENT/README, LANDMARKS), then targeted reads of `world.mjs`, `timeline.mjs`, `settlements.mjs`, `structures.mjs`, `memory.mjs`, `environment.mjs`, `events.mjs`, `director.mjs`, `history.mjs`, `population.mjs`, `migration.mjs`, `panorama-life.mjs`, `build.py`. Three read-only probes ran in the scratchpad (not committed): rain divergence at non-default speed, calendar-mark truncation, 10 simulated minutes at 32× (1.9 s CPU for 36,000 frames, 27 KB save, no owed history). Browser behaviour was not re-run for this audit. Items are labelled **Confirmed** (read in code and/or reproduced), **Inspection** (read, not reproduced) or **Proposal**.
 
+**Priority sub-investigation:** [seasonal consistency across destinations](10G0_SEASONAL_CONSISTENCY.md) (owner observation). It finds one correct season clock, one destination with seasonal art, and three fixable inconsistencies.
+
 ## 1. Current system inventory
 
 | Domain | Owner (file) | State kept | Driven by |
