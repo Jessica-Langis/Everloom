@@ -35,6 +35,9 @@ export const flows=Object.freeze([
   {id:'exodus-cart',variant:'haulCart',kind:'exodus',dir:-1,speed:2.2,strides:1.1,period:139,threshold:.5,gain:1.6,maxStress:.3},
   {id:'exodus-wagon',variant:'haulWagon',kind:'exodus',dir:-1,speed:2.9,strides:1.8,period:157,threshold:.65,gain:1.8,maxStress:.3},
   {id:'return-wagon',variant:'haulWagon',kind:'settlers',dir:1,speed:2.9,strides:1.8,period:149,threshold:.45,gain:1.6,maxStress:.3},
+  // Pack animals: belongings leaving, household stock arriving.
+  {id:'exodus-pack',variant:'packBay',kind:'exodus',dir:-1,speed:3.1,strides:1.3,period:109,threshold:.35,gain:1.6,maxStress:.35},
+  {id:'return-pack',variant:'packGrey',kind:'settlers',dir:1,speed:3.1,strides:1.3,period:123,threshold:.4,gain:1.6,maxStress:.35},
   {id:'return-family',variant:'kinFamily',kind:'settlers',dir:1,speed:2.1,strides:1.1,period:127,threshold:.3,gain:1.6,maxStress:.4}
 ])
 export const kinds=Object.freeze(Object.keys(rates))

@@ -80,3 +80,12 @@ test('carts and wagons carry belongings out in deep decline and in when settlers
   for(const x of w){assert.equal(x.animation,'haulWagon');assert.equal(x.left,false);assert.ok(x.frame<3)}
   assert.equal(n('exodus-cart','prosperity',life('prosperity')),0)
 })
+
+test('pack animals travel with their own demand and identity',()=>{
+  const out=seen('exodus-pack','fall',life('fall',{residents:.3,departing:.7}),4)
+  const back=seen('return-pack','return',life('return',{residents:.8}),4)
+  assert.ok(out.length>0&&back.length>0)
+  for(const x of out){assert.equal(x.animation,'packBay');assert.equal(x.left,true)}
+  for(const x of back){assert.equal(x.animation,'packGrey');assert.equal(x.left,false)}
+  assert.equal(seen('exodus-pack','prosperity',life('prosperity'),20).length,0)
+})
