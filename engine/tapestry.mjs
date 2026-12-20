@@ -153,13 +153,14 @@ function cliffSurf(c,t,rough){
   c.save()
   c.lineCap='round'
   cliffRuns.forEach(([x,y,X,Y],i)=>{
-    const mean=(9.5-5.5*rough)*(1+.18*i)
+    const mean=6.4*(1+.18*i)
     const slot=Math.floor(t/mean)
     for(let k=slot-1;k<=slot;k++){
       const lift=sprayHash(i+1,k)
-      if(lift>.3+.7*rough)continue            // calm water often passes without a burst
+      const weight=Math.min(1,Math.max(0,(.4+.7*rough-lift)*10))
+      if(!weight)continue            // calm water often passes without a burst
       const start=(k+.15+.6*sprayHash(i+31,k))*mean,age=t-start
-      const life=2.3+1.2*rough
+      const life=2.5+.85*sprayHash(i+52,k)
       if(age<0||age>life+2.5)continue
       const u=Math.min(1,age/life)
       const reach=sprayHash(i+61,k)
@@ -172,7 +173,7 @@ function cliffSurf(c,t,rough){
       c.lineWidth=1.1
       for(let j=0;j<4;j++){
         const jx=px+(j-1.5)*4.2*power+3*Math.sin(j*5+k)
-        c.globalAlpha=.55*wash*power*(.6+.4*sprayHash(j+3,k))
+        c.globalAlpha=weight*.55*wash*power*(.6+.4*sprayHash(j+3,k))
         c.beginPath()
         c.moveTo(jx,py+.8+.4*j%2)
         c.lineTo(jx+2.2+2*sprayHash(j+11,k),py+.8+.4*j%2)
@@ -181,11 +182,11 @@ function cliffSurf(c,t,rough){
       if(u>=1)continue
       // a soft puff where the swell hits, then droplets thrown up and falling back
       c.fillStyle='#fff6df'
-      c.globalAlpha=.7*Math.pow(1-u,1.2)*power
+      c.globalAlpha=weight*Math.min(1,u*10)*.7*Math.pow(1-u,1.2)*power
       c.beginPath()
       c.ellipse(px,py-2.5*rise,4.5+7*power*u,2+4.5*power*rise,0,0,Math.PI*2)
       c.fill()
-      const n=6+Math.round(6*power)
+      const n=6+Math.round(6*sprayHash(i+91,k))
       for(let j=0;j<n;j++){
         const a=(j/(n-1)-.5)*1.5+.3*Math.sin(j*3+k)
         const h=(10+24*power)*(.5+.5*sprayHash(j+7,k+i*13))
@@ -193,7 +194,7 @@ function cliffSurf(c,t,rough){
           const v=Math.max(0,u-m*.035)
           const up=Math.sin(Math.PI*Math.min(1,v*1.2))
           const fall=v*v*h*.5
-          c.globalAlpha=.8*Math.pow(1-u,1.3)*(.5+.5*power)*(1-m*.32)
+          c.globalAlpha=weight*Math.min(1,u*10)*.8*Math.pow(1-u,1.3)*(.5+.5*power)*(1-m*.32)
           c.beginPath()
           c.arc(px+Math.sin(a)*h*.55*v,py-h*Math.cos(a)*up*.95+fall,.95+.9*power*(1-m*.3),0,Math.PI*2)
           c.fill()
@@ -211,9 +212,9 @@ function threadFlow(c,t,kind,runs,wind,rough=0){
     const vertical=fast && Math.abs(y-Y)>4 && Math.abs(x-X)<7
     const sea=kind==='sea', swell=sea || breakers
     const saltwater=sea||breakers
-    const rate=(vertical?1.08:fast?.46:breakers?.19:sea?.13:kind==='river'?.29:y<460?.22:.16)*(saltwater?1+.55*rough:1)
+    const rate=(vertical?1.08:fast?.46:breakers?.19:sea?.13:kind==='river'?.29:y<460?.22:.16)*(saltwater?1.22:1)
     const cycle=t*rate*(1+.18*Math.sin(x*.33))+x*.13+y*.07
-    // A calm sea is quiet; a rough one is brighter, longer and quicker.
+    // A calm sea is quiet; a rough one is brighter without resetting the phase.
     const energy=(saltwater?.66+.34*rough:.82)+.12*Math.cos(t*.42+y)+.06*wind
     // Overlap two trains. Each fades out before wrapping back upstream.
     for(let k=0;k<2;k++){

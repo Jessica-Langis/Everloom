@@ -7,7 +7,7 @@ import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
-import {paintCottage} from './homestead-art.mjs'
+import {paintCottage,homesteadArt,viewScale} from './homestead-art.mjs'
 import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
@@ -451,8 +451,8 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
         flowers(art.buttercup,705,588,63,t,front,bloom)
         flowers(art.pink,1202,583,66,t,front,bloom)
       }
-      if(s.roof)c.drawImage(props.damage,419,298,18,13)
-      if(s.growth)c.drawImage(props.growth,398,315,16,11)
+      if(s.roof&&!homesteadArt.active)c.drawImage(props.damage,419,298,18,13)
+      if(s.growth&&!homesteadArt.active)c.drawImage(props.growth,398,315,16,11)
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
@@ -506,7 +506,13 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     paintNight(c,master?0:v,s,place,offset)
     c.translate(-offset,0)
     valleyLights(c,art,place,s)
-    if(place==='panorama'){const h=hearthState(s);paintChimney(c,art.plume,'panorama',s,h);paintWindows(c,'panorama',s,h)}
+    if(master&&offset<480){
+      const h=hearthState(s)
+      c.scale(...viewScale('panorama'))
+      paintChimney(c,art.plume,'panorama',s,h)
+      paintWindows(c,'panorama',s,h)
+      paintWindows(c,'distantMill',s,hearthState(s,true))
+    }
     c.restore()
 
   }

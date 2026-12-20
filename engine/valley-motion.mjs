@@ -1,3 +1,4 @@
+import {shoreWheel} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
 import {civilization} from './population.mjs'
@@ -98,7 +99,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    spin(c,s.life?.coast.mill??1,angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill'))
+    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill'))
     c.restore()
   }
   if(place==='tournament'){

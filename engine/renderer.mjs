@@ -253,12 +253,14 @@ export function renderer(canvas,art) {
     // view that shows the cottage. Light is added after night grading.
     if((depth===1||depth===2) && !scene.coastLayer && !scene.isolate && !scene.tapestryLayer){
       const state=hearthState(scene),view=depth===1?'coast':'homestead'
-      if(state.smoke>.01||state.lit>.01){
+      const mill=depth===1?hearthState(scene,true):null
+      if(state.smoke>.01||state.lit>.01||mill?.lit>.01){
         ctx.save()
         if(depth===1)ctx.setTransform(canvas.width/1672,0,0,canvas.height/941,0,0)
         else ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
         paintChimney(ctx,art.plume,view,scene,state)
         paintWindows(ctx,view,scene,state)
+        if(mill)paintWindows(ctx,'mill',scene,mill)
         ctx.restore()
       }
     }

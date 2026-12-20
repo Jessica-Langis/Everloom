@@ -1,3 +1,4 @@
+import {shoreWheel} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {mistBrush} from './canopy.mjs'
@@ -299,7 +300,7 @@ export function coastMotion(source,paintWater,atlas){
   }
   return (c,t,base,only,season=0,scene={seconds:t})=>{
     millScene=scene
-    millShare=scene.life?.coast.mill??1
+    millShare=shoreWheel(scene)
     c.save()
     c.scale(800/1672,450/941)
     c.lineCap='round'
@@ -322,6 +323,12 @@ function coastRough(scene){
   const wind=Math.min(1.2,site?.wind??scene?.wind??.4)
   return Math.max(0,Math.min(1,(wind-.25)*.85+.5*(scene?.environment?.weather?.storm??0)+.3*(site?.rain??0)))
 }
+// Weather may strengthen a breaker, but cannot retime the entire elapsed clock.
+// Bounded modulation leaves the phase strictly increasing, including on re-entry.
+export function headlandCycle(t,i){
+  const warp=t-impactSites[i][0]*.012+.95*Math.sin(t*.21+i*2.3)+.7*Math.sin(t*.083+i)
+  return warp/(5.8+.38*Math.sin(i*3))+i*.17
+}
 function headlandSurf(c,t,rough=.4){
   const front=coastalWeather(t)
   c.save()
@@ -329,12 +336,10 @@ function headlandSurf(c,t,rough=.4){
   c.strokeStyle='#e7f4f0'
   for(let i=0;i<impactSites.length;i++){
     const [x,y,size]=impactSites[i]
-    // The interval wanders (a slow warp of time per site) and shortens in rough water, so
-    // the toe is not struck on a fixed beat. Calm water sometimes passes with only a lap.
-    const warp=t-x*.012+1.9*Math.sin(t*.21+i*2.3)+1.1*Math.sin(t*.083+i)
-    const cycle=warp/((5.8+.38*Math.sin(i*3))*(1.25-.5*rough))+i*.17
+    const cycle=headlandCycle(t,i)
     const round=Math.floor(cycle),lull=Math.sin(round*12.9898+i*78.233)*43758.5453%1
-    const u=cycle%1,force=(.5+.5*rough)*(.68+.22*Math.sin(round*4+i)+.32*front.strength)*(Math.abs(lull)<.3*(1-rough)?.42:1)
+    const quiet=.42+.58*rampCoast((Math.abs(lull)-.3*(1-rough)+.08)/.16)
+    const u=cycle-round,force=(.5+.5*rough)*(.68+.22*Math.sin(round*4+i)+.32*front.strength)*quiet
     const run=rampCoast(u/.33),back=rampCoast((u-.34)/.66)
     const toe=x-43*(1-run)-17*back,base=y+6*(1-run)+4*back
     const wash=Math.sin(Math.PI*u)**.8
@@ -357,7 +362,7 @@ function headlandSurf(c,t,rough=.4){
       const q=age*1.7-(j%7)*.037
       if(q<=0||q>=1)continue
       const h=lift*(.55+.42*Math.sin(j*7.4))
-      c.globalAlpha=.87*(1-q)
+      c.globalAlpha=.87*rampCoast(q*12)*(1-q)
       const dx=Math.cos(j*3.7)*size
       c.fillRect(x+dx*(.25+.45*q)+front.strength*q*9,y-4*h*q*(1-q),1.1+j%3*.48,1.3+2*(1-q))
     }

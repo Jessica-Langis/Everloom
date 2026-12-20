@@ -145,7 +145,7 @@ export const compositions={
   coast:[['Cliff breakers',95,112,.17],['Mill and estuary',225,267,.19]],
   homestead:[['Meadow flowers',195,380,.16],['Pond edge',695,389,.17]],
   grove:[['Woodland pool',544,314,.18],['Falls through the leaves',429,173,.19]],
-  kingdom:[['Mill race',92,277,.12],['Heron bank',725,388,.13]],
+  kingdom:[['Village stream',92,277,.12],['Heron bank',725,388,.13]],
   tournament:[['Oak and pasture',124,294,.19],['Castle roofs',637,67,.16],['Flowering verge',315,403,.17]],
   ancientSpring:[['Lily roots',274,115,.12],['Spring bed',545,355,.11]],
   sunkenSanctuary:[['Open channel',339,74,.12],['Sunken arches',533,279,.12]]

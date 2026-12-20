@@ -138,15 +138,14 @@ test('legacy old-plate patches are retired while the art is active and return on
   homesteadArt.active=true
 })
 
-test('hearth anchors follow the new cottage in every perspective',()=>{
+test('hearth anchors follow visible openings in each native plate',()=>{
   for(const view of ['homestead','coast','panorama']){
     const a=hearthAnchors[view]
     assert.ok(a.windows.length>=2,view)
     assert.ok(a.chimney.every(Number.isFinite))
   }
-  // Windows fall inside the registered cottage layer.
-  const [x0,y0,x1,y1]=homesteadLayers.coast.box
-  for(const [x,y] of hearthAnchors.coast.windows)assert.ok(x>x0&&x<x1&&y>y0&&y<y1)
+  assert.deepEqual(hearthAnchors.coast.windows.map(w=>w.slice(0,2)),[[922,664],[1234,573]])
+  assert.deepEqual(hearthAnchors.panorama.chimney.slice(0,2),[725,453])
 })
 
 test('household cells are registered, use the 64-unit body and keep their feet on the ground line',()=>{

@@ -1,11 +1,8 @@
+import {plate} from '../study/layers.js'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 
-// 10F.5B. The owner-approved Homestead cottage, drawn as a cut-out registered onto the
-// existing plate of each perspective, plus localized wear layers that fade in
-// against the shared structural condition. Nothing here owns state: every alpha is
-// derived from the live `fold.cottage` and `fold.garden` components, so the three
-// perspectives cannot disagree and Restore Prosperity needs no art-specific reset.
-//
+// Only the yard uses the replacement building and its matching wear atlas.
+// The other registrations remain available for historical comparisons.
 // `homesteadArt.active=false` restores the original plates, patches and history faces.
 export const homesteadArt={active:true}
 const images={homestead:['hsHomestead','hsWearHomestead'],coast:['hsCoast','hsWearCoast'],
@@ -47,12 +44,73 @@ export function layerAlphas(view,profile){
 // The scale that maps a view's native plate pixels to its draw space.
 export const viewScale=view=>view==='panorama'?[450/724,450/724]:[800/1672,450/941]
 
+// Each path covers only a breach in the original painting. Offsets follow intact
+// courses on the same roof. Keep the verge, hillside, ivy and silhouettes intact.
+const roofCuts={
+  panorama:[
+    ['cottage',25,-3,'M703 481L709 480 702 498 692 501Z M663 507L666 502 670 502 667 507Z'],
+    ['mill',-10,0,'M367 360L380 348 385 349 381 358 375 362 367 362Z']
+  ],
+  coast:[
+    ['cottage',44,16,'M1090 597L1123 543 1144 540 1151 554 1120 592Z'],
+    ['cottage',42,-5,'M1150 525L1163 507 1176 506 1167 525Z'],
+    ['cottage',-14,24,'M1103 626L1111 608 1132 606 1124 623Z'],
+    ['cottage',-51,2,'M865 617L909 563 925 561 888 611Z'],
+    ['mill',-15,-1,'M412 385L427 367 437 368 423 385Z'],
+    ['mill',15,1,'M449 383L456 372 464 372 456 382Z'],
+    ['mill',-24,0,'M398 400L412 385 421 384 412 402Z']
+  ],
+  tapestry:[['cottage',25,-3,'M927 618L938 600 949 600 939 618Z M932 627L935 621 942 621 939 627Z']]
+}
+const roofCache=new WeakMap()
+function roofTiles(image,view){
+  if(!roofCache.has(image)){
+    const tiles=roofCuts[view].map(([id,dx,dy,path])=>{
+      const coords=path.match(/\d+/g).map(Number)
+      const xs=coords.filter((_,i)=>!(i%2)),ys=coords.filter((_,i)=>i%2)
+      const x=Math.min(...xs)-3,y=Math.min(...ys)-3
+      const g=plate(Math.max(...xs)-x+3,Math.max(...ys)-y+3)
+      g.translate(-x,-y)
+      g.filter=view==='coast'?'blur(1px)':'blur(.55px)'
+      g.fill(new Path2D(path))
+      g.filter='none'
+      g.globalCompositeOperation='source-in'
+      g.drawImage(image,dx,dy)
+      return {id,x,y,tile:g.canvas}
+    })
+    roofCache.set(image,tiles)
+  }
+  return roofCache.get(image)
+}
+export function roofCoverage(building,hour){
+  if(building?.remnant)return 0
+  const roof=building?.components.roof
+  if(!roof)return 1
+  return 1-wearAlpha(roof.condition,.9,.3)*(1-workProgress(roof,hour))
+}
+function paintRoofs(c,art,view,s){
+  const image=view==='coast'?art.fold:view==='panorama'?art.panorama:art.coast
+  if(!image||!roofCuts[view])return false
+  c.save()
+  c.scale(...viewScale(view))
+  const alpha=c.globalAlpha
+  for(const {id,tile,x,y} of roofTiles(image,view)){
+    c.globalAlpha=alpha*roofCoverage(s.buildings?.['fold.'+id],s.structureHour)
+    if(c.globalAlpha>0)c.drawImage(tile,x,y)
+  }
+  c.restore()
+  return true
+}
+
 // Draw in the view's logical frame: 800x450 for the three plates, the panorama's
 // own 450-high frame (before its horizontal offset is applied) for the master.
-export function paintCottage(c,art,view,s,profile=cottageProfile(s)){
+export function paintCottage(c,art,view,s,profile){
+  if(!homesteadArt.active)return false
+  if(view!=='homestead')return paintRoofs(c,art,view,s)
+  profile??=cottageProfile(s)
   const [base,wear]=(images[view]??[]).map(k=>art[k])
   const layers=homesteadLayers[view]
-  if(!homesteadArt.active||!base||!layers)return false
+  if(!base||!layers)return false
   const [sx,sy]=viewScale(view)
   c.save()
   c.scale(sx,sy)

@@ -10,17 +10,26 @@ const hSmooth=x=>{x=hClamp(x);return x*x*(3-2*x)}
 // Chimney and window anchors per view, in each view's own coordinates
 // (homestead face = 800x450 logical, coast native 1672x941, panorama 724-high master).
 export const hearthAnchors={
-  // 10F.5B. Re-surveyed on the approved cottage: chimney crown centre and window centres.
+  // The close yard and original distant plates have different visible openings.
   homestead:{scale:1,chimney:[570,45,34],windows:[[345.5,204,12,15],[582,204,13.7,17]]},
-  coast:{scale:1,chimney:[1204,452,105],windows:[[938,663,17,20],[1219,671,18,20]]},
-  panorama:{scale:1,chimney:[723.5,457,22],windows:[[676,516.5,5.6,6.8],[725.5,516.5,5.2,6.8]]}
+  coast:{scale:1,chimney:[1201,458,105],windows:[[922,664,13,14],[1234,573,3,8]]},
+  panorama:{scale:1,chimney:[725,453,22],windows:[[653,514,2.6,3],[731,493,1.6,3]]},
+  mill:{windows:[[393.5,410,2.6,4],[415.5,413,3,3.6]]},
+  distantMill:{windows:[[363.5,371,1.3,2],[376,372,1.2,2]]}
 }
 
-export function hearthState(s){
-  const life=s?.life?.homestead
-  const occupancy=s?.settlements?.fold?.occupancy??life?.residents??0
+export function shoreWheel(s){
+  const b=s.buildings?.['fold.mill']
+  if(b?.remnant||b?.occupied===false)return 0
+  return (s.life?.coast?.mill??1)*hSmooth(((b?.components?.wheel?.condition??1)-.2)/.35)
+}
+
+export function hearthState(s,mill=false){
+  const life=mill?s?.life?.coast:s?.life?.homestead
+  const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']
+  const occupancy=s?.settlements?.[mill?'shore':'fold']?.occupancy??life?.residents??0
   const base={lit:0,smoke:0,windows:[0,0],occupancy:0}
-  if(!life||!(life.residents>0))return base
+  if(building?.remnant||building?.occupied===false||!life||!(life.residents>0))return base
   const seconds=s.seconds??0
   const hour=hourOfDay(seconds),day=civilDay(seconds),seed=s.seed|0
   const presence=hClamp(Math.min(life.residents*1.2,occupancy*1.5))
@@ -40,7 +49,7 @@ export function hearthState(s){
   const activity=.28+.62*Math.max(hSmooth((hour-5.5)/1.2)*(1-hSmooth((hour-10)/1.8)),
     hSmooth((hour-16)/1.5)*(1-hSmooth((hour-bed-.5)/.8)))+.1*hSmooth((hour-11)/1.5)*(1-hSmooth((hour-14)/1.5))
   const cold=hClamp((s.plants?.[0]?.winter??0)*.7+(s.sky?.shade??0)*.2+(s.rain??0)*.2)
-  const smoke=hClamp(life.smoke*presence*activity*(.2+1.05*cold)*(skyHash(seed^2203,day*3+Math.floor(hour/8))<.1?.4:1))
+  const smoke=mill?0:hClamp(life.smoke*presence*activity*(.2+1.05*cold)*(skyHash(seed^2203,day*3+Math.floor(hour/8))<.1?.4:1))
   return {lit:Math.max(...windows),smoke,windows,occupancy:presence}
 }
 

@@ -30,14 +30,14 @@ export const territories={
   kingdom:{era:'prosperity',region:'kingdom',habitats:['river','pasture','castle']}
 }
 export const views=[
-  {id:'tapestry',territory:'coast',art:'panorama',border:'hem',offset:0,anchor:[432,307],zoom:1.28,level:1,landmark:'fold',scale:1,
+  {id:'tapestry',territory:'coast',art:'panorama',border:'hem',offset:0,anchor:[450,283],zoom:1.28,level:1,landmark:'fold',scale:1,
     dwell:21,appeal:.54,activity:(s,lead=2.4)=>.16*s.wind+.13*s.damp+.08*(1-s.rain)+(hillHerd.sample(s.seed,s.seconds+lead)?.herd.length>=2?.17:0)+panoramaInterest(s.seed,s.seconds+lead,0,800)},
-  {id:'coast',parent:'tapestry',territory:'coast',art:'fold',border:'garland',anchor:[536,271],zoom:1.88,level:2,landmark:'fold',scale:1.28,
+  {id:'coast',parent:'tapestry',territory:'coast',art:'fold',border:'garland',anchor:[575,237],zoom:1.88,level:2,landmark:'fold',scale:1.28,
     dwell:16,appeal:.53,activity:(s,lead=2.4)=>{
       const bird=heronPose(s.seconds+lead)
       return .15*s.rain+.07*s.wind+.04*(1-s.damp)+.19*bird.reach+.15*bird.dip+.1*bird.liftA
     }},
-  {id:'homestead',parent:'coast',territory:'coast',art:'yard',border:'garland',anchor:[509,121],level:3,landmark:'fold',scale:2.41,
+  {id:'homestead',parent:'coast',territory:'coast',art:'yard',border:'garland',anchor:[570,54],level:3,landmark:'fold',scale:2.41,
     dwell:16,appeal:.49,activity:(s,lead=2.4)=>{
       const hare=lead?hareLife.sample(s.seed,s.seconds+lead):s.hare
       return (hare?.to ? .19 : hare ? .12 : 0)+

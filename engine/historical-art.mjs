@@ -72,6 +72,11 @@ export function paintHistory(c,atlas,view,s,left=0,span=800){
     if(homesteadArt.active&&(id==='fold.cottage'||id==='fold.garden'))continue
     const b=s.buildings[id],component=b?.components[part]
     if(!component)continue
+    // Original sound stonework already spans the arch. Avoid atlas rectangles
+    // across the openings and let the mill's own tile repairs carry roof wear.
+    if(homesteadArt.active&&(id==='fold.mill'||id==='fold.crossing')){
+      if(part==='roof'||(!b.remnant&&!component.work&&component.condition>=.9))continue
+    }
     const info=visualState(component,b,s.settlements?.[owner]?.generation)
     let state=info.permanent?'ruined':info.state
     if((state==='weathered'||state==='inherited')&&stage(component.condition)==='neglected')state='neglected'
@@ -140,6 +145,7 @@ export function rimWear(c,atlas,s,id){
   const b=s?.buildings?.[id]
   if(!atlas||!b)return
   const {state,permanent}=visualState(b.components.wheel,b,s.settlements?.[ownerOf(id)]?.generation)
+  if(id==='fold.mill'&&!permanent&&state==='restored')return
   if(state==='original'&&!permanent)return
   const key=material('beam',permanent?'ruined':state)
   c.save()
