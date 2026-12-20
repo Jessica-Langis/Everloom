@@ -132,15 +132,89 @@ const wovenChannels=[...wovenWater.river,...wovenWater.estuary].map(run=>{
   return [...run,width]
 })
 
-function threadFlow(c,t,kind,runs,wind){
+// 10F.3B.3. One sea state for the cloth, from the same wind, storm and rain that rock
+// the ships: 0 on a calm day to 1 in a gale.
+function seaState(scene){
+  const site=scene.environment?.sites?.[0]
+  const wind=Math.min(1.2,site?.wind??scene.wind??.4)
+  return Math.max(0,Math.min(1,(wind-.25)*.85+.5*(scene.environment?.weather?.storm??0)+.3*(site?.rain??0)))
+}
+const sprayHash=(a,b)=>{
+  let h=Math.imul(a*7919+b*104729+17,2654435761)>>>0
+  h=Math.imul(h^(h>>>15),2246822519)>>>0
+  return ((h^(h>>>13))>>>0)/4294967296
+}
+// Swell breaking on the far headland. Each of the four runs along its foot throws
+// spray at irregular intervals; the interval shortens and the plume rises as the sea
+// gets up. Every plume is a pure function of time, rises, hangs and falls in about
+// two seconds, and leaves a wash of foam that thins away along the rock.
+const cliffRuns=[[191,226,222,226],[219,230,255,230],[262,234,310,235],[324,236,370,239]]
+function cliffSurf(c,t,rough){
+  c.save()
+  c.lineCap='round'
+  cliffRuns.forEach(([x,y,X,Y],i)=>{
+    const mean=(9.5-5.5*rough)*(1+.18*i)
+    const slot=Math.floor(t/mean)
+    for(let k=slot-1;k<=slot;k++){
+      const lift=sprayHash(i+1,k)
+      if(lift>.3+.7*rough)continue            // calm water often passes without a burst
+      const start=(k+.15+.6*sprayHash(i+31,k))*mean,age=t-start
+      const life=2.3+1.2*rough
+      if(age<0||age>life+2.5)continue
+      const u=Math.min(1,age/life)
+      const reach=sprayHash(i+61,k)
+      const px=x+(X-x)*reach,py=y+(Y-y)*reach
+      const power=.35+.65*Math.min(1,.35*rough+.75*sprayHash(i+91,k))
+      const rise=Math.sin(Math.PI*Math.min(1,u*1.25))
+      // foam along the rock: a few broken dashes that thin out, not a single bar
+      const wash=Math.min(1,age/.5)*Math.max(0,1-age/(life+2.5))
+      c.strokeStyle='#fff0cd'
+      c.lineWidth=1.1
+      for(let j=0;j<4;j++){
+        const jx=px+(j-1.5)*4.2*power+3*Math.sin(j*5+k)
+        c.globalAlpha=.55*wash*power*(.6+.4*sprayHash(j+3,k))
+        c.beginPath()
+        c.moveTo(jx,py+.8+.4*j%2)
+        c.lineTo(jx+2.2+2*sprayHash(j+11,k),py+.8+.4*j%2)
+        c.stroke()
+      }
+      if(u>=1)continue
+      // a soft puff where the swell hits, then droplets thrown up and falling back
+      c.fillStyle='#fff6df'
+      c.globalAlpha=.7*Math.pow(1-u,1.2)*power
+      c.beginPath()
+      c.ellipse(px,py-2.5*rise,4.5+7*power*u,2+4.5*power*rise,0,0,Math.PI*2)
+      c.fill()
+      const n=6+Math.round(6*power)
+      for(let j=0;j<n;j++){
+        const a=(j/(n-1)-.5)*1.5+.3*Math.sin(j*3+k)
+        const h=(10+24*power)*(.5+.5*sprayHash(j+7,k+i*13))
+        for(let m=0;m<3;m++){               // each droplet leaves a short trail
+          const v=Math.max(0,u-m*.035)
+          const up=Math.sin(Math.PI*Math.min(1,v*1.2))
+          const fall=v*v*h*.5
+          c.globalAlpha=.8*Math.pow(1-u,1.3)*(.5+.5*power)*(1-m*.32)
+          c.beginPath()
+          c.arc(px+Math.sin(a)*h*.55*v,py-h*Math.cos(a)*up*.95+fall,.95+.9*power*(1-m*.3),0,Math.PI*2)
+          c.fill()
+        }
+      }
+    }
+  })
+  c.restore()
+}
+
+function threadFlow(c,t,kind,runs,wind,rough=0){
   const breakers=kind==='surf'
   const fast=kind==='falls'
   runs.forEach(([x,y,X,Y],i)=>{
     const vertical=fast && Math.abs(y-Y)>4 && Math.abs(x-X)<7
     const sea=kind==='sea', swell=sea || breakers
-    const rate=vertical?1.08:fast?.46:breakers?.19:sea?.13:kind==='river'?.29:y<460?.22:.16
+    const saltwater=sea||breakers
+    const rate=(vertical?1.08:fast?.46:breakers?.19:sea?.13:kind==='river'?.29:y<460?.22:.16)*(saltwater?1+.55*rough:1)
     const cycle=t*rate*(1+.18*Math.sin(x*.33))+x*.13+y*.07
-    const energy=.82+.12*Math.cos(t*.42+y)+.06*wind
+    // A calm sea is quiet; a rough one is brighter, longer and quicker.
+    const energy=(saltwater?.66+.34*rough:.82)+.12*Math.cos(t*.42+y)+.06*wind
     // Overlap two trains. Each fades out before wrapping back upstream.
     for(let k=0;k<2;k++){
       const phase=cycle+k*.5
@@ -318,8 +392,9 @@ export function tapestryMotion(source,paintWater){
     c.lineCap='round'
     for(const [kind,runs] of Object.entries(wovenWater)){
       if(only && only!==kind)continue
-      threadFlow(c,t,kind,runs,scene.wind)
+      threadFlow(c,t,kind,runs,scene.wind,seaState(scene))
     }
+    if(!only||only==='surf')cliffSurf(c,t,seaState(scene))
     tips(c,t,weather,only)
     c.restore()
   }
