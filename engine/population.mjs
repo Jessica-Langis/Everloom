@@ -2,6 +2,8 @@ import {paintBanksAt,usableGallery} from './grandstand.mjs'
 import {skyHash,lightOffset} from "./night.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
+import {cellsOf,atlasOf,frameCount,drawCell,cellWidth} from "./animation.mjs"
+import {garrison,posts,post} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
 // Unknown places, freshwater sanctuaries and all marine views fail closed.
 const districts=new Map([
@@ -75,10 +77,11 @@ export const population=[
   inhabitant('lane','kingdom','stroll','villager',3),
   inhabitant('grandfather','kingdom','elder','elder',1.6),
   inhabitant('mill-walk','coast','walk','visitor',3,'occasional'),
-  inhabitant('gate-walk','homestead','stroll','visitor',5,'occasional')
+  inhabitant('gate-walk','homestead','stroll','visitor',5,'occasional'),
+  ...posts.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',0,'post'))
 ]
 
-export const budgets={panorama:5,kingdom:7,tournament:12,coast:1,homestead:1}
+export const budgets={panorama:5,kingdom:9,tournament:12,coast:1,homestead:1}
 // Closed walkable corridors in painting units [x, ground, adult height].
 const causeway=[[934,263,4.5],[978,257,4.5],[1009,247,4.5],[1030,245,4.5],[1057,249,4.5],[1098,259,4.5]]
 export const routes={
@@ -102,7 +105,8 @@ export const routes={
   lane:[[97,229,7],[126,228,7],[151,229,7],[174,226,6]],
   grandfather:[[192,228,6],[206,226,6],[226,224,5.5]],
   'mill-walk':[[282,318,11],[232,299,10],[201,281,9],[213,266,8],[239,250,7]],
-  'gate-walk':[[111,205,19],[123,218,21],[154,233,23]]
+  'gate-walk':[[111,205,19],[123,218,21],[154,233,23]],
+  ...Object.fromEntries(posts.map(q=>[q.id,[q.at]]))
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(x){
@@ -352,17 +356,17 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
     if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
-    const exposure=p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
+    const exposure=p.routine==='post'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure*keep
     a.person=p
-    a.frame=Math.floor(a.phase)%peopleCells[a.animation].length
+    a.frame=Math.floor(a.phase)%frameCount(a.animation)
     if(p.variant==='play' && a.frame===1)a.y-=.35
     actors.push(a)
     if(actors.length>=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1)))break
@@ -376,7 +380,7 @@ export function paintPeople(c,art,view,s,left,right){
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context)
   for(const a of inhabitants(view,s,left,right,context)){
-    const [x,y,w,h,pivot]=peopleCells[a.animation][a.frame]
+    const cell=cellsOf(a.animation)[a.frame],[x,y,w,h,pivot]=cell,guard=atlasOf(a.animation)==='guards'
     c.save()
     c.globalAlpha*=a.opacity
     // Keep the cottage wall, bridge parapet and willows in front.
@@ -408,7 +412,7 @@ export function paintPeople(c,art,view,s,left,right){
     c.scale((a.left?-1:1)*a.h/64,a.h/64)
     c.fillStyle='rgba(58,39,22,.26)'
     c.beginPath()
-    c.ellipse(0,-1,w*.39,3,0,0,Math.PI*2)
+    c.ellipse(0,-1,cellWidth(cell)*.39,3,0,0,Math.PI*2)
     c.fill()
     if(a.gesture){
       // Move just the exposed hand or forearm about its elbow. Keep the
@@ -420,7 +424,8 @@ export function paintPeople(c,art,view,s,left,right){
       c.translate(arm-pivot,sleeve-h)
       c.rotate(a.gesture)
       c.drawImage(art.people,x+arm,y,w-arm,sleeve,0,-sleeve,w-arm,sleeve)
-    }else c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
+    }else if(guard)drawCell(c,art.guards,cell)
+    else c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
     c.restore()
   }
 }

@@ -1,6 +1,7 @@
 export const artwork={
   "historyArt": "../art/history/history.webp",
   "people": "../art/people/people.webp",
+  "guards": "../art/people/guards.webp",
   "fieldAnimals": "../art/field/field.webp",
   "details": "../art/details/details.webp",
   "visiting": "../art/details/visiting.webp",

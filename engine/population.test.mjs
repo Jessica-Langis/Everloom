@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {population,humanDistrict,civilization} from './population.mjs'
-import {peopleCells} from './people-cells.mjs'
+import {cellsOf} from './animation.mjs'
 assert.equal(new Set(population.map(p=>p.id)).size,population.length)
-for(const p of population)assert.ok(peopleCells[p.variant])
+for(const p of population)assert.ok(cellsOf(p.variant))
 for(const id of ['grove','spring','ancientSpring','ocean','sanctuary','unknown']){
   assert.equal(humanDistrict({id}),undefined)
   assert.equal(civilization(id),null)
@@ -25,7 +25,7 @@ for(const id of ['kingdom','overview','coast','homestead']){
     const actors=sample(id,t)
     for(const a of actors){
       assert.ok(a.x>=0&&a.y>0&&a.opacity>=0&&a.opacity<=1)
-      assert.ok(peopleCells[a.animation][a.frame])
+      assert.ok(cellsOf(a.animation)[a.frame])
       if(id==='homestead')assert.equal(a.person.occupation,'visitor')
       seen.add(a.activity)
     }

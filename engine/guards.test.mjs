@@ -1,0 +1,46 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {garrison,garrisonByEra,posts} from './guards.mjs'
+import {inhabitants,policies,population,routes} from './population.mjs'
+
+const view={id:'kingdom'}
+const state=(era,seconds=3300,extra={})=>({seed:3,seconds,eras:{kingdom:era},environment:null,...extra})
+const guards=(era,seconds,extra)=>inhabitants(view,state(era,seconds,extra)).filter(a=>a.person.occupation==='guard')
+
+test('military presence is restrained in prosperity and highest in unrest',()=>{
+  assert.ok(garrisonByEra.prosperity<.3&&garrisonByEra.unrest>.7)
+  assert.ok(garrison(policies.prosperity,null)<garrison(policies.unrest,null))
+  assert.ok(garrison(policies.prosperity,{unrest:1})>garrison(policies.prosperity,{unrest:0}))
+})
+test('posts are unique inhabitants with surveyed routes in the Kingdom only',()=>{
+  const ids=population.map(p=>p.id)
+  assert.equal(new Set(ids).size,ids.length)
+  for(const q of posts){
+    const p=population.find(x=>x.id===q.id)
+    assert.equal(p.district,'kingdom')
+    assert.deepEqual(routes[q.id],[q.at])
+  }
+})
+test('prosperity shows one post, unrest both, abandonment none',()=>{
+  const noon=14400*.5+3300
+  const seen=era=>{
+    let max=0
+    for(let t=0;t<14400;t+=900)max=Math.max(max,guards(era,t).length)
+    return max
+  }
+  assert.equal(seen('prosperity'),1)
+  assert.equal(seen('unrest'),2)
+  assert.equal(seen('abandonment'),0)
+  assert.ok(noon>0)
+})
+test('posts use the guard atlas and stand still',()=>{
+  for(let t=0;t<14400;t+=600){
+    for(const a of guards('unrest',t)){
+      assert.equal(a.animation,'guardStand')
+      assert.equal(a.activity,'post')
+    }
+  }
+})
+test('storm sends the posts indoors',()=>{
+  for(let t=0;t<14400;t+=600)assert.equal(guards('unrest',t,{rain:1,snow:0,wind:2,temperature:10}).length,0)
+})
