@@ -68,3 +68,15 @@ test('settlers return west to east, thicker as residents recover, none in prospe
     assert.equal(x.destination.x,1098)
   }
 })
+
+test('carts and wagons carry belongings out in deep decline and in when settlers return',()=>{
+  const n=(id,era,l)=>seen(id,era,l,6).length
+  assert.equal(n('exodus-wagon','fall',life('fall',{residents:.6,departing:.4})),0)
+  assert.ok(n('exodus-wagon','fall',life('fall',{residents:.05,departing:.95}))>0)
+  assert.ok(n('exodus-cart','fall',life('fall',{residents:.2,departing:.8}))>0)
+  assert.equal(n('return-wagon','return',life('return',{residents:.3})),0)
+  const w=seen('return-wagon','return',life('return',{residents:.9}),3)
+  assert.ok(w.length>0)
+  for(const x of w){assert.equal(x.animation,'haulWagon');assert.equal(x.left,false);assert.ok(x.frame<3)}
+  assert.equal(n('exodus-cart','prosperity',life('prosperity')),0)
+})

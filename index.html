@@ -12179,6 +12179,10 @@ const flows=Object.freeze([
   {id:'exodus-porter',variant:'kinPorter',kind:'exodus',dir:-1,speed:2.8,strides:1.25,period:131,threshold:.4,gain:1.6,maxStress:.4},
   // Settlers come back as occupancy recovers: a mother with a child first, a whole family later.
   {id:'return-mother',variant:'kinMother',kind:'settlers',dir:1,speed:2.5,strides:1.2,period:101,threshold:.05,gain:1.6,maxStress:.4},
+  // Loaded wagons and hand carts: belongings going out in the worst of decline, household goods coming back.
+  {id:'exodus-cart',variant:'haulCart',kind:'exodus',dir:-1,speed:2.2,strides:1.1,period:139,threshold:.5,gain:1.6,maxStress:.3},
+  {id:'exodus-wagon',variant:'haulWagon',kind:'exodus',dir:-1,speed:2.9,strides:1.8,period:157,threshold:.65,gain:1.8,maxStress:.3},
+  {id:'return-wagon',variant:'haulWagon',kind:'settlers',dir:1,speed:2.9,strides:1.8,period:149,threshold:.45,gain:1.6,maxStress:.3},
   {id:'return-family',variant:'kinFamily',kind:'settlers',dir:1,speed:2.1,strides:1.1,period:127,threshold:.3,gain:1.6,maxStress:.4}
 ])
 const kinds=Object.freeze(Object.keys(rates))
