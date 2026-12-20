@@ -1,6 +1,6 @@
 ## 10A · Artwork preparation only
 
-From 10B (a9054c5) plus 10C. Read [the asset map](art/evolution/README.md) and the [10C ledger](art/ARCHITECTURE.md#10c--natural-reclamation-ledger). Reclamation cells are in the history atlas and bound in engine/historical-art.mjs. 10D remains unstarted. Two oversized legacy Merchant archives remain unverified.
+From 10B (a9054c5) plus 10C. Read [the asset map](art/evolution/README.md) and the [10C ledger](art/ARCHITECTURE.md#10c--natural-reclamation-ledger). Reclamation cells are in the history atlas and bound in engine/historical-art.mjs. 10D.1 (guards and castle activity) is done, see [10_PROGRESS.md](10_PROGRESS.md). 10D.2 is next. Two oversized legacy Merchant archives remain unverified.
 
 # Assignment 7E — Field wildlife
 
@@ -672,3 +672,10 @@ Owner review is open for the caption wording, how the far-absence catch-up looks
 ## Repository reconciliation (after 10C)
 
 Main contains 10A and 10B (PRs 27 and 28) and now 10C. All other remote branches were reviewed against main. Ancestors of main (nothing to merge): claude/assignment-7a, claude/kind-cori-2lgwq8, claude/sweet-mccarthy-266ctu, codex/ancient-spring-immersion, codex/art-library, codex/immersion, codex/sanctuary-immersion, codex/tournament-flags. codex/western-waterwheel is already in main by patch equivalence (git cherry). codex/spectator-motion holds one unique commit (6e5f2fa, staggered spectators in Kingdom and Tournament close views), written before 8E on a pre-9F base. It is superseded by the 8E 46-seat spectator layer and the 9F valley-motion rewrite. Merging would revert 183 lines of newer valley-motion, so it was not merged. No branches were deleted. The package rebuilt byte-identically (SHA-256 dcc44406…), because main's 7C merge changed no tracked content beyond 10B. Known failure, not investigated: `engine/browser_test.py` fails at its `#time select` assertion. 10D is unstarted.
+
+
+## 10D.1 handoff
+
+Added `engine/animation.mjs` (cell lookup across `people` and `guards` atlases, `drawCell`, `stridePhase`, `frameAt`, `groupAt`), `engine/guards.mjs` (posts, `patrols`, `riders` incl. messenger, `attendants`, `heralds`, `garrison`), `art/people/guards.webp` and `guard-cells.mjs`. population.mjs routes five new routines (`post`, `patrol`, `ride`, `gate`, `herald`) through the existing roster, budgets (Kingdom 7 to 12), clips and exposure; roster IDs are unique. Surveys are on the 800 x 450 plate: gate posts (541,139) and (563,138), attendant (552,139.5), wall walk along `wallTop(x)=147-(x-468)*.125` with feet 3 behind the parapet and clipped below it, road and bridge route shared with the villager (bridge clip), lists herald (246,316) to (296,312) in the Tournament. Rejected frames: sprint (seam .45), frontal mounted stills, fused-to-gate guards, archers, runners. Package index.html SHA-256 is in sw.js; rebuilt with `engine/build.py` then `keep_embedded.py … guards` (no existing image changed).
+
+Known: `engine/continuity.test.mjs` tests 47 and 53 fail identically on 47be945 (not caused here). `engine/browser_test.py` not run. Not seen: patrol on the wall in motion, night, rain, restoration eras. The wall patrol and gate figures are about 5 units tall and need a TV-distance check. Heralds do not yet lead jousts in the Kingdom view. Continuation: 10D.2 (migration, departures, returning settlers, transport) reuses `animation.mjs` and the roster pattern; cart anchors use wheel contact (bottom edge) with `groupAt` offsets.
