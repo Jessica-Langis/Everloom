@@ -4,6 +4,7 @@ export const artwork={
   "guards": "../art/people/guards.webp",
   "migrants": "../art/people/migrants.webp",
   "civic": "../art/people/civic.webp",
+  "works": "../art/people/works.webp",
   "fieldAnimals": "../art/field/field.webp",
   "details": "../art/details/details.webp",
   "visiting": "../art/details/visiting.webp",

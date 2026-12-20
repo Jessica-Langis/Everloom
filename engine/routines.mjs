@@ -48,7 +48,7 @@ export function routine(spec,entry,s,hour,stress,life,policy){
     const here=pointAt(pts,stay.at)
     const st=stay.st
     return {...here,animation:st.animation,phase:(t-stay.from)*(st.rate??.6)+skyHash(entry.salt,9)*4,
-      activity:st.activity??'rest',left:st.left??false,destination:here,opacity:fade}
+      activity:st.activity??'rest',pong:!!st.pong,left:st.left??false,destination:here,opacity:fade}
   }
   // Distance along the path at time t (walking out, or back).
   let dist,backwards=false

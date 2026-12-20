@@ -52,15 +52,15 @@ def pivot(a, kind):
         cols = alpha[rows[-n:]].sum(0)
     return round(float((cols * np.arange(len(cols))).sum() / cols.sum()), 1)
 
-def build(groups=None, atlas_name='guards', cells_name='guard-cells', export='guardCells', sheet_no='07', W=512, height=None):
+def build(groups=None, atlas_name='guards', cells_name='guard-cells', export='guardCells', sheet_no='07', W=512, height=None, sheet_file='10D.webp', task='10D'):
     groups = groups or GROUPS
     tsv = {r['key']: r for r in csv.DictReader((root / 'cells.tsv').open(), delimiter='\t')}
-    sheet = Image.open(root / 'atlases.json' and root / '10D.webp').convert('RGBA')
+    sheet = Image.open(root / sheet_file).convert('RGBA')
     figures, order = {}, []
     for g, (keys, kind, ref) in groups.items():
         for k in keys:
             r = tsv[k if '.' in k else 's%s.' % sheet_no + k]
-            assert r['task'] == '10D'
+            assert r['task'] == task
             x, y, w, h = map(int, r['atlas_xywh'].split(','))
             a = trim(np.array(sheet.crop((x, y, x + w, y + h))))
             figures[(g, k)] = (a, r, pivot(a, kind))
