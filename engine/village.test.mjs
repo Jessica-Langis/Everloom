@@ -59,3 +59,13 @@ test('mill hand follows the wheel: works while it turns, absent when the mill st
   assert.equal(run1(life('prosperity',{mill:0})).length,0)
   assert.equal(run1(life('abandonment',{residents:0,mill:0}),'abandonment').length,0)
 })
+
+test('market deliveries happen on market days only and follow trade',()=>{
+  const a=run('market-delivery','kingdom','prosperity',life('prosperity'),{days:9,step:3})
+  assert.ok(a.length>0)
+  for(const x of a){assert.equal(x.animation,'servantWalk');assert.ok(x.x>=97&&x.x<=181)}
+  const days=new Set(a.map(x=>Math.floor((x.t+4800)/14400)))
+  for(const d of days)assert.equal((d+7)%3,0,'market day '+d)
+  assert.equal(run('market-delivery','kingdom','prosperity',life('prosperity',{trade:0}),{days:9,step:6}).length,0)
+  assert.equal(run('market-delivery','kingdom','raid',life('raid',{trade:0,residents:.2}),{days:9,step:6}).length,0)
+})

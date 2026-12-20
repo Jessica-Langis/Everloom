@@ -27,9 +27,15 @@ export const village=Object.freeze([
   // has a fixed forge baked in (10E).
   {id:'mill-hand',district:'coast',variant:'millCarry',occupation:'miller',speed:2.2,strides:1.25,
     path:[[239,250,7],[213,266,8],[201,281,9],[232,299,10],[282,318,11]],oneway:true,left:false,
-    start:[7.5,11],threshold:.3,gain:1.6,maxStress:.4,share:(life)=>life?life.mill*life.residents:0}
+    start:[7.5,11],threshold:.3,gain:1.6,maxStress:.4,share:(life)=>life?life.mill*life.residents:0},
+  // Merchants. On market days a stall hand carries a basket of goods from the
+  // stall along the lane to the houses. Trade, not just residents, sets how often.
+  {id:'market-delivery',district:'kingdom',variant:'servantWalk',occupation:'merchant',speed:2.6,strides:1.2,
+    path:[[181,225,7],[151,229,7],[126,228,7],[97,229,7]],oneway:true,left:true,market:true,
+    start:[9,11],threshold:.3,gain:1.6,maxStress:.35,share:(life)=>life?Math.min(life.trade,life.residents):0}
 ])
-export function everyday(entry,s,hour,stress,life,policy){
+export function everyday(entry,s,hour,stress,life,policy,event){
   const spec=village.find(q=>q.id===entry.p.id)
+  if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)
 }
