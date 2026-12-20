@@ -93,7 +93,9 @@ export const population=[
   ...[...works,...crews].map(q=>inhabitant(q.id,q.district,q.variant,q.occupation,q.speed,'works',q.seasons??15))
 ]
 
-export const budgets={panorama:8,kingdom:12,tournament:12,coast:2,homestead:1}
+// 10F.5B. The Homestead budget rises from one to three so a household can share the yard with the
+// existing visitor. It is a per-district cap on a district with one cottage; no global budget changes.
+export const budgets={panorama:8,kingdom:12,tournament:12,coast:2,homestead:3}
 // Closed walkable corridors in painting units [x, ground, adult height].
 export const routes={
   blue:[[333,302,14.8],[573,287,12.8]],

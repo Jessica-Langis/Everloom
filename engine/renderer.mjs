@@ -8,6 +8,7 @@ import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
 import {paintNight,driftingClouds} from './moonlight.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
+import {homesteadArt,paintCottage} from './homestead-art.mjs'
 import {groundPainter} from './ground.mjs'
 import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
@@ -75,6 +76,7 @@ export function renderer(canvas,art) {
   })
   const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
     traceVerge:(c,scene)=>traces(c,scene,'homestead','verge')}
+  state.paintCottage=(c,view,scene)=>paintCottage(c,art,view,scene)
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
@@ -87,6 +89,7 @@ export function renderer(canvas,art) {
     if(index===0){
       ctx.drawImage(art.coast,0,0,800,450)
       textile(ctx,scene)
+      paintCottage(ctx,art,'tapestry',scene)
       if(!scene.tapestryLayer){
         ctx.save()
         clothInterior(ctx)
@@ -95,8 +98,8 @@ export function renderer(canvas,art) {
         grass[0](ctx,scene.seconds,800,450,scene)
         ctx.restore()
       }
-      if(scene.roof) ctx.drawImage(assets.damage,421,287,17,13)
-      if(scene.growth) ctx.drawImage(assets.growth,406,297,13,9)
+      if(scene.roof&&!homesteadArt.active) ctx.drawImage(assets.damage,421,287,17,13)
+      if(scene.growth&&!homesteadArt.active) ctx.drawImage(assets.growth,406,297,13,9)
     } else {
       const phase=scene.plants[0].phase
       const base=coastFor(phase)
@@ -111,6 +114,7 @@ export function renderer(canvas,art) {
       }
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
+      paintCottage(target,art,'coast',scene)
       if(!scene.coastLayer)paintHistory(target,art.historyArt,'coast',scene)
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112),scene)
       if(!scene.coastLayer){
@@ -123,8 +127,8 @@ export function renderer(canvas,art) {
         grass[1](target,scene.seconds,800,450,scene)
       }
       if(target!==ctx)ctx.drawImage(target.canvas,0,0,800,450)
-      if(scene.roof) ctx.drawImage(assets.damage,462,251,46,34)
-      if(scene.growth) ctx.drawImage(assets.growth,416,299,42,31)
+      if(scene.roof&&!homesteadArt.active) ctx.drawImage(assets.damage,462,251,46,34)
+      if(scene.growth&&!homesteadArt.active) ctx.drawImage(assets.growth,416,299,42,31)
     }
   }
 
@@ -134,8 +138,8 @@ export function renderer(canvas,art) {
     const t=scene.seconds
     state.visit=scene.hare
     state.leaf=scene.leaf
-    state.roof=scene.roof
-    state.growth=scene.growth
+    state.roof=scene.roof&&!homesteadArt.active
+    state.growth=scene.growth&&!homesteadArt.active
     if(depth===2) return paint(t,0,(scene.environment?.sites[2].rain??scene.rain)*.42)
     const index=Math.floor(depth)
     const u=depth-index

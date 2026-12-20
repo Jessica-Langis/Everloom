@@ -401,3 +401,9 @@ Owner conditions on 10G.2 (accepted: 6 real hours per world day, 28-day seasons,
 The owner approved one permanent public civilization action under Settings. Confirmation restores all four settlements together at the current instant. No public era picker, era lock or history display. A viewer intervention uses the existing bounded internal chronicle. It bypasses natural transition accounting so it cannot claim a repelled raid, founding or new generation. The established population and maintenance policy, ordinary calendar, weather gates and seeded progression still govern activity.
 
 The action requires a valid current save and a verified rollback point. Keep the latest pre-intervention snapshot in the existing IndexedDB history store under `preprosperity` until the next successful restoration. Keep the usual rolling backup and protected migration copies. Use one read/write transaction for backup, validation and replacement. No save version change.
+
+## 10F.5B • Engineering decisions (proposals pending owner acceptance)
+1. The approved paintings are registered onto the existing plates as cut-outs, not substituted; plates remain the rollback. Full replacement is a separate owner decision.
+2. Homestead per-district caps rise: population budget 1→3, crew cap 1→3. Global budgets are unchanged. This is a deviation from "do not raise population limits" for one cottage; revert by restoring the two numbers.
+3. Art state is derived from structural condition each frame; nothing is saved and no migration is needed.
+4. Old-plate history faces for `fold.cottage` and `fold.garden` and the aged-plate patches are skipped while `homesteadArt.active`.

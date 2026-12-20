@@ -43,3 +43,6 @@ Supersedes the old Assignment 10F/10G ordering. Proposed by 10G.0; owner approve
 | IV Territorial expansion | Phase 12 territorial expansion; interregional trade, additional civilizations and distinct cultural identities follow it | |
 
 Dependencies: 10G.1 → 10G.2 → 10G.3 → 10G.4 → 10G.5; Phase II after Phase I; 11A–B after 10G.3. Backlog mapping: [BACKLOG.md](BACKLOG.md#vision-20-backlog-mapping).
+
+## 10F.5B • The Living Homestead (engineering complete; owner visual acceptance pending)
+Registered cottage cut-outs in four views, per-component wear layers bound to `fold.cottage` and `fold.garden` condition, repair art and crews bound to `c.work`, household life, hearth recalibration. Stopped here.

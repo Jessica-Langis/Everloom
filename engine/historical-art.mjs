@@ -2,6 +2,7 @@ import {lightOffset} from './night.mjs'
 import {visualState,stage,registry} from './structures.mjs'
 import {ownerOf} from './settlements.mjs'
 import {historyCells} from '../art/history/cells.mjs'
+import {homesteadArt} from './homestead-art.mjs'
 
 // Native rectangles measured on the final plate (including villageAir).
 // dx is the horizontal displacement of the bottom edge from the ridge.
@@ -67,6 +68,8 @@ export function paintHistory(c,atlas,view,s,left=0,span=800){
   for(const row of historyFaces[view]){
     const {id,part,owner,kind,x,y,w,h,dx,dy}=row
     if((x+w+Math.max(dx,0))*scale<left||(x+Math.min(dx,0))*scale>left+span)continue
+    // 10F.5B. The approved cottage carries its own wear layers; these faces belong to the old ruin plate.
+    if(homesteadArt.active&&(id==='fold.cottage'||id==='fold.garden'))continue
     const b=s.buildings[id],component=b?.components[part]
     if(!component)continue
     const info=visualState(component,b,s.settlements?.[owner]?.generation)

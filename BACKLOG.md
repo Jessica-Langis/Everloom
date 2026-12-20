@@ -348,3 +348,6 @@ Cloud-shadow fill bounded (measured 2–7 ms/frame software gain, pixel-identica
 ## 10F.5A • Human scale and perspective
 
 VIS-001 and VIS-002 corrected pending owner visual acceptance. Review the [paired views](reference/10F.5A/README.md) on the television. Earlier ratio checks missed undersizing across the whole plane. No population expansion or missing art integration in this assignment.
+
+## 10F.5B • The Living Homestead
+Done pending owner acceptance: see [HANDOFF.md](HANDOFF.md#10f5b--the-living-homestead). Deferred: full-plate replacement (needs re-survey and owner decision), vegetation sheet segmentation, timber/foundation layers, season-matched cut-out edge on Coast, a Homestead laundry cell, tapestry hearth.

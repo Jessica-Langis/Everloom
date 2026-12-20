@@ -65,4 +65,14 @@ export const artwork={
   "octopus": "../art/journeys/octopus.webp",
   "shoreCrab": "../art/journeys/shoreCrab.webp",
   "speckle": "../art/journeys/speckle.webp"
+,
+  "hsHomestead": "../art/homestead/homestead.webp",
+  "hsCoast": "../art/homestead/coast.webp",
+  "hsTapestry": "../art/homestead/tapestry.webp",
+  "hsPanorama": "../art/homestead/panorama.webp",
+  "hsWearHomestead": "../art/homestead/wear-homestead.webp",
+  "hsWearCoast": "../art/homestead/wear-coast.webp",
+  "hsWearTapestry": "../art/homestead/wear-tapestry.webp",
+  "hsWearPanorama": "../art/homestead/wear-panorama.webp",
+  "household": "../art/homestead/household.webp"
 }

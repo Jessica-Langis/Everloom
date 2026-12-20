@@ -10,9 +10,10 @@ const hSmooth=x=>{x=hClamp(x);return x*x*(3-2*x)}
 // Chimney and window anchors per view, in each view's own coordinates
 // (homestead face = 800x450 logical, coast native 1672x941, panorama 724-high master).
 export const hearthAnchors={
-  homestead:{scale:1,chimney:[568,36,34],windows:[[344.5,202,12,15],[575,203,8,15]]},
-  coast:{scale:1,chimney:[1201,461,105],windows:[[1206,528,2.4,3.6]]},
-  panorama:{scale:1,chimney:[725,461,22],windows:[]}
+  // 10F.5B. Re-surveyed on the approved cottage: chimney crown centre and window centres.
+  homestead:{scale:1,chimney:[570,45,34],windows:[[345.5,204,12,15],[582,204,13.7,17]]},
+  coast:{scale:1,chimney:[1204,452,105],windows:[[938,663,17,20],[1219,671,18,20]]},
+  panorama:{scale:1,chimney:[723.5,457,22],windows:[[676,516.5,5.6,6.8],[725.5,516.5,5.2,6.8]]}
 }
 
 export function hearthState(s){

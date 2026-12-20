@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createWorld,observe} from './world.mjs'
 import {paintHistory,rimWear} from './historical-art.mjs'
+import {homesteadArt} from './homestead-art.mjs'
 
 const scene=()=>observe(createWorld(0,17))
 function stamps(s,view='panorama',left=0,width=1350){
@@ -114,12 +115,21 @@ test('fallen mill stone survives a save, long absence and resumed catch-up in bo
   }
 })
 test('Fold loss stays with its legacy masks while repairs share one roof state',()=>{
+  // Rollback path: with the 10F.5B cottage art off, the original history faces own the cottage.
+  homesteadArt.active=false
   const s=scene(),c=s.buildings['fold.cottage'].components.roof
   s.life.homestead.reclaim=0
   c.condition=.22
   for(const v of ['homestead','coast','panorama'])assert.deepEqual(stamps(s,v),[])
   Object.assign(c,{condition:.96,repairs:1})
   for(const v of ['homestead','coast','panorama'])assert.equal(stamps(s,v).length,2)
+  homesteadArt.active=true
+})
+test('the approved cottage art retires the old-plate history faces for the cottage and garden',()=>{
+  const s=scene()
+  for(const [id,b] of Object.entries(s.buildings))if(id.startsWith('fold.cot')||id==='fold.garden')for(const c of Object.values(b.components))c.condition=.1
+  assert.equal(homesteadArt.active,true)
+  for(const v of ['homestead','coast','panorama'])assert.deepEqual(stamps(s,v),[])
 })
 test('unrest closes the surveyed gate only under high strain',()=>{
   const s=scene()

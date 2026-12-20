@@ -1,7 +1,9 @@
 import {bodyHeight} from './scale.mjs'
 import {routine} from './routines.mjs'
-import {drawCell} from './animation.mjs'
+import {drawCell,cellsOf} from './animation.mjs'
 import {worksCells} from '../art/people/works-cells.mjs'
+import {householdCells} from '../art/homestead/household-cells.mjs'
+import {bodyAt} from './household.mjs'
 
 // Construction and restoration (10E). Specs only; they use the 10D.3 routine
 // machinery, so every view and reload agrees and nothing is saved. Workers are
@@ -15,7 +17,9 @@ import {worksCells} from '../art/people/works-cells.mjs'
 const eraEffort={prosperity:.2,unrest:.08,return:.9,restoration:1,renaissance:.3}
 export const effort=(life,policy)=>life&&policy.occupied?(eraEffort[life.era]??0)*Math.min(1,life.residents*1.2):0
 
-export const crewCap={kingdom:4,coast:2,panorama:3,tournament:3,homestead:1}
+// 10F.5B. The Homestead crew cap rises from one to three (cottage roofer, carpenter and carrier,
+// or the garden mason), a per-district cap that leaves every global budget unchanged.
+export const crewCap={kingdom:4,coast:2,panorama:3,tournament:3,homestead:3}
 
 const clearing=(id,district,path,variant,key,start,threshold,at)=>({
   id,district,variant:'stoneWalk',occupation:'laborer',speed:2.2,strides:1.25,key,
@@ -39,6 +43,7 @@ export const works=Object.freeze([
 // Permanent remnants never receive crews. Coordinates are plate units, h is
 // the adult height at that depth. `klass` is the rebuilding priority from
 // settlements.mjs (0 shelter, 1 roads, crossings and gate, 2 productive, 3 civic).
+const hh=y=>Math.round(bodyAt(y)/1.65*10)/10
 const sites=Object.freeze([
   {id:'house-a',building:'village.one',district:'kingdom',klass:0,upkeep:true,props:[
     {cell:'timberStack',x:163,y:229.5,h:7,from:0,to:.92},{cell:'barrel',x:171,y:230,h:7,from:.1,to:.9}]},
@@ -49,7 +54,21 @@ const sites=Object.freeze([
   {id:'gate',building:'keep.gate',district:'kingdom',klass:1,props:[
     {cell:'scaffold',x:536,y:141,h:6.5,from:.04,to:.92},{cell:'timberStack',x:578,y:143,h:6.5,from:0,to:.85}]},
   {id:'mill',building:'valley.mill',district:'kingdom',klass:2,props:[
-    {cell:'scaffoldTarp',x:740,y:292,h:11,from:.04,to:.92},{cell:'timberStack',x:700,y:294,h:11,from:0,to:.85}]}
+    {cell:'scaffoldTarp',x:740,y:292,h:11,from:.04,to:.92},{cell:'timberStack',x:700,y:294,h:11,from:0,to:.85}]},
+  // 10F.5B. The Homestead cottage and its garden wall and gate. Props come from the approved
+  // restoration sheets (household atlas) and exist only while a repair order is unfinished.
+  // h is the adult height in route units at the prop's depth (scale.mjs multiplies it by 1.65).
+  {id:'cottage',building:'fold.cottage',district:'homestead',klass:0,upkeep:true,props:[
+    {cell:'p_ladderA',atlas:'household',x:468,y:290,h:hh(290),from:0,to:.92},
+    {cell:'p_scaffoldA',atlas:'household',x:362,y:286,h:hh(286),from:.04,to:.9,rebuild:true},
+    {cell:'p_tileStack',atlas:'household',x:548,y:306,h:hh(306),from:0,to:.88},
+    {cell:'p_timberStack',atlas:'household',x:578,y:316,h:hh(316),from:.05,to:.85},
+    {cell:'p_sawhorse',atlas:'household',x:504,y:314,h:hh(314),from:.05,to:.9},
+    {cell:'p_wheelbarrow',atlas:'household',x:392,y:312,h:hh(312),from:.1,to:.85}]},
+  {id:'garden',building:'fold.garden',district:'homestead',klass:1,props:[
+    {cell:'p_stoneMoundB',atlas:'household',x:278,y:300,h:hh(300),from:0,to:.9},
+    {cell:'p_barrels',atlas:'household',x:318,y:312,h:hh(312),from:.1,to:.88},
+    {cell:'p_gateB',atlas:'household',x:306,y:300,h:hh(300),from:.3,to:.95}]}
 ])
 const slot=(site,role,o)=>({id:`${site}-${role}`,site,role,occupation:'laborer',speed:2.2,strides:1.25,seasons:15,crew:true,
   threshold:.1,gain:1.3,maxStress:.4,...o})
@@ -74,7 +93,19 @@ export const crews=Object.freeze([
   slot('mill','carpenter',{district:'kingdom',variant:'stoneWalk',key:58,start:[7.5,9.5],
     path:[[772,292,11],[712,293,11]],stays:dwell('sawWork',2)}),
   slot('mill','carrier',{district:'kingdom',variant:'timberWalk',key:59,start:[8.5,11],oneway:true,pending:true,
-    path:[[776,291,11],[728,293,11]]})
+    path:[[776,291,11],[728,293,11]]}),
+  // 10F.5B. Homestead crews. The roofer climbs the ladder at the eave, the carpenter works at a
+  // bench by the door, a carrier brings timber from the lane, a mason lays the garden wall.
+  slot('cottage','roofer',{district:'homestead',variant:'stoneWalk',key:61,start:[7.5,9],
+    path:[[566,318,hh(318)],[474,296,hh(296)]],stays:dwell('hsLadderUp',.45)}),
+  slot('cottage','carpenter',{district:'homestead',variant:'stoneWalk',key:61,lag:25,start:[7.5,9],
+    path:[[604,326,hh(326)],[520,318,hh(318)]],stays:dwell('hhHammerBench',2.2)}),
+  slot('cottage','carrier',{district:'homestead',variant:'timberWalk',key:62,start:[8,10.5],oneway:true,pending:true,
+    path:[[650,340,hh(340)],[552,318,hh(318)]]}),
+  slot('garden','mason',{district:'homestead',variant:'stoneWalk',key:63,start:[7.5,9.5],progress:true,
+    path:[[350,316,hh(316)],[292,304,hh(304)]],stays:[{at:1,secs:2000,animation:'hsMason',rate:0,activity:'repair'}]}),
+  slot('garden','carrier',{district:'homestead',variant:'sackWalk',key:64,start:[8.5,11],oneway:true,pending:true,
+    path:[[420,344,hh(344)],[330,318,hh(318)]]})
 ])
 
 const eraOf=life=>life?.era
@@ -115,7 +146,7 @@ export function labor(entry,s,hour,stress,life,policy){
   const r=routine({...crew,share:()=>a.level,threshold:.1},entry,s,hour,stress,life,policy)
   if(r&&crew.progress&&r.activity==='repair'){
     // Courses rise with the work: the pose is chosen by progress, not by time.
-    const n=worksCells[r.animation].length
+    const n=cellsOf(r.animation).length
     r.phase=Math.min(n-1,Math.floor(a.progress*n))
   }
   return r
@@ -143,9 +174,10 @@ export function paintProps(c,art,list,left,right){
     c.scale(p.h/64,p.h/64)
     c.fillStyle='rgba(58,39,22,.22)'
     c.beginPath()
-    c.ellipse(0,-1,worksCells[p.cell][0][2]*worksCells[p.cell][0][5]*.42,2.6,0,0,Math.PI*2)
+    const cell=(p.atlas==='household'?householdCells:worksCells)[p.cell][0]
+    c.ellipse(0,-1,cell[2]*cell[5]*.42,2.6,0,0,Math.PI*2)
     c.fill()
-    drawCell(c,art.works,worksCells[p.cell][0])
+    drawCell(c,p.atlas==='household'?art.household:art.works,cell)
     c.restore()
   }
 }

@@ -1,4 +1,5 @@
 import {routine,ordinary} from './routines.mjs'
+import {household} from './household.mjs'
 
 // Everyday civilization (10D.3): who does what, where and when. Specs only.
 // Routes are on the same plates as population.mjs routes. Presence follows
@@ -7,6 +8,7 @@ const ledge=[[582,138,6.5],[600,136.5,6.5],[626,133.5,6.5]]
 const nobility=(life,policy)=>life&&policy.festivals?life.residents*(1-life.unrest):0
 const produce=[[827,215,5],[858,215,5],[885,213,5],[913,213,5]]
 export const village=Object.freeze([
+  ...household,
   // Agriculture. Sacks go from the field edge to the village barn during harvest
   // and summer; the carrier is not seen again until the next day.
   {id:'harvest-carrier',district:'panorama',variant:'millCarry',occupation:'farmer',speed:1.5,strides:1.25,

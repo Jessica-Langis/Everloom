@@ -7,6 +7,7 @@ import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
+import {paintCottage} from './homestead-art.mjs'
 import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
@@ -414,6 +415,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       else c.drawImage(art.waderBank,1386,698)
       c.restore()
     }
+    if(master)paintCottage(c,art,'panorama',s)
     paintHistory(c,art.historyArt,place,s,offset,fit?width:span)
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
     if(master){

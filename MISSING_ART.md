@@ -50,3 +50,17 @@ Legend: **M** missing artwork, **I** incompatible artwork, **U** functionality u
 | 25 | M | Sunken Sanctuary seaweed and wildlife | Per-plant occlusion masks and isolated seaweed layers for the painted kelp in the bed | Animated kelp sprites in `plants` | Sprites already draw after the fish (so the turtle passes behind them), but the kelp painted into the bed plate cannot occlude | M | No |
 | 26 | M | Night watch | Lantern-carrying guard and a guard variant lit by a brazier | Existing guard cells, graded by the night pass | None compatible; the existing guards are darkened to silhouettes | L | No |
 | 27 | M | Ancient Spring and Sanctuary entry | A dedicated waterline-crossing strip for the dive (rim, bubbles, meniscus) in addition to the existing passage | `surfacePassage` | Existing passage reused unchanged; no new art needed unless the owner wants a different crossing | L | No |
+
+## 10F.5B status of the Homestead artwork requirements
+
+| Requirement | Status |
+| --- | --- |
+| Prosperous cottage, three perspectives (close, Coast, distant) | Integrated as registered cut-outs on the Homestead, Coast, Whole Tapestry and Western Realm plates. Surrounding landscape from the new paintings is **not** adopted (see limitation) |
+| Deterioration overlays (roof tone, moss, openings, masonry, chimney, windows, door, gate) | Integrated; continuous per-component. Gate: weathering of the plate gate only. Foundation and timber have no layer |
+| Reconstruction overlays | Partially integrated: fresh tile and fresh masonry patches driven by `c.work` progress; no scaffold on the wall itself |
+| Roofer, carpenter, mason, carrier, ladder, scaffold, tile, timber, stone, wheelbarrow, bench | Integrated (roofer only the 2 ladder frames; kneeling roof frames rejected) |
+| Household animations (walk, basket, firewood, sweep, plant, water, harvest, hens, children, elders) | Integrated, partial for baked hens/dog/bench; laundry incompatible (rejected) |
+| Doors, windows | Integrated (weathered, damaged/cracked, broken) |
+| Gates and walls from Sheet-1 | Incompatible with the plate (own posts); not integrated |
+| Vegetation/ivy from Restoration Sheet-1 | Still missing; existing ivy and reclamation remain |
+| Limitation | Full-plate replacement (trees, water, foreground from the new paintings) needs a re-survey of canopy, verge, ground, water masks and stamps. Owner decision required |
