@@ -106,3 +106,16 @@ test('rediscovery parties visit, linger and leave; abandonment and recovery stay
   assert.equal(visits('restoration',life('restoration',{residents:.6})).length,0)
   assert.ok(visits('rediscovery',life('rediscovery',{residents:0,visitors:1}),'party-porter').length>0)
 })
+
+test('supply caravans arrive only during restoration and never duplicate other identities',()=>{
+  const l=life('restoration',{residents:.8})
+  for(const id of ['caravan-wagon','caravan-pack']){
+    const a=seen(id,'restoration',l,4)
+    assert.ok(a.length>0,id)
+    for(const x of a){assert.equal(x.left,false);assert.equal(x.activity,'haul');assert.equal(x.destination.x,1098)}
+    for(const era of ['prosperity','return','fall','abandonment','renaissance'])assert.equal(seen(id,era,life(era,{residents:.8,departing:.8}),20).length,0,id+era)
+  }
+  const ids=flows.map(f=>f.id)
+  assert.equal(new Set(ids).size,ids.length)
+  assert.ok(flows.every(f=>f.id.split('-')[0]!=='caravan'||f.kind==='supply'))
+})

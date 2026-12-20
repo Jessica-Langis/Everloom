@@ -40,6 +40,9 @@ export const flows=Object.freeze([
   // Pack animals: belongings leaving, household stock arriving.
   {id:'exodus-pack',variant:'packBay',kind:'exodus',dir:-1,speed:3.1,strides:1.3,period:109,threshold:.35,gain:1.6,maxStress:.35},
   {id:'return-pack',variant:'packGrey',kind:'settlers',dir:1,speed:3.1,strides:1.3,period:123,threshold:.4,gain:1.6,maxStress:.35},
+  // Supply for restoration, only while rebuilding is under way.
+  {id:'caravan-wagon',variant:'haulWagon',kind:'supply',dir:1,speed:2.9,strides:1.8,period:173,threshold:.35,gain:1.5,maxStress:.3},
+  {id:'caravan-pack',variant:'packBay',kind:'supply',dir:1,speed:3.1,strides:1.3,period:137,threshold:.5,gain:1.5,maxStress:.35},
   {id:'party-lead',district:'homestead',variant:'kinFather',kind:'party',dir:1,speed:2.4,strides:1.25,period:211,threshold:.1,gain:1.4,maxStress:.4,pause:14,
     path:[[111,205,19],[123,218,21],[154,233,23]]},
   {id:'party-porter',district:'homestead',variant:'kinPorter',kind:'party',dir:1,speed:2.4,strides:1.25,period:211,threshold:.3,gain:1.4,maxStress:.4,pause:14,lag:4,

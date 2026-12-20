@@ -4,6 +4,32 @@ n## Assignment 10 after preparation
 
 See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C left gardens, wells, extra foundations and non-Kingdom fields unplaced for lack of surveyed sites (see the 10C ledger). 10D.1 is done (guards, castle activity); 10D.2 and 10D.3 follow the approved definitions in 10_PROGRESS.md. 10D.1 leftovers: owner review of wall patrol scale, night watch, mounted sentries (mountedStand cells unused), runner and archer cells unused. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
 
+## Uploaded source archives for future assignments (received during 10D.2)
+
+Owner: these are for future assignments. Not extracted, opened, analysed or integrated, and not committed (size and provenance rules; originals belong in the external library). Purposes below are guesses from filenames only, pending owner confirmation. Hash is the first 12 hex digits of SHA-256.
+
+| Archive | Hash | Probable use (unconfirmed) |
+|---|---|---|
+| Medieval Merchant Animation Sprite Sheet-1.zip (two uploads, identical, 34.2 MB) | dd58b0a1f5a9 | The two Merchant ZIPs 10A could not hash (>32 MiB). Now available; verify against the 10A ledger |
+| Medieval Guard Animation Sprite Sheet-1.zip | 5dd41f9dfa7d | Guard animation, possibly the source of sheet 07 (10D.1); compare hashes before extracting |
+| Medieval Workers Animation Sprite Sheet-1.zip | d508cdaec777 | Workers and trades, 10D.3 or 10E |
+| Medieval Mason Construction Sprite Sheet-3.zip (plus identical Copy) | 891a6256cc2f | Construction, 10E |
+| Medieval Village Rebuilding Sprite Sheet-1.zip | f60c4a669192 | Rebuilding, 10E |
+| Six Stages of a Medieval Cottage.zip | 0d845e0c1b3f | Building stages, 10E or architecture |
+| Medieval Village Architecture Asset Sprite Sheet-1.zip | 345724dc4797 | Architecture, 10E |
+| Generational Ruins Pixel Art Sprite Sheet-2.zip | 7b330565247e | Ruins and reclamation |
+| Overgrown Farm Sprite Sheet-1.zip | 21a343a06429 | Fields and reclamation |
+| Pixel-Art Shepherd Animation Sprite Sheet-2.zip (plus identical Copy) | 65c53bc1b114 | Shepherd, 10D.3 occupations |
+| Medieval Farmwife Animation Spritesheet-2.zip (plus identical Copy) | 056bf6daaaea | Farmwife, 10D.3 occupations |
+| Medieval Festival Character Sprite Sheet.zip (plus identical Copy) | 0d2e4e1f8861 | Festival and spectators, 10D.3 |
+| Everloom Golden Age Character Library.zip | 6755486a9a3f | Character library, 10D.3 nobility and everyday life |
+| World.zip (408 MB) | 144b6b35efd1 | Unknown; owner to say |
+| Local Backup.zip (271 MB) | e9dc25a81a51 | Unknown; owner to say |
+
+A shepherd pose sheet (walk, stand, lean, sheep, sit, call) was also pasted as an image. It is not stored in the repository.
+
+**Retention.** All 17 distinct files uploaded in full and are on disk in this cloud session only (`/root/.claude/uploads` and `/mnt/user-data/uploads`). That container is ephemeral. Nothing failed to upload, but none is durable: re-upload any of them in the assignment that needs it, and keep the originals in the external library.
+
 ## 7E owner review and Claude dependencies
 
 Check rabbit spacing on reversals and offscreen exits, kits in the verge, fox readability through the closed gate at dusk, hillside scale, distant leverets and matching light across the panorama. Seed 5 at world second 3455 shows a clover family. At 128514.6 the fox tests a scent. Check changes between side and frontal artwork and the original digging pose.
