@@ -17,10 +17,10 @@ sources = {root/path:key for key,path in artwork.items()}
 grove_files = []
 for line in (grove/'approved.sha256').read_text().splitlines():
     digest, name = line.split()
-    asset = root/artwork[Path(name).stem] if Path(name).stem in artwork else grove/name
+    asset = grove/name if name == "hollow.png" or Path(name).stem not in artwork else root/artwork[Path(name).stem]
     if hashlib.sha256(asset.read_bytes()).hexdigest() != digest:
         raise ValueError('Approved Grove image changed: '+name)
-    if asset not in sources: grove_files.append(asset)
+    if Path(name).stem not in artwork: grove_files.append(asset)
 images = {}
 for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     if path == study/"art/yard.png" and "yard" in artwork:
