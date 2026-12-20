@@ -75,19 +75,25 @@ export function patrol(entry,s,hour,stress,level){
 // and late afternoon), only when the garrison is above restrained levels and the
 // weather is fair. One crossing per visit, direction alternating by visit.
 export const riders=Object.freeze([
-  {id:'patrol-road',variant:'mountedWalk',speed:6,threshold:.45,strides:1.7,
+  {id:'patrol-road',variant:'mountedWalk',speed:6,threshold:.45,strides:1.7,maxStress:.25,chance:l=>l-.2,
+    hours:[[6.5,10.5],[15,18.5]],
+    path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]]},
+  // Royal messenger on foot between village and castle. Rare in prosperity,
+  // frequent under strain, and he walks through light rain.
+  {id:'messenger-road',variant:'messengerWalk',speed:4.6,threshold:.1,strides:1.25,maxStress:.4,chance:l=>.12+.7*l,
+    hours:[[6.5,18.5]],
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]]}
 ])
 export function rider(entry,s,hour,stress,level){
   const spec=riders.find(q=>q.id===entry.p.id)
-  if(!spec||level<spec.threshold||stress>=.25)return
-  if(!((hour>=6.5&&hour<10.5)||(hour>=15&&hour<18.5)))return
+  if(!spec||level<spec.threshold||stress>=spec.maxStress)return
+  if(!spec.hours.some(([a,b])=>hour>=a&&hour<b))return
   const pts=spec.path,seg=[];let length=0
   for(let i=1;i<pts.length;i++){length+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(length)}
-  const travel=length/spec.speed,period=Math.ceil(travel+150+skyHash(entry.salt,3)*120)
+  const travel=length/spec.speed,period=Math.ceil(travel+90+skyHash(entry.salt,3)*120)
   const clock=s.seconds+skyHash(s.seed,entry.salt)*period
   const visit=Math.floor(clock/period),t=clock-visit*period
-  if(t>=travel||skyHash(s.seed^entry.salt,visit*7+1)>=Math.min(1,level-.2))return
+  if(t>=travel||skyHash(s.seed^entry.salt,visit*7+1)>=Math.min(1,spec.chance(level)))return
   const back=visit%2===1,d=back?length-spec.speed*t:spec.speed*t
   const i=Math.max(0,seg.findIndex(v=>v>=d)),from=i?seg[i-1]:0,u=(d-from)/(seg[i]-from)
   const a=pts[i],b=pts[i+1]
@@ -112,4 +118,47 @@ export function attendant(entry,s,hour,stress,level){
   const frame=Math.floor((s.seconds+skyHash(entry.salt,5)*200)/45)%n
   return {x,y,h,animation:spec.variant,phase:frame,activity:'post',left:skyHash(s.seed,entry.salt)<.5,
     destination:{x,y,h},opacity:fade}
+}
+
+// Heralds (civic, not military: independent of the garrison). One announces
+// the jousts and the celebration from the end of the lists, one leads the
+// procession over the bridge. They follow the existing dated programme.
+export const heralds=Object.freeze([
+  {id:'herald-lists',district:'tournament',kinds:['joust','celebration'],speed:5,
+    path:[[246,316,14],[296,312,14]]},
+  {id:'herald-parade',district:'kingdom',kinds:['procession'],speed:4,lead:6,
+    path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]]}
+])
+const lengthOf=pts=>pts.slice(1).reduce((n,q,i)=>n+Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]),0)
+function pointAt(pts,d){
+  let from=0
+  for(let i=1;i<pts.length;i++){
+    const seg=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])
+    if(d<=from+seg||i===pts.length-1){
+      const u=Math.min(1,Math.max(0,(d-from)/seg)),a=pts[i-1],b=pts[i]
+      return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,h:a[2]+(b[2]-a[2])*u}
+    }
+    from+=seg
+  }
+}
+export function herald(entry,s,event){
+  const spec=heralds.find(q=>q.id===entry.p.id)
+  if(!spec||!event.kind||!spec.kinds.includes(event.kind))return
+  const {elapsed:t,duration}=event,length=lengthOf(spec.path),n=frameCount('heraldWalk')
+  const fade=Math.min(1,t/2,(duration-t)/2)
+  if(fade<=0)return
+  const walking=(d,left)=>({...pointAt(spec.path,d),animation:'heraldWalk',phase:stridePhase(d,spec.path[0][2],n),
+    activity:event.kind==='procession'?'procession':'walk',left,destination:pointAt(spec.path,left?0:length),opacity:fade})
+  if(event.kind==='procession'){
+    const d=(t-10-spec.lead)*spec.speed
+    return d>0&&d<length?{...walking(d,false),opacity:Math.min(1,d/6,(length-d)/6)}:undefined
+  }
+  const arrive=length/spec.speed
+  if(t<arrive)return walking(spec.speed*t,false)
+  if(t>duration-arrive)return walking(Math.max(0,length-spec.speed*(t-(duration-arrive))),true)
+  const end=pointAt(spec.path,length),fanfare=t-arrive
+  // Fanfare frames raise the trumpet; the later still is the proclamation.
+  const sound=fanfare<9
+  return {...end,animation:'herald',phase:sound?Math.floor(fanfare*3)%3:4,activity:'announce',
+    left:false,destination:end,opacity:fade}
 }

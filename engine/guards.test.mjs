@@ -102,3 +102,42 @@ test('gate attendant keeps clear of both posts and attends in prosperity by day'
   for(let t=0;t<14400;t+=20)for(const a of inhabitants(view,state('abandonment',t)))if(a.person.id===q.id)night++
   assert.equal(night,0)
 })
+
+import {heralds} from './guards.mjs'
+import {calendar} from './population.mjs'
+test('messenger walks the bridge road, rarely in prosperity and not in rain',()=>{
+  const count=(era,extra)=>{
+    let n=0
+    for(let t=0;t<14400;t+=5)for(const a of guards(era,t,extra).concat(inhabitants(view,state(era,t,extra)).filter(a=>a.person.id==='messenger-road'))){
+      if(a.person.id!=='messenger-road')continue
+      n++
+      assert.equal(a.animation,'messengerWalk')
+      assert.ok(a.frame>=0&&a.frame<5)
+    }
+    return n
+  }
+  assert.ok(count('unrest')>count('prosperity'))
+  assert.equal(count('abandonment'),0)
+  assert.equal(count('unrest',{rain:1,snow:0,wind:1,temperature:10}),0)
+})
+test('heralds appear only for their dated events and stay on their routes',()=>{
+  const kinds={}
+  for(const q of heralds){
+    const district=q.district,v={id:district}
+    let seen=0
+    for(let day=0;day<12;day++)for(let t=0;t<14400;t+=4){
+      const s={seed:day,seconds:t,eras:{[district]:'prosperity'}}
+      const ev=calendar(s,.3)
+      for(const a of inhabitants(v,s))if(a.person.id===q.id){
+        seen++
+        assert.ok(q.kinds.includes(ev.kind),q.id+' '+ev.kind)
+        assert.ok(['heraldWalk','herald'].includes(a.animation))
+        assert.ok(a.frame>=0&&a.frame<5)
+        const xs=q.path.map(p=>p[0])
+        assert.ok(a.x>=Math.min(...xs)-.01&&a.x<=Math.max(...xs)+.01)
+      }
+    }
+    kinds[q.id]=seen
+  }
+  assert.ok(kinds['herald-lists']>0&&kinds['herald-parade']>0,JSON.stringify(kinds))
+})

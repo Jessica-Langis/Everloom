@@ -3,7 +3,7 @@ import {skyHash,lightOffset} from "./night.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,drawCell,cellWidth} from "./animation.mjs"
-import {garrison,posts,post,patrols,patrol,riders,rider,attendants,attendant,wallTop} from "./guards.mjs"
+import {garrison,posts,post,patrols,patrol,riders,rider,attendants,attendant,heralds,herald,wallTop} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
 // Unknown places, freshwater sanctuaries and all marine views fail closed.
 const districts=new Map([
@@ -80,11 +80,12 @@ export const population=[
   inhabitant('gate-walk','homestead','stroll','visitor',5,'occasional'),
   ...posts.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',0,'post')),
   ...patrols.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',q.speed,'patrol')),
-  ...riders.map(q=>inhabitant(q.id,'kingdom',q.variant,'guard',q.speed,'ride')),
-  ...attendants.map(q=>inhabitant(q.id,'kingdom',q.variant,'attendant',0,'gate'))
+  ...riders.map(q=>inhabitant(q.id,'kingdom',q.variant,q.id.startsWith('messenger')?'messenger':'guard',q.speed,'ride')),
+  ...attendants.map(q=>inhabitant(q.id,'kingdom',q.variant,'attendant',0,'gate')),
+  ...heralds.map(q=>inhabitant(q.id,q.district,'heraldWalk','herald',q.speed,'herald'))
 ]
 
-export const budgets={panorama:5,kingdom:10,tournament:12,coast:1,homestead:1}
+export const budgets={panorama:5,kingdom:12,tournament:12,coast:1,homestead:1}
 // Closed walkable corridors in painting units [x, ground, adult height].
 const causeway=[[934,263,4.5],[978,257,4.5],[1009,247,4.5],[1030,245,4.5],[1057,249,4.5],[1098,259,4.5]]
 export const routes={
@@ -112,7 +113,8 @@ export const routes={
   ...Object.fromEntries(posts.map(q=>[q.id,[q.at]])),
   ...Object.fromEntries(patrols.map(q=>[q.id,q.path])),
   ...Object.fromEntries(riders.map(q=>[q.id,q.path])),
-  ...Object.fromEntries(attendants.map(q=>[q.id,[q.at]]))
+  ...Object.fromEntries(attendants.map(q=>[q.id,[q.at]])),
+  ...Object.fromEntries(heralds.map(q=>[q.id,q.path]))
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(x){
@@ -362,11 +364,11 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
     if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
-    const exposure=p.routine==='post'||p.routine==='patrol'||p.routine==='ride'||p.routine==='gate'?1:p.routine==='event'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
+    const exposure=p.routine==='post'||p.routine==='patrol'||p.routine==='ride'||p.routine==='gate'?1:p.routine==='event'||p.routine==='herald'?ease((.46-stress)*8):ease((hour-6-shift*1.6)*3)*ease((19.5-hour-shift*1.7)*3)*
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
@@ -405,7 +407,7 @@ export function paintPeople(c,art,view,s,left,right){
       c.closePath()
       c.clip()
     }
-    if(a.person.id==='bridge'||a.person.id==='patrol-road'||a.activity==='procession'){
+    if(a.person.id==='bridge'||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
       c.beginPath()
       c.moveTo(431,210)
       c.lineTo(584,210)
