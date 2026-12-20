@@ -140,6 +140,17 @@ def exercise(browser, url, site):
     assert staged=='installed', staged
     assert page.locator('html').get_attribute('data-revision') is None
     page.close()
+    # The waiting worker takes over only once no controlled tab remains, and the
+    # browser retires a closed tab asynchronously. Opening the app before that
+    # point is correctly served by the old worker (the former intermittent
+    # failure). Observe activation from a page outside the worker's scope.
+    probe=context.new_page()
+    probe.goto(url.rsplit('/Everloom/',1)[0]+'/')
+    probe.wait_for_function("""async()=>{
+      const r=await navigator.serviceWorker.getRegistration('/Everloom/')
+      return !!r&&!r.waiting&&!r.installing&&!!r.active
+    }""",timeout=10000)
+    probe.close()
     page=context.new_page()
     page.goto(url)
     ready(page)
