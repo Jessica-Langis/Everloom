@@ -335,5 +335,11 @@ Owner-approved governing vision; supersedes conflicting earlier requirements. Fu
 - VISION "independent clocks for different natural processes" and "no fixed era": clocks collapse to one world speed; Western Realm has a single shared era. "Sparse human presence" is retained as a restraint on scale, not a ban on inhabitants.
 - Border presentation (BUILD_PLAN release scope): disabled for now.
 
-### Open questions (not decided)
-Q1 season length; Q2 meaning of "active month"; Q3 offline rule for civilization time; Q4 hazard floor for collapse; Q5 which display settings stay public (Sound, observation style, export, Capture); Q6 which era a divergent existing save adopts. See [10G_AUDIT.md](10G_AUDIT.md#4-open-design-questions-owner).
+### Audit questions resolved by the owner · 2026-12-20
+- **Q1 Seasons:** 28 world days per season, 112 world days per year (supersedes the 28-day year of 9; affects 10G.2).
+- **Q2 Lifecycle length:** about 30 cumulative days of active application runtime at default 4× speed, with variable historical paths.
+- **Q3 Offline:** civilization progression pauses while closed; routine environmental progression may continue.
+- **Q4 Collapse:** eventual collapse is guaranteed through bounded, randomized timing; no rigid recurring schedule.
+- **Q5 Controls:** Sound and Capture stay as secondary controls. Observation style and Save a copy leave the primary controls. Developer testing capabilities are preserved.
+- **Q6 Migration:** the existing Mill Village (`village`) era is the authoritative reference when valid. Local conditions, generations, remnants and accumulated progress are preserved.
+Audit 10G.0 approved. See [10G_AUDIT.md](10G_AUDIT.md#4-open-design-questions-owner).

@@ -57,7 +57,7 @@ Status key: **satisfied** · **partial** · **conflicting** · **missing**. Incr
 | Q4 | Stable operation on desktop and TV | `TV.md`, `endurance_test.py` exist | **partial** | `engine/TV.md`, `endurance_test.py`, `clock_endurance.mjs` | Re-run after 10G.2 | 10F.8 | Not measured in 10G.0 |
 | V1 | Preserve oil-painted identity; camera over sprite scale; scene-specific architecture | Existing ledgers, `scale.mjs` | **satisfied/partial** | `scale.mjs`, art ledgers | 10F.1, 10F.3 | 10F.1 | VIS-001/002 open |
 
-## 4. Open design questions (owner)
+## 4. Design questions (resolved by owner 2026-12-20; recorded in DECISIONS.md)
 
 - **Q1 Season length.** "Seasons last 28 world days" would make a year 112 days; the code and the 9-series decision keep a **28-day year** (7-day seasons). Which is intended? This affects ecology, memory record length and art cadence, so 10G.2 must not start until answered.
 - **Q2 "~1 month of active runtime".** Wall-clock hours the app is open, or calendar time? At 4× the current ranges give 26–81 real days if the app is always open.
