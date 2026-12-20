@@ -62,7 +62,7 @@ test('unsafe, empty or rebuilding banks suppress their audience',()=>{
 })
 test('reclamation and recultivation stay local and seasonal',()=>{
   const s=scene()
-  s.life.kingdom.reclaim=.5
+  s.life.kingdom.reclaim=.15 // 10F.2B: strength is read against the .3 reclamation span
   s.life.tournament.reclaim=0
   assert.equal(stamps(s,'kingdom').length,1)
   assert.deepEqual(stamps(s,'tournament'),[])
@@ -228,15 +228,15 @@ test('10C overgrowth rises with reclamation, recedes with restoration and keeps 
   const s=scene(),seen=r=>{s.life.kingdom.reclaim=r;return cellsOf(stamps(s,'kingdom'))}
   s.plants=[{winter:0}]
   const has=(a,k)=>a.includes(key(k))
-  assert.ok(!has(seen(.5),'fallowOvergrown'))
-  assert.ok(has(seen(.7),'fallowOvergrown')&&has(seen(1),'fallowOvergrown'))
-  assert.ok(!has(seen(.2),'fallowOvergrown'))
+  assert.ok(!has(seen(.15),'fallowOvergrown'))
+  assert.ok(has(seen(.21),'fallowOvergrown')&&has(seen(.3),'fallowOvergrown')&&has(seen(1),'fallowOvergrown'))
+  assert.ok(!has(seen(.06),'fallowOvergrown'))
   // Permanent remnant: footing and debris stay at zero reclamation, growth needs reclamation.
   s.buildings['valley.mill'].remnant=true
   assert.ok(has(seen(0),'foundationLow')&&has(seen(0),'fallen')&&!has(seen(0),'ivyMound'))
-  assert.ok(has(seen(.8),'foundationLow')&&has(seen(.8),'ivyMound'))
+  assert.ok(has(seen(.24),'foundationLow')&&has(seen(.24),'ivyMound'))
   s.buildings['valley.mill'].remnant=false
-  assert.ok(!has(seen(.8),'foundationLow')&&!has(seen(.8),'ivyMound'))
+  assert.ok(!has(seen(.24),'foundationLow')&&!has(seen(.24),'ivyMound'))
 })
 test('10C tilled soil follows restoration and an abandoned plough leaves with the return',()=>{
   const s=scene()

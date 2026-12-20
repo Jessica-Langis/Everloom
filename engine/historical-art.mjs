@@ -184,6 +184,7 @@ site('tournament','tournament','turf',1259,786,103,29,'growth')
 site('panorama','tournament','turf',1809,364,58,10,'growth')
 site('coast','homestead','verge',487,524,31,9,'growth')
 
+export const reclaimSpan=.3
 function strength(row,s){
   const {district,rule}=row,life=s.life?.[district]
   if(!life)return 0
@@ -202,13 +203,16 @@ function strength(row,s){
   const summer=1-(s.plants?.[0]?.winter??0)
   // 10C. Overgrowth begins once reclamation passes half, so ordinary fallow stays 9F.
   // It recedes as habitation returns; tilled soil follows restoration progress.
-  if(rule==='overgrown')return Math.min(1,Math.max(0,(life.reclaim-.5)/.4))*(.6+.4*summer)
+  // 10F.2B. The era model's reclamation tops out near .25 in a normal abandonment,
+  // so visual strength is read against that span, not against a full ruin.
+  const taken=Math.min(1,life.reclaim/reclaimSpan)
+  if(rule==='overgrown')return Math.min(1,Math.max(0,(taken-.5)/.4))*(.6+.4*summer)
   if(rule==='tilled'){
     const u=s.settlements?.village
     return u?.generation>1?life.farming*u.progress*.85:0
   }
-  if(rule==='remnantGrowth')return s.buildings[row.id]?.remnant?Math.min(1,life.reclaim*1.5)*.8*(.5+.5*summer):0
-  if(rule==='growth')return Math.min(1,life.reclaim*1.5)*(.52+.48*summer)
+  if(rule==='remnantGrowth')return s.buildings[row.id]?.remnant?Math.min(1,taken*1.5)*.8*(.5+.5*summer):0
+  if(rule==='growth')return Math.min(1,taken*1.5)*(.52+.48*summer)
   if(rule==='crop'){
     const u=s.settlements?.village
     return u?.generation>1?life.farming*u.progress*summer*.82:0

@@ -81,3 +81,11 @@ test('restoration: workers appear only with pending work and renaissance is flou
   assert.ok(nightLit(n)>0)
   assert.ok(litShare(n,'village')===1)
 })
+
+import {reclaimSpan} from './historical-art.mjs'
+test('reclamation becomes visible through abandonment and recedes with the return, without accumulating',()=>{
+  const end=scene('rediscovery',-60*S),late=scene('renaissance',6*3600*S),next=scene('prosperity',3*3600*S)
+  assert.ok(end.life.kingdom.reclaim/reclaimSpan>=.6,'abandonment reads as overgrown')
+  assert.ok(late.life.kingdom.reclaim<end.life.kingdom.reclaim/3,'return clears it')
+  assert.equal(next.life.kingdom.reclaim,0,'a new prosperity starts clean')
+})
