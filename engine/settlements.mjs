@@ -8,11 +8,19 @@ import {registry,interveneAll} from './structures.mjs'
 // the Ocean have no settlement and can never be given one.
 const DAY=864e5
 export const settlements={
-  fold:{name:'The Fold',district:'homestead',start:'abandonment'},
-  shore:{name:'Fold Shore',district:'coast',start:'prosperity'},
-  village:{name:'Mill Village',district:'kingdom',start:'prosperity'},
-  keep:{name:'The Keep',district:'tournament',start:'prosperity'}
+  // `start` is the settlement's own starting condition (open, repaired and
+  // occupied, or a ruin). The historical era belongs to its realm, below.
+  fold:{name:'The Fold',district:'homestead',start:'abandonment',realm:'western'},
+  shore:{name:'Fold Shore',district:'coast',start:'prosperity',realm:'western'},
+  village:{name:'Mill Village',district:'kingdom',start:'prosperity',realm:'western'},
+  keep:{name:'The Keep',district:'tournament',start:'prosperity',realm:'western'}
 }
+// A realm is one civilization: it owns the historical era, and its authority
+// settlement decides every era change. Members follow that era and keep their
+// own health, occupancy, repairs, remnants and generations. Another
+// civilization is a second entry here with its own settlements.
+export const realms={western:{authority:'village',fallback:['shore','keep','fold'],start:'prosperity'}}
+const realmOf=id=>settlements[id].realm
 const owner={coast:'shore',kingdom:'village',panorama:'village',tournament:'keep',homestead:'fold'}
 const prefix={'fold.cottage':'fold','fold.garden':'fold','fold.lane':'fold','fold.mill':'shore','fold.crossing':'shore'}
 export function ownerOf(structure){
@@ -97,16 +105,58 @@ function enter(seed,id,u,era,at,cause,log,extra){
 const blank={raids:0,repelled:0,collapses:0,abandonments:0,rediscoveries:0,resettlements:0,renaissances:0,prosperities:0,losses:0}
 export function createSettlements(seed,cursor){
   const units={}
-  for(const [id,{start}] of Object.entries(settlements)){
+  for(const id of orderedIds()){
+    const {start,realm}=settlements[id],era=realms[realm].start
     const open=policies[start].occupied
-    const u={era:start,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,
-      annals:[['founding',Math.floor(cursor/DAY),1]],tally:{...blank,prosperities:open?1:0},ruins:[],chronicle:[{era:start,at:cursor,generation:1,cause:'founding record'}],
+    const u={era,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,
+      annals:[['founding',Math.floor(cursor/DAY),1]],tally:{...blank,prosperities:open?1:0},ruins:[],chronicle:[{era,at:cursor,generation:1,cause:'founding record'}],
       health:{population:open?.9:0,prosperity:open?.8:0,food:open?.8:.5,trade:open?.7:0,stability:open?.8:.5,
         maintenance:open?.8:0,security:open?.6:.05,habitation:open?1:.5}}
-    u.until=cursor+span(seed,id,u,start,cursor)
+    // A ruin waits for settlers: about two to four months, as the old Homestead did.
+    if(!open)u.arrival=cursor+Math.round((60+60*roll(seed,id,'arrival'))*DAY)
+    const lead=units[realms[realm].authority]
+    u.until=lead?lead.until:cursor+span(seed,id,u,era,cursor)
     units[id]=u
   }
-  return {version:1,cursor,skipped:0,pending:[],units}
+  return {version:2,cursor,skipped:0,pending:[],units,realms:Object.fromEntries(Object.keys(realms).map(k=>[k,newRealm(k)]))}
+}
+const newRealm=k=>({authority:realms[k].authority,members:Object.keys(settlements).filter(id=>realmOf(id)===k),legacy:[]})
+// Authorities first, so members can follow what they decided in the same step.
+function orderedIds(){
+  const lead=new Set(Object.values(realms).map(x=>x.authority))
+  return [...Object.keys(settlements).filter(id=>lead.has(id)),...Object.keys(settlements).filter(id=>!lead.has(id))]
+}
+
+// Version 1 histories gave every settlement its own era. Adopt the authority's
+// era, keeping each settlement's health, generation, remnants, progress, annals
+// and tally. A differing earlier era is recorded in `legacy` and the chronicle,
+// so nothing is lost. A pure, idempotent function of the saved state.
+export function unifyRealms(state){
+  if(state.version===2)return state
+  const s=structuredClone(state)
+  const sound=u=>eras.includes(u?.era)&&Number.isFinite(u.since)&&Number.isFinite(u.until)&&u.until>=u.since
+  s.realms={}
+  for(const k of Object.keys(realms)){
+    const r=newRealm(k)
+    // The designated authority when valid, else the first sound member.
+    const pick=[r.authority,...realms[k].fallback].find(id=>sound(s.units[id]))
+    if(pick)r.authority=pick
+    const a=s.units[r.authority]
+    if(a)for(const id of r.members){
+      const u=s.units[id]
+      if(!u||u===a)continue
+      if(u.era!==a.era){
+        r.legacy=[...r.legacy,{id,era:u.era,since:u.since,until:u.until,generation:u.generation,at:s.cursor}].slice(-16)
+        u.chronicle=[...u.chronicle.slice(1-CHRONICLE),{era:a.era,at:s.cursor,generation:u.generation,cause:'joined the shared era'}]
+      }
+      u.era=a.era
+      u.since=a.since
+      u.until=a.until
+    }
+    s.realms[k]=r
+  }
+  s.version=2
+  return s
 }
 
 // Influences shared by every settlement. Each is stepwise and seeded.
@@ -115,20 +165,24 @@ function regional(seed,day){
   return {harvest:.3+.7*f('harvest',28),market:.25+.75*f('market',14),contact:f('contact',7),threat:f('threat',21)**2}
 }
 
+// A settlement that starts as a ruin in an occupied realm era stays one until
+// its settlers arrive (`arrival`, seeded, in civilization ms). Until then it
+// behaves as abandoned locally, whatever the shared era says.
+const localEra=u=>u.arrival===undefined?u.era:'abandonment'
 function tick(seed,id,u,day,r){
-  const p=policies[u.era],x=u.health,o=p.occupied
+  const era=localEra(u),p=policies[era],x=u.health,o=p.occupied
   const n=k=>roll(seed,id,'n',u.generation,day,k)*2-1
-  const rate=u.era==='fall'?.3:.05
-  x.population=clamp(x.population+rate*(capacity[u.era]*(.5+.5*x.habitation)*(.35+.65*x.food)-x.population))
+  const rate=era==='fall'?.3:.05
+  x.population=clamp(x.population+rate*(capacity[era]*(.5+.5*x.habitation)*(.35+.65*x.food)-x.population))
   const food=clamp(.2+.6*r.harvest+.2*x.maintenance-.25*Math.max(0,x.population-.8))
   x.food=clamp(x.food+.1*((o?food:.3)-x.food)+.03*n('food'))
   x.trade=clamp(x.trade+.08*((o&&p.trade?.15+.5*r.market+.35*x.security:0)-x.trade))
   const calm=.25+.3*x.food+.2*x.trade+.15*x.prosperity+.1*x.security-.15*r.threat
-  x.stability=clamp(x.stability+.07*((o?calm:.4)-x.stability)+(u.era==='unrest'?.06:.03)*n('stability'))
+  x.stability=clamp(x.stability+.07*((o?calm:.4)-x.stability)+(era==='unrest'?.06:.03)*n('stability'))
   x.maintenance=clamp(x.maintenance+.08*((o&&p.maintenance?(.4+.6*x.prosperity)*p.resources:0)-x.maintenance))
   x.security=clamp(x.security+.06*((o?.3+.35*x.maintenance+.25*x.stability+.1*x.population-.2*r.threat:.05)-x.security))
   x.prosperity=clamp(x.prosperity+.05*((o?(x.food+x.trade+x.stability+x.maintenance)/4:0)-x.prosperity))
-  const repair=u.era==='restoration'?.012:o&&x.maintenance>.3?.004*(.5+x.maintenance):o?-.002:-.003
+  const repair=era==='restoration'?.012:o&&x.maintenance>.3?.004*(.5+x.maintenance):o?-.002:-.003
   x.habitation=clamp(x.habitation+repair,.3,1)
 }
 
@@ -232,7 +286,7 @@ function complete(u){
 }
 // Older saves are completed when loaded, so every reader sees the same fields.
 export function completeHistory(state){
-  const s=structuredClone(state)
+  const s=unifyRealms(structuredClone(state))
   for(const u of Object.values(s.units))complete(u)
   return s
 }
@@ -241,24 +295,39 @@ const twentieth=n=>Math.round(clamp(n)*20)/20
 // Households, reconstruction and upkeep follow health and emit one record when
 // any steps. Reconcile applies them to the registry in priority order.
 function works(seed,id,u,at,log){
-  const x=u.health,open=policies[u.era].occupied,n=members[id].length
+  const x=u.health,era=localEra(u),open=policies[era].occupied,n=members[id].length
   let occupancy=0
   if(open){
     occupancy=Math.round(n*clamp((x.population-.15)/.4))/n
-    if(u.era==='return'&&x.population>.1)occupancy=Math.max(occupancy,1/n)
+    if(era==='return'&&x.population>.1)occupancy=Math.max(occupancy,1/n)
   }
   let progress=u.progress
-  if(u.era==='fall'||u.era==='abandonment'||u.era==='rediscovery')progress=0
-  else if(u.era==='return')progress=Math.max(progress,twentieth(.25*clamp(x.maintenance/.7)))
-  else if(u.era==='restoration')progress=Math.max(progress,twentieth(Math.min(clamp((x.habitation-.3)/.55),clamp(x.maintenance/.7))))
-  else if(u.era==='renaissance'||u.era==='prosperity')progress=Math.max(progress,twentieth(clamp(x.maintenance/.7)))
+  if(era==='fall'||era==='abandonment'||era==='rediscovery')progress=0
+  else if(era==='return')progress=Math.max(progress,twentieth(.25*clamp(x.maintenance/.7)))
+  else if(era==='restoration')progress=Math.max(progress,twentieth(Math.min(clamp((x.habitation-.3)/.55),clamp(x.maintenance/.7))))
+  else if(era==='renaissance'||era==='prosperity')progress=Math.max(progress,twentieth(clamp(x.maintenance/.7)))
   const upkeep=occupancy?quarter(x.maintenance/.8):0
   if(occupancy===u.occupancy&&progress===u.progress&&upkeep===u.upkeep)return
   log.push({id,kind:'works',at,occupancy,progress,previous:u.progress,resources:upkeep,gen:u.generation,
-    settling:u.era==='return'||u.era==='restoration'})
+    settling:era==='return'||era==='restoration'})
   u.occupancy=occupancy
   u.progress=progress
   u.upkeep=upkeep
+}
+// A member takes the era its authority chose in this step, with the same
+// effect on its own health. It never decides an era for itself.
+function follow(seed,id,u,lead,moved,at,log){
+  if(u.era===lead.era)return
+  const x=u.health,from=moved?.from??u.era
+  if(from==='raid'&&lead.era==='fall'){x.population*=.6;x.habitation=clamp(x.habitation-.2,.3,1)}
+  else if(from==='raid'&&lead.era==='prosperity'){x.stability*=.85;x.security=clamp(x.security+.1)}
+  else if(lead.era==='unrest')x.stability=Math.min(x.stability,.5)
+  else if(from==='unrest'&&lead.era==='prosperity')x.stability=Math.max(x.stability,.6)
+  const extra={}
+  if(moved?.damage)extra.damage=moved.damage
+  if(moved?.generation)extra.generation=true
+  enter(seed,id,u,lead.era,at,moved?.cause??'shared era',log,extra)
+  u.until=lead.until
 }
 function arrive(u,era){
   const x=u.health
@@ -285,11 +354,24 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
     for(const u of Object.values(s.units))if(u.era==='raid'&&u.until>s.cursor)end=Math.min(end,u.until)
     s.cursor=end
     const day=end/DAY,whole=end%DAY===0,r=regional(seed,day)
-    for(const [id,u] of Object.entries(s.units)){
+    const led={}
+    for(const id of orderedIds()){
+      const u=s.units[id],realm=realmOf(id),lead=s.realms[realm].authority
+      if(u.arrival!==undefined&&end>=u.arrival){
+        delete u.arrival
+        arrive(u,'return')
+        u.generation++
+        u.tally.resettlements++
+        mark(u,'resettlement',end)
+        mark(u,'generation',end)
+      }
       if(whole)tick(seed,id,u,day,r)
       if(!whole&&u.era!=='raid')continue
       const before=log.length
-      decide(seed,id,u,day,end,r,log)
+      if(id===lead){
+        decide(seed,id,u,day,end,r,log)
+        led[realm]=log.slice(before).find(e=>e.era)
+      }else follow(seed,id,u,s.units[lead],led[realm],end,log)
       for(const entry of log.slice(before)){
         if(entry.generation){u.generation++;mark(u,'generation',end)}
         arrive(u,entry.era)
@@ -302,7 +384,12 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
 
 export function validSettlements(s,seed){
   const finite=n=>Number.isFinite(n)&&n>=0
-  if(s?.version!==1||!finite(s.cursor)||!finite(s.skipped)||(s.pending!==undefined&&!(Array.isArray(s.pending)&&s.pending.length<=64&&s.pending.every(p=>Array.isArray(p)&&finite(p[0])&&finite(p[1]))))||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false
+  if(![1,2].includes(s?.version)||!finite(s.cursor)||!finite(s.skipped)||(s.pending!==undefined&&!(Array.isArray(s.pending)&&s.pending.length<=64&&s.pending.every(p=>Array.isArray(p)&&finite(p[0])&&finite(p[1]))))||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false
+  if(s.version===2&&!Object.keys(realms).every(k=>{
+    const r=s.realms?.[k],lead=s.units[r?.authority]
+    return lead&&Array.isArray(r.members)&&r.members.length===Object.keys(settlements).filter(id=>realmOf(id)===k).length&&
+      r.members.every(id=>s.units[id]?.era===lead.era)&&Array.isArray(r.legacy)&&r.legacy.length<=16
+  }))return false
   return Object.keys(settlements).every(id=>{
     const u=s.units[id]
     return eras.includes(u?.era)&&finite(u.since)&&finite(u.until)&&u.until>=u.since&&Number.isSafeInteger(u.generation)&&u.generation>=1&&
@@ -311,12 +398,17 @@ export function validSettlements(s,seed){
       (u.annals===undefined||Array.isArray(u.annals)&&u.annals.length>=1&&u.annals.length<=ANNALS+1&&u.annals.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&finite(a[1])))&&
       (u.ruins===undefined||Array.isArray(u.ruins)&&u.ruins.every(k=>members[id].includes(k)))&&
       (u.tally===undefined||Object.keys(blank).every(k=>Number.isSafeInteger(u.tally[k])&&u.tally[k]>=0))&&
+      (u.arrival===undefined||finite(u.arrival))&&
       ['occupancy','progress','upkeep'].every(k=>u[k]===undefined||u[k]>=0&&u[k]<=1)&&
       fields.every(k=>u.health?.[k]>=0&&u.health[k]<=1)
   })
 }
 
 // District → current era, for the existing population and smoke interfaces.
+// The shared era of one realm, or undefined without history.
+export function realmEra(state,realm='western'){
+  return state?.units?.[state.realms?.[realm]?.authority??realms[realm].authority]?.era
+}
 export function settlementEras(state){
   if(!state)return undefined
   return Object.fromEntries(Object.entries(owner).map(([district,id])=>[district,state.units[id].era]))
@@ -326,7 +418,7 @@ export function settlementEras(state){
 // they are identical in every view, survive reloads and reverse when stability
 // recovers. `elapsed` is the civilization clock, used only to ease a raid in.
 export function lifeOf(unit,elapsed=unit.since){
-  const x=unit.health,p=policies[unit.era],open=p.occupied
+  const x=unit.health,p=policies[unit.era],open=p.occupied&&unit.arrival===undefined
   const strain=open?clamp((.7-x.stability)/.4):0
   let residents=open?clamp(x.population/.85)*(1-.3*strain):0
   if(unit.era==='raid'){

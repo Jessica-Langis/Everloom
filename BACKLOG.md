@@ -311,7 +311,7 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 |---|---|
 | 10G (a) shared civilization timeline, save migration | 10G.1 |
 | HIST-001 Homestead restoration, window light, smoke | 10G.4 (art vetting from the Six Stages Cottage zip first) |
-| Continuity test failure (reclamation after long absence) | 10G.1 |
+| Continuity test failure (reclamation after long absence) | 10G.1 (done) |
 | `core.test.mjs` manual-selection / Sanctuary failure | 10G.3 |
 | `engine/browser_test.py` time-selector failure (10C, uninvestigated) | 10G.5 (selector removal) |
 | Borders control; chronicle toggle; Historical Preview; rate selectors | 10G.5 |
@@ -324,3 +324,10 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 | Night and rain frames, performance, TV and endurance reruns | 10F.8 |
 | Underwater immersion | 10F.6 |
 | New: season length, offline rule, hazard floor, display settings | owner decisions Q1–Q6 |
+
+## After 10G.1
+
+- Tune the Homestead settler arrival (60 to 120 days) and decide whether its gate visitor should wait for settlers: 10G.4.
+- Migrated saves with an abandoned Homestead restore immediately from saved health; consider a deterministic arrival delay if the owner wants a pause there.
+- Remove `premigration` after a release proves the migration (it is kept once and never overwritten).
+- `core.test.mjs` Sanctuary view fixture: 10G.3.

@@ -1,7 +1,7 @@
 import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint} from './history.mjs'
-import {advance,createWorld,observe,historyRates,changeRate} from './world.mjs'
+import {advance,createWorld,observe,historyRates,changeRate,owed,settle} from './world.mjs'
 import {previewSession,chronicle,settlementFor} from './settlements.mjs'
 import {director} from './director.mjs'
 import {views} from './destinations.mjs'
@@ -222,6 +222,13 @@ async function start(){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
     const current=advance(world,Date.now())
+    // After a long absence the structures lag the era. Resolve what is owed and
+    // keep the last picture meanwhile, so a stale state is never painted.
+    if(owed(current)){
+      world=settle(current)
+      frame=requestAnimationFrame(tick)
+      return
+    }
     // Retain hourly results between checkpoints, even in session-only mode.
     if(current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
     const scene=observe(current)

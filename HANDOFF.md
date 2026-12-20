@@ -704,3 +704,13 @@ Documentation only. Added [10G_AUDIT.md](10G_AUDIT.md) and updated DECISIONS, BU
 Verified today: full `engine/*.test.mjs` is 218 tests, 216 pass, 2 fail. Continuity failure: cold long-absence load leaves structures stale (128-step catch-up) and `ecologyAt` multiplies Homestead reclamation by structure wear, so ivy is .698 until the queue drains and .0039 after; a real first-paint pop. Core failure: the frozen-scene fixture never visits `sunkenSanctuary` (9 of 10 views); likely fixture staleness, unconfirmed. Unit eras diverge in 79 of 144 sampled points, so the "one timeline" work is genuinely needed.
 
 Next: owner reviews the audit and answers Q1–Q6 (DECISIONS). 10G.1 is briefed in the audit and **not started**. Attached sprite zips were only listed, not extracted or vetted.
+
+# Assignment 10G.1 — Centralized civilization and save continuity
+
+Files: `engine/settlements.mjs` (realms, `follow`, `unifyRealms`, `localEra`/`arrival`, `realmEra`, validation for history version 2), `engine/world.mjs` (`owed`, `settle`, `advanceBy`), `engine/history.mjs` (settle before save, one-time `premigration` copy), `engine/main.mjs` (frame loop holds while history is owed), new `engine/realm.test.mjs` (12 tests), edited `settlements.test.mjs` (4 expectations that encoded the old Homestead abandonment) and `continuity.test.mjs` (cold arrival now settles, as the app does; assertions unchanged). Package rebuilt (`build.py`, `keep_embedded.py`: embedded art byte-identical).
+
+Behavior: all districts report one era; the Mill Village decides; Homestead local ruin, health, remnants and progress stay its own. Divergent saves migrate to the Village era with local records intact; migration is deterministic and idempotent and leaves age, clocks and structures untouched.
+
+Tests run: realm 12/12, settlements 28/28, continuity 11/11, memory 14/14. Full `engine/*.test.mjs`: see 10_PROGRESS for the final count. Browser (Chromium, served over HTTP): fresh start, a 2-year-old divergent v1 save, and a reload ended with the same shared era, empty pending queue, a stored `premigration` and no console errors. No visual review, performance profiling or night/rain checks.
+
+Limitations: speed, seasons and clocks are untouched (10G.2); the Director still ignores history (10G.3); the Homestead has no restored overlays, window light or smoke, and its gate visitor can show while it is still a ruin (10G.4); the `core.test.mjs` Sanctuary failure is unchanged (10G.3); migrated saves that were abandoned restore from saved health without an arrival delay; builds older than 10G.1 cannot read version 2 history. Do not start 10G.2 until the owner approves.

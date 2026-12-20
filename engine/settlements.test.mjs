@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {advance,changeRate,createWorld,observe,recover} from './world.mjs'
 import {registry,intervene,provenance,visualState,visualStates,stage} from './structures.mjs'
-import {settlements,members,settlementFor,previewHistory,previewSession,createSettlements,stepSettlements,chronicle,headline,catchUp,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
+import {settlements,realms,members,settlementFor,previewHistory,previewSession,createSettlements,stepSettlements,chronicle,headline,catchUp,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
 import {eras,policies,civilization,occupiedEras} from './population.mjs'
 import {views} from './destinations.mjs'
 
@@ -39,8 +39,10 @@ test('9A saves gain history without changing existing state, and corruption reco
   assert.deepEqual(m.structures,w.structures)
   assert.deepEqual(m.clocks.environment,w.clocks.environment)
   assert.equal(history(m).cursor,m.clocks.civilization.elapsed)
-  assert.equal(history(m).units.fold.era,'abandonment')
+  // 10G.1: one shared era; the Homestead keeps its own ruined condition.
+  assert.equal(history(m).units.fold.era,'prosperity')
   assert.equal(history(m).units.village.era,'prosperity')
+  assert.equal(history(m).units.fold.health.population,0)
   assert.deepEqual(Object.keys(m).sort(),['age','clocks','seed','structures','through','version'])
   assert.equal(m.version,2)
   const backup=JSON.stringify(w)
@@ -85,7 +87,7 @@ test('pacing follows the approved ranges and collapse is not inevitable',()=>{
     const state=history(advance(w,1500*D,[]))
     assert.ok(state.cursor>=1500*D)
     const at=new Map()
-    for(const id of Object.keys(settlements))at.set(id,{era:settlements[id].start,since:0})
+    for(const id of Object.keys(settlements))at.set(id,{era:realms[settlements[id].realm].start,since:0})
     for(const e of log){
       if(e.kind==='works')continue
       const prev=at.get(e.id)
@@ -151,7 +153,7 @@ test('historical preview is non-destructive and matches later real progression',
 
 test('scene exposes eras for existing interfaces',()=>{
   const s=observe(createWorld(0,5))
-  assert.equal(s.eras.homestead,'abandonment')
+  assert.equal(s.eras.homestead,'prosperity')
   assert.equal(s.eras.kingdom,'prosperity')
   assert.equal(s.eras.panorama,s.eras.kingdom)
   assert.equal(createSettlements(1,0).units.fold.generation,1)
@@ -297,11 +299,14 @@ test('reconstruction mends shelter and essentials first and keeps the records',(
   const repaired=Object.entries(cottage).filter(([,c])=>c.events.some(e=>e.kind==='repair'||e.kind==='rebuild'))
   assert.ok(repaired.length>0)
   assert.ok(Object.values(cottage).every(c=>c.events.length<=12&&c.generation>=1))
-  const firstOrders=ends.find(([,x])=>Object.values(x.structures.buildings).some(b=>Object.values(b.components).some(c=>c.work)))
+  // Orders follow the Homestead's own damage in priority order; with a shared
+  // era they start as soon as the settlement can work, not after its own cycle.
+  const pendingAt=x=>Object.entries(x.structures.buildings).flatMap(([k,b])=>Object.entries(b.components).filter(([,c])=>c.work).map(([p])=>[k,p]))
+  const firstOrders=ends.find(([,x])=>pendingAt(x).length)
   assert.ok(firstOrders)
-  const pending=Object.entries(firstOrders[1].structures.buildings).flatMap(([k,b])=>Object.entries(b.components).filter(([,c])=>c.work).map(([p])=>[k,p]))
-  assert.ok(pending.every(([k,p])=>['fold.cottage','fold.lane','fold.crossing','fold.mill','fold.garden'].includes(k)))
-  assert.ok(pending.some(([k])=>k==='fold.cottage'))
+  const homestead=['fold.cottage','fold.lane','fold.crossing','fold.mill','fold.garden']
+  assert.ok(pendingAt(firstOrders[1]).every(([k])=>homestead.includes(k)))
+  assert.ok(ends.some(([,x])=>pendingAt(x).some(([k])=>k==='fold.cottage')),'shelter is ordered')
   const damaged=Object.values(cottage).some(c=>c.damage>0)
   assert.ok(damaged)
 })
@@ -434,7 +439,7 @@ test('headlines give concise historical context',()=>{
   assert.equal(headline(u('prosperity')),'Founding generation')
   assert.equal(headline(u('rediscovery')),'Rediscovered by travellers')
   assert.equal(chronicle(history(createWorld(0,5)),'keep').headline,'Founding generation')
-  assert.equal(chronicle(history(createWorld(0,5)),'fold').headline,'Abandoned')
+  assert.equal(chronicle(history(createWorld(0,5)),'fold').headline,'Founding generation')
 })
 
 test('permanent ruins are never repaired, reoccupied or lost to history',()=>{

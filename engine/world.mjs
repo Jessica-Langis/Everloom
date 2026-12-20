@@ -47,6 +47,23 @@ export function createWorld(now, seed) {
 export function advance(world, now, trace) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
   if (now <= world.through) return world
+  return advanceBy(world, now, trace, catchUp)
+}
+
+// Settlement history still owed after a long absence. Until it is resolved the
+// structures lag the era, so the first picture must wait for it.
+export function owed(world) {
+  return Boolean(world.clocks?.civilization.history?.pending?.length)
+}
+// Resolve up to `steps` more owed settlement steps without moving the clock.
+// Calling it until `owed` is false gives exactly the state that watching the
+// whole absence in small steps would, never a different or summarized one.
+export function settle(world, steps = catchUp) {
+  if (!owed(world)) return world
+  return advanceBy(world, world.through, undefined, steps)
+}
+
+function advanceBy(world, now, trace, allowance) {
   world=withHistory(world.clocks?world:migrate(world))
   const dt=now-world.through
   const clocks={...world.clocks}
@@ -68,7 +85,7 @@ export function advance(world, now, trace) {
     else queue.push(add)
     if(queue.length>64){queue[1]=[queue[0][0]+queue[1][0],queue[0][1]+queue[1][1]];queue.shift()}
   }
-  let resolved=clocks.architecture.elapsed-queue.reduce((a,p)=>a+p[1],0),budget=trace?Infinity:catchUp
+  let resolved=clocks.architecture.elapsed-queue.reduce((a,p)=>a+p[1],0),budget=trace?Infinity:allowance
   while(queue.length&&budget>0){
     const [civ,arch]=queue[0],ratio=arch/civ
     if(!civ){resolved+=arch;queue.shift();continue}

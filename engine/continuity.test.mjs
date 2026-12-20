@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ecologyAt,ecologyFor,continuityDurable,continuityVersion,continuitySpecies} from './continuity.mjs'
 import {memoryRecord,memoryRecordFields} from './memory.mjs'
-import {createWorld,advance,recover,observe} from './world.mjs'
+import {createWorld,advance,recover,observe,owed,settle} from './world.mjs'
 import {views} from './destinations.mjs'
 import {yardDoe,yardCompanion} from '../art/doe/visit.mjs'
 import {hareLife} from './hare-life.mjs'
@@ -230,10 +230,15 @@ test('continuous viewing and returning after an absence agree; saves are unchang
     const start=createWorld(0,seed)
     for(const away of [2*hour,3*day,40*day,2*365*day]){
       let walk=start
-      const later=advance(start,away*1000)
+      // A cold arrival resolves the history it owes before anything is drawn,
+      // exactly as the application does on start and resume.
+      let later=advance(start,away*1000)
+      while(owed(later))later=settle(later)
       // Watch the last minutes in small steps, then compare with a cold arrival.
       for(let s=away-600;s<=away;s+=37)walk=advance(walk,s*1000)
-      const watched=observe(advance(walk,later.through)).environment.ecology
+      walk=advance(walk,later.through)
+      while(owed(walk))walk=settle(walk)
+      const watched=observe(walk).environment.ecology
       ecologyAt(seed+1,birth(seed)+5*day)
       const arrived=observe(later).environment.ecology
       assert.deepEqual(arrived,watched,`seed ${seed} after ${away}`)
