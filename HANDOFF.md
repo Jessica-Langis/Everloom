@@ -783,3 +783,13 @@ Commits (branch to main): 10F.3B.0-1 roadmap and environmental test; .2 sky and 
 
 ## 10F.4 performance and reliability (engineering complete; owner acceptance pending)
 Cloud-shadow fill bounded (measured 2–7 ms/frame software gain, pixel-identical); persistence tests added (`persistence.test.mjs`); service-worker `data-revision` race fixed in `browser_test.py` (waits for activation; one further unexplained failure in 7 runs remains undiagnosed); Tapestry weather fixture updated for lit, borderless scene; historical endurance (5 simulated years × 3 seeds) clean. Test categories and commands, results and limits: `PERFORMANCE.md`. Not done/deferred: wall-clock browser memory session, multi-day stability, TV hardware measurement. Next: 10F.5 (MISSING_ART.md preserved).
+
+## 10F.5A • Human scale and perspective correction
+
+Based on main 48241d7. VIS-001 and VIS-002 corrected pending owner visual acceptance. [Measurements and comparisons](reference/10F.5A/README.md) supersede the 10F.1 inference from route ratios. Adult walk art spans 63–64 of 64 rows. Small ground references, extra elder shrinkage and inconsistent legacy composite framing explain the defect. Whole Tapestry projects the old causeway adult to only 6.4 pixels.
+
+Engine changes cover scale, animation, population, guards, routines, migration, works and grandstand. See [calibration notes](art/people/README.md). Body height follows each painting. Feet and equipment retain their anchors. A spectator prefix also clipped the entire standard bearer. The clip now follows occupation and the bearer stands left of the grazing track. The Homestead clip now includes the lane endpoint. No changes to population budgets, saves, progression, wildlife or paintings.
+
+108 checks passed from engine with `node --test {scale,animation,calibration,population,guards,migration,village,works,events,nightwatch,hearth,historical-art,clock}.test.mjs`. The initial root-level run failed a relative file lookup in clock.test.mjs. The packaged Chromium browser_test.py passed in a disposable subpath including navigation, offline update and save recovery. No endurance or broader audit rerun.
+
+Built index.html and sw.js together. Local FFmpeg re-encoded 18 PNG layers differently, so retain the complete 48241d7 embedded image map when bundling this code-only release. All 86 assets match. HTML SHA-256 b88fe0d74d719eb141307c77146ffc8e7506866f0f6f1b6dd202b656e77c51da. Existing three-frame wagons cannot articulate individual spokes. No active sprite replacement required. Stop at 10F.5A.

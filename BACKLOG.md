@@ -295,7 +295,7 @@ Reported by the owner during 10D.2. Not fixed in 10D.
 
 ## 10D.3 leftovers
 
-VIS-001 corrected for mounted, wagon and pack proportions (owner to confirm on TV). VIS-002 only partly supported: see HANDOFF; owner to point at the exact figure if still too small. 10F: audit every inhabited view for height against doors, arches and benches; stand spectators; larger castle ledge figures; blacksmith art without baked-in forge; stable and livestock handlers; indoor-absence cues (door opening) for routines.
+The owner confirmed both defects after 10F.1. See the 10F.5A correction below. 10F: audit every inhabited view for height against doors, arches and benches; stand spectators; larger castle ledge figures; blacksmith art without baked-in forge; stable and livestock handlers; indoor-absence cues (door opening) for routines.
 
 
 ## After 10E
@@ -315,7 +315,7 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 | `core.test.mjs` manual-selection / Sanctuary failure | 10G.3 |
 | `engine/browser_test.py` time-selector failure (10C, uninvestigated) | 10G.5 (selector removal) |
 | Borders control; chronicle toggle; Historical Preview; rate selectors | 10G.5 |
-| VIS-001, VIS-002, scale audit | 10F.1 |
+| VIS-001, VIS-002 | 10F.5A corrected pending owner visual acceptance |
 | 10A/10B architecture atlases, era visuals | 10F.3 |
 | 10C reclamation, 10E construction visual review | 10F.4 |
 | 10D.2/10D.3/10E leftovers (routes, carrier return walks, smith, hoist, other-view crews, `works_review.py` export) | 10F.5 |
@@ -344,3 +344,7 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 
 ## 10F.4 performance and reliability (engineering complete; owner acceptance pending)
 Cloud-shadow fill bounded (measured 2–7 ms/frame software gain, pixel-identical); persistence tests added (`persistence.test.mjs`); service-worker `data-revision` race fixed in `browser_test.py` (waits for activation; one further unexplained failure in 7 runs remains undiagnosed); Tapestry weather fixture updated for lit, borderless scene; historical endurance (5 simulated years × 3 seeds) clean. Test categories and commands, results and limits: `PERFORMANCE.md`. Not done/deferred: wall-clock browser memory session, multi-day stability, TV hardware measurement. Next: 10F.5 (MISSING_ART.md preserved).
+
+## 10F.5A • Human scale and perspective
+
+VIS-001 and VIS-002 corrected pending owner visual acceptance. Review the [paired views](reference/10F.5A/README.md) on the television. Earlier ratio checks missed undersizing across the whole plane. No population expansion or missing art integration in this assignment.

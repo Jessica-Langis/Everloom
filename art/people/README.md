@@ -30,3 +30,11 @@ Shared by every painted figure. Code: `engine/animation.mjs`; guard atlas: `guar
 * **Cadence**: phase is distance driven, `stridePhase(distance, height, frames, 1.25)`, so slowing, stopping and reversing never slide feet. Loop a cycle only when its 10A seam overlap is at least 0.6; otherwise ping-pong (`frameAt`). Rejected for looping: sprint (seam 0.45). Fused-to-gate guards, frontal mounted stills, archers and riderless horses are not used.
 
 Anchors and routes for each activity are recorded with the activity that uses them.
+
+## 10F.5A • Screen calibration
+
+The route tuple stores a survey height. `bodyHeight(district,y,h)` in engine/scale.mjs converts it to the standing reference used for drawing, stride and construction props. The torso convention above still applies. In people.webp, the opaque walk cycle spans 63–64 rows at alpha 80, while the bench spans 54–57. Seated elders therefore use adult reference height. The pack handler already fills the frame. The standard bearer occupies about 48 rows beneath the flag. Apply the extra composite ratios only once. Newer sheets carry their own k.
+
+Kingdom uses separate keep, village and bridge/mill bands. Existing routes stay inside their band. If adding a route across a band boundary, interpolate continuously between its calibrated endpoints. The tournament uses 12 plate units at y 261 plus .24 per unit toward the foreground. Benches use native gallery coordinates. Coast, Homestead and panorama retain route depth gradients with gains of 1.48, 1.65 and 1.32. The aliases use the same physical bodies before the camera transform.
+
+`routePhase` integrates distance divided by local body height in each direction. Stationary work beats, travel speed, calendar and budgets remain unchanged. For the separate legacy freight cell, a ~25 px rear wheel at 1.3 gives a cycle distance of ~1.60 adult heights. See [1080p measurements and fixtures](../../reference/10F.5A/README.md).

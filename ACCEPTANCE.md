@@ -50,3 +50,7 @@ Artistic quality is partly subjective and cannot be guaranteed by numerical scor
 
 ## 10F.4 performance and reliability (engineering complete; owner acceptance pending)
 Cloud-shadow fill bounded (measured 2–7 ms/frame software gain, pixel-identical); persistence tests added (`persistence.test.mjs`); service-worker `data-revision` race fixed in `browser_test.py` (waits for activation; one further unexplained failure in 7 runs remains undiagnosed); Tapestry weather fixture updated for lit, borderless scene; historical endurance (5 simulated years × 3 seeds) clean. Test categories and commands, results and limits: `PERFORMANCE.md`. Not done/deferred: wall-clock browser memory session, multi-day stability, TV hardware measurement. Next: 10F.5 (MISSING_ART.md preserved).
+
+## 10F.5A • Human scale and perspective
+
+VIS-001 and VIS-002 corrected pending owner visual acceptance. Compare [paired captures](reference/10F.5A/README.md) at normal TV viewing distance and inspect a live charge, horse and herald, gallery headroom, castle promenade, bridge feet, tools and migration. Check that the path behind the Homestead gate still recedes, the mill hand grows toward the foreground and the causeway remains distant. The automated checks establish geometry, cadence and behavior only.
