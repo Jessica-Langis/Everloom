@@ -50,3 +50,12 @@ test('the child plays in the square and the day has a quiet middle of the night'
   assert.ok(c.some(x=>x.activity==='play')&&c.some(x=>x.activity==='walk'))
   for(const x of c)assert.ok(x.h<5)
 })
+
+test('mill hand follows the wheel: works while it turns, absent when the mill stops',()=>{
+  const run1=(l,era='prosperity')=>run('mill-hand','coast',era,l,{days:6,step:3})
+  const busy=run1(life('prosperity',{mill:1}))
+  assert.ok(busy.length>0)
+  for(const x of busy){assert.equal(x.animation,'millCarry');assert.ok(x.h>=7)}
+  assert.equal(run1(life('prosperity',{mill:0})).length,0)
+  assert.equal(run1(life('abandonment',{residents:0,mill:0}),'abandonment').length,0)
+})

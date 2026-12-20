@@ -21,7 +21,13 @@ export const village=Object.freeze([
   // A child comes out to play in the square after the lessons of the morning.
   {id:'child-b',district:'kingdom',variant:'child',occupation:'child',speed:4,
     path:[[150,224,4.5],[121,224,4.5]],stays:[{at:1,secs:90,animation:'play',rate:1.6,activity:'play'}],
-    start:[11,15],threshold:.45,maxStress:.3,left:true}
+    start:[11,15],threshold:.45,maxStress:.3,left:true},
+  // Mill worker at the shore mill: carries a sack of flour out along the mill path
+  // while the wheel turns (life.mill), mornings only. No smith: the only smith art
+  // has a fixed forge baked in (10E).
+  {id:'mill-hand',district:'coast',variant:'millCarry',occupation:'miller',speed:2.2,strides:1.25,
+    path:[[239,250,7],[213,266,8],[201,281,9],[232,299,10],[282,318,11]],oneway:true,left:false,
+    start:[7.5,11],threshold:.3,gain:1.6,maxStress:.4,share:(life)=>life?life.mill*life.residents:0}
 ])
 export function everyday(entry,s,hour,stress,life,policy){
   const spec=village.find(q=>q.id===entry.p.id)
