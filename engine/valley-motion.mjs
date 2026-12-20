@@ -2,28 +2,64 @@ import {shoreWheel} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
 import {civilization} from './population.mjs'
+import {ownerOf} from './settlements.mjs'
 import {windowLit,litShare} from './hearth.mjs'
 import {mistBrush,crownAtlas} from './canopy.mjs'
 // Coordinates in the uncropped painting. Use small masks to move only
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
+// Use the owner's building, even where the view belongs to another district.
+// Each primary opening retains its threshold across the three projections.
+// Unsurveyed neighbours use their settlement alone.
+function valleyOccupied(s,id){
+  const b=s.buildings?.[id]
+  return !b?.remnant&&b?.occupied!==false
+}
+export function valleyActivity(s,id){
+  if(!valleyOccupied(s,id))return 0
+  const parts=s.buildings?.[id]?.components
+  const health=id==='valley.mill'?parts?.wheel?.condition:
+    Math.min(parts?.shaft?.condition??1,parts?.sails?.condition??1)
+  return (s.life?.kingdom?.mill??1)*Math.max(0,Math.min(1,((health??1)-.2)/.35))
+}
+export function valleyWindow(s,[,,id,threshold]){
+  if(!id)return windowLit(s,'village',threshold)
+  return valleyOccupied(s,id)?windowLit(s,ownerOf(id),threshold):0
+}
 const valleyDetails={
   panorama:{
     leaves:[[327,277,15],[345,255,16],[365,267,17],[392,275,13],
       [480,283,16],[503,264,18],[528,251,16],[553,272,18],[571,283,13],[745,74,14],[1216,347,16]],
     sky:[268,59,180,26],
-    windows:[[1028,117],[1044,106],[1053,96],[1065,119],[1079,122],[847,199],[865,201],[891,198],[917,193],[883,250],[905,254],[1004,194],[1061,199]],
+    windows:[
+      [1028,117,'keep.turret',1],[1044,106,'keep.turret',2],[1053,96,'keep.tower',11],
+      [1065,119,'keep.curtain',21],[1079,122,'keep.curtain',22],[847,199,'village.two',51],
+      [865,201,'village.two',52],[891,198,'village.one',41],[917,193,null,98],
+      [883,250,'village.bank',61],[905,254,'village.bank',62],[1004,194,null,101],
+      [1061,199,'lists.gallery',81]],
     reflections:[[961,228,12],[1039,281,16],[1094,307,19]]
   },
   kingdom:{
     leaves:[[718,313,12,9],[382,245,15,11]],
     sky:[450,43,61,18],
-    windows:[[92,214],[127,214],[147,219],[158,182],[186,211],[214,216],[579,114],[591,92],[609,95],[633,107],[652,74],[663,58],[674,54],[690,92],[728,102],[710,211],[710,237]],
+    windows:[
+      [92,214,'village.one',41],[127,214,'village.two',51],[147,219,null,92],
+      [158,182,null,93],[186,211,null,94],[214,216,null,95],
+      [579,114,'keep.turret',1],[591,92,'keep.turret',2],[609,95,'keep.curtain',21],
+      [633,107,'keep.curtain',22],[652,74,'keep.tower',13],[663,58,'keep.tower',11],
+      [674,54,'keep.tower',12],[690,92,'keep.curtain',23],[728,102,'keep.curtain',24],
+      [710.5,208,'valley.mill',71],[710.5,189,'valley.mill',72]],
     reflections:[[190,281,8],[470,315,17],[508,324,24],[549,310,12],[663,349,12]],
   },
   tournament:{
     leaves:[[427,195,21,12],[672,143,12,16],[751,121,14,12],[155,67,18,13]],
     sky:[506,32,66,21],
-    windows:[[156,216],[174,212],[187,221],[240,210],[514,101],[526,100],[548,112],[584,101],[603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]],
+    windows:[
+      [151.5,215,'valley.mill',71],[168.5,206,'valley.mill',72],[184.5,208,'village.one',41],
+      [240,210,null,94],[514,101,'keep.curtain',21],[526,100,'keep.curtain',22],
+      [548,112,'keep.curtain',23],[584,101,'keep.turret',1],[603,87,'keep.turret',2],
+      [616,64,'keep.turret',3],[624,57,'keep.tower',12],[637,45,'keep.tower',11],
+      [652,66,'keep.tower',13],[667,86,'keep.curtain',24],[679,62,'keep.curtain',25],
+      [693,88,'keep.curtain',26],[707,110,'keep.gate',31]],
     reflections:[[166,246,5],[255,226,3]],
     cloth:[[572,102,4,24],
       [84,257,6,30],[106,256,5,31],[127,260,9,9],[359,252,12,6],[543,259,10,12],[579,255,8,11],[629,266,6,13]]
@@ -91,11 +127,11 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   }
   hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
   valleyTiles(c,image,place,t,front,width,folds,offset,span)
-  if(place==='panorama' && offset+span>1288)turnSails(c,image,t,front)
+  if(place==='panorama' && offset+span>1288 && valleyActivity(s,'valley.windmill')>0)turnSails(c,image,t,front)
   // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
   // the shore's; the valley mill belongs to the village.
   const angle=t*.24+.28*Math.sin(t*.13)+.28*s.damp
-  const village=s.life?.kingdom.mill??1
+  const village=valleyActivity(s,'valley.mill')
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
@@ -131,11 +167,11 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
 }
 
 // Native chimney mouths, rise in painting pixels, shared hearth key.
-// The Fold and abandoned yard deliberately have no domestic fire sites.
+// The Fold has its own hearth renderer.
 export const hearths={
   panorama:[[1416,280,68,1],[1355,297,31,2],[1496,402,46,3]],
   kingdom:[[194,388,37,1],[213,395,28,2],[1563,314,45,3]],
-  tournament:[[417,389,62,1],[233,384,46,2],[376,387,26,3]]
+  tournament:[[417,389,62,1],[233,384,46,2],[305,408,26,3]]
 }
 
 // Feather small samples along the old trails. Each donor follows the same
@@ -191,14 +227,16 @@ export function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
   for(const {x,y,w,tile} of smokeCover(image,place)){
     if(x+w>=left && x<=right)c.drawImage(tile,x,y)
   }
-  if(civilization(place,s.eras?.[place])?.occupied){
+  if(civilization('kingdom',s.eras?.kingdom??s.eras?.[place])?.occupied){
     const weather=s.environment?.valley??s
     const wind=weather.wind??front.strength
     const wet=Math.min(1,(weather.rain??0)+(weather.snow??0)*.5)
     const t=s.seconds
-    const smoke=s.life?.[place==='tournament'?'kingdom':place]?.smoke??1
+    const smoke=s.life?.kingdom?.smoke??s.life?.[place]?.smoke??1
     for(const [x,y,height,key] of hearths[place]){
       if(x+height*2.4<left || x-height*.55>right)continue
+      const id=key===1?'village.one':key===2?'village.two':place==='panorama'?'village.bank':'valley.mill'
+      if(!valleyOccupied(s,id))continue
       // Each hearth goes cold at its own threshold as the household count falls.
       const lit=Math.min(1,Math.max(0,(smoke-[.2,.5,.8][key-1]*.9)*5))
       if(!lit)continue
@@ -226,9 +264,9 @@ export function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
 }
 
 const lampPools={
-  panorama:[[1020,144,4],[1112,199,3],[1157,198,3]],
-  kingdom:[[364,219,5],[435,213,4],[543,208,5],[120,223,6]],
-  tournament:[[604,132,8],[696,114,9],[465,258,6]]
+  panorama:[[1020,144,4,'keep.curtain'],[1112,199,3,'lists.approach'],[1157,198,3,'lists.gallery']],
+  kingdom:[[364,219,5,'lists.approach'],[435,213,4,'lists.gallery'],[543,208,5,'lists.gallery'],[120,223,6,'village.two']],
+  tournament:[[604,132,8,'keep.curtain'],[696,114,9,'keep.gate'],[465,258,6,'lists.gallery']]
 }
 export function valleyLights(c,art,place,s){
   if(!s.sky?.shade)return
@@ -237,12 +275,9 @@ export function valleyLights(c,art,place,s){
   const size=place==='panorama'?.67:place==='kingdom'?1:1.3
   c.save()
   c.globalCompositeOperation='lighter'
-  const ownerOf=(x,i)=>place==='kingdom'?(x>=560&&!(x>700&&x<720)?'keep':'village'):place==='tournament'?(x>=300?'keep':'village'):'village'
-  let wi=0
-  const mainOwner=place==='tournament'?'keep':'village'
   const glowAll=Math.max(litShare(s,'village'),litShare(s,'keep'))
-  for(const [x,y] of windows){
-    const lit=windowLit(s,ownerOf(x),wi++)
+  for(const opening of windows){
+    const [x,y]=opening,lit=valleyWindow(s,opening)
     if(!(lit>.01))continue
     const flicker=.82+.07*Math.sin(t*.47+y)+.035*Math.sin(5.2*t+x)+.02*Math.cos(8.7*t+y)
     const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker*lit
@@ -256,8 +291,9 @@ export function valleyLights(c,art,place,s){
         k*glowAll*(.29+.16*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
     }
   }
-  for(const [x,y,r] of lampPools[place]){
-    const flame=k*litShare(s,mainOwner)*(.76+(.09+.06*s.wind)*Math.sin(5*t+x+.4*Math.sin(t*1.3+y))+.06*Math.sin(12*t+y))
+  for(const [x,y,r,id] of lampPools[place]){
+    if(!valleyOccupied(s,id))continue
+    const flame=k*litShare(s,ownerOf(id))*(.76+(.09+.06*s.wind)*Math.sin(5*t+x+.4*Math.sin(t*1.3+y))+.06*Math.sin(12*t+y))
     valleyGlow(c,x,y,r,r*.79,'#fa7826',flame*.47)
     valleyGlow(c,x,y,r*.14,r*.27,'#ffca69',flame)
     valleyGlow(c,x,y+r*.72,r*.86,r*.18,'#ffad4f',flame*.24)

@@ -125,7 +125,8 @@ export function composeTrip(canvas,draw,destinations=views){
       ctx.scale(1+drift,1+drift)
     }else if(aligned){
       const [x,y]=b.water?.entry??a.anchor,[nx,ny]=b.anchor
-      const move=1-(1-blend)**2.6
+      // Register the keep before the two different roof profiles overlap.
+      const move=1-(1-blend)**(a.landmark==='keep'?4:2.6)
       const scale=1+(b.scale/a.scale-1)*move
       ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
       ctx.scale(scale,scale)

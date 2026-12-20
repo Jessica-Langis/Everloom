@@ -83,6 +83,9 @@ export function paintHistory(c,atlas,view,s,left=0,span=800){
     const watch=s.life?.tournament
     if(kind==='gate'&&(watch?.closed||watch?.era==='unrest'&&watch.unrest>.6))state='closed'
     if(state==='original')continue
+    // Sound arch stones are already painted. No rectangular replacement
+    // across the banner, joints or water after the work order clears.
+    if((id==='valley.crossing'||id==='village.crossing')&&state==='restored')continue
     const key=material(kind,state)
     if(!key)continue
     const alpha=state==='weathered'?.18+1.6*(.8-component.condition):
@@ -128,14 +131,14 @@ place('fold.mill','roof','roof',{panorama:[374,347,20,16,-14,2],coast:[413,364,4
 place('fold.mill','masonry','wall',{panorama:[357,369,17,11],coast:[384,405,37,14]})
 place('valley.mill','roof','roof',{kingdom:[1498,350,54,44,43,8],tournament:[308,414,32,22,-21]})
 place('valley.mill','masonry','wall',{kingdom:[1439,425,32,32],tournament:[282,441,16,25]})
-place('valley.mill','chimney','flue',{kingdom:[1556,330,23,32],tournament:[373,391,6,17]})
-place('valley.mill','windows','pane',{kingdom:[1474,382,22,25],tournament:[307,441,7,11]})
+place('valley.mill','chimney','flue',{kingdom:[1556,330,23,32],tournament:[304,409,4,8]})
+place('valley.mill','windows','pane',{kingdom:[1474,382,22,25],tournament:[314,442,5,8]})
 place('valley.mill','door','entry',{tournament:[299,462,10,14]})
 place('valley.windmill','masonry','fort',{panorama:[2105,226,18,8]})
 place('fold.crossing','parapet','wall',{panorama:[327,383,34,4],coast:[344,440,62,9,0,12]})
 place('fold.crossing','arch','fort',{panorama:[364,394,12,7],coast:[298,451,32,10,0,-7]})
-place('valley.crossing','parapet','wall',{panorama:[1645,390,31,5],kingdom:[1079,508,62,9]})
-place('valley.crossing','arch','fort',{panorama:[1670,399,15,7],kingdom:[1080,521,42,11,0,8]})
+place('valley.crossing','parapet','wall',{panorama:[1645,390,31,5],kingdom:[1084,516,42,6,0,-2]})
+place('valley.crossing','arch','fort',{panorama:[1670,399,13,5,0,5],kingdom:[1091,534,34,8,0,-5]})
 place('village.crossing','parapet','wall',{panorama:[1520,325,39,5],tournament:[525,436,55,5]})
 place('village.crossing','arch','fort',{panorama:[1512,335,13,8],tournament:[519,444,21,13]})
 place('fold.lane','surface','road',{panorama:[424,435,11,21,-15],coast:[467,519,18,48,-35]})
