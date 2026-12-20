@@ -395,3 +395,9 @@ Owner conditions on 10G.2 (accepted: 6 real hours per world day, 28-day seasons,
 - Restoration overlays are unchanged: the registered cells (roofRestored, flueRestored, rehung, beam) already follow the structural registry and condition system.
 - Missing/rejected artwork: "Six Stages of a Medieval Cottage" is a soft 3D render with a different roof pitch, chimney and porch; rejected, not committed. The baked ivy and roof holes of the base Homestead plate cannot be removed without a repainted base plate, so fresh established Homesteads still show the painted ruin; occupancy is conveyed by light and smoke. A repainted "established" plate is the missing asset.
 - Visual check (1280x720): prosperous day, occupied night (warm windows, wisp of smoke), abandonment night (dark, no smoke). Coast and panorama window/chimney anchors are estimated (the gable slit is barely visible there); owner visual review requested.
+
+## 10F.5A.1 • Restore Prosperity
+
+The owner approved one permanent public civilization action under Settings. Confirmation restores all four settlements together at the current instant. No public era picker, era lock or history display. A viewer intervention uses the existing bounded internal chronicle. It bypasses natural transition accounting so it cannot claim a repelled raid, founding or new generation. The established population and maintenance policy, ordinary calendar, weather gates and seeded progression still govern activity.
+
+The action requires a valid current save and a verified rollback point. Keep the latest pre-intervention snapshot in the existing IndexedDB history store under `preprosperity` until the next successful restoration. Keep the usual rolling backup and protected migration copies. Use one read/write transaction for backup, validation and replacement. No save version change.

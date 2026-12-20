@@ -54,3 +54,9 @@ Cloud-shadow fill bounded (measured 2–7 ms/frame software gain, pixel-identica
 ## 10F.5A • Human scale and perspective
 
 VIS-001 and VIS-002 corrected pending owner visual acceptance. Compare [paired captures](reference/10F.5A/README.md) at normal TV viewing distance and inspect a live charge, horse and herald, gallery headroom, castle promenade, bridge feet, tools and migration. Check that the path behind the Homestead gate still recedes, the mill hand grows toward the foreground and the causeway remains distant. The automated checks establish geometry, cadence and behavior only.
+
+## 10F.5A.1 • Restore Prosperity
+
+In Settings beside Save a copy, open Restore Prosperity. Check Cancel, Escape and keyboard confirmation. After confirmation, check the same view, speed and sound, normal weather and time, occupied homes and maintained infrastructure across the realm. Lamps, festivals and guards remain subject to their usual schedules. No forced celebration. Permanent remnants remain. Save and reopen. The ordinary simulation can decline again.
+
+Automated coverage includes all nine eras, continuity, repairs, stale deadlines, repeated intervention, later decline and isolated Chromium failure injection, rollback, recovery and reload. The existing startup timing budget was missed on both baseline and branch. See HANDOFF. Owner TV review remains open. The Homestead painting still includes damage.
