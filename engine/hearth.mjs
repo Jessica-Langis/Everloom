@@ -11,7 +11,7 @@ const hSmooth=x=>{x=hClamp(x);return x*x*(3-2*x)}
 // (homestead face = 800x450 logical, coast native 1672x941, panorama 724-high master).
 export const hearthAnchors={
   homestead:{scale:1,chimney:[568,36,34],windows:[[344.5,202,12,15],[575,203,8,15]]},
-  coast:{scale:1,chimney:[1189,466,60],windows:[[1206,528,2.4,3.6]]},
+  coast:{scale:1,chimney:[1201,461,105],windows:[[1206,528,2.4,3.6]]},
   panorama:{scale:1,chimney:[725,461,22],windows:[]}
 }
 
@@ -94,4 +94,17 @@ export function paintChimney(c,plume,view,s,state=hearthState(s)){
     c.drawImage(plume,x+dx-size*.49,y-rise-size*.79,size,size)
   }
   c.restore()
+}
+
+// 10F.1. Share of a settlement's lit windows and lamps. Occupied buildings glow;
+// declining ones go dark one window at a time (stable order) and come back in
+// the same order on resettlement. Owner is a settlement unit id.
+export function litShare(s,owner){
+  const u=s?.settlements?.[owner]
+  if(!u)return 1
+  return hSmooth((u.occupancy-.1)*3.2)
+}
+export const windowLit=(s,owner,i)=>{
+  const share=litShare(s,owner)
+  return share>=1?1:hSmooth((share-skyHash(((s.seed|0)^0x5eed)+i*31,7)*.9)*6)
 }

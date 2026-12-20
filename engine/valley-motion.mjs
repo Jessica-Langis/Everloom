@@ -1,6 +1,7 @@
 import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
 import {civilization} from './population.mjs'
+import {windowLit,litShare} from './hearth.mjs'
 import {mistBrush,crownAtlas} from './canopy.mjs'
 // Coordinates in the uncropped painting. Use small masks to move only
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
@@ -235,9 +236,15 @@ export function valleyLights(c,art,place,s){
   const size=place==='panorama'?.67:place==='kingdom'?1:1.3
   c.save()
   c.globalCompositeOperation='lighter'
+  const ownerOf=(x,i)=>place==='kingdom'?(x>=560&&!(x>700&&x<720)?'keep':'village'):place==='tournament'?(x>=300?'keep':'village'):'village'
+  let wi=0
+  const mainOwner=place==='tournament'?'keep':'village'
+  const glowAll=Math.max(litShare(s,'village'),litShare(s,'keep'))
   for(const [x,y] of windows){
+    const lit=windowLit(s,ownerOf(x),wi++)
+    if(!(lit>.01))continue
     const flicker=.82+.07*Math.sin(t*.47+y)+.035*Math.sin(5.2*t+x)+.02*Math.cos(8.7*t+y)
-    const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker
+    const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker*lit
     valleyGlow(c,x,y,8*size,10*size,'#ff7922',a*.51)
     valleyGlow(c,x,y,1.55*size,2.6*size,'#ffbc50',a)
   }
@@ -245,24 +252,24 @@ export function valleyLights(c,art,place,s){
     for(let j=0;j<12;j++){
       const u=j/12,phase=t*1.7+x+j*4
       valleyGlow(c,x+(1.3+s.wind*1.7)*Math.sin(phase)+u*2*Math.sin(t*.9+y),y+u*h,2+u*5,.68,'#ffae52',
-        k*(.29+.16*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
+        k*glowAll*(.29+.16*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
     }
   }
   for(const [x,y,r] of lampPools[place]){
-    const flame=k*(.76+(.09+.06*s.wind)*Math.sin(5*t+x+.4*Math.sin(t*1.3+y))+.06*Math.sin(12*t+y))
+    const flame=k*litShare(s,mainOwner)*(.76+(.09+.06*s.wind)*Math.sin(5*t+x+.4*Math.sin(t*1.3+y))+.06*Math.sin(12*t+y))
     valleyGlow(c,x,y,r,r*.79,'#fa7826',flame*.47)
     valleyGlow(c,x,y,r*.14,r*.27,'#ffca69',flame)
     valleyGlow(c,x,y+r*.72,r*.86,r*.18,'#ffad4f',flame*.24)
   }
   if(place==='tournament'){
     for(const [x,y,w] of [[95,274,44],[369,262,38],[540,272,30],[637,277,20]]){
-      valleyGlow(c,x,y,w,19,'#fa671c',k*.57)
-      valleyGlow(c,x,y+18,w*1.4,6,'#ffb153',k*.21)
+      valleyGlow(c,x,y,w,19,'#fa671c',k*.57*litShare(s,'keep'))
+      valleyGlow(c,x,y+18,w*1.4,6,'#ffb153',k*.21*litShare(s,'keep'))
     }
     for(const [pin,y,torch] of [[75,254,0],[112,255,0],[344,254,0],[546,258,0],[657,266,0],[735,232,1],[268,336,1]]){
       const sway=(.28+.85*s.wind)*Math.sin(t*1.96+pin*.025+.35*Math.sin(t*.8))
       const x=pin+(torch?0:sway)
-      const glow=k*(1-.18*s.rain)*(.84+.1*Math.sin(6*t+x)+.055*Math.sin(11*t+y))
+      const glow=k*litShare(s,'keep')*(1-.18*s.rain)*(.84+.1*Math.sin(6*t+x)+.055*Math.sin(11*t+y))
       const phase=t*8+x,frame=Math.floor(phase)%8,mix=phase%1
       c.globalCompositeOperation='source-over'
       for(let i=0;i<2;i++){

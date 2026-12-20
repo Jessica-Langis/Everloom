@@ -44,3 +44,16 @@ test('smoke grows with cold, falls with decline, and is physical-time driven',()
   // pure function of scene: same inputs, same state; no hidden accumulation
   assert.deepEqual(hearthState(cold),hearthState(cold))
 })
+
+import {litShare,windowLit} from './hearth.mjs'
+test('valley lights follow settlement occupancy and thin one window at a time',()=>{
+  const s=scene(3*D,0)
+  assert.equal(litShare(s,'village'),1)
+  const sample=occ=>Array.from({length:17},(_,i)=>windowLit({...s,settlements:{village:{occupancy:occ}}},'village',i))
+  assert.ok(sample(0).every(x=>x===0),'abandoned: dark')
+  const some=sample(.3),more=sample(.5)
+  assert.ok(some.filter(x=>x>.01).length>0&&some.filter(x=>x>.01).length<17,'partial occupancy lights some')
+  assert.ok(more.filter(x=>x>.01).length>=some.filter(x=>x>.01).length,'return restores in the same order')
+  for(let i=0;i<17;i++)if(some[i]>.01)assert.ok(more[i]>.01)
+  assert.ok(sample(1).every(x=>x===1))
+})
