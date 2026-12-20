@@ -2,7 +2,7 @@
 
 n## Assignment 10 after preparation
 
-See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C left gardens, wells, extra foundations and non-Kingdom fields unplaced for lack of surveyed sites (see the 10C ledger). 10D.1 and 10D.2 are done; 10D.3 follows the approved definitions in 10_PROGRESS.md. 10D.1 leftovers: owner review of wall patrol scale, night watch, mounted sentries (mountedStand cells unused), runner and archer cells unused. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
+See [10A coverage and exclusions](art/evolution/README.md). 10B needs landmark-specific alignment and background masks, especially clean bridge decks and mill wheels. 10C left gardens, wells, extra foundations and non-Kingdom fields unplaced for lack of surveyed sites (see the 10C ledger). 10D.1 to 10D.3 are done; 10E follows the approved definitions in 10_PROGRESS.md. 10D.1 leftovers: owner review of wall patrol scale, night watch, mounted sentries (mountedStand cells unused), runner and archer cells unused. 10E needs scheduled job anchors. 10F needs target-scale review and profiling. Verify the oversized Merchant pair if smaller transfers become available.
 
 ## Uploaded source archives for future assignments (received during 10D.2)
 
@@ -292,3 +292,7 @@ Reported by the owner during 10D.2. Not fixed in 10D.
 * **VIS-002** Castle Grounds: the walking character appears too small relative to the surrounding environment.
 
 10F audit: check human, horse, mounted rider and transport proportions across every inhabited view (Panorama, Kingdom, Tournament, Coast, Homestead), accounting for perspective, depth and ground anchors. Start from the people `a.h` heights in `engine/population.mjs` routes and the `k` scale in `art/people/guard-cells.mjs` and `migrant-cells.mjs`. 10D.1 and 10D.2 reuse the existing route heights; the 10D.1 wall and gate figures are about 5 units tall and the 10D.2 causeway figures about 4.5, so both are candidates.
+
+## 10D.3 leftovers
+
+VIS-001 corrected for mounted, wagon and pack proportions (owner to confirm on TV). VIS-002 only partly supported: see HANDOFF; owner to point at the exact figure if still too small. 10F: audit every inhabited view for height against doors, arches and benches; stand spectators; larger castle ledge figures; blacksmith art without baked-in forge; stable and livestock handlers; indoor-absence cues (door opening) for routines.
