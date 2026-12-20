@@ -38,8 +38,8 @@ Supersedes the old Assignment 10F/10G ordering. Proposed by 10G.0; owner approve
 | | 10G.3 | Historical event scheduling and Director coordination (includes `core.test.mjs` Sanctuary triage, decline without war) |
 | | 10G.4 | Homestead synchronization, restoration, window lighting and smoke (HIST-001) |
 | | 10G.5 | Interface simplification (borders, public controls, chronicle/preview to developer only) |
-| II Visual completion | 10F.1 scale/perspective (VIS-001/002) · 10F.2 Golden Age benchmark · 10F.3 era differentiation · 10F.4 deterioration, reclamation, reconstruction · 10F.5 purposeful inhabitants (10D/10E leftovers) · 10F.6 environmental motion, underwater · 10F.7 camera and Director refinement · 10F.8 performance and extended-session reliability | |
-| III World depth | 11A natural disasters · 11B disaster-driven decline and recovery · 11C community events · 11D agricultural and seasonal productivity · 11E generational architectural advancement · 11F historical variation | |
-| IV Expansion | 12 territorial expansion · 13 interregional trade and travel · 14 additional civilizations · 15 distinct cultural and architectural identities | |
+| II Visual completion | 10F.1 scale/perspective (done) · 10F.2 civilization lifecycle and purposeful activity (done) · 10F.3 era differentiation (done) · **10F.3B environmental immersion and cinematography** · **10F.4 performance and reliability** · **10F.5 consolidated artwork integration, visual corrections and owner acceptance** | Owner roadmap of 10F.3B supersedes the earlier 10F.2-10F.8 labels in this table and in BACKLOG mappings |
+| III Natural disasters and deeper historical variation | Phase 11: 11A natural disasters · 11B disaster-driven decline and recovery · 11C community events · 11D agricultural and seasonal productivity · 11E generational architecture · 11F historical variation | |
+| IV Territorial expansion | Phase 12 territorial expansion; interregional trade, additional civilizations and distinct cultural identities follow it | |
 
 Dependencies: 10G.1 → 10G.2 → 10G.3 → 10G.4 → 10G.5; Phase II after Phase I; 11A–B after 10G.3. Backlog mapping: [BACKLOG.md](BACKLOG.md#vision-20-backlog-mapping).

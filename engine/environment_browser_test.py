@@ -42,7 +42,10 @@ window.verifySite=i=>{
     if(!ctx.imageSmoothingEnabled || ctx.globalAlpha!==1 || Math.abs(ctx.getTransform().a-3.2)>.001)throw Error('air state')
     return shot()
   }
-  const start=[883084,253834,1499898,875521][i]
+  // Pinned to morning daylight under the unified 21,600 s world day (light above .55,
+  // visible vapour, no rain). The earlier values dated from the 14,400 s day and
+  // now fall at night, where beams and shade correctly vanish.
+  const start=[885084,259334,1532898,885021][i]
   const lit=air(start),shaded=air(start+10)
   let changed=0
   for(let p=0;p<lit.length;p++){
