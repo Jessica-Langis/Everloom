@@ -175,16 +175,19 @@ function work({p,path,salt},s,hour,season,market){
     phase:pose,destination:path[0],opacity:ease(Math.min(t,duration-t)/3)}
 }
 
-function journey({p,path,salt},s,hour){
+function journey({p,path,salt},s,hour,event){
   if(p.routine==='trade'){
     // One booking per crossing, including the approaches. The same booking
     // is visible through either panorama crop.
     const slot=Math.floor(s.seconds/121),t=s.seconds%121
     const roll=skyHash(s.seed,slot+341)
-    if(p.id!==(roll<.18?'courier':roll<.62?'freight':'packtrain'))return
+    if(p.id!==(roll<.18?'courier':roll<(event?.market?.72:.62)?'freight':'packtrain'))return
     const d=t*p.speed,length=path.at(-1).length
     if(d>=length)return
-    const left=skyHash(s.seed,slot+761)<.5
+    // 10F.2E. On market days merchants arrive from the coast side (east, toward
+    // the village) in the morning and leave in the afternoon; other days are mixed.
+    const market=event?.market?(hour<12?.12:.88):.5
+    const left=skyHash(s.seed,slot+761)<market
     return {...along(path,left?length-d:d),left,activity:'travel',animation:p.variant,
       phase:t*(p.id==='courier'?5:3),destination:left?path[0]:path.at(-1),
       opacity:ease(Math.min(d,length-d)/11)}
@@ -390,7 +393,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
     const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,hour,stress,garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,hour,stress,garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
-      p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour)
+      p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
     if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure*keep
     a.person=p

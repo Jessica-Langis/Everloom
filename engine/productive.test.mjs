@@ -41,3 +41,20 @@ test('protected natural places never show people',()=>{
     for(let t=0;t<21600;t+=600)assert.deepEqual(inhabitants(v,{...base,seconds:t}),[],id)
   }
 })
+
+import {calendar} from './population.mjs'
+test('merchants arrive on market mornings, trade at the stall and leave in the afternoon (10F.2E)',()=>{
+  const s0={...base,plants:[{phase:.3}]}
+  const day=d=>{for(let t=d*21600;t<(d+1)*21600;t+=300)if(calendar({...s0,seconds:t},.3).market)return true;return false}
+  let marketDay=-1,plain=-1
+  for(let d=0;d<12;d++){if(day(d)&&marketDay<0)marketDay=d;if(!day(d)&&plain<0)plain=d}
+  assert.ok(marketDay>=0&&plain>=0)
+  const v=views.find(x=>x.id==='overview')
+  const dirs=d=>{const out={am:{l:0,r:0},pm:{l:0,r:0}}
+    for(let t=d*21600;t<(d+1)*21600;t+=7){const h=hourOfDay(t);if(h<6||h>18)continue
+      for(const a of inhabitants(v,{...s0,seconds:t}))if(a.person.routine==='trade'&&a.activity==='travel')out[h<12?'am':'pm'][a.left?'l':'r']++}
+    return out}
+  const m=dirs(marketDay)
+  assert.ok(m.am.r>m.am.l,'arrivals in the morning '+JSON.stringify(m))
+  assert.ok(m.pm.l>m.pm.r,'departures in the afternoon '+JSON.stringify(m))
+})
