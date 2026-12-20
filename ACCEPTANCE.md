@@ -47,3 +47,6 @@ Artistic quality is partly subjective and cannot be guaranteed by numerical scor
 10F.3 status: implemented and tested; visual acceptance pending owner review. Banners, breach faces and second-generation architecture are not done (MISSING_ART 20-22).
 
 10F.3B status: implemented and tested; visual acceptance pending owner review of motion (clouds, spray, undersurface) and the night watch. Not complete: foreground foliage, seaweed occlusion by baked kelp, lantern guards, recorded motion clips.
+
+## 10F.4 performance and reliability (engineering complete; owner acceptance pending)
+Cloud-shadow fill bounded (measured 2–7 ms/frame software gain, pixel-identical); persistence tests added (`persistence.test.mjs`); service-worker `data-revision` race fixed in `browser_test.py` (waits for activation; one further unexplained failure in 7 runs remains undiagnosed); Tapestry weather fixture updated for lit, borderless scene; historical endurance (5 simulated years × 3 seeds) clean. Test categories and commands, results and limits: `PERFORMANCE.md`. Not done/deferred: wall-clock browser memory session, multi-day stability, TV hardware measurement. Next: 10F.5 (MISSING_ART.md preserved).
