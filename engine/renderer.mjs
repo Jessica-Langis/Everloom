@@ -7,6 +7,7 @@ import {aquaticPainter,surfacePassage} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
 import {paintNight,driftingClouds} from './moonlight.mjs'
+import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
 import {groundPainter} from './ground.mjs'
 import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
@@ -244,5 +245,18 @@ export function renderer(canvas,art) {
       precipitation(ctx,depth,{...scene,rain:(scene.environment?.sites[1].rain??scene.rain)*mix,damp:scene.damp*mix})
     }
     paintNight(ctx,depth,scene)
+    // 10G.4. The Homestead hearth follows the shared Fold occupancy in each
+    // view that shows the cottage. Light is added after night grading.
+    if((depth===1||depth===2) && !scene.coastLayer && !scene.isolate && !scene.tapestryLayer){
+      const state=hearthState(scene),view=depth===1?'coast':'homestead'
+      if(state.smoke>.01||state.lit>.01){
+        ctx.save()
+        if(depth===1)ctx.setTransform(canvas.width/1672,0,0,canvas.height/941,0,0)
+        else ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+        paintChimney(ctx,art.plume,view,scene,state)
+        paintWindows(ctx,view,scene,state)
+        ctx.restore()
+      }
+    }
   }
 }

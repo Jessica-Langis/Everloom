@@ -387,3 +387,11 @@ Owner conditions on 10G.2 (accepted: 6 real hours per world day, 28-day seasons,
 - Windows are real-second attention windows, so events stay observable at 1×–32× without a second historical rate. No captions or chronicle.
 - Sunken Sanctuary: reachable (about 575 s automatically; manual previous/next cycles all 10 views). The failing core fixture froze `seconds`, which froze Director scoring; fixture corrected, not the navigation.
 - Limitation: no fair/tournament event is derived from the calendar; tournaments are covered through view activity.
+
+## 10G.4 — Homestead presentation and occupancy
+
+- `engine/hearth.mjs`: pure `hearthState(scene)` from the shared Fold life (`life.homestead` residents/smoke, `settlements.fold.occupancy`), world hour/day, season, rain. Window light: warm, additive, evening to a seeded per-day bedtime (some early nights, occasional pre-dawn), flickering, second window offset; nothing during abandonment, scaling with residents on return. Smoke: occupancy x daily activity (morning/evening chores) x cold (winter, night, rain), reusing the settlement plume image and valley wind model, physical-time driven; no new particle engine.
+- Drawn after night grading in Homestead and Coast (renderer) and Panorama (kingdom). Glows use `lighter`.
+- Restoration overlays are unchanged: the registered cells (roofRestored, flueRestored, rehung, beam) already follow the structural registry and condition system.
+- Missing/rejected artwork: "Six Stages of a Medieval Cottage" is a soft 3D render with a different roof pitch, chimney and porch; rejected, not committed. The baked ivy and roof holes of the base Homestead plate cannot be removed without a repainted base plate, so fresh established Homesteads still show the painted ruin; occupancy is conveyed by light and smoke. A repainted "established" plate is the missing asset.
+- Visual check (1280x720): prosperous day, occupied night (warm windows, wisp of smoke), abandonment night (dark, no smoke). Coast and panorama window/chimney anchors are estimated (the gable slit is barely visible there); owner visual review requested.

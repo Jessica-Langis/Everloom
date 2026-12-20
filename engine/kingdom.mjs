@@ -6,6 +6,7 @@ import {panoramaWater} from './panorama-water.mjs'
 import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
 import {paintHorses,blendPoses} from './horses.mjs'
 import {valleyMotion,valleyLights} from './valley-motion.mjs'
+import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
 import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
@@ -503,6 +504,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     paintNight(c,master?0:v,s,place,offset)
     c.translate(-offset,0)
     valleyLights(c,art,place,s)
+    if(place==='panorama'){const h=hearthState(s);paintChimney(c,art.plume,'panorama',s,h);paintWindows(c,'panorama',s,h)}
     c.restore()
 
   }
