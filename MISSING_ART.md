@@ -40,3 +40,13 @@ Legend: **M** missing artwork, **I** incompatible artwork, **U** functionality u
 | 20 | M | All views, abandonment and rediscovery: banners and pennants | Furled, tattered or absent cloth faces on keep and tournament fabric | Moving cloth tiles baked from the plate | The flag is painted into the plate and the cloth overlay animates it; there is no plate without it, so it flies in every era | M | No |
 | 21 | M | Fall: breach, scorch and broken-door faces for Kingdom and Panorama gates | See item 10 | `breach`, `brokenPane`, `roofGap` (drawn once a part is damaged) | Faces exist only where surveyed, so a fall reads mostly through weathering, lights and people | M | No |
 | 22 | M | Return and renaissance: a visibly different second generation | Alternate roofs, banners, gardens | `inherited`, `restored` overlays | Only overlays on existing faces exist (11E) | L | No |
+
+## Added by 10F.3B (environmental immersion and cinematography)
+
+| # | Type | Scene | Required | Considered | Why not | Pri | Blocks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 23 | M | Whole Tapestry clouds | A second, independent cloud layer plate (or separated cloud sprites) | The single painted strip, tiled | Banks are cut from the same strip at different speeds; true parallax with distinct formations needs separate artwork | L | No |
+| 24 | M | Large foreground trees, overhanging branches, shrubs near water, exposed coastal foliage | Isolated foliage layers with masks per crown, branch and shrub | Existing crown atlas (`canopy.mjs`) | Only the surveyed crowns are separable; branches and shrubs are painted into the plate, so they cannot move without distortion | M | No |
+| 25 | M | Sunken Sanctuary seaweed and wildlife | Per-plant occlusion masks and isolated seaweed layers for the painted kelp in the bed | Animated kelp sprites in `plants` | Sprites already draw after the fish (so the turtle passes behind them), but the kelp painted into the bed plate cannot occlude | M | No |
+| 26 | M | Night watch | Lantern-carrying guard and a guard variant lit by a brazier | Existing guard cells, graded by the night pass | None compatible; the existing guards are darkened to silhouettes | L | No |
+| 27 | M | Ancient Spring and Sanctuary entry | A dedicated waterline-crossing strip for the dive (rim, bubbles, meniscus) in addition to the existing passage | `surfacePassage` | Existing passage reused unchanged; no new art needed unless the owner wants a different crossing | L | No |

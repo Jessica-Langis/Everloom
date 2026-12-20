@@ -45,3 +45,5 @@ Artistic quality is partly subjective and cannot be guaranteed by numerical scor
 10F.2 status: implemented and tested; visual acceptance needs owner review of reference/10F.2 and live observation. Deferred items listed in MISSING_ART.md 9-19 are not marked complete.
 
 10F.3 status: implemented and tested; visual acceptance pending owner review. Banners, breach faces and second-generation architecture are not done (MISSING_ART 20-22).
+
+10F.3B status: implemented and tested; visual acceptance pending owner review of motion (clouds, spray, undersurface) and the night watch. Not complete: foreground foliage, seaweed occlusion by baked kelp, lantern guards, recorded motion clips.
