@@ -2,7 +2,7 @@
 
 [First pass](reference/10G.3C/homestead/START.md) · [Household board](reference/10G.3C/previews/round-one.jpg) · [Queue with every image and prompt](reference/10G.3C/QUEUE.md) · [Manifest](reference/10G.3C/manifest.json)
 
-Based on a4ea8be, independent of the 3B repaint. No runtime change, generation, merge or publication. The source and guide exports are for review. Start with the three paired actions in START. Do not order all 250 outputs before judging those pairs in motion.
+Based on a4ea8be, independent of the 3B repaint. The owner approved merging the preparation package alongside the landscape release. Sprite generation and runtime sprite replacement remain separate. The source and guide exports are for review. Start with the three paired actions in START. Do not order all 250 outputs before judging those pairs in motion.
 
 ## Census and boundaries
 

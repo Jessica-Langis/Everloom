@@ -1,10 +1,10 @@
 # Forgotten Homestead · acrylic review
 
-Owner decision pending. Compare [day](reference/10G.3B/day.jpg), [materials](reference/10G.3B/materials.jpg), [light and precipitation](reference/10G.3B/light-weather.jpg), [seasons](reference/10G.3B/seasons.jpg), [lifecycle](reference/10G.3B/lifecycle.jpg) and [motion](reference/10G.3B/motion.mp4). Original left, candidate right. Rows run day, sunset, night, rain, snow / spring through winter / maintained, deteriorated, abandoned, reconstruction, restored. [Native static composite](reference/10G.3B/candidate.png) and [matte](reference/10G.3B/matte.jpg).
+Owner approved the landscape for publication. Compare [day](reference/10G.3B/day.jpg), [materials](reference/10G.3B/materials.jpg), [light and precipitation](reference/10G.3B/light-weather.jpg), [seasons](reference/10G.3B/seasons.jpg), [lifecycle](reference/10G.3B/lifecycle.jpg) and [motion](reference/10G.3B/motion.mp4). Original left, candidate right. Rows run day, sunset, night, rain, snow / spring through winter / maintained, deteriorated, abandoned, reconstruction, restored. [Native static composite](reference/10G.3B/candidate.png) and [matte](reference/10G.3B/matte.jpg).
 
 ## Registration and reuse
 
-Based on a4ea8be. The uploaded sunset moves the cottage and loses the front gate. One image generation edit of 10G.2B A with the Style C material sheet supplied the new pigment. The larger World and Local Backup archives exceeded the transfer limit. No filters to simulate paint. Run bash art/homestead/acrylic/prepare.sh then python engine/build.py /tmp/pilot. The source build selects two new WebPs. Root index and worker remain published baseline files. Revert the registry and build changes for rollback.
+Based on a4ea8be. The uploaded sunset moves the cottage and loses the front gate. One image generation edit of 10G.2B A with the Style C material sheet supplied the new pigment. The larger World and Local Backup archives exceeded the transfer limit. No filters to simulate paint. Run bash art/homestead/acrylic/prepare.sh then python engine/build.py /tmp/pilot. The source build selects two new WebPs. The release includes the rebuilt root index and matching worker. Revert the registry and build changes for rollback.
 
 | Decision | Coverage |
 |---|---|
