@@ -240,8 +240,11 @@ test('memory reconstruction cost and caches stay bounded over years',()=>{
 
 test('durable milestones and the current save are untouched by memory',()=>{
   // Values recorded on main before Assignment 6A: age-only, weather-independent.
-  const pinned=[[1,30,true,false,0.00010008177960517952,0],[1,200,true,true,0.10645608195067603,0.002779245080049952],
-    [77,400,true,true,0.3948010692374527,0.12930140422663047],[77,2000,true,true,1,1]]
+  // ivy and tiles are age-only and unchanged. Since 10G.1 a new world's Homestead
+  // starts established and maintained, so the growth and roof flags (which read
+  // its structures) no longer show the old decay; this supersedes the earlier pins.
+  const pinned=[[1,30,false,false,0.00010008177960517952,0],[1,200,false,false,0.10645608195067603,0.002779245080049952],
+    [77,400,false,false,0.3948010692374527,0.12930140422663047],[77,2000,false,false,1,1]]
   for(const [seed,h,growth,roof,ivy,tiles] of pinned){
     const world=advance(createWorld(0,seed),h*hour*1000)
     const before=JSON.stringify(world)

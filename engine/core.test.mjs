@@ -14,13 +14,19 @@ test('one long absence agrees with many checkpoints',()=>{
   assert.throws(()=>advance(final,NaN))
 })
 
-test('growth precedes roof loss across the seeded range',()=>{
+test('growth precedes roof loss across the seeded range for a ruined Homestead; a new one is established',()=>{
   for(const seed of [0,1,23,71,0xffffffff]){
-    const world=createWorld(0,seed)
-    assert.equal(observe(world).growth,false)
-    const twoDays=observe(advance(world,48*3600000))
+    // The original ruin (a save from before 10G.1, rebuilt from its age) keeps its seeded decay.
+    const ruin=recover(JSON.stringify({version:1,seed,age:0,through:0}),null).world
+    assert.equal(observe(ruin).growth,false)
+    const twoDays=observe(advance(ruin,48*3600000))
     assert.ok(twoDays.growth && !twoDays.roof)
-    assert.equal(observe(advance(world,240*3600000)).roof,true)
+    assert.equal(observe(advance(ruin,240*3600000)).roof,true)
+    // 10G.1: a new world starts the Homestead repaired and maintained.
+    const fresh=createWorld(0,seed)
+    const later=observe(advance(fresh,240*3600000))
+    assert.equal(later.roof,false)
+    assert.equal(later.growth,false)
   }
 })
 

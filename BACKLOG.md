@@ -327,7 +327,8 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 
 ## After 10G.1
 
-- Tune the Homestead settler arrival (60 to 120 days) and decide whether its gate visitor should wait for settlers: 10G.4.
-- Migrated saves with an abandoned Homestead restore immediately from saved health; consider a deterministic arrival delay if the owner wants a pause there.
+- 10G.4: restored Homestead overlays, window light and smoke; check the Homestead painted states against its now-established state.
+- Migrated saves with an abandoned Homestead restore immediately from saved health.
+- Run `intelligence.test.mjs` and the Python browser suites (`browser_test.py` still fails at its time selector, known) before the next release.
 - Remove `premigration` after a release proves the migration (it is kept once and never overwritten).
 - `core.test.mjs` Sanctuary view fixture: 10G.3.

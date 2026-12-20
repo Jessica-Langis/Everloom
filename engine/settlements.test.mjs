@@ -231,7 +231,8 @@ test('settlements decline independently and consequences persist through reloads
 test('life reaches the scene and protected places stay closed',()=>{
   const s=observe(createWorld(0,5))
   assert.deepEqual(Object.keys(s.life).sort(),['coast','homestead','kingdom','panorama','tournament'])
-  assert.equal(s.life.homestead.smoke,0)
+  // 10G.1: a new world's Homestead is established and inhabited (art follows in 10G.4).
+  assert.ok(s.life.homestead.smoke>0&&s.life.homestead.residents>0)
   assert.equal(s.life.kingdom.mill,1)
   assert.equal(s.life.panorama,s.life.panorama)
   for(const v of views.filter(v=>v.water||['grove','spring','ocean'].includes(v.id)))assert.equal(settlementFor(v),undefined)
@@ -302,18 +303,22 @@ test('reconstruction mends shelter and essentials first and keeps the records',(
   // Orders follow the Homestead's own damage in priority order; with a shared
   // era they start as soon as the settlement can work, not after its own cycle.
   const pendingAt=x=>Object.entries(x.structures.buildings).flatMap(([k,b])=>Object.entries(b.components).filter(([,c])=>c.work).map(([p])=>[k,p]))
-  const firstOrders=ends.find(([,x])=>pendingAt(x).length)
+  // The realm's own events now also repair the other settlements, so look at the Homestead's orders.
+  const mine=x=>pendingAt(x).filter(([k])=>k.startsWith('fold.'))
+  const firstOrders=ends.find(([,x])=>mine(x).length)
   assert.ok(firstOrders)
   const homestead=['fold.cottage','fold.lane','fold.crossing','fold.mill','fold.garden']
-  assert.ok(pendingAt(firstOrders[1]).every(([k])=>homestead.includes(k)))
-  assert.ok(ends.some(([,x])=>pendingAt(x).some(([k])=>k==='fold.cottage')),'shelter is ordered')
+  assert.ok(mine(firstOrders[1]).every(([k])=>homestead.includes(k)))
+  assert.ok(ends.some(([,x])=>mine(x).some(([k])=>k==='fold.cottage')),'shelter is ordered')
   const damaged=Object.values(cottage).some(c=>c.damage>0)
   assert.ok(damaged)
 })
 
 test('maintenance is reintroduced continuously rather than at era boundaries',()=>{
-  const {log}=foldHistory(3)
-  const levels=log.filter(e=>e.id==='fold'&&e.kind==='works'&&e.occupancy>0).map(e=>e.resources)
+  // 10G.1: the Homestead starts maintained, so maintenance returns after a realm decline.
+  const log=[]
+  advance(createWorld(0,1),2500*D,log)
+  const levels=log.filter(e=>e.kind==='works'&&e.occupancy>0).map(e=>e.resources)
   assert.ok(new Set(levels).size>=3,levels.join())
   assert.ok(levels.every(n=>[0,.25,.5,.75,1].includes(n)))
 })

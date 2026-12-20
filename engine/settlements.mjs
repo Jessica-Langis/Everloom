@@ -8,9 +8,9 @@ import {registry,interveneAll} from './structures.mjs'
 // the Ocean have no settlement and can never be given one.
 const DAY=864e5
 export const settlements={
-  // `start` is the settlement's own starting condition (open, repaired and
-  // occupied, or a ruin). The historical era belongs to its realm, below.
-  fold:{name:'The Fold',district:'homestead',start:'abandonment',realm:'western'},
+  // `start` is the settlement's own starting condition (open and occupied, or
+  // a ruin). The historical era belongs to its realm, below.
+  fold:{name:'The Fold',district:'homestead',start:'prosperity',legacyStart:'abandonment',realm:'western'},
   shore:{name:'Fold Shore',district:'coast',start:'prosperity',realm:'western'},
   village:{name:'Mill Village',district:'kingdom',start:'prosperity',realm:'western'},
   keep:{name:'The Keep',district:'tournament',start:'prosperity',realm:'western'}
@@ -103,17 +103,17 @@ function enter(seed,id,u,era,at,cause,log,extra){
 }
 
 const blank={raids:0,repelled:0,collapses:0,abandonments:0,rediscoveries:0,resettlements:0,renaissances:0,prosperities:0,losses:0}
-export function createSettlements(seed,cursor){
+// `legacy` builds the history for a world saved before histories existed, whose
+// Homestead structures were saved as a ruin; a new world starts established.
+export function createSettlements(seed,cursor,legacy=false){
   const units={}
   for(const id of orderedIds()){
-    const {start,realm}=settlements[id],era=realms[realm].start
+    const {realm}=settlements[id],start=legacy?settlements[id].legacyStart??settlements[id].start:settlements[id].start,era=realms[realm].start
     const open=policies[start].occupied
     const u={era,since:cursor,until:cursor,generation:1,cycles:0,occupancy:open?1:0,progress:open?1:0,upkeep:open?1:0,
       annals:[['founding',Math.floor(cursor/DAY),1]],tally:{...blank,prosperities:open?1:0},ruins:[],chronicle:[{era,at:cursor,generation:1,cause:'founding record'}],
       health:{population:open?.9:0,prosperity:open?.8:0,food:open?.8:.5,trade:open?.7:0,stability:open?.8:.5,
         maintenance:open?.8:0,security:open?.6:.05,habitation:open?1:.5}}
-    // A ruin waits for settlers: about two to four months, as the old Homestead did.
-    if(!open)u.arrival=cursor+Math.round((60+60*roll(seed,id,'arrival'))*DAY)
     const lead=units[realms[realm].authority]
     u.until=lead?lead.until:cursor+span(seed,id,u,era,cursor)
     units[id]=u
@@ -165,12 +165,8 @@ function regional(seed,day){
   return {harvest:.3+.7*f('harvest',28),market:.25+.75*f('market',14),contact:f('contact',7),threat:f('threat',21)**2}
 }
 
-// A settlement that starts as a ruin in an occupied realm era stays one until
-// its settlers arrive (`arrival`, seeded, in civilization ms). Until then it
-// behaves as abandoned locally, whatever the shared era says.
-const localEra=u=>u.arrival===undefined?u.era:'abandonment'
 function tick(seed,id,u,day,r){
-  const era=localEra(u),p=policies[era],x=u.health,o=p.occupied
+  const era=u.era,p=policies[era],x=u.health,o=p.occupied
   const n=k=>roll(seed,id,'n',u.generation,day,k)*2-1
   const rate=era==='fall'?.3:.05
   x.population=clamp(x.population+rate*(capacity[era]*(.5+.5*x.habitation)*(.35+.65*x.food)-x.population))
@@ -295,7 +291,7 @@ const twentieth=n=>Math.round(clamp(n)*20)/20
 // Households, reconstruction and upkeep follow health and emit one record when
 // any steps. Reconcile applies them to the registry in priority order.
 function works(seed,id,u,at,log){
-  const x=u.health,era=localEra(u),open=policies[era].occupied,n=members[id].length
+  const x=u.health,era=u.era,open=policies[era].occupied,n=members[id].length
   let occupancy=0
   if(open){
     occupancy=Math.round(n*clamp((x.population-.15)/.4))/n
@@ -357,14 +353,6 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
     const led={}
     for(const id of orderedIds()){
       const u=s.units[id],realm=realmOf(id),lead=s.realms[realm].authority
-      if(u.arrival!==undefined&&end>=u.arrival){
-        delete u.arrival
-        arrive(u,'return')
-        u.generation++
-        u.tally.resettlements++
-        mark(u,'resettlement',end)
-        mark(u,'generation',end)
-      }
       if(whole)tick(seed,id,u,day,r)
       if(!whole&&u.era!=='raid')continue
       const before=log.length
@@ -398,7 +386,6 @@ export function validSettlements(s,seed){
       (u.annals===undefined||Array.isArray(u.annals)&&u.annals.length>=1&&u.annals.length<=ANNALS+1&&u.annals.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&finite(a[1])))&&
       (u.ruins===undefined||Array.isArray(u.ruins)&&u.ruins.every(k=>members[id].includes(k)))&&
       (u.tally===undefined||Object.keys(blank).every(k=>Number.isSafeInteger(u.tally[k])&&u.tally[k]>=0))&&
-      (u.arrival===undefined||finite(u.arrival))&&
       ['occupancy','progress','upkeep'].every(k=>u[k]===undefined||u[k]>=0&&u[k]<=1)&&
       fields.every(k=>u.health?.[k]>=0&&u.health[k]<=1)
   })
@@ -418,7 +405,7 @@ export function settlementEras(state){
 // they are identical in every view, survive reloads and reverse when stability
 // recovers. `elapsed` is the civilization clock, used only to ease a raid in.
 export function lifeOf(unit,elapsed=unit.since){
-  const x=unit.health,p=policies[unit.era],open=p.occupied&&unit.arrival===undefined
+  const x=unit.health,p=policies[unit.era],open=p.occupied
   const strain=open?clamp((.7-x.stability)/.4):0
   let residents=open?clamp(x.population/.85)*(1-.3*strain):0
   if(unit.era==='raid'){

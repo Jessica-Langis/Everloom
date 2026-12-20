@@ -34,10 +34,7 @@ test('local condition stays independent of the shared era',()=>{
   let diverse=0
   for(const seed of [2,5,9]){
     let w=createWorld(0,seed)
-    // The Homestead begins as a ruin even though the realm is in prosperity.
-    assert.equal(hist(w).units.fold.health.population,0)
-    assert.equal(hist(w).units.fold.occupancy,0)
-    assert.ok(hist(w).units.village.occupancy>0)
+    assert.ok(hist(w).units.village.occupancy>0&&hist(w).units.fold.occupancy>0)
     for(let d=20;d<=600;d+=20){
       w=settled(advance(w,d*D))
       const u=hist(w).units,pop=ids.map(id=>u[id].health.population.toFixed(4))
@@ -183,21 +180,19 @@ test('the realm record is keyed so another civilization can be added without mig
   assert.deepEqual(districts.map(d=>observe(createWorld(0,1)).eras[d]),districts.map(()=>'prosperity'))
 })
 
-test('a ruined settlement keeps its ruin until its settlers arrive, then restores under the shared era',()=>{
-  let restored=0
-  for(const seed of [3,6,77]){
-    const w0=createWorld(0,seed),arrival=hist(w0).units.fold.arrival
-    assert.ok(arrival>=60*D&&arrival<=120*D)
-    assert.equal(hist(w0).units.village.arrival,undefined)
-    const before=settled(advance(w0,arrival-D)),after=settled(advance(w0,arrival+40*D))
-    assert.equal(hist(before).units.fold.progress,0)
-    assert.equal(hist(before).units.fold.occupancy,0)
-    assert.equal(observe(before).life.homestead.residents,0)
-    assert.equal(hist(after).units.fold.arrival,undefined)
-    assert.ok(hist(after).units.fold.generation===2)
-    // Whatever the realm is doing, restoring only happens in an occupied era.
-    if(observe(after).eras.homestead==='prosperity'){restored++;assert.ok(hist(after).units.fold.progress>0)}
-    assert.equal(observe(after).eras.homestead,observe(after).eras.kingdom)
-  }
-  assert.ok(restored>=2)
+test('a new world starts the Homestead established; saves from before history keep their ruin',()=>{
+  const w=createWorld(0,3),u=hist(w).units
+  for(const id of ids){assert.equal(u[id].era,'prosperity');assert.ok(u[id].occupancy>0);assert.ok(u[id].health.population>=.9)}
+  assert.equal(w.structures.buildings['fold.cottage'].occupied,true)
+  assert.ok(observe(w).life.homestead.residents>0)
+  // A 9A save without history was saved with its Homestead as a ruin and stays one.
+  const old=structuredClone(w);delete old.clocks.civilization.history
+  old.structures=createWorld(0,3).structures;old.structures.buildings['fold.cottage'].occupied=false
+  const m=recover(JSON.stringify(old),null).world
+  assert.equal(hist(m).units.fold.health.population,0)
+  assert.equal(hist(m).units.fold.era,hist(m).units.village.era)
+  assert.equal(m.structures.buildings['fold.cottage'].occupied,false)
+  // A version 1 save with no structures reconstructs the original ruin.
+  const v1={version:1,seed:3,age:50*3600e3,through:50*3600e3}
+  assert.equal(recover(JSON.stringify(v1),null).world.structures.buildings['fold.cottage'].occupied,false)
 })

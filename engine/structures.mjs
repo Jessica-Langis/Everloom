@@ -87,10 +87,11 @@ const wear={
 export function stage(condition){
   return ['maintained','weathered','neglected','damaged','ruined'][Math.min(4,Math.floor((1-condition)*5+1e-9))]
 }
-function initialBuildings(){
+function initialBuildings(established){
   const buildings={}
   for(const [id,{district,parts}] of Object.entries(registry)){
-    const {occupied,maintenance}=civilization(district)
+    // A new world starts every settlement, the Homestead included, in the shared era.
+    const {occupied,maintenance}=civilization(district,established?'prosperity':undefined)
     const components={}
     for(const [part,material] of Object.entries(parts)){
       components[part]={material,condition:1,generation:1,exposure:{},maintenance:0,damage:0,
@@ -113,9 +114,11 @@ function dose(c,exposure,hour,building,salt){
   const use=building.occupied?hour*coefficients.at(-1):0
   return salt*(.4*hour+stress+use)/12000
 }
-export function structuralHistory(seed,hour,previous){
+// `established` starts the Homestead repaired and occupied (a new world); saves
+// made before 10G.1 keep their original ruin.
+export function structuralHistory(seed,hour,previous,established=false){
   if(previous?.hour===hour)return previous
-  const buildings=previous?structuredClone(previous.buildings):initialBuildings()
+  const buildings=previous?structuredClone(previous.buildings):initialBuildings(established)
   const exposure=climate(seed,hour)
   for(const [id,b] of Object.entries(buildings)){
     const care=b.occupied&&!b.remnant?b.resources:0

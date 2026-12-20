@@ -24,7 +24,8 @@ test('six light cycles leave the calendar and lunar clock on world time',()=>{
     assert.equal(at(start+14400).sky.shade,0)
   }
   assert.equal(at(86400).growth,false)
-  assert.equal(at(90001).growth,true)
+  // 10G.1: a new world's Homestead is maintained, so the old decay mask no longer arrives.
+  assert.equal(at(90001).growth,false)
 })
 
 test('seed one review events occur under the advertised light',()=>{

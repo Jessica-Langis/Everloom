@@ -68,7 +68,7 @@ Status key: **satisfied** · **partial** · **conflicting** · **missing**. Incr
 
 ## 5. 10G.1 implementation brief — centralized civilization timeline and save continuity
 
-**Status: implemented in 10G.1 (see HANDOFF.md, DECISIONS.md). The design below was refined: members follow the authority instead of a separate realm era record, and ruins wait for a seeded settler arrival.**
+**Status: implemented in 10G.1 (see HANDOFF.md, DECISIONS.md). The design below was refined: members follow the authority instead of a separate realm era record, and a new world starts the Homestead established.**
 
 **Goal.** One authoritative civilization era for the Western Realm; units keep local state; existing saves migrate deterministically and non-destructively; the long-absence presentation pop is fixed. No visual or speed changes (10G.2, 10G.4).
 

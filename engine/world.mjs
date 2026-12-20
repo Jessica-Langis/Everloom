@@ -12,13 +12,13 @@ const validTime = value => Number.isSafeInteger(value) && value >= 0 && value <=
 
 export const historyRates=[0,.25,1,5,30]
 const domains=['environment','architecture','civilization']
-function migrate(data){
+function migrate(data,fresh=false){
   const clocks=Object.fromEntries(domains.map(key=>[key,{elapsed:data.age,rate:1}]))
-  return withHistory({...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR))})
+  return withHistory({...data,version:2,clocks,structures:structuralHistory(data.seed,Math.floor(data.age/HOUR),undefined,fresh)},fresh)
 }
 // Settlement history lives with the civilization clock, so a world saved by
 // 9A (which has no history) starts one at its current civilization time.
-function withHistory(world){
+function withHistory(world,fresh=false){
   const c=world.clocks.civilization
   if(c.history){
     // 9B-9D saves had no pending queue. Their structures were already current.
@@ -30,7 +30,7 @@ function withHistory(world){
     const owed=c.elapsed-c.history.cursor
     return {...world,clocks:{...world.clocks,civilization:{...c,history:{...done,pending:owed>0?[[owed,0]]:[]}}}}
   }
-  return {...world,clocks:{...world.clocks,civilization:{...c,history:createSettlements(world.seed,c.elapsed)}}}
+  return {...world,clocks:{...world.clocks,civilization:{...c,history:createSettlements(world.seed,c.elapsed,!fresh)}}}
 }
 export function changeRate(world,now,key,rate){
   if(!domains.includes(key)||!historyRates.includes(rate))throw RangeError('Invalid history rate')
@@ -41,7 +41,7 @@ export function changeRate(world,now,key,rate){
 export function createWorld(now, seed) {
   if (!validTime(now) || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new RangeError('Invalid initial clock or seed')
-  return migrate({seed,age:0,through:now})
+  return migrate({seed,age:0,through:now},true)
 }
 
 export function advance(world, now, trace) {
