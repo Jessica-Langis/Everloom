@@ -323,6 +323,7 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 | Raid animations, mass departures, unsupported collapse art (deferred in 9) | 10F.3/10F.4, 11A/11B |
 | Night and rain frames, performance, TV and endurance reruns | 10F.8 |
 | Underwater immersion | 10F.6 |
+| Seasonal artwork (inventory only, production deferred to the acrylic direction) | 10F.6, [10F6_SEASONAL_ART.md](10F6_SEASONAL_ART.md) |
 | New: season length, offline rule, hazard floor, display settings | owner decisions Q1–Q6 |
 
 ## After 10G.1

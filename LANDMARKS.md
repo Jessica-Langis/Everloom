@@ -103,3 +103,30 @@ The master shows a tall central cone with smaller pointed flanks and outer red c
 | P1 | 1–3, 10–13, 16 — M castle windows read village occupancy. Fires and machinery survive individual loss | Bind to their existing owners and buildings |
 | P2 | 12 — roof and vent mark different ends of the farm. 14 — wear sits too far toward the pier | Keep farm grouped. Survey arch contacts against the stone |
 | P3 | 23, 30, 31 — tent order and falls lack individual matches | Await better surveys |
+
+## Environmental zones (proposal, R5)
+
+Owner decision (accepted with the seasonal audit): environmental conditions belong to geographic locations, not to viewing destinations. This section extends this registry; it is not a second one. Zones are an attribute of the existing Region column and of the projected centres already listed per view. `engine/landmark.test.mjs` already parses these tables, so zone membership can be checked the same way. Status: **design only, nothing implemented.** Today the runtime selects a habitat by destination (`memoryFor`, `viewWaters`, `environment.sites` in `memory.mjs`, `environment.mjs`, `kingdom.mjs`), which is the cause of SEA-3 in the [seasonal audit](10G0_SEASONAL_CONSISTENCY.md).
+
+| Zone | Registry regions | Seen in (existing plates) | Replaces today |
+|---|---|---|---|
+| `fold` · Western Fold hillside and shore | Fold, Shore | M (west), W, C, H | habitats `tapestry`, `coast`, `homestead` |
+| `valley` · Eastern valley, castle slope and river | Keep, Village, Valley | M (east), E, K, T | habitat `valley` and `sites[0]` for East and Overview |
+| `upland` · wooded ridge and stones | Upland | M, W, E edge, C edge, G | habitat `grove` |
+| Water bodies | Ocean, Spring, Sanctuary | S, P and every sea and river surface | `viewWaters` (kept, already geographic) |
+| `highlands` · unseen snowfields | none (feeds the valley river) | none | habitat `highlands` (unchanged) |
+
+**What a zone owns (identical in every view that shows it, at one instant):** season and phase, precipitation and its type, cloud and wind regime, base temperature, snow and frost *fall*, soil wetness inputs, regional water level of the river that crosses it.
+
+**What a landmark or microsite may modify (legitimate variation, from the registry):** elevation lapse (Homestead 92 m, Coast 38 m, keep cliff), exposure, canopy shade and litter supply (Grove, Homestead yard), drainage and hollows (the Homestead puddle, `yard-pond`), proximity to water (tidal flats, pool shore, spray), and local shelter. Each modifier is a numeric field next to the landmark it describes, so a view inherits it through the landmarks it contains.
+
+**Whole Tapestry and Overview.** They hold no habitat of their own. Each map region reads the zone of the landmarks it covers. The zone map for M is a set of regions keyed by zone ID, stored in this file with the survey masks the trace system already uses (`traceViews`, `survey` polygons in `traces.mjs`), so ground conditions can differ across the Tapestry only where zones differ.
+
+**Rules.**
+1. One condition per zone and instant. A view may not recompute precipitation, temperature or snow fall.
+2. Variation is data on the registry row, not code in a painter.
+3. Correspondence is by landmark: the Fold hillside in M, W, C and H, and the valley in M, E, K and T, resolve to the same zone through the existing M/W/E/C/H/K/T projections, so a dissolve between any pair starts and ends on the same conditions.
+4. No new geographic IDs. A row without a zone is a documentation error to be fixed in this file.
+5. Fixed-range checks: at one instant, zone-level quantities are equal across views; microsite differences stay inside the documented bounds.
+
+Planned in **10G.E step E.1**, after 10G.A corrects the interim East mapping (R1). Open for the owner: whether Coast and Homestead keep today's differing precipitation catch (`wet` 1.0, 0.88, Tapestry 0.48) as microsite terms or take the zone value. The recommendation is the zone value, with differences only through exposure and drainage.

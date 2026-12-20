@@ -2,6 +2,10 @@
 
 Priority investigation inside [10G.0](10G0_UNIFIED_WORLD_AUDIT.md), prompted by the owner's report that seasons look inconsistent across destinations. Read-only: no runtime code, artwork or save format changed. Reference code: `e80174b` (10F.5C) as packaged in this branch. Probes and the capture script are in [reference/10G.0/season/tools](reference/10G.0/season/tools/); run them from that folder with `node`. Labels: **Confirmed** (reproduced by probe or capture), **Inspection** (read in code only), **Proposal**.
 
+## Owner decisions (accepted)
+
+The owner accepted this audit as the basis for implementation: **R1, R2, R3, R4 and R7 are approved**, **R5 is approved in the broader form of geographic ownership**, and **R6 is deferred**. They are scheduled inside the existing 10G.A–H roadmap ([section 6](10G0_UNIFIED_WORLD_AUDIT.md#6-implementation-roadmap-10ga-h-revised-after-owner-acceptance-of-the-seasonal-audit)). Decisions are recorded in [DECISIONS.md](DECISIONS.md), acceptance criteria in [ACCEPTANCE.md](ACCEPTANCE.md), the zone design in [LANDMARKS.md](LANDMARKS.md#environmental-zones-proposal-r5) and the artwork inventory in [10F6_SEASONAL_ART.md](10F6_SEASONAL_ART.md). The findings and evidence below are unchanged.
+
 ## Summary
 
 The simulation has **one** season clock and it is synchronized correctly. The owner's observation is real, and it comes from three other things:
@@ -95,8 +99,9 @@ Ordered by size and risk. None changes artwork. Each needs a regression test lis
 | R2 | Drive the Coast plate blend from the shared foliage state instead of its own keys: autumn layer alpha = `oak.gold`, winter layer alpha = `oak.bare`, spring layer alpha = `oak.bud`, drawn over the summer plate. Keep the 0.01-day quantisation as the cache key | SEA-1, and aligns the dissolve rule for R6 | Plate weights equal foliage weights across a full year; matched before and after frames at d3, d10, d15, d19, d21 |
 | R3 | Compute `airTemperature` in `environmentAt` from calendar-time rain (`rainfall(seed,tw,synopticAt)`), as memory does | SEA-4 | Temperature and snow/rain classification identical at 4×, 8×, 16×, 32× at the same calendar instant |
 | R4 | Add one small `seasons.mjs` that exports named phase limits (`winterFrom`, `winterTo`, quartile index, centres) and have each module import them. First pass keeps every current number, so behaviour does not change. Harmonizing the numbers is then a separate, owner-reviewed step | SEA-5 | Golden test that all derived flags equal the old literals across 1,120 phases |
-| R5 | Decide whether Tapestry should read the `coast` habitat for the Fold region (or the Coast should use the Tapestry values) | SEA-3b | Owner decision first |
-| R6 | Seasonal artwork in section 5 | SEA-2 | Owner approval; matched frames; `landmark.test.mjs` unchanged |
+| R5 | **Superseded by the approved geographic ownership:** conditions belong to zones (Fold hillside, valley, upland), not views; the Tapestry has no habitat of its own | SEA-3a, SEA-3b | See LANDMARKS.md zones; 10G.E.1 |
+| R6 | Seasonal artwork in section 5. **Deferred** until the textured acrylic direction is approved; inventory in 10F6_SEASONAL_ART.md | SEA-2 | Owner approval; matched frames; `landmark.test.mjs` unchanged |
+| R7 | Validation waits for deferred layers (**approved**, 10G.G) | SEA-6 | Frames in a known-snow fixture show snow; a no-snow fixture shows none |
 
 Also recommended, no code: ask `landmark_review.py` captures to redraw for about 6 s before saving so the reference frames include snow and puddles (SEA-6). `tools/capture.py` shows the pattern.
 
@@ -116,3 +121,20 @@ Fixture: seed 45, world age in milliseconds 868,500,000 (d10), 1,646,100,000 (d1
 ## 8. Not verified
 
 No television run. Pop-in time of snow and puddles on arrival was not measured. Wildlife and human activity were compared by their thresholds and by the code, not by counting animals or people in rendered frames. Spring and summer of the year were checked numerically and at d3 and d10 only. Water-level and frost agreement between East and Kingdom after R1 is a prediction, not tested.
+
+## 9. R4 scope: which differences are intentional (proposed classification)
+
+R4 centralizes the shared definitions and must not flatten legitimate behaviour. Proposed split, to be confirmed in the 10G.B review:
+
+| Constant | Where | Classification | Action |
+|---|---|---|---|
+| Foliage pulses (bud, flower, leaf, fruit, gold, bare) and meadow pulses (bloom, seedheads, foliage, winter) | `environment.mjs:95-99`, `meadow.mjs:26-30` | Canonical definition | Move to `seasons.mjs` |
+| Warmest and coldest phase (0.375, 0.875) | `memory.mjs:47-51`, `night.mjs`, `grandstand.mjs:32` (0.35) | Canonical centres; grandstand is a near-duplicate | Import the centres; review 0.35 |
+| Season index quarter, used for task seasons and labels | `population.mjs:408,422`, `household.mjs:19` | Shared definition. The task tables (which household task runs in which season) are intentional | Share `seasonIndex(phase)`; keep tables |
+| Winter flag for wildlife | `panorama-life.mjs:62` (`>.78` or `<.04`) | Definition drifted; species multipliers are intentional | Use shared `winterWeight`; keep multipliers |
+| Winter flag for birds and animals | `kingdom-life.mjs:108` (`>.78`, no wrap) | Unintended: missing wrap-around | Use shared definition |
+| Market and fair closing (`.75`) | `population.mjs:243-244` | Policy | Named constant derived from the quarter |
+| Flight season end (`.86`), swallow window (`.2–.7`), doe visit windows (`.2/.47/.42/.81`), meteor and aurora windows | `kingdom-life.mjs:44`, `panorama-life.mjs:376`, `art/doe/visit.mjs:52`, `night.mjs:45-57` | Species or sky specific. Intentional | Keep values; name them and express them relative to the shared centres |
+| Coast plate keys | `woodland.mjs:3` | Replaced by R2 | Retired after owner acceptance |
+
+Preserved by design: habitat differences (R5 microsites), species activity windows, and the household task tables.

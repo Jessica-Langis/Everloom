@@ -58,3 +58,11 @@ Landmark registry and annotated atlas ([LANDMARKS.md](LANDMARKS.md)), runtime co
 ## 10G.0 · Unified World Architecture Audit (documentation only)
 
 See [10G0_UNIFIED_WORLD_AUDIT.md](10G0_UNIFIED_WORLD_AUDIT.md). Findings and proposed assignments 10G.A–H await owner decision; nothing implemented.
+
+## 10G.0 · Seasonal decisions folded into 10G.A–H (documentation only)
+
+The owner accepted the [seasonal investigation](10G0_SEASONAL_CONSISTENCY.md): R1, R2, R3, R4 and R7 are approved, R5 is approved as geographic environmental ownership and R6 is deferred. They are scheduled inside the existing roadmap, [section 6](10G0_UNIFIED_WORLD_AUDIT.md#6-implementation-roadmap-10ga-h-revised-after-owner-acceptance-of-the-seasonal-audit): R7 in 10G.G, R4 in 10G.B, R3, R1 and R2 in 10G.A, R5 as step E.1 of 10G.E. Order: G, B, A, E.1, then C, D, E.2, F; H in parallel. Nothing is implemented.
+
+## 10F.6 · Artistic development track
+
+Textured acrylic and selective impasto direction (owner approval pending) and seasonal artwork. [Seasonal artwork inventory and layer specification](10F6_SEASONAL_ART.md): documentation only, no production art before approval of the direction and a representative technique sample. The earlier backlog entry for underwater immersion remains under 10F.6.

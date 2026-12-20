@@ -123,22 +123,24 @@ The proposed acrylic and selective impasto direction affects only the paint stag
 - Cache keys use simulation quantities (`traceQ` steps, hours), never material parameters.
 - A new treatment must not change `observe(world)` output for a fixed seed and time. Add a snapshot test of `observe` (hash of the scene with rendering fields excluded) that any art migration must pass unchanged.
 
-## 6. Proposed incremental implementation assignments
+## 6. Implementation roadmap 10G.A–H (revised after owner acceptance of the seasonal audit)
 
-All are proposals pending owner decision. Each can ship alone, behind a save-compatible change, and none changes approved artwork.
+The owner accepted the [seasonal investigation](10G0_SEASONAL_CONSISTENCY.md) and approved R1–R5 and R7 as engineering, with R6 deferred. They are folded into the existing assignments below. No assignment was added. Nothing is implemented; runtime code is unchanged.
 
-| # | Assignment | Fixes | Needs |
-|---|---|---|---|
-| 10G.A | **Weather timeline unification.** Index showers, memory and structural exposure on calendar time. Add a speed-sweep regression (rain, soil, frost identical at 4, 8, 16, 32×). Replace the 12-mark truncation with a compacting list that preserves history. | G3 (partly), G4, G7 | Owner rule on structural year (keep representative year or use true calendar) |
-| 10G.B | **Time reader and guard tests.** `worldTime()` facade, deprecate direct use of `environmentSeconds`; add monotonic and consistency checks in `recover()`; property test that pausing and resuming at any instant is identical to continuous running. | G8, G13 | None |
-| 10G.C | **Conditions into the realm.** Seasonal and weather indices into `regional()`, with seeded noise kept. Align era length to calendar days or seasons or document the intended ratio. Version the settlement history; migration keeps old histories. | G1, G6 | Owner decision: should weather be able to cause decline (a design change to the owner-approved lifecycle) |
-| 10G.D | **Event ledger.** Typed, bounded; Director, chronicle and ecology consume it. Add first causal types (storm damage, harsh winter, bad harvest) without new art. | G9, G10 | G.C |
-| 10G.E | **Realm to ecology.** Generalise Homestead wear into per-habitat human pressure and reclamation, then use it for wildlife visit odds and ground reclamation near the other settlements. Rendering unchanged until art exists. | G2 | Art approval for any new reclamation overlays (MISSING_ART) |
-| 10G.F | **Generational influence.** Bounded use of `tally` and `annals`. | G12 | G.D |
-| 10G.G | **Build and runtime governance.** CI check that `build.py` output equals the committed bundle; lint for helper-name collisions; document the bundle contract. | G15 | None |
-| 10G.H | **Scale and performance profile.** Measure on the TV or target browser: memory with all plates, dissolve cost, hourly structure clone at 32×, `settle` blocking inside `checkpoint`. Decide on lazy asset streaming before adding territories. | G16 | Owner hardware access |
+| # | Assignment | Fixes | Includes from the seasonal decisions | Needs |
+|---|---|---|---|---|
+| 10G.G | **Build, validation and governance.** CI check that `build.py` output equals the committed bundle; helper-name collision lint; bundle contract. | G15 | **R7:** a shared validation helper that waits for deferred environmental layers (snow, puddles, water edges, ecology traces) before any capture. Applies to `landmark_review.py`, browser tests and reference frames | None |
+| 10G.B | **Time reader and guard tests.** `worldTime()` facade, deprecate direct use of `environmentSeconds`, consistency checks in `recover()`, pause and resume test. | G8, G13 | **R4:** `seasons.mjs`, the single home of shared seasonal definitions, exposed through the time reader | None |
+| 10G.A | **Weather and season timeline unification.** Showers, memory and structural exposure on calendar time, speed-sweep regression, non-truncating speed marks. | G3 (part), G4, G7 | **R3:** temperature and rain-versus-snow from calendar-time weather. **R1:** East reads the valley conditions for ground memory and falling precipitation (an interim mapping that R5 later formalizes, with no rework). **R2:** Coast plate blend driven by `oak.bud/gold/bare` | Owner rule on the structural year (representative or true calendar) |
+| 10G.E | **Geographic environment, then realm to ecology.** Step E.1 is **R5**: environmental conditions belong to geographic zones, referenced through the existing landmark registry. Step E.2 is the original realm-to-ecology work (human pressure and reclamation per zone). | G2, SEA-3 | **R5** (see [LANDMARKS.md](LANDMARKS.md#environmental-zones-proposal-r5)) | Art approval only for new reclamation overlays (E.2) |
+| 10G.C | **Conditions into the realm.** Seasonal and weather indices into `regional()`, era length versus calendar, versioned history. | G1, G6 | Reads the zone and season definitions from B and E.1 | Owner decision: may weather cause decline |
+| 10G.D | **Event ledger.** Typed, bounded; Director, chronicle and ecology consume it. | G9, G10 | none | C |
+| 10G.F | **Generational influence.** Bounded use of `tally` and `annals`. | G12 | none | D |
+| 10G.H | **Scale and performance profile.** | G16 | Includes the cost of zone sampling in the Whole Tapestry and of the R2 blend | Owner hardware |
 
-Suggested order: B and G (no behaviour change), then A, C, D, E, F; H in parallel with owner hardware.
+**Order:** G, B, A, E.1, then C, D, E.2, F; H in parallel. G comes first so R2 and R5 can be validated with frames that include the deferred layers. R6 (seasonal artwork) sits in the 10F.6 artistic track ([10F6_SEASONAL_ART.md](10F6_SEASONAL_ART.md)), is not a 10G assignment and needs no simulation change beyond A and E.1.
+
+**Rules that carry over:** no replacement of working systems; simulation stays independent of the artistic treatment; each step keeps save compatibility and a rollback path; no change to approved artwork or geographic IDs.
 
 ## 7. Migration risks and regression testing
 
@@ -153,6 +155,10 @@ Suggested order: B and G (no behaviour change), then A, C, D, E, F; H in paralle
 | Time-axis refactor breaks animation cadence | B | Physical motion keeps real time; assert no change to animation phase for fixed physical seconds |
 | Art transition (acrylic and impasto) changes landmark registration | all art | `observe()` snapshot test, per-view landmark checks (`landmark.test.mjs`, `landmark_review.py`), matched before/after frames |
 | Bundle drift or name collisions | G | CI build-equals-commit; collision lint |
+| Zone ownership changes ground state in existing views (East snow, Tapestry snow, Coast and Homestead precipitation catch) | A (R1), E.1 (R5) | Before and after frames at several seasons, including deferred layers (R7). Written list of intended per-view differences; zone-level quantities must match across views, microsite terms may differ only as documented. No save change (derived data) |
+| Coast plate driven by foliage state shifts the autumn look (about 5 days later) | A (R2) | Same plates and mask; matched frames at phases 0.25, 0.45, 0.65, 0.8, 0.9; owner visual review; the old key table kept for rollback until accepted |
+| Central season definitions silently change species behaviour | B (R4) | First pass keeps every literal; golden test of all derived flags across 1,120 phases; later harmonization lists each changed threshold and needs review |
+| Validation frames differ once deferred layers are included | G (R7) | Re-baseline the 10F.5C and 10G.0 frames; keep the old frames labelled as captured without deferred layers |
 
 **Test baseline today** (Node 22; the README calls for Node 24): 352 of 363 pass; ten owl, fox, rabbit, doe, pacing and memory tests fail identically on the base a4ea8be (see [ACCEPTANCE.md](ACCEPTANCE.md)). A Node 24 rerun should precede any assignment above so new failures can be told from old.
 

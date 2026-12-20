@@ -84,3 +84,7 @@ Use [numbered plates](LANDMARKS.md) at original resolution. Rectangles below giv
 | P1 · [Crossings and mill](reference/10F.5C/landmarks/crossings.jpg) 13–16, 27–31 | M (1360,246,400,240) shows two single openings. Supply K (780,260,800,480) looking toward the lists and T (205,256,600,360) looking across the field. Trace the same two landings, road forks and mill reach on a common plan first. The K mill extends past the comparison crop. Include a separate K (1352,288,320,384) bank layer. Preserve the working wheel plane, T hub (360,471), foreground branches and water masks. Confirm which crossing is seen behind the rail before changing any ID. Keep ridge sails independent. |
 | P2 · [Fold](reference/10F.5C/landmarks/C.jpg) | Retain prior 10F.5B.1 requests for native tile and temporary work masks. No new landscaping. |
 | P3 · [Eastern valley](reference/10F.5C/landmarks/E.jpg) | Establish tent sequence and cascade sight lines from the above crops before any additional painting. No dedicated underwater animation work here. |
+
+## 10G.0 · Seasonal artwork (deferred)
+
+Autumn, winter, spring and transitional states for Tapestry, East, Kingdom, Tournament, Homestead and Grove are specified in [10F6_SEASONAL_ART.md](10F6_SEASONAL_ART.md) as separable registered layers (permanent, deciduous, evergreen, ground cover, agricultural, snow and frost, transitional). No production before the textured acrylic direction and a representative sample are approved.
