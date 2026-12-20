@@ -49,7 +49,7 @@ test('neighbours meet on the same clock, talk side by side, then go home',()=>{
 test('the child plays in the square and the day has a quiet middle of the night',()=>{
   const c=run('child-b','kingdom','prosperity',life('prosperity'),{days:6,step:2})
   assert.ok(c.some(x=>x.activity==='play')&&c.some(x=>x.activity==='walk'))
-  for(const x of c)assert.ok(x.h<5)
+  for(const x of c)assert.ok(x.h===4.5*1.25)
 })
 
 test('mill hand follows the wheel: works while it turns, absent when the mill stops',()=>{

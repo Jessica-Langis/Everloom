@@ -3,8 +3,8 @@ import {skyHash,lightOffset,civilDay,dayTime} from "./night.mjs"
 import {hourSeconds} from "./timeline.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
-import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth} from "./animation.mjs"
-import {sizeOf} from "./scale.mjs"
+import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth,routePhase} from "./animation.mjs"
+import {sizeOf,bodyHeight} from "./scale.mjs"
 import {village,everyday} from "./village.mjs"
 import {works,crews,labor,crewCap,propsOf,paintProps} from "./works.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
@@ -98,7 +98,7 @@ export const budgets={panorama:8,kingdom:12,tournament:12,coast:2,homestead:1}
 export const routes={
   blue:[[333,302,14.8],[573,287,12.8]],
   red:[[573,303,14.9],[333,318,16.8]],
-  flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[174,311,17]],
+  flute:[[117,314,16]],drum:[[131,315,16]],dance:[[149,316,16]],standard:[[139,311,17]],
   // Covered side box, east landing and stair aisle. All above the lists.
   stand0:[[320,272,10]],stand1:[[329,272,10]],stand2:[[337,272,10]],
   stand3:[[478,271,9]],stand4:[[486,277,9]],stand5:[[493,277,9]],
@@ -109,12 +109,12 @@ export const routes={
   pasture:[[1076,223,4.5],[1094,228,4.6],[1116,233,4.8]],
   produce:[[827,215,5],[858,215,5],[885,213,5],[913,213,5]],
   stall:[[181,225,7]],workshop:[[648,286,10]],orchard:[[93,225,7]],
-  square:[[113,224,4.5],[128,224,4.5]],seat:[[161,224,6]],
+  square:[[113,224,4.5],[128,224,4.5]],seat:[[161,224,7]],
   tent:[[169,310,17]],
   'west-road':[[768,257,6],[782,247,5.6],[806,240,5]],
   bridge:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],
   lane:[[97,229,7],[126,228,7],[151,229,7],[174,226,6]],
-  grandfather:[[192,228,6],[206,226,6],[226,224,5.5]],
+  grandfather:[[192,228,7],[206,226,7],[226,224,7]],
   'mill-walk':[[282,318,11],[232,299,10],[201,281,9],[213,266,8],[239,250,7]],
   'gate-walk':[[111,205,19],[123,218,21],[154,233,23]],
   ...Object.fromEntries(posts.map(q=>[q.id,[q.at]])),
@@ -131,11 +131,11 @@ function ease(x){
   const u=clamp(x)
   return u*u*(3-2*u)
 }
-function routeData(points){
+function routeData(points,district){
   let length=0
   return points.map(([x,y,h],i)=>{
     if(i)length+=Math.hypot(x-points[i-1][0],y-points[i-1][1])
-    return {x,y,h,length}
+    return {x,y,h,length,body:bodyHeight(district,y,h)}
   })
 }
 function along(path,d){
@@ -148,9 +148,9 @@ const byDistrict=new Map()
 for(const p of population){
   if(!byDistrict.has(p.district))byDistrict.set(p.district,[])
   const salt=[...p.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0),0)
-  const path=routeData(p.id.startsWith('parade')?routes.bridge:routes[p.id])
+  const path=routeData(p.id.startsWith('parade')?routes.bridge:routes[p.id],p.district)
   byDistrict.get(p.district).push({p,salt,path,
-    minX:Math.min(...path.map(q=>q.x-2*q.h)),maxX:Math.max(...path.map(q=>q.x+2*q.h))})
+    minX:Math.min(...path.map(q=>q.x-2*q.body)),maxX:Math.max(...path.map(q=>q.x+2*q.body))})
 }
 
 // Stationary tools stay registered to the bench or soil throughout a stroke.
@@ -188,8 +188,12 @@ function journey({p,path,salt},s,hour,event){
     // the village) in the morning and leave in the afternoon; other days are mixed.
     const market=event?.market?(hour<12?.12:.88):.5
     const left=skyHash(s.seed,slot+761)<market
+    // The freight wheel spans about 25 source pixels. The loaded migration
+    // wagon has a different wheel and its own stride in migration.mjs.
+    const strides=p.id==='freight'?Math.PI*25*sizeOf('wagon')/64:p.id==='courier'?1.7:1.25
     return {...along(path,left?length-d:d),left,activity:'travel',animation:p.variant,
-      phase:t*(p.id==='courier'?5:3),destination:left?path[0]:path.at(-1),
+      phase:routePhase(path,left?length-d:d,frameCount(p.variant),strides,left),
+      destination:left?path[0]:path.at(-1),
       opacity:ease(Math.min(d,length-d)/11)}
   }
   const length=path.at(-1).length,travel=length/p.speed
@@ -220,7 +224,7 @@ function journey({p,path,salt},s,hour,event){
   const loc=along(path,d)
   const animation=resting?({walk:'talk',stroll:'reply',elder:'cane'}[p.variant]??p.variant):p.variant
   return {...loc,animation,activity:resting?'rest':reverse?'return':'walk',
-    phase:resting?0:elapsed*p.speed/path[0].h*peopleCells[animation].length*1.25,
+    phase:resting?0:routePhase(path,d,frameCount(animation),1.25,reverse),
     left:reverse!==(path[0].x>path.at(-1).x),destination:reverse?path[0]:path.at(-1),
     opacity:ease(Math.min(t,travel+pause-t)/2)}
 }
@@ -267,7 +271,7 @@ function performance({p,path,salt},event){
     const u=back?1-ease((t-26)/24):ease((t-10)/12)
     const activity=t<10?'prepare':t<15?'charge':t<17?'pass':t<22?'slow':back?'return':'turn'
     const d=end.length*u
-    return {...along(path,d),animation:p.variant,phase:d/4,activity,
+    return {...along(path,d),animation:p.variant,phase:routePhase(path,d,frameCount(p.variant),1.7,back),activity,
       left:(p.id==='red')!==back,destination:back?loc:end,
       opacity:opacity*ease(Math.abs(t-25)/1.8)}
   }
@@ -275,7 +279,7 @@ function performance({p,path,salt},event){
     if(kind!=='procession')return
     const d=(t-10-Number(p.id.at(-1))*4)*p.speed
     if(d<=0 || d>=end.length)return
-    return {...along(path,d),animation:p.variant,activity:'procession',phase:d*.68,
+    return {...along(path,d),animation:p.variant,activity:'procession',phase:routePhase(path,d,frameCount(p.variant)),
       destination:end,opacity:ease(Math.min(d,end.length-d)/8)}
   }
   if(p.id==='standard'?kind!=='joust':!['music','dance','celebration'].includes(kind))return
@@ -368,7 +372,7 @@ function duty({p,path,salt},s,event){
   const distance=end.length*(ease(u/16)-ease((u-27)/17))
   const inspecting=u>=16 && u<27
   return {...along(path,distance),animation:inspecting?'talk':'walk',left:returning,
-    phase:inspecting?0:distance*.84,activity:inspecting?'inspect':'walk',
+    phase:inspecting?0:routePhase(path,distance,frameCount('walk'),1.25,returning),activity:inspecting?'inspect':'walk',
     destination:returning?loc:end,opacity:ease(Math.min(u,44-u)/3)}
 }
 
@@ -414,7 +418,9 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
-    if(!a || a.x+a.h*2<left || a.x-a.h*2>right)continue
+    if(!a)continue
+    a.h=bodyHeight(district,a.y,a.h)
+    if(a.x+a.h*2<left || a.x-a.h*2>right)continue
     a.opacity*=exposure*keep
     a.person=p
     a.frame=a.pong?frameAt(a.phase,frameCount(a.animation),false):Math.floor(a.phase)%frameCount(a.animation)
@@ -442,7 +448,7 @@ export function paintPeople(c,art,view,s,left,right){
     // Keep the cottage wall, bridge parapet and willows in front.
     if(a.person.id==='gate-walk'||a.person.id.startsWith('party-')){
       c.beginPath()
-      c.rect(106,164,65,65)
+      c.rect(90,158,88,75)
       c.clip()
     }
     if(a.person.id==='patrol-wall'){
@@ -455,7 +461,7 @@ export function paintPeople(c,art,view,s,left,right){
       c.closePath()
       c.clip()
     }
-    if(a.person.id==='bridge'||a.person.id.startsWith('span-')||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
+    if(a.person.id==='bridge'||a.person.id==='traveller-bridge'||a.person.id.startsWith('span-')||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
       c.beginPath()
       c.moveTo(431,210)
       c.lineTo(584,210)
@@ -468,9 +474,9 @@ export function paintPeople(c,art,view,s,left,right){
       arenaRail??=railOpening()
       c.clip(arenaRail)
     }
-    if(a.person.id.startsWith('stand') && a.x<345){
+    if(a.person.occupation==='spectator' && a.x<345){
       c.beginPath()
-      c.rect(314,252,30,18)
+      c.rect(313,250,32,20)
       c.clip()
     }
     c.translate(a.x,a.y)
@@ -504,10 +510,10 @@ let arenaRail
 function railOpening(){
   const mask=new Path2D()
   const rail=x=>302-(x-313)*.057
-  mask.moveTo(298,238)
+  mask.moveTo(280,238)
   mask.lineTo(645,238)
   mask.lineTo(645,rail(645)-2)
-  mask.lineTo(298,rail(298)-2)
+  mask.lineTo(280,rail(280)-2)
   mask.closePath()
   for(const [a,b] of [[322,345],[347,373],[376,404],[417,438],[441,467],
     [477,496],[498,530],[540,555],[557,574],[582,597],[599,617],[624,645]]){

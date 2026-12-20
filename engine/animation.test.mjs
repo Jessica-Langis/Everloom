@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {guardCells} from '../art/people/guard-cells.mjs'
-import {cellsOf,atlasOf,stridePhase,frameAt,groupAt,cellWidth} from './animation.mjs'
+import {cellsOf,atlasOf,routePhase,stridePhase,frameAt,groupAt,cellWidth} from './animation.mjs'
 
 test('guard cells lie inside the atlas with a pivot and sane scale',()=>{
   const buf=readFileSync(new URL('../art/people/guards.webp',import.meta.url))
@@ -44,4 +44,14 @@ test('group offsets keep spacing and painter order',()=>{
   assert.equal(g.length,3)
   assert.ok(g[0].y<=g[1].y&&g[1].y<=g[2].y)
   assert.equal(g.find(m=>m.x===115).y,200)
+})
+
+test('stride integrates changing depth continuously in both directions',()=>{
+  const path=[{length:0,body:8},{length:10,body:8},{length:22,body:16}]
+  assert.equal(routePhase(path,10,8),8)
+  const full=routePhase(path,22,8)
+  assert.ok(Math.abs(full-8-1.5*Math.log(2)*8/1.25)<1e-10)
+  for(const d of [0,9.99,10,10.01,15,22]){
+    assert.ok(Math.abs(routePhase(path,d,8)+routePhase(path,d,8,1.25,true)-full)<1e-10)
+  }
 })

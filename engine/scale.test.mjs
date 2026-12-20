@@ -1,24 +1,34 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {proportion,sizeOf,tournamentAdult} from './scale.mjs'
+import {bodyHeight,sizeOf,tournamentAdult} from './scale.mjs'
 import {population,routes} from './population.mjs'
 import {guardCells} from '../art/people/guard-cells.mjs'
 import {migrantCells} from '../art/people/migrant-cells.mjs'
 
-test('tournament adults follow the ground plane within 15 percent',()=>{
-  const adults=['flute','drum','dance','standard','usher','bunting','tent','herald-lists','stand0']
-  for(const id of adults)for(const [,y,h] of routes[id])
-    assert.ok(Math.abs(h/tournamentAdult(y)-1)<.15,id+' '+h+' vs '+tournamentAdult(y).toFixed(1))
-})
-test('knights draw at mounted proportion to the adult at the same depth',()=>{
-  for(const id of ['blue','red'])for(const [,y,h] of routes[id]){
-    const total=h*sizeOf(id)
-    assert.ok(Math.abs(total/tournamentAdult(y)-1.35)<.2,id+' '+total.toFixed(1))
+test('calibrated adult heights follow the painted depth bands at 1080p',()=>{
+  const pixels=(district,id,i=0)=>{
+    const [,y,h]=routes[id][i]
+    const width=district==='kingdom'?672:district==='panorama'?1350:800
+    return bodyHeight(district,y,h)*1920/width
   }
+  const between=(n,min,max)=>assert.ok(n>=min&&n<=max,String(n))
+  between(pixels('panorama','freight'),8,9)
+  between(pixels('panorama','field'),7,8)
+  between(pixels('kingdom','lord'),27,30)
+  between(pixels('kingdom','bridge'),35,38)
+  between(pixels('kingdom','workshop'),39,42)
+  between(pixels('homestead','gate-walk',1),80,86)
+  between(pixels('coast','mill-hand'),24,26)
+  between(pixels('coast','mill-hand',4),38,41)
+  between(tournamentAdult(261)*2.4,28,30)
+  between(tournamentAdult(312)*2.4,57,60)
 })
-test('animals and vehicles are lifted above person height, never shrunk',()=>{
-  for(const k of Object.keys(proportion))assert.ok(sizeOf(k)>=1.2)
+test('the handler beside the pack animal stays at adult height',()=>{
+  assert.equal(sizeOf('pack'),1)
   assert.equal(sizeOf('walk'),1)
+  assert.equal(sizeOf('mountedWalk'),1)
+  assert.equal(sizeOf('haulWagon'),1)
+  assert.ok(sizeOf('wagon')>1.2)
 })
 test('new mounted, wagon and pack cells carry realistic ratios',()=>{
   const body=64

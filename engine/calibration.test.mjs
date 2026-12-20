@@ -1,44 +1,49 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {population,routes} from './population.mjs'
+import {population,routes,inhabitants,paintPeople} from './population.mjs'
 import {flows} from './migration.mjs'
-import {tournamentAdult,proportion} from './scale.mjs'
+import {tournamentAdult,bodyHeight,sizeOf} from './scale.mjs'
 import {cellsOf} from './animation.mjs'
 
-// 10F.1 shared scale calibration. Heights are route heights `h` (an adult is
-// 64 people units drawn at h/64). Perspective: an adult at a given ground y.
-const mounted=['rider','blue','red','wagon','pack','flock']
-const byId=Object.fromEntries(population.map(p=>[p.id,p]))
+import {speeds,setTimeline,resetTimeline} from './timeline.mjs'
 
-test('Tournament walkers sit on the fitted ground plane (VIS-001)',()=>{
-  for(const p of population.filter(p=>p.district==='tournament'&&!mounted.includes(p.variant))){
-    for(const [,y,h] of routes[p.id]??[]){
-      if(y<200||y>340)continue            // herald and stand figures use their own survey
-      const ratio=h/tournamentAdult(y)
-      assert.ok(ratio>.62&&ratio<1.3,p.id+' y'+y+' h'+h+' ratio '+ratio.toFixed(2))
-    }
+test('live joust keeps the nearer mounted pair larger and the gallery above the rail',()=>{
+  const cast=inhabitants({id:'tournament'},{seconds:3164.8,seed:45,plants:[{phase:.3}]})
+  const find=id=>cast.find(a=>a.person.id===id)
+  for(const id of ['red','blue']){
+    const a=find(id)
+    assert.equal(a.activity,'charge')
+    assert.equal(a.h,tournamentAdult(a.y))
+    const total=a.h*sizeOf(id)*cellsOf(id)[a.frame][3]/64
+    assert.ok(total/a.h>1.4&&total/a.h<1.52)
   }
+  assert.ok(find('red').h>find('blue').h)
+  assert.ok(find('herald-lists').h>find('red').h)
+  assert.ok(find('stand0').h<find('blue').h)
 })
 
-test('mounted knights read taller than an adult but not oversized (VIS-001)',()=>{
-  assert.equal(proportion.rider,1.35)
-  for(const id of ['blue','red']){
-    for(const [,y,h] of routes[id]){
-      const drawn=h*proportion[id]
-      const adult=tournamentAdult(y)
-      assert.ok(drawn/adult>1.2&&drawn/adult<1.75,id+' '+(drawn/adult).toFixed(2))
-    }
-  }
+test('children keep their shorter route while both elders use adult scale',()=>{
+  const height=id=>routes[id].map(([,y,h])=>bodyHeight('kingdom',y,h))
+  const adult=height('stall')[0]
+  for(const id of ['square','child-b'])for(const h of height(id))assert.ok(h/adult>.6&&h/adult<.7)
+  for(const id of ['seat','grandfather'])for(const h of height(id))assert.equal(h,adult)
+  assert.ok(cellsOf('bench').every(c=>c[3]<64))
 })
 
-test('children and elders are smaller than working adults at the same depth',()=>{
-  const adultAt=y=>{const walkers=population.filter(p=>p.district==='kingdom'&&['merchant','gardener','villager'].includes(p.occupation))
-    const pts=walkers.flatMap(p=>routes[p.id]??[]).filter(q=>Math.abs(q[1]-y)<8);return Math.max(...pts.map(q=>q[2]))}
-  for(const id of ['square','child-b']){
-    const p=byId[id];if(!p)continue
-    for(const [,y,h] of routes[id])assert.ok(h<=.75*adultAt(y),id)
-  }
-  for(const [,y,h] of routes.seat)assert.ok(h<adultAt(y))
+test('the joust advances the same distance and stride in one physical second at every speed',()=>{
+  const charge=t=>inhabitants({id:'tournament'},{seed:45,seconds:t,plants:[{phase:.3}]}).find(a=>a.person.id==='blue')
+  let reference
+  try{
+    for(const speed of speeds){
+      const start=3150*4/speed
+      setTimeline({marks:[[0,0,speed/4]],shift:0,lunar:0})
+      const a=charge(start+14),b=charge(start+15)
+      const delta=[b.x-a.x,b.phase-a.phase]
+      assert.ok(delta.every(x=>x>0))
+      reference??=delta
+      assert.deepEqual(delta,reference)
+    }
+  }finally{resetTimeline()}
 })
 
 test('wagon cadence matches wheel travel',()=>{
@@ -58,7 +63,6 @@ test('migrants and travellers differ from residents by sprite family',()=>{
 })
 
 import {createWorld,advance,observe} from './world.mjs'
-import {inhabitants} from './population.mjs'
 import {views} from './destinations.mjs'
 import {hourOfDay} from './night.mjs'
 test('the coast lane has traffic in both directions through a prosperous day',()=>{
@@ -69,4 +73,16 @@ test('the coast lane has traffic in both directions through a prosperous day',()
     for(const a of inhabitants(v,{...base,seconds:t}))if(a.activity==='walk')dirs.add(a.left?'up':'down')
   }
   assert.deepEqual([...dirs].sort(),['down','up'])
+})
+
+test('only seated-box spectators use its rectangular clip during a joust',()=>{
+  const boxes=[]
+  // Inspect the clip applied to each actor before its ground translation.
+  const ctx=new Proxy({
+    save(){this.box=false},rect(){this.box=true},
+    translate(x,y){if(this.box)boxes.push(x)}
+  },{get:(target,key)=>target[key]??(()=>{})})
+  paintPeople(ctx,{}, {id:'tournament'},
+    {seed:45,seconds:3164.8,plants:[{phase:.3}]},100,345)
+  assert.deepEqual(boxes,[320,329,337])
 })

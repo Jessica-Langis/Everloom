@@ -25,6 +25,22 @@ export const cellWidth=cell=>cell[2]*(cell[5]??1)
 export function stridePhase(distance,height,frames,strides=1.25){
   return distance/height*frames/strides
 }
+// Integrate distance in body heights along the surveyed path. Dividing
+// total distance by the current height would change previous steps as
+// the walker approaches. Each segment has linearly varying height.
+export function routePhase(path,d,frames,strides=1.25,reverse=false){
+  let units=0
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],length=b.length-a.length
+    const start=reverse?Math.max(d,a.length):a.length
+    const end=reverse?b.length:Math.min(d,b.length)
+    if(end<=start)continue
+    const slope=(b.body-a.body)/length
+    const h=a.body+slope*(start-a.length)
+    units+=slope?Math.log1p(slope*(end-start)/h)/slope:(end-start)/h
+  }
+  return stridePhase(units,1,frames,strides)
+}
 // Loop only where the 10A seam overlap is at least .6; otherwise ping-pong.
 export function frameAt(phase,frames,loop=true){
   const n=Math.floor(phase)

@@ -1,5 +1,5 @@
 import {skyHash} from './night.mjs'
-import {frameCount,stridePhase} from './animation.mjs'
+import {frameCount,routePhase} from './animation.mjs'
 
 // Castle activity (10D.1). Pure policy: it reads the existing era, life, hour
 // and weather the population already resolves and keeps no state of its own.
@@ -67,7 +67,7 @@ export function patrol(entry,s,hour,stress,level){
   if(fade<=0)return
   return pausing?
     {x,y,h,animation:spec.stance,phase:spec.stanceFrame,activity:'post',left:!out,destination:{x,y,h},opacity:fade}:
-    {x,y,h,animation:spec.variant,phase:stridePhase(d+(out?0:length),h,frameCount(spec.variant)),
+    {x,y,h,animation:spec.variant,phase:routePhase(entry.path,d,frameCount(spec.variant),1.25,!out),
       activity:'patrol',left:!out,destination:{x:out?b[0]:a[0],y:out?b[1]:a[1],h},opacity:fade}
 }
 
@@ -98,7 +98,7 @@ export function rider(entry,s,hour,stress,level){
   const i=Math.max(0,seg.findIndex(v=>v>=d)),from=i?seg[i-1]:0,u=(d-from)/(seg[i]-from)
   const a=pts[i],b=pts[i+1]
   return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,h:a[2],animation:spec.variant,
-    phase:stridePhase(back?length-d:d,a[2],frameCount(spec.variant),spec.strides),activity:'patrol',
+    phase:routePhase(entry.path,d,frameCount(spec.variant),spec.strides,back),activity:'patrol',
     left:back,destination:back?{x:pts[0][0],y:pts[0][1],h:a[2]}:{x:b[0],y:b[1],h:b[2]},
     opacity:Math.min(1,t/4,(travel-t)/4)}
 }
@@ -147,7 +147,7 @@ export function herald(entry,s,event){
   const {elapsed:t,duration}=event,length=lengthOf(spec.path),n=frameCount('heraldWalk')
   const fade=Math.min(1,t/2,(duration-t)/2)
   if(fade<=0)return
-  const walking=(d,left)=>({...pointAt(spec.path,d),animation:'heraldWalk',phase:stridePhase(d,spec.path[0][2],n),
+  const walking=(d,left)=>({...pointAt(spec.path,d),animation:'heraldWalk',phase:routePhase(entry.path,d,n,1.25,left),
     activity:event.kind==='procession'?'procession':'walk',left,destination:pointAt(spec.path,left?0:length),opacity:fade})
   if(event.kind==='procession'){
     const d=(t-10-spec.lead)*spec.speed

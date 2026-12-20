@@ -1,5 +1,5 @@
 import {skyHash} from './night.mjs'
-import {frameCount,stridePhase} from './animation.mjs'
+import {frameCount,routePhase} from './animation.mjs'
 import {pointAt} from './guards.mjs'
 
 // Migration and transport (10D.2). Pure policy over the existing settlement
@@ -63,8 +63,8 @@ export function migrant(entry,s,hour,stress,life,era){
   if(spec.kind==='party')return party(spec,path,length,entry,s,t)
   const d=t*spec.speed
   if(d>=length)return
-  const at=spec.dir>0?d:length-d,h=path[0][2],n=frameCount(spec.variant)
-  return {...pointAt(path,at),animation:spec.variant,phase:stridePhase(d,h,n,spec.strides),
+  const at=spec.dir>0?d:length-d,n=frameCount(spec.variant)
+  return {...pointAt(path,at),animation:spec.variant,phase:routePhase(entry.path,at,n,spec.strides,spec.dir<0),
     activity:spec.kind==='exodus'?'depart':spec.kind==='settlers'?'arrive':'haul',left:spec.dir<0,
     destination:pointAt(path,spec.dir>0?length:0),opacity:mease(Math.min(d,length-d)/11)}
 }
@@ -77,9 +77,8 @@ function party(spec,path,length,entry,s,t){
   if(t<0||t>=total)return
   const going=t<travel,waiting=t>=travel&&t<travel+spec.pause
   const d=going?spec.speed*t:waiting?length:length-spec.speed*(t-travel-spec.pause)
-  const h=path[0][2],n=frameCount(spec.variant)
-  const walked=going?d:waiting?length:2*length-d
-  return {...pointAt(path,d),animation:spec.variant,phase:waiting?0:stridePhase(walked,h,n,spec.strides),
+  const n=frameCount(spec.variant)
+  return {...pointAt(path,d),animation:spec.variant,phase:waiting?0:routePhase(entry.path,d,n,spec.strides,!going),
     activity:waiting?'visit':'explore',left:!going,destination:pointAt(path,going?length:0),
     opacity:mease(Math.min(t,total-t)/3)}
 }

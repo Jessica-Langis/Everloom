@@ -1,6 +1,6 @@
 import {skyHash,civilDay} from './night.mjs'
 import {hourSeconds} from './timeline.mjs'
-import {frameCount,stridePhase} from './animation.mjs'
+import {frameCount,routePhase} from './animation.mjs'
 import {pointAt} from './guards.mjs'
 
 // Daily routines (10D.3). A routine is a pure function of world time, so every
@@ -43,7 +43,7 @@ export function routine(spec,entry,s,hour,stress,life,policy){
   const outEnd=clock+(full-done)/spec.speed
   const total=spec.oneway?outEnd:outEnd+legSecs
   if(t>=total)return
-  const h=pts[0][2],fade=rease(Math.min(t,total-t)/3)
+  const fade=rease(Math.min(t,total-t)/3)
   const stay=timeline.find(q=>t>=q.from&&t<q.to)
   if(stay){
     const here=pointAt(pts,stay.at)
@@ -60,6 +60,6 @@ export function routine(spec,entry,s,hour,stress,life,policy){
   }else{dist=full-(t-outEnd)*spec.speed;backwards=true}
   const n=frameCount(spec.variant)
   const left=spec.left?!backwards:backwards
-  return {...pointAt(pts,dist),animation:spec.variant,phase:stridePhase(backwards?full-dist+full:dist,h,n,spec.strides??1.25),
+  return {...pointAt(pts,dist),animation:spec.variant,phase:routePhase(entry.path,dist,n,spec.strides,backwards),
     activity:'walk',left,destination:pointAt(pts,backwards?0:full),opacity:fade}
 }

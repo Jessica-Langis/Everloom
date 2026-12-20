@@ -58,7 +58,7 @@ function paintBanks(g,atlas,seats,count,context,t){
   g.clearRect(0,0,g.canvas.width,g.canvas.height)
   g.save()
   g.scale(2,2)
-  g.translate(-724,-529)
+  g.translate(-724,-521)
   const event=context.event
   for(const seat of seats){
     const {x,y,row,rank,jitter,index}=seat
@@ -68,7 +68,7 @@ function paintBanks(g,atlas,seats,count,context,t){
     const react=event.kind==='joust' && since>0 && since<3+jitter && index%3!==1
     const lift=react?Math.sin(Math.PI*since/(3+jitter)):0
     const lean=Math.sin(t*(.47+jitter*.35)+index)*.3
-    const h=18+row*1.2+jitter*1.6
+    const h=23+row*1.4+jitter*1.4
     const type=jitter<.24?'bench':jitter<.61?'sit':'rest'
     const frame=type==='bench'?Math.floor(seat.order*3):Math.min(5,3+Math.floor(seat.order*3))
     const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
@@ -97,7 +97,7 @@ export function paintBanksAt(c,atlas,s,context){
   let group=cache.get(atlas)
   const seed=s.seed^Math.imul(context.event.day,761)
   if(!group || group.seed!==seed){
-    group={g:group?.g??plate(584,128),seats:seating(seed),seed}
+    group={g:group?.g??plate(584,144),seats:seating(seed),seed}
     cache.set(atlas,group)
   }
   const tick=Math.floor(s.seconds*5)
@@ -106,5 +106,5 @@ export function paintBanksAt(c,atlas,s,context){
     group.tick=tick
     group.count=count
   }
-  c.drawImage(group.g.canvas,724*800/1672,529*450/941,292*800/1672,64*450/941)
+  c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
 }
