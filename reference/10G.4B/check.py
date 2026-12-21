@@ -20,7 +20,7 @@ if up.exists():
     for z in up.glob('*.zip'):
         with zipfile.ZipFile(z) as zf:
             for m in zf.namelist():
-                if m.endswith('.png'): check(hashlib.sha256(zf.read(m)).hexdigest() == src[Path(m).name]['sha256'], 'source equals the supplied zip member: ' + Path(m).name)
+                if m.endswith('.png') and Path(m).name in src: check(hashlib.sha256(zf.read(m)).hexdigest() == src[Path(m).name]['sha256'], 'source equals the supplied zip member: ' + Path(m).name)
 
 reg = json.loads((PKG / 'registry.json').read_text()); M = reg['materials']
 check(reg['count'] == len(M) == 252, '252 materials in registry')

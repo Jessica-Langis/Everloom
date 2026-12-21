@@ -1,5 +1,27 @@
 # 10G consolidated completion report
 
+## 10G.6 update: reconciliation and seasonal foreground (this checkpoint)
+
+Status: **partially complete, requires visual review.** Not merged, not deployed, root `index.html` and `sw.js` not rebuilt (review builds were made in scratch space; the shipped bundle is a release step). Not a 100% result: see "Not done".
+
+**Done**
+- **Artwork reconciled** against every source ([`10G6_ARTWORK_RECONCILIATION.md`](10G6_ARTWORK_RECONCILIATION.md) / `.json`). Result: most of what 10G.5 listed as missing already exists. Of 17 manifest items: 6 covered, 3 partial, 1 retained, 1 done, 2 real gaps, 1 gap confirmed (Sanctuary plates), 2 blocked, 1 deliberately not pursued. Two of the three zips supplied (cloud sheets, stone/wood/earth atlas) are byte-identical to the 10G.4B sources. The two orange cat images are not in any supplied file, so nothing was registered.
+- **New owner sheets prepared** (5 sheets: oak foliage by season, bark and roots, woodland floor, dappled light, forest water): 44 items, 38 prepared, 6 held back as `needs-matte` (bark and floor sheets are not transparent; 25% haze over a painted backdrop). `reference/10G.6/` (prepare.py, registry, library, unchanged sources, check.py: 27 checks pass).
+- **Static summer foreground fixed**: three new Homestead verges (spring, autumn, winter) from library and oak-sheet pixels, selected by the existing Coast season clock (`coastalSeason`) and cross-faded between seasons. No new season system. Summer verge byte-identical; deleting the three artwork lines falls back to it.
+- **Validation**: 17 fresh-page scenes rendered for the 10G.4B.1 checkpoint and for this build; 0 pixels changed outside the foreground region, simulation actors identical (`reference/10G.6/validation.json`, PASS). Before/after catalog: [`10G6_VISUAL_CATALOG.md`](10G6_VISUAL_CATALOG.md) (day, sunset, night, spring, summer, autumn, winter, rain, snow request; library contact sheets; a 11-frame foreground-through-the-year recording `reference/10G.6/previews/foreground_seasons.gif`).
+
+**Measured**
+- Bundle 39,007,950 to 40,223,245 bytes (+3.1%); the three verges are 292, 318 and 278 KB (near-lossless WebP, exact alpha).
+- Load about 2.9 s before and after (headless software render, 3 runs each); first preview 550 to 609 ms; JS heap 103 to 157 MB (+54 MB, not profiled on a TV).
+- Tests: 43 engine files, 287 pass, 1 fail; the same two timeouts and the same one failure as the baseline (`memory.test`, `settlements`, `intelligence`; see `10G5_DEFERRED_BUGS.md`). `homestead-art.test.mjs` 18 pass (one new). Checks: `10G.4A` 177, `10G.4B` 39, `10G.4B.1` 12, `10G.3C`, `10G.6` 27, all pass. `10G.4B/check.py` now skips supplied zip members that are not 10G.4B sources (the oak zip is 10G.6): no rule weakened.
+
+**Not done, and why**
+- **Grove, Coast, Spring, Kingdom, Tournament, Panorama plates unchanged.** The new oak, light and forest-water materials are prepared but not composited into plates: the 10G.4C pilot showed patches reading as pasted onto a painted plate, and the benchmark paintings are superior to a material composite. Per the brief, they are retained and documented.
+- **Fold cottage perspective set: blocked.** The Homestead benchmark image is not in the repository or any supplied zip, so no perspective was invented.
+- **Water animation: blocked** (stills only). **Sanctuary plates: genuine gap.** **Painted snow, storm and fog clouds: gaps.** Yard plate stays one season (DB-13).
+- **Inhabitants stay suspended in the Homestead close-up** (render flag; the simulation still runs). Restoring them needs the population overhaul, not artwork.
+- Real snow cover, sustained frame rate and TV behaviour were not reproducible here.
+
 Branch `claude/confident-tesla-o1jnpb`. Not merged, not deployed. Root `index.html` and `sw.js` are **not rebuilt** (a release step, `python3 engine/build.py <out>`, after owner review). Honest summary: two visible refinements are implemented and need your eye (Homestead foreground and inhabitants, impasto clouds); the rest of the master assignment is either blocked by missing artwork, rejected after a test, or not attempted in this session. Nothing is marked complete merely because checks pass.
 
 ## Assignment matrix

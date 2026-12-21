@@ -1,0 +1,323 @@
+{
+ "version": 1,
+ "base_commit": "f765ff0",
+ "owner_sheets": {
+  "new": 5,
+  "new_items": 44,
+  "prepared": 38,
+  "held_back": 6,
+  "duplicates_of_10G.4B": 10
+ },
+ "manifest_reconciliation": {
+  "G5-VG-01": {
+   "status": "COVERED",
+   "name": "Oak canopy clusters and hanging branches",
+   "existing_source": "owner sheet \"Impasto Oak Branches and Leaves Asset Sheet\" (12 items, real alpha): summer x6, early autumn, autumn x2, winter bare twig, spring buds and catkins. acr10g6.oak.*",
+   "disposition": "Placed in the seasonal Homestead foreground. Not composited into plates (see Grove/Coast decision)."
+  },
+  "G5-VG-02": {
+   "status": "COVERED",
+   "name": "Leaf litter, acorns, humus",
+   "existing_source": "owner sheet \"Woodland Floor Material Clusters\": oak litter dry and wet, humus, moss strips, moss and rocks, litter on moss. acr10g6.floor.* (haze alpha: 4 usable as feathered patches, 2 held back)",
+   "disposition": "Patch edges read as rectangles in the foreground test, so they are not placed. Kept as feathered texture patches for later floor work."
+  },
+  "G5-VG-03": {
+   "status": "PARTIAL",
+   "name": "Curved bark, branch joints, roots",
+   "existing_source": "owner sheet \"Oak Bark and Root Study Sheet\": 4 limbs (olive backdrop survives between foliage: held back), root flare, 2 root fields, bark plate (usable as interior patches)",
+   "disposition": "Limb pieces need a hand matte or an alpha-transparent regeneration of that one sheet. Not blocking."
+  },
+  "G5-LT-01": {
+   "status": "COVERED",
+   "name": "Dappled sunlight and light shafts",
+   "existing_source": "owner sheet \"Woodland Dappled Light Elements\" (8 items, real alpha, painted light on moss, litter and stones, two shaft panels). acr10g6.light.*",
+   "disposition": "Prepared, not placed: they are scene fragments with leaves and ground, not light-only overlays. Using them needs a masked region test (Grove stage)."
+  },
+  "G5-LT-02": {
+   "status": "COVERED",
+   "name": "Forest water and reflections",
+   "existing_source": "owner sheet \"Forest Water Elements Sprite Sheet\" (8 items: stream, cascade, reflecting pond, shallows, lily pond, reeds and iris, rapids, waterfall). acr10g6.water.*",
+   "disposition": "Stills only: material source for reflections, not animation (see water row)."
+  },
+  "G5-VG-04": {
+   "status": "COVERED",
+   "name": "Reeds, aquatic vegetation, lily pads",
+   "existing_source": "water sheet items reeds-iris-rock and lilypad-pond (10G.6) plus the shipped Ancient Spring depth sprites springReeds, springRushes, springLily, springLilies, springPads",
+   "disposition": "Spring already animates its own reeds and lily pads; Homestead pond-edge reeds stay as painted (pond geometry protected)."
+  },
+  "G5-VG-05": {
+   "status": "GAP",
+   "name": "Agricultural textures (crop rows, stubble, furrows, hay)",
+   "existing_source": "no owner sheet; the dirt and path textures in 10G.4B are soil, not crops",
+   "disposition": "Panorama and Kingdom fields are already painted in the benchmark plates (KEEP). Gap only matters if those fields are repainted."
+  },
+  "G5-SE-01": {
+   "status": "DONE (Homestead)",
+   "name": "Seasonal foreground and Coast seasons",
+   "existing_source": "10G.6: art/homestead/acrylic/verge-{spring,autumn,winter}.webp from library and oak sheets; Coast already has spring, autumn, winter plates (engine/{spring,autumn,winter}.webp)",
+   "disposition": "Homestead foreground now follows the Coast season clock. The yard plate itself stays one season (no seasonal yard paintings exist)."
+  },
+  "G5-SN-01": {
+   "status": "GAP",
+   "name": "Snow, frost and ice paint materials",
+   "existing_source": "procedural snow/frost overlay exists (engine/traces.mjs, uses the verge alpha as a mask); reference/10G.3B/snow.jpg is a reference photograph; no painted snow sheet in any zip",
+   "disposition": "Real gap, but not a blocker: the procedural cover works. A painted snow-cap set would improve roofs and walls."
+  },
+  "G5-WA-01": {
+   "status": "BLOCKED",
+   "name": "Forest water animation atlas",
+   "existing_source": "only stills exist (10G.6 forest water, 10G.4B water sheets). The working atlas art/water/water.png is retained.",
+   "disposition": "Needs 7 rows of 96x64 frame sequences; record in remaining gaps."
+  },
+  "G5-AT-01": {
+   "status": "PARTIAL",
+   "name": "Atmosphere supplement",
+   "existing_source": "10G.4D integrated 12 impasto clouds (art/atmosphere/clouds.webp). The \"Palette-Knife Cloud Sprite Sheet_2\" zip is byte-identical to the sheets already in 10G.4B.",
+   "disposition": "Warm sunrise/sunset cloud tints are handled by the engine lighting; dedicated storm, fog and cirrus sprites remain a gap."
+  },
+  "G5-CV-01": {
+   "status": "PARTIAL",
+   "name": "Structural deterioration and rubble",
+   "existing_source": "wear atlases (cracks, breaches, moss, ivy) plus mossy rocks in the new floor sheet (moss-rocks) and 10G.4B masonry",
+   "disposition": "Loose rubble piles and collapsed wall sections do not exist. Low priority."
+  },
+  "G5-CV-02": {
+   "status": "RETAINED",
+   "name": "Weathered fabric and banners",
+   "existing_source": "Forgotten Kingdom Flag Animation Sheets.png and art/medieval/folds.png",
+   "disposition": "Existing flags animate; faded and torn variants are optional."
+  },
+  "G5-UW-01": {
+   "status": "COVERED",
+   "name": "Underwater materials",
+   "existing_source": "shipped depth sprites: kelpLeaf, kelpTip, reefGrass, reefFan, anemone, caustic, archAlgae, jelly, shoal, ray and others (art/depths)",
+   "disposition": "Sprites exist and animate. The three Sanctuary plates are the underwater gap (below)."
+  },
+  "G5-PL-01": {
+   "status": "NOT PURSUED",
+   "name": "Coast masked refinement",
+   "existing_source": "new oak, bark and floor sheets now exist, but the 10G.4C Grove pilot showed material patches reading as pasted onto a painted plate",
+   "disposition": "The Coast plate is retained. A masked regeneration of the plate remains the way to refine it (prompt in 10G5_GENERATION_PROMPTS.md)."
+  },
+  "G5-PL-02": {
+   "status": "GAP (confirmed)",
+   "name": "Sunken Sanctuary plate set",
+   "existing_source": "checked art/depths, art/journeys and all owner zips: no acrylic Sanctuary, shoreline-approach or surf-approach painting exists",
+   "disposition": "Genuine gap. Generation batch B03 stands."
+  },
+  "G5-LM-01": {
+   "status": "BLOCKED",
+   "name": "Fold cottage perspective set",
+   "existing_source": "the Homestead benchmark image is not in the repository or any supplied zip",
+   "disposition": "Per the assignment: not invented. D-COTTAGE remains."
+  }
+ },
+ "duplicate_dispositions": [
+  {
+   "topic": "Cloud sprite sheets",
+   "sources": "Oil-Painted Cloud Sprite Sheet; Palette-Knife Cloud Sprite Sheet (10G.4B); \"Palette-Knife Cloud Sprite Sheet_2\" zip (10G.6)",
+   "finding": "All three zip members hash-identical to the 10G.4B sources: nothing new. 10G.4D already uses the palette-knife sheet for art/atmosphere/clouds.webp.",
+   "decision": "KEEP palette-knife (integrated); oil-painted stays in the library."
+  },
+  {
+   "topic": "Texture atlas Stone, Wood and Earth-4",
+   "sources": "zip supplied again",
+   "finding": "hash-identical to the 10G.4B source",
+   "decision": "no action"
+  },
+  {
+   "topic": "Oak leaf litter",
+   "sources": "acr.veg.maple-leaf-litter (rejected, orange maple, cut by sheet edge) vs 10G.6 floor.litter-oak-*",
+   "finding": "oak litter matches the Grove and Homestead oaks",
+   "decision": "Prefer 10G.6 oak litter; maple litter stays rejected."
+  },
+  {
+   "topic": "Oak foliage",
+   "sources": "acr.veg.broadleaf-* and maple (10G.4B) vs 10G.6 oak sheet",
+   "finding": "only the new sheet is oak (lobed leaves)",
+   "decision": "Prefer 10G.6 oak for every oak surface; broadleaf stays for understory."
+  },
+  {
+   "topic": "Bark",
+   "sources": "acr.tre.bark-* (straight columns) vs 10G.6 bark study (curved limbs, roots)",
+   "finding": "complementary: straight trunks vs curved limbs and roots",
+   "decision": "Keep both; limbs held back for matte."
+  },
+  {
+   "topic": "Forest water",
+   "sources": "Water Elements Asset Sheet-1, Sprite Sheet-3, Ocean and River Stickers-2 (10G.4B, blue/gold) vs 10G.6 Forest Water (green, lily pads, reeds, waterfalls)",
+   "finding": "forest sheet matches the Grove pool palette; older sheets suit coast and kingdom water",
+   "decision": "Keep both families by destination."
+  },
+  {
+   "topic": "Orange cat illustrations",
+   "sources": "two cat images produced by accident during B01",
+   "finding": "not present in any supplied zip, in the repository, or in the upload folder; nothing to exclude",
+   "decision": "none registered, none used"
+  }
+ ],
+ "coverage": [
+  {
+   "area": "Spring, summer, autumn, winter oak foliage",
+   "status": "COVERED",
+   "source": "oak sheet: spring buds/catkins, 6 summer, 1 early autumn, 2 autumn, winter bare twig"
+  },
+  {
+   "area": "Woodland floor, litter, humus",
+   "status": "COVERED (visual) / PARTIAL (technical)",
+   "source": "floor sheet, 4 usable feathered patches"
+  },
+  {
+   "area": "Curved bark, branches, roots",
+   "status": "PARTIAL",
+   "source": "roots and bark plate usable; 4 limb pieces need a matte"
+  },
+  {
+   "area": "Dappled light and shafts",
+   "status": "COVERED (prepared, not placed)",
+   "source": "light sheet, 8 items"
+  },
+  {
+   "area": "Forest water and reflections",
+   "status": "COVERED (stills)",
+   "source": "forest water sheet"
+  },
+  {
+   "area": "Reeds, aquatic vegetation, lily pads",
+   "status": "COVERED",
+   "source": "forest water sheet plus shipped Ancient Spring sprites"
+  },
+  {
+   "area": "Seasonal foreground vegetation",
+   "status": "DONE",
+   "source": "verge-spring, -autumn, -winter"
+  },
+  {
+   "area": "Snow, frost and ice",
+   "status": "GAP (procedural cover works)",
+   "source": "no painted snow material"
+  },
+  {
+   "area": "Atmospheric materials",
+   "status": "COVERED / PARTIAL",
+   "source": "12 impasto clouds integrated; storm, fog sprites missing"
+  },
+  {
+   "area": "Underwater materials",
+   "status": "COVERED (sprites) / GAP (plates)",
+   "source": "art/depths sprites; Sanctuary plates not acrylic"
+  },
+  {
+   "area": "Architecture and civilization lifecycle",
+   "status": "COVERED",
+   "source": "10G.4B masonry, wear atlases, works/damage/repair cells (10G.3C round 12); rubble partial"
+  },
+  {
+   "area": "Wildlife, inhabitants, transportation",
+   "status": "COVERED (shipped, animating)",
+   "source": "50 retained 10G.3C batches plus working sheets; the 276 restyle batches stay optional"
+  }
+ ],
+ "destinations": [
+  {
+   "id": "tapestry",
+   "retained": "panorama plate, cottage cut-out, clouds (10G.4D)",
+   "refined": "none",
+   "replaced": "none this stage",
+   "seasonal": "coast seasonal plates and procedural weather (unchanged)",
+   "animation": "existing water, cloud, hearth animation kept",
+   "validation": "not re-rendered in 10G.6 (nothing changed in this view)",
+   "blockers": "cottage perspective (D-COTTAGE)"
+  },
+  {
+   "id": "east",
+   "retained": "panorama plate",
+   "refined": "none",
+   "replaced": "none",
+   "seasonal": "as tapestry",
+   "animation": "existing",
+   "validation": "not re-rendered (unchanged)",
+   "blockers": "none"
+  },
+  {
+   "id": "overview",
+   "retained": "panorama plate, impasto clouds",
+   "refined": "none",
+   "replaced": "none",
+   "seasonal": "as tapestry",
+   "animation": "clouds drift; water atlas retained",
+   "validation": "clouds validated in 10G.4D",
+   "blockers": "none"
+  },
+  {
+   "id": "coast",
+   "retained": "fold plate, 3 seasonal plates, mill, Layer 2 cottage",
+   "refined": "none (pilot approach rejected)",
+   "replaced": "none",
+   "seasonal": "existing spring/autumn/winter blend",
+   "animation": "existing",
+   "validation": "not re-rendered (unchanged)",
+   "blockers": "masked plate regeneration (B02); cottage set"
+  },
+  {
+   "id": "homestead",
+   "retained": "yard plate, cottage cut-out, wear atlases, hearth, pond, wildlife",
+   "refined": "none",
+   "replaced": "foreground verge (10G.4B.1), plus 3 seasonal verges (10G.6)",
+   "seasonal": "foreground now follows spring, summer, autumn, winter (yard plate stays summer)",
+   "animation": "inhabitants suspended (render flag); simulation intact; water and grass animate",
+   "validation": "17 scenes PASS: 0 pixels outside the verge; day, sunset, night, 4 seasons, rain, snow frames reviewed. Real snow cover not reproducible in the harness",
+   "blockers": "seasonal yard plate; painted snow; population overhaul"
+  },
+  {
+   "id": "grove",
+   "retained": "Ancient Grove plate (benchmark), botany, wildlife",
+   "refined": "none",
+   "replaced": "none",
+   "seasonal": "procedural",
+   "animation": "existing",
+   "validation": "not re-rendered (unchanged)",
+   "blockers": "oak/light/water materials ready, placement needs owner decision (pilot rejected earlier)"
+  },
+  {
+   "id": "ancientSpring",
+   "retained": "Spring plate and its reeds, rushes, lily sprites",
+   "refined": "none",
+   "replaced": "none",
+   "seasonal": "n/a (underwater)",
+   "animation": "sprites animate",
+   "validation": "unchanged",
+   "blockers": "none; no humans"
+  },
+  {
+   "id": "sunkenSanctuary",
+   "retained": "Sanctuary sprites and depth effects",
+   "refined": "none",
+   "replaced": "none",
+   "seasonal": "n/a",
+   "animation": "sprites animate",
+   "validation": "unchanged",
+   "blockers": "three non-acrylic plates (no source exists); no humans"
+  },
+  {
+   "id": "kingdom",
+   "retained": "Kingdom plate (benchmark), flags, grandstand",
+   "refined": "none",
+   "replaced": "none",
+   "seasonal": "procedural",
+   "animation": "existing",
+   "validation": "unchanged",
+   "blockers": "none"
+  },
+  {
+   "id": "tournament",
+   "retained": "Tournament plate, flags, horses",
+   "refined": "none",
+   "replaced": "none",
+   "seasonal": "procedural",
+   "animation": "existing",
+   "validation": "unchanged",
+   "blockers": "owner verdict on the plate is still open"
+  }
+ ]
+}

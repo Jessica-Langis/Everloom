@@ -273,5 +273,17 @@
    "perspective_requirements": "Descent crosses three non-acrylic plates (10G.4A C4). No humans in the ocean.",
    "blocked_by": null
   }
- ]
+ ],
+ "updated_10G6": {
+  "note": "10G.6 status per landmark after the visual stage; no landmark geometry or identity changed.",
+  "status": {
+   "L-FOLD-COTTAGE": "unchanged; cottage perspective set still blocked on the owner Homestead benchmark image (not in repository or supplied zips)",
+   "L-FOLD-GATE-WALL-GARDEN": "unchanged; verified unchanged by the 17-scene validation (0 pixels outside the foreground verge)",
+   "L-MILL-AND-BRIDGE": "unchanged",
+   "L-KEEP-CASTLE": "unchanged",
+   "L-GROVE-AND-STANDING-STONES": "unchanged; oak, light and forest-water materials prepared for a later Grove stage",
+   "L-POND-AND-STREAM": "Homestead pond outline verified clear of all three seasonal foregrounds (reference/10G.6/check.py)",
+   "L-COAST-OCEAN-SANCTUARY": "unchanged; the three Sanctuary plates remain non-acrylic"
+  }
+ }
 }

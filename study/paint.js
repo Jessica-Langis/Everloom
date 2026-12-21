@@ -80,7 +80,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
       ctx.rect(0,295,800,155)
       ctx.clip()
       // The occluder includes painted soil. Keep its registration fixed.
-      ctx.drawImage(verge,-6,162,812,293)
+      ctx.drawImage(state.vergeFor?.(state.conditions)??verge,-6,162,812,293)
       ctx.restore()
       // Wet ground and snow continue across the foreground verge (6C).
       state.traceVerge?.(ctx,state.conditions)

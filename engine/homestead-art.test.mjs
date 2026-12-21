@@ -5,7 +5,7 @@ import {createWorld,advance,observe,restoreProsperity} from './world.mjs'
 import {interveneAll} from './structures.mjs'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 import {householdCells} from '../art/homestead/household-cells.mjs'
-import {homesteadArt,homesteadRefinement,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
+import {seasonalVerge,homesteadArt,homesteadRefinement,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
 import {artwork} from './artwork.mjs'
 import {household,bodyAt} from './household.mjs'
 import {crews,propsOf,sitesFor,crewCap} from './works.mjs'
@@ -261,4 +261,15 @@ test('10G.4B.1 inhabitant suspension defaults on and the simulation still places
   }
   assert.ok(actors.length>0,'household present in the simulation')
   // Rendering is proven in the browser (reference/10G.4B.1/validate.py): same actors, no painted people.
+})
+
+test('10G.6 seasonal verge: each season selects its own painting, the summer verge is the fallback',()=>{
+  const art={verge:{n:'summer'},vergeSpring:{n:'spring'},vergeAutumn:{n:'autumn'},vergeWinter:{n:'winter'}}
+  const at=day=>seasonalVerge(art)(day/28).n
+  assert.equal(at(4),'spring')
+  assert.equal(at(8),'summer')
+  assert.equal(at(17),'autumn')
+  assert.equal(at(24),'winter')
+  assert.equal(seasonalVerge({verge:art.verge})(.5),art.verge,'without seasonal paintings the summer verge is used')
+  for(const k of ['vergeSpring','vergeAutumn','vergeWinter'])assert.ok(existsSync(new URL('../engine/'+artwork[k],import.meta.url)),k)
 })

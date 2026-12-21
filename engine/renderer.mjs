@@ -8,7 +8,7 @@ import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
 import {paintNight,driftingClouds,useCloudAtlas} from './moonlight.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
-import {homesteadArt,homesteadRefinement,paintCottage} from './homestead-art.mjs'
+import {homesteadArt,homesteadRefinement,paintCottage,seasonalVerge} from './homestead-art.mjs'
 import {groundPainter} from './ground.mjs'
 import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
@@ -63,6 +63,7 @@ export function renderer(canvas,art) {
   // and before any animal. Its units are the painting's 800 x 450.
   const traces=tracePainter(art)
   const traceIds=[null,'coast','homestead','grove']
+  const vergeFor=seasonalVerge(art)
   const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>{
     const ground=i>=2?groundPainter(i,art):null
     const id=traceIds[i]
@@ -76,7 +77,7 @@ export function renderer(canvas,art) {
     }:null)
   })
   const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
-    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge')}
+    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge'),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
   state.paintCottage=(c,view,scene)=>paintCottage(c,art,view,scene)
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)

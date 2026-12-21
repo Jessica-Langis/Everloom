@@ -21,12 +21,22 @@
    "10G5_PRODUCTION_QUEUE.md",
    "10G5_GENERATION_PROMPTS.md",
    "10G5_DEFERRED_BUGS.md",
-   "reference/10G.5"
+   "reference/10G.5",
+   "10G6_ARTWORK_RECONCILIATION.md",
+   "10G6_ARTWORK_RECONCILIATION.json",
+   "10G6_VISUAL_CATALOG.md",
+   "reference/10G.6"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",
    "art/atmosphere/clouds.webp",
    "art/atmosphere/clouds.mjs"
+  ],
+  "10G.6": [
+   "art/homestead/acrylic/verge-spring.webp",
+   "art/homestead/acrylic/verge-autumn.webp",
+   "art/homestead/acrylic/verge-winter.webp",
+   "study/paint.js"
   ]
  }
 }

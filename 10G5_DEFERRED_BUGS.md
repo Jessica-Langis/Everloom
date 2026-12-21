@@ -16,3 +16,13 @@ No bug in this list was fixed in 10G.5. "Artwork blocker" items are solved by ge
 | DB-10 | Stabilization-later | No sustained frame-rate, TV or screensaver measurement exists; perf data is a headless software render (bundle +2.5%, load 3.3 s, heap 103 MB). | 10G.4B.1 perf.js | performance |
 | DB-11 | Artwork blocker | Water frame sequences are not available as library art (stills only). | reference/10G.4E_WATER.md | B06 |
 | DB-12 | Artwork blocker | Cottage identity differs across four perspectives (10G.4A C1/C7). | 10G.4A AUDIT | B04 |
+
+## Added in 10G.6
+
+| ID | Type | Defect | Evidence | Area / batch |
+|---|---|---|---|---|
+| DB-13 | Artwork gap | The Homestead yard plate (lawn, trees, wall) is a single season; only the foreground verge follows the calendar, so winter shows bare twigs on a green lawn. | 10G.6 previews `winter.jpg`, `snow.jpg` | seasonal yard plates |
+| DB-14 | Stabilization-later | Snow-on-foreground uses the summer verge alpha as its mask (`engine/traces.mjs`); seasonal verges have slightly different footprints. | code reading; harness cannot build snow cover | traces |
+| DB-15 | Stabilization-later | Decoded foreground adds about 54 MB of JS heap in the headless build (103 to 157 MB); load time unchanged. Not profiled on a TV. | `reference/10G.4B.1/perf.js` x3 | memory |
+| DB-16 | Artwork blocker (minor) | Owner bark and floor sheets are not transparent (25% haze over a painted backdrop); 6 pieces held back. | `reference/10G.6/registry.json` | matte or regenerate |
+| DB-17 | Stabilization-later | The 10G.4B.1 harness async-survey and snow limits still apply to every 10G.6 comparison. | DB-06 | harness |

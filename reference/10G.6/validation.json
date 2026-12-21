@@ -1,0 +1,175 @@
+{
+ "cases": {
+  "abandoned": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310661,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "autumn": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 332626,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "day": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310661,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 1,
+   "pass": true
+  },
+  "hh_elder": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310274,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 1,
+   "pass": true
+  },
+  "hh_plant": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310670,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 2,
+   "pass": true
+  },
+  "hh_water": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310480,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 1,
+   "pass": true
+  },
+  "household": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310699,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 1,
+   "pass": true
+  },
+  "maintained": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310661,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 1,
+   "pass": true
+  },
+  "night": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 274317,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "rain": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 306309,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "reconstruction": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310661,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 1,
+   "pass": true
+  },
+  "restored": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 310595,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "snow": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 304781,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "spring": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 288526,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "summer": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 292546,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "sunset": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 306040,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  },
+  "winter": {
+   "people_pixels_changed": 0,
+   "people_box": null,
+   "people_change_outside_yard_band_or_overlapping_verge": false,
+   "verge_pixels_changed": 304781,
+   "changed_outside_verge_region": 0,
+   "simulation_actor_lists_identical": true,
+   "actors_in_simulation": 0,
+   "pass": true
+  }
+ },
+ "pass": true
+}

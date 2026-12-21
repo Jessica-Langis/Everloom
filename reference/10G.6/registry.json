@@ -1,0 +1,1062 @@
+{
+ "note": "10G.6 additions to the material library; 10G.4B registry unchanged",
+ "count": 44,
+ "materials": [
+  {
+   "id": "acr10g6.oak.summer-cluster-large",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 0,
+   "rect_xywh": [
+    9,
+    10,
+    407,
+    331
+   ],
+   "size": [
+    407,
+    331
+   ],
+   "file": "library/oak/summer-cluster-large.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.407,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.summer-spray-diagonal",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 1,
+   "rect_xywh": [
+    417,
+    8,
+    357,
+    333
+   ],
+   "size": [
+    357,
+    333
+   ],
+   "file": "library/oak/summer-spray-diagonal.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.196,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.early-autumn-gold-cluster",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 2,
+   "rect_xywh": [
+    774,
+    8,
+    372,
+    333
+   ],
+   "size": [
+    372,
+    333
+   ],
+   "file": "library/oak/early-autumn-gold-cluster.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.323,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.summer-hanging-branch-right",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 3,
+   "rect_xywh": [
+    1155,
+    8,
+    369,
+    333
+   ],
+   "size": [
+    369,
+    333
+   ],
+   "file": "library/oak/summer-hanging-branch-right.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.13,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.summer-hanging-branch-left",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 4,
+   "rect_xywh": [
+    10,
+    364,
+    396,
+    306
+   ],
+   "size": [
+    396,
+    306
+   ],
+   "file": "library/oak/summer-hanging-branch-left.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.137,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.summer-acorn-cluster",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 5,
+   "rect_xywh": [
+    410,
+    357,
+    360,
+    310
+   ],
+   "size": [
+    360,
+    310
+   ],
+   "file": "library/oak/summer-acorn-cluster.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.191,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.autumn-cluster-orange",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 6,
+   "rect_xywh": [
+    773,
+    354,
+    373,
+    317
+   ],
+   "size": [
+    373,
+    317
+   ],
+   "file": "library/oak/autumn-cluster-orange.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.264,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.autumn-branch-sparse",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 7,
+   "rect_xywh": [
+    1156,
+    356,
+    367,
+    312
+   ],
+   "size": [
+    367,
+    312
+   ],
+   "file": "library/oak/autumn-branch-sparse.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.064,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.winter-bare-twig-lichen",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 8,
+   "rect_xywh": [
+    9,
+    682,
+    391,
+    317
+   ],
+   "size": [
+    391,
+    317
+   ],
+   "file": "library/oak/winter-bare-twig-lichen.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.023,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.spring-bud-catkin-spray",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 9,
+   "rect_xywh": [
+    408,
+    685,
+    355,
+    316
+   ],
+   "size": [
+    355,
+    316
+   ],
+   "file": "library/oak/spring-bud-catkin-spray.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.015,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.summer-leaf-spray-dark",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 10,
+   "rect_xywh": [
+    769,
+    687,
+    354,
+    317
+   ],
+   "size": [
+    354,
+    317
+   ],
+   "file": "library/oak/summer-leaf-spray-dark.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.175,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.oak.summer-dense-cluster",
+   "family": "trees",
+   "sheet": "Impasto Oak Branches and Leaves Asset Sheet.png",
+   "sheet_sha256": "7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37",
+   "cell": 11,
+   "rect_xywh": [
+    1125,
+    682,
+    402,
+    334
+   ],
+   "size": [
+    402,
+    334
+   ],
+   "file": "library/oak/summer-dense-cluster.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.391,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.limb-curved-left",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 0,
+   "rect_xywh": [
+    2,
+    27,
+    401,
+    463
+   ],
+   "size": [
+    401,
+    463
+   ],
+   "file": "library/bark/limb-curved-left.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.387,
+   "touches_sheet_edge": false,
+   "status": "needs-matte",
+   "concern": "olive sheet backdrop between foliage and limb; not separable by alpha",
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.limb-arch",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 1,
+   "rect_xywh": [
+    404,
+    17,
+    380,
+    449
+   ],
+   "size": [
+    380,
+    449
+   ],
+   "file": "library/bark/limb-arch.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.41,
+   "touches_sheet_edge": false,
+   "status": "needs-matte",
+   "concern": "olive sheet backdrop between foliage and limb; not separable by alpha",
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.limb-fork-y",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 2,
+   "rect_xywh": [
+    799,
+    11,
+    329,
+    471
+   ],
+   "size": [
+    329,
+    471
+   ],
+   "file": "library/bark/limb-fork-y.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.366,
+   "touches_sheet_edge": false,
+   "status": "needs-matte",
+   "concern": "olive sheet backdrop between foliage and limb; not separable by alpha",
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.limb-fork-x",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 3,
+   "rect_xywh": [
+    1128,
+    0,
+    408,
+    485
+   ],
+   "size": [
+    408,
+    485
+   ],
+   "file": "library/bark/limb-fork-x.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.543,
+   "touches_sheet_edge": true,
+   "status": "needs-matte",
+   "concern": "olive sheet backdrop between foliage and limb; touches sheet edge",
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.root-flare-trunk",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 4,
+   "rect_xywh": [
+    4,
+    518,
+    391,
+    477
+   ],
+   "size": [
+    391,
+    477
+   ],
+   "file": "library/bark/root-flare-trunk.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.55,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.roots-ground-a",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 5,
+   "rect_xywh": [
+    412,
+    525,
+    346,
+    456
+   ],
+   "size": [
+    346,
+    456
+   ],
+   "file": "library/bark/roots-ground-a.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.61,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.roots-ground-b",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 6,
+   "rect_xywh": [
+    776,
+    534,
+    381,
+    444
+   ],
+   "size": [
+    381,
+    444
+   ],
+   "file": "library/bark/roots-ground-b.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.588,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.bark.bark-plate-peeling",
+   "family": "trees",
+   "sheet": "Oak Bark and Root Study Sheet.png",
+   "sheet_sha256": "267c2f03f428d62352be73bdad1f17cb45b126229a2d7953ab186c22d086d9da",
+   "cell": 7,
+   "rect_xywh": [
+    1171,
+    517,
+    355,
+    473
+   ],
+   "size": [
+    355,
+    473
+   ],
+   "file": "library/bark/bark-plate-peeling.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.622,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.shaft-leaves-a",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 0,
+   "rect_xywh": [
+    9,
+    32,
+    373,
+    473
+   ],
+   "size": [
+    373,
+    473
+   ],
+   "file": "library/light/shaft-leaves-a.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.25,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.shaft-leaves-b",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 1,
+   "rect_xywh": [
+    397,
+    38,
+    359,
+    460
+   ],
+   "size": [
+    359,
+    460
+   ],
+   "file": "library/light/shaft-leaves-b.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.163,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.dapple-grass",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 2,
+   "rect_xywh": [
+    768,
+    35,
+    358,
+    459
+   ],
+   "size": [
+    358,
+    459
+   ],
+   "file": "library/light/dapple-grass.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.197,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.dapple-litter-path",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 3,
+   "rect_xywh": [
+    1139,
+    40,
+    388,
+    457
+   ],
+   "size": [
+    388,
+    457
+   ],
+   "file": "library/light/dapple-litter-path.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.3,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.light-pool-bright",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 4,
+   "rect_xywh": [
+    19,
+    521,
+    355,
+    458
+   ],
+   "size": [
+    355,
+    458
+   ],
+   "file": "library/light/light-pool-bright.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.153,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.dapple-litter-grass",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 5,
+   "rect_xywh": [
+    383,
+    520,
+    371,
+    469
+   ],
+   "size": [
+    371,
+    469
+   ],
+   "file": "library/light/dapple-litter-grass.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.238,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.dapple-stones",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 6,
+   "rect_xywh": [
+    763,
+    530,
+    374,
+    454
+   ],
+   "size": [
+    374,
+    454
+   ],
+   "file": "library/light/dapple-stones.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.175,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.light.dapple-shadow-leaf",
+   "family": "atmosphere",
+   "sheet": "Woodland Dappled Light Elements.png",
+   "sheet_sha256": "44a500447027bf88da6704bf86b1b9be94c0b7f85203e076ecd6a9b2084de889",
+   "cell": 7,
+   "rect_xywh": [
+    1150,
+    520,
+    376,
+    472
+   ],
+   "size": [
+    376,
+    472
+   ],
+   "file": "library/light/dapple-shadow-leaf.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.343,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.litter-oak-dry",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 0,
+   "rect_xywh": [
+    17,
+    46,
+    394,
+    448
+   ],
+   "size": [
+    394,
+    448
+   ],
+   "file": "library/floor/litter-oak-dry.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.523,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.litter-oak-wet",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 1,
+   "rect_xywh": [
+    411,
+    34,
+    396,
+    446
+   ],
+   "size": [
+    396,
+    446
+   ],
+   "file": "library/floor/litter-oak-wet.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.558,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.acorns-and-leaf",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 2,
+   "rect_xywh": [
+    807,
+    49,
+    338,
+    424
+   ],
+   "size": [
+    338,
+    424
+   ],
+   "file": "library/floor/acorns-and-leaf.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.502,
+   "touches_sheet_edge": false,
+   "status": "needs-matte",
+   "concern": "ochre sheet backdrop around free-form body; needs a matte",
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.twigs-and-litter",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 3,
+   "rect_xywh": [
+    1145,
+    49,
+    379,
+    436
+   ],
+   "size": [
+    379,
+    436
+   ],
+   "file": "library/floor/twigs-and-litter.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.537,
+   "touches_sheet_edge": false,
+   "status": "needs-matte",
+   "concern": "ochre sheet backdrop around free-form body; needs a matte",
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.humus-dark",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 4,
+   "rect_xywh": [
+    19,
+    522,
+    370,
+    438
+   ],
+   "size": [
+    370,
+    438
+   ],
+   "file": "library/floor/humus-dark.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.599,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.humus-moss-strips",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 5,
+   "rect_xywh": [
+    389,
+    512,
+    403,
+    462
+   ],
+   "size": [
+    403,
+    462
+   ],
+   "file": "library/floor/humus-moss-strips.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.78,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.moss-rocks",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 6,
+   "rect_xywh": [
+    792,
+    512,
+    339,
+    463
+   ],
+   "size": [
+    339,
+    463
+   ],
+   "file": "library/floor/moss-rocks.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.673,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.floor.litter-on-moss",
+   "family": "terrain",
+   "sheet": "Woodland Floor Material Clusters.png",
+   "sheet_sha256": "97b8908270954d14128597923d8823d6ca5f35420ed517a7032a59e3262300db",
+   "cell": 7,
+   "rect_xywh": [
+    1131,
+    512,
+    393,
+    463
+   ],
+   "size": [
+    393,
+    463
+   ],
+   "file": "library/floor/litter-on-moss.webp",
+   "alpha_mode": "haze",
+   "opaque_share": 0.679,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.stream-fern-rocks",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 0,
+   "rect_xywh": [
+    5,
+    12,
+    380,
+    487
+   ],
+   "size": [
+    380,
+    487
+   ],
+   "file": "library/water/stream-fern-rocks.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.108,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.cascade-rocks",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 1,
+   "rect_xywh": [
+    385,
+    13,
+    384,
+    484
+   ],
+   "size": [
+    384,
+    484
+   ],
+   "file": "library/water/cascade-rocks.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.185,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.pond-reflection-reeds",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 2,
+   "rect_xywh": [
+    769,
+    14,
+    395,
+    484
+   ],
+   "size": [
+    395,
+    484
+   ],
+   "file": "library/water/pond-reflection-reeds.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.087,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.shallows-rocks",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 3,
+   "rect_xywh": [
+    1164,
+    35,
+    371,
+    446
+   ],
+   "size": [
+    371,
+    446
+   ],
+   "file": "library/water/shallows-rocks.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.041,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.lilypad-pond",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 4,
+   "rect_xywh": [
+    6,
+    539,
+    374,
+    458
+   ],
+   "size": [
+    374,
+    458
+   ],
+   "file": "library/water/lilypad-pond.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.107,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.reeds-iris-rock",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 5,
+   "rect_xywh": [
+    383,
+    530,
+    347,
+    472
+   ],
+   "size": [
+    347,
+    472
+   ],
+   "file": "library/water/reeds-iris-rock.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.088,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.rapids-rocks",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 6,
+   "rect_xywh": [
+    730,
+    557,
+    398,
+    441
+   ],
+   "size": [
+    398,
+    441
+   ],
+   "file": "library/water/rapids-rocks.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.114,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  },
+  {
+   "id": "acr10g6.water.waterfall-ivy",
+   "family": "water",
+   "sheet": "Forest Water Elements Sprite Sheet.png",
+   "sheet_sha256": "98730695082a024de4fda26cb6a5331a66892ba4417300f208acb4baf597ad55",
+   "cell": 7,
+   "rect_xywh": [
+    1128,
+    512,
+    401,
+    486
+   ],
+   "size": [
+    401,
+    486
+   ],
+   "file": "library/water/waterfall-ivy.webp",
+   "alpha_mode": "real",
+   "opaque_share": 0.11,
+   "touches_sheet_edge": false,
+   "status": "prepared",
+   "concern": null,
+   "owner_approval": "pending"
+  }
+ ]
+}

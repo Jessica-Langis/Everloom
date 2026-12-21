@@ -1,0 +1,327 @@
+{
+ "note": "seasonal verge placements (10G.6)",
+ "seasons": {
+  "spring": [
+   {
+    "id": "acr.veg.fern-green-small",
+    "x": 100,
+    "y": 950,
+    "scale": 1.15,
+    "shade": 0.84
+   },
+   {
+    "id": "acr.veg.fiddlehead-pair",
+    "x": 175,
+    "y": 952,
+    "scale": 1.0,
+    "shade": 0.86
+   },
+   {
+    "id": "acr.veg.fern-green-small",
+    "x": 250,
+    "y": 940,
+    "scale": 1.0,
+    "shade": 0.86,
+    "flip": true
+   },
+   {
+    "id": "acr.veg.grass-tuft-green-b",
+    "x": 420,
+    "y": 935,
+    "scale": 1.25,
+    "shade": 0.9
+   },
+   {
+    "id": "acr10g6.oak.spring-bud-catkin-spray",
+    "x": 335,
+    "y": 936,
+    "scale": 0.75,
+    "shade": 0.92
+   },
+   {
+    "id": "acr.veg.seedling-sprout",
+    "x": 475,
+    "y": 950,
+    "scale": 1.0,
+    "shade": 0.9
+   },
+   {
+    "id": "acr.veg.primrose-violet",
+    "x": 990,
+    "y": 925,
+    "scale": 1.0,
+    "shade": 0.9
+   },
+   {
+    "id": "acr.veg.grass-tuft-green",
+    "x": 905,
+    "y": 948,
+    "scale": 1.1,
+    "shade": 0.9,
+    "flip": true
+   },
+   {
+    "id": "acr.veg.shrub-low",
+    "x": 545,
+    "y": 945,
+    "scale": 1.3,
+    "shade": 0.86
+   },
+   {
+    "id": "acr.veg.ivy-trail",
+    "x": 665,
+    "y": 952,
+    "scale": 1.1,
+    "shade": 0.85
+   },
+   {
+    "id": "acr.veg.buttercup-yellow",
+    "x": 700,
+    "y": 942,
+    "scale": 0.8,
+    "shade": 0.94
+   },
+   {
+    "id": "acr.veg.daisy-white",
+    "x": 780,
+    "y": 942,
+    "scale": 1.0,
+    "shade": 0.92
+   },
+   {
+    "id": "acr.veg.moss-mound-a",
+    "x": 1030,
+    "y": 952,
+    "scale": 1.0,
+    "shade": 0.84
+   },
+   {
+    "id": "acr.veg.primrose-white",
+    "x": 1090,
+    "y": 950,
+    "scale": 0.9,
+    "shade": 0.9
+   },
+   {
+    "id": "acr.veg.broadleaf-green-small",
+    "x": 1150,
+    "y": 952,
+    "scale": 0.95,
+    "shade": 0.88
+   },
+   {
+    "id": "acr.veg.grass-tuft-green-b",
+    "x": 1195,
+    "y": 930,
+    "scale": 1.0,
+    "shade": 0.9,
+    "flip": true
+   },
+   {
+    "id": "acr.veg.fiddlehead-pair",
+    "x": 55,
+    "y": 955,
+    "scale": 0.9,
+    "shade": 0.82
+   }
+  ],
+  "autumn": [
+   {
+    "id": "acr.veg.fern-autumn-orange",
+    "x": 100,
+    "y": 950,
+    "scale": 1.1,
+    "shade": 0.74
+   },
+   {
+    "id": "acr.veg.fern-autumn-orange",
+    "x": 250,
+    "y": 940,
+    "scale": 0.95,
+    "shade": 0.72,
+    "flip": true
+   },
+   {
+    "id": "acr10g6.oak.autumn-cluster-orange",
+    "x": 420,
+    "y": 938,
+    "scale": 0.85,
+    "shade": 0.86
+   },
+   {
+    "id": "acr.veg.broadleaf-autumn-orange",
+    "x": 990,
+    "y": 925,
+    "scale": 1.2,
+    "shade": 0.82
+   },
+   {
+    "id": "acr.veg.broadleaf-crimson",
+    "x": 1195,
+    "y": 930,
+    "scale": 1.0,
+    "shade": 0.8,
+    "flip": true
+   },
+   {
+    "id": "acr.veg.broadleaf-autumn-orange",
+    "x": 55,
+    "y": 955,
+    "scale": 1.0,
+    "shade": 0.74
+   },
+   {
+    "id": "acr.veg.broadleaf-crimson",
+    "x": 250,
+    "y": 955,
+    "scale": 0.95,
+    "shade": 0.76
+   },
+   {
+    "id": "acr10g6.oak.early-autumn-gold-cluster",
+    "x": 560,
+    "y": 940,
+    "scale": 0.8,
+    "shade": 0.84
+   },
+   {
+    "id": "acr.veg.ivy-trail",
+    "x": 665,
+    "y": 952,
+    "scale": 1.1,
+    "shade": 0.8
+   },
+   {
+    "id": "acr10g6.oak.summer-acorn-cluster",
+    "x": 700,
+    "y": 946,
+    "scale": 0.32,
+    "shade": 0.86
+   },
+   {
+    "id": "acr10g6.oak.autumn-branch-sparse",
+    "x": 800,
+    "y": 936,
+    "scale": 0.7,
+    "shade": 0.88
+   },
+   {
+    "id": "acr10g6.oak.summer-acorn-cluster",
+    "x": 905,
+    "y": 940,
+    "scale": 0.5,
+    "shade": 0.86
+   },
+   {
+    "id": "acr.veg.moss-mound-a",
+    "x": 1030,
+    "y": 952,
+    "scale": 1.0,
+    "shade": 0.8
+   },
+   {
+    "id": "acr.veg.groundcover-leaf-violet",
+    "x": 1090,
+    "y": 950,
+    "scale": 0.9,
+    "shade": 0.82
+   },
+   {
+    "id": "acr.veg.broadleaf-crimson",
+    "x": 1150,
+    "y": 952,
+    "scale": 0.8,
+    "shade": 0.8
+   }
+  ],
+  "winter": [
+   {
+    "id": "acr.veg.grass-tuft-long",
+    "x": 100,
+    "y": 950,
+    "scale": 1.2,
+    "shade": 0.62
+   },
+   {
+    "id": "acr10g6.oak.winter-bare-twig-lichen",
+    "x": 215,
+    "y": 936,
+    "scale": 0.9,
+    "shade": 0.85
+   },
+   {
+    "id": "acr.veg.moss-mound-a",
+    "x": 330,
+    "y": 952,
+    "scale": 1.0,
+    "shade": 0.72
+   },
+   {
+    "id": "acr.veg.ivy-trail",
+    "x": 430,
+    "y": 952,
+    "scale": 1.0,
+    "shade": 0.72
+   },
+   {
+    "id": "acr.veg.grass-tuft-long",
+    "x": 560,
+    "y": 945,
+    "scale": 1.2,
+    "shade": 0.62,
+    "flip": true
+   },
+   {
+    "id": "acr.veg.ivy-trail",
+    "x": 665,
+    "y": 952,
+    "scale": 1.1,
+    "shade": 0.74
+   },
+   {
+    "id": "acr10g6.oak.winter-bare-twig-lichen",
+    "x": 810,
+    "y": 936,
+    "scale": 0.85,
+    "shade": 0.85,
+    "flip": true
+   },
+   {
+    "id": "acr.veg.grass-tuft-long",
+    "x": 905,
+    "y": 948,
+    "scale": 1.1,
+    "shade": 0.6
+   },
+   {
+    "id": "acr.veg.moss-mound-a",
+    "x": 1030,
+    "y": 952,
+    "scale": 1.0,
+    "shade": 0.72
+   },
+   {
+    "id": "acr.veg.grass-tuft-long",
+    "x": 1100,
+    "y": 950,
+    "scale": 0.9,
+    "shade": 0.6
+   },
+   {
+    "id": "acr.veg.grass-tuft-long",
+    "x": 1195,
+    "y": 930,
+    "scale": 1.0,
+    "shade": 0.62,
+    "flip": true
+   },
+   {
+    "id": "acr.veg.fern-autumn-orange",
+    "x": 55,
+    "y": 958,
+    "scale": 1.0,
+    "shade": 0.5
+   }
+  ]
+ }
+}

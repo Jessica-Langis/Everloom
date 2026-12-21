@@ -1,3 +1,4 @@
+import {coastalSeason} from './woodland.mjs'
 import {plate} from '../study/layers.js'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 
@@ -133,4 +134,31 @@ export function paintCottage(c,art,view,s,profile){
   }
   c.restore()
   return true
+}
+
+// 10G.6: the close-up foreground follows the same season the Coast plate follows (coastalSeason: spring, fold = summer,
+// autumn, winter). Each season has its own verge painting on the same footprint; adjacent seasons cross-fade as one layer.
+// Without the seasonal paintings the summer verge is returned, so the old behaviour is the fallback.
+export function seasonalVerge(art){
+  const season={spring:art.vergeSpring,fold:art.verge,autumn:art.vergeAutumn,winter:art.vergeWinter}
+  if(!art.vergeSpring||!art.vergeAutumn||!art.vergeWinter)return ()=>art.verge
+  let key,canvas,ctx
+  return phase=>{
+    const day=Math.round(((phase%1)+1)%1*2800)/100
+    const {from,to,mix}=coastalSeason(day)
+    const q=Math.round(mix*48)/48
+    const id=from+'>'+to+':'+q
+    if(id===key)return canvas
+    if(q===0||from===to)return season[from]
+    if(q===1)return season[to]
+    if(!canvas){canvas=document.createElement('canvas');canvas.width=art.verge.naturalWidth;canvas.height=art.verge.naturalHeight;ctx=canvas.getContext('2d')}
+    ctx.globalAlpha=1
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.drawImage(season[from],0,0)
+    ctx.globalAlpha=q
+    ctx.drawImage(season[to],0,0)
+    ctx.globalAlpha=1
+    key=id
+    return canvas
+  }
 }
