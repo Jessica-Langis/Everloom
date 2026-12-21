@@ -1,0 +1,111 @@
+{
+ "source": "gallery/fold.png",
+ "box_native": [
+  770,
+  444,
+  1452,
+  808
+ ],
+ "note": "Measured by eye on the painted plate, native pixels of gallery/fold.png (1672x941). Roughly +/-6 px.",
+ "features": [
+  {
+   "name": "1 roof",
+   "native_rect": [
+    850,
+    498,
+    1210,
+    631
+   ],
+   "observation": "single long gable roof, terracotta tiles; the near slope faces the viewer, ridge along the top, eave along the bottom; moss and ivy on the upper-left part"
+  },
+  {
+   "name": "2 chimney",
+   "native_rect": [
+    1174,
+    456,
+    1232,
+    524
+   ],
+   "observation": "one chimney only: red brick stack on a stone base, at the right gable end of the ridge"
+  },
+  {
+   "name": "3 roof hole (large)",
+   "native_rect": [
+    1097,
+    544,
+    1145,
+    594
+   ],
+   "observation": "open rafters in the right-centre roof slope"
+  },
+  {
+   "name": "4 roof hole (small)",
+   "native_rect": [
+    882,
+    568,
+    915,
+    604
+   ],
+   "observation": "smaller open gap near the upper-left edge of the roof"
+  },
+  {
+   "name": "5 window (front, left)",
+   "native_rect": [
+    904,
+    646,
+    942,
+    680
+   ],
+   "observation": "only window visible on the long wall: timber frame, four leaded panes"
+  },
+  {
+   "name": "6 gable window",
+   "native_rect": [
+    1229,
+    561,
+    1241,
+    585
+   ],
+   "observation": "narrow slit window high in the right gable wall"
+  },
+  {
+   "name": "7 gable wall",
+   "native_rect": [
+    1195,
+    509,
+    1315,
+    644
+   ],
+   "observation": "rubble stone end wall with a pitched roof edge; plain, no door visible"
+  },
+  {
+   "name": "8 front wall + ivy",
+   "native_rect": [
+    855,
+    631,
+    1170,
+    679
+   ],
+   "observation": "low rubble stone wall under the eave, ivy climbing the middle section; lower part hidden by meadow grass"
+  },
+  {
+   "name": "9 door",
+   "native_rect": null,
+   "observation": "NOT VISIBLE: the long front wall is hidden by grass below the eave and the gable wall shows no door. Cut-outs A to D all show a door; the painted plate does not."
+  }
+ ],
+ "proportions": {
+  "roof_width_px": 360,
+  "roof_height_px": 133,
+  "chimney_width_px": 58,
+  "chimney_height_px": 68,
+  "chimney_to_roof_width": 0.16,
+  "gable_wall_width_px": 120,
+  "gable_wall_height_px": 135,
+  "chimney_count": 1,
+  "window_count_visible": 2,
+  "door_visible": false
+ },
+ "viewpoint": "three-quarter view: the long wall faces the viewer (low, mostly hidden by grass); the gable end with the chimney is at the right",
+ "differs_from_cutouts": "Cut-outs hsHomestead, hsCoast, hsTapestry, hsPanorama are front elevations with a central door and two windows; none shows the plate cottage long damaged roof, single visible front window and hidden door."
+}

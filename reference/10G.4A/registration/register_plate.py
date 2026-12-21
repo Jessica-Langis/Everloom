@@ -6,7 +6,12 @@ Inputs: original and raw generation from art/acrylic/register.sh's plate table, 
 script (single source of truth). Pillow + numpy only; no ImageMagick version dependence.
   default   : output = raw generation (what the committed WebP files actually are), encoded q94 method 4.
   --protect : output = original inside the polygons, feathered (Gaussian sigma 8), new paint elsewhere.
-Both modes write a report: input sha256, output sha256, protected-region difference, and landmark edge shifts."""
+Both modes write a report: input sha256, output sha256, protected-region difference, and landmark edge shifts.
+
+  python3 reference/10G.4A/registration/register_plate.py KEY --check CANDIDATE.png [--report OUT.json]
+Owner policy (10G.4B): geometry and landmark identity are protected, pixels are not. --check compares a candidate replacement
+plate with the SHIPPED plate art/acrylic/KEY.webp and reports size, composition (low-frequency luminance correlation),
+edge-map shifts per tile and, for the Grove, per landmark. It never restores original pixels and writes nothing under art/."""
 import hashlib, json, re, sys
 from pathlib import Path
 import numpy as np
@@ -54,7 +59,39 @@ def shifts(a, b, T=128):
             res.append((x, y, int(xx - T if xx > T // 2 else xx), int(yy - T if yy > T // 2 else yy), float(r.max())))
     return res
 
+def landmark_shifts(base, cand, points, half=64):
+    res = []
+    for label, (x, y) in points:
+        box = (int(x - half), int(y - half), int(x + half), int(y + half))
+        if box[0] < 0 or box[1] < 0 or box[2] > base.width or box[3] > base.height: res.append((label, None)); continue
+        sh = shifts(base.crop(box), cand.crop(box), T=2 * half)[0]; res.append((label, sh[2:]))
+    return res
+
+def check(key, cand_path, rep):
+    base = Image.open(ROOT / f'art/acrylic/{key}.webp').convert('RGB'); cand = Image.open(cand_path).convert('RGB')
+    out = {'key': key, 'baseline': f'art/acrylic/{key}.webp', 'candidate': str(cand_path), 'baseline_sha256': sha(ROOT / f'art/acrylic/{key}.webp'), 'candidate_sha256': sha(cand_path),
+           'size_ok': cand.size == base.size, 'baseline_size': list(base.size), 'candidate_size': list(cand.size)}
+    if not out['size_ok']:
+        out['verdict'] = 'FAIL: size differs; replacement art must match native plate size exactly'; print(json.dumps(out, indent=1)); sys.exit(1)
+    lf = lambda im: np.asarray(im.convert('L').resize((im.width // 16, im.height // 16), Image.BOX), dtype=np.float32)
+    a, b = lf(base), lf(cand); a -= a.mean(); b -= b.mean(); out['composition_correlation'] = round(float((a * b).sum() / np.sqrt((a * a).sum() * (b * b).sum())), 3)
+    sh = shifts(base, cand); mag = [(dx * dx + dy * dy) ** .5 for _, _, dx, dy, c in sh if c > 0.04]
+    out['tiles'] = {'total': len(sh), 'confident': len(mag), 'share_within_3px': round(float(np.mean([m <= 3 for m in mag])) if mag else 0, 3), 'max_px': round(max(mag), 1) if mag else None}
+    geo = ROOT / 'reference/10G.4A/grove-package/geometry.json'
+    if key == 'hollow' and geo.exists():
+        pts = [(it['label'], tuple(it['at'][:2])) for it in json.loads(geo.read_text())['landmarks'] if it['space'] == 'native']
+        lm = landmark_shifts(base, cand, pts); out['landmarks'] = [{'label': l, 'dx_dy_confidence': None if v is None else [v[0], v[1], round(v[2], 3)]} for l, v in lm]
+        bad = [l for l, v in lm if v and v[2] > 0.04 and (v[0] ** 2 + v[1] ** 2) ** .5 > 4]; weak = [l for l, v in lm if v is None or v[2] <= 0.04]
+        out['landmarks_moved_over_4px'] = bad; out['landmarks_unverifiable'] = weak
+    ok = out['composition_correlation'] >= 0.8 and out['tiles']['share_within_3px'] >= 0.7 and not out.get('landmarks_moved_over_4px')
+    out['verdict'] = 'PASS (geometry preserved; pixels may differ freely)' if ok else 'REVIEW: composition or landmark geometry changed; owner decides'
+    print(json.dumps(out, indent=1))
+    if rep: rep.write_text(json.dumps(out, indent=1) + '\n')
+    sys.exit(0 if ok else 2)
+
 def main():
+    if '--check' in sys.argv:
+        check(sys.argv[1], Path(sys.argv[sys.argv.index('--check') + 1]), Path(sys.argv[sys.argv.index('--report') + 1]) if '--report' in sys.argv else None)
     key, out = sys.argv[1], Path(sys.argv[2]); protect = '--protect' in sys.argv
     rep = Path(sys.argv[sys.argv.index('--report') + 1]) if '--report' in sys.argv else None
     orig_p, cuts = plate_table()[key]

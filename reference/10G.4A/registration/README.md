@@ -53,7 +53,28 @@ Low phase-correlation peaks everywhere mean "repainted", not "misregistered". Th
 6. Encode once, Pillow `quality=94, method=4`, pinned Pillow version; write the output SHA-256 and a report next to it. Re-running must reproduce the same bytes (verified here: `--protect` output hashes identical across two runs for all five plates).
 7. CI check: `register_plate.py KEY OUT` byte-matches the committed WebP. Today only the "raw" mode does; the `--protect` mode matches nothing committed.
 
-## Owner decisions
+## Owner decision (supersedes R1, R2 and the procedure above where they differ)
+
+Owner direction after review of this report:
+
+1. The currently shipped acrylic plates are the working artistic baseline. `register.sh` is **not** to be used to restore original protected pixels. Originals stay as historical references and rollback assets.
+2. The discrepancy is recorded as confirmed: the intended procedure (retain original pixels inside protected polygons) was not what produced the shipped derivatives (byte-identical to the Pillow q94/m4 encode of the raw PNG).
+3. Four protections are kept separate:
+
+| Protection | Meaning | Checked by |
+|---|---|---|
+| Geometry | Composition and edges of landmarks stay in place (native plate px) | `register_plate.py KEY --check CAND` (composition correlation, per-tile edge shift) |
+| Landmark identity | A landmark still reads as the same thing (keep, bridge, oak knot, pool, cottage form) | landmark list in the plate's geometry file plus owner visual approval; not automatable |
+| Animation compatibility | Slots, attachments, masks, crowns, water outlines still fit the paint under them | slot and attachment lists (`grove-package/geometry.json` for the Grove); engine render review |
+| Pixel preservation | Original pixels unchanged | **Not required** once an artistic repaint is authorized; use only where the owner names a region to keep |
+
+Protected regions must not block approved palette-knife refinement: a candidate plate may change every pixel as long as the geometry check passes.
+
+`register_plate.py --check` is the single utility for this (an extension of the existing script, not a new framework). It compares a candidate with the shipped plate, never restores original pixels and never writes under `art/`. Verified on scratch candidates: identical plate and a colour/texture restyle PASS; a plate shifted by 18 x 12 px gives REVIEW; a wrong-size plate FAILs. Thresholds (composition correlation 0.8, 70% of confident tiles within 3 px, landmarks within 4 px) are engineering defaults, not owner-approved numbers.
+
+The original R1/R2 questions below are retained for history.
+
+## Owner decisions (historical)
 
 - **R1.** Keep the current shipped WebPs as the canonical look (matches the Kingdom benchmark) and retire the polygon list in `register.sh` as obsolete? Or apply the polygons so the original keep, village, bridge, pool margins and Spring trim are restored? Applying them changes shipped pixels (panorama keep, kingdom village and bridge, Grove oak hollow and pool margins) and would need visual re-approval.
 - **R2.** For the Grove replacement, which regions (oak hollow, pool margins, cascade) are kept as original pixels versus repainted with a geometry gate? The generation package assumes **repaint with the gate**.
