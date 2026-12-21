@@ -1,0 +1,2808 @@
+{
+ "version": 1,
+ "generated_by": "reference/10G.5/build.py",
+ "base_commit": "fd481bf",
+ "sources": [
+  "reference/10G.4A/inventory/assets.json",
+  "reference/10G.4A/inventory/matrix.csv",
+  "reference/10G.4A/registry.json",
+  "reference/10G.3C/manifest.json",
+  "reference/10G.4B/registry.json",
+  "reference/10G.4B/decisions.json"
+ ],
+ "rules": {
+  "humans_forbidden": [
+   "grove",
+   "ancientSpring",
+   "sunkenSanctuary"
+  ],
+  "material_sheet_convention": "RGBA 1536x1024, true transparency, no paper, no baked shadow, no rim light, interior alpha 255",
+  "engine_specs_derived_from": [
+   "engine/water.mjs (96x64 cells)",
+   "engine/moonlight.mjs",
+   "engine/artwork.mjs",
+   "art/homestead/layers.mjs",
+   "reference/10G.3C conventions"
+  ]
+ },
+ "destinations": [
+  {
+   "id": "tapestry",
+   "territory": "coast",
+   "art": "panorama",
+   "border": "hem",
+   "landmark": "fold",
+   "label": "Western Realm",
+   "plate": "panorama 2172x724",
+   "class": "KEEP",
+   "note": "Shares the panorama with east and overview. Fold cottage cut-out hsTapestry on study/art/coast.png."
+  },
+  {
+   "id": "coast",
+   "territory": "coast",
+   "art": "fold",
+   "border": "garland",
+   "landmark": "fold",
+   "label": "Untamed Coast",
+   "plate": "fold 1672x941",
+   "class": "REFINE",
+   "note": "Never material-refined; four woodland masks and three seasonal plates; Sanctuary descent at [167,246]."
+  },
+  {
+   "id": "homestead",
+   "territory": "coast",
+   "art": "yard",
+   "border": "garland",
+   "landmark": "fold",
+   "label": "Forgotten Homestead (close-up)",
+   "plate": "yard 1672x941 + cottage cut-out",
+   "class": "KEEP",
+   "note": "10G.4B.1: new foreground verge, inhabitants suspended."
+  },
+  {
+   "id": "grove",
+   "territory": "coast",
+   "art": "hollow",
+   "border": "groveFrame",
+   "landmark": "grove",
+   "label": "Ancient Grove",
+   "plate": "hollow 1671x941",
+   "class": "KEEP",
+   "note": "Woodland benchmark; no humans; dive entry [580,306]."
+  },
+  {
+   "id": "east",
+   "territory": "kingdom",
+   "art": "panorama",
+   "border": "hem",
+   "landmark": "keep",
+   "label": "Eastern Tapestry",
+   "plate": "panorama 2172x724",
+   "class": "KEEP",
+   "note": "Panorama window offset 550."
+  },
+  {
+   "id": "kingdom",
+   "territory": "kingdom",
+   "art": "kingdom",
+   "border": "royalFrame",
+   "landmark": "keep",
+   "label": "Forgotten Kingdom",
+   "plate": "kingdom 1672x941",
+   "class": "KEEP",
+   "note": "Owner-approved benchmark."
+  },
+  {
+   "id": "tournament",
+   "territory": "kingdom",
+   "art": "tournament",
+   "border": "royalFrame",
+   "landmark": "keep",
+   "label": "Tournament Grounds",
+   "plate": "tournament 1672x941",
+   "class": "REFINE",
+   "note": "Verdict open from 10G.3E."
+  },
+  {
+   "id": "overview",
+   "territory": null,
+   "art": "panorama",
+   "border": "hem",
+   "landmark": null,
+   "label": "Whole Tapestry",
+   "plate": "panorama 2172x724",
+   "class": "KEEP",
+   "note": "Full 1350-wide window. Impasto clouds now drift here."
+  },
+  {
+   "id": "ancientSpring",
+   "territory": "coast",
+   "art": "ancientSpring",
+   "border": "springTrim",
+   "landmark": null,
+   "label": "Ancient Spring",
+   "plate": "ancientSpring 1674x939 + pondApproach",
+   "class": "REFINE",
+   "note": "Underwater, scaled 1.16, outer 7% hidden; no humans."
+  },
+  {
+   "id": "sunkenSanctuary",
+   "territory": "coast",
+   "art": "sunkenSanctuary",
+   "border": "reefTrim",
+   "landmark": null,
+   "label": "Sunken Sanctuary",
+   "plate": "sunkenSanctuary 1674x939 + two approach plates",
+   "class": "REPLACE",
+   "note": "Never acrylic; ocean: no humans."
+  }
+ ],
+ "groups": [
+  {
+   "id": "P-HOLLOW",
+   "class": "KEEP",
+   "reason": "Woodland benchmark per owner. 10G.4C pilot showed library paint lowers it.",
+   "asset": "Ancient Grove plate",
+   "files": "art/acrylic/hollow.webp"
+  },
+  {
+   "id": "A-GROVE-FLORA",
+   "class": "REFINE",
+   "reason": "Four botany cells are older paint than the plate; restyle in place, poses frozen.",
+   "asset": "Grove botany atlas and ground specimens",
+   "files": "art/grass/botany.png; art/grass/acorn.png"
+  },
+  {
+   "id": "A-GROVE-WILD",
+   "class": "REFINE",
+   "reason": "Poses were generated on the original pigment; restyle, keep frames and pivots.",
+   "asset": "Grove wildlife poses and strips",
+   "files": "art/animals/visitors.png; art/grove/turn.png; art/grove/pool.png; art/animals/frog.png; art/animals/dragonfly.png; art/animals/owl.png; art/bird/chickadee.png"
+  },
+  {
+   "id": "P-SPRING",
+   "class": "REFINE",
+   "reason": "Acrylic composite already; verdict open; check underwater stroke scale against fish (C8).",
+   "asset": "Ancient Spring plate",
+   "files": "art/acrylic/ancientSpring.webp"
+  },
+  {
+   "id": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "reason": "Restyle to match; poses frozen.",
+   "asset": "Spring plants, lilies, fish",
+   "files": "art/depths/springLilies.webp; art/depths/springLily.webp; art/depths/springPads.webp; art/depths/springReeds.webp; art/depths/springRushes.webp; art/depths/dace.webp; art/depths/caustic.webp"
+  },
+  {
+   "id": "T-POND",
+   "class": "REFINE",
+   "reason": "Pairs with the Grove and Spring; restyle only if either changes.",
+   "asset": "Pond approach plate",
+   "files": "art/journeys/pondApproach.webp"
+  },
+  {
+   "id": "P-FOLD",
+   "class": "REFINE",
+   "reason": "Contains the painted Layer 2 cottage and the approved composition. Localized masked repaint of woodland, meadow, cliff; not a full replacement.",
+   "asset": "Coast base plate (Fold)",
+   "files": "gallery/fold.png"
+  },
+  {
+   "id": "P-SEASONS",
+   "class": "EXTEND",
+   "reason": "Three full seasonal plates blended inside four woodland masks; must be re-derived after any Coast refinement.",
+   "asset": "Coast seasonal plates",
+   "files": "engine/spring.webp; engine/autumn.webp; engine/winter.webp"
+  },
+  {
+   "id": "P-YARD",
+   "class": "KEEP",
+   "reason": "Preferred close-up Homestead painting (owner). Identity vs the owner screenshot unconfirmed.",
+   "asset": "Homestead yard plate",
+   "files": "art/homestead/acrylic/yard.webp"
+  },
+  {
+   "id": "C-HOMESTEAD",
+   "class": "KEEP",
+   "reason": "Close-up cottage cut-out; matches the owner description (single chimney, terracotta, stone, door, front and side window).",
+   "asset": "Layer 3 cottage cut-out and wear",
+   "files": "art/homestead/acrylic/cottage.webp; art/homestead/wear-homestead.webp"
+  },
+  {
+   "id": "C-LAYER2",
+   "class": "KEEP",
+   "reason": "Protected benchmark cottage family.",
+   "asset": "Layer 2 cottage family",
+   "files": "art/homestead/coast.webp; art/homestead/wear-coast.webp; art/homestead/tapestry.webp; art/homestead/wear-tapestry.webp; art/homestead/panorama.webp; art/homestead/wear-panorama.webp"
+  },
+  {
+   "id": "R-VERGE",
+   "class": "EXTEND",
+   "reason": "Replaced in 10G.4B.1 from the library; needs autumn, winter and spring variants (static now).",
+   "asset": "Homestead verge occluder",
+   "files": "study/art/verge.png"
+  },
+  {
+   "id": "P-KING",
+   "class": "KEEP",
+   "reason": "Owner-approved Kingdom benchmark.",
+   "asset": "Kingdom plate",
+   "files": "art/acrylic/kingdom.webp"
+  },
+  {
+   "id": "P-PAN",
+   "class": "KEEP",
+   "reason": "Owner-approved panorama benchmark (three views).",
+   "asset": "Panorama plate",
+   "files": "art/acrylic/panorama.webp"
+  },
+  {
+   "id": "R-KING",
+   "class": "KEEP",
+   "reason": "Registered in 10G.3E.",
+   "asset": "Kingdom plate repairs",
+   "files": "art/medieval/Meadow-repair.png; art/journeys/villageAir.webp; art/journeys/waderBank.webp"
+  },
+  {
+   "id": "P-TOUR",
+   "class": "REFINE",
+   "reason": "Updated in 10G.3E, verdict open; material-driven touch-ups only.",
+   "asset": "Tournament plate",
+   "files": "art/acrylic/tournament.webp"
+  },
+  {
+   "id": "P-SANCT",
+   "class": "REPLACE",
+   "reason": "Never acrylic: three plates (sanctuary and two ocean approach plates) read photographic beside every other plate.",
+   "asset": "Sunken Sanctuary plate and approaches",
+   "files": "art/depths/sunkenSanctuary.webp; art/journeys/shorelineApproach.webp; art/journeys/surfApproach.webp"
+  },
+  {
+   "id": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "reason": "In use; restyle with the Sanctuary set.",
+   "asset": "Sanctuary plants and animals",
+   "files": "art/depths/matted/kelpTip.webp; art/depths/matted/kelpLeaf.webp; art/depths/matted/reefGrass.webp; art/depths/matted/reefFan.webp; art/depths/matted/anemone.webp; art/depths/matted/archAlgae.webp; art/depths/shoal.webp; art/depths/reefFish.webp; art/journeys/speckle.webp; art/journeys/octopus.webp; art/journeys/shoreCrab.webp; art/depths/turtle.webp; art/depths/ray.webp; art/depths/jelly.webp; art/depths/seahorse.webp; art/journeys/dolphin.webp"
+  },
+  {
+   "id": "B-FRAMES",
+   "class": "KEEP",
+   "reason": "Borders default off; assets kept.",
+   "asset": "Borders and cloth master",
+   "files": "art/medieval/Ornate Medieval Tapestry Frame-1.png; art/grove/Embroidered Botanical Garland Frame-2.png; art/grove/Ancient Grove Embroidered Tapestry Frame-3.png; art/depths/springTrim.webp; art/depths/reefTrim.webp; study/art/coast.png"
+  },
+  {
+   "id": "A-WATER",
+   "class": "REFINE",
+   "reason": "Atlas cells retained by 10G.3C; colour-adapted forest variant needed (EXTEND, see manifest).",
+   "asset": "Water atlas",
+   "files": "art/water/water.png"
+  },
+  {
+   "id": "A-SKY",
+   "class": "EXTEND",
+   "reason": "10G.4D integrated 12 impasto clouds; warm sunrise/sunset, storm, overcast and fog sprites missing.",
+   "asset": "Western sky plate",
+   "files": "art/journeys/westernSky.webp"
+  },
+  {
+   "id": "A-MEADOW",
+   "class": "REFINE",
+   "reason": "Flower sheets in use; restyle where older paint shows.",
+   "asset": "Meadow and flowers",
+   "files": "art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png; art/grass/Animated Pink Wildflower Sprite Sheet-1.png; engine/meadow.png; engine/forage.png"
+  },
+  {
+   "id": "A-WEAR",
+   "class": "EXTEND",
+   "reason": "Wear atlases are registered to the cut-outs; re-register if cut-outs change; rubble and deterioration states missing.",
+   "asset": "Structural wear and era overlays",
+   "files": "art/history/history.webp; study/art/aged.png; study/art/atlas.png"
+  },
+  {
+   "id": "A-HEARTH",
+   "class": "KEEP",
+   "reason": "Smoke and glow sprites compatible.",
+   "asset": "Smoke and window glow",
+   "files": "art/medieval/plume.png; art/medieval/lights.png"
+  },
+  {
+   "id": "A-PEOPLE",
+   "class": "REPLACE",
+   "reason": "Restyle through the 10G.3C queue (frames, pivots, contacts frozen). Homestead population suspended; art still produced.",
+   "asset": "Population atlases",
+   "files": "art/people/people.webp; art/people/guards.webp; art/people/migrants.webp; art/people/civic.webp; art/people/works.webp; art/homestead/household.webp"
+  },
+  {
+   "id": "A-FIELD",
+   "class": "REPLACE",
+   "reason": "Restyle field and park wildlife through 10G.3C rounds 2 and 3.",
+   "asset": "Field and park wildlife",
+   "files": "art/field/field.webp; art/fox/fox.png; art/doe/doe.png; art/doe/buck.png; art/flight/flight.webp; art/details/details.webp; art/details/visiting.webp; art/journeys/wader.webp; study/art/hare.png"
+  },
+  {
+   "id": "A-HORSES",
+   "class": "REPLACE",
+   "reason": "Restyle horses and standards through 10G.3C rounds 6 and 8.",
+   "asset": "Horses and standards",
+   "files": "art/grove/Bay Horse Animation Sprite Sheet-3.png; art/grove/Chestnut Horse Pixel Walk Cycle-1.png; art/grove/Palomino Horse Animation Sprite Sheet-2.png; art/medieval/Forgotten Kingdom Flag Animation Sheets.png; art/medieval/folds.png"
+  }
+ ],
+ "existing_images": [
+  {
+   "key": "acorn",
+   "path": "art/grass/acorn.png",
+   "size": [
+    56,
+    50
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "aged",
+   "path": "study/art/aged.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "A-WEAR",
+   "class": "EXTEND",
+   "destinations": []
+  },
+  {
+   "key": "ancientSpring",
+   "path": "art/acrylic/ancientSpring.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "group": "P-SPRING",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "anemone",
+   "path": "art/depths/matted/anemone.webp",
+   "size": [
+    119,
+    98
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "archAlgae",
+   "path": "art/depths/matted/archAlgae.webp",
+   "size": [
+    67,
+    75
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "atlas",
+   "path": "study/art/atlas.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGB",
+   "group": "A-WEAR",
+   "class": "EXTEND",
+   "destinations": []
+  },
+  {
+   "key": "autumn",
+   "path": "engine/autumn.webp",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-SEASONS",
+   "class": "EXTEND",
+   "destinations": [
+    "coast"
+   ]
+  },
+  {
+   "key": "bay",
+   "path": "art/grove/Bay Horse Animation Sprite Sheet-3.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "group": "A-HORSES",
+   "class": "REPLACE",
+   "destinations": [
+    "tournament"
+   ]
+  },
+  {
+   "key": "botany",
+   "path": "art/grass/botany.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "coast",
+    "grove"
+   ]
+  },
+  {
+   "key": "buck",
+   "path": "art/doe/buck.png",
+   "size": [
+    94,
+    61
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": []
+  },
+  {
+   "key": "buttercup",
+   "path": "art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "group": "A-MEADOW",
+   "class": "REFINE",
+   "destinations": [
+    "east",
+    "kingdom",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "caustic",
+   "path": "art/depths/caustic.webp",
+   "size": [
+    48,
+    66
+   ],
+   "mode": "RGBA",
+   "group": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring",
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "chestnut",
+   "path": "art/grove/Chestnut Horse Pixel Walk Cycle-1.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "group": "A-HORSES",
+   "class": "REPLACE",
+   "destinations": [
+    "tournament"
+   ]
+  },
+  {
+   "key": "chickadee",
+   "path": "art/bird/chickadee.png",
+   "size": [
+    1872,
+    110
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-WILD",
+   "class": "REFINE",
+   "destinations": [
+    "grove",
+    "homestead"
+   ]
+  },
+  {
+   "key": "civic",
+   "path": "art/people/civic.webp",
+   "size": [
+    512,
+    224
+   ],
+   "mode": "RGBA",
+   "group": "A-PEOPLE",
+   "class": "REPLACE",
+   "destinations": [
+    "tournament"
+   ]
+  },
+  {
+   "key": "coast",
+   "path": "study/art/coast.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "B-FRAMES",
+   "class": "KEEP",
+   "destinations": [
+    "east",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "dace",
+   "path": "art/depths/dace.webp",
+   "size": [
+    1344,
+    56
+   ],
+   "mode": "RGBA",
+   "group": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "details",
+   "path": "art/details/details.webp",
+   "size": [
+    512,
+    256
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": []
+  },
+  {
+   "key": "doe",
+   "path": "art/doe/doe.png",
+   "size": [
+    1680,
+    100
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": [
+    "homestead"
+   ]
+  },
+  {
+   "key": "dolphin",
+   "path": "art/journeys/dolphin.webp",
+   "size": [
+    288,
+    56
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "dragonfly",
+   "path": "art/animals/dragonfly.png",
+   "size": [
+    120,
+    144
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-WILD",
+   "class": "REFINE",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "drapes",
+   "path": "art/medieval/folds.png",
+   "size": [
+    887,
+    41
+   ],
+   "mode": "RGBA",
+   "group": "A-HORSES",
+   "class": "REPLACE",
+   "destinations": [
+    "kingdom"
+   ]
+  },
+  {
+   "key": "fieldAnimals",
+   "path": "art/field/field.webp",
+   "size": [
+    1440,
+    1120
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": [
+    "east",
+    "homestead",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "flight",
+   "path": "art/flight/flight.webp",
+   "size": [
+    384,
+    288
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": []
+  },
+  {
+   "key": "flowers",
+   "path": "engine/meadow.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "group": "A-MEADOW",
+   "class": "REFINE",
+   "destinations": []
+  },
+  {
+   "key": "fold",
+   "path": "gallery/fold.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-FOLD",
+   "class": "REFINE",
+   "destinations": [
+    "coast"
+   ]
+  },
+  {
+   "key": "forage",
+   "path": "engine/forage.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "group": "A-MEADOW",
+   "class": "REFINE",
+   "destinations": []
+  },
+  {
+   "key": "fox",
+   "path": "art/fox/fox.png",
+   "size": [
+    620,
+    110
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": []
+  },
+  {
+   "key": "frog",
+   "path": "art/animals/frog.png",
+   "size": [
+    1760,
+    120
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-WILD",
+   "class": "REFINE",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "garland",
+   "path": "art/grove/Embroidered Botanical Garland Frame-2.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "group": "B-FRAMES",
+   "class": "KEEP",
+   "destinations": [
+    "coast",
+    "homestead"
+   ]
+  },
+  {
+   "key": "groveFrame",
+   "path": "art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "group": "B-FRAMES",
+   "class": "KEEP",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "guards",
+   "path": "art/people/guards.webp",
+   "size": [
+    512,
+    359
+   ],
+   "mode": "RGBA",
+   "group": "A-PEOPLE",
+   "class": "REPLACE",
+   "destinations": [
+    "tournament"
+   ]
+  },
+  {
+   "key": "historyArt",
+   "path": "art/history/history.webp",
+   "size": [
+    768,
+    1016
+   ],
+   "mode": "RGBA",
+   "group": "A-WEAR",
+   "class": "EXTEND",
+   "destinations": [
+    "coast",
+    "east",
+    "homestead",
+    "kingdom",
+    "overview",
+    "tapestry",
+    "tournament"
+   ]
+  },
+  {
+   "key": "hollow",
+   "path": "art/acrylic/hollow.webp",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-HOLLOW",
+   "class": "KEEP",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "household",
+   "path": "art/homestead/household.webp",
+   "size": [
+    2560,
+    1345
+   ],
+   "mode": "RGBA",
+   "group": "A-PEOPLE",
+   "class": "REPLACE",
+   "destinations": [
+    "homestead"
+   ]
+  },
+  {
+   "key": "hsCoast",
+   "path": "art/homestead/coast.webp",
+   "size": [
+    682,
+    364
+   ],
+   "mode": "RGBA",
+   "group": "C-LAYER2",
+   "class": "KEEP",
+   "destinations": [
+    "coast"
+   ]
+  },
+  {
+   "key": "hsHomestead",
+   "path": "art/homestead/acrylic/cottage.webp",
+   "size": [
+    994,
+    576
+   ],
+   "mode": "RGBA",
+   "group": "C-HOMESTEAD",
+   "class": "KEEP",
+   "destinations": [
+    "homestead"
+   ]
+  },
+  {
+   "key": "hsPanorama",
+   "path": "art/homestead/panorama.webp",
+   "size": [
+    158,
+    109
+   ],
+   "mode": "RGBA",
+   "group": "C-LAYER2",
+   "class": "KEEP",
+   "destinations": [
+    "east",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "hsTapestry",
+   "path": "art/homestead/tapestry.webp",
+   "size": [
+    196,
+    135
+   ],
+   "mode": "RGBA",
+   "group": "C-LAYER2",
+   "class": "KEEP",
+   "destinations": []
+  },
+  {
+   "key": "hsWearCoast",
+   "path": "art/homestead/wear-coast.webp",
+   "size": [
+    2048,
+    533
+   ],
+   "mode": "RGBA",
+   "group": "C-LAYER2",
+   "class": "KEEP",
+   "destinations": [
+    "coast"
+   ]
+  },
+  {
+   "key": "hsWearHomestead",
+   "path": "art/homestead/wear-homestead.webp",
+   "size": [
+    2048,
+    1541
+   ],
+   "mode": "RGBA",
+   "group": "C-HOMESTEAD",
+   "class": "KEEP",
+   "destinations": [
+    "homestead"
+   ]
+  },
+  {
+   "key": "hsWearPanorama",
+   "path": "art/homestead/wear-panorama.webp",
+   "size": [
+    2048,
+    70
+   ],
+   "mode": "RGBA",
+   "group": "C-LAYER2",
+   "class": "KEEP",
+   "destinations": [
+    "east",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "hsWearTapestry",
+   "path": "art/homestead/wear-tapestry.webp",
+   "size": [
+    2048,
+    81
+   ],
+   "mode": "RGBA",
+   "group": "C-LAYER2",
+   "class": "KEEP",
+   "destinations": []
+  },
+  {
+   "key": "jelly",
+   "path": "art/depths/jelly.webp",
+   "size": [
+    900,
+    100
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "kelpLeaf",
+   "path": "art/depths/matted/kelpLeaf.webp",
+   "size": [
+    163,
+    138
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "kelpTip",
+   "path": "art/depths/matted/kelpTip.webp",
+   "size": [
+    159,
+    215
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "kingdom",
+   "path": "art/acrylic/kingdom.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-KING",
+   "class": "KEEP",
+   "destinations": [
+    "kingdom"
+   ]
+  },
+  {
+   "key": "lights",
+   "path": "art/medieval/lights.png",
+   "size": [
+    887,
+    444
+   ],
+   "mode": "RGBA",
+   "group": "A-HEARTH",
+   "class": "KEEP",
+   "destinations": [
+    "east",
+    "kingdom",
+    "overview",
+    "tapestry",
+    "tournament"
+   ]
+  },
+  {
+   "key": "meadowRepair",
+   "path": "art/medieval/Meadow-repair.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGB",
+   "group": "R-KING",
+   "class": "KEEP",
+   "destinations": [
+    "kingdom"
+   ]
+  },
+  {
+   "key": "migrants",
+   "path": "art/people/migrants.webp",
+   "size": [
+    512,
+    410
+   ],
+   "mode": "RGBA",
+   "group": "A-PEOPLE",
+   "class": "REPLACE",
+   "destinations": []
+  },
+  {
+   "key": "octopus",
+   "path": "art/journeys/octopus.webp",
+   "size": [
+    560,
+    57
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "owl",
+   "path": "art/animals/owl.png",
+   "size": [
+    2800,
+    128
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-WILD",
+   "class": "REFINE",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "palomino",
+   "path": "art/grove/Palomino Horse Animation Sprite Sheet-2.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "group": "A-HORSES",
+   "class": "REPLACE",
+   "destinations": [
+    "tournament"
+   ]
+  },
+  {
+   "key": "panorama",
+   "path": "art/acrylic/panorama.webp",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGB",
+   "group": "P-PAN",
+   "class": "KEEP",
+   "destinations": [
+    "east",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "people",
+   "path": "art/people/people.webp",
+   "size": [
+    1024,
+    720
+   ],
+   "mode": "RGBA",
+   "group": "A-PEOPLE",
+   "class": "REPLACE",
+   "destinations": [
+    "coast",
+    "east",
+    "kingdom",
+    "overview",
+    "tapestry",
+    "tournament"
+   ]
+  },
+  {
+   "key": "pink",
+   "path": "art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "group": "A-MEADOW",
+   "class": "REFINE",
+   "destinations": [
+    "east",
+    "kingdom",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "plume",
+   "path": "art/medieval/plume.png",
+   "size": [
+    150,
+    143
+   ],
+   "mode": "RGBA",
+   "group": "A-HEARTH",
+   "class": "KEEP",
+   "destinations": [
+    "coast",
+    "east",
+    "homestead",
+    "kingdom",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "pondApproach",
+   "path": "art/journeys/pondApproach.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "T-POND",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "pool",
+   "path": "art/grove/pool.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-WILD",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring",
+    "grove"
+   ]
+  },
+  {
+   "key": "ray",
+   "path": "art/depths/ray.webp",
+   "size": [
+    1408,
+    74
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "reefFan",
+   "path": "art/depths/matted/reefFan.webp",
+   "size": [
+    189,
+    135
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "reefFish",
+   "path": "art/depths/reefFish.webp",
+   "size": [
+    512,
+    49
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "reefGrass",
+   "path": "art/depths/matted/reefGrass.webp",
+   "size": [
+    167,
+    161
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "reefTrim",
+   "path": "art/depths/reefTrim.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGBA",
+   "group": "B-FRAMES",
+   "class": "KEEP",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "royalFrame",
+   "path": "art/medieval/Ornate Medieval Tapestry Frame-1.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "group": "B-FRAMES",
+   "class": "KEEP",
+   "destinations": [
+    "kingdom",
+    "tournament"
+   ]
+  },
+  {
+   "key": "seahorse",
+   "path": "art/depths/seahorse.webp",
+   "size": [
+    352,
+    62
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "sheet",
+   "path": "study/art/hare.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGB",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": []
+  },
+  {
+   "key": "shoal",
+   "path": "art/depths/shoal.webp",
+   "size": [
+    576,
+    28
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "shoreCrab",
+   "path": "art/journeys/shoreCrab.webp",
+   "size": [
+    390,
+    51
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "shorelineApproach",
+   "path": "art/journeys/shorelineApproach.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-SANCT",
+   "class": "REPLACE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "speckle",
+   "path": "art/journeys/speckle.webp",
+   "size": [
+    540,
+    46
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "spring",
+   "path": "engine/spring.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-SEASONS",
+   "class": "EXTEND",
+   "destinations": [
+    "coast"
+   ]
+  },
+  {
+   "key": "springLilies",
+   "path": "art/depths/springLilies.webp",
+   "size": [
+    182,
+    44
+   ],
+   "mode": "RGBA",
+   "group": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "springLily",
+   "path": "art/depths/springLily.webp",
+   "size": [
+    172,
+    44
+   ],
+   "mode": "RGBA",
+   "group": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "springPads",
+   "path": "art/depths/springPads.webp",
+   "size": [
+    222,
+    48
+   ],
+   "mode": "RGBA",
+   "group": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "springReeds",
+   "path": "art/depths/springReeds.webp",
+   "size": [
+    165,
+    175
+   ],
+   "mode": "RGBA",
+   "group": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "springRushes",
+   "path": "art/depths/springRushes.webp",
+   "size": [
+    173,
+    202
+   ],
+   "mode": "RGBA",
+   "group": "X-SPRING-FLORA",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "springTrim",
+   "path": "art/depths/springTrim.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGBA",
+   "group": "B-FRAMES",
+   "class": "KEEP",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "standards",
+   "path": "art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "group": "A-HORSES",
+   "class": "REPLACE",
+   "destinations": [
+    "kingdom",
+    "tournament"
+   ]
+  },
+  {
+   "key": "sunkenSanctuary",
+   "path": "art/depths/sunkenSanctuary.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "group": "P-SANCT",
+   "class": "REPLACE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "surfApproach",
+   "path": "art/journeys/surfApproach.webp",
+   "size": [
+    1675,
+    939
+   ],
+   "mode": "RGB",
+   "group": "P-SANCT",
+   "class": "REPLACE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "tournament",
+   "path": "art/acrylic/tournament.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-TOUR",
+   "class": "REFINE",
+   "destinations": [
+    "tournament"
+   ]
+  },
+  {
+   "key": "turn",
+   "path": "art/grove/turn.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-WILD",
+   "class": "REFINE",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "turtle",
+   "path": "art/depths/turtle.webp",
+   "size": [
+    1408,
+    100
+   ],
+   "mode": "RGBA",
+   "group": "X-SANCT-LIFE",
+   "class": "REFINE",
+   "destinations": [
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "verge",
+   "path": "study/art/verge.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGBA",
+   "group": "R-VERGE",
+   "class": "EXTEND",
+   "destinations": [
+    "homestead"
+   ]
+  },
+  {
+   "key": "villageAir",
+   "path": "art/journeys/villageAir.webp",
+   "size": [
+    278,
+    82
+   ],
+   "mode": "RGBA",
+   "group": "R-KING",
+   "class": "KEEP",
+   "destinations": [
+    "kingdom"
+   ]
+  },
+  {
+   "key": "visiting",
+   "path": "art/details/visiting.webp",
+   "size": [
+    512,
+    576
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": [
+    "ancientSpring"
+   ]
+  },
+  {
+   "key": "visitors",
+   "path": "art/animals/visitors.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGBA",
+   "group": "A-GROVE-WILD",
+   "class": "REFINE",
+   "destinations": [
+    "grove"
+   ]
+  },
+  {
+   "key": "wader",
+   "path": "art/journeys/wader.webp",
+   "size": [
+    1800,
+    160
+   ],
+   "mode": "RGBA",
+   "group": "A-FIELD",
+   "class": "REPLACE",
+   "destinations": [
+    "kingdom"
+   ]
+  },
+  {
+   "key": "waderBank",
+   "path": "art/journeys/waderBank.webp",
+   "size": [
+    88,
+    94
+   ],
+   "mode": "RGBA",
+   "group": "R-KING",
+   "class": "KEEP",
+   "destinations": [
+    "kingdom"
+   ]
+  },
+  {
+   "key": "water",
+   "path": "art/water/water.png",
+   "size": [
+    1536,
+    448
+   ],
+   "mode": "RGBA",
+   "group": "A-WATER",
+   "class": "REFINE",
+   "destinations": [
+    "ancientSpring",
+    "coast",
+    "sunkenSanctuary"
+   ]
+  },
+  {
+   "key": "westernSky",
+   "path": "art/journeys/westernSky.webp",
+   "size": [
+    2171,
+    482
+   ],
+   "mode": "RGB",
+   "group": "A-SKY",
+   "class": "EXTEND",
+   "destinations": [
+    "coast",
+    "east",
+    "overview",
+    "tapestry"
+   ]
+  },
+  {
+   "key": "winter",
+   "path": "engine/winter.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-SEASONS",
+   "class": "EXTEND",
+   "destinations": [
+    "coast"
+   ]
+  },
+  {
+   "key": "works",
+   "path": "art/people/works.webp",
+   "size": [
+    512,
+    964
+   ],
+   "mode": "RGBA",
+   "group": "A-PEOPLE",
+   "class": "REPLACE",
+   "destinations": []
+  },
+  {
+   "key": "yard",
+   "path": "art/homestead/acrylic/yard.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "group": "P-YARD",
+   "class": "KEEP",
+   "destinations": [
+    "homestead"
+   ]
+  }
+ ],
+ "sprite_status": {
+  "Ready for generation": 250,
+  "Retained": 50,
+  "Reference prepared": 26
+ },
+ "library": {
+  "total": 252,
+  "usable": 204,
+  "quarantined": 48,
+  "rejected": 36
+ },
+ "dependencies": {
+  "D-COTTAGE": "Owner confirms the canonical cottage (screenshot) and its registered identity before any cottage continuity artwork."
+ },
+ "assets": [
+  {
+   "id": "G5-PL-01",
+   "name": "Coast masked refinement master",
+   "class": "REFINE",
+   "destinations": [
+    "coast"
+   ],
+   "existing_asset": "gallery/fold.png",
+   "subject": "Painted repaint of the woodland crowns, meadow grass, cliff faces and shore of the Coast, supplied as one 1672x941 master plus polygon masks; composited through the existing masks. The Layer 2 cottage, mill, bridge, road and coastline stay exactly as painted.",
+   "reason": "Never material-refined; keeps the approved composition while bringing surface paint to the benchmark.",
+   "dimensions": [
+    1672,
+    941
+   ],
+   "camera": "elevated three-quarter view down the valley, as the existing plate",
+   "relative_scale": "unchanged",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "Benchmark palette: olive and moss greens, ochre, terracotta, warm stone grey, violet shadow",
+   "transparency": "opaque RGB plate plus separate L masks",
+   "variants": "spring/autumn/winter derived later (G5-SE-01)",
+   "animation": null,
+   "anchors_occlusion": "Crown sites 19 (engine/canopy.mjs), mill roofCuts, hearth anchors coast chimney [1201,458,105], dive entry [167,246]; fox/gate stamps untouched",
+   "integration": "artwork key fold (gallery/fold.png) -> add an acrylic webp key; four woodland masks in engine/woodland.mjs",
+   "dependencies": [
+    "G5-VG-01",
+    "G5-VG-02",
+    "D-COTTAGE"
+   ],
+   "priority": 1,
+   "reusable_across": "coast only (materials reused)",
+   "batch": "B02",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4A destinations/coast/manifest.json"
+  },
+  {
+   "id": "G5-PL-02",
+   "name": "Sunken Sanctuary plate set",
+   "class": "REPLACE",
+   "destinations": [
+    "sunkenSanctuary",
+    "coast"
+   ],
+   "existing_asset": "art/depths/sunkenSanctuary.webp; art/journeys/shorelineApproach.webp; art/journeys/surfApproach.webp",
+   "subject": "Three coordinated underwater and surf plates in palette-knife acrylic: sunken arches and channel, the shoreline approach and the surf approach. Same architecture and open channel as the existing plates.",
+   "reason": "The only plates never converted; they read photographic and break the descent (10G.4A C4).",
+   "dimensions": [
+    [
+     1674,
+     939
+    ],
+    [
+     1672,
+     941
+    ],
+    [
+     1675,
+     939
+    ]
+   ],
+   "camera": "underwater, looking along an open channel; approach plates at the waterline",
+   "relative_scale": "unchanged",
+   "lighting": "Filtered sun from above, green-blue water, warm sand highlights",
+   "palette": "teal, deep blue-green, sand ochre, mossy stone",
+   "transparency": "opaque RGB",
+   "variants": "none",
+   "animation": null,
+   "anchors_occlusion": "Underwater draws the plate scaled 1.16 about centre: outer 7% never visible; entry Coast [167,246]; no humans",
+   "integration": "artwork keys sunkenSanctuary, shorelineApproach, surfApproach; engine/underwater.mjs",
+   "dependencies": [],
+   "priority": 4,
+   "reusable_across": "no",
+   "batch": "B03",
+   "sheets": 3,
+   "blocked_by": null,
+   "spec_source": "10G.4A AUDIT s3"
+  },
+  {
+   "id": "G5-LM-01",
+   "name": "Fold cottage perspective set",
+   "class": "REPLACE",
+   "destinations": [
+    "coast",
+    "tapestry",
+    "overview",
+    "east"
+   ],
+   "existing_asset": "art/homestead/coast.webp; tapestry.webp; panorama.webp (+ wear-*.webp)",
+   "subject": "The canonical cottage (owner screenshot) as three perspective cut-outs and registered wear atlases: coast, tapestry (on study/art/coast.png), panorama.",
+   "reason": "One architecture across four perspectives (10G.4A C1).",
+   "dimensions": [
+    [
+     682,
+     364
+    ],
+    [
+     196,
+     135
+    ],
+    [
+     158,
+     109
+    ]
+   ],
+   "camera": "as each existing cut-out box",
+   "relative_scale": "cottage ~ coast 0.41 of plate width, tapestry 0.12, panorama 0.07",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "Benchmark palette: olive and moss greens, ochre, terracotta, warm stone grey, violet shadow",
+   "transparency": "RGBA cut-out, hard silhouette with soft 1 px edge, no cast shadow",
+   "variants": "wear cells 27/30/30 per view (condition, moss, openings, repairs)",
+   "animation": null,
+   "anchors_occlusion": "Chimney, ridge, doorstep, windows meet hearth anchors and wear masks (art/homestead/layers.mjs); roofCuts",
+   "integration": "artwork keys hsCoast, hsTapestry, hsPanorama, hsWear*",
+   "dependencies": [
+    "D-COTTAGE"
+   ],
+   "priority": 2,
+   "reusable_across": "cut-outs are per perspective; materials shared",
+   "batch": "B04",
+   "sheets": 3,
+   "blocked_by": "D-COTTAGE",
+   "spec_source": "reg.homesteadBoxes"
+  },
+  {
+   "id": "G5-VG-01",
+   "name": "Oak canopy clusters and hanging branches",
+   "class": "MISSING",
+   "destinations": [
+    "grove",
+    "homestead",
+    "coast",
+    "tournament",
+    "kingdom"
+   ],
+   "existing_asset": null,
+   "subject": "Oak leaf clusters (lobed leaves, spring/summer/autumn/winter-bare), hanging branches with leaves, acorn-bearing twigs.",
+   "reason": "Library has maple and ivy only; oak canopy is the largest material gap.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "side-on, slightly from below (canopy seen from the ground)",
+   "relative_scale": "leaf 1/60 of sprite height; cluster 150 to 400 px at native",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "Benchmark palette: olive and moss greens, ochre, terracotta, warm stone grey, violet shadow; dark inner leaves, sunlit yellow-green tips",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "summer, autumn, winter-bare, spring (4 sheets in 2 batches)",
+   "animation": null,
+   "anchors_occlusion": "sprite pivots at the branch base",
+   "integration": "offline compositing into plates; runtime crowns (engine/canopy.mjs) untouched",
+   "dependencies": [],
+   "priority": 1,
+   "reusable_across": "yes: all oak destinations",
+   "batch": "B01",
+   "sheets": 2,
+   "blocked_by": null,
+   "spec_source": "owner sheet convention 1536x1024 (10G.4B)"
+  },
+  {
+   "id": "G5-VG-02",
+   "name": "Woodland leaf litter, acorns and dark humus",
+   "class": "MISSING",
+   "destinations": [
+    "grove",
+    "homestead",
+    "coast"
+   ],
+   "existing_asset": null,
+   "subject": "Fallen oak leaves, acorns and caps, twigs, and a dark green-brown humus surface (surface texture, tileable by quilting).",
+   "reason": "Library litter is orange maple and cut by the sheet edge; the dirt sheet is orange-red.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "top-down to 60 degrees oblique",
+   "relative_scale": "leaf 40 to 90 px",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "dark humus, olive moss, rust leaf accents",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "wet/dry",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "offline compositing (forest floor); Grove floor stays on the plate",
+   "dependencies": [],
+   "priority": 1,
+   "reusable_across": "yes",
+   "batch": "B01",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  },
+  {
+   "id": "G5-VG-03",
+   "name": "Curved bark, branching joints and exposed roots",
+   "class": "MISSING",
+   "destinations": [
+    "grove",
+    "homestead",
+    "coast",
+    "tournament"
+   ],
+   "existing_asset": null,
+   "subject": "Oak bark following a curved limb, branch forks and joints, root flares and exposed roots with moss.",
+   "reason": "Library bark is straight vertical columns.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "side-on",
+   "relative_scale": "limb widths 80 to 300 px",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "warm grey-brown bark, moss, orange cut-lights",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "mossy, bare",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "offline compositing only",
+   "dependencies": [],
+   "priority": 1,
+   "reusable_across": "yes",
+   "batch": "B01",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  },
+  {
+   "id": "G5-LT-01",
+   "name": "Dappled sunlight and light shafts",
+   "class": "MISSING",
+   "destinations": [
+    "grove",
+    "homestead"
+   ],
+   "existing_asset": null,
+   "subject": "Warm dappled light patches on moss and water, soft sun-shaft strokes through leaves, as paint (not glow).",
+   "reason": "Defining Grove effect; no sheet contains light.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "oblique",
+   "relative_scale": "patch 60 to 400 px",
+   "lighting": "sun upper left",
+   "palette": "gold, cream, warm green",
+   "transparency": "RGBA, light as semi-transparent pigment, screen-ready",
+   "variants": null,
+   "animation": null,
+   "anchors_occlusion": "composited offline over plate regions",
+   "integration": "offline",
+   "dependencies": [],
+   "priority": 1,
+   "reusable_across": "yes",
+   "batch": "B01",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  },
+  {
+   "id": "G5-LT-02",
+   "name": "Dark green forest-water reflections",
+   "class": "MISSING",
+   "destinations": [
+    "grove",
+    "ancientSpring",
+    "homestead"
+   ],
+   "existing_asset": null,
+   "subject": "Calm dark green-brown water with tree reflections: 3 horizontal bands, ripple rings and glint strokes.",
+   "reason": "Library water is blue/gold; palette gap to the Grove pool 88 to 196.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "low oblique across water",
+   "relative_scale": "bands 300 to 900 px wide",
+   "lighting": "canopy-filtered",
+   "palette": "bottle green, umber, olive, gold glints",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "calm, breeze",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "offline; or the forest water atlas G5-WA-01",
+   "dependencies": [],
+   "priority": 1,
+   "reusable_across": "yes",
+   "batch": "B01",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  },
+  {
+   "id": "G5-VG-04",
+   "name": "Reeds, cattails and pond-edge grasses",
+   "class": "MISSING",
+   "destinations": [
+    "homestead",
+    "coast",
+    "kingdom",
+    "grove"
+   ],
+   "existing_asset": null,
+   "subject": "Standing reeds, cattails, rushes, wet-bank grasses.",
+   "reason": "No reed sprite exists; Homestead pond-edge reeds could not be refreshed in 10G.4B.1.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "side-on",
+   "relative_scale": "stem height 120 to 300 px",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "yellow-green, straw, brown seed heads",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "green, dry",
+   "animation": "sway handled by engine/grass.mjs",
+   "anchors_occlusion": "pivot at stem base",
+   "integration": "offline; runtime grass unchanged",
+   "dependencies": [],
+   "priority": 3,
+   "reusable_across": "yes",
+   "batch": "B06",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.1 limits"
+  },
+  {
+   "id": "G5-VG-05",
+   "name": "Agricultural textures",
+   "class": "MISSING",
+   "destinations": [
+    "tapestry",
+    "overview",
+    "east",
+    "kingdom",
+    "coast"
+   ],
+   "existing_asset": null,
+   "subject": "Crop rows (young, green, ripe), stubble, ploughed furrows, hay and thatch-coloured straw, as seamless-friendly textures.",
+   "reason": "Library has soil and path textures but no field surfaces; field actors (sow, flock) rely on plate fields.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "oblique, row convergence matched to the panorama",
+   "relative_scale": "row spacing 8 to 20 px",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "gold, olive, ochre, brown furrow shadows",
+   "transparency": "RGB textures plus irregular patches RGBA",
+   "variants": "spring, summer, harvest, winter",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "offline into plates",
+   "dependencies": [],
+   "priority": 3,
+   "reusable_across": "yes",
+   "batch": "B08",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  },
+  {
+   "id": "G5-SE-01",
+   "name": "Seasonal foreground and Coast seasons",
+   "class": "EXTEND",
+   "destinations": [
+    "homestead",
+    "coast"
+   ],
+   "existing_asset": "art/homestead/acrylic/verge.webp; engine/spring.webp; autumn.webp; winter.webp",
+   "subject": "Autumn, winter and spring versions of the Homestead foreground verge (same 15 placements, same alpha footprint) and the three Coast seasonal plates derived from the refined base.",
+   "reason": "10G.4B.1 foreground is static and reads as summer in autumn and winter.",
+   "dimensions": [
+    [
+     1672,
+     941
+    ],
+    [
+     1672,
+     941
+    ],
+    [
+     1672,
+     941
+    ]
+   ],
+   "camera": "as existing",
+   "relative_scale": "unchanged",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "autumn: rust, ochre; winter: grey-brown, frost white; spring: fresh green, blossom",
+   "transparency": "verge variants RGBA (alpha footprint matching verge.webp); Coast plates RGB",
+   "variants": "spring, autumn, winter (+ transition by existing procedural blend)",
+   "animation": null,
+   "anchors_occlusion": "Snow/wet traces use verge alpha as mask (engine/traces.mjs)",
+   "integration": "artwork key verge per season (engine change small); Coast via woodland masks",
+   "dependencies": [
+    "G5-VG-01",
+    "G5-SN-01",
+    "G5-PL-01"
+   ],
+   "priority": 3,
+   "reusable_across": "verge variants homestead only",
+   "batch": "B05",
+   "sheets": 3,
+   "blocked_by": null,
+   "spec_source": "reference/10G.4B.1/verge/placements.json"
+  },
+  {
+   "id": "G5-SN-01",
+   "name": "Snow, frost and ice materials",
+   "class": "MISSING",
+   "destinations": [
+    "homestead",
+    "coast",
+    "tournament",
+    "kingdom",
+    "tapestry"
+   ],
+   "existing_asset": null,
+   "subject": "Snow caps on roofs, walls, stone and branches; frost on grass; ice sheets and icicles; snow drifts, as RGBA patches and textures.",
+   "reason": "No cold-season material exists; snow cover is procedural overlay today.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "oblique",
+   "relative_scale": "cap 60 to 400 px",
+   "lighting": "cold low sun, blue shadows",
+   "palette": "blue-white, lilac shadow, warm cream highlight",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "light, heavy",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "offline per-season plates; runtime traces untouched",
+   "dependencies": [],
+   "priority": 3,
+   "reusable_across": "yes",
+   "batch": "B05",
+   "sheets": 2,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  },
+  {
+   "id": "G5-WA-01",
+   "name": "Forest water atlas",
+   "class": "EXTEND",
+   "destinations": [
+    "grove",
+    "ancientSpring",
+    "homestead"
+   ],
+   "existing_asset": "art/water/water.png",
+   "subject": "A second water atlas in the exact existing layout in dark green forest water for pond, creek, pool.",
+   "reason": "Existing atlas is bright coastal blue; engine takes the atlas as a parameter.",
+   "dimensions": [
+    1536,
+    448
+   ],
+   "camera": "low oblique, as existing rows",
+   "relative_scale": "cell 96x64",
+   "lighting": "canopy-filtered",
+   "palette": "bottle green, umber, gold glints",
+   "transparency": "RGBA",
+   "variants": "none",
+   "animation": "rows (frames): 16,16,12,16,11,12,12; cell 96x64; frames cross-fade, loop seamlessly",
+   "anchors_occlusion": "cells fixed at 96x64, row = sequence",
+   "integration": "waterPainter(atlas) in engine/water.mjs (one parameter)",
+   "dependencies": [
+    "G5-LT-02"
+   ],
+   "priority": 4,
+   "reusable_across": "grove, spring, homestead pond",
+   "batch": "B06",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "engine/water.mjs drawImage(atlas,a*96,row*64,96,64)"
+  },
+  {
+   "id": "G5-AT-01",
+   "name": "Atmosphere supplement",
+   "class": "EXTEND",
+   "destinations": [
+    "tapestry",
+    "overview",
+    "east",
+    "coast",
+    "homestead",
+    "kingdom",
+    "tournament"
+   ],
+   "existing_asset": "art/atmosphere/clouds.webp (10G.4D)",
+   "subject": "Warm sunrise and sunset cumulus, grey storm and overcast banks, thin cirrus, low fog and mist banks.",
+   "reason": "Impasto clouds are cool blue-cream; sunset, storm and fog are not covered.",
+   "dimensions": [
+    1774,
+    887
+   ],
+   "camera": "sky seen from the ground, slightly from below",
+   "relative_scale": "cloud 200 to 700 px",
+   "lighting": "sunrise/sunset from the horizon: rose, orange, gold; storm: slate",
+   "palette": "rose, apricot, slate, cream",
+   "transparency": "RGBA, edges soft but with impasto texture, no halo",
+   "variants": "sunrise, sunset, storm, overcast",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "engine/moonlight.mjs driftingClouds atlas (add cells)",
+   "dependencies": [
+    "10G.4D"
+   ],
+   "priority": 4,
+   "reusable_across": "yes: all sky destinations",
+   "batch": "B07",
+   "sheets": 2,
+   "blocked_by": null,
+   "spec_source": "art/atmosphere/clouds.mjs cells"
+  },
+  {
+   "id": "G5-CV-01",
+   "name": "Structural deterioration and rubble",
+   "class": "MISSING",
+   "destinations": [
+    "homestead",
+    "coast",
+    "kingdom",
+    "tapestry"
+   ],
+   "existing_asset": null,
+   "subject": "Rubble piles, collapsed wall sections, broken beams, fallen roof tiles, moss-grown ruin stones.",
+   "reason": "Wear atlases cover cracks and breaches; no loose rubble or collapse.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "oblique",
+   "relative_scale": "pile 80 to 300 px",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "grey-ochre stone, terracotta shards, moss",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "fresh, mossy",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "wear/era overlays (engine/homestead-art.mjs layerAlphas)",
+   "dependencies": [
+    "D-COTTAGE"
+   ],
+   "priority": 7,
+   "reusable_across": "yes",
+   "batch": "B08",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  },
+  {
+   "id": "G5-CV-02",
+   "name": "Weathered fabric and banners",
+   "class": "MISSING",
+   "destinations": [
+    "kingdom",
+    "tournament",
+    "coast"
+   ],
+   "existing_asset": "art/medieval/folds.png; Forgotten Kingdom Flag Animation Sheets.png",
+   "subject": "Faded, torn and mended banners, awnings, laundry cloth in palette-knife acrylic.",
+   "reason": "Only pristine flags exist.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "side-on, hanging",
+   "relative_scale": "banner 60 to 300 px",
+   "lighting": "Warm low sun from the upper left (Homestead and Kingdom benchmarks): gold and cream highlights, cool violet-green shadows",
+   "palette": "faded red, ochre, grey-blue",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "new, faded, torn",
+   "animation": "flutter frames only if separate sequences are supplied (existing: 10G.3C round 8)",
+   "anchors_occlusion": null,
+   "integration": "drawn by engine/grandstand.mjs flags/standards",
+   "dependencies": [],
+   "priority": 7,
+   "reusable_across": "yes",
+   "batch": "B08",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.3C round 8"
+  },
+  {
+   "id": "G5-UW-01",
+   "name": "Underwater materials",
+   "class": "MISSING",
+   "destinations": [
+    "sunkenSanctuary",
+    "ancientSpring"
+   ],
+   "existing_asset": null,
+   "subject": "Sand ripples, seagrass, kelp blades, reef rock, silt, caustic light strokes.",
+   "reason": "No underwater material in the library.",
+   "dimensions": [
+    1536,
+    1024
+   ],
+   "camera": "side-on and top-down",
+   "relative_scale": "blade 150 to 400 px",
+   "lighting": "sun from above through water",
+   "palette": "teal, blue-green, sand ochre",
+   "transparency": "true RGBA, background fully transparent",
+   "variants": "none",
+   "animation": null,
+   "anchors_occlusion": null,
+   "integration": "offline into the Sanctuary set; existing depth sprites unchanged",
+   "dependencies": [
+    "G5-PL-02"
+   ],
+   "priority": 8,
+   "reusable_across": "yes",
+   "batch": "B09",
+   "sheets": 1,
+   "blocked_by": null,
+   "spec_source": "10G.4B.2"
+  }
+ ],
+ "sprite_rounds": [
+  {
+   "id": "G5-SP-R01",
+   "round": 1,
+   "theme": "Household and domestic animals",
+   "priority": 6,
+   "batches": 21,
+   "retained": 3,
+   "ready": 18,
+   "reference_prepared": 0,
+   "outputs_to_generate": 18,
+   "frames": 91,
+   "destinations": {
+    "homestead": 18
+   },
+   "prompts": "reference/10G.3C/round-01/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B10"
+  },
+  {
+   "id": "G5-SP-R02",
+   "round": 2,
+   "theme": "Land wildlife",
+   "priority": 5,
+   "batches": 22,
+   "retained": 0,
+   "ready": 21,
+   "reference_prepared": 1,
+   "outputs_to_generate": 21,
+   "frames": 146,
+   "destinations": {
+    "Homestead / Grove / field": 12,
+    "Homestead / art/doe/paint.mjs": 2,
+    "renderer.mjs / buck": 1,
+    "engine/hare-painter.mjs": 1,
+    "art/fox/paint.mjs": 1,
+    "study/hare.js": 1,
+    "Grove / bankDeer": 1,
+    "Grove / squirrelTurn": 1,
+    "Homestead / Grove / panorama": 1,
+    "art/animals/visitors.mjs": 1
+   },
+   "prompts": "reference/10G.3C/round-02/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B11"
+  },
+  {
+   "id": "G5-SP-R03",
+   "round": 3,
+   "theme": "Birds and aquatic life",
+   "priority": 5,
+   "batches": 39,
+   "retained": 2,
+   "ready": 37,
+   "reference_prepared": 0,
+   "outputs_to_generate": 37,
+   "frames": 211,
+   "destinations": {
+    "spring-survey / sanctuary": 11,
+    "spring-survey / sanctuary / small-visits": 8,
+    "small-visits / panorama": 6,
+    "art/bird/paint.mjs": 2,
+    "art/animals/frog.mjs": 2,
+    "art/animals/owl.mjs": 2,
+    "kingdom-life / panorama-wildlife": 2,
+    "panorama / kingdom": 1,
+    "art/animals/dragonfly.mjs": 1,
+    "Grove / Homestead / small-visits": 1,
+    "art/animals/visitors.mjs": 1
+   },
+   "prompts": "reference/10G.3C/round-03/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B12"
+  },
+  {
+   "id": "G5-SP-R04",
+   "round": 4,
+   "theme": "Village, farm and children",
+   "priority": 6,
+   "batches": 22,
+   "retained": 0,
+   "ready": 22,
+   "reference_prepared": 0,
+   "outputs_to_generate": 22,
+   "frames": 123,
+   "destinations": {
+    "population / village and kingdom": 8,
+    "kingdom": 5,
+    "tournament": 4,
+    "panorama": 2,
+    "kingdom, panorama": 1,
+    "homestead, kingdom, panorama": 1,
+    "coast, kingdom, tournament": 1
+   },
+   "prompts": "reference/10G.3C/round-04/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B13"
+  },
+  {
+   "id": "G5-SP-R05",
+   "round": 5,
+   "theme": "Crafts, merchants, court and mill",
+   "priority": 6,
+   "batches": 8,
+   "retained": 0,
+   "ready": 8,
+   "reference_prepared": 0,
+   "outputs_to_generate": 8,
+   "frames": 39,
+   "destinations": {
+    "kingdom": 5,
+    "population / village and kingdom": 2,
+    "coast, panorama": 1
+   },
+   "prompts": "reference/10G.3C/round-05/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B14"
+  },
+  {
+   "id": "G5-SP-R06",
+   "round": 6,
+   "theme": "Horses and livestock",
+   "priority": 6,
+   "batches": 18,
+   "retained": 0,
+   "ready": 12,
+   "reference_prepared": 6,
+   "outputs_to_generate": 12,
+   "frames": 119,
+   "destinations": {
+    "pastures / panorama / engine/horses.mjs": 10,
+    "panorama / kingdom": 3,
+    "route": 2,
+    "panorama": 2,
+    "population / village and kingdom": 1
+   },
+   "prompts": "reference/10G.3C/round-06/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B15"
+  },
+  {
+   "id": "G5-SP-R07",
+   "round": 7,
+   "theme": "Guards and attendants",
+   "priority": 6,
+   "batches": 9,
+   "retained": 0,
+   "ready": 9,
+   "reference_prepared": 0,
+   "outputs_to_generate": 9,
+   "frames": 36,
+   "destinations": {
+    "kingdom": 5,
+    "castle / patrol / tournament": 3,
+    "kingdom, tournament": 1
+   },
+   "prompts": "reference/10G.3C/round-07/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B16"
+  },
+  {
+   "id": "G5-SP-R08",
+   "round": 8,
+   "theme": "Tournament and flags",
+   "priority": 6,
+   "batches": 12,
+   "retained": 0,
+   "ready": 5,
+   "reference_prepared": 7,
+   "outputs_to_generate": 5,
+   "frames": 67,
+   "destinations": {
+    "engine/kingdom.mjs flagStrip": 7,
+    "tournament": 4,
+    "population / village and kingdom": 1
+   },
+   "prompts": "reference/10G.3C/round-08/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B17"
+  },
+  {
+   "id": "G5-SP-R09",
+   "round": 9,
+   "theme": "Transport and vessels",
+   "priority": 6,
+   "batches": 11,
+   "retained": 0,
+   "ready": 4,
+   "reference_prepared": 7,
+   "outputs_to_generate": 4,
+   "frames": 18,
+   "destinations": {
+    "engine/sea-motion.mjs": 5,
+    "engine/tapestry.mjs wovenBoat": 2,
+    "route": 2,
+    "population / village and kingdom": 1,
+    "panorama": 1
+   },
+   "prompts": "reference/10G.3C/round-09/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B18"
+  },
+  {
+   "id": "G5-SP-R10",
+   "round": 10,
+   "theme": "Migration parties",
+   "priority": 6,
+   "batches": 4,
+   "retained": 0,
+   "ready": 4,
+   "reference_prepared": 0,
+   "outputs_to_generate": 4,
+   "frames": 18,
+   "destinations": {
+    "route": 2,
+    "homestead, route": 2
+   },
+   "prompts": "reference/10G.3C/round-10/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B19"
+  },
+  {
+   "id": "G5-SP-R11",
+   "round": 11,
+   "theme": "Plants, light and water",
+   "priority": 4,
+   "batches": 38,
+   "retained": 14,
+   "ready": 23,
+   "reference_prepared": 1,
+   "outputs_to_generate": 23,
+   "frames": 64,
+   "destinations": {
+    "grove / ground / kingdom / meadow": 6,
+    "engine/valley-motion.mjs": 2,
+    "renderer.mjs / acorn": 1,
+    "renderer.mjs / anemone": 1,
+    "renderer.mjs / archAlgae": 1,
+    "study/paint.js": 1,
+    "renderer.mjs / caustic": 1,
+    "renderer.mjs / kelpLeaf": 1,
+    "renderer.mjs / kelpTip": 1,
+    "renderer.mjs / plume": 1,
+    "renderer.mjs / reefFan": 1,
+    "renderer.mjs / reefGrass": 1,
+    "renderer.mjs / springLilies": 1,
+    "renderer.mjs / springLily": 1,
+    "renderer.mjs / springPads": 1,
+    "renderer.mjs / springReeds": 1,
+    "renderer.mjs / springRushes": 1,
+    "renderer.mjs / verge": 1
+   },
+   "prompts": "reference/10G.3C/round-11/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B20"
+  },
+  {
+   "id": "G5-SP-R12",
+   "round": 12,
+   "theme": "Works, damage, repair and remnants",
+   "priority": 7,
+   "batches": 122,
+   "retained": 31,
+   "ready": 87,
+   "reference_prepared": 4,
+   "outputs_to_generate": 87,
+   "frames": 193,
+   "destinations": {
+    "engine/historical-art.mjs": 49,
+    "repair sites": 13,
+    "homestead": 9,
+    "Homestead / household and works": 9,
+    "kingdom": 6,
+    "homestead, kingdom": 3,
+    "study/paint.js legacy": 2
+   },
+   "prompts": "reference/10G.3C/round-12/ (or homestead/ for round 1); one .txt per batch, guide PNG per batch",
+   "batch_id": "B21"
+  }
+ ],
+ "batches": [
+  {
+   "id": "B01",
+   "name": "Woodland materials",
+   "assets": [
+    "G5-VG-01",
+    "G5-VG-02",
+    "G5-VG-03",
+    "G5-LT-01",
+    "G5-LT-02"
+   ],
+   "note": "Oak canopy, litter and humus, curved bark and roots, dappled light, dark forest water. Unblocks Grove-style woodland everywhere and the Coast master.",
+   "new_sheets": 6
+  },
+  {
+   "id": "B02",
+   "name": "Coast masked refinement",
+   "assets": [
+    "G5-PL-01"
+   ],
+   "note": "One master plus masks; after B01.",
+   "new_sheets": 1
+  },
+  {
+   "id": "B03",
+   "name": "Sanctuary plate set",
+   "assets": [
+    "G5-PL-02"
+   ],
+   "note": "Three plates in one session so pigment and brushwork match.",
+   "new_sheets": 3
+  },
+  {
+   "id": "B04",
+   "name": "Fold cottage perspective set",
+   "assets": [
+    "G5-LM-01"
+   ],
+   "note": "Blocked until the owner confirms the canonical cottage.",
+   "new_sheets": 3
+  },
+  {
+   "id": "B05",
+   "name": "Seasonal foreground and cold-season materials",
+   "assets": [
+    "G5-SE-01",
+    "G5-SN-01"
+   ],
+   "note": "Fixes the static foreground and supplies snow/frost/ice.",
+   "new_sheets": 5
+  },
+  {
+   "id": "B06",
+   "name": "Water and wetland",
+   "assets": [
+    "G5-VG-04",
+    "G5-WA-01"
+   ],
+   "note": "Reeds and the forest water atlas (after B01 LT-02).",
+   "new_sheets": 2
+  },
+  {
+   "id": "B07",
+   "name": "Atmosphere supplement",
+   "assets": [
+    "G5-AT-01"
+   ],
+   "note": "Sunrise/sunset, storm, overcast, fog.",
+   "new_sheets": 2
+  },
+  {
+   "id": "B08",
+   "name": "Agriculture and civilization materials",
+   "assets": [
+    "G5-VG-05",
+    "G5-CV-01",
+    "G5-CV-02"
+   ],
+   "note": "Fields, rubble, weathered cloth.",
+   "new_sheets": 3
+  },
+  {
+   "id": "B09",
+   "name": "Underwater materials",
+   "assets": [
+    "G5-UW-01"
+   ],
+   "note": "With or after B03.",
+   "new_sheets": 1
+  },
+  {
+   "id": "B10",
+   "name": "10G.3C round 1: Household and domestic animals",
+   "assets": [
+    "G5-SP-R01"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 18
+  },
+  {
+   "id": "B11",
+   "name": "10G.3C round 2: Land wildlife",
+   "assets": [
+    "G5-SP-R02"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 21
+  },
+  {
+   "id": "B12",
+   "name": "10G.3C round 3: Birds and aquatic life",
+   "assets": [
+    "G5-SP-R03"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 37
+  },
+  {
+   "id": "B13",
+   "name": "10G.3C round 4: Village, farm and children",
+   "assets": [
+    "G5-SP-R04"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 22
+  },
+  {
+   "id": "B14",
+   "name": "10G.3C round 5: Crafts, merchants, court and mill",
+   "assets": [
+    "G5-SP-R05"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 8
+  },
+  {
+   "id": "B15",
+   "name": "10G.3C round 6: Horses and livestock",
+   "assets": [
+    "G5-SP-R06"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 12
+  },
+  {
+   "id": "B16",
+   "name": "10G.3C round 7: Guards and attendants",
+   "assets": [
+    "G5-SP-R07"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 9
+  },
+  {
+   "id": "B17",
+   "name": "10G.3C round 8: Tournament and flags",
+   "assets": [
+    "G5-SP-R08"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 5
+  },
+  {
+   "id": "B18",
+   "name": "10G.3C round 9: Transport and vessels",
+   "assets": [
+    "G5-SP-R09"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 4
+  },
+  {
+   "id": "B19",
+   "name": "10G.3C round 10: Migration parties",
+   "assets": [
+    "G5-SP-R10"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 4
+  },
+  {
+   "id": "B20",
+   "name": "10G.3C round 11: Plants, light and water",
+   "assets": [
+    "G5-SP-R11"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 23
+  },
+  {
+   "id": "B21",
+   "name": "10G.3C round 12: Works, damage, repair and remnants",
+   "assets": [
+    "G5-SP-R12"
+   ],
+   "note": "existing manifest, prompts and guides",
+   "new_sheets": 87
+  }
+ ],
+ "landmarks": [
+  "L-FOLD-COTTAGE",
+  "L-FOLD-GATE-WALL-GARDEN",
+  "L-MILL-AND-BRIDGE",
+  "L-KEEP-CASTLE",
+  "L-GROVE-AND-STANDING-STONES",
+  "L-POND-AND-STREAM",
+  "L-COAST-OCEAN-SANCTUARY"
+ ],
+ "totals": {
+  "new_artwork_sheets_planned": 26,
+  "sprite_outputs_ready": 250,
+  "proposed_generation_batches": 21,
+  "first_five": [
+   "B01",
+   "B05",
+   "B07",
+   "B03",
+   "B02"
+  ]
+ }
+}

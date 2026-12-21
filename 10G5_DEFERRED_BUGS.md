@@ -1,0 +1,18 @@
+# 10G.5 deferred bug register
+
+No bug in this list was fixed in 10G.5. "Artwork blocker" items are solved by generation or integration in the queue; "Stabilization-later" items wait for the later stabilization assignment and do not block artwork production. Test results come from `node --test` runs in this container: memory 13 pass 1 fail, persistence 6 pass 0 fail, settlements and intelligence terminated at their time caps.
+
+| ID | Type | Defect | Evidence | Area / batch |
+|---|---|---|---|---|
+| DB-01 | Stabilization-later | engine/memory.test.mjs fails: "durable milestones and the current save are untouched by memory" (expected false, actual true). Fails on baseline and branch. | Test run 10G.4B.1 sweep and re-run at 10G.5 | persistence/save integrity |
+| DB-02 | Stabilization-later | settlements.test.mjs and intelligence.test.mjs exceed 120 s / 60 s in this container (terminated). Not shown to be failures, only slow or hung. | Re-run at 10G.5 (settlements terminated, intelligence terminated) | test infrastructure |
+| DB-03 | Stabilization-later | persistence.test.mjs failed once on baseline and passed on branch and on re-run (flaky). | 10G.4B.1 sweep | persistence |
+| DB-04 | Stabilization-later | Homestead locomotion, foot sliding, bench scale and character placement reported by owner; unmeasured. Inhabitants suspended in the close-up since 10G.4B.1. | Owner report; not reproduced | population |
+| DB-05 | Artwork blocker | Baked hens, dog and bench in household cells (e.g. hhFeedHens): suspending the person also removes them. Restyle needs separated cells (round 1). | 10G.4B.1 review | B10 |
+| DB-06 | Stabilization-later | Review harness: trace survey builds asynchronously so frames depend on prior draws; it cannot produce real snow cover, so snow on the foreground is unverified visually. | 10G.4B.1 | harness |
+| DB-07 | Stabilization-later | reference/10G.4A/inventory/assets.json predates the new verge and clouds entries. | Compare registry vs assets.json | registry |
+| DB-08 | Artwork blocker | Library blend alphas leave a pale ring on dark plates; terrain/dirt sheet is orange-red; clouds are cooler than the plates. | 10G.4B.1 and 10G.4D reviews | B01, B07 |
+| DB-09 | Artwork blocker | Homestead foreground is static across seasons: reads as summer in autumn and winter. | 10G.4B.1 review | B05 |
+| DB-10 | Stabilization-later | No sustained frame-rate, TV or screensaver measurement exists; perf data is a headless software render (bundle +2.5%, load 3.3 s, heap 103 MB). | 10G.4B.1 perf.js | performance |
+| DB-11 | Artwork blocker | Water frame sequences are not available as library art (stills only). | reference/10G.4E_WATER.md | B06 |
+| DB-12 | Artwork blocker | Cottage identity differs across four perspectives (10G.4A C1/C7). | 10G.4A AUDIT | B04 |

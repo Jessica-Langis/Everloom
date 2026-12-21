@@ -1,0 +1,277 @@
+{
+ "note": "10G.5 extension of the 10G.4A landmark documentation (AUDIT.md section 3 and 5, destinations/*/manifest.json). Coordinates are native plate pixels unless stated.",
+ "landmarks": [
+  {
+   "id": "L-FOLD-COTTAGE",
+   "identity": "Single-storey stone cottage, terracotta tiled gable roof, ONE chimney at the right gable, central wooden door, front window left, small side/gable window. Owner screenshot is the authority; identity of the registered asset is unconfirmed.",
+   "views": [
+    "tapestry",
+    "overview",
+    "east",
+    "coast",
+    "homestead"
+   ],
+   "position": {
+    "homestead_cutout_box": [
+     422,
+     51,
+     1416,
+     627
+    ],
+    "coast_cutout_box": [
+     770,
+     444,
+     1452,
+     808
+    ],
+    "tapestry_cutout_box": [
+     830,
+     558,
+     1026,
+     693
+    ],
+    "panorama_cutout_box": [
+     614,
+     450,
+     772,
+     559
+    ]
+   },
+   "hearth_chimney": {
+    "homestead": [
+     570,
+     45,
+     34
+    ],
+    "coast": [
+     1201,
+     458,
+     105
+    ],
+    "panorama": [
+     725,
+     453,
+     22
+    ]
+   },
+   "orientation": "long wall facing the viewer, chimney gable right (all perspectives)",
+   "shared_state": "fold settlement unit: condition, wear, work and hearth come from one world state in every view",
+   "vegetation": "ivy on the wall, moss on the roof, garden beds along the front wall",
+   "perspective_requirements": "Four separate paintings today (10G.4A C1): chimney count, roof pitch and door differ. One canonical design, then three perspective cut-outs and their wear atlases (30/27/30/30 cells).",
+   "blocked_by": "D-COTTAGE"
+  },
+  {
+   "id": "L-FOLD-GATE-WALL-GARDEN",
+   "identity": "Timber five-bar gate between stone posts, drystone wall running both ways, cottage garden",
+   "views": [
+    "coast",
+    "homestead",
+    "tapestry"
+   ],
+   "position": {
+    "homestead_wear_cells": "art/homestead/layers.mjs gate/wall/garden cells"
+   },
+   "orientation": "gate left of cottage, wall continues right",
+   "shared_state": "fold.garden components (gate, wall)",
+   "vegetation": "moss on wall tops, flower beds",
+   "perspective_requirements": "Gate decline is wear on the plate gate, not a replacement sprite (art/homestead/README).",
+   "blocked_by": null
+  },
+  {
+   "id": "L-MILL-AND-BRIDGE",
+   "identity": "Water mill with wheel and a stone arch bridge on the estuary stream",
+   "views": [
+    "coast",
+    "tapestry",
+    "overview",
+    "east"
+   ],
+   "position": {
+    "coast_mill_roof_cuts": "engine/homestead-art.mjs roofCuts.coast mill",
+    "panorama_regions": [
+     [
+      "sea",
+      0,
+      126,
+      258,
+      78,
+      false
+     ],
+     [
+      "estuary",
+      0,
+      196,
+      240,
+      206,
+      false
+     ],
+     [
+      "stream",
+      255,
+      124,
+      340,
+      124,
+      true
+     ],
+     [
+      "lake",
+      893,
+      153,
+      322,
+      205,
+      true
+     ]
+    ]
+   },
+   "orientation": "wheel toward the stream",
+   "shared_state": "shore and village settlement units",
+   "vegetation": "willows by the stream (broad willow marks meet the old bridge in kingdom, 10G.3E C8)",
+   "perspective_requirements": "Mill and bridge exist in the coast plate and the panorama; same design in both.",
+   "blocked_by": null
+  },
+  {
+   "id": "L-KEEP-CASTLE",
+   "identity": "Hilltop castle with towers and walls, village below, tournament field",
+   "views": [
+    "overview",
+    "east",
+    "kingdom",
+    "tournament"
+   ],
+   "position": {
+    "keep_zoom_chain": [
+     [
+      502,
+      110
+     ],
+     [
+      687,
+      83
+     ],
+     [
+      617,
+      76
+     ]
+    ]
+   },
+   "orientation": "viewed from the south-west",
+   "shared_state": "village and keep settlement units; flags and standards from 10G.3C round 8",
+   "vegetation": "oak and pasture on the tournament side",
+   "perspective_requirements": "Panorama and Kingdom are preserved benchmarks; Tournament must stay consistent with both.",
+   "blocked_by": null
+  },
+  {
+   "id": "L-GROVE-AND-STANDING-STONES",
+   "identity": "Ancient oak grove with pool; standing stones on the panorama ridge",
+   "views": [
+    "grove",
+    "tapestry",
+    "overview",
+    "coast",
+    "ancientSpring"
+   ],
+   "position": {
+    "ridge_points": {
+     "tapestry": [
+      584,
+      104
+     ],
+     "overview": [
+      346,
+      139
+     ],
+     "coast": [
+      551,
+      98
+     ]
+    },
+    "dive_entry_grove": [
+     580,
+     306
+    ]
+   },
+   "orientation": "grove seen from within; ridge seen from the valley",
+   "shared_state": "no settlement; environment only",
+   "vegetation": "oak canopy (21 crown sites in the Grove)",
+   "perspective_requirements": "Standing stones exist only on the panorama ridge (10G.4A C9). Do not paint stones into the Grove.",
+   "blocked_by": null
+  },
+  {
+   "id": "L-POND-AND-STREAM",
+   "identity": "Homestead pond at the lower right of the yard; Grove pool; stream and lake in the panorama",
+   "views": [
+    "homestead",
+    "grove",
+    "ancientSpring",
+    "overview"
+   ],
+   "position": {
+    "homestead_pond_outline_units": "M639 413Q685 406 738 395L800 388V440L737 443Z",
+    "panorama_regions": [
+     [
+      "sea",
+      0,
+      126,
+      258,
+      78,
+      false
+     ],
+     [
+      "estuary",
+      0,
+      196,
+      240,
+      206,
+      false
+     ],
+     [
+      "stream",
+      255,
+      124,
+      340,
+      124,
+      true
+     ],
+     [
+      "lake",
+      893,
+      153,
+      322,
+      205,
+      true
+     ]
+    ]
+   },
+   "orientation": "n/a",
+   "shared_state": "hydrology and weather; Grove pool and Spring share pool.png and pondApproach",
+   "vegetation": "reeds and grasses at the Homestead pond edge",
+   "perspective_requirements": "Pond geometry protected (10G.4B.1 check). Grove and Spring are a coordinated pair.",
+   "blocked_by": null
+  },
+  {
+   "id": "L-COAST-OCEAN-SANCTUARY",
+   "identity": "Cliffs and sea, then the descent to the Sunken Sanctuary",
+   "views": [
+    "coast",
+    "tapestry",
+    "overview",
+    "sunkenSanctuary"
+   ],
+   "position": {
+    "dive_entry_coast": [
+     167,
+     246
+    ],
+    "approach_plates": [
+     "shorelineApproach",
+     "surfApproach"
+    ]
+   },
+   "orientation": "sea to the west",
+   "shared_state": "sea state and weather",
+   "vegetation": "none above water",
+   "perspective_requirements": "Descent crosses three non-acrylic plates (10G.4A C4). No humans in the ocean.",
+   "blocked_by": null
+  }
+ ]
+}
