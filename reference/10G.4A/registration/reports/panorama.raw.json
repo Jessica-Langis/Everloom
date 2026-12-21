@@ -1,0 +1,20 @@
+{
+ "key": "panorama",
+ "mode": "raw",
+ "original": "art/Painterly Coastal Castle Valley.png",
+ "original_sha256": "06e8928d34bf405fe300cd0b8e6b8de601c68c0b3327b86cd4bfb238620029fd",
+ "raw_sha256": "e982909fdf4ec8bc83d54b6c4879276aaba88d6f6c3e62ff21dc4dd9c3c3c611",
+ "output_sha256": "7693dab525af1668b412e1b44a2599a511437542cedc7e0ae3793648185499d9",
+ "committed_sha256": "7693dab525af1668b412e1b44a2599a511437542cedc7e0ae3793648185499d9",
+ "output_byte_identical_to_committed": true,
+ "protected_shapes": 6,
+ "protected_core_px": 752423,
+ "protected_core_mean_abs_output_vs_original": 18.79,
+ "protected_core_mean_abs_committed_vs_original": 18.79,
+ "landmark_edge_shift_tiles": {
+  "tiles": 80,
+  "share_within_2px": 0.938,
+  "max_px": 16.8,
+  "median_confidence": 0.132
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "key": "tournament",
+ "mode": "protect",
+ "original": "art/medieval/Sunlit Medieval Tournament Valley.png",
+ "original_sha256": "d351af12287a57bb1be0d1f9cd686e2a2d4cff189d03023e1ad1f09b5b28f526",
+ "raw_sha256": "7fbf168b093720a7c283de3276d6da0690bf60c71b9fdf5e5d155360f17eeff1",
+ "output_sha256": "a795d95b5abbeafeb8e301cba819406782189a922f44fc48ebe6bda409846e68",
+ "committed_sha256": "a9f4da9ff0e5dc84b2d88dc26aadc3cb9335ecd34071e91f66bb1607c0a0b2e9",
+ "output_byte_identical_to_committed": false,
+ "protected_shapes": 3,
+ "protected_core_px": 744444,
+ "protected_core_mean_abs_output_vs_original": 7.02,
+ "protected_core_mean_abs_committed_vs_original": 23.99,
+ "landmark_edge_shift_tiles": {
+  "tiles": 91,
+  "share_within_2px": 0.945,
+  "max_px": 19.6,
+  "median_confidence": 0.126
+ }
+}

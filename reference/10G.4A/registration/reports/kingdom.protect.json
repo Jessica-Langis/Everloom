@@ -1,0 +1,20 @@
+{
+ "key": "kingdom",
+ "mode": "protect",
+ "original": "art/medieval/Golden Valley Kingdom Panorama.png",
+ "original_sha256": "3e994feb4a4236ed092dd994279abc393db6532cd11f78cb72ab0830941d5f13",
+ "raw_sha256": "437d809d2f8dec47148ef54dc51d2419f8f3d493433ad0c9907553f3fe6d01f8",
+ "output_sha256": "c78cc727a20ff8b5769519658873e3dcd3fd345ef2f88e621e1ca03adadc3566",
+ "committed_sha256": "6ab51c553108422eec86dfcfb8f07888e407dfb08f0a3f68f9d05959067f9620",
+ "output_byte_identical_to_committed": false,
+ "protected_shapes": 12,
+ "protected_core_px": 1071547,
+ "protected_core_mean_abs_output_vs_original": 11.65,
+ "protected_core_mean_abs_committed_vs_original": 41.02,
+ "landmark_edge_shift_tiles": {
+  "tiles": 91,
+  "share_within_2px": 0.769,
+  "max_px": 30.5,
+  "median_confidence": 0.104
+ }
+}

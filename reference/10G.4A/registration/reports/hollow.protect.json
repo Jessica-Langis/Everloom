@@ -1,0 +1,20 @@
+{
+ "key": "hollow",
+ "mode": "protect",
+ "original": "art/grove/hollow.png",
+ "original_sha256": "00b33900652e213bd8e19db39a75834dbfb9d9c9d9f9b45440cde3e7c6021377",
+ "raw_sha256": "42502ca211fdf13cf5da0909ce7e96a8b38e2a980edcdba74991c5835b10727f",
+ "output_sha256": "9390b607c69024d2939abb5985e0c5293d3fa65155badd5e342310592a1130e4",
+ "committed_sha256": "fc9ed182bb1923bcab15b40c47450873a829c23df08bb1e40afccefd3d02e80f",
+ "output_byte_identical_to_committed": false,
+ "protected_shapes": 3,
+ "protected_core_px": 342833,
+ "protected_core_mean_abs_output_vs_original": 8.29,
+ "protected_core_mean_abs_committed_vs_original": 18.72,
+ "landmark_edge_shift_tiles": {
+  "tiles": 91,
+  "share_within_2px": 0.824,
+  "max_px": 13.0,
+  "median_confidence": 0.08
+ }
+}

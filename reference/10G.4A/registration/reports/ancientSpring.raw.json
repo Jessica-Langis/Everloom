@@ -1,0 +1,20 @@
+{
+ "key": "ancientSpring",
+ "mode": "raw",
+ "original": "art/depths/ancientSpring.webp",
+ "original_sha256": "3c5ac8d0c1a6c7c5c2a2272939298cde41e2ce2982c8c3cdd69455fc1c507427",
+ "raw_sha256": "dc9707cc25cd285f34eb5c91ff59a7c98eff4e66eee0d5b9ac7c8af25fe59ac2",
+ "output_sha256": "97ad1be5fb121326bdb2a8dcec67ae2a9fccaacf49bd5131c95241bb7080045c",
+ "committed_sha256": "97ad1be5fb121326bdb2a8dcec67ae2a9fccaacf49bd5131c95241bb7080045c",
+ "output_byte_identical_to_committed": true,
+ "protected_shapes": 7,
+ "protected_core_px": 860971,
+ "protected_core_mean_abs_output_vs_original": 28.76,
+ "protected_core_mean_abs_committed_vs_original": 28.76,
+ "landmark_edge_shift_tiles": {
+  "tiles": 91,
+  "share_within_2px": 0.747,
+  "max_px": 25.6,
+  "median_confidence": 0.082
+ }
+}

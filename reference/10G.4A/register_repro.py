@@ -29,6 +29,6 @@ for key, orig in ORIG.items():
         'committed_vs_raw_generation_mean_abs': round(float(np.abs(committed - raw).mean()), 2),
         'committed_vs_original_mean_abs': round(float(np.abs(committed - original).mean()), 2)}
 out['reading'] = ('Committed WebP files sit within compression noise of the raw generation (3-5 levels) and far from the original, '
-                  'while the script keeps the original inside its black mask polygons. Root cause (tool version, script revision or a manual step) is not determined.')
+                  'while the script keeps the original inside its black mask polygons. See registration/README.md: the committed WebPs are byte-identical to a Pillow q94 method-4 encode of the raw PNGs, so the script composite was never applied to them.')
 Path(__file__).with_name('inventory').joinpath('register_repro.json').write_text(json.dumps(out, indent=1) + '\n')
 print(json.dumps(out, indent=1))

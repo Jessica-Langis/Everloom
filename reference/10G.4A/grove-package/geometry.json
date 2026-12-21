@@ -1,0 +1,364 @@
+{
+ "plate_px": [
+  1671,
+  941
+ ],
+ "note": "Native plate pixels unless space says u800 (multiply x by 1671/800, y by 941/450).",
+ "landmarks": [
+  {
+   "label": "Hollow oak knot / nest slot centre",
+   "at": [
+    285,
+    175,
+    30
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Fern attachment",
+   "at": [
+    231,
+    875,
+    22
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Twig attachment",
+   "at": [
+    938,
+    94,
+    22
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Seedling attachment",
+   "at": [
+    592,
+    772,
+    22
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Bracket fungi attachment",
+   "at": [
+    1167,
+    449,
+    22
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Owl perch root (666,498)",
+   "at": [
+    666,
+    498,
+    24
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Pond ripple origin",
+   "at": [
+    1060,
+    569,
+    18
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Dive entry point to Ancient Spring [580,306] (Grove-view coordinates)",
+   "at": [
+    1211.475,
+    639.88,
+    30
+   ],
+   "space": "native"
+  }
+ ],
+ "animation_regions": [
+  {
+   "label": "stream runs",
+   "path": "M1041 418L1061 432L995 452L1011 466L974 486L1050 518L1061 542",
+   "space": "native",
+   "kind": "water"
+  },
+  {
+   "label": "pool",
+   "path": "M818 585Q1060 542 1470 570L1590 604L1512 681L1330 781L1192 764L943 688Z",
+   "space": "native",
+   "kind": "water"
+  },
+  {
+   "label": "slot: deer (distant gap)",
+   "path": "M970 332H1122L1094 387L1082 402L1053 405L1026 402L1009 391Z",
+   "space": "native",
+   "kind": "slot"
+  },
+  {
+   "label": "slot: nest",
+   "path": "M272 155L297 149Q318 181 287 202L269 194Z",
+   "space": "native",
+   "kind": "slot"
+  },
+  {
+   "label": "slot: squirrel (limb and roots)",
+   "path": "M178 257L360 53L420 0H830V120L541 201L443 267L412 385L487 465L784 573L822 687L341 600Z",
+   "space": "native",
+   "kind": "slot"
+  },
+  {
+   "label": "slot: owl",
+   "path": "M500 134H1671V548H493L426 454L417 371L441 307L457 250Z",
+   "space": "native",
+   "kind": "slot"
+  },
+  {
+   "label": "slot: frog (damp margin)",
+   "path": "M830 598H1210V688L902 692L900 714H830Z",
+   "space": "native",
+   "kind": "slot"
+  },
+  {
+   "label": "slot: butterfly (bank)",
+   "path": "M420 496H775V749H420Z",
+   "space": "native",
+   "kind": "slot"
+  },
+  {
+   "label": "slot: dragonfly (open water)",
+   "path": "M690 488H1671V735H828L804 666L769 632L748 621L711 612L690 591Z",
+   "space": "native",
+   "kind": "slot"
+  },
+  {
+   "label": "chickadee approach (u800 roots)",
+   "path": "M206 238L290 251L320 281L253 278L210 263Z",
+   "space": "u800",
+   "kind": "slot"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    35,
+    31,
+    27
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    129,
+    18,
+    20
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    215,
+    33,
+    26
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    244,
+    55,
+    27
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    267,
+    23,
+    21
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    313,
+    47,
+    27
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    345,
+    22,
+    22
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    382,
+    61,
+    27
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    427,
+    37,
+    28
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    467,
+    69,
+    23
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    514,
+    35,
+    27
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    571,
+    52,
+    30
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    560,
+    102,
+    21
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    198,
+    116,
+    15
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    298,
+    123,
+    13
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    78,
+    69,
+    17
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    158,
+    52,
+    16
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    327,
+    81,
+    12
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    406,
+    95,
+    14
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    486,
+    86,
+    16
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  },
+  {
+   "label": "moving crown",
+   "at": [
+    539,
+    129,
+    12
+   ],
+   "space": "u800",
+   "kind": "canopy"
+  }
+ ],
+ "counts": {
+  "actor_slots": 7,
+  "specimen_attachments": 4,
+  "moving_crowns": 21
+ },
+ "sources": [
+  "art/grove/layers.mjs",
+  "engine/canopy.mjs",
+  "engine/small-visits.mjs",
+  "engine/underwater.mjs"
+ ]
+}
