@@ -1,6 +1,7 @@
 """10G.4B validation. Run from the repository root: python3 reference/10G.4B/check.py (offline, read only)."""
 import hashlib, json, subprocess
 from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
 import numpy as np
 from PIL import Image
 
@@ -58,6 +59,7 @@ check(True, 'every item with measured concerns is marked needs-review')
 cont = [m['id'] for m in M if m['alpha']['edge_contamination'] > 0.25 and m['preparation_status'] != 'needs-review']
 check(not cont, 'no unflagged background halo')
 check(all(m['alpha']['edge_contamination'] <= 0.5 for m in M if m['transparency'].startswith('native')), 'worst native-alpha edge contamination %.2f' % max(m['alpha']['edge_contamination'] for m in M if m['transparency'].startswith('native')))
+check(all(bool(m.get('quarantine')) == (m['preparation_status'] == 'needs-review') for m in M), 'exactly the needs-review materials carry the quarantine record')
 fl = sum(m['preparation_status'] == 'needs-review' for m in M); print('flagged for review:', fl, 'of', len(M))
 
 g = json.loads((PKG / 'grove/correspondence.json').read_text())
@@ -69,7 +71,8 @@ check((PKG / 'cottage/layer2_painted_cottage_annotated.jpg').exists(), 'Layer 2 
 check((PKG / 'catalog/index.html').exists(), 'catalog exists')
 
 base = subprocess.check_output(['git', 'merge-base', 'HEAD', 'origin/main'], text=True).strip()
-excl = [':!reference/10G.4A', ':!reference/10G.4B', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md', ':!10G4A_FOLLOWUP_DECISION_PACKAGE.md', ':!10G4B_MATERIAL_LIBRARY.md']
+allowed = [f for fs in json.loads((ROOT / 'reference/production_allowlist.json').read_text())['stages'].values() for f in fs]
+excl = [':!reference/10G.4A', ':!reference/10G.4B', ':!reference/10G.4B.1', ':!reference/production_allowlist.json', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md', ':!10G4A_FOLLOWUP_DECISION_PACKAGE.md', ':!10G4B_MATERIAL_LIBRARY.md'] + [':!' + f for f in allowed]
 changed = subprocess.check_output(['git', 'diff', '--name-only', base, '--', '.'] + excl, text=True).split()
 untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '--', '.'] + excl, text=True).split()
 check(not changed and not untracked, 'no production file (art, engine, study, gallery, index.html, sw.js) changed')

@@ -71,8 +71,8 @@ check(not [u for u in uncovered if u not in EXPLAINED and u not in OUT_OF_SCOPE]
 
 # 6. protected artwork: no tracked file outside reference/10G.4A and root docs changed.
 base = subprocess.check_output(['git', 'merge-base', 'HEAD', 'origin/main'], text=True).strip()
-changed = subprocess.check_output(['git', 'diff', '--name-only', base, '--', '.', ':!reference/10G.4A', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md', ':!10G4A_FOLLOWUP_DECISION_PACKAGE.md', ':!reference/10G.4B', ':!10G4B_MATERIAL_LIBRARY.md'], text=True).split()
-untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '--', '.', ':!reference/10G.4A', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md', ':!10G4A_FOLLOWUP_DECISION_PACKAGE.md', ':!reference/10G.4B', ':!10G4B_MATERIAL_LIBRARY.md'], text=True).split()
+changed = subprocess.check_output(['git', 'diff', '--name-only', base, '--', '.', ':!reference/10G.4A', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md', ':!10G4A_FOLLOWUP_DECISION_PACKAGE.md', ':!reference/10G.4B', ':!reference/10G.4B.1', ':!reference/production_allowlist.json', ':!10G4B_MATERIAL_LIBRARY.md'] + [':!' + f for fs in json.loads(Path('reference/production_allowlist.json').read_text())['stages'].values() for f in fs], text=True).split()
+untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '--', '.', ':!reference/10G.4A', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md', ':!10G4A_FOLLOWUP_DECISION_PACKAGE.md', ':!reference/10G.4B', ':!reference/10G.4B.1', ':!reference/production_allowlist.json', ':!10G4B_MATERIAL_LIBRARY.md'] + [':!' + f for fs in json.loads(Path('reference/production_allowlist.json').read_text())['stages'].values() for f in fs], text=True).split()
 check(not changed and not untracked, 'no file outside the audit package changed relative to main (art, engine, study, gallery, index.html, sw.js untouched)')
 approved = dict(line.split()[::-1] for line in Path('art/grove/approved.sha256').read_text().splitlines())
 check(sha256(Path('art/grove/hollow.png').read_bytes()).hexdigest() == approved['hollow.png'], 'original Grove master art/grove/hollow.png matches art/grove/approved.sha256')

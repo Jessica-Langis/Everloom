@@ -86,7 +86,12 @@
    "quality_concerns": [
     "painted pixels reach the left/top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.fern-golden",
@@ -171,7 +176,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.fern-violet",
@@ -258,7 +268,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.fern-autumn-orange",
@@ -1004,7 +1019,12 @@
    "quality_concerns": [
     "33% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.primrose-white",
@@ -1503,7 +1523,12 @@
    "quality_concerns": [
     "34% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.grass-tuft-lavender",
@@ -1587,7 +1612,12 @@
    "quality_concerns": [
     "35% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.grass-tuft-green-b",
@@ -2008,7 +2038,12 @@
    "quality_concerns": [
     "44% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.groundcover-leaf-green",
@@ -2093,7 +2128,12 @@
    "quality_concerns": [
     "42% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.groundcover-leaf-dark",
@@ -2180,7 +2220,12 @@
    "quality_concerns": [
     "34% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.groundcover-leaf-autumn",
@@ -2264,7 +2309,12 @@
    "quality_concerns": [
     "31% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.groundcover-leaf-violet",
@@ -3012,7 +3062,12 @@
    "quality_concerns": [
     "painted pixels reach the right edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.wat.wave-curl-large",
@@ -3723,7 +3778,12 @@
    "quality_concerns": [
     "26% of translucent edge pixels are dull grey; possible background halo"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.wat.rapids-rocks-b",
@@ -3883,7 +3943,12 @@
    "quality_concerns": [
     "34% of translucent edge pixels are dull grey; possible background halo"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.wat.lilypad-reflection-golden",
@@ -4288,7 +4353,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-large-oil-03",
@@ -4373,7 +4443,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-oil-04",
@@ -5454,7 +5529,12 @@
    "quality_concerns": [
     "very small (151x46)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-oil-17",
@@ -5954,7 +6034,12 @@
    "quality_concerns": [
     "very small (108x37)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-oil-23",
@@ -6122,7 +6207,12 @@
    "quality_concerns": [
     "very small (145x39)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-oil-25",
@@ -6622,7 +6712,12 @@
    "quality_concerns": [
     "very small (222x45)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-large-knife-01",
@@ -6707,7 +6802,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-large-knife-02",
@@ -6792,7 +6892,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-03",
@@ -6877,7 +6982,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-04",
@@ -7377,7 +7487,12 @@
    "quality_concerns": [
     "painted pixels reach the left edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-10",
@@ -7877,7 +7992,12 @@
    "quality_concerns": [
     "painted pixels reach the left edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-16",
@@ -8460,7 +8580,12 @@
    "quality_concerns": [
     "very small (121x43)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-wisp-knife-23",
@@ -8545,7 +8670,12 @@
    "quality_concerns": [
     "28% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-24",
@@ -8630,7 +8760,12 @@
    "quality_concerns": [
     "27% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-wisp-knife-25",
@@ -8964,7 +9099,12 @@
    "quality_concerns": [
     "painted pixels reach the left edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-29",
@@ -9132,7 +9272,12 @@
    "quality_concerns": [
     "very small (112x41)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-31",
@@ -9466,7 +9611,12 @@
    "quality_concerns": [
     "very small (165x42)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-cumulus-small-knife-35",
@@ -9635,7 +9785,12 @@
     "29% of outline touches a neighbouring item; cut along a nearest-seed boundary",
     "very small (110x44)"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.atm.cloud-wisp-knife-37",
@@ -11060,7 +11215,12 @@
    "quality_concerns": [
     "25% of translucent edge pixels are dull grey; possible background halo"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.wat.ripple-rings",
@@ -11540,7 +11700,12 @@
    "quality_concerns": [
     "painted pixels reach the top edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.wat.wave-splash-break",
@@ -12992,7 +13157,12 @@
     "27% of outline touches a neighbouring item; cut along a nearest-seed boundary",
     "20% of the outline ring is still paper-coloured; check for halo"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.tre.bark-oak-moss-edge",
@@ -14196,7 +14366,12 @@
    "quality_concerns": [
     "painted pixels reach the left edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.tre.moss-clump-lichen-b",
@@ -19984,7 +20159,12 @@
     "62% of outline touches a neighbouring item; cut along a nearest-seed boundary",
     "40% of the outline ring is still paper-coloured; check for halo"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.ter.shore-surf-on-sand",
@@ -20185,7 +20365,12 @@
    "quality_concerns": [
     "painted pixels reach the left edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.arc.wood-weathered-grey",
@@ -20505,7 +20690,12 @@
    "quality_concerns": [
     "37% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.arc.timber-gate-brace",
@@ -20599,7 +20789,12 @@
    "quality_concerns": [
     "painted pixels reach the right edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.arc.roof-tile-terracotta",
@@ -20709,7 +20904,12 @@
     "42% of outline touches a neighbouring item; cut along a nearest-seed boundary",
     "15% of the outline ring is still paper-coloured; check for halo"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.arc.roof-slate-violet",
@@ -21121,7 +21321,12 @@
    "quality_concerns": [
     "painted pixels reach the right edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.arc.plaster-white",
@@ -21231,7 +21436,12 @@
     "79% of outline touches a neighbouring item; cut along a nearest-seed boundary",
     "52% of the outline ring is still paper-coloured; check for halo"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.arc.plaster-damaged-stone-ochre",
@@ -21615,7 +21825,12 @@
    "quality_concerns": [
     "painted pixels reach the right edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.ivy-groundcover",
@@ -21710,7 +21925,12 @@
     "painted pixels reach the bottom edge of the sheet; may be cut off",
     "30% of outline touches a neighbouring item; cut along a nearest-seed boundary"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.moss-carpet",
@@ -21804,7 +22024,12 @@
    "quality_concerns": [
     "painted pixels reach the bottom edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.flower-carpet-white",
@@ -21896,7 +22121,12 @@
    "quality_concerns": [
     "painted pixels reach the bottom edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.lavender-clump-b",
@@ -21980,7 +22210,12 @@
    "quality_concerns": [
     "painted pixels reach the bottom edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   },
   {
    "id": "acr.veg.grass-tuft-long",
@@ -22154,7 +22389,12 @@
    "quality_concerns": [
     "painted pixels reach the bottom edge of the sheet; may be cut off"
    ],
-   "owner_approval": "pending"
+   "owner_approval": "pending",
+   "quarantine": {
+    "status": "quarantined",
+    "decision": "owner acceptance of 10G.4B",
+    "rule": "do not use in production; keep source, extraction and review record"
+   }
   }
  ]
 }

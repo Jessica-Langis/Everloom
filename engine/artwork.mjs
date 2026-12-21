@@ -68,6 +68,7 @@ export const artwork={
   "speckle": "../art/journeys/speckle.webp"
 ,
   "yard": "../art/homestead/acrylic/yard.webp",
+  "verge": "../art/homestead/acrylic/verge.webp",
   "hsHomestead": "../art/homestead/acrylic/cottage.webp",
   "hsCoast": "../art/homestead/coast.webp",
   "hsTapestry": "../art/homestead/tapestry.webp",

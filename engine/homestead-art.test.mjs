@@ -5,7 +5,7 @@ import {createWorld,advance,observe,restoreProsperity} from './world.mjs'
 import {interveneAll} from './structures.mjs'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 import {householdCells} from '../art/homestead/household-cells.mjs'
-import {homesteadArt,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
+import {homesteadArt,homesteadRefinement,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
 import {artwork} from './artwork.mjs'
 import {household,bodyAt} from './household.mjs'
 import {crews,propsOf,sitesFor,crewCap} from './works.mjs'
@@ -243,4 +243,22 @@ test('crews attend real orders only, within the district crew cap',()=>{
     assert.deepEqual(inhabitants(homestead,s).filter(a=>a.person.id==='cottage-carrier'),[])
   }
   assert.ok(found?.length,'a crew member appears while work is pending')
+})
+
+test('10G.4B.1 foreground verge is registered, present, and the study verge is kept for rollback',()=>{
+  assert.equal(artwork.verge,'../art/homestead/acrylic/verge.webp')
+  assert.ok(existsSync(new URL('../engine/'+artwork.verge,import.meta.url)))
+  assert.ok(existsSync(new URL('../study/art/verge.png',import.meta.url)),'original verge kept')
+})
+
+test('10G.4B.1 inhabitant suspension defaults on and the simulation still places the household',()=>{
+  assert.equal(homesteadRefinement.suspendInhabitants,true)
+  // The simulation still places the household. The flag is read only by the renderer.
+  let actors=[]
+  for(let t=3000;t<3000+86400&&!actors.length;t+=600){
+    const w=advance(createWorld(0,45),t*1000),s=era({...observe(w),buildings:structuredClone(observe(w).buildings)},'prosperity',.85)
+    actors=inhabitants(homestead,s)
+  }
+  assert.ok(actors.length>0,'household present in the simulation')
+  // Rendering is proven in the browser (reference/10G.4B.1/validate.py): same actors, no painted people.
 })

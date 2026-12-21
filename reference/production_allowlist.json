@@ -1,0 +1,19 @@
+{
+ "note": "Production files that an authorized 10G stage may change. The earlier-stage checks (10G.4A, 10G.4B) assert nothing else changed, so each stage lists its files here. Every entry needs a stage id and an owner authorization.",
+ "authorized_by": "owner messages for 10G.4B.1 and Master Assignment 10G",
+ "stages": {
+  "10G.4B.1": [
+   "engine/artwork.mjs",
+   "engine/build.py",
+   "engine/homestead-art.mjs",
+   "engine/renderer.mjs",
+   "art/homestead/acrylic/verge.webp"
+  ],
+  "owner-records": [
+   "DECISIONS.md",
+   "10G4A_FOLLOWUP_DECISION_PACKAGE.md",
+   "10G4A_WHOLE_TAPESTRY_AUDIT.md",
+   "10G4B_MATERIAL_LIBRARY.md"
+  ]
+ }
+}

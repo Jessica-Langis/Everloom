@@ -20,6 +20,11 @@ FAM = {'atmosphere': 'atm', 'vegetation': 'veg', 'water': 'wat', 'trees': 'tre',
 TYPE = {'T': 'surface_texture', 'P': 'irregular_patch', 'S': 'object_sprite', 'M': 'motion_candidate'}
 SEASON = {'a': ['spring', 'summer', 'autumn', 'winter'], 's': ['spring'], 'u': ['summer'], 'f': ['autumn'], 'w': ['winter']}
 
+# Owner decision on accepting 10G.4B: the flagged materials are kept (sources, extractions and review
+# records are preserved) but must not be used in production.
+QUARANTINE = {'status': 'quarantined', 'decision': 'owner acceptance of 10G.4B',
+              'rule': 'do not use in production; keep source, extraction and review record'}
+
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 def import_zips(d):
@@ -226,7 +231,8 @@ def build():
                 recommended_scale=dict(range=[0.5, 1.0] if typ in ('T', 'P') else [0.4, 1.2], basis='heuristic: sheet is painted at larger brush scale than the 1671 px plates; to be validated against plate stroke scale in 10G.4C'),
                 repeatability=repeat, repeat_caution=('distinctive motifs (knots, lichen, moss, ivy) visibly repeat in a plain grid; use with offsets, rotation or mixed variants' if repeat != 'patch-only' and sub in ('bark-birch', 'bark-lichen', 'bark-moss', 'bark-oak', 'stone-moss', 'stone-ivy', 'castle', 'knot', 'brick-weathered') else None), seam=seam, intended_surfaces=surf, suitable_destinations=dst, seasonal_suitability=SEASON[seas[0]] if len(seas) == 1 else sorted({s for c in seas for s in SEASON[c]}, key=['spring', 'summer', 'autumn', 'winter'].index),
                 animation_compatibility=anim, variants=variants, derived_variants=derived,
-                preparation_status='needs-review' if concerns else 'prepared', quality_concerns=concerns, owner_approval='pending'))
+                preparation_status='needs-review' if concerns else 'prepared', quality_concerns=concerns, owner_approval='pending',
+                **({'quarantine': QUARANTINE} if concerns else {})))
     (PKG / 'registry.json').write_text(json.dumps(dict(version=1, generated_by='reference/10G.4B/prepare.py', sources='inventory/sources.json', count=len(reg), materials=reg), indent=1) + '\n')
     print(len(reg), 'materials;', sum(1 for r in reg if r['preparation_status'] == 'needs-review'), 'flagged;', sum(1 for r in reg if 'tile' in r['variants']), 'tiles')
 
