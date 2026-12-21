@@ -9,7 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path.cwd(); PKG = ROOT / 'reference/10G.4B'; OUT = PKG / 'grove'; OUT.mkdir(exist_ok=True)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; f = lambda s: ImageFont.truetype(FONT, s)
 REG = {m['id']: m for m in json.loads((PKG / 'registry.json').read_text())['materials']}
-GEO = json.loads((ROOT / 'reference/10G.4A/grove-package/geometry.json').read_text())
+GEO = json.loads((ROOT / 'reference/10G.4A/grove-package/geometry.json').read_text())  # superseded landmarks; overlays below use the 10G.8 record
+GEO2 = json.loads((ROOT / 'reference/10G.8/grove_geometry_v2.json').read_text())
 plate = Image.open(ROOT / 'art/acrylic/hollow.webp').convert('RGB'); pa = np.asarray(plate).astype(np.float32)
 
 def rid(*slugs):
@@ -21,40 +22,40 @@ def rid(*slugs):
 
 # region: (label, polygon in native px, path, candidates, protected-geometry notes, constraint / note)
 REGIONS = [
- ('trunk', 'Oak trunk and arch', [(0, 0), (330, 0), (420, 60), (470, 200), (430, 330), (380, 470), (300, 560), (120, 600), (0, 620)], 'offline',
+ ('trunk', 'Oak trunk and arch', [(0, 0), (430, 0), (560, 90), (610, 250), (560, 400), (600, 560), (680, 680), (620, 720), (430, 640), (250, 600), (120, 520), (20, 330)], 'offline',
   rid('bark-oak-moss-edge', 'bark-oak-rust', 'bark-moss-patches', 'bark-rough-dark', 'bark-lichen-grey', 'bark-peeling-curls'),
-  'nest knot (285,175) and owl perch root (666,498) must stay where they are; nest slot polygon is protected', 'Vertical bark strokes fit the trunk; the arch limb needs strokes that follow the curve, which sheet textures do not provide (hand-paint or rotate patches).'),
- ('knot', 'Hollow knot (nest)', [(250, 140), (325, 135), (330, 205), (265, 215)], 'offline', rid('bark-knot', 'tree-rings-cut-face'),
-  'nest slot [272,155 .. 287,202] is an animation slot', 'Keep the knot where it is; use only as paint reference for rim bark.'),
- ('limb', 'Upper limbs and twig', [(470, 200), (700, 95), (900, 55), (1100, 115), (1300, 175), (1300, 215), (1100, 165), (900, 110), (700, 150), (520, 235)], 'offline',
-  rid('bark-weathered-amber', 'bark-rough-dark', 'bark-peeling-long'), 'twig attachment (938,94)', 'Thin limbs are narrower than any bark sheet; use as colour and stroke reference.'),
- ('canopy', 'Canopy foliage (21 moving crowns)', [(330, 0), (1671, 0), (1671, 330), (1480, 260), (1300, 180), (1100, 120), (900, 60), (700, 100), (560, 160), (480, 200)], 'offline',
+  'nest knot (425,210) and owl perch root (700,680) must stay where they are; nest slot polygon is protected', 'Impasto bark ridges are painted into the plate (10G.8); the 10G.6 bark sheets are the artistic reference.'),
+ ('knot', 'Hollow knot (nest)', [(395, 180), (450, 175), (465, 230), (405, 240)], 'offline', rid('bark-knot', 'tree-rings-cut-face'),
+  'nest slot [402,188 .. 446,230] is an animation slot', 'Keep the knot where it is; the plate paints it.'),
+ ('limb', 'Upper limbs and twig', [(560, 60), (760, 120), (900, 190), (1050, 170), (1250, 95), (1500, 35), (1560, 70), (1300, 150), (1070, 215), (880, 235), (740, 190), (600, 130)], 'offline',
+  rid('bark-weathered-amber', 'bark-rough-dark', 'bark-peeling-long'), 'twig attachment (938,94); squirrel limb path y = 118 - .12 (x - 510)', 'Painted in the plate; the limb is the squirrel path.'),
+ ('canopy', 'Canopy foliage (31 moving crowns, 12 added in 10G.9)', [(500, 0), (1671, 0), (1671, 300), (1500, 240), (1300, 180), (1100, 230), (900, 260), (780, 330), (640, 260), (560, 120)], 'offline',
   rid('maple-leaf-litter', 'ivy-trail', 'broadleaf-green-small'),
-  '21 crowns are sampled from this plate and swayed at u800 sites (engine/canopy.mjs); keep crown clusters separable', 'MISSING: oak leaf clusters. Library leaves are maple, ivy and generic broadleaf; none is oak.'),
- ('sky', 'Light gaps in the foliage (no open sky is visible)', [(1260, 0), (1671, 0), (1671, 210), (1500, 130)], 'offline', rid('cloud-cumulus-small-knife-09', 'cloud-wisp-knife-23'),
-  'no cloud or sky layer exists in the Grove renderer', 'The plate shows no open sky, only small bright gaps between oak leaves. Clouds do not belong here; the 10G.4A request for sky openings maps to dappled light, which the library does not contain (see missing list). Do not add a runtime cloud layer (new rendering pass).'),
- ('clearing', 'Distant clearing and deer gap', [(970, 332), (1122, 332), (1094, 387), (1026, 402)], 'offline', rid('grass-tuft-golden', 'daisy-grass-clump'),
-  'deer slot polygon (970,332 .. 1026,402) protected', 'Tiny region; paint-only, no library asset recommended.'),
- ('floor', 'Forest floor and leaf litter', [(0, 700), (300, 760), (700, 800), (1250, 880), (1671, 780), (1671, 941), (0, 941)], 'offline',
+  'crowns are sampled from this plate and swayed at survey sites (engine/canopy.mjs, native / 2.785); keep crown clusters separable', 'Impasto oak sprays (10G.6 oak sheet) are drawn over it by art/grove/understory.mjs (cells 1 and 5 of art/grove/botany_impasto.png).'),
+ ('sky', 'Light gaps and the distant clearing glow', [(900, 170), (1250, 170), (1300, 380), (950, 400)], 'offline', rid('cloud-cumulus-small-knife-09', 'cloud-wisp-knife-23'),
+  'no cloud or sky layer exists in the Grove renderer; light shafts leave the gaps at native (852,89), (1058,173), (1351,134)', 'The plate shows no open sky, only bright gaps between oak leaves; do not add a runtime cloud layer.'),
+ ('clearing', 'Distant clearing and deer meadow', [(870, 368), (1120, 368), (1105, 425), (1040, 446), (930, 446), (880, 436)], 'offline', rid('grass-tuft-golden', 'daisy-grass-clump'),
+  'deer slot polygon (870,368 .. 1120,446) protected', 'Paint-only.'),
+ ('floor', 'Forest floor and orange leaf litter', [(280, 720), (700, 740), (1000, 800), (1100, 941), (260, 941), (100, 800)], 'offline',
   rid('maple-leaf-litter', 'groundcover-leaf-dark', 'groundcover-leaf-green', 'moss-carpet', 'ivy-groundcover', 'seedling-sprout', 'rocky-soil-grey'),
-  'seedling attachment (592,772) needs a quiet surface; frog slot polygon (830,598 .. 1210,688)', 'MISSING: oak leaf litter and acorns; dirt sheet is orange-red and does not match the plate green-brown humus.'),
- ('roots', 'Mossy roots and bank', [(300, 560), (640, 570), (790, 640), (900, 690), (700, 700), (480, 640)], 'offline',
-  rid('moss-mound-a', 'moss-mound-b', 'moss-clump-a', 'moss-clump-lichen-b', 'moss-on-bark-patch', 'bark-lichen-patch'), 'owl perch root (666,498); butterfly slot polygon (420,496 .. 775,749)', 'Good match: moss and lichen on bark are the strongest part of the library.'),
- ('ferns', 'Ferns and fiddleheads (bottom left)', [(0, 760), (330, 700), (480, 830), (380, 941), (0, 941)], 'offline', rid('fern-green', 'fern-green-small', 'fern-golden', 'fiddlehead-pair'),
-  'fern attachment (231,875) is a rotating specimen drawn over the plate (art/grass/botany.png)', 'The runtime specimen can be restyled with fern-* sprites (the existing attachment contract), the plate under it should stay quiet.'),
- ('flowers', 'Wildflowers at the pool margin', [(1000, 720), (1500, 700), (1560, 790), (1050, 800)], 'offline', rid('primrose-white', 'primrose-violet', 'daisy-white', 'flower-carpet-white', 'buttercup-yellow'),
-  'frog slot polygon above; keep margin plausible', 'Plate flowers are tiny; sheet flowers are larger. Scale down (0.3 to 0.5) or use as reference.'),
- ('log', 'Fallen log and bracket fungi', [(1040, 420), (1450, 340), (1500, 430), (1250, 520), (1060, 500)], 'offline', rid('bracket-fungi-on-moss-bark', 'bark-rough-dark', 'moss-on-bark-patch', 'bark-small-patch'),
-  'bracket fungi attachment (1167,449) is a rotating specimen', 'Same note as ferns: restyle the specimen sprite, keep plate quiet.'),
- ('stones', 'Stones (bank and stream)', [(930, 480), (1070, 470), (1080, 560), (940, 570)], 'offline', rid('boulder-moss', 'rock-face-moss', 'boulder-lichen-orange', 'river-pebbles-mixed'),
-  'stream path M1041 418 .. 1061 542; pond ripple origin (1060,569)', 'MISSING: standing stones. The current plate has no standing stones, only small mossy bank stones.'),
- ('stream', 'Stream and cascade currents', [(990, 410), (1070, 410), (1085, 550), (960, 550)], 'runtime', rid('cascade-moss-rocks-a', 'cascade-moss-rocks-b', 'stream-cascade-moss-rocks', 'cascade-rocks-a', 'stream-rocks-slow-a'),
-  'stream polyline and cascade are animated by woodwater.mjs from plate pigment inside protected masks', 'Replace the painted cascade only offline; animation reads the plate. Sheet streams are blue and bright; Grove water is dark green-grey.'),
- ('pool', 'Pool surface and reflections', [(818, 585), (1060, 542), (1470, 570), (1590, 604), (1512, 681), (1330, 781), (1192, 764), (943, 688)], 'runtime',
+  'seedling attachment (592,772) needs a quiet surface; ground-ecology sites at native (455,790), (640,850), (350,865)', 'The orange litter is painted in the plate (10G.8).'),
+ ('roots', 'Mossy roots and bank', [(420, 610), (700, 640), (800, 700), (960, 780), (780, 800), (500, 740)], 'offline',
+  rid('moss-mound-a', 'moss-mound-b', 'moss-clump-a', 'moss-clump-lichen-b', 'moss-on-bark-patch', 'bark-lichen-patch'), 'owl perch root (700,680); butterfly slot polygon (420,600 .. 800,860); squirrel root path y = 622 + .27 (x - 474)', 'Good match: moss and lichen on bark.'),
+ ('ferns', 'Painted ferns (bottom left and right shore)', [(20, 800), (320, 780), (480, 900), (420, 941), (20, 941)], 'offline', rid('fern-green', 'fern-green-small', 'fern-golden', 'fiddlehead-pair'),
+  '10G.9: the animated fern attachment (231,875) was removed because the plate paints these ferns; ground-ecology ferns use fern-green-small (art/grove/botany_impasto.png cell 0)', 'Do not restyle: the painted ferns are final.'),
+ ('shore', 'Shore ferns and tall grass at the pool margin', [(1480, 640), (1671, 600), (1671, 780), (1520, 790)], 'offline', rid('primrose-white', 'primrose-violet', 'daisy-white', 'flower-carpet-white', 'buttercup-yellow'),
+  'dragonfly reed (1545,712); frog slot polygon (790,600 .. 1210,748)', 'Painted ferns and grass; no flowers in the repaint.'),
+ ('log', 'Fallen log with moss', [(1260, 320), (1640, 330), (1671, 400), (1600, 470), (1330, 480), (1260, 455)], 'offline', rid('bracket-fungi-on-moss-bark', 'bark-rough-dark', 'moss-on-bark-patch', 'bark-small-patch'),
+  'bracket fungi attachment (1400,395) is a rotating specimen (art/grove/botany_impasto.png cell 3, already impasto)', 'Keep the plate quiet under the specimen.'),
+ ('stones', 'Bank stones and lip rocks', [(585, 520), (880, 515), (910, 600), (600, 610)], 'offline', rid('boulder-moss', 'rock-face-moss', 'boulder-lichen-orange', 'river-pebbles-mixed'),
+  'waterfall foot (1215,614); pool outline; frog bank within 12 px of the pool edge', 'Painted lichen-orange and moss boulders.'),
+ ('stream', 'Waterfall: three curtains and the creek above', [(1100, 462), (1310, 462), (1310, 605), (1100, 605)], 'runtime', rid('cascade-moss-rocks-a', 'cascade-moss-rocks-b', 'stream-cascade-moss-rocks', 'cascade-rocks-a', 'stream-rocks-slow-a'),
+  'fall x 1100-1310, lip y 478-490, foot y 585-605; current dashes M1148 490 .. M1268 490; animated by woodwater.mjs inside the pool clip', 'Animation reads the plate inside protected masks.'),
+ ('pool', 'Pool surface and reflections', [(665, 600), (870, 594), (1100, 604), (1310, 606), (1470, 612), (1560, 632), (1671, 652), (1671, 740), (1560, 754), (1380, 760), (1200, 772), (1100, 738), (1000, 752), (920, 727), (800, 703), (670, 683)], 'runtime',
   rid('pool-reflection-layers', 'pool-glint-reflection', 'water-calm-bands-b', 'pool-sunset-glint', 'ripple-rings'),
-  'pool outline, ripple origin (1060,569), dive entry (1211,640) and dragonfly slot are protected', 'MISSING: dark green forest reflections. Sheet reflections are blue/gold sky water.'),
- ('lilies', 'Pool margin lily pads (new element, owner decision)', [(1330, 640), (1500, 650), (1560, 720), (1380, 740)], 'offline', rid('lily-pads-flowers'),
-  'adds a new landmark-like feature; the dive entry (1211,640) must stay clear', 'Not in the current painting. Only with owner approval.'),
+  'pool outline, ripple origin (1215,614), dive entry (1211,640) and dragonfly slot are protected', 'Golden-jade reflections are painted; the engine adds only marks, glints and rings.'),
+ ('lilies', 'Pool margin (no lilies in the repaint)', [(1330, 700), (1500, 710), (1560, 745), (1380, 760)], 'offline', rid('lily-pads-flowers'),
+  'would add a landmark-like feature; the dive entry (1211,640) must stay clear', 'Not in the painting. Only with owner approval.'),
 ]
 
 def region_mean(poly):
@@ -71,15 +72,15 @@ for key, label, poly, path, cands, prot, note in REGIONS:
         gap = min(float(np.abs(col - mean).sum()) for col in cols) if cols else None
         rows.append(dict(id=c, type=m['type'], palette_gap=None if gap is None else round(gap), flagged=m['preparation_status'] == 'needs-review'))
     out.append(dict(region=key, label=label, polygon=poly, usage_path=path, region_mean_rgb=[int(v) for v in mean], candidates=rows, protected_geometry=prot, note=note))
-(OUT / 'correspondence.json').write_text(json.dumps(dict(plate='art/acrylic/hollow.webp', plate_size=[1671, 941], note='Region outlines are approximate and hand-placed; protected geometry is in grove-package/geometry.json. palette_gap = smallest summed RGB distance between a candidate dominant colour and the region mean (0 = identical, >150 = poor match).', regions=out), indent=1) + '\n')
+(OUT / 'correspondence.json').write_text(json.dumps(dict(plate='art/acrylic/hollow.webp', plate_size=[1671, 941], note='Region outlines are approximate and hand-placed; protected geometry is in reference/10G.8/grove_geometry_v2.json (re-registered to the 10G.8 repaint in 10G.9). palette_gap = smallest summed RGB distance between a candidate dominant colour and the region mean (0 = identical, >150 = poor match).', regions=out), indent=1) + '\n')
 
 # overlay
 ov = plate.convert('RGBA'); lay = Image.new('RGBA', plate.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
 for i, (key, label, poly, *_r) in enumerate(REGIONS):
     d.polygon(poly, fill=COL[i % len(COL)] + (70,), outline=COL[i % len(COL)] + (255,))
 ov.alpha_composite(lay); d = ImageDraw.Draw(ov)
-for it in GEO['landmarks']:
-    x, y, r = it['at'] if it['space'] == 'native' else (it['at'][0], it['at'][1], 20)
+for it in GEO2['landmarks']:
+    x, y = it['new']; r = 22
     d.ellipse([x - r, y - r, x + r, y + r], outline=(255, 255, 255, 255), width=3)
 for i, (key, label, poly, *_r) in enumerate(REGIONS):
     cx, cy = np.mean([p[0] for p in poly]), np.mean([p[1] for p in poly]); t = '%d %s' % (i + 1, key); w = d.textlength(t, font=f(24))
@@ -101,3 +102,18 @@ for i, r in enumerate(out):
         x += 250
 S.save(OUT / 'candidates.jpg', quality=84)
 print(len(out), 'regions')
+
+# README (10G.9: regenerated with the map so it cannot describe a superseded plate)
+rows = ['| # | Region | Path | Best candidates (palette gap, 0 = match) | Protected geometry / constraint |', '|---|---|---|---|---|']
+for i, r in enumerate(out):
+    best = sorted([c for c in r['candidates'] if c['palette_gap'] is not None], key=lambda c: c['palette_gap'])[:3]
+    rows.append('| %d | %s | %s | %s | %s |' % (i + 1, r['label'], r['usage_path'], ', '.join('`%s` (%d)' % (c['id'][4:], c['palette_gap']) for c in best) or 'paint only', r['protected_geometry'] + '. ' + r['note']))
+(OUT / 'README.md').write_text('''# Ancient Grove material correspondence map (10G.4B, re-registered in 10G.9)
+
+Regions are approximate hand-placed outlines on the current plate `art/acrylic/hollow.webp` (1671x941), the owner-approved repaint integrated in 10G.8. Protected geometry is recorded in `reference/10G.8/grove_geometry_v2.json`; the map describing the superseded plate is recoverable from git history (before 10G.9) and the plate itself from `reference/10G.8/archive/`.
+
+[Regions on the plate](regions_on_plate.jpg) | [Candidates per region](candidates.jpg) | [data](correspondence.json)
+
+Usage path: **offline** means bake into the registered plate. **runtime** means the region is animated from the plate by existing systems. Under the whole-scene repaint strategy these candidates are artistic references, not patches to composite.
+
+''' + '\\n'.join(rows) + '\\n')

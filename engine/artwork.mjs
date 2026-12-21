@@ -27,6 +27,7 @@ export const artwork={
   "tournament": "../art/acrylic/tournament.webp",
   "acorn": "../art/grass/acorn.png",
   "botany": "../art/grass/botany.png",
+  "groveBotany": "../art/grove/botany_impasto.png",
   "visitors": "../art/animals/visitors.png",
   "frog": "../art/animals/frog.png",
   "dragonfly": "../art/animals/dragonfly.png",

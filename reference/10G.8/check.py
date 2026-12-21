@@ -41,7 +41,7 @@ gone = [('art/grove/layers.mjs', "stream:'M1041 418"), ('art/grove/layers.mjs', 
 for f, t in gone: check(t not in Path(f).read_text(), f'{f} no longer holds the old literal {t[:30]}')
 canopy = Path('engine/canopy.mjs').read_text(); blk = canopy[canopy.index('// Ancient Grove repaint'):canopy.index(']\n\n// Build a small transparent atlas')]
 sites = [tuple(map(int, m.split(',')[:3])) for m in re.findall(r'\[(\d+,\d+,\d+(?:,1)?)\]', blk)]
-check(len(sites) == 21, 'Grove keeps 21 moving crowns')
+check(len(sites) == 33, 'Grove keeps its 19 repainted-plate crowns, the 12 added in 10G.9 and 2 shrubs (33 sites)')
 check(all(x-r >= 0 and y-r >= 0 and x+r <= 600 and y+r <= 337.5 for x, y, r in sites), 'every crown lies inside the 600 x 337.5 survey')
 
 # 4. measured against the pixels (integrate.py recomputes validation.json)

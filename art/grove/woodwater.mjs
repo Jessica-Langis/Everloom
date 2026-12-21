@@ -77,25 +77,9 @@ function rings(c,x,y,u,r){
   }
 }
 
-// Two drifting oak leaves. The repainted pool carries no floating leaf, so each is
-// drawn as a small vector silhouette (same outlines as the original pair, moved onto open water).
-function makeLeaf(x,y,w,h,path,dx,dy){
-  const shape=new Path2D()
-  shape.addPath(new Path2D(path),new DOMMatrix().translate(dx,dy))
-  const tile=document.createElement('canvas')
-  tile.width=w
-  tile.height=h
-  const g=tile.getContext('2d')
-  g.translate(-x,-y)
-  g.globalAlpha=.82
-  g.fillStyle='#7d5a2c'
-  g.fill(shape)
-  g.lineWidth=1
-  g.strokeStyle='#c49a4e'
-  g.globalAlpha=.45
-  g.stroke(shape)
-  return {x,y,w,h,leaf:tile}
-}
+// Textured oak leaves cut from the approved impasto oak sheet (art/grove/prepare_botany.py), atlas row 2:
+// [x,y,w,h] of each leaf. The two floating leaves lie flat on the pool, so they are drawn squashed in y.
+const LEAF={floatA:[220,1274,120,97],floatB:[364,1274,97,81],fall:[485,1274,139,79]}
 // Only the down-pool side of each front is visible. Split it into
 // brush marks so the reflected trees show through between crests.
 function inletWaves(c,t){
@@ -128,11 +112,8 @@ function inletWaves(c,t){
   c.restore()
 }
 
-export function woodlandWater(base,paintWater){
-  const pair=[
-    makeLeaf(1230,715,54,17,'M1232 721L1245 721Q1243 715 1250 719L1256 723L1262 720L1271 720L1263 723L1281 723L1281 726L1264 726L1266 729L1255 727L1246 730L1249 726L1234 728L1240 724Z',0,0),
-    makeLeaf(1330,718,68,20,'M1260 767L1278 768L1281 762L1286 762L1290 766L1298 762L1303 763L1301 766L1312 763L1309 768L1322 769L1311 772L1304 772L1306 775L1292 773L1285 777L1276 776L1279 772L1267 773Z',73,-42)
-  ]
+export function woodlandWater(base,paintWater,atlas){
+  const pair=[[LEAF.floatA,1230,715,64,.34],[LEAF.floatB,1330,718,72,.34]]
   const poolShape=new Path2D('M665 600L870 594L1100 604L1310 606L1470 612L1560 632L1671 652V740L1560 754L1490 766L1380 760L1290 764L1200 772L1130 748L1100 738L1030 738L1000 752L950 745L920 727L800 703L670 683Z')
   return (c,t,wind,only)=>{
     c.save()
@@ -157,14 +138,15 @@ export function woodlandWater(base,paintWater){
       }
       c.restore()
     }
-    if(!only||only==='drift')pair.forEach(({leaf,x,y,w,h},i)=>{
+    if(!only||only==='drift')pair.forEach(([[sx,sy,sw,sh],x,y,w,squash],i)=>{
+      const h=w*sh/sw*squash
       const p=t*(i?.054:.071)+i*2.2
       c.save()
-      c.globalAlpha=1
+      c.globalAlpha=.9
       c.translate(x+w/2+29*Math.sin(p)+7*Math.sin(.127*t+i),
         y+h/2+6*Math.cos(p)+1.1*Math.sin(.59*t+i))
       c.rotate(.22*Math.sin(.103*t+i)+.045*Math.sin(.76*t))
-      c.drawImage(leaf,-w/2,-h/2)
+      c.drawImage(atlas,sx,sy,sw,sh,-w/2,-h/2,w,h)
       c.restore()
     })
     c.restore()
@@ -172,7 +154,7 @@ export function woodlandWater(base,paintWater){
 }
 
 // One opportunity per minute or so. Some intervals pass without a fall.
-export function shedding(c,t,seed,climate){
+export function shedding(c,t,seed,climate,atlas){
   const block=Math.floor(t/71),n=block+seed*31
   const dropChance=climate?.oak
   if(noise(n+30)<(dropChance ? .35-.27*dropChance.gold+.46*dropChance.bare:.35))return
@@ -189,8 +171,8 @@ export function shedding(c,t,seed,climate){
     y-(1-u)*(y-94)+(1-u)*9*Math.sin(angle*2)+a*.92)
   c.rotate((1-u)*Math.sin(angle)*1.7+.18*Math.sin(a*.52))
   c.scale(1,u===1?.44:.68+.28*Math.sin(angle))
-  c.fillStyle='#94602e'
-  c.fill(new Path2D('M-9 0Q-7 -3 -4 -2Q-2 -6 1 -3Q3 -4 7 0Q3 3 1 2Q-4 5 -5 2Z'))
+  const [lx,ly,lw,lh]=LEAF.fall
+  c.drawImage(atlas,lx,ly,lw,lh,-9,-9*lh/lw,18,18*lh/lw)
   glint(c,-7,0,16,.15,.8,c.globalAlpha,'#e5b264')
   c.restore()
 }

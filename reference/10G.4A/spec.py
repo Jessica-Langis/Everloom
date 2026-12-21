@@ -24,7 +24,7 @@ PLATES = {
    original='art/medieval/Sunlit Medieval Tournament Valley.png', raw='art/acrylic/tournament.png',
    recipe='bash art/acrylic/register.sh tournament'),
  'hollow': dict(views=['grove'], active='art/acrylic/hollow.webp', original='art/grove/hollow.png',
-   raw='art/acrylic/hollow.png', recipe='bash art/acrylic/register.sh hollow',
+   raw='art/acrylic/hollow.png', recipe='bash art/acrylic/register.sh hollow  (direct export since 10G.9; no composite with the original)',
    protect='art/grove/approved.sha256 (engine/build.py refuses a changed original)'),
  'ancientSpring': dict(views=['ancientSpring'], active='art/acrylic/ancientSpring.webp',
    original='art/depths/ancientSpring.webp', raw='art/acrylic/ancientSpring.png',
@@ -72,10 +72,13 @@ def wins(pts, space, plate):
     return [C('lit window', x, y, 5, space, 'window', VM, '[' + str(x) + ',' + str(y) + ']') for x, y in pts]
 
 # Crown (moving leaf) sites, engine/canopy.mjs crownSites, 800x450 survey units.
+# Grove crowns (10G.8/10G.9) are canopy.mjs survey units (native / 2.785); 19 + 12 crowns, the two shrubs are excluded.
+GROVE_SURVEY = [[454,124,17],[239,124,17],[526,81,17],[583,16,15],[576,66,16],[289,81,17],[426,16,16],[117,16,16],[59,52,16],
+                [433,81,17],[504,124,16],[476,16,16],[354,16,16],[526,31,16],[361,81,16],[576,117,15],[325,117,15],[239,74,15],[16,74,12],
+                [446,104,17],[512,98,17],[212,98,17],[194,146,17],[542,98,17],[524,56,17],[506,68,17],[548,44,17],[446,146,17],[236,146,17],
+                [266,74,17],[290,104,17]]
 CROWNS = {
- 'grove': [[35,31,27],[129,18,20],[215,33,26],[244,55,27],[267,23,21],[313,47,27],[345,22,22],
-           [382,61,27],[427,37,28],[467,69,23],[514,35,27],[571,52,30],[560,102,21],[198,116,15],
-           [298,123,13],[78,69,17],[158,52,16],[327,81,12],[406,95,14],[486,86,16],[539,129,12]],
+ 'grove': GROVE_SURVEY,
  'homestead': [[19,32,24],[56,31,27],[100,19,28],[144,20,29],[185,30,22],[110,53,27],[66,76,24],
                [28,100,22],[86,106,15],[31,136,14],[479,18,25],[524,32,29],[572,25,28],[551,69,26],
                [589,81,20],[532,117,22],[578,131,24],[484,140,15],[212,149,13],[131,147,12]],
@@ -84,7 +87,9 @@ CROWNS = {
            [479,181,16],[391,87,15],[149,147,14],[192,209,10],[547,117,12]],
 }
 def crowns(view):
-    return [C('moving crown', x, y, r, 'u800', 'canopy', 'engine/canopy.mjs', str(CROWNS[view][0]).replace(' ', '')[1:-1])
+    needle = str(CROWNS[view][0]).replace(' ', '')[1:-1]
+    k = 4 / 3 if view == 'grove' else 1   # survey units -> u800
+    return [C('moving crown', round(x * k, 1), round(y * k, 1), round(r * k, 1), 'u800', 'canopy', 'engine/canopy.mjs', needle)
             for x, y, r in CROWNS[view]]
 
 WOODLAND_MASK = [
@@ -337,26 +342,26 @@ AN['tournament'] = [R('cloth tile ' + str(i + 1), x, y, w, h, 'u800', 'animation
 ] + [C('hearth ' + str(i + 1), x, y, 20, 'native', 'animation', VM, '[' + str(x) + ',' + str(y) + ',') for i, (x, y) in enumerate([(417,389),(233,384),(376,387)])]
 
 LM['hollow'] = [
- C('Hollow oak knot / nest slot centre', 285, 175, 30, 'native', 'landmark', 'art/grove/layers.mjs', "nest:'M272 155"),
- C('Fern attachment', 231, 875, 22, 'native', 'landmark', 'art/grove/layers.mjs', 'fern:[0,165,565,231,875'),
- C('Twig attachment', 938, 94, 22, 'native', 'landmark', 'art/grove/layers.mjs', 'twig:[1,365,37,938,94'),
+ # 10G.8/10G.9: re-registered to the owner-approved Grove repaint (art/acrylic/hollow.webp). Geometry record: 10G8_GROVE_INTEGRATION.md.
+ C('Hollow oak knot / nest slot centre', 425, 210, 30, 'native', 'landmark', 'art/grove/layers.mjs', "nest:'M402 188"),
+ C('Twig attachment (impasto oak spray)', 938, 94, 22, 'native', 'landmark', 'art/grove/layers.mjs', 'twig:[1,23,35,938,94'),
  C('Seedling attachment', 592, 772, 22, 'native', 'landmark', 'art/grove/layers.mjs', 'seedling:[2,315,552,592,772'),
- C('Bracket fungi attachment', 1167, 449, 22, 'native', 'landmark', 'art/grove/layers.mjs', 'brackets:[3,315,290,1167,449'),
- C('Owl perch root (666,498)', 666, 498, 24, 'native', 'landmark', 'art/grove/README.md', 'raised root at (666, 498)'),
- C('Pond ripple origin', 1060, 569, 18, 'native', 'landmark', 'art/grove/layers.mjs', 'ellipse(1060,569'),
+ C('Bracket fungi attachment (fallen log)', 1400, 395, 22, 'native', 'landmark', 'art/grove/layers.mjs', 'brackets:[3,315,290,1400,395'),
+ C('Owl perch root (700,680)', 700, 680, 24, 'native', 'landmark', 'art/grove/owl.mjs', 'const rootX=700,rootY=680'),
+ C('Waterfall foot / pond ripple origin', 1215, 614, 18, 'native', 'landmark', 'art/grove/layers.mjs', 'ellipse(1215,614'),
  C('Dive entry point to Ancient Spring [580,306] (Grove-view coordinates)', 580 * 1671 / 800, 306 * 941 / 450, 30, 'native', 'transition', 'engine/underwater.mjs', 'entry:[580,306]'),
 ]
 AN['hollow'] = [
- P('stream runs', 'M1041 418L1061 432L995 452L1011 466L974 486L1050 518L1061 542', 'native', 'water', 'art/grove/layers.mjs', "stream:'M1041 418"),
- P('pool', 'M818 585Q1060 542 1470 570L1590 604L1512 681L1330 781L1192 764L943 688Z', 'native', 'water', 'art/grove/layers.mjs', "pool:'M818 585"),
- P('slot: deer (distant gap)', 'M970 332H1122L1094 387L1082 402L1053 405L1026 402L1009 391Z', 'native', 'slot', 'art/grove/layers.mjs', "deer:'M970 332"),
- P('slot: nest', 'M272 155L297 149Q318 181 287 202L269 194Z', 'native', 'slot', 'art/grove/layers.mjs', "nest:'M272 155"),
- P('slot: squirrel (limb and roots)', 'M178 257L360 53L420 0H830V120L541 201L443 267L412 385L487 465L784 573L822 687L341 600Z', 'native', 'slot', 'art/grove/layers.mjs', "squirrel:'M178 257"),
- P('slot: owl', 'M500 134H1671V548H493L426 454L417 371L441 307L457 250Z', 'native', 'slot', 'art/grove/layers.mjs', "owl:'M500 134"),
- P('slot: frog (damp margin)', 'M830 598H1210V688L902 692L900 714H830Z', 'native', 'slot', 'art/grove/layers.mjs', "frog:'M830 598"),
- P('slot: butterfly (bank)', 'M420 496H775V749H420Z', 'native', 'slot', 'art/grove/layers.mjs', "butterfly:'M420 496"),
- P('slot: dragonfly (open water)', 'M690 488H1671V735H828L804 666L769 632L748 621L711 612L690 591Z', 'native', 'slot', 'art/grove/layers.mjs', "dragonfly:'M690 488"),
- P('chickadee approach (u800 roots)', 'M206 238L290 251L320 281L253 278L210 263Z', 'u800', 'slot', 'engine/small-visits.mjs', "grove:new Path2D('M206 238"),
+ P('waterfall curtains (current dashes)', 'M1148 490L1150 584M1176 488L1182 592M1205 482L1212 595M1228 484L1236 596M1268 490L1272 584', 'native', 'water', 'art/grove/layers.mjs', "stream:'M1148 490"),
+ P('pool', 'M665 600L870 594L1100 604L1310 606L1470 612L1560 632L1671 652V740L1560 754L1490 766L1380 760L1290 764L1200 772L1130 748L1100 738L1030 738L1000 752L950 745L920 727L800 703L670 683Z', 'native', 'water', 'art/grove/layers.mjs', "pool:'M665 600"),
+ P('slot: deer (meadow behind the bank)', 'M870 368H1120L1105 425L1080 442L1040 446L990 446L930 446L880 436Z', 'native', 'slot', 'art/grove/layers.mjs', "deer:'M870 368"),
+ P('slot: nest', 'M402 188L440 184Q462 206 446 230L412 234L400 212Z', 'native', 'slot', 'art/grove/layers.mjs', "nest:'M402 188"),
+ P('slot: squirrel (limb and root)', 'M470 20H900V130L470 170ZM370 520H770L850 740L370 700Z', 'native', 'slot', 'art/grove/layers.mjs', "squirrel:'M470 20"),
+ P('slot: owl', 'M520 100H1671V700H640L585 650L540 590L515 500L505 400L510 300L525 200Z', 'native', 'slot', 'art/grove/layers.mjs', "owl:'M520 100"),
+ P('slot: frog (damp margin)', 'M790 600H1210V740L960 748L930 752L790 735Z', 'native', 'slot', 'art/grove/layers.mjs', "frog:'M790 600"),
+ P('slot: butterfly (bank)', 'M420 600H800V860H420Z', 'native', 'slot', 'art/grove/layers.mjs', "butterfly:'M420 600"),
+ P('slot: dragonfly (open water)', 'M650 500H1671V760H960L900 730L800 705L650 690Z', 'native', 'slot', 'art/grove/layers.mjs', "dragonfly:'M650 500"),
+ P('chickadee approach (u800 limb)', 'M180 279L335 320L345 345L184 312Z', 'u800', 'slot', 'engine/small-visits.mjs', "grove:new Path2D('M180 279"),
 ] + crowns('grove')
 
 VIEWPORT_WATER = (400 - 400 / 1.16, 225 - 225 / 1.16, 800 / 1.16, 450 / 1.16)

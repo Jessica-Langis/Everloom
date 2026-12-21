@@ -35,7 +35,7 @@ paint()
 window.review={paint,c,grove}
 </script>"""
 for key,file in [('BASE','hollow'),('ATLAS','botany')]:
-    html=html.replace("'"+key+"'", "'data:image/png;base64,"+b64encode(((root.parent/'grass' if file=='botany' else root)/(file+'.png')).read_bytes()).decode()+"'")
+    html=html.replace("'"+key+"'", "'data:image/png;base64,"+b64encode(((root/'botany_impasto.png' if file=='botany' else root/(file+'.png'))).read_bytes()).decode()+"'")
 page=out/'Root-Hollow.html'
 page.write_text(html)
 motion=html[:html.index('const fields=')]+(root/'../../study/weather.js').read_text()+(root/'motion.mjs').read_text()+"""
@@ -82,12 +82,11 @@ with sync_playwright() as pw:
         paint()
         if(read().some((v,i)=>v!==base[i]))throw Error(k+' persisted')
       }
-      check('fern',{hide:['fern']},190,745,160,150)
-      check('twig',{leaves:1},885,82,95,100)
+      check('twig',{leaves:1},905,60,140,150)
       check('seedling',{growth:0},550,700,85,87)
-      check('fungi',{decay:0},1145,425,45,48)
-      check('flow',{current:7},965,410,110,140)
-      check('ring',{ripple:.65},1015,560,90,20)
+      check('fungi',{decay:0},1370,365,70,60)
+      check('flow',{current:7},1130,480,150,120)
+      check('ring',{ripple:.65},1130,600,170,30)
       check('shade',{light:1},290,615,560,230)
       for(const k in grove.slots)check(k,{actors:{[k]:g=>g.fillRect(0,0,1671,941)}},...({
         deer:[965,330,160,80],nest:[260,145,55,64],squirrel:[175,0,660,695],

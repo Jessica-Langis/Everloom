@@ -26,7 +26,11 @@ const crownSites=[
   [[454,124,17],[239,124,17],[526,81,17],[583,16,15],[576,66,16],
    [289,81,17],[426,16,16],[117,16,16],[59,52,16],[433,81,17],
    [504,124,16],[476,16,16],[354,16,16],[526,31,16],[361,81,16],
-   [576,117,15],[325,117,15],[239,74,15],[16,74,12],[282,138,13,1],[189,138,13,1]]
+   [576,117,15],[325,117,15],[239,74,15],[16,74,12],
+   // 10G.9: twelve more crowns on the next-best leaf clusters (same colour test, 1.25 radii clear of the others)
+   [446,104,17],[512,98,17],[212,98,17],[194,146,17],[542,98,17],[524,56,17],
+   [506,68,17],[548,44,17],[446,146,17],[236,146,17],[266,74,17],[290,104,17],
+   [282,138,13,1],[189,138,13,1]]
 ]
 
 // Build a small transparent atlas once per painter. The feathered masks
@@ -174,7 +178,8 @@ const groundSites=[
   [[274,225],[390,196],[474,213]],
   [[252,247],[417,245],[498,223]],
   [[50,231],[241,210],[451,218]],
-  [[119,205],[202,259],[486,298]]
+  // 10G.9: native (455,790) (640,850) (350,865): the orange leaf-litter floor, clear of the trunk, roots and water
+  [[163,284],[230,305],[126,309]]
 ]
 function forestFloor(c,view,env,botany){
   const {storm,soil,moss,sapling,decay}=env.history
@@ -230,7 +235,7 @@ function localAir(c,view,scene,front){
   const {environment:env,seconds:t}=scene
   const site=env.sites[view],alpha=c.globalAlpha
   paintAtmosphere(c,view,scene,front)
-  const [x,y]=[[278,260],[320,268],[258,254],[324,151]][view]
+  const [x,y]=[[278,260],[320,268],[258,254],[380,158]][view]
   const clear=1-front.cover(x*4/3,y*4/3)
   const light=env.bright*(.24+.76*clear)+env.clearing*.42
   const drift=21*Math.sin(t*.093)+8*Math.sin(t*.24)

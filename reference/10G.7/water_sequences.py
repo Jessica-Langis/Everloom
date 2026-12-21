@@ -11,10 +11,10 @@ ROWS = [  # name, frames, period s, how the engine moves it (engine/water.mjs), 
  ('rolling-ridges', 16, 6.4, 'drifts sideways (sinusoidal, about 5.5% of the stamp width) and lifts about 13% of its height; opacity .5-1 with frame; height x1.57', {'coast': 10, 'cloth': 6, 'panorama': 1}),
  ('breakers', 16, 4.9, 'drifts sideways; opacity sin^2 over the frame; height x1.28; also the sea beyond the gate', {'horizon': 12, 'coast': 5, 'cloth': 3, 'panorama': 1}),
  ('wash', 12, 5.8, 'drifts sideways, lifts 34% of its height (foam shelf)', {'coast': 4, 'cloth': 2, 'creek': 1}),
- ('sun-columns', 16, 7.7, 'travels along a surveyed run from start to end, two staggered patches, fades in and out (sin^2); on pond and puddle slides about 11.5% of its width', {'kingdom': 6, 'panorama': 7, 'pond': 4, 'puddle': 2, 'tournament': 2}),
- ('calm-panels', 11, 10.6, 'as sun-columns (run travel) and as pond reflection panels', {'kingdom': 6, 'pond': 7, 'puddle': 3, 'panorama': 1, 'tournament': 1}),
- ('creek-steps', 12, 1.91, 'DESCENDS: two overlapping streams fall past each rock lip, vertical travel 49% of the stamp height, reset at zero opacity', {'kingdom': 6, 'creek': 6, 'panorama': 2, 'coast': 1}),
- ('pour', 12, 1.33, 'DESCENDS faster, same two-stream waterfall treatment', {'kingdom': 5, 'coast': 4, 'cloth': 3, 'creek': 2, 'panorama': 1, 'tournament': 1}),
+ ('sun-columns', 16, 7.7, 'travels along a surveyed run from start to end, two staggered patches, fades in and out (sin^2); on pond and puddle slides about 11.5% of its width', {'kingdom': 6, 'panorama': 7, 'pond': 6, 'puddle': 2, 'tournament': 2}),
+ ('calm-panels', 11, 10.6, 'as sun-columns (run travel) and as pond reflection panels', {'kingdom': 6, 'pond': 8, 'puddle': 3, 'panorama': 1, 'tournament': 1}),
+ ('creek-steps', 12, 1.91, 'DESCENDS: two overlapping streams fall past each rock lip, vertical travel 49% of the stamp height, reset at zero opacity', {'kingdom': 6, 'creek': 2, 'panorama': 2, 'coast': 1}),
+ ('pour', 12, 1.33, 'DESCENDS faster, same two-stream waterfall treatment', {'kingdom': 5, 'coast': 4, 'cloth': 3, 'creek': 5, 'panorama': 1, 'tournament': 1}),
 ]
 meta = {'atlas': 'art/water/water.png', 'atlas_size': [1536, 448], 'cell': [96, 64], 'rows': []}
 for r, (name, n, period, motion, envs) in enumerate(ROWS):

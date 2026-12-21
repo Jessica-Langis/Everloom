@@ -4,7 +4,7 @@
   1671,
   941
  ],
- "note": "Region outlines are approximate and hand-placed; protected geometry is in grove-package/geometry.json. palette_gap = smallest summed RGB distance between a candidate dominant colour and the region mean (0 = identical, >150 = poor match).",
+ "note": "Region outlines are approximate and hand-placed; protected geometry is in reference/10G.8/grove_geometry_v2.json (re-registered to the 10G.8 repaint in 10G.9). palette_gap = smallest summed RGB distance between a candidate dominant colour and the region mean (0 = identical, >150 = poor match).",
  "regions": [
   {
    "region": "trunk",
@@ -15,41 +15,53 @@
      0
     ],
     [
-     330,
+     430,
      0
     ],
     [
-     420,
-     60
+     560,
+     90
     ],
     [
-     470,
-     200
+     610,
+     250
     ],
     [
-     430,
-     330
+     560,
+     400
     ],
     [
-     380,
-     470
-    ],
-    [
-     300,
+     600,
      560
     ],
     [
-     120,
+     680,
+     680
+    ],
+    [
+     620,
+     720
+    ],
+    [
+     430,
+     640
+    ],
+    [
+     250,
      600
     ],
     [
-     0,
-     620
+     120,
+     520
+    ],
+    [
+     20,
+     330
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    104,
+    111,
     82,
     38
    ],
@@ -57,167 +69,175 @@
     {
      "id": "acr.tre.bark-oak-moss-edge",
      "type": "surface_texture",
-     "palette_gap": 22,
+     "palette_gap": 24,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-oak-rust",
      "type": "surface_texture",
-     "palette_gap": 58,
+     "palette_gap": 51,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-moss-patches",
      "type": "surface_texture",
-     "palette_gap": 31,
+     "palette_gap": 36,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-rough-dark",
      "type": "surface_texture",
-     "palette_gap": 41,
+     "palette_gap": 34,
      "flagged": true
     },
     {
      "id": "acr.tre.bark-lichen-grey",
      "type": "surface_texture",
-     "palette_gap": 39,
+     "palette_gap": 45,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-peeling-curls",
      "type": "irregular_patch",
-     "palette_gap": 158,
+     "palette_gap": 153,
      "flagged": false
     }
    ],
-   "protected_geometry": "nest knot (285,175) and owl perch root (666,498) must stay where they are; nest slot polygon is protected",
-   "note": "Vertical bark strokes fit the trunk; the arch limb needs strokes that follow the curve, which sheet textures do not provide (hand-paint or rotate patches)."
+   "protected_geometry": "nest knot (425,210) and owl perch root (700,680) must stay where they are; nest slot polygon is protected",
+   "note": "Impasto bark ridges are painted into the plate (10G.8); the 10G.6 bark sheets are the artistic reference."
   },
   {
    "region": "knot",
    "label": "Hollow knot (nest)",
    "polygon": [
     [
-     250,
-     140
+     395,
+     180
     ],
     [
-     325,
-     135
+     450,
+     175
     ],
     [
-     330,
-     205
+     465,
+     230
     ],
     [
-     265,
-     215
+     405,
+     240
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    89,
-    61,
-    28
+    74,
+    45,
+    21
    ],
    "candidates": [
     {
      "id": "acr.tre.bark-knot",
      "type": "irregular_patch",
-     "palette_gap": 39,
+     "palette_gap": 26,
      "flagged": false
     },
     {
      "id": "acr.tre.tree-rings-cut-face",
      "type": "irregular_patch",
-     "palette_gap": 43,
+     "palette_gap": 19,
      "flagged": false
     }
    ],
-   "protected_geometry": "nest slot [272,155 .. 287,202] is an animation slot",
-   "note": "Keep the knot where it is; use only as paint reference for rim bark."
+   "protected_geometry": "nest slot [402,188 .. 446,230] is an animation slot",
+   "note": "Keep the knot where it is; the plate paints it."
   },
   {
    "region": "limb",
    "label": "Upper limbs and twig",
    "polygon": [
     [
-     470,
-     200
+     560,
+     60
     ],
     [
-     700,
+     760,
+     120
+    ],
+    [
+     900,
+     190
+    ],
+    [
+     1050,
+     170
+    ],
+    [
+     1250,
      95
     ],
     [
-     900,
-     55
+     1500,
+     35
     ],
     [
-     1100,
-     115
-    ],
-    [
-     1300,
-     175
+     1560,
+     70
     ],
     [
      1300,
-     215
-    ],
-    [
-     1100,
-     165
-    ],
-    [
-     900,
-     110
-    ],
-    [
-     700,
      150
     ],
     [
-     520,
+     1070,
+     215
+    ],
+    [
+     880,
      235
+    ],
+    [
+     740,
+     190
+    ],
+    [
+     600,
+     130
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    80,
-    68,
-    29
+    124,
+    103,
+    32
    ],
    "candidates": [
     {
      "id": "acr.tre.bark-weathered-amber",
      "type": "surface_texture",
-     "palette_gap": 146,
+     "palette_gap": 63,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-rough-dark",
      "type": "surface_texture",
-     "palette_gap": 57,
+     "palette_gap": 48,
      "flagged": true
     },
     {
      "id": "acr.tre.bark-peeling-long",
      "type": "surface_texture",
-     "palette_gap": 187,
+     "palette_gap": 104,
      "flagged": false
     }
    ],
-   "protected_geometry": "twig attachment (938,94)",
-   "note": "Thin limbs are narrower than any bark sheet; use as colour and stroke reference."
+   "protected_geometry": "twig attachment (938,94); squirrel limb path y = 118 - .12 (x - 510)",
+   "note": "Painted in the plate; the limb is the squirrel path."
   },
   {
    "region": "canopy",
-   "label": "Canopy foliage (21 moving crowns)",
+   "label": "Canopy foliage (31 moving crowns, 12 added in 10G.9)",
    "polygon": [
     [
-     330,
+     500,
      0
     ],
     [
@@ -226,11 +246,11 @@
     ],
     [
      1671,
-     330
+     300
     ],
     [
-     1480,
-     260
+     1500,
+     240
     ],
     [
      1300,
@@ -238,719 +258,759 @@
     ],
     [
      1100,
-     120
+     230
     ],
     [
      900,
-     60
+     260
     ],
     [
-     700,
-     100
+     780,
+     330
+    ],
+    [
+     640,
+     260
     ],
     [
      560,
-     160
-    ],
-    [
-     480,
-     200
+     120
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    84,
-    73,
-    29
+    120,
+    104,
+    37
    ],
    "candidates": [
     {
      "id": "acr.veg.maple-leaf-litter",
      "type": "irregular_patch",
-     "palette_gap": 63,
+     "palette_gap": 51,
      "flagged": true
     },
     {
      "id": "acr.veg.ivy-trail",
      "type": "object_sprite",
-     "palette_gap": 94,
+     "palette_gap": 55,
      "flagged": false
     },
     {
      "id": "acr.veg.broadleaf-green-small",
      "type": "object_sprite",
-     "palette_gap": 82,
+     "palette_gap": 65,
      "flagged": false
     }
    ],
-   "protected_geometry": "21 crowns are sampled from this plate and swayed at u800 sites (engine/canopy.mjs); keep crown clusters separable",
-   "note": "MISSING: oak leaf clusters. Library leaves are maple, ivy and generic broadleaf; none is oak."
+   "protected_geometry": "crowns are sampled from this plate and swayed at survey sites (engine/canopy.mjs, native / 2.785); keep crown clusters separable",
+   "note": "Impasto oak sprays (10G.6 oak sheet) are drawn over it by art/grove/understory.mjs (cells 1 and 5 of art/grove/botany_impasto.png)."
   },
   {
    "region": "sky",
-   "label": "Light gaps in the foliage (no open sky is visible)",
+   "label": "Light gaps and the distant clearing glow",
    "polygon": [
     [
-     1260,
-     0
+     900,
+     170
     ],
     [
-     1671,
-     0
+     1250,
+     170
     ],
     [
-     1671,
-     210
+     1300,
+     380
     ],
     [
-     1500,
-     130
+     950,
+     400
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    78,
-    72,
-    31
+    156,
+    144,
+    69
    ],
    "candidates": [
     {
      "id": "acr.atm.cloud-cumulus-small-knife-09",
      "type": "motion_candidate",
-     "palette_gap": 368,
+     "palette_gap": 179,
      "flagged": true
     },
     {
      "id": "acr.atm.cloud-wisp-knife-23",
      "type": "motion_candidate",
-     "palette_gap": 402,
+     "palette_gap": 213,
      "flagged": true
     }
    ],
-   "protected_geometry": "no cloud or sky layer exists in the Grove renderer",
-   "note": "The plate shows no open sky, only small bright gaps between oak leaves. Clouds do not belong here; the 10G.4A request for sky openings maps to dappled light, which the library does not contain (see missing list). Do not add a runtime cloud layer (new rendering pass)."
+   "protected_geometry": "no cloud or sky layer exists in the Grove renderer; light shafts leave the gaps at native (852,89), (1058,173), (1351,134)",
+   "note": "The plate shows no open sky, only bright gaps between oak leaves; do not add a runtime cloud layer."
   },
   {
    "region": "clearing",
-   "label": "Distant clearing and deer gap",
+   "label": "Distant clearing and deer meadow",
    "polygon": [
     [
-     970,
-     332
+     870,
+     368
     ],
     [
-     1122,
-     332
+     1120,
+     368
     ],
     [
-     1094,
-     387
+     1105,
+     425
     ],
     [
-     1026,
-     402
+     1040,
+     446
+    ],
+    [
+     930,
+     446
+    ],
+    [
+     880,
+     436
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    104,
-    115,
-    89
+    171,
+    163,
+    100
    ],
    "candidates": [
     {
      "id": "acr.veg.grass-tuft-golden",
      "type": "object_sprite",
-     "palette_gap": 120,
+     "palette_gap": 133,
      "flagged": true
     },
     {
      "id": "acr.veg.daisy-grass-clump",
      "type": "object_sprite",
-     "palette_gap": 90,
+     "palette_gap": 205,
      "flagged": false
     }
    ],
-   "protected_geometry": "deer slot polygon (970,332 .. 1026,402) protected",
-   "note": "Tiny region; paint-only, no library asset recommended."
+   "protected_geometry": "deer slot polygon (870,368 .. 1120,446) protected",
+   "note": "Paint-only."
   },
   {
    "region": "floor",
-   "label": "Forest floor and leaf litter",
+   "label": "Forest floor and orange leaf litter",
    "polygon": [
     [
-     0,
-     700
-    ],
-    [
-     300,
-     760
+     280,
+     720
     ],
     [
      700,
+     740
+    ],
+    [
+     1000,
      800
     ],
     [
-     1250,
-     880
-    ],
-    [
-     1671,
-     780
-    ],
-    [
-     1671,
+     1100,
      941
     ],
     [
-     0,
+     260,
      941
+    ],
+    [
+     100,
+     800
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    84,
-    70,
-    31
+    133,
+    97,
+    37
    ],
    "candidates": [
     {
      "id": "acr.veg.maple-leaf-litter",
      "type": "irregular_patch",
-     "palette_gap": 58,
+     "palette_gap": 54,
      "flagged": true
     },
     {
      "id": "acr.veg.groundcover-leaf-dark",
      "type": "object_sprite",
-     "palette_gap": 80,
+     "palette_gap": 102,
      "flagged": true
     },
     {
      "id": "acr.veg.groundcover-leaf-green",
      "type": "object_sprite",
-     "palette_gap": 117,
+     "palette_gap": 96,
      "flagged": true
     },
     {
      "id": "acr.veg.moss-carpet",
      "type": "irregular_patch",
-     "palette_gap": 42,
+     "palette_gap": 57,
      "flagged": true
     },
     {
      "id": "acr.veg.ivy-groundcover",
      "type": "irregular_patch",
-     "palette_gap": 68,
+     "palette_gap": 44,
      "flagged": true
     },
     {
      "id": "acr.veg.seedling-sprout",
      "type": "object_sprite",
-     "palette_gap": 89,
+     "palette_gap": 90,
      "flagged": false
     },
     {
      "id": "acr.ter.rocky-soil-grey",
      "type": "surface_texture",
-     "palette_gap": 158,
+     "palette_gap": 75,
      "flagged": false
     }
    ],
-   "protected_geometry": "seedling attachment (592,772) needs a quiet surface; frog slot polygon (830,598 .. 1210,688)",
-   "note": "MISSING: oak leaf litter and acorns; dirt sheet is orange-red and does not match the plate green-brown humus."
+   "protected_geometry": "seedling attachment (592,772) needs a quiet surface; ground-ecology sites at native (455,790), (640,850), (350,865)",
+   "note": "The orange litter is painted in the plate (10G.8)."
   },
   {
    "region": "roots",
    "label": "Mossy roots and bank",
    "polygon": [
     [
-     300,
-     560
-    ],
-    [
-     640,
-     570
-    ],
-    [
-     790,
-     640
-    ],
-    [
-     900,
-     690
+     420,
+     610
     ],
     [
      700,
+     640
+    ],
+    [
+     800,
      700
     ],
     [
-     480,
-     640
+     960,
+     780
+    ],
+    [
+     780,
+     800
+    ],
+    [
+     500,
+     740
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    100,
-    79,
-    37
+    131,
+    98,
+    43
    ],
    "candidates": [
     {
      "id": "acr.veg.moss-mound-a",
      "type": "object_sprite",
-     "palette_gap": 33,
+     "palette_gap": 82,
      "flagged": false
     },
     {
      "id": "acr.veg.moss-mound-b",
      "type": "object_sprite",
-     "palette_gap": 33,
+     "palette_gap": 58,
      "flagged": true
     },
     {
      "id": "acr.tre.moss-clump-a",
      "type": "irregular_patch",
-     "palette_gap": 62,
+     "palette_gap": 46,
      "flagged": false
     },
     {
      "id": "acr.tre.moss-clump-lichen-b",
      "type": "irregular_patch",
-     "palette_gap": 43,
+     "palette_gap": 37,
      "flagged": false
     },
     {
      "id": "acr.tre.moss-on-bark-patch",
      "type": "irregular_patch",
-     "palette_gap": 23,
+     "palette_gap": 54,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-lichen-patch",
      "type": "irregular_patch",
-     "palette_gap": 45,
+     "palette_gap": 61,
      "flagged": false
     }
    ],
-   "protected_geometry": "owl perch root (666,498); butterfly slot polygon (420,496 .. 775,749)",
-   "note": "Good match: moss and lichen on bark are the strongest part of the library."
+   "protected_geometry": "owl perch root (700,680); butterfly slot polygon (420,600 .. 800,860); squirrel root path y = 622 + .27 (x - 474)",
+   "note": "Good match: moss and lichen on bark."
   },
   {
    "region": "ferns",
-   "label": "Ferns and fiddleheads (bottom left)",
+   "label": "Painted ferns (bottom left and right shore)",
    "polygon": [
     [
-     0,
-     760
+     20,
+     800
     ],
     [
-     330,
-     700
+     320,
+     780
     ],
     [
      480,
-     830
+     900
     ],
     [
-     380,
+     420,
      941
     ],
     [
-     0,
+     20,
      941
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    75,
-    68,
-    33
+    110,
+    88,
+    32
    ],
    "candidates": [
     {
      "id": "acr.veg.fern-green",
      "type": "object_sprite",
-     "palette_gap": 59,
+     "palette_gap": 74,
      "flagged": true
     },
     {
      "id": "acr.veg.fern-green-small",
      "type": "object_sprite",
-     "palette_gap": 101,
+     "palette_gap": 122,
      "flagged": false
     },
     {
      "id": "acr.veg.fern-golden",
      "type": "object_sprite",
-     "palette_gap": 54,
+     "palette_gap": 85,
      "flagged": true
     },
     {
      "id": "acr.veg.fiddlehead-pair",
      "type": "object_sprite",
-     "palette_gap": 51,
+     "palette_gap": 65,
      "flagged": false
     }
    ],
-   "protected_geometry": "fern attachment (231,875) is a rotating specimen drawn over the plate (art/grass/botany.png)",
-   "note": "The runtime specimen can be restyled with fern-* sprites (the existing attachment contract), the plate under it should stay quiet."
+   "protected_geometry": "10G.9: the animated fern attachment (231,875) was removed because the plate paints these ferns; ground-ecology ferns use fern-green-small (art/grove/botany_impasto.png cell 0)",
+   "note": "Do not restyle: the painted ferns are final."
   },
   {
-   "region": "flowers",
-   "label": "Wildflowers at the pool margin",
+   "region": "shore",
+   "label": "Shore ferns and tall grass at the pool margin",
    "polygon": [
     [
-     1000,
-     720
+     1480,
+     640
     ],
     [
-     1500,
-     700
+     1671,
+     600
     ],
     [
-     1560,
+     1671,
+     780
+    ],
+    [
+     1520,
      790
-    ],
-    [
-     1050,
-     800
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    75,
-    71,
-    34
+    62,
+    74,
+    39
    ],
    "candidates": [
     {
      "id": "acr.veg.primrose-white",
      "type": "object_sprite",
-     "palette_gap": 76,
+     "palette_gap": 79,
      "flagged": false
     },
     {
      "id": "acr.veg.primrose-violet",
      "type": "object_sprite",
-     "palette_gap": 55,
+     "palette_gap": 44,
      "flagged": false
     },
     {
      "id": "acr.veg.daisy-white",
      "type": "object_sprite",
-     "palette_gap": 64,
+     "palette_gap": 58,
      "flagged": false
     },
     {
      "id": "acr.veg.flower-carpet-white",
      "type": "irregular_patch",
-     "palette_gap": 63,
+     "palette_gap": 59,
      "flagged": true
     },
     {
      "id": "acr.veg.buttercup-yellow",
      "type": "object_sprite",
-     "palette_gap": 49,
+     "palette_gap": 43,
      "flagged": false
     }
    ],
-   "protected_geometry": "frog slot polygon above; keep margin plausible",
-   "note": "Plate flowers are tiny; sheet flowers are larger. Scale down (0.3 to 0.5) or use as reference."
+   "protected_geometry": "dragonfly reed (1545,712); frog slot polygon (790,600 .. 1210,748)",
+   "note": "Painted ferns and grass; no flowers in the repaint."
   },
   {
    "region": "log",
-   "label": "Fallen log and bracket fungi",
+   "label": "Fallen log with moss",
    "polygon": [
     [
-     1040,
-     420
+     1260,
+     320
     ],
     [
-     1450,
-     340
+     1640,
+     330
     ],
     [
-     1500,
-     430
+     1671,
+     400
     ],
     [
-     1250,
-     520
+     1600,
+     470
     ],
     [
-     1060,
-     500
+     1330,
+     480
+    ],
+    [
+     1260,
+     455
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    88,
-    80,
-    38
+    99,
+    86,
+    42
    ],
    "candidates": [
     {
      "id": "acr.tre.bracket-fungi-on-moss-bark",
      "type": "irregular_patch",
-     "palette_gap": 35,
+     "palette_gap": 34,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-rough-dark",
      "type": "surface_texture",
-     "palette_gap": 55,
+     "palette_gap": 46,
      "flagged": true
     },
     {
      "id": "acr.tre.moss-on-bark-patch",
      "type": "irregular_patch",
-     "palette_gap": 37,
+     "palette_gap": 36,
      "flagged": false
     },
     {
      "id": "acr.tre.bark-small-patch",
      "type": "irregular_patch",
-     "palette_gap": 62,
+     "palette_gap": 53,
      "flagged": false
     }
    ],
-   "protected_geometry": "bracket fungi attachment (1167,449) is a rotating specimen",
-   "note": "Same note as ferns: restyle the specimen sprite, keep plate quiet."
+   "protected_geometry": "bracket fungi attachment (1400,395) is a rotating specimen (art/grove/botany_impasto.png cell 3, already impasto)",
+   "note": "Keep the plate quiet under the specimen."
   },
   {
    "region": "stones",
-   "label": "Stones (bank and stream)",
+   "label": "Bank stones and lip rocks",
    "polygon": [
     [
-     930,
-     480
+     585,
+     520
     ],
     [
-     1070,
-     470
+     880,
+     515
     ],
     [
-     1080,
-     560
+     910,
+     600
     ],
     [
-     940,
-     570
+     600,
+     610
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    98,
-    92,
-    68
+    110,
+    94,
+    50
    ],
    "candidates": [
     {
      "id": "acr.mas.boulder-moss",
      "type": "irregular_patch",
-     "palette_gap": 74,
+     "palette_gap": 43,
      "flagged": false
     },
     {
      "id": "acr.mas.rock-face-moss",
      "type": "irregular_patch",
-     "palette_gap": 19,
+     "palette_gap": 21,
      "flagged": false
     },
     {
      "id": "acr.mas.boulder-lichen-orange",
      "type": "irregular_patch",
-     "palette_gap": 38,
+     "palette_gap": 23,
      "flagged": false
     },
     {
      "id": "acr.mas.river-pebbles-mixed",
      "type": "surface_texture",
-     "palette_gap": 41,
+     "palette_gap": 43,
      "flagged": false
     }
    ],
-   "protected_geometry": "stream path M1041 418 .. 1061 542; pond ripple origin (1060,569)",
-   "note": "MISSING: standing stones. The current plate has no standing stones, only small mossy bank stones."
+   "protected_geometry": "waterfall foot (1215,614); pool outline; frog bank within 12 px of the pool edge",
+   "note": "Painted lichen-orange and moss boulders."
   },
   {
    "region": "stream",
-   "label": "Stream and cascade currents",
+   "label": "Waterfall: three curtains and the creek above",
    "polygon": [
     [
-     990,
-     410
+     1100,
+     462
     ],
     [
-     1070,
-     410
+     1310,
+     462
     ],
     [
-     1085,
-     550
+     1310,
+     605
     ],
     [
-     960,
-     550
+     1100,
+     605
     ]
    ],
    "usage_path": "runtime",
    "region_mean_rgb": [
-    105,
-    100,
-    74
+    127,
+    123,
+    113
    ],
    "candidates": [
     {
      "id": "acr.wat.cascade-moss-rocks-a",
      "type": "motion_candidate",
-     "palette_gap": 30,
+     "palette_gap": 29,
      "flagged": false
     },
     {
      "id": "acr.wat.cascade-moss-rocks-b",
      "type": "motion_candidate",
-     "palette_gap": 50,
+     "palette_gap": 41,
      "flagged": false
     },
     {
      "id": "acr.wat.stream-cascade-moss-rocks",
      "type": "motion_candidate",
-     "palette_gap": 82,
+     "palette_gap": 70,
      "flagged": false
     },
     {
      "id": "acr.wat.cascade-rocks-a",
      "type": "motion_candidate",
-     "palette_gap": 49,
+     "palette_gap": 71,
      "flagged": true
     },
     {
      "id": "acr.wat.stream-rocks-slow-a",
      "type": "motion_candidate",
-     "palette_gap": 62,
+     "palette_gap": 79,
      "flagged": false
     }
    ],
-   "protected_geometry": "stream polyline and cascade are animated by woodwater.mjs from plate pigment inside protected masks",
-   "note": "Replace the painted cascade only offline; animation reads the plate. Sheet streams are blue and bright; Grove water is dark green-grey."
+   "protected_geometry": "fall x 1100-1310, lip y 478-490, foot y 585-605; current dashes M1148 490 .. M1268 490; animated by woodwater.mjs inside the pool clip",
+   "note": "Animation reads the plate inside protected masks."
   },
   {
    "region": "pool",
    "label": "Pool surface and reflections",
    "polygon": [
     [
-     818,
-     585
+     665,
+     600
     ],
     [
-     1060,
-     542
+     870,
+     594
     ],
     [
-     1470,
-     570
-    ],
-    [
-     1590,
+     1100,
      604
     ],
     [
-     1512,
-     681
+     1310,
+     606
     ],
     [
-     1330,
-     781
+     1470,
+     612
     ],
     [
-     1192,
-     764
+     1560,
+     632
     ],
     [
-     943,
-     688
+     1671,
+     652
+    ],
+    [
+     1671,
+     740
+    ],
+    [
+     1560,
+     754
+    ],
+    [
+     1380,
+     760
+    ],
+    [
+     1200,
+     772
+    ],
+    [
+     1100,
+     738
+    ],
+    [
+     1000,
+     752
+    ],
+    [
+     920,
+     727
+    ],
+    [
+     800,
+     703
+    ],
+    [
+     670,
+     683
     ]
    ],
    "usage_path": "runtime",
    "region_mean_rgb": [
-    71,
-    72,
-    40
+    79,
+    91,
+    52
    ],
    "candidates": [
     {
      "id": "acr.wat.pool-reflection-layers",
      "type": "motion_candidate",
-     "palette_gap": 169,
+     "palette_gap": 146,
      "flagged": false
     },
     {
      "id": "acr.wat.pool-glint-reflection",
      "type": "motion_candidate",
-     "palette_gap": 101,
+     "palette_gap": 104,
      "flagged": false
     },
     {
      "id": "acr.wat.water-calm-bands-b",
      "type": "motion_candidate",
-     "palette_gap": 141,
+     "palette_gap": 156,
      "flagged": false
     },
     {
      "id": "acr.wat.pool-sunset-glint",
      "type": "motion_candidate",
-     "palette_gap": 88,
+     "palette_gap": 92,
      "flagged": false
     },
     {
      "id": "acr.wat.ripple-rings",
      "type": "motion_candidate",
-     "palette_gap": 196,
+     "palette_gap": 173,
      "flagged": false
     }
    ],
-   "protected_geometry": "pool outline, ripple origin (1060,569), dive entry (1211,640) and dragonfly slot are protected",
-   "note": "MISSING: dark green forest reflections. Sheet reflections are blue/gold sky water."
+   "protected_geometry": "pool outline, ripple origin (1215,614), dive entry (1211,640) and dragonfly slot are protected",
+   "note": "Golden-jade reflections are painted; the engine adds only marks, glints and rings."
   },
   {
    "region": "lilies",
-   "label": "Pool margin lily pads (new element, owner decision)",
+   "label": "Pool margin (no lilies in the repaint)",
    "polygon": [
     [
      1330,
-     640
+     700
     ],
     [
      1500,
-     650
+     710
     ],
     [
      1560,
-     720
+     745
     ],
     [
      1380,
-     740
+     760
     ]
    ],
    "usage_path": "offline",
    "region_mean_rgb": [
-    80,
-    77,
-    40
+    62,
+    92,
+    44
    ],
    "candidates": [
     {
      "id": "acr.wat.lily-pads-flowers",
      "type": "motion_candidate",
-     "palette_gap": 98,
+     "palette_gap": 87,
      "flagged": false
     }
    ],
-   "protected_geometry": "adds a new landmark-like feature; the dive entry (1211,640) must stay clear",
-   "note": "Not in the current painting. Only with owner approval."
+   "protected_geometry": "would add a landmark-like feature; the dive entry (1211,640) must stay clear",
+   "note": "Not in the painting. Only with owner approval."
   }
  ]
 }

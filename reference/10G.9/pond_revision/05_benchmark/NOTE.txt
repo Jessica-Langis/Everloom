@@ -1,0 +1,1 @@
+Approved acrylic benchmarks shipped in the repository: the Homestead yard painting (stone cottage, mature oaks, heavy bark, palette-knife texture) and the Kingdom panorama. The owner's own Homestead screenshot is not in the repository; yard.webp is the stand-in. Match brush scale, edge handling and light - not their composition.

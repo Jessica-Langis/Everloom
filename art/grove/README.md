@@ -54,3 +54,6 @@ Short 1080p headless Chromium 156 checks used 120 frame intervals after warmup, 
 
 ## 10G.8 repaint note
 The live plate is now the owner-approved acrylic repaint in `art/acrylic/hollow.webp`, which has a different composition from the original `hollow.png` described above (a three-curtain waterfall instead of the creek, a spiral knot nest, a lower pool). The painters in this folder use coordinates re-registered to it; the record is `10G8_GROVE_INTEGRATION.md` and `reference/10G.8/`. `hollow.png` here is the protected original and is no longer what the engine draws.
+
+## 10G.9 visual integration note
+Botany now comes from `botany_impasto.png`, built by `prepare_botany.py` from existing approved impasto woodland sprites (10G.4B library fern clump, 10G.6 oak sprays, gold oak cluster, single oak leaves cut from `autumn-branch-sparse`; hashes and pivots in `botany_impasto.sources.json`). The old `art/grass/botany.png` atlas is no longer used by the Grove. The flat vector leaf silhouettes are gone: floating and falling leaves are textured oak-leaf sprites. Sprays are tinted by `scene.environment.oak` (warm in autumn, faded by bare). The painted canopy is static, so winter cannot become fully bare without seasonal plates. Record: `10G9_GROVE_VISUAL_AND_PACKAGES.md`.

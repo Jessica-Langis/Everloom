@@ -1,0 +1,62 @@
+{
+ "atlas": "art/grove/botany_impasto.png",
+ "size": [
+  1254,
+  1881
+ ],
+ "pivots": {
+  "fern": [
+   313,
+   565
+  ],
+  "spray": [
+   23,
+   35
+  ],
+  "sapling": [
+   315,
+   552
+  ],
+  "brackets": [
+   315,
+   295
+  ],
+  "gold": [
+   290,
+   393
+  ],
+  "litterCut": [
+   20,
+   1274,
+   161,
+   208
+  ],
+  "leaves": {
+   "floatA": [
+    220,
+    1274,
+    120,
+    97
+   ],
+   "floatB": [
+    364,
+    1274,
+    97,
+    81
+   ],
+   "fall": [
+    485,
+    1274,
+    139,
+    79
+   ]
+  }
+ },
+ "sources": {
+  "reference/10G.6/library/oak/summer-hanging-branch-left.webp": "9ceb09fde91eb59913861e51781a04a42a96d7bc31ad5cb7577dac219b702d06",
+  "reference/10G.6/library/oak/summer-spray-diagonal.webp": "cba779d59918a54354c37604738cbc858b247520b6c696554aaa12653f216b75",
+  "reference/10G.6/library/oak/autumn-branch-sparse.webp": "dcbb7a22b85e7e0774b5ab5eb67bd250527268c61008062cda892e48362c00b0",
+  "reference/10G.4B/library/vegetation/acr.veg.fern-green-small.webp": "71d312532914ffe10067dfcbb2d1e5294b3130e74fd94b2590725f6abe6a6470",
+  "art/grass/botany.png": "0afda52cc2af3bd045faba197071fbd3699c7e42759c58ccd2821d1221cc6156"
+ }
+}

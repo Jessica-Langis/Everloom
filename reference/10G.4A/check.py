@@ -56,9 +56,6 @@ for table in (spec.LM, spec.AN):
     for key, items in table.items():
         for it in items:
             if not it.get('src'): continue
-            # 10G.8: the Grove ('hollow') annotations describe the plate this audit examined, which the owner-approved repaint
-            # replaced; the live Grove literals are asserted by reference/10G.8/check.py instead.
-            if key == 'hollow': continue
             text = Path(it['src']).read_text()
             if it['needle'] and it['needle'] not in text: drift.append((key, it['label'], it['needle'], it['src']))
             count += 1

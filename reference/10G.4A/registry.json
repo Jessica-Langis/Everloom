@@ -2348,6 +2348,7 @@
   "tournament": "../art/acrylic/tournament.webp",
   "acorn": "../art/grass/acorn.png",
   "botany": "../art/grass/botany.png",
+  "groveBotany": "../art/grove/botany_impasto.png",
   "visitors": "../art/animals/visitors.png",
   "frog": "../art/animals/frog.png",
   "dragonfly": "../art/animals/dragonfly.png",
@@ -2963,30 +2964,21 @@
  },
  "grove": {
   "id": "G",
-  "version": 1,
+  "version": 2,
   "size": [
    1671,
    941
   ],
   "base": "hollow.png",
-  "atlas": "botany.png",
+  "atlas": "botany_impasto.png",
   "plants": {
-   "fern": [
-    0,
-    165,
-    565,
-    231,
-    875,
-    0.218,
-    0.024
-   ],
    "twig": [
     1,
-    365,
-    37,
+    23,
+    35,
     938,
     94,
-    0.122,
+    0.19,
     0.032
    ],
    "seedling": [
@@ -2995,7 +2987,7 @@
     552,
     592,
     772,
-    0.119,
+    0.125,
     0.014
    ],
    "brackets": [

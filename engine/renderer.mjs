@@ -55,6 +55,8 @@ export async function loadPaintings() {
 
 export function renderer(canvas,art) {
   useCloudAtlas(art.clouds)
+  // Grove atlas: pivots and the litter-leaf cell of art/grove/botany_impasto.png (see art/grove/prepare_botany.py)
+  Object.assign(art.groveBotany,{pivot:[[313,565],null,[315,552],[315,295]],leafCut:[20,1274,161,208,null]})
   const ctx=canvas.getContext('2d',{alpha:false})
   const details=smallVisitorPainter(art)
   const paintWater=waterPainter(art.water)
@@ -65,9 +67,9 @@ export function renderer(canvas,art) {
   const traceIds=[null,'coast','homestead','grove']
   const vergeFor=seasonalVerge(art)
   const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>{
-    const ground=i>=2?groundPainter(i,art):null
+    const ground=i>=2?groundPainter(i,i===3?{...art,botany:art.groveBotany}:art):null
     const id=traceIds[i]
-    return livingPainter(i,source,art.botany,id?(c,scene)=>{
+    return livingPainter(i,source,i===3?art.groveBotany:art.botany,id?(c,scene)=>{
       ground?.(c,scene)
       c.save()
       c.scale(.75,.75)
@@ -82,7 +84,7 @@ export function renderer(canvas,art) {
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
-  const hollow=grovePainter(ctx,art.hollow,art.botany,paintWater,grass[3])
+  const hollow=grovePainter(ctx,art.hollow,art.groveBotany,paintWater,grass[3])
   const paintHerd=herdPainter(art.doe)
   const textile=tapestryMotion(art.coast,paintWater)
   const motion=coastMotion(art.fold,paintWater,art.historyArt)

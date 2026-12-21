@@ -1,0 +1,79 @@
+{
+ "baseline_commit": "23c25e5",
+ "work_tree": "10G.9 working tree on top of 2bd4c3a",
+ "files": 53,
+ "passing": 307,
+ "failing_tests": 11,
+ "timeouts": [
+  "engine/intelligence.test.mjs",
+  "engine/settlements.test.mjs"
+ ],
+ "preexisting_failures": {
+  "art/animals/owl.test.mjs": {
+   "failed": 2,
+   "status": "done",
+   "tests": [
+    "owl dusk visits leave the daytime residents and storms alone",
+    "owl enters from cover, plants its feet during scans and leaves the view"
+   ]
+  },
+  "art/bird/visit.test.mjs": {
+   "failed": 1,
+   "status": "done",
+   "tests": [
+    "yard routes clear the frame, land at registered perches and replay"
+   ]
+  },
+  "art/doe/family.test.mjs": {
+   "failed": 1,
+   "status": "done",
+   "tests": [
+    "family poses survive observation elsewhere"
+   ]
+  },
+  "art/fox/visit.test.mjs": {
+   "failed": 4,
+   "status": "done",
+   "tests": [
+    "dusk passages clear the gate in both directions and survive seeks",
+    "rabbit listens at a stop when the fox is near the gate",
+    "an exposed rabbit lands before its alarm and reaches cover",
+    "7D: fox visits vary, stay in the lane and rabbits retreat away from the approach"
+   ]
+  },
+  "engine/clock.test.mjs": {
+   "failed": 1,
+   "status": "done",
+   "tests": [
+    "the pacing factor stays inside settlements and no animation reads it"
+   ]
+  },
+  "engine/intelligence.test.mjs": {
+   "failed": 0,
+   "status": "timeout",
+   "tests": []
+  },
+  "engine/memory.test.mjs": {
+   "failed": 1,
+   "status": "done",
+   "tests": [
+    "durable milestones and the current save are untouched by memory"
+   ]
+  },
+  "engine/persistence.test.mjs": {
+   "failed": 1,
+   "status": "done",
+   "tests": [
+    "startup costs stay small for long histories and for the worst legacy shape"
+   ]
+  },
+  "engine/settlements.test.mjs": {
+   "failed": 0,
+   "status": "timeout",
+   "tests": []
+  }
+ },
+ "introduced_regressions": [],
+ "method": "every *.test.mjs run with a 150 s cap at 23c25e5 (git worktree) and at the 10G.9 tree; failing files, counts and test names identical in both",
+ "not_run": "engine/*_test.py browser tests (need a packaged build and playwright)"
+}

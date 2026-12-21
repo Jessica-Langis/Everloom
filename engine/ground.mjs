@@ -23,8 +23,8 @@ function groundPalette({botany,yard}){
     cut(yard,764,362,65,118,'M2 8L21 1L47 3L48 18L64 17L52 33L62 46L51 58L49 81L38 73L30 101L24 94L7 117L10 91L1 85L8 50L2 42L12 28Z'),
     cut(yard,925,350,60,138,'M2 5L25 12L40 0L57 7L45 24L56 42L44 59L58 75L49 79L51 93L39 96L42 118L31 114L18 137L13 114L4 119L6 90L0 68L9 48Z')
   ]
-  const leaf=['#9c481e88','#8a541e64','#40241397','#5c36129e'].map(tone=>
-    cut(botany,627+230,351,161,208,'M73 0L125 24L161 95L145 159L88 208L28 191L0 161L0 97L29 32Z',tone))
+  const [lx,ly,lw,lh,lpath]=botany.leafCut??[627+230,351,161,208,'M73 0L125 24L161 95L145 159L88 208L28 191L0 161L0 97L29 32Z']
+  const leaf=['#9c481e88','#8a541e64','#40241397','#5c36129e'].map(tone=>cut(botany,lx,ly,lw,lh,lpath,tone))
   const moss=cut(yard,782,353,46,55,'M4 8L24 0L41 4L46 23L37 45L21 53L3 40L8 26L1 20Z','#48561a70')
   return {ivy,leaf,moss}
 }
@@ -47,7 +47,7 @@ function groundDot(c,x,y,w,h,angle,colour){
 }
 function groundPlant(c,atlas,cell,x,y,size,angle,opacity,flip=false){
   if(size<.35)return
-  const [u,v]=[[165,565],null,[315,552],[315,295]][cell]
+  const [u,v]=(atlas.pivot??[[165,565],null,[315,552],[315,295]])[cell]
   c.save()
   c.translate(x,y)
   c.rotate(angle)

@@ -1,0 +1,342 @@
+{
+ "space": "px on the 1672 x 941 master",
+ "note": "read by eye from the master; approximate; the master is authoritative",
+ "landmarks": [
+  {
+   "n": 1,
+   "name": "oak trunk and roots",
+   "box": [
+    0,
+    0,
+    480,
+    460
+   ],
+   "percent": [
+    0,
+    0,
+    29,
+    49
+   ]
+  },
+  {
+   "n": 2,
+   "name": "overhanging limb and leaves",
+   "box": [
+    240,
+    0,
+    1120,
+    210
+   ],
+   "percent": [
+    14,
+    0,
+    67,
+    22
+   ]
+  },
+  {
+   "n": 3,
+   "name": "waterfall: three steps, white water",
+   "box": [
+    1130,
+    60,
+    1530,
+    305
+   ],
+   "percent": [
+    68,
+    6,
+    92,
+    32
+   ]
+  },
+  {
+   "n": 4,
+   "name": "pink flowering tree beside the fall",
+   "box": [
+    1170,
+    75,
+    1330,
+    195
+   ],
+   "percent": [
+    70,
+    8,
+    80,
+    21
+   ]
+  },
+  {
+   "n": 5,
+   "name": "mossy lip boulder (centre)",
+   "box": [
+    900,
+    185,
+    1120,
+    285
+   ],
+   "percent": [
+    54,
+    20,
+    67,
+    30
+   ]
+  },
+  {
+   "n": 6,
+   "name": "mossy lip boulders (right)",
+   "box": [
+    1360,
+    225,
+    1640,
+    340
+   ],
+   "percent": [
+    81,
+    24,
+    98,
+    36
+   ]
+  },
+  {
+   "n": 7,
+   "name": "lily pads and two blooms (left)",
+   "box": [
+    470,
+    395,
+    770,
+    470
+   ],
+   "percent": [
+    28,
+    42,
+    46,
+    50
+   ]
+  },
+  {
+   "n": 8,
+   "name": "lily pads and three blooms (right)",
+   "box": [
+    1360,
+    370,
+    1672,
+    560
+   ],
+   "percent": [
+    81,
+    39,
+    100,
+    60
+   ]
+  },
+  {
+   "n": 9,
+   "name": "painted fish school",
+   "box": [
+    1100,
+    600,
+    1300,
+    690
+   ],
+   "percent": [
+    66,
+    64,
+    78,
+    73
+   ]
+  },
+  {
+   "n": 10,
+   "name": "submerged boulder A",
+   "box": [
+    660,
+    625,
+    950,
+    730
+   ],
+   "percent": [
+    39,
+    66,
+    57,
+    78
+   ]
+  },
+  {
+   "n": 11,
+   "name": "submerged boulder B",
+   "box": [
+    1020,
+    720,
+    1150,
+    790
+   ],
+   "percent": [
+    61,
+    77,
+    69,
+    84
+   ]
+  },
+  {
+   "n": 12,
+   "name": "submerged boulder C",
+   "box": [
+    1210,
+    700,
+    1390,
+    790
+   ],
+   "percent": [
+    72,
+    74,
+    83,
+    84
+   ]
+  },
+  {
+   "n": 13,
+   "name": "submerged boulder D",
+   "box": [
+    1340,
+    620,
+    1570,
+    720
+   ],
+   "percent": [
+    80,
+    66,
+    94,
+    77
+   ]
+  },
+  {
+   "n": 14,
+   "name": "submerged boulder E",
+   "box": [
+    860,
+    750,
+    1160,
+    900
+   ],
+   "percent": [
+    51,
+    80,
+    69,
+    96
+   ]
+  },
+  {
+   "n": 15,
+   "name": "foreground rock, left",
+   "box": [
+    0,
+    640,
+    370,
+    820
+   ],
+   "percent": [
+    0,
+    68,
+    22,
+    87
+   ]
+  },
+  {
+   "n": 16,
+   "name": "foreground rocks, bottom",
+   "box": [
+    540,
+    855,
+    850,
+    941
+   ],
+   "percent": [
+    32,
+    91,
+    51,
+    100
+   ]
+  },
+  {
+   "n": 17,
+   "name": "foreground rocks, bottom right",
+   "box": [
+    1150,
+    780,
+    1672,
+    941
+   ],
+   "percent": [
+    69,
+    83,
+    100,
+    100
+   ]
+  },
+  {
+   "n": 18,
+   "name": "grass blades, left of centre",
+   "box": [
+    380,
+    550,
+    680,
+    900
+   ],
+   "percent": [
+    23,
+    58,
+    41,
+    96
+   ]
+  },
+  {
+   "n": 19,
+   "name": "grass blades, right",
+   "box": [
+    1410,
+    590,
+    1672,
+    880
+   ],
+   "percent": [
+    84,
+    63,
+    100,
+    94
+   ]
+  },
+  {
+   "n": 20,
+   "name": "ferns, lower left",
+   "box": [
+    0,
+    790,
+    330,
+    941
+   ],
+   "percent": [
+    0,
+    84,
+    20,
+    100
+   ]
+  },
+  {
+   "n": 21,
+   "name": "lupins, left",
+   "box": [
+    0,
+    315,
+    130,
+    440
+   ],
+   "percent": [
+    0,
+    33,
+    8,
+    47
+   ]
+  }
+ ]
+}

@@ -12,6 +12,12 @@ plate(){
  convert -size "$size" xc:white -fill black -draw "$cuts" -blur 0x8 "$tmp/m.png"
  convert "$original" "$d/$key.png" "$tmp/m.png" -composite -quality 94 "$d/$key.webp"
 }
+direct(){
+ local key=$1
+ test "$only" = all || [[ " $only " == *" $key "* ]] || return 0
+ test "$(identify -format '%wx%h' "$d/$key.png")" = "1671x941"
+ python3 -c "from PIL import Image; Image.open('$d/$key.png').convert('RGB').save('$d/$key.webp','WEBP',quality=98,method=6)"
+}
 plate panorama 'art/Painterly Coastal Castle Valley.png' '
 polygon 0,180 310,145 380,207 241,318 448,315 480,443 270,485 380,525 0,662
 polygon 400,363 713,270 880,208 944,240 735,352 462,424
@@ -33,10 +39,12 @@ plate tournament 'art/medieval/Sunlit Medieval Tournament Valley.png' '
 polygon 940,340 1024,126 1148,119 1257,0 1600,0 1570,248 1400,370 1405,470 1190,445 1008,405
 polygon 0,416 64,286 221,266 248,324 518,310 536,395 732,395 757,509 524,571 519,643 0,643
 polygon 463,498 721,420 1151,430 1345,286 1515,303 1510,545 1360,638 960,677 603,711 481,629'
-plate hollow art/grove/hollow.png '
-polygon 780,560 923,508 880,457 974,375 1125,370 1101,493 1209,510 1671,513 1671,614 1468,577 1075,584 788,632
-polygon 640,570 786,602 904,687 1210,766 1390,757 1671,641 1671,721 1398,836 1116,851 871,754 706,677
-ellipse 293,178 80,82 0,360'
+# hollow (Ancient Grove): since 10G.8 the plate is the owner-approved full-scene repaint (art/acrylic/hollow.png), not a
+# composite of the original with feathered paint. Compositing it with art/grove/hollow.png would paste the superseded
+# composition back into the new painting, so `hollow` is exported directly. The previous composite recipe, its raw
+# plate and its encoded plate are archived in reference/10G.8/archive/ (hollow_acrylic_v1.*); art/grove/hollow.png
+# stays the protected original and is not read here.
+direct hollow
 plate ancientSpring art/depths/ancientSpring.webp '
 rectangle 0,0 1674,61 rectangle 0,0 56,939 rectangle 1614,0 1674,939 rectangle 0,870 1674,939
 rectangle 0,377 1674,445

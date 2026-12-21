@@ -80,3 +80,5 @@ The original R1/R2 questions below are retained for history.
 - **R2.** For the Grove replacement, which regions (oak hollow, pool margins, cascade) are kept as original pixels versus repainted with a geometry gate? The generation package assumes **repaint with the gate**.
 
 No shipped file was changed. `register.sh` was not edited.
+
+> **10G.9 note.** `art/acrylic/register.sh hollow` no longer composites with `art/grove/hollow.png`: the Grove plate is the owner-approved repaint (10G.8) and is exported directly (Pillow q98 method 6, byte-identical to the committed `hollow.webp`, verified). The composite recipe described above applies to the superseded plate archived in `reference/10G.8/archive/`.

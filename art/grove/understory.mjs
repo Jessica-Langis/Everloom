@@ -1,28 +1,54 @@
 // Cell, painted attachment, native size multiplier, resting angle, exposure.
 // Attached cutouts only. Shelter varies even across the same tree.
 const sprays=[
-  [1,652,158,.111,.45,.62],[1,739,120,.104,-.62,.48],
-  [1,1138,186,.122,.36,.8],[1,1303,135,.115,-.73,.74],
-  [1,1513,146,.09,.64,.52],[1,1627,52,.135,-.15,.75],
-  [2,905,466,.093,-.38,.55],[2,955,474,.085,.54,.6],
-  [2,1362,512,.093,-.21,.37],[2,1384,498,.073,.64,.39],
-  [0,110,836,.156,-.62,.31],[0,168,871,.19,.32,.47],
-  [0,342,804,.145,.58,.28],[0,1588,882,.18,-.84,.57],
-  [0,1546,854,.134,.17,.42],[0,640,640,.107,-.42,.24]
+  [1,652,150,.25,.36,.62],[1,739,114,.23,-.3,.48],
+  [5,1138,186,.2,.3,.8],[1,1303,135,.23,-.34,.74],
+  [5,1513,146,.19,.38,.52],[1,1627,52,.24,-.15,.75]
 ]
-const blades=[[1600,612,66],[1648,615,83],[1330,540,26],[1524,866,101],[1569,840,83]]
-const spots=[[555,727,139],[722,755,79],[1034,396,57],[940,792,48],[1495,829,68]]
-export function understory(c,atlas,t,weather,only){
+// 10G.9: ground ferns and the four bank sprays (painted undergrowth, rocks) were removed;
+// the last two grass blades sat on painted ferns.
+const blades=[[1600,612,66],[1648,615,83],[1330,540,26]]
+// 10G.9: dapple pools re-sited onto the litter floor, the fern margin and the meadow bank (they sat on the root and rocks)
+const spots=[[500,805,130],[650,850,80],[1085,418,64],[790,868,58],[1495,829,68]]
+// Seasonal sprays (10G.9): the oak sprays follow the same oak cycle as the canopy crowns (engine/environment.mjs
+// oak.bud / gold / bare). Tinted copies of the two spray cells are rebuilt only when the season key changes.
+const seasonal={key:'',atlas:null}
+export function sprayAtlas(atlas,oak){
+  if(!oak)return atlas
+  // A summer baseline of .32 warms the green material toward the golden painted leaves it hangs among.
+  const bud=Math.round(oak.bud*40)/40,gold=Math.round((.32+.68*oak.gold)*40)/40
+  const key=bud+'/'+gold
+  if(seasonal.key!==key||seasonal.src!==atlas){
+    const tile=document.createElement('canvas')
+    tile.width=atlas.width
+    tile.height=atlas.height
+    const g=tile.getContext('2d',{willReadFrequently:true})
+    g.drawImage(atlas,0,0)
+    for(const [cx,cy] of [[627,0],[627,1254]]){
+      const px=g.getImageData(cx,cy,627,627),a=px.data
+      for(let p=0;p<a.length;p+=4){
+        a[p]=Math.min(255,a[p]*(1+.62*gold+.1*bud))
+        a[p+1]=a[p+1]*(1-.1*gold+.08*bud)
+        a[p+2]=a[p+2]*(1-.34*gold)
+      }
+      g.putImageData(px,cx,cy)
+    }
+    seasonal.key=key;seasonal.src=atlas;seasonal.atlas=tile
+  }
+  return seasonal.atlas
+}
+export function understory(c,atlas,t,weather,only,oak){
   if(!only||only==='wind'){
     sprays.forEach(([cell,x,y,s,rest,exposure],i)=>{
       const gust=Math.min(1,weather.gust(x*.48+y*.12))
       const wave=.73*Math.sin(t*(1.6+.5*Math.sin(i))+i*4)+.27*Math.sin(t*3.7+i)
-      const [u,v]=cell===1?[365,37]:cell===2?[315,552]:[165,565]
+      const [u,v]=cell===1?[23,35]:cell===5?[290,393]:[315,552]
       c.save()
       c.translate(x,y)
+      if(cell===1||cell===5)c.globalAlpha*=1-.94*(oak?.bare??0)
       c.rotate(rest+exposure*gust*(.044*wave+(cell===1?-.023:.023)))
       c.scale(s,s)
-      c.drawImage(atlas,cell%2*627,Math.floor(cell/2)*627,627,627,-u,-v,627,627)
+      c.drawImage(cell===1||cell===5?sprayAtlas(atlas,oak):atlas,cell%2*627,Math.floor(cell/2)*627,627,627,-u,-v,627,627)
       c.restore()
     })
     c.save()

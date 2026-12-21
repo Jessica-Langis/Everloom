@@ -1,13 +1,13 @@
 import {woodlandWater,shedding} from './woodwater.mjs'
-import {understory} from './understory.mjs'
+import {understory,sprayAtlas} from './understory.mjs'
 // Native coordinates. Only the transparent specimens rotate about their attachments.
 export const grove={
-  id:'G',version:1,size:[1671,941],base:'hollow.png',atlas:'botany.png',
+  id:'G',version:2,size:[1671,941],base:'hollow.png',atlas:'botany_impasto.png',
   // atlas cell, source pivot within cell, world attachment, scale, maximum radians
   plants:{
-    fern:[0,165,565,231,875,.218,.024],
-    twig:[1,365,37,938,94,.122,.032],
-    seedling:[2,315,552,592,772,.119,.014],
+    // 10G.9: the animated fern was removed (the painting carries the same ferns); twig and seedling are impasto oak materials.
+    twig:[1,23,35,938,94,.19,.032],
+    seedling:[2,315,552,592,772,.125,.014],
     brackets:[3,315,290,1400,395,.061,0]
   },
   stream:'M1148 490L1150 584M1176 488L1182 592M1205 482L1212 595M1228 484L1236 596M1268 490L1272 584',
@@ -25,7 +25,7 @@ export const grove={
 }
 
 export function grovePainter(c,base,atlas,paintWater,grass){
-  const water=woodlandWater(base,paintWater)
+  const water=woodlandWater(base,paintWater,atlas)
   const stream=new Path2D(grove.stream),pool=new Path2D(grove.pool)
   const slots=Object.fromEntries(Object.entries(grove.slots).map(([k,v])=>[k,new Path2D(v)]))
   function animal(name,actors){
@@ -35,14 +35,15 @@ export function grovePainter(c,base,atlas,paintWater,grass){
     actors[name](c)
     c.restore()
   }
-  function plant(name,amount,angle){
+  function plant(name,amount,angle,oak){
     if(!amount)return
     const [cell,u,v,x,y,s,limit]=grove.plants[name]
     c.save()
+    if(name==='twig')c.globalAlpha*=1-.94*(oak?.bare??0)
     c.translate(x,y)
     c.rotate(limit*Math.max(-1,Math.min(1,angle)))
     c.scale(s*amount,s*amount)
-    c.drawImage(atlas,cell%2*627,Math.floor(cell/2)*627,627,627,-u,-v,627,627)
+    c.drawImage(name==='twig'?sprayAtlas(atlas,oak):atlas,cell%2*627,Math.floor(cell/2)*627,627,627,-u,-v,627,627)
     c.restore()
   }
   return ({ferns=0,leaves=0,growth=1,decay=1,light=0,current=0,ripple=0,
@@ -53,9 +54,9 @@ export function grovePainter(c,base,atlas,paintWater,grass){
       const {t,weather,seed,only}=environment
       if(!only)canopy?.(c,scene,base.width,base.height)
       water(c,t,Math.min(1,weather.gust(566)),only)
-      understory(c,atlas,t,weather,only)
+      understory(c,atlas,t,weather,only,scene?.environment?.oak)
       if(!only)grass?.(c,t,base.width,base.height,scene)
-      if(!only||only==='fall')shedding(c,t,seed,scene?.environment)
+      if(!only||only==='fall')shedding(c,t,seed,scene?.environment,atlas)
     }
     if(current){
       c.save()
@@ -83,8 +84,7 @@ export function grovePainter(c,base,atlas,paintWater,grass){
     for(const name of ['nest','owl','squirrel','frog','dragonfly','butterfly'])animal(name,actors)
     if(!hide.includes('brackets'))plant('brackets',decay,0)
     if(!hide.includes('seedling'))plant('seedling',growth,ferns*.5)
-    if(!hide.includes('fern'))plant('fern',1,ferns)
-    if(!hide.includes('twig'))plant('twig',1,leaves)
+    if(!hide.includes('twig'))plant('twig',1,leaves,scene?.environment?.oak)
     if(light){
       c.save()
       c.translate(561+light*14,728)
