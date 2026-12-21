@@ -37,4 +37,17 @@ atlas = Image.open(ROOT / 'art/water/water.png').convert('RGBA')
 for r in w['rows']:
     s = Image.open(P / 'water' / r['strip']); check(s.size == (r['frames'] * 96, 64), f"water row {r['row']} strip is {r['frames']} x 96x64")
     check(np.array_equal(np.asarray(s), np.asarray(atlas.crop((0, r['row'] * 64, r['frames'] * 96, r['row'] * 64 + 64)))), f"water row {r['row']} is the unchanged atlas pixels")
+
+# Session 1 zip
+import zipfile
+Z = P / 'Everloom_Session1_Grove_Spring.zip'
+if Z.exists():
+    zf = zipfile.ZipFile(Z); names = set(zf.namelist()); pre = 'Everloom_Session1/'
+    check(zf.testzip() is None, 'session 1 zip is intact')
+    for d, size, mname in [('01_ancient_grove', (1671, 941), '01_master_current_acrylic_1671x941.png'), ('02_ancient_spring', (1674, 939), '01_master_current_acrylic_1674x939.png'), ('03_pond_approach', (1672, 941), '01_pond_approach_current_1672x941.png')]:
+        for f in ('PROMPT.txt', mname): check(pre + d + '/' + f in names, f'session 1 {d} has {f}')
+        txt = zf.read(pre + d + '/PROMPT.txt').decode(); check(f'{size[0]} x {size[1]}' in txt, f'session 1 {d} prompt states its own exact size')
+        import io; check(Image.open(io.BytesIO(zf.read(pre + d + '/' + mname))).size == size, f'session 1 {d} master is {size}')
+    check(all(pre + f in names for f in ['00_README_START_HERE.md', '04_benchmark/homestead_yard_approved.png', '05_style_references/Oak Bark and Root Study Sheet.png', '03_pond_approach/overlay_pond_water_marks.jpg']), 'session 1 has readme, Homestead benchmark, style sheets, pond overlay')
+    check(zf.read(pre + '01_ancient_grove/01_master_current_acrylic_1671x941.png') == (P / 'grove/01_master_current_acrylic_1671x941.png').read_bytes(), 'session 1 Grove master is the unchanged 10G.7 master')
 print(len(ok), 'checks passed')

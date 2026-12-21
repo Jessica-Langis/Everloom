@@ -1,0 +1,66 @@
+{
+ "scene": "pondApproach",
+ "plate_px": [
+  1672,
+  941
+ ],
+ "space": "u800 = px x 800/1672 (x) and 450/941 (y)",
+ "water_marks_u800_row_x_y_w_h": [
+  [
+   5,
+   600,
+   115,
+   26,
+   32
+  ],
+  [
+   5,
+   652,
+   109,
+   45,
+   49
+  ],
+  [
+   6,
+   625,
+   134,
+   91,
+   9
+  ],
+  [
+   4,
+   374,
+   174,
+   192,
+   12
+  ],
+  [
+   3,
+   551,
+   192,
+   157,
+   14
+  ],
+  [
+   4,
+   401,
+   246,
+   218,
+   10
+  ],
+  [
+   3,
+   507,
+   307,
+   184,
+   13
+  ]
+ ],
+ "use": "engine/underwater.mjs surfacePassage: pondApproach drawn at 800x450, panned up (u*69 units), pond water marks [row,x,y,w,h] u800: [5,600,115,26,32] [5,652,109,45,49] [6,625,134,91,9] [4,374,174,192,12] [3,551,192,157,14] [4,401,246,218,10] [3,507,307,184,13]",
+ "entry_from": "grove (8 s) at dive entry [580,306] u800 of the Grove view; the descent crosses pondApproach (1672x941) before the underwater plate",
+ "protected": [
+  "pool shoreline, waterline and lily positions as in the master",
+  "same pool and palette as the Grove"
+ ],
+ "humans_allowed": false
+}

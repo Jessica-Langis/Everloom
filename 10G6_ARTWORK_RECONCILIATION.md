@@ -73,3 +73,9 @@ The 10G.5 manifest checked against every artwork source in the repository and th
 ## Library status
 
 10G.4B: 252 materials (204 usable, 48 quarantined, unchanged). 10G.6: 44 materials (38 prepared). All `owner_approval` stay `pending`.
+
+## Addendum (after 10G.7): re-upload `1cc3954a-Impasto_Oak_Branches_and_Leaves_Asset_Sheet.zip`
+
+The owner re-uploaded the five woodland sheets. All five PNGs are **byte-identical** (sha256) to the files already in `reference/10G.6/source/` and registered in `reference/10G.6/registry.json` (44 items: 38 prepared, 6 `needs-matte`). Disposition: **duplicate; nothing re-extracted, nothing re-registered, no library file changed.** The six `needs-matte` items stay held back; with the whole-scene repaint strategy they are not needed.
+
+Role now: the five sheets are **artistic references** for the coordinated repaints (leaf shape, bark ridge, moss, light, water handling). They ship in the Session 1 package under `05_style_references/` and are not to be pasted into paintings.

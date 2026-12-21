@@ -133,3 +133,9 @@ KEEP: borders are default off and compatible. No generation.
 | R12 | Works, damage, repair and remnants | 122 | 87 | 4 | 31 | 87 | engine/historical-art.mjs 49, repair sites 13, homestead 9, Homestead / household and works 9 |
 
 Batch ids B10 to B21 are rounds 1 to 12 in order. The grouping in the priority table puts the wildlife rounds (2, 3 = B11, B12), inhabitants and transport (1, 4 to 10), civilization (round 12 = B21) and water/plants (round 11 = B20) where the brief wants them.
+
+## Status update (10G.7 + Session 1)
+
+- **B01 Woodland materials: AVAILABLE** (10G.6 library, 38 prepared items; 5 source sheets re-uploaded and confirmed identical). Under the whole-scene repaint strategy they are style references, not patches.
+- Queue order is now by coordinated repaint session. **Session 1 = Ancient Grove + pond approach + Ancient Spring**, packaged and ready for the owner: `reference/10G.7/Everloom_Session1_Grove_Spring.zip` (built by `reference/10G.7/session1.py`). Status: *package ready; paintings not yet generated or approved*.
+- Next sessions (not yet packaged as zips): Coast, Sunken Sanctuary (3 plates), Tournament, Homestead seasons, animated water. Per-scene folders already exist in `reference/10G.7/`.

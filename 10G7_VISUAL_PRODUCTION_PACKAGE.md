@@ -225,3 +225,7 @@ Only **one** asset in the whole engine is a frame sequence: the water atlas `art
 ## Index of files
 
 `reference/10G.7/`: `package.py`, `scenes.py`, `water_sequences.py`, `document.py` (the generators; they only read existing registries `spec.py`, `registry.json`, `annotated/`, `shared/transitions/`); one folder per scene with masters, overlays, masks, `geometry.json`, `PROMPT.txt`; `water/`; `atmosphere/`; `index.json`.
+
+## Session 1 package (Grove, pond approach, Spring)
+
+`reference/10G.7/Everloom_Session1_Grove_Spring.zip` (48 MB, 37 files; built by `reference/10G.7/session1.py`, folder `reference/10G.7/session1/`). Contains for each of the three paintings its own master, its own `PROMPT.txt`, landmark and animation overlays, protected-landmark and animation-region masks, and `geometry.json`; plus the approved Homestead (`yard.webp`, stand-in for the owner's screenshot, which is not in the repository) and Kingdom benchmarks, the five woodland sheets as style references, and a README with generation order (Grove, pond approach, Spring). The pond approach was previously bundled with the Spring prompt; it now has its own prompt, geometry and a water-mark overlay (marks from `engine/underwater.mjs`). Note: the Spring master carries a decorative border, so its prompt says not to reproduce it. Nothing generated; no production file changed.
