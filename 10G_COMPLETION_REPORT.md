@@ -1,5 +1,9 @@
 # 10G consolidated completion report
 
+## 10G.7 update: coordinated repaint production package (preparation only)
+
+Strategy change from the owner: stop patching materials into plates; produce whole coordinated repaints. [`10G7_VISUAL_PRODUCTION_PACKAGE.md`](10G7_VISUAL_PRODUCTION_PACKAGE.md) and `reference/10G.7/` hold, per scene, the exact shipped master(s), protected-landmark mask, animation/occlusion mask, overlays, transition entry and exit points, seasonal layers, exact output sizes and a concise prompt: Ancient Grove, Ancient Spring (with the pond approach plate), Untamed Coast (summer plus three season plates and the woodland mask), Sunken Sanctuary (three plates), Tournament Grounds, and the Homestead spring, autumn and winter repaints (five surface masks, no snow or frost baked in). Water: the one frame-sequence asset (95 frames, 7 rows of 96x64) is extracted with periods, movement and loop requirements; atmosphere has no frame sequences. Memory: 103 to 157 MB traced to eager residency of the seasonal verges (not the cross-fade) and logged as a performance concern with rules for later destinations. `reference/10G.7/check.py`: 82 checks pass. Nothing generated, nothing in `art/` or `engine/` changed.
+
 ## 10G.6 update: reconciliation and seasonal foreground (this checkpoint)
 
 Status: **partially complete, requires visual review.** Not merged, not deployed, root `index.html` and `sw.js` not rebuilt (review builds were made in scratch space; the shipped bundle is a release step). Not a 100% result: see "Not done".

@@ -1,0 +1,416 @@
+{
+ "scene": "tournament",
+ "title": "Tournament Grounds",
+ "plate_px": [
+  1672,
+  941
+ ],
+ "files": {
+  "01_master_current_acrylic_1672x941.png": {
+   "source": "art/acrylic/tournament.webp",
+   "sha256_of_source": "a9f4da9ff0e5dc84b2d88dc26aadc3cb9335ecd34071e91f66bb1607c0a0b2e9",
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "02_original_protected_1672x941.png": {
+   "source": "art/medieval/Sunlit Medieval Tournament Valley.png",
+   "sha256_of_source": "d351af12287a57bb1be0d1f9cd686e2a2d4cff189d03023e1ad1f09b5b28f526",
+   "size": [
+    1672,
+    941
+   ]
+  }
+ },
+ "registry_views": [
+  {
+   "index": 6,
+   "id": "tournament",
+   "parent": "kingdom",
+   "territory": "kingdom",
+   "art": "tournament",
+   "border": "royalFrame",
+   "anchor": [
+    617,
+    76
+   ],
+   "level": 3,
+   "landmark": "keep",
+   "scale": 2.4,
+   "climate": 2,
+   "dwell": 16,
+   "appeal": 0.5,
+   "schools": 0
+  }
+ ],
+ "landmarks": [
+  {
+   "label": "Keep landmark: tournament anchor [617,76]",
+   "at": [
+    617,
+    76,
+    30
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    156,
+    216,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    174,
+    212,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    187,
+    221,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    240,
+    210,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    514,
+    101,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    526,
+    100,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    548,
+    112,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    584,
+    101,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    603,
+    87,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    616,
+    64,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    624,
+    57,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    637,
+    45,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    652,
+    66,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    667,
+    86,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    679,
+    62,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    693,
+    88,
+    5
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "lit window",
+   "at": [
+    707,
+    110,
+    5
+   ],
+   "space": "u800"
+  }
+ ],
+ "animation_regions": [
+  {
+   "shape": "rect",
+   "label": "cloth tile 1",
+   "box": [
+    572,
+    102,
+    4,
+    24
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "cloth tile 2",
+   "box": [
+    84,
+    257,
+    6,
+    30
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "cloth tile 3",
+   "box": [
+    106,
+    256,
+    5,
+    31
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "cloth tile 4",
+   "box": [
+    127,
+    260,
+    9,
+    9
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "cloth tile 5",
+   "box": [
+    359,
+    252,
+    12,
+    6
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "cloth tile 6",
+   "box": [
+    543,
+    259,
+    10,
+    12
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "cloth tile 7",
+   "box": [
+    579,
+    255,
+    8,
+    11
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "cloth tile 8",
+   "box": [
+    629,
+    266,
+    6,
+    13
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "leaf sample",
+   "at": [
+    427,
+    195,
+    14
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "smoke cover patch",
+   "box": [
+    411,
+    353,
+    42,
+    34
+   ],
+   "space": "u800",
+   "kind": "occlusion",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "hearth 1",
+   "at": [
+    417,
+    389,
+    20
+   ],
+   "space": "native",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "hearth 2",
+   "at": [
+    233,
+    384,
+    20
+   ],
+   "space": "native",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "hearth 3",
+   "at": [
+    376,
+    387,
+    20
+   ],
+   "space": "native",
+   "kind": "animation",
+   "src": "engine/valley-motion.mjs"
+  }
+ ],
+ "masks": {
+  "protected_landmarks": "mask_protected_landmarks_1672x941.png",
+  "animation_regions": "mask_animation_regions_1672x941.png (R water, G actor slots, B other animated or occluding regions)"
+ },
+ "transitions": {
+  "entry_from": "kingdom (keep chain) anchors [502,110] -> [687,83] -> [617,76]; tapestry (3.6 s)",
+  "exit_to": "kingdom, east, overview, tapestry",
+  "keep_chain_u800": [
+   [
+    502,
+    110
+   ],
+   [
+    687,
+    83
+   ],
+   [
+    617,
+    76
+   ]
+  ]
+ },
+ "seasons": {
+  "layers_required": "none requested",
+  "how": "seasons, weather and time of day are code overlays on the Kingdom family of plates; paint a sunlit late-spring/summer day"
+ },
+ "protected": [
+  "castle roofs and keep anchor [617,76] (u800)",
+  "lit windows (valley-motion.mjs)",
+  "grandstand, lists and flag anchors drawn by engine/grandstand.mjs",
+  "heron bank / stream water marks (water.mjs tournament set)",
+  "10G.3E: unresolved contrast concerns near the old bridge in the Kingdom plate; keep the bridge identical to the Kingdom plate"
+ ],
+ "humans_allowed": true,
+ "notes": [
+  "Refinement, not a reimagining: the Kingdom panorama is a benchmark and the Tournament plate must read as the same valley and the same castle.",
+  "Open owner verdict from 10G.3E; the repaint is the proposed answer."
+ ]
+}

@@ -1,0 +1,130 @@
+[
+ {
+  "id": "grove",
+  "title": "Ancient Grove",
+  "files": [
+   "01_master_current_acrylic_1671x941.png",
+   "02_original_protected_1671x941.png",
+   "PROMPT.txt",
+   "geometry.json",
+   "mask_animation_regions_1671x941.png",
+   "mask_protected_landmarks_1671x941.png",
+   "overlay_animation.jpg",
+   "overlay_landmarks.jpg",
+   "ref_grove_route.jpg",
+   "ref_spring_descent.jpg"
+  ],
+  "plate": [
+   1671,
+   941
+  ]
+ },
+ {
+  "id": "ancientSpring",
+  "title": "Ancient Spring (with the pond approach plate)",
+  "files": [
+   "01_master_current_acrylic_1674x939.png",
+   "02_pond_approach_plate_1672x941.png",
+   "03_pre_acrylic_original_1674x939.png",
+   "PROMPT.txt",
+   "geometry.json",
+   "mask_animation_regions_1674x939.png",
+   "mask_protected_landmarks_1674x939.png",
+   "overlay_animation.jpg",
+   "overlay_landmarks.jpg",
+   "ref_spring_descent.jpg"
+  ],
+  "plate": [
+   1674,
+   939
+  ]
+ },
+ {
+  "id": "coast",
+  "title": "Untamed Coast (fold plate and seasonal plates)",
+  "files": [
+   "01_master_summer_fold_1672x941.png",
+   "02_season_spring_1672x941.png",
+   "03_season_autumn_1671x941.png",
+   "04_season_winter_1672x941.png",
+   "PROMPT.txt",
+   "geometry.json",
+   "mask_animation_regions_1672x941.png",
+   "mask_protected_landmarks_1672x941.png",
+   "mask_season_woodland_1672x941.png",
+   "overlay_animation.jpg",
+   "overlay_landmarks.jpg",
+   "ref_cottages.jpg",
+   "ref_fold_chain.jpg",
+   "ref_sanctuary_descent.jpg"
+  ],
+  "plate": [
+   1672,
+   941
+  ]
+ },
+ {
+  "id": "sunkenSanctuary",
+  "title": "Sunken Sanctuary (three plates)",
+  "files": [
+   "01_master_underwater_1674x939.png",
+   "02_shoreline_approach_1672x941.png",
+   "03_surf_approach_1675x939.png",
+   "04_pre_6c_original_1674x939.png",
+   "PROMPT.txt",
+   "geometry.json",
+   "mask_animation_regions_1674x939.png",
+   "mask_protected_landmarks_1674x939.png",
+   "overlay_animation.jpg",
+   "overlay_landmarks.jpg",
+   "ref_sanctuary_descent.jpg"
+  ],
+  "plate": [
+   1674,
+   939
+  ]
+ },
+ {
+  "id": "tournament",
+  "title": "Tournament Grounds",
+  "files": [
+   "01_master_current_acrylic_1672x941.png",
+   "02_original_protected_1672x941.png",
+   "PROMPT.txt",
+   "geometry.json",
+   "mask_animation_regions_1672x941.png",
+   "mask_protected_landmarks_1672x941.png",
+   "overlay_animation.jpg",
+   "overlay_landmarks.jpg",
+   "ref_keep_chain.jpg"
+  ],
+  "plate": [
+   1672,
+   941
+  ]
+ },
+ {
+  "id": "homestead_seasons",
+  "title": "Forgotten Homestead: spring, autumn and winter",
+  "files": [
+   "01_master_summer_yard_1672x941.png",
+   "02_cottage_cutout_protected_994x576.png",
+   "PROMPT.txt",
+   "geometry.json",
+   "mask_animation_regions_1672x941.png",
+   "mask_protected_landmarks_1672x941.png",
+   "mask_season_background_tree_and_hill_1672x941.png",
+   "mask_season_canopy_left_oak_1672x941.png",
+   "mask_season_canopy_right_oak_1672x941.png",
+   "mask_season_garden_beds_and_ivy_1672x941.png",
+   "mask_season_lawn_1672x941.png",
+   "overlay_animation.jpg",
+   "overlay_landmarks.jpg",
+   "ref_cottages.jpg"
+  ],
+  "plate": [
+   1672,
+   941
+  ]
+ }
+]

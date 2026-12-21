@@ -26,3 +26,9 @@ No bug in this list was fixed in 10G.5. "Artwork blocker" items are solved by ge
 | DB-15 | Stabilization-later | Decoded foreground adds about 54 MB of JS heap in the headless build (103 to 157 MB); load time unchanged. Not profiled on a TV. | `reference/10G.4B.1/perf.js` x3 | memory |
 | DB-16 | Artwork blocker (minor) | Owner bark and floor sheets are not transparent (25% haze over a painted backdrop); 6 pieces held back. | `reference/10G.6/registry.json` | matte or regenerate |
 | DB-17 | Stabilization-later | The 10G.4B.1 harness async-survey and snow limits still apply to every 10G.6 comparison. | DB-06 | harness |
+
+## Updated in 10G.7
+
+| ID | Type | Update |
+|---|---|---|
+| DB-15 | **Performance concern (raised)** | Heap 103 MB (10G.4B.1) to 157 MB (10G.6). Cause isolated: residency of the three eagerly decoded seasonal verges (a build that loads them but never draws them is also 157 MB); not the cross-fade canvas. Each full-size RGBA image costs about 18 MB in this metric; the verges are 34 to 38% of their image, the rest transparent padding. The Coast already keeps three full seasonal plates resident. Rules for the remaining destinations are in `10G7_VISUAL_PRODUCTION_PACKAGE.md`; optimization (crop, lazy decode, TV-class measurement) is deferred until the visual overhaul is complete. |

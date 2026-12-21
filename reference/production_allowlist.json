@@ -25,7 +25,9 @@
    "10G6_ARTWORK_RECONCILIATION.md",
    "10G6_ARTWORK_RECONCILIATION.json",
    "10G6_VISUAL_CATALOG.md",
-   "reference/10G.6"
+   "reference/10G.6",
+   "10G7_VISUAL_PRODUCTION_PACKAGE.md",
+   "reference/10G.7"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",

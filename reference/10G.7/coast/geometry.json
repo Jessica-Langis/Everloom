@@ -1,0 +1,482 @@
+{
+ "scene": "coast",
+ "title": "Untamed Coast (fold plate and seasonal plates)",
+ "plate_px": [
+  1672,
+  941
+ ],
+ "files": {
+  "01_master_summer_fold_1672x941.png": {
+   "source": "gallery/fold.png",
+   "sha256_of_source": "60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160",
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "02_season_spring_1672x941.png": {
+   "source": "engine/spring.webp",
+   "sha256_of_source": "37dc19e927f40fbb9cdbb6a2ee304c2afa5e288854acf8b76661b103a49240c8",
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "03_season_autumn_1671x941.png": {
+   "source": "engine/autumn.webp",
+   "sha256_of_source": "4c57c7ecd84397069c67961ff19924ba359ca2d822272786cf1808120674e882",
+   "size": [
+    1671,
+    941
+   ]
+  },
+  "04_season_winter_1672x941.png": {
+   "source": "engine/winter.webp",
+   "sha256_of_source": "2794a42d6c3c0b51f3300ec7c9baabccc5914393852b804ac0f6583b4f545769",
+   "size": [
+    1672,
+    941
+   ]
+  }
+ },
+ "registry_views": [
+  {
+   "index": 0,
+   "id": "tapestry",
+   "territory": "coast",
+   "art": "panorama",
+   "border": "hem",
+   "offset": 0,
+   "anchor": [
+    450,
+    283
+   ],
+   "zoom": 1.28,
+   "level": 1,
+   "landmark": "fold",
+   "scale": 1,
+   "dwell": 21,
+   "appeal": 0.54,
+   "schools": 0
+  },
+  {
+   "index": 1,
+   "id": "coast",
+   "parent": "tapestry",
+   "territory": "coast",
+   "art": "fold",
+   "border": "garland",
+   "anchor": [
+    575,
+    237
+   ],
+   "zoom": 1.88,
+   "level": 2,
+   "landmark": "fold",
+   "scale": 1.28,
+   "dwell": 16,
+   "appeal": 0.53,
+   "schools": 0
+  }
+ ],
+ "landmarks": [
+  {
+   "label": "Fold cottage chimney (coast native [1201,458])",
+   "at": [
+    1201,
+    458,
+    60
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Mill windows",
+   "at": [
+    405,
+    411,
+    26
+   ],
+   "space": "native"
+  },
+  {
+   "label": "Grove ridge: coast survey point [551,98] u800",
+   "at": [
+    551,
+    98,
+    20
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "Coast camera anchor [575,237]",
+   "at": [
+    575,
+    237,
+    20
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "Dive entry point to Sunken Sanctuary [167,246] (Coast-view coordinates)",
+   "at": [
+    167,
+    246,
+    24
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "Cottage roof cut a",
+   "space": "native"
+  }
+ ],
+ "animation_regions": [
+  {
+   "shape": "poly",
+   "label": "seasonal blend mask 1",
+   "path": "M390 92 Q450 44 516 18 L583 -20 H820 V91 L604 116 L489 162 L415 145 Z",
+   "space": "u800",
+   "kind": "seasonal",
+   "src": "engine/woodland.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "seasonal blend mask 2",
+   "path": "M247 184 L332 107 L410 119 L522 213 L516 236 L446 255 L369 280 L254 273 Z",
+   "space": "u800",
+   "kind": "seasonal",
+   "src": "engine/woodland.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "seasonal blend mask 3",
+   "path": "M557 195 L611 163 L702 134 L821 184 V261 L641 277 L602 240 L601 210 L554 209 Z",
+   "space": "u800",
+   "kind": "seasonal",
+   "src": "engine/woodland.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "seasonal blend mask 4",
+   "path": "M-20 411 L288 349 L461 334 L639 313 L820 271 V470 H-20 Z",
+   "space": "u800",
+   "kind": "seasonal",
+   "src": "engine/woodland.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "mill wheel clip",
+   "path": "M430 390 H485 V460 L430 450Z",
+   "space": "native",
+   "kind": "animation",
+   "src": "engine/coast-motion.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "paddles",
+   "path": "M424 447 Q422 414 447 405 Q432 422 437 453Z",
+   "space": "native",
+   "kind": "animation",
+   "src": "engine/coast-motion.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "bird / mirror holes",
+   "path": "M72 728 Q78 704 92 695 L100 693 Q102 690 98 682 Q97 670 109 674 L122 682 L106 682 Q111 696 103 705 L96 718 L95 733 H92 L92 720 H91 L89 732 H86 L88 720Z",
+   "space": "native",
+   "kind": "occlusion",
+   "src": "engine/coast-motion.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "woodland-water patch (headland)",
+   "path": "M-40 -40 H970 L862 88 L699 97 L536 120 L310 147 L-40 176Z",
+   "space": "native",
+   "kind": "animation",
+   "src": "engine/coast-motion.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "roots (chickadee ground)",
+   "path": "M82 299L133 293L126 313L87 318Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/small-visits.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    208,
+    166,
+    23
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    222,
+    128,
+    23
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    253,
+    109,
+    30
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    283,
+    104,
+    25
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    310,
+    92,
+    27
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    335,
+    121,
+    27
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    352,
+    151,
+    19
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    289,
+    140,
+    28
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    253,
+    162,
+    22
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    299,
+    170,
+    23
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    464,
+    161,
+    20
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    488,
+    147,
+    26
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    530,
+    154,
+    24
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    562,
+    168,
+    18
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    479,
+    181,
+    16
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    391,
+    87,
+    15
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    149,
+    147,
+    14
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    192,
+    209,
+    10
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  },
+  {
+   "shape": "circle",
+   "label": "moving crown",
+   "at": [
+    547,
+    117,
+    12
+   ],
+   "space": "u800",
+   "kind": "canopy",
+   "src": "engine/canopy.mjs"
+  }
+ ],
+ "masks": {
+  "protected_landmarks": "mask_protected_landmarks_1672x941.png",
+  "animation_regions": "mask_animation_regions_1672x941.png (R water, G actor slots, B other animated or occluding regions)"
+ },
+ "transitions": {
+  "entry_from": "tapestry (4.8 s) via the Fold chain anchors [450,283] -> [575,237]; homestead (4.8 s)",
+  "exit_to": "homestead via the chain to [570,54]; grove (10 s) ridge [551,98]; sunkenSanctuary (7.4 s) dive entry [167,246] u800 = [350,514] native, crossing shorelineApproach then surfApproach",
+  "fold_chain_u800": [
+   [
+    450,
+    283
+   ],
+   [
+    575,
+    237
+   ],
+   [
+    570,
+    54
+   ]
+  ],
+  "grove_ridge_native_u800": [
+   551,
+   98
+  ],
+  "sanctuary_dive_u800": [
+   167,
+   246
+  ]
+ },
+ "seasons": {
+  "layers_required": "spring, autumn, winter plates (same size, same composition as the summer master)",
+  "how": "woodland.mjs blends season plates ONLY inside mask_season_woodland (4 polygons, 10 px feather, minus the 51x21 clear rect at [598,135] u800); everything else is the summer master. Generate each season as a full plate for fidelity; only the woodland mask region is used. Winter = bare dormant branches, NO snow (snow is a code overlay)",
+  "memory": "each season plate is a full 1672x941 image resident in memory today; see 10G7 memory note: deliver seasonal repaints so they can be cropped to the mask bounding box"
+ },
+ "protected": [
+  "Layer 2 Homestead cottage cut-out box [770,444,1452,808] (hsCoast) and wear cells",
+  "mill with wheel (clip M430 390 H485 V460 L430 450Z) and bridge, roofCuts (engine/homestead-art.mjs)",
+  "river runs and estuary water marks (engine/coast-motion.mjs, water.mjs)",
+  "canopy crown sites (19) on foliage",
+  "standing-stone ridge anchor [551,98]"
+ ],
+ "humans_allowed": true,
+ "notes": [
+  "The cottage in this plate is the Layer 2 benchmark: keep it pixel-exact (composite the original back inside the cottage box after generation).",
+  "autumn.webp is 1671x941 today (one pixel narrow); the replacement must be 1672x941."
+ ]
+}
