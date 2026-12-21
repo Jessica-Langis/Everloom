@@ -1,4 +1,5 @@
 import {mistBrush} from './canopy.mjs'
+import {cloudCells} from '../art/atmosphere/clouds.mjs'
 import {skyHash} from './night.mjs'
 import {clothInterior} from './tapestry.mjs'
 import {waterPatches} from './water.mjs'
@@ -326,6 +327,12 @@ function vaporTile(image,x,y,w,h){
   g.putImageData(pixels,0,0)
   return tile
 }
+// 10G.4D. Prepared impasto cloud sprites (art/atmosphere/clouds.webp) replace the vapor tiles cut
+// from the western sky strip. Drift, fade, weather darkening and sky clipping are unchanged.
+// Set `impastoClouds.active=false` (or leave the atlas unregistered) to return to the original tiles.
+export const impastoClouds={active:true}
+let cloudAtlas=null
+export function useCloudAtlas(image){cloudAtlas=image}
 export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   const map=valleyLight[place]??nightSurveys[v]
   if(!map?.sky)return
@@ -347,11 +354,17 @@ export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
     const y=(wide&&i>=7?-34-((i*43)%108):map.horizon*(far?.66:.13+.09*(i%5)))-h*.5+4*Math.sin(t*.09+i)
     const fade=Math.min(1,u*9,(1-u)*9)*(.78+.22*Math.sin(t*.13+3*i))
     c.globalAlpha=fade*((far?.39:.69)+storm*.12)
-    c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
+    let dy=y,dh=h
+    if(cloudAtlas&&impastoClouds.active){
+      const set=far?cloudCells.far:cloudCells.near,[sx,sy,sw,sh]=set[(i+Math.floor(cycle)*3)%set.length]
+      dh=w*sh/sw
+      dy=y+h*.5-dh*.5
+      c.drawImage(cloudAtlas,sx,sy,sw,sh,x,dy,w,dh)
+    }else c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
     if(storm>.01){
       c.globalAlpha=storm*fade*.68
       c.globalCompositeOperation='multiply'
-      c.drawImage(mistBrush(i%4),x,y+h*.25,w,h)
+      c.drawImage(mistBrush(i%4),x,dy+dh*.25,w,dh)
       c.globalCompositeOperation='source-over'
     }
   }

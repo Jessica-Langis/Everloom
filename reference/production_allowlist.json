@@ -7,13 +7,19 @@
    "engine/build.py",
    "engine/homestead-art.mjs",
    "engine/renderer.mjs",
-   "art/homestead/acrylic/verge.webp"
+   "art/homestead/acrylic/verge.webp",
+   "engine/homestead-art.test.mjs"
   ],
   "owner-records": [
    "DECISIONS.md",
    "10G4A_FOLLOWUP_DECISION_PACKAGE.md",
    "10G4A_WHOLE_TAPESTRY_AUDIT.md",
    "10G4B_MATERIAL_LIBRARY.md"
+  ],
+  "10G.4D": [
+   "engine/moonlight.mjs",
+   "art/atmosphere/clouds.webp",
+   "art/atmosphere/clouds.mjs"
   ]
  }
 }

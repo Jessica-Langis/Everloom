@@ -6,7 +6,7 @@ import {smallVisitorPainter} from './small-visits.mjs'
 import {aquaticPainter,surfacePassage} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
-import {paintNight,driftingClouds} from './moonlight.mjs'
+import {paintNight,driftingClouds,useCloudAtlas} from './moonlight.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
 import {homesteadArt,homesteadRefinement,paintCottage} from './homestead-art.mjs'
 import {groundPainter} from './ground.mjs'
@@ -54,6 +54,7 @@ export async function loadPaintings() {
 }
 
 export function renderer(canvas,art) {
+  useCloudAtlas(art.clouds)
   const ctx=canvas.getContext('2d',{alpha:false})
   const details=smallVisitorPainter(art)
   const paintWater=waterPainter(art.water)
