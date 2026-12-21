@@ -60,16 +60,13 @@ def R(label, x, y, w, h, space='u800', kind='region', src='', needle=''):
 def C(label, x, y, r, space='u800', kind='point', src='', needle=''):
     return dict(shape='circle', label=label, at=[x, y, r], space=space, kind=kind, src=src, needle=needle)
 
-PANO_WIN = [[1028,117],[1044,106],[1053,96],[1065,119],[1079,122],[847,199],[865,201],[891,198],
-            [917,193],[883,250],[905,254],[1004,194],[1061,199]]
-KING_WIN = [[92,214],[127,214],[147,219],[158,182],[186,211],[214,216],[579,114],[591,92],[609,95],
-            [633,107],[652,74],[663,58],[674,54],[690,92],[728,102],[710,211],[710,237]]
-TOUR_WIN = [[156,216],[174,212],[187,221],[240,210],[514,101],[526,100],[548,112],[584,101],
-            [603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]]
+PANO_WIN = [[1028,117],[1044,106],[1053,96],[1065,119],[1079,122],[847,199],[865,201],[891,198],[917,193],[883,250],[905,254],[1004,194],[1061,199]]
+KING_WIN = [[92,214],[127,214],[147,219],[158,182],[186,211],[214,216],[579,114],[591,92],[609,95],[633,107],[652,74],[663,58],[674,54],[690,92],[728,102],[710.5,208],[710.5,189]]
+TOUR_WIN = [[151.5,215],[168.5,206],[184.5,208],[240,210],[514,101],[526,100],[548,112],[584,101],[603,87],[616,64],[624,57],[637,45],[652,66],[667,86],[679,62],[693,88],[707,110]]
 VM = 'engine/valley-motion.mjs'
 
 def wins(pts, space, plate):
-    return [C('lit window', x, y, 5, space, 'window', VM, '[' + str(x) + ',' + str(y) + ']') for x, y in pts]
+    return [C('lit window', x, y, 5, space, 'window', VM, '[' + str(x) + ',' + str(y) + ',') for x, y in pts]
 
 # Crown (moving leaf) sites, engine/canopy.mjs crownSites, 800x450 survey units.
 # Grove crowns (10G.8/10G.9) are canopy.mjs survey units (native / 2.785); 19 + 12 crowns, the two shrubs are excluded.
@@ -138,7 +135,7 @@ DEST['tapestry'] = dict(
  classification='Approved - preserve', cls_note='Updated panorama (10G.3E) is a named benchmark candidate. Owner confirmation of which plate the "updated kingdom panorama" means is open (Q1).',
  humans=True, settlement='village (shared realm era)')
 DEST['east'] = dict(
- label='Eastern Tapestry (east window)', plate='panorama', camera='panorama offset 550, span 800, anchor [502,110]',
+ label='Eastern Tapestry (east window)', plate='panorama', camera='panorama offset 550, span 800, anchor [504,94]',
  layers=PANO_LAYERS, shared_plate_with=['tapestry', 'overview'],
  classification='Approved - preserve', cls_note='Same plate as tapestry.', humans=True, settlement='village (shared realm era)')
 DEST['overview'] = dict(
@@ -304,7 +301,7 @@ LM['panorama'] = [
  P('Fold mill roof cut', 'M367 360L380 348 385 349 381 358 375 362 367 362Z', 'native', 'landmark', 'engine/homestead-art.mjs', "['mill',-10,0,"),
  P('Fold cottage roof cuts', 'M703 481L709 480 702 498 692 501Z M663 507L666 502 670 502 667 507Z', 'native', 'landmark', 'engine/homestead-art.mjs', "['cottage',25,-3,"),
  C('Grove ridge: tapestry survey point', 584, 104, 22, 'pano', 'landmark', 'engine/navigation.mjs', 'tapestry:[584,104,2.08]'),
- C('Keep: east window anchor (550+502,110)', 1052, 110, 26, 'pano', 'landmark', 'engine/destinations.mjs', "anchor:[502,110]"),
+ C('Keep: east window anchor (550+504,94)', 1054, 94, 26, 'pano', 'landmark', 'engine/destinations.mjs', "anchor:[504,94]"),
  C('Fold anchor: tapestry window [450,283]', 450, 283, 18, 'pano', 'landmark', 'engine/destinations.mjs', 'anchor:[450,283]'),
  C('Standing stones (visual, not registered in code)', 677, 143, 14, 'pano', 'landmark-visual'),
 ] + wins(PANO_WIN, 'pano', 'panorama') + [
@@ -321,7 +318,7 @@ AN['panorama'] = pano_water() + [
 
 LM['kingdom'] = [
  R('Visible window in production (crop [64,18,672])', 64, 18, 672, 378, 'u800', 'viewport', 'engine/destinations.mjs', 'crop:[64,18,672]'),
- C('Keep (east->kingdom anchor [687,83])', 687, 83, 30, 'u800', 'landmark', 'engine/destinations.mjs', 'anchor:[687,83]'),
+ C('Keep (east->kingdom anchor [705,55])', 705, 55, 30, 'u800', 'landmark', 'engine/destinations.mjs', 'anchor:[705,55]'),
  P('Mill wheel', 'M1410 598L1419 540L1434 540Q1427 525 1444 524Q1459 513 1461 539L1467 541L1470 590L1484 590L1490 565L1508 563V603H1410Z', 'native', 'landmark', VM, 'M1410 598L1419 540'),
  R('Village air patch (villageAir 278x82)', 214, 316, 278, 82, 'native', 'repair', 'engine/kingdom.mjs', 'c.drawImage(art.villageAir,214,316)'),
  R('Wader bank patch (waderBank 88x94)', 1386, 698, 88, 94, 'native', 'repair', 'engine/kingdom.mjs', 'c.drawImage(art.waderBank,1386,698)'),
@@ -334,12 +331,12 @@ AN['kingdom'] = [
  R('smoke cover patch b', 208, 377, 29, 18, 'u800', 'occlusion', VM, '[208,377,29,18'),
 ] + [C('hearth ' + str(i + 1), x, y, 20, 'native', 'animation', VM, '[' + str(x) + ',' + str(y) + ',') for i, (x, y) in enumerate([(194,388),(213,395),(1563,314)])]
 
-LM['tournament'] = [C('Keep landmark: tournament anchor [617,76]', 617, 76, 30, 'u800', 'landmark', 'engine/destinations.mjs', 'anchor:[617,76]')] + wins(TOUR_WIN, 'u800', 'tournament')
+LM['tournament'] = [C('Keep landmark: tournament anchor [642,48]', 642, 48, 30, 'u800', 'landmark', 'engine/destinations.mjs', 'anchor:[642,48]')] + wins(TOUR_WIN, 'u800', 'tournament')
 AN['tournament'] = [R('cloth tile ' + str(i + 1), x, y, w, h, 'u800', 'animation', VM, '[' + str(x) + ',' + str(y) + ',' + str(w) + ',' + str(h) + ']')
                     for i, (x, y, w, h) in enumerate([[572,102,4,24],[84,257,6,30],[106,256,5,31],[127,260,9,9],[359,252,12,6],[543,259,10,12],[579,255,8,11],[629,266,6,13]])] + [
  C('leaf sample', 427, 195, 14, 'u800', 'canopy', VM, '[427,195,21,12]'),
  R('smoke cover patch', 411, 353, 42, 34, 'u800', 'occlusion', VM, 'tournament:['),
-] + [C('hearth ' + str(i + 1), x, y, 20, 'native', 'animation', VM, '[' + str(x) + ',' + str(y) + ',') for i, (x, y) in enumerate([(417,389),(233,384),(376,387)])]
+] + [C('hearth ' + str(i + 1), x, y, 20, 'native', 'animation', VM, '[' + str(x) + ',' + str(y) + ',') for i, (x, y) in enumerate([(417,389),(233,384),(305,408)])]
 
 LM['hollow'] = [
  # 10G.8/10G.9: re-registered to the owner-approved Grove repaint (art/acrylic/hollow.webp). Geometry record: 10G8_GROVE_INTEGRATION.md.
@@ -421,7 +418,7 @@ LM['fold'] = [
  C('Mill windows', 405, 411, 26, 'native', 'landmark', 'engine/hearth.mjs', 'mill:{windows:[[393.5,410'),
  C('Grove ridge: coast survey point [551,98] u800', 551, 98, 20, 'u800', 'landmark', 'engine/navigation.mjs', 'coast:[551,98,1.87]'),
  C('Coast camera anchor [575,237]', 575, 237, 20, 'u800', 'landmark', 'engine/destinations.mjs', 'anchor:[575,237]'),
- C('Dive entry point to Sunken Sanctuary [167,246] (Coast-view coordinates)', 167, 246, 24, 'u800', 'transition', 'engine/sanctuary.mjs', 'entry:[167,246]'),
+ C('Dive entry point to Sunken Sanctuary [97,120] (Coast-view coordinates, magnified 4.15x)', 97, 120, 24, 'u800', 'transition', 'engine/sanctuary.mjs', 'entry:[97,120,4.15]'),
  P('Cottage roof cut a', 'M1090 597L1123 543 1144 540 1151 554 1120 592Z', 'native', 'landmark', 'engine/homestead-art.mjs', "['cottage',44,16,"),
 ]
 AN['fold'] = [P('seasonal blend mask ' + str(i + 1), p, 'u800', 'seasonal', 'engine/woodland.mjs', p[:12]) for i, p in enumerate(WOODLAND_MASK)] + [

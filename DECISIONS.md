@@ -416,6 +416,7 @@ The owner approved the supplied Ancient Grove acrylic repaint as the replacement
 
 ## 10G.9 • Grove visual integration and Session 2–6 packages (engineering decisions, not owner selections)
 Delegated engineering choices: Grove botany rebuilt from existing approved impasto sprites (no new generation, no new rendering framework); vegetation the painting already shows (fern, bank and ground sprays) removed; flat leaf silhouettes replaced by textured oak-leaf sprites; mist, light shafts, crown survey (31 crowns, 2 shrubs), ground ecology and the light pool re-sited to the 10G.8 painting; seasonal tint applied to sprays only. Sessions 2–6 and a pond-approach revision package are produced from the existing tooling. No production plate was replaced: the Ancient Spring mock and the generated pond candidate remain candidates, and the composition gate `reference/10G.9/candidate_check.py` must pass before any candidate is considered. Open owner questions: Spring cascade geometry (keep or follow the new mock), whether the painted fish school on the pond plate stays. Owner acceptance of the integrated Grove and of any package is not recorded. Record: `10G9_GROVE_VISUAL_AND_PACKAGES.md`.
+
 ## 10F.5C • Engineering decisions (proposals pending owner acceptance)
 1. The Whole Tapestry remains geographic master. No IDs were merged or renamed; Valley crossing/mill and the spire keep their records.
 2. Keep registration is a camera correction only (anchors and a steeper blend in `composeTrip` when the source landmark is the keep). No roof, tower or gate was redrawn.

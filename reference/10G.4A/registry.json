@@ -78,8 +78,8 @@
    "border": "hem",
    "offset": 550,
    "anchor": [
-    502,
-    110
+    504,
+    94
    ],
    "level": 1,
    "landmark": "keep",
@@ -102,8 +102,8 @@
     672
    ],
    "anchor": [
-    687,
-    83
+    705,
+    55
    ],
    "level": 2,
    "landmark": "keep",
@@ -121,8 +121,8 @@
    "art": "tournament",
    "border": "royalFrame",
    "anchor": [
-    617,
-    76
+    642,
+    48
    ],
    "level": 3,
    "landmark": "keep",
@@ -877,8 +877,9 @@
    "appeal": 0.37,
    "water": {
     "entry": [
-     167,
-     246
+     97,
+     120,
+     4.15
     ],
     "surface": 28,
     "marine": true,
@@ -3243,8 +3244,8 @@
     2
    ],
    [
-    376,
-    387,
+    305,
+    408,
     26,
     3
    ]
