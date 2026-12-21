@@ -323,6 +323,7 @@ Added by 10G.0. Nothing is dropped; items move into the revised roadmap.
 | Raid animations, mass departures, unsupported collapse art (deferred in 9) | 10F.3/10F.4, 11A/11B |
 | Night and rain frames, performance, TV and endurance reruns | 10F.8 |
 | Underwater immersion | 10F.6 |
+| Seasonal artwork (inventory only, production deferred to the acrylic direction) | 10F.6, [10F6_SEASONAL_ART.md](10F6_SEASONAL_ART.md) |
 | New: season length, offline rule, hazard floor, display settings | owner decisions Q1–Q6 |
 
 ## After 10G.1
@@ -359,3 +360,10 @@ Done pending owner acceptance: see [HANDOFF.md](HANDOFF.md#10f5b--the-living-hom
 * P1 open — reconcile Kingdom skyline, village steeple, crossings and mill geography with the approved master. Keep eastern composition fixed.
 * P2 adjusted — Fold approach anchors and village stream framing label. P2 open — soften temporary masonry work marks and finish the small remaining Western tile shadow.
 * P3 deferred — finer distant component wear. No civilization expansion.
+
+## 10G.0 localized visual observations (owner, 2026-12-20)
+
+Recorded for a later visual-correction assignment. Not investigated, not scheduled and not fixed.
+
+* **VIS-003** Castle waterwheel: the songbird near the wheel is undersized relative to its surroundings. Check its scale against the other birds and the depth of the spot it occupies (Kingdom and Tournament).
+* **VIS-004** Homestead hammering animation: the workbench and the body should be stationary, with motion isolated mainly to the hammering arm. Owner observation; the current motion was not measured here.

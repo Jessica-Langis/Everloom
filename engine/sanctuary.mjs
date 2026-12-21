@@ -35,7 +35,9 @@ export function sunkenSanctuary(){
     id:'sunkenSanctuary',label:'Sunken Sanctuary',art:'sunkenSanctuary',parent:'coast',
     territory:'coast',level:4,climate:1,scale:3.1,anchor:[355,160],border:'reefTrim',
     dwell:39,appeal:.37,activity:waterInterest(schools),
-    water:{entry:[167,246],surface:28,marine:true,schools,
+    // Open water in front of the outer cliffs, clear of the Fold mill race.
+    // Magnification brings this off-centre patch under the channel at entry.
+    water:{entry:[97,120,4.15],surface:28,marine:true,schools,
       plants:[['kelpTip',450,209,76,103,7],['kelpLeaf',201,103,78,66,5],
         ['reefGrass',592,389,80,77,6],['reefFan',212,397,90,65,2],
         ['anemone',698,328,57,47,3],['archAlgae',535,240,32,36,2]],

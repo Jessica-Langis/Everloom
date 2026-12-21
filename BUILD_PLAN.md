@@ -50,3 +50,19 @@ Registered cottage cut-outs in four views, per-component wear layers bound to `f
 ## 10F.5B.1 · Visual immersion and spatial continuity
 
 Localized rendering corrections implemented on the 10F.5B base. [Visual checks](reference/10F.5B.1/) await owner review. The master remains geographic authority. Kingdom reconciliation needs a separate art study. This assignment stops here.
+
+## 10F.5C · One Continuous World (engineering corrections complete; owner visual acceptance pending)
+
+Landmark registry and annotated atlas ([LANDMARKS.md](LANDMARKS.md)), runtime corrections (keep registration during East→Kingdom→Tournament, window/lamp/hearth/smoke ownership by structural ID, Sanctuary dive aimed offshore, Valley crossing and mill contacts) and 52 matched before/after frames ([reference/10F.5C/frames](reference/10F.5C/frames/)). No artwork was regenerated. Remaining silhouette conflicts need the art in [MISSING_ART.md](MISSING_ART.md). Stops here; not merged or deployed.
+
+## 10G.0 · Unified World Architecture Audit (documentation only)
+
+See [10G0_UNIFIED_WORLD_AUDIT.md](10G0_UNIFIED_WORLD_AUDIT.md). Findings and proposed assignments 10G.A–H await owner decision; nothing implemented.
+
+## 10G.0 · Seasonal decisions folded into 10G.A–H (documentation only)
+
+The owner accepted the [seasonal investigation](10G0_SEASONAL_CONSISTENCY.md): R1, R2, R3, R4 and R7 are approved, R5 is approved as geographic environmental ownership and R6 is deferred. They are scheduled inside the existing roadmap, [section 6](10G0_UNIFIED_WORLD_AUDIT.md#6-implementation-roadmap-10ga-h-revised-after-owner-acceptance-of-the-seasonal-audit): R7 in 10G.G, R4 in 10G.B, R3, R1 and R2 in 10G.A, R5 as step E.1 of 10G.E. Order: G, B, A, E.1, then C, D, E.2, F; H in parallel. Nothing is implemented.
+
+## 10F.6 · Artistic development track
+
+Textured acrylic and selective impasto direction (owner approval pending) and seasonal artwork. [Seasonal artwork inventory and layer specification](10F6_SEASONAL_ART.md): documentation only, no production art before approval of the direction and a representative technique sample. The earlier backlog entry for underwater immersion remains under 10F.6.

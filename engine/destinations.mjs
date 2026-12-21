@@ -47,11 +47,13 @@ export const views=[
     evidence:s=>Number(s.growth)+Number(s.roof)},
   {id:'grove',parent:'coast',territory:'coast',art:'hollow',border:'groveFrame',level:3,landmark:'grove',scale:2.41,
     dwell:22,appeal:.51,activity:groveInterest},
-  {id:'east',territory:'kingdom',art:'panorama',border:'hem',offset:550,anchor:[502,110],level:1,landmark:'keep',scale:1,
+  // Upper keep faces after each viewport crop. Inside edges retain full
+  // frame coverage for both consecutive and direct approaches.
+  {id:'east',territory:'kingdom',art:'panorama',border:'hem',offset:550,anchor:[504,94],level:1,landmark:'keep',scale:1,
     climate:0,dwell:21,appeal:.51,activity:(s,lead=2.4)=>.13*s.wind+.1*s.damp+panoramaInterest(s.seed,s.seconds+lead,550,1350)},
-  {id:'kingdom',parent:'east',territory:'kingdom',art:'kingdom',border:'royalFrame',crop:[64,18,672],anchor:[687,83],level:2,landmark:'keep',scale:1.4,
+  {id:'kingdom',parent:'east',territory:'kingdom',art:'kingdom',border:'royalFrame',crop:[64,18,672],anchor:[705,55],level:2,landmark:'keep',scale:1.4,
     climate:1,dwell:19,appeal:.52,activity:(s,lead=0)=>horseInterest(s,lead)+railInterest(s,lead)+.12*s.wind+.11*s.damp+.1*(s.sky?.amber??0)+(poolLife.dragonfly.sample((s.seed^781)>>>0,s.seconds+lead)?.dip?.14:0)},
-  {id:'tournament',parent:'kingdom',territory:'kingdom',art:'tournament',border:'royalFrame',anchor:[617,76],level:3,landmark:'keep',scale:2.4,
+  {id:'tournament',parent:'kingdom',territory:'kingdom',art:'tournament',border:'royalFrame',anchor:[642,48],level:3,landmark:'keep',scale:2.4,
     climate:2,dwell:16,appeal:.5,activity:(s,lead)=>horseInterest(s,lead)+railInterest(s,lead)+.14*s.wind+.1*(1-s.rain)+.09*(s.sky?.moon??0)},
   {id:'overview',level:1,art:'panorama',border:'hem',offset:0,span:1350,climate:0,
     scale:800/1350,dwell:20,appeal:.43,activity:(s,lead=2.4)=>.17*(s.sky?.amber??0)+.07*s.wind+.8*panoramaInterest(s.seed,s.seconds+lead)},
