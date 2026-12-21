@@ -85,3 +85,10 @@ Approval for the plan was given; integration and validation were executed on `cl
 | `claude/confident-tesla-o1jnpb` | **Retained**: active acrylic development branch and release candidate | keep until the artwork overhaul is complete |
 
 Resolved from the audit: the unexplained third engine-test failure is `engine/persistence.test.mjs` "startup costs stay small..." (timing-sensitive, also failing at `23c25e5`). Integration changes beyond the plan: 10F.5C annotations in the 4A spec were updated to the corrected anchors, lit-window records, tournament hearth and dive entry; the allowlist gained stage `10G.10` and owner-records for the merged documents.
+
+---
+# Closure of 10G.10 (publication)
+
+**Published and accepted.** `main` = `7af6ec673f59831381032997fc49fb6449b06de2` (fast-forward, no force). GitHub Pages deployment for that commit reported `success`; the live `index.html` and `sw.js` are byte-identical to the validated bundle (SHA-256 `03d0d6107c7ba05b6b09c79a975e691d22a6f38b1d8f5249ea3dbb1293cb1c0c`); the updated Ancient Grove, scene navigation, offline startup and world-seed persistence were confirmed on the live site. Owner acceptance of the published release: recorded in the owner message accepting 10G.10. The extended `intelligence` and `settlements` runs produced no result; both remain **unresolved timeouts** (not passes).
+
+**Archival: pending (deferred repository maintenance).** Remote tag pushes return HTTP 403 from this session's proxy, so no release or archive tag exists on the remote and **no branch was deleted**. Local-only tags `release/previous-stable-99ea38b`, `release/pre-consolidation-886f029` and `release/10g-consolidation` exist in the session container and will be lost with it. All three target commits remain on origin as ordinary history. To finish, run the "tag" and "archive, then delete" steps of `reference/10G.10/CODEX_HANDOFF.md` from an environment that can push tags; verify each remote tag before deleting its branch, and skip any branch whose tip has changed since the audit. Retain `main`, `claude/confident-tesla-o1jnpb`, `claude/checkpoint-policy`. Until then all 20 non-main branches stay as they are.
