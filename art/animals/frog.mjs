@@ -8,8 +8,8 @@ const flight=.56
 export function frogLaunch({start,end,reverse}){return (end-start)*(reverse?.43:.48)}
 export function frogPose({elapsed:t,start,end,offset,reverse,dip}){
   const duration=end-start,dir=reverse?-1:1
-  const bank=864+10*offset,ground=695+(bank-864)*.32
-  const entry=984+27*offset,line=660-12*offset
+  const bank=864+10*offset,ground=714+(bank-864)*.3
+  const entry=984+27*offset,line=679-12*offset
   const launch=frogLaunch({start,end,reverse})
   const air=t-launch
   const contact=reverse?air:air-flight

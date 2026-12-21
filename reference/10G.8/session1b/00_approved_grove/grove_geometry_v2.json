@@ -1,0 +1,426 @@
+{
+ "scene": "grove",
+ "plate": "art/acrylic/hollow.webp",
+ "plate_px": [
+  1671,
+  941
+ ],
+ "source": "owner-approved candidate (reference/10G.8/archive/hollow_acrylic_v2_owner_candidate_1672x941.webp), right-hand column cropped; no filter, no resampling",
+ "pool": "M665 600L870 594L1100 604L1310 606L1470 612L1560 632L1671 652V740L1560 754L1490 766L1380 760L1290 764L1200 772L1130 748L1100 738L1030 738L1000 752L950 745L920 727L800 703L670 683Z",
+ "waterfall": {
+  "upstream_lip_y": [
+   462,
+   472
+  ],
+  "curtains_x": [
+   [
+    1142,
+    1150
+   ],
+   [
+    1160,
+    1200
+   ],
+   [
+    1200,
+    1245
+   ],
+   [
+    1255,
+    1285
+   ],
+   [
+    1290,
+    1300
+   ]
+  ],
+  "lip_y": [
+   478,
+   490
+  ],
+  "foot_y": [
+   585,
+   605
+  ],
+  "overall_x": [
+   1100,
+   1310
+  ]
+ },
+ "fall_streaks": "M1148 490L1150 584M1176 488L1182 592M1205 482L1212 595M1228 484L1236 596M1268 490L1272 584",
+ "slots": {
+  "deer": "M870 368H1120L1105 425L1080 442L1040 446L990 446L930 446L880 436Z",
+  "nest": "M402 188L440 184Q462 206 446 230L412 234L400 212Z",
+  "squirrel": "M470 20H900V130L470 170ZM370 520H770L850 740L370 700Z",
+  "owl": "M520 100H1671V700H640L585 650L540 590L515 500L505 400L510 300L525 200Z",
+  "frog": "M790 600H1210V740L960 748L930 752L790 735Z",
+  "butterfly": "M420 600H800V860H420Z",
+  "dragonfly": "M650 500H1671V760H960L900 730L800 705L650 690Z"
+ },
+ "plants": {
+  "brackets": [
+   1400,
+   395
+  ],
+  "fern": [
+   231,
+   875
+  ],
+  "twig": [
+   938,
+   94
+  ],
+  "seedling": [
+   592,
+   772
+  ]
+ },
+ "ripple": [
+  1215,
+  614
+ ],
+ "root_edge": "y = 622 + .27 (x - 474)   (art/animals/visitors.mjs rootEdge; same line in engine/succession.mjs burial)",
+ "limb_edge": "y = 118 - .12 (x - 510)   (art/animals/visitors.mjs limbEdge)",
+ "crowns_native_xy_r": [
+  [
+   1264,
+   345,
+   47
+  ],
+  [
+   666,
+   345,
+   47
+  ],
+  [
+   1465,
+   226,
+   47
+  ],
+  [
+   1624,
+   45,
+   42
+  ],
+  [
+   1604,
+   184,
+   45
+  ],
+  [
+   805,
+   226,
+   47
+  ],
+  [
+   1186,
+   45,
+   45
+  ],
+  [
+   326,
+   45,
+   45
+  ],
+  [
+   164,
+   145,
+   45
+  ],
+  [
+   1206,
+   226,
+   47
+  ],
+  [
+   1404,
+   345,
+   45
+  ],
+  [
+   1326,
+   45,
+   45
+  ],
+  [
+   986,
+   45,
+   45
+  ],
+  [
+   1465,
+   86,
+   45
+  ],
+  [
+   1005,
+   226,
+   45
+  ],
+  [
+   1604,
+   326,
+   42
+  ],
+  [
+   905,
+   326,
+   42
+  ],
+  [
+   666,
+   206,
+   42
+  ],
+  [
+   45,
+   206,
+   33
+  ],
+  [
+   785,
+   384,
+   36
+  ],
+  [
+   526,
+   384,
+   36
+  ]
+ ],
+ "water_marks_pond": [
+  [
+   780,
+   650,
+   120,
+   70
+  ],
+  [
+   890,
+   632,
+   100,
+   64
+  ],
+  [
+   985,
+   652,
+   130,
+   80
+  ],
+  [
+   1095,
+   644,
+   115,
+   80
+  ],
+  [
+   1185,
+   702,
+   150,
+   112
+  ],
+  [
+   1285,
+   642,
+   110,
+   70
+  ],
+  [
+   1360,
+   692,
+   140,
+   100
+  ],
+  [
+   1455,
+   642,
+   110,
+   70
+  ],
+  [
+   1545,
+   692,
+   120,
+   80
+  ],
+  [
+   985,
+   722,
+   110,
+   40
+  ],
+  [
+   1150,
+   742,
+   90,
+   44
+  ],
+  [
+   1265,
+   746,
+   120,
+   44
+  ],
+  [
+   1625,
+   644,
+   90,
+   62
+  ],
+  [
+   860,
+   666,
+   100,
+   40
+  ]
+ ],
+ "water_marks_creek": [
+  [
+   1135,
+   468,
+   60,
+   9
+  ],
+  [
+   1210,
+   470,
+   80,
+   9
+  ],
+  [
+   1146,
+   538,
+   14,
+   98
+  ],
+  [
+   1166,
+   540,
+   34,
+   102
+  ],
+  [
+   1226,
+   538,
+   52,
+   112
+  ],
+  [
+   1275,
+   538,
+   32,
+   98
+  ],
+  [
+   1296,
+   534,
+   12,
+   90
+  ],
+  [
+   1210,
+   597,
+   210,
+   16
+  ]
+ ],
+ "landmarks": [
+  {
+   "label": "Hollow oak knot / nest slot centre",
+   "old": [
+    285,
+    175
+   ],
+   "new": [
+    425,
+    210
+   ],
+   "note": "spiral knot with dark hole; the tit rises from it"
+  },
+  {
+   "label": "Fern attachment",
+   "old": [
+    231,
+    875
+   ],
+   "new": [
+    231,
+    875
+   ],
+   "note": "unchanged: lands in the lower-left ferns"
+  },
+  {
+   "label": "Twig attachment",
+   "old": [
+    938,
+    94
+   ],
+   "new": [
+    938,
+    94
+   ],
+   "note": "unchanged: at the foot of the oak limb among leaves"
+  },
+  {
+   "label": "Seedling attachment",
+   "old": [
+    592,
+    772
+   ],
+   "new": [
+    592,
+    772
+   ],
+   "note": "unchanged: leaf-litter floor beside the root"
+  },
+  {
+   "label": "Bracket fungi attachment",
+   "old": [
+    1167,
+    449
+   ],
+   "new": [
+    1400,
+    395
+   ],
+   "note": "moved onto the mossy top of the fallen log (the old spot is now the lip rocks beside the fall)"
+  },
+  {
+   "label": "Owl perch root",
+   "old": [
+    666,
+    498
+   ],
+   "new": [
+    700,
+    680
+   ],
+   "note": "upper edge of the raised root at the pond (the old spot is now forest floor)"
+  },
+  {
+   "label": "Pond ripple origin",
+   "old": [
+    1060,
+    569
+   ],
+   "new": [
+    1215,
+    606
+   ],
+   "note": "foot of the central curtain"
+  },
+  {
+   "label": "Dive entry to Ancient Spring",
+   "old": [
+    1211,
+    640
+   ],
+   "new": [
+    1211,
+    640
+   ],
+   "note": "unchanged [580,306] u800: open water 40 px below the splash"
+  }
+ ],
+ "humans_allowed": false
+}

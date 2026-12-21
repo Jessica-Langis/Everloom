@@ -40,12 +40,13 @@ export function ancientSpringSurvey(){
     pads:[['springLilies',44,163,87,21],['springPads',226,153,106,23],
       ['springLily',685,166,82,21]],
     plants:[['springReeds',354,381,79,84,8],['springRushes',664,397,83,97,6]],
-    // Screen-space clips precede the transform from native Grove coordinates.
+    // Screen-space clips precede the transform from native Grove coordinates. 10G.8: the transforms were re-derived for the repainted
+    // Grove so each Grove sprite keeps its former place in these Spring windows.
     shore:[
-      ['deer',182,-32,.33,'M500 65H549V96H500Z'],
-      ['frog',-84,-71,.29,'M128 96H226V150L211 145L190 146L166 151L128 148Z'],
-      ['dragonfly',-98,-103,.32,'M122 38H445V151H122Z'],
-      ['butterfly',137,-100,.27,'M235 30H340V103H235Z']
+      ['deer',200,-47,.33,'M500 65H549V96H500Z'],
+      ['frog',-84,-76.4,.29,'M128 96H226V150L211 145L190 146L166 151L128 148Z'],
+      ['dragonfly',-107,-105.2,.32,'M122 38H445V151H122Z'],
+      ['butterfly',120,-137,.27,'M235 30H340V103H235Z']
     ],
     glints:[
       ['M243 332L296 319L321 344L317 361L269 355Z',284,340,86,26],

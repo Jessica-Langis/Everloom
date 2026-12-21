@@ -167,23 +167,26 @@ function settle(c,image,s,t,seed){
   c.drawImage(transferTile,-64,-70,128,80)
 }
 
+// Upper edges of the painted oak limb and raised root (native Grove pixels).
+export const limbEdge=x=>118-.12*(x-510)
+export const rootEdge=x=>622+.27*(x-474)
 export function groveActors(image,turn,seed,t,acorn){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
   if(bird)actors.nest=c=>{
-    c.translate(285,224-19*bird.lift)
+    c.translate(425,257-19*bird.lift)
     c.globalAlpha=.85*bird.lift
     stamp(c,image,bird.frame,.115*resident(seed,'hollow','tit',731).scale)
   }
   if(s)actors.squirrel=c=>{
     const d=s.distance
     if(s.limb){
-      c.translate(s.x+d,140-.72*d)
-      c.rotate(-Math.atan(.72))
+      c.translate(s.x+d,limbEdge(s.x+d))
+      c.rotate(-Math.atan(.12))
     }else{
       // Upper edge of the nearest raised root.
-      c.clip(new Path2D('M370 400H716V605L624 581L581 581L525 593L474 580L370 529Z'))
-      c.translate(s.x-d,582+5*ease(Math.max(0,(555-s.x)/21))+.003*d*d)
-      c.rotate(-Math.atan(.006*d))
+      c.clip(new Path2D('M370 450H760V700L716 688L624 663L581 652L525 636L474 622L370 590Z'))
+      c.translate(s.x-d,rootEdge(s.x-d))
+      c.rotate(Math.atan(.27))
     }
     const sign=(s.returning || s.travel===-1?-1:1)*(s.limb?-1:1)
     const sizeFactor=resident(seed,'oak','red',971).scale

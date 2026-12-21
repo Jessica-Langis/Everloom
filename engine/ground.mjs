@@ -81,7 +81,7 @@ function fallenWood(c,x,y,length,angle,weight,rot,botany){
 
 const litterBeds=[
   [[98,323,49,13],[275,290,42,6],[503,292,43,9],[685,286,63,10],[190,358,59,12]],
-  [[181,326,56,16],[320,360,57,13],[433,396,42,11],[351,422,77,11],[700,415,45,15]]
+  [[287,485,56,16],[357,523,57,13],[447,504,42,11],[332,562,77,11],[523,555,45,15]]
 ]
 function groundFall(c,art,palette,s,grove,seed){
   const beds=litterBeds[Number(grove)]
@@ -215,7 +215,7 @@ function regeneration(c,art,palette,s,grove,seed,season,durable){
   const moss=Math.min(1,s.moss*(1+.6*(dev?.moss??0)))
   const fern=s.fern*(1+.3*(dev?.fern??0)),fungi=s.fungi*(1+.4*(dev?.fungi??0))
   const pockets=grove?
-    [[99,303,37],[156,348,46],[336,392,57],[621,218,25],[704,406,45]]:
+    [[166,485,37],[268,530,46],[383,485,57],[625,271,25],[485,562,45]]:
     [[83,309,29],[313,285,16],[513,289,35],[610,287,23],[720,280,19]]
   pockets.forEach(([x,y,size],i)=>{
     const r=n=>groundNoise(seed^Math.imul(i+1,431),n)
@@ -247,7 +247,7 @@ function regeneration(c,art,palette,s,grove,seed,season,durable){
     groundPlant(c,art.botany,2,slot.x+(r(1)-.5)*slot.radius*.8,slot.y+2,size,r(2)*.4-.2,
       .9-.38*season.winter,r(3)>.5)
   }
-  const shelves=grove?[[135,279,42],[162,296,32],[366,345,26]]:[[39,259,26],[58,282,18]]
+  const shelves=grove?[[147,396,42],[172,412,32],[392,432,26]]:[[39,259,26],[58,282,18]]
   for(const [x,y,size] of shelves){
     groundPlant(c,art.botany,3,x,y,size*fungi,.08,.93)
     groundPlant(c,art.botany,3,x-4,y-5,size*fungi*.58,-.11,.91,true)
@@ -271,7 +271,7 @@ function nutCover(c,a,opacity){
 // and the small cache-site shoot are sampled at full world time.
 export function groundPainter(view,art){
   const grove=view===3
-  const zones=grove?[[10,210,520,240],[550,150,145,100],[585,300,215,150]]:
+  const zones=grove?[[40,385,720,215],[550,245,160,50]]:
     [[0,215,360,180],[420,100,380,225]]
   let stamp,seed,palette,tiles
   return (c,scene)=>{

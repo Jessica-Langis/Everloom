@@ -63,9 +63,10 @@ const traceSurveys={
     cut:['M405 215L628 215L628 322L405 322Z','M178 168L240 168L240 222L178 222Z'],
     roof:[],puddles:[[247,300,5,1.2,.3],[262,318,5,1.1,.55]],litter:[[250,300,170,14],[640,285,150,14]],ppm:()=>14},
   hollow:{W:800,H:450,image:'hollow',foliage:false,shelter:.15,
-    ground:['M0 300L330 230L560 230L560 255L360 260L350 382L800 382L800 450L0 450Z','M490 200L800 200L800 256L560 256L490 230Z'],
-    cut:['M60 0L190 0L210 330L120 340L60 300Z'],
-    roof:[],puddles:[[300,405,12,2.2,.35],[520,430,10,1.8,.6]],acorns:[180,380,260,40],litter:[[0,400,800,40],[200,345,150,20]],ppm:()=>40}
+    // Re-registered to the 10G.8 repaint: leaf-litter floor under the oak, the fern margin and the far meadow strip.
+    ground:['M130 305L250 300L330 322L420 372L800 382L800 450L0 450L0 335Z','M420 196L540 196L545 210L420 212Z'],
+    cut:['M0 0L270 0L270 300L0 300Z'],
+    roof:[],puddles:[[300,405,12,2.2,.35],[520,430,10,1.8,.6]],acorns:[200,385,260,40],litter:[[0,400,800,40],[180,335,160,24]],ppm:()=>40}
 }
 // Which survey a view paints on, where the cottage sits for small-scale
 // reclamation, and water bodies whose edges follow memory water levels.

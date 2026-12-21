@@ -1,14 +1,11 @@
 // Native coordinates. All movement is overlaid on a fixed plate.
 // Keep the bends separate so a stroke never cuts across a stone.
 const channels=[
-  [1043,418,1059,427],[1057,430,1066,432],[1063,434,1031,441],
-  [1031,441,996,448],[995,451,1006,459],[1003,450,1017,459],
-  [1005,461,1012,466],[1017,462,1020,466],[1015,468,980,474],
-  [982,477,973,486],[992,477,983,487],[1001,478,994,487],
-  [976,490,1007,494],[1001,500,1036,511],[1017,498,1046,510],
-  [1035,515,1061,522],[1043,525,1052,538],[1053,524,1061,539],
-  [1063,527,1068,539],[1082,527,1074,538],[1097,528,1090,536],
-  [1060,542,1021,547],[1064,544,1115,545]
+  // upstream lip, then the five curtains (dy>7 reads as a drop) and the foam line at their feet
+  [1112,466,1150,469],[1160,468,1210,471],[1216,471,1262,468],
+  [1146,490,1149,580],[1166,492,1173,590],[1182,488,1190,594],[1210,484,1214,596],
+  [1226,486,1232,596],[1262,492,1268,586],[1276,490,1280,582],[1294,488,1296,578],
+  [1110,598,1152,601],[1172,599,1232,603],[1242,599,1292,597]
 ]
 const fract=x=>x-Math.floor(x)
 const noise=n=>fract(Math.sin(n*17.89+1.2)*43217.19)
@@ -43,14 +40,14 @@ function brook(c,t){
 function surface(c,t,wind){
   c.lineCap='round'
   for(let i=0;i<152;i++){
-    const x=837+noise(i)*740
-    const y=566+noise(i+311)*(x<941?68:x<1150?116:x<1400?139:107)
-    if((x>1470&&y<587)||(x>1520&&y>654))continue
+    const x=690+noise(i)*940
+    const y=608+noise(i+311)*(x<900?80:x<1000?120:x<1400?168:130)
+    if((x>1560&&y<642)||(x>1480&&y>738)||(x>1020&&x<1125&&y>735))continue
     const phase=t*(.11+.13*noise(i+7))+i*.419
     const u=fract(phase)
     const a=pulse(u)*(.62+.25*Math.sin(t*.73+x)+.13*wind)
     if(a<.035)continue
-    const sun=Math.abs(x-1056)<25||Math.abs(x-1440)<41
+    const sun=Math.abs(x-1205)<40||Math.abs(x-905)<30
     const v=y+(u-.5)*(4+wind)+.51*Math.sin(x*.2+t)
     const span=(3+noise(i+23)*12)*(.6+.4*pulse(u))
     const left=x+(u-.5)*9
@@ -59,8 +56,8 @@ function surface(c,t,wind){
   }
   // Small broken glints within the two strongest reflected sun patches.
   for(let i=0;i<26;i++){
-    const x=i<10?1040+noise(i)*36:1412+noise(i)*53
-    const y=i<10?582+noise(i+6)*44:599+noise(i+6)*58
+    const x=i<10?1190+noise(i)*50:880+noise(i)*55
+    const y=i<10?614+noise(i+6)*50:628+noise(i+6)*58
     const u=fract(.32*t+.19*Math.sin(.41*t+i)+i*.33)
     glint(c,x,y+3*u,3.7,0,1.24,.56*pulse(u),'#ffe2a3')
   }
@@ -80,22 +77,24 @@ function rings(c,x,y,u,r){
   }
 }
 
-// Extract the two painted oak leaves once. The replacement under each
-// silhouette is stationary, sampled a few pixels upstream at equal scale.
-function liftLeaf(base,x,y,w,h,path){
-  const shape=new Path2D(path)
-  function cut(offset){
-    const tile=document.createElement('canvas')
-    tile.width=w
-    tile.height=h
-    const g=tile.getContext('2d')
-    g.translate(-x,-y)
-    if(offset){g.lineWidth=4;g.stroke(shape);g.fill(shape);g.globalCompositeOperation="source-in"}
-    else g.clip(shape)
-    g.drawImage(base,0,offset)
-    return tile
-  }
-  return {x,y,w,h,leaf:cut(0),bed:cut(17)}
+// Two drifting oak leaves. The repainted pool carries no floating leaf, so each is
+// drawn as a small vector silhouette (same outlines as the original pair, moved onto open water).
+function makeLeaf(x,y,w,h,path,dx,dy){
+  const shape=new Path2D()
+  shape.addPath(new Path2D(path),new DOMMatrix().translate(dx,dy))
+  const tile=document.createElement('canvas')
+  tile.width=w
+  tile.height=h
+  const g=tile.getContext('2d')
+  g.translate(-x,-y)
+  g.globalAlpha=.82
+  g.fillStyle='#7d5a2c'
+  g.fill(shape)
+  g.lineWidth=1
+  g.strokeStyle='#c49a4e'
+  g.globalAlpha=.45
+  g.stroke(shape)
+  return {x,y,w,h,leaf:tile}
 }
 // Only the down-pool side of each front is visible. Split it into
 // brush marks so the reflected trees show through between crests.
@@ -105,8 +104,8 @@ function inletWaves(c,t){
   for(let i=0;i<9;i++){
     const phase=t/12.7+i/9+.021*Math.sin(i*4+t*.54)
     const u=fract(phase)
-    const x=1062+7*Math.sin(i*3)+73*u
-    const y=548+99*u
+    const x=1215+7*Math.sin(i*3)+45*u
+    const y=606+78*u
     const radius=12+232*u
     const depth=4+63*u
     const fade=Math.sin(Math.PI*.5*Math.min(1,u/.16)) // brief lift at the lip
@@ -131,9 +130,10 @@ function inletWaves(c,t){
 
 export function woodlandWater(base,paintWater){
   const pair=[
-    liftLeaf(base,1230,715,54,17,'M1232 721L1245 721Q1243 715 1250 719L1256 723L1262 720L1271 720L1263 723L1281 723L1281 726L1264 726L1266 729L1255 727L1246 730L1249 726L1234 728L1240 724Z'),
-    liftLeaf(base,1257,760,68,19,'M1260 767L1278 768L1281 762L1286 762L1290 766L1298 762L1303 763L1301 766L1312 763L1309 768L1322 769L1311 772L1304 772L1306 775L1292 773L1285 777L1276 776L1279 772L1267 773Z')
+    makeLeaf(1230,715,54,17,'M1232 721L1245 721Q1243 715 1250 719L1256 723L1262 720L1271 720L1263 723L1281 723L1281 726L1264 726L1266 729L1255 727L1246 730L1249 726L1234 728L1240 724Z',0,0),
+    makeLeaf(1330,718,68,20,'M1260 767L1278 768L1281 762L1286 762L1290 766L1298 762L1303 763L1301 766L1312 763L1309 768L1322 769L1311 772L1304 772L1306 775L1292 773L1285 777L1276 776L1279 772L1267 773Z',73,-42)
   ]
+  const poolShape=new Path2D('M665 600L870 594L1100 604L1310 606L1470 612L1560 632L1671 652V740L1560 754L1490 766L1380 760L1290 764L1200 772L1130 748L1100 738L1030 738L1000 752L950 745L920 727L800 703L670 683Z')
   return (c,t,wind,only)=>{
     c.save()
     if(!only||only==='brook'){
@@ -142,16 +142,20 @@ export function woodlandWater(base,paintWater){
       brook(c,t)
       for(let i=0;i<3;i++){
         const u=fract(t/(3.7+i*.52)+i*.36)
-        rings(c,1059+13*Math.sin(i*2+t*.22),549+u*6,u,37+i*6)
+        rings(c,1215+22*Math.sin(i*2+t*.22),606+u*6,u,64+i*9)
       }
       c.restore()
     }
-    if(!only||only==='drift')for(const f of pair)c.drawImage(f.bed,f.x,f.y)
     if(!only||only==='surface')paintWater?.(c,t,'pond')
-    if(!only||only==='surface')surface(c,t,wind)
-    if(paintWater && (!only||only==='surface')){
-      inletWaves(c,t)
-      rings(c,1382,675,fract(t/8.71+.43),75)
+    if(!only||only==='surface'){
+      c.save()
+      c.clip(poolShape)
+      surface(c,t,wind)
+      if(paintWater){
+        inletWaves(c,t)
+        rings(c,1382,690,fract(t/8.71+.43),75)
+      }
+      c.restore()
     }
     if(!only||only==='drift')pair.forEach(({leaf,x,y,w,h},i)=>{
       const p=t*(i?.054:.071)+i*2.2
@@ -175,7 +179,7 @@ export function shedding(c,t,seed,climate){
   const age=t-block*71-3-15*noise(n+49)
   if(age<0||age>49)return
   const flight=6+noise(n+2)*3
-  const x=1010+noise(n+3)*305,y=602+noise(n+4)*54
+  const x=960+noise(n+3)*440,y=640+noise(n+4)*80
   const u=Math.min(1,age/flight),a=Math.max(0,age-flight)
   const angle=age*2.4+n
   c.save()

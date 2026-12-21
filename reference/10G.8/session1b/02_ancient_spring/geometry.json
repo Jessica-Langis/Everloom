@@ -1,0 +1,960 @@
+{
+ "scene": "ancientSpring",
+ "title": "Ancient Spring (with the pond approach plate)",
+ "plate_px": [
+  1674,
+  939
+ ],
+ "files": {
+  "01_master_current_acrylic_1674x939.png": {
+   "source": "art/acrylic/ancientSpring.webp",
+   "sha256_of_source": "97ad1be5fb121326bdb2a8dcec67ae2a9fccaacf49bd5131c95241bb7080045c",
+   "size": [
+    1674,
+    939
+   ]
+  },
+  "02_pond_approach_plate_1672x941.png": {
+   "source": "art/journeys/pondApproach.webp",
+   "sha256_of_source": "451b74917c3318f1eb08df4f9f35e75386d0a66da9b9e4de73c91deec296691e",
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "03_pre_acrylic_original_1674x939.png": {
+   "source": "art/depths/ancientSpring.webp",
+   "sha256_of_source": "3c5ac8d0c1a6c7c5c2a2272939298cde41e2ce2982c8c3cdd69455fc1c507427",
+   "size": [
+    1674,
+    939
+   ]
+  }
+ },
+ "registry_views": [
+  {
+   "index": 8,
+   "id": "ancientSpring",
+   "label": "Ancient Spring",
+   "art": "ancientSpring",
+   "parent": "grove",
+   "territory": "coast",
+   "level": 4,
+   "climate": 3,
+   "scale": 4.6,
+   "anchor": [
+    400,
+    192.52
+   ],
+   "border": "springTrim",
+   "water": {
+    "entry": [
+     580,
+     306
+    ],
+    "surface": 197,
+    "schools": [
+     {
+      "sheet": "dace",
+      "frames": [
+       [
+        0,
+        0,
+        112,
+        56,
+        56,
+        28,
+        85
+       ],
+       [
+        112,
+        0,
+        112,
+        56,
+        168,
+        28,
+        85
+       ],
+       [
+        224,
+        0,
+        112,
+        56,
+        280,
+        28,
+        85
+       ],
+       [
+        336,
+        0,
+        112,
+        56,
+        392,
+        28,
+        85
+       ],
+       [
+        448,
+        0,
+        112,
+        56,
+        504,
+        28,
+        85
+       ],
+       [
+        560,
+        0,
+        112,
+        56,
+        616,
+        28,
+        85
+       ],
+       [
+        672,
+        0,
+        112,
+        56,
+        728,
+        28,
+        85
+       ],
+       [
+        784,
+        0,
+        112,
+        56,
+        840,
+        28,
+        85
+       ],
+       [
+        896,
+        0,
+        112,
+        56,
+        952,
+        28,
+        85
+       ],
+       [
+        1008,
+        0,
+        112,
+        56,
+        1064,
+        28,
+        85
+       ],
+       [
+        1120,
+        0,
+        112,
+        56,
+        1176,
+        28,
+        85
+       ],
+       [
+        1232,
+        0,
+        112,
+        56,
+        1288,
+        28,
+        85
+       ]
+      ],
+      "life": {
+       "interval": 75
+      },
+      "size": 19,
+      "lane": [
+       192,
+       269,
+       507,
+       302
+      ],
+      "openWater": "M277 245L247 271L263 287L259 308L405 314L449 272L466 236Z"
+     },
+     {
+      "sheet": "visiting",
+      "frames": [
+       [
+        8,
+        23,
+        48,
+        17,
+        32,
+        31.5,
+        143
+       ],
+       [
+        72,
+        23,
+        48,
+        17,
+        96,
+        31.5,
+        143
+       ],
+       [
+        136,
+        23,
+        48,
+        17,
+        160,
+        31.5,
+        143
+       ],
+       [
+        200,
+        23,
+        48,
+        17,
+        224,
+        31.5,
+        143
+       ],
+       [
+        264,
+        23,
+        48,
+        17,
+        288,
+        31.5,
+        143
+       ],
+       [
+        328,
+        23,
+        48,
+        17,
+        352,
+        31.5,
+        143
+       ],
+       [
+        392,
+        23,
+        48,
+        17,
+        416,
+        31.5,
+        143
+       ]
+      ],
+      "upstream": true,
+      "life": {
+       "interval": 120
+      },
+      "size": 43,
+      "lane": [
+       175,
+       268,
+       520,
+       301
+      ],
+      "openWater": "M283 236L249 271L267 293L264 312L415 312L441 280L474 231Z"
+     },
+     {
+      "life": {
+       "interval": 128
+      },
+      "alternates": [
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          17,
+          90,
+          30,
+          11,
+          32,
+          95.5,
+          164
+         ],
+         [
+          81,
+          90,
+          30,
+          11,
+          96,
+          95.5,
+          164
+         ],
+         [
+          145,
+          90,
+          30,
+          11,
+          160,
+          95.5,
+          164
+         ],
+         [
+          209,
+          90,
+          30,
+          11,
+          224,
+          95.5,
+          164
+         ]
+        ],
+        "size": 7,
+        "lane": [
+         137,
+         211,
+         312,
+         243
+        ],
+        "openWater": "M173 208L267 209L227 249L155 243Z"
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          11,
+          152,
+          42,
+          16,
+          32,
+          160,
+          190
+         ],
+         [
+          75,
+          152,
+          42,
+          16,
+          96,
+          160,
+          190
+         ],
+         [
+          139,
+          152,
+          42,
+          16,
+          160,
+          160,
+          190
+         ],
+         [
+          203,
+          152,
+          42,
+          16,
+          224,
+          160,
+          190
+         ],
+         [
+          267,
+          152,
+          42,
+          16,
+          288,
+          160,
+          190
+         ],
+         [
+          331,
+          152,
+          42,
+          16,
+          352,
+          160,
+          190
+         ]
+        ],
+        "size": 16,
+        "lane": [
+         314,
+         316,
+         495,
+         363
+        ],
+        "limit": 1,
+        "openWater": "M367 292H457V373L373 369Z"
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          9,
+          233,
+          45,
+          21,
+          31.5,
+          243.5,
+          263
+         ],
+         [
+          73,
+          233,
+          45,
+          21,
+          95.5,
+          243.5,
+          263
+         ],
+         [
+          137,
+          233,
+          45,
+          21,
+          159.5,
+          243.5,
+          263
+         ],
+         [
+          201,
+          233,
+          45,
+          21,
+          223.5,
+          243.5,
+          263
+         ],
+         [
+          265,
+          233,
+          45,
+          21,
+          287.5,
+          243.5,
+          263
+         ],
+         [
+          329,
+          233,
+          45,
+          21,
+          351.5,
+          243.5,
+          263
+         ]
+        ],
+        "size": 13,
+        "lane": [
+         329,
+         359,
+         482,
+         368
+        ],
+        "limit": 1,
+        "bed": [
+         376,
+         365,
+         365,
+         355
+        ],
+        "openWater": "M365 325H452V387H365Z"
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          15,
+          299,
+          33,
+          19,
+          31.5,
+          308.5,
+          880
+         ],
+         [
+          79,
+          299,
+          33,
+          19,
+          95.5,
+          308.5,
+          880
+         ],
+         [
+          143,
+          299,
+          33,
+          19,
+          159.5,
+          308.5,
+          880
+         ],
+         [
+          207,
+          299,
+          33,
+          19,
+          223.5,
+          308.5,
+          880
+         ],
+         [
+          271,
+          299,
+          33,
+          19,
+          287.5,
+          308.5,
+          880
+         ],
+         [
+          335,
+          299,
+          33,
+          19,
+          351.5,
+          308.5,
+          880
+         ]
+        ],
+        "size": 7,
+        "lane": [
+         377,
+         398,
+         437,
+         399
+        ],
+        "limit": 1,
+        "bed": [
+         403,
+         397,
+         398,
+         400
+        ],
+        "openWater": "M393 376H426V408H393Z"
+       }
+      ]
+     }
+    ],
+    "waterMarks": [
+     [
+      5,
+      397,
+      131,
+      16,
+      22
+     ],
+     [
+      5,
+      421,
+      131,
+      25,
+      22
+     ],
+     [
+      5,
+      447,
+      132,
+      13,
+      20
+     ],
+     [
+      5,
+      479,
+      111,
+      23,
+      15
+     ],
+     [
+      5,
+      477,
+      131,
+      35,
+      24
+     ],
+     [
+      6,
+      432,
+      144,
+      66,
+      5
+     ],
+     [
+      4,
+      368,
+      154,
+      94,
+      8
+     ],
+     [
+      3,
+      481,
+      160,
+      116,
+      7
+     ],
+     [
+      4,
+      295,
+      178,
+      97,
+      7
+     ],
+     [
+      3,
+      390,
+      183,
+      115,
+      8
+     ],
+     [
+      4,
+      530,
+      184,
+      128,
+      7
+     ],
+     [
+      3,
+      626,
+      174,
+      70,
+      6
+     ],
+     [
+      4,
+      141,
+      184,
+      48,
+      5
+     ],
+     [
+      3,
+      214,
+      194,
+      188,
+      4
+     ],
+     [
+      4,
+      416,
+      194,
+      170,
+      4
+     ],
+     [
+      3,
+      614,
+      193,
+      196,
+      4
+     ]
+    ],
+    "pads": [
+     [
+      "springLilies",
+      44,
+      163,
+      87,
+      21
+     ],
+     [
+      "springPads",
+      226,
+      153,
+      106,
+      23
+     ],
+     [
+      "springLily",
+      685,
+      166,
+      82,
+      21
+     ]
+    ],
+    "plants": [
+     [
+      "springReeds",
+      354,
+      381,
+      79,
+      84,
+      8
+     ],
+     [
+      "springRushes",
+      664,
+      397,
+      83,
+      97,
+      6
+     ]
+    ],
+    "shore": [
+     [
+      "deer",
+      182,
+      -32,
+      0.33,
+      "M500 65H549V96H500Z"
+     ],
+     [
+      "frog",
+      -84,
+      -71,
+      0.29,
+      "M128 96H226V150L211 145L190 146L166 151L128 148Z"
+     ],
+     [
+      "dragonfly",
+      -98,
+      -103,
+      0.32,
+      "M122 38H445V151H122Z"
+     ],
+     [
+      "butterfly",
+      137,
+      -100,
+      0.27,
+      "M235 30H340V103H235Z"
+     ]
+    ],
+    "glints": [
+     [
+      "M243 332L296 319L321 344L317 361L269 355Z",
+      284,
+      340,
+      86,
+      26
+     ],
+     [
+      "M382 366L486 348L557 363L515 393L395 402Z",
+      470,
+      377,
+      166,
+      43
+     ],
+     [
+      "M561 289Q607 305 656 290L623 315L564 311Z",
+      606,
+      302,
+      91,
+      19
+     ]
+    ]
+   },
+   "dwell": 33,
+   "appeal": 0.39,
+   "schools": 3
+  }
+ ],
+ "landmarks": [
+  {
+   "label": "Visible window in production (plate scaled 1.16 about centre; outer rail band hidden)",
+   "space": "u800"
+  },
+  {
+   "label": "Camera anchor [400,192.5]",
+   "at": [
+    400,
+    192.52,
+    14
+   ],
+   "space": "u800"
+  },
+  {
+   "label": "Surface line y=197",
+   "space": "u800"
+  }
+ ],
+ "animation_regions": [
+  {
+   "shape": "poly",
+   "label": "open water: dace lane",
+   "path": "M277 245L247 271L263 287L259 308L405 314L449 272L466 236Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "open water: trout lane",
+   "path": "M283 236L249 271L267 293L264 312L415 312L441 280L474 231Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "open water: small visitors a",
+   "path": "M173 208L267 209L227 249L155 243Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "open water: small visitors b",
+   "path": "M367 292H457V373L373 369Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "open water: bed visitor c",
+   "path": "M365 325H452V387H365Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "open water: bed visitor d",
+   "path": "M393 376H426V408H393Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "shore window: deer (Grove sprite)",
+   "path": "M500 65H549V96H500Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "shore window: frog (Grove sprite)",
+   "path": "M128 96H226V150L211 145L190 146L166 151L128 148Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "shore window: dragonfly (Grove sprite)",
+   "path": "M122 38H445V151H122Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "shore window: butterfly (Grove sprite)",
+   "path": "M235 30H340V103H235Z",
+   "space": "u800",
+   "kind": "slot",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "glint zone 1",
+   "path": "M243 332L296 319L321 344L317 361L269 355Z",
+   "space": "u800",
+   "kind": "water",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "glint zone 2",
+   "path": "M382 366L486 348L557 363L515 393L395 402Z",
+   "space": "u800",
+   "kind": "water",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "poly",
+   "label": "glint zone 3",
+   "path": "M561 289Q607 305 656 290L623 315L564 311Z",
+   "space": "u800",
+   "kind": "water",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "lily pads: springLilies",
+   "box": [
+    44,
+    163,
+    87,
+    21
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "lily pads: springPads",
+   "box": [
+    226,
+    153,
+    106,
+    23
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "lily pads: springLily",
+   "box": [
+    685,
+    166,
+    82,
+    21
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "reeds",
+   "box": [
+    354,
+    381,
+    79,
+    84
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/spring-survey.mjs"
+  },
+  {
+   "shape": "rect",
+   "label": "rushes",
+   "box": [
+    664,
+    397,
+    83,
+    97
+   ],
+   "space": "u800",
+   "kind": "animation",
+   "src": "engine/spring-survey.mjs"
+  }
+ ],
+ "masks": {
+  "protected_landmarks": "mask_protected_landmarks_1674x939.png",
+  "animation_regions": "mask_animation_regions_1674x939.png (R water, G actor slots, B other animated or occluding regions)"
+ },
+ "transitions": {
+  "entry_from": "grove (8 s) at dive entry [580,306] u800 of the Grove view; the descent crosses pondApproach (1672x941) before the underwater plate",
+  "exit_to": "grove (6.4 s), coast, tapestry",
+  "approach_plate_use": "engine/underwater.mjs surfacePassage: pondApproach drawn at 800x450, panned up (u*69 units), pond water marks [row,x,y,w,h] u800: [5,600,115,26,32] [5,652,109,45,49] [6,625,134,91,9] [4,374,174,192,12] [3,551,192,157,14] [4,401,246,218,10] [3,507,307,184,13]",
+  "underwater_framing": "underwater.mjs:295 draws the plate at scale 1.16 - .022 x remaining about the centre; the outer ~7% is never visible: keep it painted but plain"
+ },
+ "seasons": {
+  "layers_required": "none (underwater); the pondApproach plate shows the Grove pool surface: summer foliage only, seasons in code"
+ },
+ "protected": [
+  "pairs with the Grove: same pool, same palette of dark green water and umber",
+  "18 animation regions (open-water lanes, shore windows) from engine/spring-survey.mjs",
+  "springReeds, springRushes, springLily sprites are drawn over the plate at fixed anchors"
+ ],
+ "humans_allowed": false,
+ "notes": [
+  "Treat Grove, pondApproach and Spring as one coordinated set: same pigment and brush scale; generate in one session."
+ ]
+}

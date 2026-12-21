@@ -23,8 +23,9 @@ export function groundNoise(seed,n){
 // The squirrel's paw position in the native Grove painting. Every burial
 // disturbs this spot. Only a few daylight windows have viable conditions.
 function burial(seed,a){
-  const u=Math.min(1,(555-a.x)/21)
-  return {when:a.end,x:a.x+37*resident(seed,'oak','red',971).scale,y:582+5*settleOver(u)}
+  // Same upper edge of the raised root as rootEdge() in art/animals/visitors.mjs.
+  const paw=a.x+37*resident(seed,'oak','red',971).scale
+  return {when:a.end,x:paw,y:622+.27*(paw-474)}
 }
 let mastHistory
 export function oakRecruit(seed,t){

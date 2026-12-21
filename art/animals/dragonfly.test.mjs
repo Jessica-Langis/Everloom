@@ -8,8 +8,8 @@ for(const reverse of [false,true]){
   test('feet hold the reed and the wings settle in '+(reverse?'eastbound':'westbound')+' flight',()=>{
     const rest=at(reverse?.81:.19)
     assert.equal(rest.wings,0)
-    assert.equal(rest.x,1517)
-    assert.equal(rest.y+5,705)
+    assert.equal(rest.x,1545)
+    assert.equal(rest.y+5,712)
     assert.equal(rest.perch,1)
     const first=at(0),last=at(1)
     assert.ok(reverse?first.x<680&&last.x>1690:first.x>1690&&last.x<680)
@@ -41,7 +41,7 @@ test('weather-selected flights stay continuous and reproducible after absence',(
     for(let t=visit.start;t<visit.end;t+=1/60){
       const p=sample(t)
       assert.ok(Math.hypot(p.x-prev.x,p.y-prev.y)<7)
-      assert.ok(p.y>520&&p.y<=701)
+      assert.ok(p.y>520&&p.y<=708)
       prev=p
     }
     const t=visit.start+3

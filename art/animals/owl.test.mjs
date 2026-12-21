@@ -34,7 +34,7 @@ test('owl enters from cover, plants its feet during scans and leaves the view',(
   for(let t=.01;t<visit.end-visit.start;t+=.01){
     const p=sample(t)
     assert.ok(p.x>=last.x && Math.hypot(p.x-last.x,p.y-last.y)<7)
-    if(p.phase==='perch')assert.deepEqual([p.x,p.y],[666,498])
+    if(p.phase==='perch')assert.deepEqual([p.x,p.y],[700,680])
     last=p
   }
   assert.ok(last.x>1800)

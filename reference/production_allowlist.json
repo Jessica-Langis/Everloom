@@ -1,6 +1,6 @@
 {
  "note": "Production files that an authorized 10G stage may change. The earlier-stage checks (10G.4A, 10G.4B) assert nothing else changed, so each stage lists its files here. Every entry needs a stage id and an owner authorization.",
- "authorized_by": "owner messages for 10G.4B.1 and Master Assignment 10G",
+ "authorized_by": "owner messages for 10G.4B.1 and Master Assignment 10G; owner message approving the Ancient Grove repaint (10G.8)",
  "stages": {
   "10G.4B.1": [
    "engine/artwork.mjs",
@@ -27,7 +27,9 @@
    "10G6_VISUAL_CATALOG.md",
    "reference/10G.6",
    "10G7_VISUAL_PRODUCTION_PACKAGE.md",
-   "reference/10G.7"
+   "reference/10G.7",
+   "10G8_GROVE_INTEGRATION.md",
+   "reference/10G.8"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",
@@ -39,6 +41,31 @@
    "art/homestead/acrylic/verge-autumn.webp",
    "art/homestead/acrylic/verge-winter.webp",
    "study/paint.js"
+  ],
+  "10G.8": [
+   "art/acrylic/hollow.webp",
+   "art/acrylic/hollow.png",
+   "art/animals/dragonfly.mjs",
+   "art/animals/frog.mjs",
+   "art/animals/visitors.mjs",
+   "art/grove/layers.mjs",
+   "art/grove/owl.mjs",
+   "art/grove/pool.mjs",
+   "art/grove/understory.mjs",
+   "art/grove/woodwater.mjs",
+   "engine/canopy.mjs",
+   "engine/continuity.mjs",
+   "engine/ground.mjs",
+   "engine/navigation.mjs",
+   "engine/small-visits.mjs",
+   "engine/succession.mjs",
+   "engine/traces.mjs",
+   "engine/water.mjs",
+   "engine/spring-survey.mjs",
+   "art/animals/frog.test.mjs",
+   "art/animals/dragonfly.test.mjs",
+   "art/animals/owl.test.mjs",
+   "art/grove/README.md"
   ]
  }
 }

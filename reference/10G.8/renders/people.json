@@ -1,0 +1,117 @@
+{
+ "autumn": {
+  "people": [],
+  "depth": 3,
+  "at": 1277400
+ },
+ "day": {
+  "people": [],
+  "depth": 3,
+  "at": 3000
+ },
+ "night": {
+  "people": [],
+  "depth": 3,
+  "at": 14200
+ },
+ "rain": {
+  "people": [],
+  "depth": 3,
+  "at": 3000
+ },
+ "snow": {
+  "people": [],
+  "depth": 3,
+  "at": 1860600
+ },
+ "spring": {
+  "people": [],
+  "depth": 3,
+  "at": 154200
+ },
+ "summer": {
+  "people": [],
+  "depth": 3,
+  "at": 651000
+ },
+ "sunset": {
+  "people": [],
+  "depth": 3,
+  "at": 9560
+ },
+ "winter": {
+  "people": [],
+  "depth": 3,
+  "at": 1860600
+ },
+ "butterfly": {
+  "people": [],
+  "depth": 3,
+  "at": 41400.75
+ },
+ "deer": {
+  "people": [],
+  "depth": 3,
+  "at": 1026.25
+ },
+ "dragon": {
+  "people": [],
+  "depth": 3,
+  "at": 224633.75
+ },
+ "dragonReed": {
+  "people": [],
+  "depth": 3,
+  "at": 224773.25
+ },
+ "frogBank": {
+  "people": [],
+  "depth": 3,
+  "at": 101.75
+ },
+ "frogJump": {
+  "people": [],
+  "depth": 3,
+  "at": 113
+ },
+ "owl": {
+  "people": [],
+  "depth": 3,
+  "at": 14379.75
+ },
+ "sqLimb": {
+  "people": [],
+  "depth": 3,
+  "at": 501.5
+ },
+ "sqRoot": {
+  "people": [],
+  "depth": 3,
+  "at": 274
+ },
+ "tit": {
+  "people": [],
+  "depth": 3,
+  "at": 209
+ },
+ "bfly": {
+  "people": [],
+  "depth": 3,
+  "at": 1062.25
+ },
+ "chick": {
+  "people": [],
+  "depth": 3,
+  "at": 157.25
+ },
+ "gray": {
+  "people": [],
+  "depth": 3,
+  "at": 166
+ },
+ "king": {
+  "people": [],
+  "depth": 3,
+  "at": 284.75
+ }
+}

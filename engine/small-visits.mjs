@@ -45,14 +45,14 @@ for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
   })
 }
 const groveChickadee=songbirdRoute('hollow','chickadee',9237,[
-  {points:[[248,85],[259,81],[271,77]],weight:()=>1}
+  {points:[[268,44],[282,42],[297,40]],weight:()=>1}
 ])
 const streamPass={coast:[127,263,12],grove:[549,296,17],kingdom:[385,324,11]}
 export function smallVisitorPainter(art){
   const chick=songbirdPainter(art.chickadee,groveChickadee,groveBirdLight)
   const roots={
     homestead:new Path2D('M60 263L98 263L185 300L166 317L78 303Z'),
-    grove:new Path2D('M206 238L290 251L320 281L253 278L210 263Z'),
+    grove:new Path2D('M180 279L335 320L345 345L184 312Z'),
     coast:new Path2D('M82 299L133 293L126 313L87 318Z')
   }
   const flowerSites=[385,631,949]
@@ -120,7 +120,7 @@ export function smallVisitorPainter(art){
       const d=f*(crab?80:grove?148:165)
       const x=(crab?66:grove?184:27)+d
       const rest=u>.33 && u<.63
-      const y=crab?310-d*.072:grove?241+.125*d:274+.196*d
+      const y=crab?310-d*.072:grove?286+.27*d:274+.196*d
       c.translate(x,y)
       if(crab){
         const frame=Math.floor(d*.72)%5

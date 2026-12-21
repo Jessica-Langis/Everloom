@@ -9,7 +9,7 @@ import {poolLife} from './pool.mjs'
 // longest outings are under one minute. Do not interrupt either route.
 const settleAt=1.56
 export const owlFlightTime=3.3
-const rootX=666,rootY=498
+const rootX=700,rootY=680
 const brakeAt=1.275,extendFor=.126
 const smoothOwl=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 export const duskOwl=excursionEngine({

@@ -18,7 +18,8 @@ test('frog can stay on the bank, leap out or return without changing visit times
     const phases=new Set()
     for(let t=start;t<end;t+=.04){
       const p=at(t)
-      assert.ok(p.x>840&&p.x<1170&&p.y>610&&p.y<710)
+      // The frog slot of the repainted Grove (art/grove/layers.mjs): x 790-1210, y 600-750.
+      assert.ok(p.x>790&&p.x<1210&&p.y>600&&p.y<750)
       assert.ok(p.cell>=0&&p.cell<10)
       phases.add(p.phase)
     }

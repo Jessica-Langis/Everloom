@@ -15,7 +15,10 @@ for sid, (n, w, h) in need.items():
     g = json.loads((P / sid / 'geometry.json').read_text())
     check(g['plate_px'] == [w, h], f'{sid}: plate size {w}x{h}')
     for nm, d in g['files'].items():
-        a = np.asarray(Image.open(P / sid / nm).convert('RGB')); b = np.asarray(Image.open(ROOT / d['source']).convert('RGB'))
+        src = d['source']
+        # 10G.8: the Grove plate was replaced by the owner-approved repaint; this package keeps the superseded plate, which is archived byte-for-byte.
+        if src == 'art/acrylic/hollow.webp': src = 'reference/10G.8/archive/hollow_acrylic_v1.webp'
+        a = np.asarray(Image.open(P / sid / nm).convert('RGB')); b = np.asarray(Image.open(ROOT / src).convert('RGB'))
         check(a.shape == b.shape and np.array_equal(a, b), f'{sid}/{nm} is pixel-identical to {d["source"]}')
     for m in P.joinpath(sid).glob('mask_*.png'):
         im = Image.open(m); check(im.size == (w, h), f'{sid}/{m.name} has the plate size')

@@ -50,9 +50,9 @@ export function pondActors(image,seed,t,sheet,dragonfly){
   const d=poolLife.deer.sample(seed,t)
   if(d)actors.deer=c=>{
     // The far bank hides the lower body and feet.
-    c.clip(new Path2D('M976 331H1110L1090 372L1084 386L1074 384L1057 390L1044 387L1034 390L1010 383Z'))
+    c.clip(new Path2D('M880 372H1110L1100 420L1085 436L1060 441L1040 436L1000 441L960 436L930 441L895 432Z'))
     const u=d.reverse?1-d.u:d.u
-    c.translate(946+192*u,383+1.1*Math.sin(42*u))
+    c.translate(890+210*u,428+1.1*Math.sin(42*u))
     c.scale(d.reverse?-1:1,1)
     c.globalAlpha=.72
     c.drawImage(image,627,627,627,627,-24,-24,48,48)
@@ -61,10 +61,10 @@ export function pondActors(image,seed,t,sheet,dragonfly){
   if(b)actors.butterfly=c=>{
     const fly=1-smooth((b.u-.26)*6)*smooth((.74-b.u)*6)
     const p=(b.u-.5)*fly
-    const x=556+248*p+fly*13*Math.sin(3*t)
+    const x=620+248*p+fly*13*Math.sin(3*t)
     // Fly below the foreground before the excursion ends, at every scale.
     const edge=1-smooth(Math.min(b.u,1-b.u)/.24)
-    const y=664-134*fly+fly*16*Math.sin(t*4.4)+540*edge
+    const y=800-140*fly+fly*16*Math.sin(t*4.4)+540*edge
     c.globalAlpha=.85
     butterfly(c,image,x,y,23,.5+fly*Math.sin(2*t),.18+.82*Math.abs(Math.sin(t*1.3+17.7*(b.elapsed-Math.min(.67,Math.max(.33,b.u))*(b.end-b.start)))))
   }

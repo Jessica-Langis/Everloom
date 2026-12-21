@@ -1,0 +1,18 @@
+Traditional palette-knife acrylic painting in the owner's Style C: thick directional knife strokes, pronounced impasto ridges on lit edges, layered natural colour with warm and cool shifts, match the approved Homestead (stone cottage, mature oaks, heavy bark) and Kingdom panorama in brush scale and light.
+
+Shared pigment family for the Session 1 paintings: deep olive and bottle greens, umber and burnt-sienna bark, warm ochre-gold light, cool blue-green shade, jade water. Same knife-stroke scale as the approved Homestead benchmark (03_benchmark/homestead_yard_approved.png) and the woodland reference sheets (04_style_references/).
+
+TASK: Repaint the Ancient Spring underwater scene as ONE complete image at exactly 1674 x 939 px RGB, using 01_master_current_acrylic_1674x939.png as the composition lock. The current master has a decorative flower border around its edge; do NOT reproduce it. Paint the outer edge as plain continuous scenery (the engine scales the plate 1.16 about centre, so the outer ~7% is never visible, but it must not carry a frame).
+Subject: clear green-gold water seen from below the surface, sunlight shafts from above, sandy and mossy bed, mossy stones, root arch and spiral on the right, lily stems and pad undersides, reeds. Keep every stone, bed contour, lily root, shore line and the open-water lanes (overlay_animation.jpg, blue) exactly where the master puts them. Calm water: no caustic lines, fish, bubbles or ripples (the engine draws them).
+03_pre_acrylic_original_1674x939.png is the pre-acrylic record only.
+
+CONTINUITY WITH THE APPROVED ANCIENT GROVE (00_approved_grove/ancient_grove_approved_1671x941.png). The Grove is finished and approved; this painting must read as the same place and the same hand. Take pigment, brush scale, edge handling and light from the Grove and from 03_benchmark; do not copy the Grove's composition.
+- Pigment family: golden-yellow oak leaves with olive-green shade leaves, orange-umber bark and orange leaf litter, mossy yellow-green rock tops, jade-teal water carrying golden reflections of the clearing and canopy, a pale blue-white waterfall with cream foam.
+- The waterfall: a drop of three main curtains plus two slim ones over mossy lip rocks into the pool, upstream ribbon above the lip. In the Grove it spans 66-78 percent of the width and its foot is at 64 percent of the height.
+- MOVE the surface cascade (the water falling into the pond at the top of the master, currently about 48-63 percent across) to about 66-78 percent across, with the same three-curtain character, so the descent stays under the fall. Everything else keeps the master's place: stones, bed contours, lily roots, shorelines, open-water lanes, the root arch and spiral.
+- Keep shore boulders at both ends of the surface line (the Grove has mossy lip boulders at about 40-60 percent and 90-100 percent of its width). Lilies, reeds and rushes exist only here and in the pond approach; the engine draws their sprites, so paint only the plate.
+- The underwater world is cooler and more jade than the Grove, but with the same golden light shafts and the same pigment family; the oak roots belong to the oak at the left of the Grove.
+
+Exception to the no-move rule: only the surface cascade moves, as stated above.
+
+Do not move, add, remove or resize any landmark, building, tree, rock, path, shoreline or water edge. No text, border, frame, signature, people, animals, boats or birds (the engine draws them), no baked ripples, foam trails, reflections of actors, smoke or snow. No photorealism, pixel art, cartoon outline, digital smoothing, sharpening halo or uniform texture overlay.

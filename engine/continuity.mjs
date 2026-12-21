@@ -571,7 +571,7 @@ const ecoGrowFrom=35*ecoDay,ecoReclaimFrom=56*ecoDay
 // carry the existing saplings.
 const ecoPockets={
   homestead:[[83,309,29],[313,285,16],[513,289,35],[610,287,23],[720,280,19]],
-  grove:[[99,303,37],[156,348,46],[336,392,57],[621,218,25],[704,406,45]]
+  grove:[[166,485,37],[268,530,46],[383,485,57],[625,271,25],[485,562,45]]
 }
 const ecoDevelopment={
   tapestry:{moss:.3,fern:.2,fungi:.2,shrubs:.25,groundCover:.6},

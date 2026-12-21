@@ -9,6 +9,10 @@ import spec, data
 
 OUT = Path('reference/10G.4A')
 ok = []
+# 10G.8: the Grove plate was replaced by the owner-approved repaint. This audit describes the plate it audited, which is
+# archived byte-for-byte, so the audit's hash and pixel checks read the archived copy of any superseded production file.
+SUPERSEDED = {'art/acrylic/hollow.webp': 'reference/10G.8/archive/hollow_acrylic_v1.webp', 'art/acrylic/hollow.png': 'reference/10G.8/archive/hollow_acrylic_v1.png'}
+def audited(path): return Path(SUPERSEDED.get(str(path), path))
 def check(cond, msg):
     assert cond, msg
     ok.append(msg)
@@ -25,14 +29,14 @@ inv = json.loads((OUT / 'inventory/assets.json').read_text())
 n = 0
 for k, rec in inv['registered_images'].items():
     p = Path(rec['path']); n += 1
-    check(sha256(p.read_bytes()).hexdigest() == rec['sha256'], 'sha256 ' + rec['path'])
-    with Image.open(p) as im:
+    check(sha256(audited(p).read_bytes()).hexdigest() == rec['sha256'], 'sha256 ' + rec['path'])
+    with Image.open(audited(p)) as im:
         assert list(im.size) == rec['size'] and im.mode == rec['mode'], rec['path']
 for pk, m in inv['plates'].items():
     for part in ('active', 'original', 'raw_generation'):
         if part in m:
             rec = m[part]
-            check(sha256(Path(rec['path']).read_bytes()).hexdigest() == rec['sha256'], 'plate %s %s hash' % (pk, part))
+            check(sha256(audited(rec['path']).read_bytes()).hexdigest() == rec['sha256'], 'plate %s %s hash' % (pk, part))
 
 # 3. destination packages: manifest, clean scene dimensions, annotated size equals the native plate.
 for did in ids:
@@ -52,6 +56,9 @@ for table in (spec.LM, spec.AN):
     for key, items in table.items():
         for it in items:
             if not it.get('src'): continue
+            # 10G.8: the Grove ('hollow') annotations describe the plate this audit examined, which the owner-approved repaint
+            # replaced; the live Grove literals are asserted by reference/10G.8/check.py instead.
+            if key == 'hollow': continue
             text = Path(it['src']).read_text()
             if it['needle'] and it['needle'] not in text: drift.append((key, it['label'], it['needle'], it['src']))
             count += 1
@@ -84,13 +91,13 @@ for n in ['01_plates_panorama_kingdom', '02_homestead_perspectives', '03_cottage
     check(Path('reference/10G.4A/board/%s.jpg' % n).exists(), 'board image ' + n)
 for k in ['panorama', 'kingdom', 'tournament', 'hollow', 'ancientSpring']:
     r = _j.loads(Path('reference/10G.4A/registration/reports/%s.raw.json' % k).read_text())
-    check(r['output_byte_identical_to_committed'] and r['committed_sha256'] == sha256(Path('art/acrylic/%s.webp' % k).read_bytes()).hexdigest(),
+    check(r['output_byte_identical_to_committed'] and r['committed_sha256'] == sha256(audited('art/acrylic/%s.webp' % k).read_bytes()).hexdigest(),
           'committed %s.webp is byte-identical to the Pillow q94/m4 encode of its raw PNG (report matches file)' % k)
 g = Path('reference/10G.4A/grove-package')
 m = _I.open(g / '01_master_plate_native_1671x941.png')
 check(m.size == (1671, 941) and m.mode == 'RGB', 'Grove master plate is 1671x941 RGB')
 import numpy as _n
-check((_n.asarray(m) == _n.asarray(_I.open('art/acrylic/hollow.webp').convert('RGB'))).all(), 'Grove master plate equals the decoded active hollow.webp')
+check((_n.asarray(m) == _n.asarray(_I.open(audited('art/acrylic/hollow.webp')).convert('RGB'))).all(), 'Grove master plate equals the decoded active hollow.webp')
 geo = _j.loads((g / 'geometry.json').read_text())
 check(len(geo['landmarks']) == 8 and len([a for a in geo['animation_regions'] if a['kind'] == 'canopy']) == 21, 'Grove geometry: 8 landmarks, 21 crowns')
 with zipfile.ZipFile('reference/10G.4A/grove-package.zip') as zf:

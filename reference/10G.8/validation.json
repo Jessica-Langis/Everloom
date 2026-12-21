@@ -1,0 +1,56 @@
+{
+ "pool_area_px": 134092,
+ "pool_water_like_fraction": 0.746,
+ "dive_entry_in_pool": true,
+ "dive_entry_water_like_fraction_r25": 0.301,
+ "dive_entry_distance_to_pool_edge_px": 34.9,
+ "waterfall_pale_fraction": 0.435,
+ "pool_pale_fraction": 0.017,
+ "anchor_pool_membership": {
+  "frog_bank": true,
+  "owl_perch": true,
+  "nest_knot": false,
+  "deer_meadow": false,
+  "dragonfly_reed": true,
+  "bracket_log": false
+ },
+ "anchor_distance_to_pool_edge_px": {
+  "frog_bank": 1.8,
+  "owl_perch": 7.5,
+  "nest_knot": 457.9,
+  "deer_meadow": 171.1,
+  "dragonfly_reed": 43.9,
+  "bracket_log": 214.2
+ },
+ "anchor_in_bounds": true,
+ "slots": {
+  "deer": {
+   "area_px": 17933,
+   "inside_pool_px": 0
+  },
+  "nest": {
+   "area_px": 2176,
+   "inside_pool_px": 0
+  },
+  "squirrel": {
+   "area_px": 143882,
+   "inside_pool_px": 14648
+  },
+  "owl": {
+   "area_px": 686066,
+   "inside_pool_px": 91574
+  },
+  "frog": {
+   "area_px": 60951,
+   "inside_pool_px": 55389
+  },
+  "butterfly": {
+   "area_px": 99441,
+   "inside_pool_px": 12464
+  },
+  "dragonfly": {
+   "area_px": 251801,
+   "inside_pool_px": 132712
+  }
+ }
+}

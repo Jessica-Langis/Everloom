@@ -8,7 +8,7 @@ export function dragonflyPose({elapsed,start,end,offset,dip,reverse}){
   const u=reverse?1-elapsed/duration:elapsed/duration
   const stage=(from,to)=>easeFlight((u-from)/(to-from))
   const t=elapsed+7*offset
-  const reedX=1517,reedY=705
+  const reedX=1545,reedY=712
   const contactX=1130+160*offset,contactY=608+28*offset
   const since=elapsed-duration/2
   const touch=dip?1-easeFlight(Math.abs(since)/.72):0
