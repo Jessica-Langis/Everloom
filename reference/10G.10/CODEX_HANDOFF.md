@@ -30,10 +30,9 @@ curl -s https://jessica-langis.github.io/Everloom/ | sha256sum              # mu
 
 Archive, then delete (only after the verification above). Superseded branches keep unique commits, so tag them first:
 ```bash
-for b in claude/10g0-architecture-audit claude/10f5c-continuation recovery/10f5c claude/10g1a-world-systems-audit claude/10g1b-artistic-rendering-audit codex/10g2b-acrylic-feasibility claude/bold-brown-k5by4y claude/kind-hypatia-o4jj8g claude/dazzling-galileo-6cnckm claude/fervent-sagan-li97v4 claude/kind-cori-2lgwq8 claude/sweet-mccarthy-266ctu claude/zen-planck-nobukw codex/10g3b-homestead-acrylic codex/10g3c-sprite-acrylic-preparation codex/spectator-motion codex/western-waterwheel; do
-  git tag "archive/${b//\//-}" "origin/$b"
-done
+BRANCHES="claude/10g0-architecture-audit claude/10f5c-continuation recovery/10f5c claude/10g1a-world-systems-audit claude/10g1b-artistic-rendering-audit codex/10g2b-acrylic-feasibility claude/bold-brown-k5by4y claude/kind-hypatia-o4jj8g claude/dazzling-galileo-6cnckm claude/fervent-sagan-li97v4 claude/kind-cori-2lgwq8 claude/sweet-mccarthy-266ctu claude/zen-planck-nobukw codex/10g3b-homestead-acrylic codex/10g3c-sprite-acrylic-preparation codex/spectator-motion codex/western-waterwheel"
+for b in $BRANCHES; do git tag "archive/${b//\//-}" "origin/$b"; done
 git push origin --tags
-for b in <same list>; do git push origin --delete "$b"; done
+for b in $BRANCHES; do git push origin --delete "$b"; done
 ```
 Keep: `main`, `claude/confident-tesla-o1jnpb` (active acrylic branch), `claude/checkpoint-policy` (governance deferred).
