@@ -1,0 +1,2074 @@
+{
+ "note": "implementation decisions only; owner approval remains pending for every material",
+ "materials": {
+  "acr.veg.fern-green": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.fern-golden": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.fern-violet": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.fern-autumn-orange": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.82,
+    "grove-canopy": 0.92,
+    "kingdom-hillside": 0.83
+   }
+  },
+  "acr.veg.fern-green-small": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.74,
+    "grove-floor": 0.75,
+    "grove-canopy": 0.84,
+    "kingdom-hillside": 0.76
+   }
+  },
+  "acr.veg.broadleaf-teal": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.71,
+    "grove-floor": 0.72,
+    "grove-canopy": 0.81,
+    "kingdom-hillside": 0.73
+   }
+  },
+  "acr.veg.broadleaf-chartreuse": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.63,
+    "grove-floor": 0.64,
+    "grove-canopy": 0.72,
+    "kingdom-hillside": 0.65
+   }
+  },
+  "acr.veg.broadleaf-green": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.85,
+    "grove-floor": 0.86,
+    "grove-canopy": 0.97,
+    "kingdom-hillside": 0.87
+   }
+  },
+  "acr.veg.broadleaf-magenta": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.79,
+    "grove-floor": 0.8,
+    "grove-canopy": 0.9,
+    "kingdom-hillside": 0.81
+   }
+  },
+  "acr.veg.daisy-grass-clump": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.73,
+    "grove-floor": 0.74,
+    "grove-canopy": 0.84,
+    "kingdom-hillside": 0.75
+   }
+  },
+  "acr.veg.lavender-clump": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.09,
+    "grove-floor": 1.1,
+    "grove-canopy": 1.25,
+    "kingdom-hillside": 1.12
+   }
+  },
+  "acr.veg.primrose-pink": {
+   "decision": "repair-deferred",
+   "why": "33% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.veg.primrose-white": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.58,
+    "grove-floor": 0.58,
+    "grove-canopy": 0.66,
+    "kingdom-hillside": 0.59
+   }
+  },
+  "acr.veg.primrose-violet": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.96,
+    "grove-floor": 0.98,
+    "grove-canopy": 1.1,
+    "kingdom-hillside": 0.99
+   }
+  },
+  "acr.veg.buttercup-yellow": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.86,
+    "grove-floor": 0.87,
+    "grove-canopy": 0.98,
+    "kingdom-hillside": 0.88
+   }
+  },
+  "acr.veg.astilbe-pink": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.02,
+    "grove-floor": 1.03,
+    "grove-canopy": 1.16,
+    "kingdom-hillside": 1.04
+   }
+  },
+  "acr.veg.grass-tuft-green": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.78,
+    "grove-floor": 0.79,
+    "grove-canopy": 0.89,
+    "kingdom-hillside": 0.8
+   }
+  },
+  "acr.veg.grass-tuft-golden": {
+   "decision": "repair-deferred",
+   "why": "34% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.veg.grass-tuft-lavender": {
+   "decision": "repair-deferred",
+   "why": "35% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.veg.grass-tuft-green-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.82,
+    "grove-floor": 0.83,
+    "grove-canopy": 0.93,
+    "kingdom-hillside": 0.84
+   }
+  },
+  "acr.veg.daisy-white": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.72,
+    "grove-floor": 0.73,
+    "grove-canopy": 0.83,
+    "kingdom-hillside": 0.74
+   }
+  },
+  "acr.veg.cosmos-pink": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.85,
+    "grove-floor": 0.86,
+    "grove-canopy": 0.97,
+    "kingdom-hillside": 0.87
+   }
+  },
+  "acr.veg.moss-mound-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.09,
+    "grove-floor": 1.11,
+    "grove-canopy": 1.25,
+    "kingdom-hillside": 1.12
+   }
+  },
+  "acr.veg.moss-mound-b": {
+   "decision": "rejected",
+   "why": "44% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.veg.groundcover-leaf-green": {
+   "decision": "rejected",
+   "why": "42% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.veg.groundcover-leaf-dark": {
+   "decision": "repair-deferred",
+   "why": "34% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.veg.groundcover-leaf-autumn": {
+   "decision": "repair-deferred",
+   "why": "31% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.veg.groundcover-leaf-violet": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.67,
+    "grove-floor": 0.68,
+    "grove-canopy": 0.77,
+    "kingdom-hillside": 0.69
+   }
+  },
+  "acr.veg.ivy-trail": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.66,
+    "grove-floor": 0.67,
+    "grove-canopy": 0.76,
+    "kingdom-hillside": 0.68
+   }
+  },
+  "acr.veg.broadleaf-autumn-orange": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.69,
+    "grove-floor": 0.7,
+    "grove-canopy": 0.79,
+    "kingdom-hillside": 0.71
+   }
+  },
+  "acr.veg.broadleaf-green-small": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.85,
+    "grove-floor": 0.86,
+    "grove-canopy": 0.97,
+    "kingdom-hillside": 0.87
+   }
+  },
+  "acr.veg.broadleaf-crimson": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.89,
+    "grove-floor": 0.9,
+    "grove-canopy": 1.02,
+    "kingdom-hillside": 0.91
+   }
+  },
+  "acr.veg.shrub-low": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.97,
+    "grove-floor": 0.98,
+    "grove-canopy": 1.11,
+    "kingdom-hillside": 1.0
+   }
+  },
+  "acr.veg.seedling-sprout": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.01,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.15,
+    "kingdom-hillside": 1.04
+   }
+  },
+  "acr.veg.fiddlehead-pair": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.96,
+    "grove-floor": 0.97,
+    "grove-canopy": 1.1,
+    "kingdom-hillside": 0.98
+   }
+  },
+  "acr.veg.grass-tuft-yellow-green": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.wat.wave-curl-large": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.93,
+    "grove-floor": 0.94,
+    "grove-canopy": 1.06,
+    "kingdom-hillside": 0.95
+   }
+  },
+  "acr.wat.wave-splash-swell": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.64,
+    "grove-floor": 0.64,
+    "grove-canopy": 0.73,
+    "kingdom-hillside": 0.65
+   }
+  },
+  "acr.wat.wave-splash-small": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.86,
+    "grove-floor": 0.87,
+    "grove-canopy": 0.98,
+    "kingdom-hillside": 0.88
+   }
+  },
+  "acr.wat.swell-long-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.79,
+    "grove-floor": 0.8,
+    "grove-canopy": 0.9,
+    "kingdom-hillside": 0.81
+   }
+  },
+  "acr.wat.swell-long-sunset": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.92,
+    "grove-floor": 0.93,
+    "grove-canopy": 1.05,
+    "kingdom-hillside": 0.95
+   }
+  },
+  "acr.wat.surf-crest-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.96,
+    "kingdom-hillside": 0.86
+   }
+  },
+  "acr.wat.surf-crest-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.82,
+    "grove-canopy": 0.93,
+    "kingdom-hillside": 0.83
+   }
+  },
+  "acr.wat.surf-crest-c": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.9,
+    "grove-floor": 0.92,
+    "grove-canopy": 1.03,
+    "kingdom-hillside": 0.93
+   }
+  },
+  "acr.wat.rapids-rocks-a": {
+   "decision": "repair-deferred",
+   "why": "26% of translucent edge pixels are dull grey; possible background halo"
+  },
+  "acr.wat.rapids-rocks-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.96,
+    "kingdom-hillside": 0.86
+   }
+  },
+  "acr.wat.cascade-rocks-a": {
+   "decision": "repair-deferred",
+   "why": "34% of translucent edge pixels are dull grey; possible background halo"
+  },
+  "acr.wat.lilypad-reflection-golden": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.01,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.15,
+    "kingdom-hillside": 1.04
+   }
+  },
+  "acr.wat.pool-sunset-glint": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.06,
+    "grove-floor": 1.07,
+    "grove-canopy": 1.21,
+    "kingdom-hillside": 1.09
+   }
+  },
+  "acr.wat.ripple-whirl-sunset": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.95,
+    "grove-floor": 0.97,
+    "grove-canopy": 1.09,
+    "kingdom-hillside": 0.98
+   }
+  },
+  "acr.atm.cloud-cumulus-large-oil-01": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.atm.cloud-cumulus-large-oil-02": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-large-oil-03": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-small-oil-04": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.99,
+    "grove-floor": 1.01,
+    "grove-canopy": 1.14,
+    "kingdom-hillside": 1.02
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-05": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.96,
+    "grove-canopy": 1.08,
+    "kingdom-hillside": 0.97
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-06": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.82,
+    "grove-floor": 0.83,
+    "grove-canopy": 0.93,
+    "kingdom-hillside": 0.84
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-07": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.05,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-08": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.98,
+    "grove-floor": 1.0,
+    "grove-canopy": 1.13,
+    "kingdom-hillside": 1.01
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-09": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-10": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.01,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.16,
+    "kingdom-hillside": 1.04
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-11": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.96,
+    "grove-canopy": 1.08,
+    "kingdom-hillside": 0.97
+   }
+  },
+  "acr.atm.cloud-band-horizontal-oil-12": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-cumulus-small-oil-13": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.17,
+    "grove-floor": 1.19,
+    "grove-canopy": 1.34,
+    "kingdom-hillside": 1.2
+   }
+  },
+  "acr.atm.cloud-wisp-oil-14": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-oil-15": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-oil-16": {
+   "decision": "rejected",
+   "why": "very small (151x46)"
+  },
+  "acr.atm.cloud-cumulus-small-oil-17": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-cumulus-small-oil-18": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.91,
+    "grove-floor": 0.92,
+    "grove-canopy": 1.04,
+    "kingdom-hillside": 0.94
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-19": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-oil-20": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-cumulus-small-oil-21": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.82,
+    "grove-canopy": 0.92,
+    "kingdom-hillside": 0.83
+   }
+  },
+  "acr.atm.cloud-wisp-oil-22": {
+   "decision": "rejected",
+   "why": "very small (108x37)"
+  },
+  "acr.atm.cloud-cumulus-small-oil-23": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.82,
+    "grove-floor": 0.83,
+    "grove-canopy": 0.94,
+    "kingdom-hillside": 0.84
+   }
+  },
+  "acr.atm.cloud-wisp-oil-24": {
+   "decision": "rejected",
+   "why": "very small (145x39)"
+  },
+  "acr.atm.cloud-cumulus-small-oil-25": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.82,
+    "grove-canopy": 0.93,
+    "kingdom-hillside": 0.83
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-26": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.02,
+    "grove-floor": 1.03,
+    "grove-canopy": 1.16,
+    "kingdom-hillside": 1.04
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-27": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.87,
+    "grove-floor": 0.88,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.89
+   }
+  },
+  "acr.atm.cloud-cumulus-small-oil-28": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-cumulus-small-oil-29": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.96,
+    "kingdom-hillside": 0.86
+   }
+  },
+  "acr.atm.cloud-wisp-oil-30": {
+   "decision": "rejected",
+   "why": "very small (222x45)"
+  },
+  "acr.atm.cloud-cumulus-large-knife-01": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-large-knife-02": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-small-knife-03": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-small-knife-04": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.92,
+    "grove-floor": 0.93,
+    "grove-canopy": 1.05,
+    "kingdom-hillside": 0.94
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-05": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.98,
+    "grove-floor": 0.99,
+    "grove-canopy": 1.12,
+    "kingdom-hillside": 1.0
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-06": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.04,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-07": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.11,
+    "grove-floor": 1.13,
+    "grove-canopy": 1.27,
+    "kingdom-hillside": 1.14
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-08": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.02,
+    "grove-floor": 1.03,
+    "grove-canopy": 1.17,
+    "kingdom-hillside": 1.05
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-09": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-small-knife-10": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.11,
+    "grove-floor": 1.13,
+    "grove-canopy": 1.27,
+    "kingdom-hillside": 1.14
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-11": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.17,
+    "grove-floor": 1.19,
+    "grove-canopy": 1.34,
+    "kingdom-hillside": 1.2
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-12": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.18,
+    "grove-floor": 1.2,
+    "grove-canopy": 1.35,
+    "kingdom-hillside": 1.22
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-13": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.04,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-14": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.93,
+    "grove-floor": 0.94,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.atm.cloud-bank-wide-knife-15": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-small-knife-16": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-cumulus-small-knife-17": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.21,
+    "grove-floor": 1.23,
+    "grove-canopy": 1.39,
+    "kingdom-hillside": 1.24
+   }
+  },
+  "acr.atm.cloud-band-horizontal-knife-18": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.29,
+    "grove-floor": 1.31,
+    "grove-canopy": 1.48,
+    "kingdom-hillside": 1.32
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-19": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-knife-20": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-knife-21": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-knife-22": {
+   "decision": "rejected",
+   "why": "very small (121x43)"
+  },
+  "acr.atm.cloud-wisp-knife-23": {
+   "decision": "repair-deferred",
+   "why": "28% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.atm.cloud-cumulus-small-knife-24": {
+   "decision": "repair-deferred",
+   "why": "27% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.atm.cloud-wisp-knife-25": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-knife-26": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-knife-27": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-cumulus-small-knife-28": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.atm.cloud-cumulus-small-knife-29": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.97,
+    "grove-floor": 0.98,
+    "grove-canopy": 1.11,
+    "kingdom-hillside": 0.99
+   }
+  },
+  "acr.atm.cloud-wisp-knife-30": {
+   "decision": "rejected",
+   "why": "very small (112x41)"
+  },
+  "acr.atm.cloud-cumulus-small-knife-31": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.53,
+    "grove-floor": 0.54,
+    "grove-canopy": 0.61,
+    "kingdom-hillside": 0.55
+   }
+  },
+  "acr.atm.cloud-cumulus-small-knife-32": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.76,
+    "grove-floor": 0.77,
+    "grove-canopy": 0.87,
+    "kingdom-hillside": 0.78
+   }
+  },
+  "acr.atm.cloud-wisp-knife-33": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-knife-34": {
+   "decision": "rejected",
+   "why": "very small (165x42)"
+  },
+  "acr.atm.cloud-cumulus-small-knife-35": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.atm.cloud-wisp-knife-36": {
+   "decision": "repair-deferred",
+   "why": "29% of outline touches a neighbouring item; cut along a nearest-seed boundary | very small (110x44)"
+  },
+  "acr.atm.cloud-wisp-knife-37": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.wat.wave-curl-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.99,
+    "grove-floor": 1.0,
+    "grove-canopy": 1.13,
+    "kingdom-hillside": 1.02
+   }
+  },
+  "acr.wat.wave-curl-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.04,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.wat.wave-curl-c": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.95,
+    "grove-floor": 0.97,
+    "grove-canopy": 1.09,
+    "kingdom-hillside": 0.98
+   }
+  },
+  "acr.wat.swell-long-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.93,
+    "grove-floor": 0.94,
+    "grove-canopy": 1.06,
+    "kingdom-hillside": 0.95
+   }
+  },
+  "acr.wat.swell-short": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.wat.foam-crest-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.wat.foam-splash-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.wat.splash-crown": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.02,
+    "grove-floor": 1.03,
+    "grove-canopy": 1.17,
+    "kingdom-hillside": 1.05
+   }
+  },
+  "acr.wat.splash-spike": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.04,
+    "grove-floor": 1.06,
+    "grove-canopy": 1.19,
+    "kingdom-hillside": 1.07
+   }
+  },
+  "acr.wat.foam-crest-c": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.wat.water-calm-bands-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.01,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.16,
+    "kingdom-hillside": 1.04
+   }
+  },
+  "acr.wat.water-sunset-reflection-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.8,
+    "grove-floor": 0.81,
+    "grove-canopy": 0.91,
+    "kingdom-hillside": 0.82
+   }
+  },
+  "acr.wat.water-calm-bands-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.89,
+    "grove-floor": 0.91,
+    "grove-canopy": 1.02,
+    "kingdom-hillside": 0.92
+   }
+  },
+  "acr.wat.water-calm-pale": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.91,
+    "grove-floor": 0.92,
+    "grove-canopy": 1.04,
+    "kingdom-hillside": 0.93
+   }
+  },
+  "acr.wat.cascade-rocks-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.0,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.15,
+    "kingdom-hillside": 1.03
+   }
+  },
+  "acr.wat.stream-rapids-rocks": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.05,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.wat.stream-eddy-rocks": {
+   "decision": "repair-deferred",
+   "why": "25% of translucent edge pixels are dull grey; possible background halo"
+  },
+  "acr.wat.ripple-rings": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.04,
+    "grove-floor": 1.05,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.wat.pool-glint-reflection": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.04,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.wat.stream-rocks-slow-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.09,
+    "grove-floor": 1.1,
+    "grove-canopy": 1.24,
+    "kingdom-hillside": 1.12
+   }
+  },
+  "acr.wat.stream-rocks-slow-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.04,
+    "grove-floor": 1.05,
+    "grove-canopy": 1.19,
+    "kingdom-hillside": 1.07
+   }
+  },
+  "acr.wat.wave-curl-d": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.87,
+    "grove-floor": 0.88,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.89
+   }
+  },
+  "acr.wat.wave-curl-e": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.wat.wave-splash-break": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.66,
+    "grove-floor": 0.67,
+    "grove-canopy": 0.75,
+    "kingdom-hillside": 0.68
+   }
+  },
+  "acr.wat.swell-breaking": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.97,
+    "kingdom-hillside": 0.87
+   }
+  },
+  "acr.wat.swell-sunset-glow": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.75,
+    "grove-floor": 0.76,
+    "grove-canopy": 0.85,
+    "kingdom-hillside": 0.77
+   }
+  },
+  "acr.wat.swell-calm-sunset": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.74,
+    "grove-floor": 0.75,
+    "grove-canopy": 0.85,
+    "kingdom-hillside": 0.76
+   }
+  },
+  "acr.wat.surf-breaking-line": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.87,
+    "grove-floor": 0.88,
+    "grove-canopy": 0.99,
+    "kingdom-hillside": 0.89
+   }
+  },
+  "acr.wat.splash-small": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.88,
+    "grove-floor": 0.89,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.9
+   }
+  },
+  "acr.wat.ripple-rings-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.wat.ripple-rings-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.07,
+    "grove-floor": 1.09,
+    "grove-canopy": 1.23,
+    "kingdom-hillside": 1.1
+   }
+  },
+  "acr.wat.pool-reflection-layers": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.88,
+    "grove-floor": 0.89,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.9
+   }
+  },
+  "acr.wat.stream-cascade-moss-rocks": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.96,
+    "kingdom-hillside": 0.86
+   }
+  },
+  "acr.wat.cascade-moss-rocks-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.9,
+    "grove-floor": 0.92,
+    "grove-canopy": 1.03,
+    "kingdom-hillside": 0.93
+   }
+  },
+  "acr.wat.cascade-moss-rocks-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.9,
+    "grove-floor": 0.91,
+    "grove-canopy": 1.03,
+    "kingdom-hillside": 0.92
+   }
+  },
+  "acr.wat.stream-cascade-wide": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.75,
+    "grove-floor": 0.75,
+    "grove-canopy": 0.85,
+    "kingdom-hillside": 0.77
+   }
+  },
+  "acr.wat.stream-cascade-low": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.88,
+    "grove-floor": 0.89,
+    "grove-canopy": 1.01,
+    "kingdom-hillside": 0.9
+   }
+  },
+  "acr.wat.moss-island-reflection": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.09,
+    "grove-floor": 1.1,
+    "grove-canopy": 1.25,
+    "kingdom-hillside": 1.12
+   }
+  },
+  "acr.wat.lily-pads-flowers": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.83,
+    "grove-floor": 0.84,
+    "grove-canopy": 0.95,
+    "kingdom-hillside": 0.85
+   }
+  },
+  "acr.wat.pool-sunset-glint-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.04,
+    "grove-floor": 1.05,
+    "grove-canopy": 1.19,
+    "kingdom-hillside": 1.07
+   }
+  },
+  "acr.tre.bark-birch": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.tre.bark-oak-moss-edge": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.01,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.16,
+    "kingdom-hillside": 1.04
+   }
+  },
+  "acr.tre.bark-oak-rust": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.85,
+    "grove-floor": 0.86,
+    "grove-canopy": 0.98,
+    "kingdom-hillside": 0.88
+   }
+  },
+  "acr.tre.bark-lichen-grey": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.87,
+    "grove-floor": 0.88,
+    "grove-canopy": 0.99,
+    "kingdom-hillside": 0.89
+   }
+  },
+  "acr.tre.bark-weathered-amber": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.0,
+    "grove-floor": 1.01,
+    "grove-canopy": 1.14,
+    "kingdom-hillside": 1.02
+   }
+  },
+  "acr.tre.bark-moss-patches": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.05,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.tre.bark-peeling-long": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.89,
+    "grove-floor": 0.9,
+    "grove-canopy": 1.02,
+    "kingdom-hillside": 0.91
+   }
+  },
+  "acr.tre.bark-peeling-curls": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.59,
+    "grove-floor": 0.6,
+    "grove-canopy": 0.68,
+    "kingdom-hillside": 0.61
+   }
+  },
+  "acr.tre.moss-clump-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.96,
+    "kingdom-hillside": 0.86
+   }
+  },
+  "acr.tre.bark-lichen-patch": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.88,
+    "grove-floor": 0.89,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.9
+   }
+  },
+  "acr.tre.bark-diagonal-patch": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.82,
+    "grove-canopy": 0.92,
+    "kingdom-hillside": 0.83
+   }
+  },
+  "acr.tre.bracket-fungi-on-moss-bark": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.82,
+    "grove-floor": 0.83,
+    "grove-canopy": 0.94,
+    "kingdom-hillside": 0.85
+   }
+  },
+  "acr.tre.bark-rough-dark": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.tre.moss-clump-lichen-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.92,
+    "grove-floor": 0.93,
+    "grove-canopy": 1.05,
+    "kingdom-hillside": 0.94
+   }
+  },
+  "acr.tre.ivy-on-bark": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.75,
+    "grove-floor": 0.76,
+    "grove-canopy": 0.85,
+    "kingdom-hillside": 0.77
+   }
+  },
+  "acr.tre.bark-small-patch": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.87,
+    "grove-floor": 0.88,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.89
+   }
+  },
+  "acr.tre.moss-on-bark-patch": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.99,
+    "grove-floor": 1.0,
+    "grove-canopy": 1.13,
+    "kingdom-hillside": 1.02
+   }
+  },
+  "acr.tre.tree-rings-cut-face": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.17,
+    "grove-floor": 1.19,
+    "grove-canopy": 1.34,
+    "kingdom-hillside": 1.2
+   }
+  },
+  "acr.tre.bark-knot": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.mas.stone-block-moss-strip": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.88,
+    "grove-floor": 0.89,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.9
+   }
+  },
+  "acr.mas.brick-wall-red-large": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.85,
+    "grove-floor": 0.86,
+    "grove-canopy": 0.97,
+    "kingdom-hillside": 0.87
+   }
+  },
+  "acr.mas.brick-wall-moss-seams": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.98,
+    "grove-floor": 0.99,
+    "grove-canopy": 1.12,
+    "kingdom-hillside": 1.0
+   }
+  },
+  "acr.mas.brick-wall-pale-limewash": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.83,
+    "grove-canopy": 0.93,
+    "kingdom-hillside": 0.84
+   }
+  },
+  "acr.mas.brick-single-red-dark": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.03,
+    "grove-floor": 1.04,
+    "grove-canopy": 1.18,
+    "kingdom-hillside": 1.06
+   }
+  },
+  "acr.mas.brick-single-orange": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.97,
+    "grove-floor": 0.98,
+    "grove-canopy": 1.11,
+    "kingdom-hillside": 0.99
+   }
+  },
+  "acr.mas.brick-single-red": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.05,
+    "grove-floor": 1.07,
+    "grove-canopy": 1.21,
+    "kingdom-hillside": 1.08
+   }
+  },
+  "acr.mas.brick-single-amber": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.93,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.mas.brick-single-mauve": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.29,
+    "grove-floor": 1.31,
+    "grove-canopy": 1.48,
+    "kingdom-hillside": 1.33
+   }
+  },
+  "acr.mas.brick-single-mauve-light": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.mas.brick-corner-red": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.79,
+    "grove-floor": 0.8,
+    "grove-canopy": 0.91,
+    "kingdom-hillside": 0.81
+   }
+  },
+  "acr.mas.brick-single-crimson": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.18,
+    "grove-floor": 1.2,
+    "grove-canopy": 1.35,
+    "kingdom-hillside": 1.22
+   }
+  },
+  "acr.mas.brick-single-mauve-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.0,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.15,
+    "kingdom-hillside": 1.03
+   }
+  },
+  "acr.mas.brick-single-orange-red": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.2,
+    "grove-floor": 1.22,
+    "grove-canopy": 1.37,
+    "kingdom-hillside": 1.23
+   }
+  },
+  "acr.mas.brick-single-blue-grey": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.99,
+    "grove-floor": 1.0,
+    "grove-canopy": 1.13,
+    "kingdom-hillside": 1.02
+   }
+  },
+  "acr.mas.brick-single-red-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.09,
+    "grove-floor": 1.1,
+    "grove-canopy": 1.24,
+    "kingdom-hillside": 1.12
+   }
+  },
+  "acr.mas.brick-single-grey": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.18,
+    "grove-floor": 1.19,
+    "grove-canopy": 1.35,
+    "kingdom-hillside": 1.21
+   }
+  },
+  "acr.mas.mortar-strip-cream-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.mas.mortar-strip-cream-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.mas.mortar-strip-tan-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.mas.mortar-strip-tan-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.mas.mortar-strip-grey-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.mas.mortar-strip-grey-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected"
+  },
+  "acr.mas.brick-corner-moss": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.82,
+    "grove-floor": 0.83,
+    "grove-canopy": 0.93,
+    "kingdom-hillside": 0.84
+   }
+  },
+  "acr.ter.road-bend-grass-edge-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.98,
+    "grove-floor": 0.99,
+    "grove-canopy": 1.12,
+    "kingdom-hillside": 1.0
+   }
+  },
+  "acr.ter.road-bend-grass-edge-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.96,
+    "grove-floor": 0.98,
+    "grove-canopy": 1.1,
+    "kingdom-hillside": 0.99
+   }
+  },
+  "acr.ter.road-curve-short": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.08,
+    "grove-floor": 1.1,
+    "grove-canopy": 1.24,
+    "kingdom-hillside": 1.11
+   }
+  },
+  "acr.ter.road-rutted-wide": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.0,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.15,
+    "kingdom-hillside": 1.03
+   }
+  },
+  "acr.ter.dirt-grass-edge-stones-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.99,
+    "grove-floor": 1.0,
+    "grove-canopy": 1.13,
+    "kingdom-hillside": 1.01
+   }
+  },
+  "acr.ter.path-worn-ruts": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.98,
+    "grove-floor": 0.99,
+    "grove-canopy": 1.12,
+    "kingdom-hillside": 1.0
+   }
+  },
+  "acr.ter.path-dry-orange": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.95,
+    "grove-floor": 0.96,
+    "grove-canopy": 1.09,
+    "kingdom-hillside": 0.97
+   }
+  },
+  "acr.ter.mud-dark-smooth": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.ter.puddle-in-mud": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.88,
+    "grove-floor": 0.89,
+    "grove-canopy": 1.01,
+    "kingdom-hillside": 0.9
+   }
+  },
+  "acr.ter.rocky-soil-grey": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.96,
+    "kingdom-hillside": 0.86
+   }
+  },
+  "acr.ter.rocky-soil-slabs": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.8,
+    "grove-floor": 0.81,
+    "grove-canopy": 0.92,
+    "kingdom-hillside": 0.82
+   }
+  },
+  "acr.ter.dirt-grass-edge-stones-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.08,
+    "grove-floor": 1.09,
+    "grove-canopy": 1.24,
+    "kingdom-hillside": 1.11
+   }
+  },
+  "acr.ter.dirt-grass-edge-tufts": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.0,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.15,
+    "kingdom-hillside": 1.03
+   }
+  },
+  "acr.ter.dirt-grass-edge-sparse": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.01,
+    "grove-floor": 1.02,
+    "grove-canopy": 1.15,
+    "kingdom-hillside": 1.03
+   }
+  },
+  "acr.ter.dirt-plain-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.06,
+    "grove-floor": 1.07,
+    "grove-canopy": 1.21,
+    "kingdom-hillside": 1.09
+   }
+  },
+  "acr.ter.dirt-plain-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.mas.fieldstone-wall-large": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.86,
+    "grove-floor": 0.87,
+    "grove-canopy": 0.98,
+    "kingdom-hillside": 0.88
+   }
+  },
+  "acr.mas.fieldstone-wall-sandstone": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.79,
+    "grove-floor": 0.8,
+    "grove-canopy": 0.9,
+    "kingdom-hillside": 0.81
+   }
+  },
+  "acr.mas.slate-wall-moss": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.9,
+    "grove-floor": 0.91,
+    "grove-canopy": 1.02,
+    "kingdom-hillside": 0.92
+   }
+  },
+  "acr.mas.stone-wall-ivy": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.82,
+    "grove-canopy": 0.92,
+    "kingdom-hillside": 0.83
+   }
+  },
+  "acr.mas.castle-masonry-ashlar-moss": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.93,
+    "grove-floor": 0.94,
+    "grove-canopy": 1.06,
+    "kingdom-hillside": 0.95
+   }
+  },
+  "acr.mas.boulder-moss": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.94,
+    "grove-floor": 0.95,
+    "grove-canopy": 1.07,
+    "kingdom-hillside": 0.96
+   }
+  },
+  "acr.mas.rock-face-moss": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.95,
+    "grove-floor": 0.96,
+    "grove-canopy": 1.08,
+    "kingdom-hillside": 0.97
+   }
+  },
+  "acr.mas.boulder-lichen-orange": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.99,
+    "grove-floor": 1.0,
+    "grove-canopy": 1.13,
+    "kingdom-hillside": 1.01
+   }
+  },
+  "acr.mas.rock-slate-violet-a": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.96,
+    "grove-floor": 0.97,
+    "grove-canopy": 1.1,
+    "kingdom-hillside": 0.99
+   }
+  },
+  "acr.mas.rock-strata-violet-b": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.83,
+    "grove-floor": 0.84,
+    "grove-canopy": 0.95,
+    "kingdom-hillside": 0.85
+   }
+  },
+  "acr.mas.cobblestone-blue-grey": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.84,
+    "grove-floor": 0.85,
+    "grove-canopy": 0.96,
+    "kingdom-hillside": 0.86
+   }
+  },
+  "acr.mas.river-pebbles-mixed": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.69,
+    "grove-floor": 0.7,
+    "grove-canopy": 0.79,
+    "kingdom-hillside": 0.71
+   }
+  },
+  "acr.ter.gravel-tan": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.86,
+    "grove-floor": 0.88,
+    "grove-canopy": 0.99,
+    "kingdom-hillside": 0.89
+   }
+  },
+  "acr.ter.sand-smooth": {
+   "decision": "rejected",
+   "why": "62% of outline touches a neighbouring item; cut along a nearest-seed boundary | 40% of the outline ring is still paper-coloured; check for halo"
+  },
+  "acr.ter.shore-surf-on-sand": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.7,
+    "grove-floor": 0.7,
+    "grove-canopy": 0.79,
+    "kingdom-hillside": 0.71
+   }
+  },
+  "acr.arc.timber-dark-knot": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.arc.wood-weathered-grey": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.81,
+    "grove-floor": 0.83,
+    "grove-canopy": 0.93,
+    "kingdom-hillside": 0.84
+   }
+  },
+  "acr.arc.wood-painted-red-peeling": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.83,
+    "grove-floor": 0.84,
+    "grove-canopy": 0.95,
+    "kingdom-hillside": 0.85
+   }
+  },
+  "acr.arc.wood-painted-teal-peeling": {
+   "decision": "repair-deferred",
+   "why": "37% of outline touches a neighbouring item; cut along a nearest-seed boundary"
+  },
+  "acr.arc.timber-gate-brace": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.arc.roof-tile-terracotta": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.arc.roof-slate-violet": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.72,
+    "grove-floor": 0.73,
+    "grove-canopy": 0.82,
+    "kingdom-hillside": 0.74
+   }
+  },
+  "acr.arc.roof-shingle-moss": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.66,
+    "grove-floor": 0.67,
+    "grove-canopy": 0.76,
+    "kingdom-hillside": 0.68
+   }
+  },
+  "acr.arc.thatch-straw": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.87,
+    "grove-floor": 0.88,
+    "grove-canopy": 1.0,
+    "kingdom-hillside": 0.9
+   }
+  },
+  "acr.arc.wattle-fence": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.arc.plaster-white": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.arc.plaster-damaged-stone-ochre": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.73,
+    "grove-floor": 0.74,
+    "grove-canopy": 0.84,
+    "kingdom-hillside": 0.75
+   }
+  },
+  "acr.arc.plaster-damaged-brick": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 1.0,
+    "grove-floor": 1.01,
+    "grove-canopy": 1.14,
+    "kingdom-hillside": 1.02
+   }
+  },
+  "acr.arc.plaster-damaged-stone-grey": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.77,
+    "grove-floor": 0.78,
+    "grove-canopy": 0.88,
+    "kingdom-hillside": 0.79
+   }
+  },
+  "acr.arc.plaster-terracotta": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.ivy-groundcover": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.moss-carpet": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.flower-carpet-white": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.lavender-clump-b": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  },
+  "acr.veg.grass-tuft-long": {
+   "decision": "implementation-approved",
+   "why": "extraction checks clean; catalog page 1 inspected",
+   "matching_scale_vs_plate": {
+    "homestead-meadow": 0.96,
+    "grove-floor": 0.97,
+    "grove-canopy": 1.1,
+    "kingdom-hillside": 0.99
+   }
+  },
+  "acr.veg.maple-leaf-litter": {
+   "decision": "rejected",
+   "why": "painted pixels reach the sheet edge; the rest of the paint was never supplied"
+  }
+ },
+ "counts": {
+  "rejected": 36,
+  "implementation-approved": 204,
+  "repair-deferred": 12
+ }
+}

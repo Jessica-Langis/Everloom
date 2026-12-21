@@ -1,0 +1,1246 @@
+{
+ "method": "spectral centroid of luminance, band 1/48..1/4 cycles/px",
+ "plates": {
+  "homestead-meadow": 0.1053,
+  "homestead-oak-canopy": 0.0895,
+  "grove-floor": 0.104,
+  "grove-canopy": 0.0921,
+  "kingdom-hillside": 0.1026
+ },
+ "materials": {
+  "acr.veg.fern-autumn-orange": 0.085,
+  "acr.veg.fern-green-small": 0.0778,
+  "acr.veg.broadleaf-teal": 0.0745,
+  "acr.veg.broadleaf-chartreuse": 0.0663,
+  "acr.veg.broadleaf-green": 0.0895,
+  "acr.veg.broadleaf-magenta": 0.0829,
+  "acr.veg.daisy-grass-clump": 0.0772,
+  "acr.veg.lavender-clump": 0.1149,
+  "acr.veg.primrose-white": 0.0608,
+  "acr.veg.primrose-violet": 0.1015,
+  "acr.veg.buttercup-yellow": 0.0906,
+  "acr.veg.astilbe-pink": 0.1072,
+  "acr.veg.grass-tuft-green": 0.0821,
+  "acr.veg.grass-tuft-green-b": 0.0861,
+  "acr.veg.daisy-white": 0.0763,
+  "acr.veg.cosmos-pink": 0.0893,
+  "acr.veg.moss-mound-a": 0.1153,
+  "acr.veg.groundcover-leaf-violet": 0.0708,
+  "acr.veg.ivy-trail": 0.07,
+  "acr.veg.broadleaf-autumn-orange": 0.0729,
+  "acr.veg.broadleaf-green-small": 0.0892,
+  "acr.veg.broadleaf-crimson": 0.0936,
+  "acr.veg.shrub-low": 0.1021,
+  "acr.veg.seedling-sprout": 0.1062,
+  "acr.veg.fiddlehead-pair": 0.101,
+  "acr.wat.wave-curl-large": 0.0976,
+  "acr.wat.wave-splash-swell": 0.067,
+  "acr.wat.wave-splash-small": 0.0905,
+  "acr.wat.swell-long-a": 0.0827,
+  "acr.wat.swell-long-sunset": 0.0971,
+  "acr.wat.surf-crest-a": 0.0881,
+  "acr.wat.surf-crest-b": 0.0856,
+  "acr.wat.surf-crest-c": 0.0952,
+  "acr.wat.rapids-rocks-b": 0.088,
+  "acr.wat.lilypad-reflection-golden": 0.1062,
+  "acr.wat.pool-sunset-glint": 0.1117,
+  "acr.wat.ripple-whirl-sunset": 0.1005,
+  "acr.atm.cloud-cumulus-large-oil-01": 0.0987,
+  "acr.atm.cloud-cumulus-small-oil-04": 0.1047,
+  "acr.atm.cloud-cumulus-small-oil-05": 0.0995,
+  "acr.atm.cloud-cumulus-small-oil-06": 0.0859,
+  "acr.atm.cloud-cumulus-small-oil-07": 0.1088,
+  "acr.atm.cloud-cumulus-small-oil-08": 0.1037,
+  "acr.atm.cloud-cumulus-small-oil-09": 0.099,
+  "acr.atm.cloud-cumulus-small-oil-10": 0.1065,
+  "acr.atm.cloud-cumulus-small-oil-11": 0.0994,
+  "acr.atm.cloud-cumulus-small-oil-13": 0.1234,
+  "acr.atm.cloud-cumulus-small-oil-18": 0.0961,
+  "acr.atm.cloud-cumulus-small-oil-21": 0.0849,
+  "acr.atm.cloud-cumulus-small-oil-23": 0.0865,
+  "acr.atm.cloud-cumulus-small-oil-25": 0.0856,
+  "acr.atm.cloud-cumulus-small-oil-26": 0.1069,
+  "acr.atm.cloud-cumulus-small-oil-27": 0.0918,
+  "acr.atm.cloud-cumulus-small-oil-29": 0.0883,
+  "acr.atm.cloud-cumulus-small-knife-04": 0.0968,
+  "acr.atm.cloud-cumulus-small-knife-05": 0.103,
+  "acr.atm.cloud-cumulus-small-knife-06": 0.1083,
+  "acr.atm.cloud-cumulus-small-knife-07": 0.1171,
+  "acr.atm.cloud-cumulus-small-knife-08": 0.1075,
+  "acr.atm.cloud-cumulus-small-knife-10": 0.1173,
+  "acr.atm.cloud-cumulus-small-knife-11": 0.1236,
+  "acr.atm.cloud-cumulus-small-knife-12": 0.1247,
+  "acr.atm.cloud-cumulus-small-knife-13": 0.1086,
+  "acr.atm.cloud-cumulus-small-knife-14": 0.0982,
+  "acr.atm.cloud-cumulus-small-knife-17": 0.1276,
+  "acr.atm.cloud-band-horizontal-knife-18": 0.1359,
+  "acr.atm.cloud-cumulus-small-knife-29": 0.1019,
+  "acr.atm.cloud-cumulus-small-knife-31": 0.0563,
+  "acr.atm.cloud-cumulus-small-knife-32": 0.08,
+  "acr.wat.wave-curl-a": 0.1045,
+  "acr.wat.wave-curl-b": 0.1086,
+  "acr.wat.wave-curl-c": 0.1004,
+  "acr.wat.swell-long-b": 0.0975,
+  "acr.wat.splash-crown": 0.1076,
+  "acr.wat.splash-spike": 0.1098,
+  "acr.wat.water-calm-bands-a": 0.1064,
+  "acr.wat.water-sunset-reflection-a": 0.0839,
+  "acr.wat.water-calm-bands-b": 0.0942,
+  "acr.wat.water-calm-pale": 0.0956,
+  "acr.wat.cascade-rocks-b": 0.1057,
+  "acr.wat.stream-rapids-rocks": 0.1089,
+  "acr.wat.ripple-rings": 0.1091,
+  "acr.wat.pool-glint-reflection": 0.1086,
+  "acr.wat.stream-rocks-slow-a": 0.1144,
+  "acr.wat.stream-rocks-slow-b": 0.1097,
+  "acr.wat.wave-curl-d": 0.0918,
+  "acr.wat.wave-splash-break": 0.0695,
+  "acr.wat.swell-breaking": 0.0889,
+  "acr.wat.swell-sunset-glow": 0.0787,
+  "acr.wat.swell-calm-sunset": 0.0784,
+  "acr.wat.surf-breaking-line": 0.0914,
+  "acr.wat.splash-small": 0.0923,
+  "acr.wat.ripple-rings-b": 0.113,
+  "acr.wat.pool-reflection-layers": 0.0925,
+  "acr.wat.stream-cascade-moss-rocks": 0.0885,
+  "acr.wat.cascade-moss-rocks-a": 0.0952,
+  "acr.wat.cascade-moss-rocks-b": 0.0949,
+  "acr.wat.stream-cascade-wide": 0.0785,
+  "acr.wat.stream-cascade-low": 0.0927,
+  "acr.wat.moss-island-reflection": 0.1147,
+  "acr.wat.lily-pads-flowers": 0.0877,
+  "acr.wat.pool-sunset-glint-b": 0.1094,
+  "acr.tre.bark-oak-moss-edge": 0.1065,
+  "acr.tre.bark-oak-rust": 0.0899,
+  "acr.tre.bark-lichen-grey": 0.0916,
+  "acr.tre.bark-weathered-amber": 0.1048,
+  "acr.tre.bark-moss-patches": 0.1088,
+  "acr.tre.bark-peeling-long": 0.0935,
+  "acr.tre.bark-peeling-curls": 0.0626,
+  "acr.tre.moss-clump-a": 0.0886,
+  "acr.tre.bark-lichen-patch": 0.0922,
+  "acr.tre.bark-diagonal-patch": 0.085,
+  "acr.tre.bracket-fungi-on-moss-bark": 0.0867,
+  "acr.tre.moss-clump-lichen-b": 0.0965,
+  "acr.tre.ivy-on-bark": 0.0786,
+  "acr.tre.bark-small-patch": 0.0917,
+  "acr.tre.moss-on-bark-patch": 0.1043,
+  "acr.tre.tree-rings-cut-face": 0.1235,
+  "acr.tre.bark-knot": 0.0989,
+  "acr.mas.stone-block-moss-strip": 0.0922,
+  "acr.mas.brick-wall-red-large": 0.089,
+  "acr.mas.brick-wall-moss-seams": 0.1031,
+  "acr.mas.brick-wall-pale-limewash": 0.0858,
+  "acr.mas.brick-single-red-dark": 0.1085,
+  "acr.mas.brick-single-orange": 0.102,
+  "acr.mas.brick-single-red": 0.111,
+  "acr.mas.brick-single-amber": 0.0984,
+  "acr.mas.brick-single-mauve": 0.1361,
+  "acr.mas.brick-single-mauve-light": 0.0988,
+  "acr.mas.brick-corner-red": 0.0834,
+  "acr.mas.brick-single-crimson": 0.1247,
+  "acr.mas.brick-single-mauve-b": 0.1057,
+  "acr.mas.brick-single-orange-red": 0.1265,
+  "acr.mas.brick-single-blue-grey": 0.1045,
+  "acr.mas.brick-single-red-b": 0.1146,
+  "acr.mas.brick-single-grey": 0.124,
+  "acr.mas.brick-corner-moss": 0.0861,
+  "acr.ter.road-bend-grass-edge-a": 0.1027,
+  "acr.ter.road-bend-grass-edge-b": 0.1016,
+  "acr.ter.road-curve-short": 0.114,
+  "acr.ter.road-rutted-wide": 0.1058,
+  "acr.ter.dirt-grass-edge-stones-a": 0.1038,
+  "acr.ter.path-worn-ruts": 0.1029,
+  "acr.ter.path-dry-orange": 0.1,
+  "acr.ter.mud-dark-smooth": 0.0985,
+  "acr.ter.puddle-in-mud": 0.0926,
+  "acr.ter.rocky-soil-grey": 0.0882,
+  "acr.ter.rocky-soil-slabs": 0.0845,
+  "acr.ter.dirt-grass-edge-stones-b": 0.1138,
+  "acr.ter.dirt-grass-edge-tufts": 0.1056,
+  "acr.ter.dirt-grass-edge-sparse": 0.1059,
+  "acr.ter.dirt-plain-a": 0.1114,
+  "acr.ter.dirt-plain-b": 0.0986,
+  "acr.mas.fieldstone-wall-large": 0.0903,
+  "acr.mas.fieldstone-wall-sandstone": 0.0828,
+  "acr.mas.slate-wall-moss": 0.0944,
+  "acr.mas.stone-wall-ivy": 0.0849,
+  "acr.mas.castle-masonry-ashlar-moss": 0.0977,
+  "acr.mas.boulder-moss": 0.0988,
+  "acr.mas.rock-face-moss": 0.0996,
+  "acr.mas.boulder-lichen-orange": 0.1039,
+  "acr.mas.rock-slate-violet-a": 0.1012,
+  "acr.mas.rock-strata-violet-b": 0.0871,
+  "acr.mas.cobblestone-blue-grey": 0.088,
+  "acr.mas.river-pebbles-mixed": 0.0728,
+  "acr.ter.gravel-tan": 0.091,
+  "acr.ter.shore-surf-on-sand": 0.0732,
+  "acr.arc.wood-weathered-grey": 0.0858,
+  "acr.arc.wood-painted-red-peeling": 0.0874,
+  "acr.arc.roof-slate-violet": 0.0758,
+  "acr.arc.roof-shingle-moss": 0.07,
+  "acr.arc.thatch-straw": 0.092,
+  "acr.arc.plaster-damaged-stone-ochre": 0.0771,
+  "acr.arc.plaster-damaged-brick": 0.105,
+  "acr.arc.plaster-damaged-stone-grey": 0.0812,
+  "acr.veg.grass-tuft-long": 0.1013
+ },
+ "matching_scale": {
+  "acr.veg.fern-autumn-orange": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.82,
+   "grove-canopy": 0.92,
+   "kingdom-hillside": 0.83
+  },
+  "acr.veg.fern-green-small": {
+   "homestead-meadow": 0.74,
+   "grove-floor": 0.75,
+   "grove-canopy": 0.84,
+   "kingdom-hillside": 0.76
+  },
+  "acr.veg.broadleaf-teal": {
+   "homestead-meadow": 0.71,
+   "grove-floor": 0.72,
+   "grove-canopy": 0.81,
+   "kingdom-hillside": 0.73
+  },
+  "acr.veg.broadleaf-chartreuse": {
+   "homestead-meadow": 0.63,
+   "grove-floor": 0.64,
+   "grove-canopy": 0.72,
+   "kingdom-hillside": 0.65
+  },
+  "acr.veg.broadleaf-green": {
+   "homestead-meadow": 0.85,
+   "grove-floor": 0.86,
+   "grove-canopy": 0.97,
+   "kingdom-hillside": 0.87
+  },
+  "acr.veg.broadleaf-magenta": {
+   "homestead-meadow": 0.79,
+   "grove-floor": 0.8,
+   "grove-canopy": 0.9,
+   "kingdom-hillside": 0.81
+  },
+  "acr.veg.daisy-grass-clump": {
+   "homestead-meadow": 0.73,
+   "grove-floor": 0.74,
+   "grove-canopy": 0.84,
+   "kingdom-hillside": 0.75
+  },
+  "acr.veg.lavender-clump": {
+   "homestead-meadow": 1.09,
+   "grove-floor": 1.1,
+   "grove-canopy": 1.25,
+   "kingdom-hillside": 1.12
+  },
+  "acr.veg.primrose-white": {
+   "homestead-meadow": 0.58,
+   "grove-floor": 0.58,
+   "grove-canopy": 0.66,
+   "kingdom-hillside": 0.59
+  },
+  "acr.veg.primrose-violet": {
+   "homestead-meadow": 0.96,
+   "grove-floor": 0.98,
+   "grove-canopy": 1.1,
+   "kingdom-hillside": 0.99
+  },
+  "acr.veg.buttercup-yellow": {
+   "homestead-meadow": 0.86,
+   "grove-floor": 0.87,
+   "grove-canopy": 0.98,
+   "kingdom-hillside": 0.88
+  },
+  "acr.veg.astilbe-pink": {
+   "homestead-meadow": 1.02,
+   "grove-floor": 1.03,
+   "grove-canopy": 1.16,
+   "kingdom-hillside": 1.04
+  },
+  "acr.veg.grass-tuft-green": {
+   "homestead-meadow": 0.78,
+   "grove-floor": 0.79,
+   "grove-canopy": 0.89,
+   "kingdom-hillside": 0.8
+  },
+  "acr.veg.grass-tuft-green-b": {
+   "homestead-meadow": 0.82,
+   "grove-floor": 0.83,
+   "grove-canopy": 0.93,
+   "kingdom-hillside": 0.84
+  },
+  "acr.veg.daisy-white": {
+   "homestead-meadow": 0.72,
+   "grove-floor": 0.73,
+   "grove-canopy": 0.83,
+   "kingdom-hillside": 0.74
+  },
+  "acr.veg.cosmos-pink": {
+   "homestead-meadow": 0.85,
+   "grove-floor": 0.86,
+   "grove-canopy": 0.97,
+   "kingdom-hillside": 0.87
+  },
+  "acr.veg.moss-mound-a": {
+   "homestead-meadow": 1.09,
+   "grove-floor": 1.11,
+   "grove-canopy": 1.25,
+   "kingdom-hillside": 1.12
+  },
+  "acr.veg.groundcover-leaf-violet": {
+   "homestead-meadow": 0.67,
+   "grove-floor": 0.68,
+   "grove-canopy": 0.77,
+   "kingdom-hillside": 0.69
+  },
+  "acr.veg.ivy-trail": {
+   "homestead-meadow": 0.66,
+   "grove-floor": 0.67,
+   "grove-canopy": 0.76,
+   "kingdom-hillside": 0.68
+  },
+  "acr.veg.broadleaf-autumn-orange": {
+   "homestead-meadow": 0.69,
+   "grove-floor": 0.7,
+   "grove-canopy": 0.79,
+   "kingdom-hillside": 0.71
+  },
+  "acr.veg.broadleaf-green-small": {
+   "homestead-meadow": 0.85,
+   "grove-floor": 0.86,
+   "grove-canopy": 0.97,
+   "kingdom-hillside": 0.87
+  },
+  "acr.veg.broadleaf-crimson": {
+   "homestead-meadow": 0.89,
+   "grove-floor": 0.9,
+   "grove-canopy": 1.02,
+   "kingdom-hillside": 0.91
+  },
+  "acr.veg.shrub-low": {
+   "homestead-meadow": 0.97,
+   "grove-floor": 0.98,
+   "grove-canopy": 1.11,
+   "kingdom-hillside": 1.0
+  },
+  "acr.veg.seedling-sprout": {
+   "homestead-meadow": 1.01,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.15,
+   "kingdom-hillside": 1.04
+  },
+  "acr.veg.fiddlehead-pair": {
+   "homestead-meadow": 0.96,
+   "grove-floor": 0.97,
+   "grove-canopy": 1.1,
+   "kingdom-hillside": 0.98
+  },
+  "acr.wat.wave-curl-large": {
+   "homestead-meadow": 0.93,
+   "grove-floor": 0.94,
+   "grove-canopy": 1.06,
+   "kingdom-hillside": 0.95
+  },
+  "acr.wat.wave-splash-swell": {
+   "homestead-meadow": 0.64,
+   "grove-floor": 0.64,
+   "grove-canopy": 0.73,
+   "kingdom-hillside": 0.65
+  },
+  "acr.wat.wave-splash-small": {
+   "homestead-meadow": 0.86,
+   "grove-floor": 0.87,
+   "grove-canopy": 0.98,
+   "kingdom-hillside": 0.88
+  },
+  "acr.wat.swell-long-a": {
+   "homestead-meadow": 0.79,
+   "grove-floor": 0.8,
+   "grove-canopy": 0.9,
+   "kingdom-hillside": 0.81
+  },
+  "acr.wat.swell-long-sunset": {
+   "homestead-meadow": 0.92,
+   "grove-floor": 0.93,
+   "grove-canopy": 1.05,
+   "kingdom-hillside": 0.95
+  },
+  "acr.wat.surf-crest-a": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.96,
+   "kingdom-hillside": 0.86
+  },
+  "acr.wat.surf-crest-b": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.82,
+   "grove-canopy": 0.93,
+   "kingdom-hillside": 0.83
+  },
+  "acr.wat.surf-crest-c": {
+   "homestead-meadow": 0.9,
+   "grove-floor": 0.92,
+   "grove-canopy": 1.03,
+   "kingdom-hillside": 0.93
+  },
+  "acr.wat.rapids-rocks-b": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.96,
+   "kingdom-hillside": 0.86
+  },
+  "acr.wat.lilypad-reflection-golden": {
+   "homestead-meadow": 1.01,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.15,
+   "kingdom-hillside": 1.04
+  },
+  "acr.wat.pool-sunset-glint": {
+   "homestead-meadow": 1.06,
+   "grove-floor": 1.07,
+   "grove-canopy": 1.21,
+   "kingdom-hillside": 1.09
+  },
+  "acr.wat.ripple-whirl-sunset": {
+   "homestead-meadow": 0.95,
+   "grove-floor": 0.97,
+   "grove-canopy": 1.09,
+   "kingdom-hillside": 0.98
+  },
+  "acr.atm.cloud-cumulus-large-oil-01": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.atm.cloud-cumulus-small-oil-04": {
+   "homestead-meadow": 0.99,
+   "grove-floor": 1.01,
+   "grove-canopy": 1.14,
+   "kingdom-hillside": 1.02
+  },
+  "acr.atm.cloud-cumulus-small-oil-05": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.96,
+   "grove-canopy": 1.08,
+   "kingdom-hillside": 0.97
+  },
+  "acr.atm.cloud-cumulus-small-oil-06": {
+   "homestead-meadow": 0.82,
+   "grove-floor": 0.83,
+   "grove-canopy": 0.93,
+   "kingdom-hillside": 0.84
+  },
+  "acr.atm.cloud-cumulus-small-oil-07": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.05,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.atm.cloud-cumulus-small-oil-08": {
+   "homestead-meadow": 0.98,
+   "grove-floor": 1.0,
+   "grove-canopy": 1.13,
+   "kingdom-hillside": 1.01
+  },
+  "acr.atm.cloud-cumulus-small-oil-09": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.atm.cloud-cumulus-small-oil-10": {
+   "homestead-meadow": 1.01,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.16,
+   "kingdom-hillside": 1.04
+  },
+  "acr.atm.cloud-cumulus-small-oil-11": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.96,
+   "grove-canopy": 1.08,
+   "kingdom-hillside": 0.97
+  },
+  "acr.atm.cloud-cumulus-small-oil-13": {
+   "homestead-meadow": 1.17,
+   "grove-floor": 1.19,
+   "grove-canopy": 1.34,
+   "kingdom-hillside": 1.2
+  },
+  "acr.atm.cloud-cumulus-small-oil-18": {
+   "homestead-meadow": 0.91,
+   "grove-floor": 0.92,
+   "grove-canopy": 1.04,
+   "kingdom-hillside": 0.94
+  },
+  "acr.atm.cloud-cumulus-small-oil-21": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.82,
+   "grove-canopy": 0.92,
+   "kingdom-hillside": 0.83
+  },
+  "acr.atm.cloud-cumulus-small-oil-23": {
+   "homestead-meadow": 0.82,
+   "grove-floor": 0.83,
+   "grove-canopy": 0.94,
+   "kingdom-hillside": 0.84
+  },
+  "acr.atm.cloud-cumulus-small-oil-25": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.82,
+   "grove-canopy": 0.93,
+   "kingdom-hillside": 0.83
+  },
+  "acr.atm.cloud-cumulus-small-oil-26": {
+   "homestead-meadow": 1.02,
+   "grove-floor": 1.03,
+   "grove-canopy": 1.16,
+   "kingdom-hillside": 1.04
+  },
+  "acr.atm.cloud-cumulus-small-oil-27": {
+   "homestead-meadow": 0.87,
+   "grove-floor": 0.88,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.89
+  },
+  "acr.atm.cloud-cumulus-small-oil-29": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.96,
+   "kingdom-hillside": 0.86
+  },
+  "acr.atm.cloud-cumulus-small-knife-04": {
+   "homestead-meadow": 0.92,
+   "grove-floor": 0.93,
+   "grove-canopy": 1.05,
+   "kingdom-hillside": 0.94
+  },
+  "acr.atm.cloud-cumulus-small-knife-05": {
+   "homestead-meadow": 0.98,
+   "grove-floor": 0.99,
+   "grove-canopy": 1.12,
+   "kingdom-hillside": 1.0
+  },
+  "acr.atm.cloud-cumulus-small-knife-06": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.04,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.atm.cloud-cumulus-small-knife-07": {
+   "homestead-meadow": 1.11,
+   "grove-floor": 1.13,
+   "grove-canopy": 1.27,
+   "kingdom-hillside": 1.14
+  },
+  "acr.atm.cloud-cumulus-small-knife-08": {
+   "homestead-meadow": 1.02,
+   "grove-floor": 1.03,
+   "grove-canopy": 1.17,
+   "kingdom-hillside": 1.05
+  },
+  "acr.atm.cloud-cumulus-small-knife-10": {
+   "homestead-meadow": 1.11,
+   "grove-floor": 1.13,
+   "grove-canopy": 1.27,
+   "kingdom-hillside": 1.14
+  },
+  "acr.atm.cloud-cumulus-small-knife-11": {
+   "homestead-meadow": 1.17,
+   "grove-floor": 1.19,
+   "grove-canopy": 1.34,
+   "kingdom-hillside": 1.2
+  },
+  "acr.atm.cloud-cumulus-small-knife-12": {
+   "homestead-meadow": 1.18,
+   "grove-floor": 1.2,
+   "grove-canopy": 1.35,
+   "kingdom-hillside": 1.22
+  },
+  "acr.atm.cloud-cumulus-small-knife-13": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.04,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.atm.cloud-cumulus-small-knife-14": {
+   "homestead-meadow": 0.93,
+   "grove-floor": 0.94,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.atm.cloud-cumulus-small-knife-17": {
+   "homestead-meadow": 1.21,
+   "grove-floor": 1.23,
+   "grove-canopy": 1.39,
+   "kingdom-hillside": 1.24
+  },
+  "acr.atm.cloud-band-horizontal-knife-18": {
+   "homestead-meadow": 1.29,
+   "grove-floor": 1.31,
+   "grove-canopy": 1.48,
+   "kingdom-hillside": 1.32
+  },
+  "acr.atm.cloud-cumulus-small-knife-29": {
+   "homestead-meadow": 0.97,
+   "grove-floor": 0.98,
+   "grove-canopy": 1.11,
+   "kingdom-hillside": 0.99
+  },
+  "acr.atm.cloud-cumulus-small-knife-31": {
+   "homestead-meadow": 0.53,
+   "grove-floor": 0.54,
+   "grove-canopy": 0.61,
+   "kingdom-hillside": 0.55
+  },
+  "acr.atm.cloud-cumulus-small-knife-32": {
+   "homestead-meadow": 0.76,
+   "grove-floor": 0.77,
+   "grove-canopy": 0.87,
+   "kingdom-hillside": 0.78
+  },
+  "acr.wat.wave-curl-a": {
+   "homestead-meadow": 0.99,
+   "grove-floor": 1.0,
+   "grove-canopy": 1.13,
+   "kingdom-hillside": 1.02
+  },
+  "acr.wat.wave-curl-b": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.04,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.wat.wave-curl-c": {
+   "homestead-meadow": 0.95,
+   "grove-floor": 0.97,
+   "grove-canopy": 1.09,
+   "kingdom-hillside": 0.98
+  },
+  "acr.wat.swell-long-b": {
+   "homestead-meadow": 0.93,
+   "grove-floor": 0.94,
+   "grove-canopy": 1.06,
+   "kingdom-hillside": 0.95
+  },
+  "acr.wat.splash-crown": {
+   "homestead-meadow": 1.02,
+   "grove-floor": 1.03,
+   "grove-canopy": 1.17,
+   "kingdom-hillside": 1.05
+  },
+  "acr.wat.splash-spike": {
+   "homestead-meadow": 1.04,
+   "grove-floor": 1.06,
+   "grove-canopy": 1.19,
+   "kingdom-hillside": 1.07
+  },
+  "acr.wat.water-calm-bands-a": {
+   "homestead-meadow": 1.01,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.16,
+   "kingdom-hillside": 1.04
+  },
+  "acr.wat.water-sunset-reflection-a": {
+   "homestead-meadow": 0.8,
+   "grove-floor": 0.81,
+   "grove-canopy": 0.91,
+   "kingdom-hillside": 0.82
+  },
+  "acr.wat.water-calm-bands-b": {
+   "homestead-meadow": 0.89,
+   "grove-floor": 0.91,
+   "grove-canopy": 1.02,
+   "kingdom-hillside": 0.92
+  },
+  "acr.wat.water-calm-pale": {
+   "homestead-meadow": 0.91,
+   "grove-floor": 0.92,
+   "grove-canopy": 1.04,
+   "kingdom-hillside": 0.93
+  },
+  "acr.wat.cascade-rocks-b": {
+   "homestead-meadow": 1.0,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.15,
+   "kingdom-hillside": 1.03
+  },
+  "acr.wat.stream-rapids-rocks": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.05,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.wat.ripple-rings": {
+   "homestead-meadow": 1.04,
+   "grove-floor": 1.05,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.wat.pool-glint-reflection": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.04,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.wat.stream-rocks-slow-a": {
+   "homestead-meadow": 1.09,
+   "grove-floor": 1.1,
+   "grove-canopy": 1.24,
+   "kingdom-hillside": 1.12
+  },
+  "acr.wat.stream-rocks-slow-b": {
+   "homestead-meadow": 1.04,
+   "grove-floor": 1.05,
+   "grove-canopy": 1.19,
+   "kingdom-hillside": 1.07
+  },
+  "acr.wat.wave-curl-d": {
+   "homestead-meadow": 0.87,
+   "grove-floor": 0.88,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.89
+  },
+  "acr.wat.wave-splash-break": {
+   "homestead-meadow": 0.66,
+   "grove-floor": 0.67,
+   "grove-canopy": 0.75,
+   "kingdom-hillside": 0.68
+  },
+  "acr.wat.swell-breaking": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.97,
+   "kingdom-hillside": 0.87
+  },
+  "acr.wat.swell-sunset-glow": {
+   "homestead-meadow": 0.75,
+   "grove-floor": 0.76,
+   "grove-canopy": 0.85,
+   "kingdom-hillside": 0.77
+  },
+  "acr.wat.swell-calm-sunset": {
+   "homestead-meadow": 0.74,
+   "grove-floor": 0.75,
+   "grove-canopy": 0.85,
+   "kingdom-hillside": 0.76
+  },
+  "acr.wat.surf-breaking-line": {
+   "homestead-meadow": 0.87,
+   "grove-floor": 0.88,
+   "grove-canopy": 0.99,
+   "kingdom-hillside": 0.89
+  },
+  "acr.wat.splash-small": {
+   "homestead-meadow": 0.88,
+   "grove-floor": 0.89,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.9
+  },
+  "acr.wat.ripple-rings-b": {
+   "homestead-meadow": 1.07,
+   "grove-floor": 1.09,
+   "grove-canopy": 1.23,
+   "kingdom-hillside": 1.1
+  },
+  "acr.wat.pool-reflection-layers": {
+   "homestead-meadow": 0.88,
+   "grove-floor": 0.89,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.9
+  },
+  "acr.wat.stream-cascade-moss-rocks": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.96,
+   "kingdom-hillside": 0.86
+  },
+  "acr.wat.cascade-moss-rocks-a": {
+   "homestead-meadow": 0.9,
+   "grove-floor": 0.92,
+   "grove-canopy": 1.03,
+   "kingdom-hillside": 0.93
+  },
+  "acr.wat.cascade-moss-rocks-b": {
+   "homestead-meadow": 0.9,
+   "grove-floor": 0.91,
+   "grove-canopy": 1.03,
+   "kingdom-hillside": 0.92
+  },
+  "acr.wat.stream-cascade-wide": {
+   "homestead-meadow": 0.75,
+   "grove-floor": 0.75,
+   "grove-canopy": 0.85,
+   "kingdom-hillside": 0.77
+  },
+  "acr.wat.stream-cascade-low": {
+   "homestead-meadow": 0.88,
+   "grove-floor": 0.89,
+   "grove-canopy": 1.01,
+   "kingdom-hillside": 0.9
+  },
+  "acr.wat.moss-island-reflection": {
+   "homestead-meadow": 1.09,
+   "grove-floor": 1.1,
+   "grove-canopy": 1.25,
+   "kingdom-hillside": 1.12
+  },
+  "acr.wat.lily-pads-flowers": {
+   "homestead-meadow": 0.83,
+   "grove-floor": 0.84,
+   "grove-canopy": 0.95,
+   "kingdom-hillside": 0.85
+  },
+  "acr.wat.pool-sunset-glint-b": {
+   "homestead-meadow": 1.04,
+   "grove-floor": 1.05,
+   "grove-canopy": 1.19,
+   "kingdom-hillside": 1.07
+  },
+  "acr.tre.bark-oak-moss-edge": {
+   "homestead-meadow": 1.01,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.16,
+   "kingdom-hillside": 1.04
+  },
+  "acr.tre.bark-oak-rust": {
+   "homestead-meadow": 0.85,
+   "grove-floor": 0.86,
+   "grove-canopy": 0.98,
+   "kingdom-hillside": 0.88
+  },
+  "acr.tre.bark-lichen-grey": {
+   "homestead-meadow": 0.87,
+   "grove-floor": 0.88,
+   "grove-canopy": 0.99,
+   "kingdom-hillside": 0.89
+  },
+  "acr.tre.bark-weathered-amber": {
+   "homestead-meadow": 1.0,
+   "grove-floor": 1.01,
+   "grove-canopy": 1.14,
+   "kingdom-hillside": 1.02
+  },
+  "acr.tre.bark-moss-patches": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.05,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.tre.bark-peeling-long": {
+   "homestead-meadow": 0.89,
+   "grove-floor": 0.9,
+   "grove-canopy": 1.02,
+   "kingdom-hillside": 0.91
+  },
+  "acr.tre.bark-peeling-curls": {
+   "homestead-meadow": 0.59,
+   "grove-floor": 0.6,
+   "grove-canopy": 0.68,
+   "kingdom-hillside": 0.61
+  },
+  "acr.tre.moss-clump-a": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.96,
+   "kingdom-hillside": 0.86
+  },
+  "acr.tre.bark-lichen-patch": {
+   "homestead-meadow": 0.88,
+   "grove-floor": 0.89,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.9
+  },
+  "acr.tre.bark-diagonal-patch": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.82,
+   "grove-canopy": 0.92,
+   "kingdom-hillside": 0.83
+  },
+  "acr.tre.bracket-fungi-on-moss-bark": {
+   "homestead-meadow": 0.82,
+   "grove-floor": 0.83,
+   "grove-canopy": 0.94,
+   "kingdom-hillside": 0.85
+  },
+  "acr.tre.moss-clump-lichen-b": {
+   "homestead-meadow": 0.92,
+   "grove-floor": 0.93,
+   "grove-canopy": 1.05,
+   "kingdom-hillside": 0.94
+  },
+  "acr.tre.ivy-on-bark": {
+   "homestead-meadow": 0.75,
+   "grove-floor": 0.76,
+   "grove-canopy": 0.85,
+   "kingdom-hillside": 0.77
+  },
+  "acr.tre.bark-small-patch": {
+   "homestead-meadow": 0.87,
+   "grove-floor": 0.88,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.89
+  },
+  "acr.tre.moss-on-bark-patch": {
+   "homestead-meadow": 0.99,
+   "grove-floor": 1.0,
+   "grove-canopy": 1.13,
+   "kingdom-hillside": 1.02
+  },
+  "acr.tre.tree-rings-cut-face": {
+   "homestead-meadow": 1.17,
+   "grove-floor": 1.19,
+   "grove-canopy": 1.34,
+   "kingdom-hillside": 1.2
+  },
+  "acr.tre.bark-knot": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.mas.stone-block-moss-strip": {
+   "homestead-meadow": 0.88,
+   "grove-floor": 0.89,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.9
+  },
+  "acr.mas.brick-wall-red-large": {
+   "homestead-meadow": 0.85,
+   "grove-floor": 0.86,
+   "grove-canopy": 0.97,
+   "kingdom-hillside": 0.87
+  },
+  "acr.mas.brick-wall-moss-seams": {
+   "homestead-meadow": 0.98,
+   "grove-floor": 0.99,
+   "grove-canopy": 1.12,
+   "kingdom-hillside": 1.0
+  },
+  "acr.mas.brick-wall-pale-limewash": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.83,
+   "grove-canopy": 0.93,
+   "kingdom-hillside": 0.84
+  },
+  "acr.mas.brick-single-red-dark": {
+   "homestead-meadow": 1.03,
+   "grove-floor": 1.04,
+   "grove-canopy": 1.18,
+   "kingdom-hillside": 1.06
+  },
+  "acr.mas.brick-single-orange": {
+   "homestead-meadow": 0.97,
+   "grove-floor": 0.98,
+   "grove-canopy": 1.11,
+   "kingdom-hillside": 0.99
+  },
+  "acr.mas.brick-single-red": {
+   "homestead-meadow": 1.05,
+   "grove-floor": 1.07,
+   "grove-canopy": 1.21,
+   "kingdom-hillside": 1.08
+  },
+  "acr.mas.brick-single-amber": {
+   "homestead-meadow": 0.93,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.mas.brick-single-mauve": {
+   "homestead-meadow": 1.29,
+   "grove-floor": 1.31,
+   "grove-canopy": 1.48,
+   "kingdom-hillside": 1.33
+  },
+  "acr.mas.brick-single-mauve-light": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.mas.brick-corner-red": {
+   "homestead-meadow": 0.79,
+   "grove-floor": 0.8,
+   "grove-canopy": 0.91,
+   "kingdom-hillside": 0.81
+  },
+  "acr.mas.brick-single-crimson": {
+   "homestead-meadow": 1.18,
+   "grove-floor": 1.2,
+   "grove-canopy": 1.35,
+   "kingdom-hillside": 1.22
+  },
+  "acr.mas.brick-single-mauve-b": {
+   "homestead-meadow": 1.0,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.15,
+   "kingdom-hillside": 1.03
+  },
+  "acr.mas.brick-single-orange-red": {
+   "homestead-meadow": 1.2,
+   "grove-floor": 1.22,
+   "grove-canopy": 1.37,
+   "kingdom-hillside": 1.23
+  },
+  "acr.mas.brick-single-blue-grey": {
+   "homestead-meadow": 0.99,
+   "grove-floor": 1.0,
+   "grove-canopy": 1.13,
+   "kingdom-hillside": 1.02
+  },
+  "acr.mas.brick-single-red-b": {
+   "homestead-meadow": 1.09,
+   "grove-floor": 1.1,
+   "grove-canopy": 1.24,
+   "kingdom-hillside": 1.12
+  },
+  "acr.mas.brick-single-grey": {
+   "homestead-meadow": 1.18,
+   "grove-floor": 1.19,
+   "grove-canopy": 1.35,
+   "kingdom-hillside": 1.21
+  },
+  "acr.mas.brick-corner-moss": {
+   "homestead-meadow": 0.82,
+   "grove-floor": 0.83,
+   "grove-canopy": 0.93,
+   "kingdom-hillside": 0.84
+  },
+  "acr.ter.road-bend-grass-edge-a": {
+   "homestead-meadow": 0.98,
+   "grove-floor": 0.99,
+   "grove-canopy": 1.12,
+   "kingdom-hillside": 1.0
+  },
+  "acr.ter.road-bend-grass-edge-b": {
+   "homestead-meadow": 0.96,
+   "grove-floor": 0.98,
+   "grove-canopy": 1.1,
+   "kingdom-hillside": 0.99
+  },
+  "acr.ter.road-curve-short": {
+   "homestead-meadow": 1.08,
+   "grove-floor": 1.1,
+   "grove-canopy": 1.24,
+   "kingdom-hillside": 1.11
+  },
+  "acr.ter.road-rutted-wide": {
+   "homestead-meadow": 1.0,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.15,
+   "kingdom-hillside": 1.03
+  },
+  "acr.ter.dirt-grass-edge-stones-a": {
+   "homestead-meadow": 0.99,
+   "grove-floor": 1.0,
+   "grove-canopy": 1.13,
+   "kingdom-hillside": 1.01
+  },
+  "acr.ter.path-worn-ruts": {
+   "homestead-meadow": 0.98,
+   "grove-floor": 0.99,
+   "grove-canopy": 1.12,
+   "kingdom-hillside": 1.0
+  },
+  "acr.ter.path-dry-orange": {
+   "homestead-meadow": 0.95,
+   "grove-floor": 0.96,
+   "grove-canopy": 1.09,
+   "kingdom-hillside": 0.97
+  },
+  "acr.ter.mud-dark-smooth": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.ter.puddle-in-mud": {
+   "homestead-meadow": 0.88,
+   "grove-floor": 0.89,
+   "grove-canopy": 1.01,
+   "kingdom-hillside": 0.9
+  },
+  "acr.ter.rocky-soil-grey": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.96,
+   "kingdom-hillside": 0.86
+  },
+  "acr.ter.rocky-soil-slabs": {
+   "homestead-meadow": 0.8,
+   "grove-floor": 0.81,
+   "grove-canopy": 0.92,
+   "kingdom-hillside": 0.82
+  },
+  "acr.ter.dirt-grass-edge-stones-b": {
+   "homestead-meadow": 1.08,
+   "grove-floor": 1.09,
+   "grove-canopy": 1.24,
+   "kingdom-hillside": 1.11
+  },
+  "acr.ter.dirt-grass-edge-tufts": {
+   "homestead-meadow": 1.0,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.15,
+   "kingdom-hillside": 1.03
+  },
+  "acr.ter.dirt-grass-edge-sparse": {
+   "homestead-meadow": 1.01,
+   "grove-floor": 1.02,
+   "grove-canopy": 1.15,
+   "kingdom-hillside": 1.03
+  },
+  "acr.ter.dirt-plain-a": {
+   "homestead-meadow": 1.06,
+   "grove-floor": 1.07,
+   "grove-canopy": 1.21,
+   "kingdom-hillside": 1.09
+  },
+  "acr.ter.dirt-plain-b": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.mas.fieldstone-wall-large": {
+   "homestead-meadow": 0.86,
+   "grove-floor": 0.87,
+   "grove-canopy": 0.98,
+   "kingdom-hillside": 0.88
+  },
+  "acr.mas.fieldstone-wall-sandstone": {
+   "homestead-meadow": 0.79,
+   "grove-floor": 0.8,
+   "grove-canopy": 0.9,
+   "kingdom-hillside": 0.81
+  },
+  "acr.mas.slate-wall-moss": {
+   "homestead-meadow": 0.9,
+   "grove-floor": 0.91,
+   "grove-canopy": 1.02,
+   "kingdom-hillside": 0.92
+  },
+  "acr.mas.stone-wall-ivy": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.82,
+   "grove-canopy": 0.92,
+   "kingdom-hillside": 0.83
+  },
+  "acr.mas.castle-masonry-ashlar-moss": {
+   "homestead-meadow": 0.93,
+   "grove-floor": 0.94,
+   "grove-canopy": 1.06,
+   "kingdom-hillside": 0.95
+  },
+  "acr.mas.boulder-moss": {
+   "homestead-meadow": 0.94,
+   "grove-floor": 0.95,
+   "grove-canopy": 1.07,
+   "kingdom-hillside": 0.96
+  },
+  "acr.mas.rock-face-moss": {
+   "homestead-meadow": 0.95,
+   "grove-floor": 0.96,
+   "grove-canopy": 1.08,
+   "kingdom-hillside": 0.97
+  },
+  "acr.mas.boulder-lichen-orange": {
+   "homestead-meadow": 0.99,
+   "grove-floor": 1.0,
+   "grove-canopy": 1.13,
+   "kingdom-hillside": 1.01
+  },
+  "acr.mas.rock-slate-violet-a": {
+   "homestead-meadow": 0.96,
+   "grove-floor": 0.97,
+   "grove-canopy": 1.1,
+   "kingdom-hillside": 0.99
+  },
+  "acr.mas.rock-strata-violet-b": {
+   "homestead-meadow": 0.83,
+   "grove-floor": 0.84,
+   "grove-canopy": 0.95,
+   "kingdom-hillside": 0.85
+  },
+  "acr.mas.cobblestone-blue-grey": {
+   "homestead-meadow": 0.84,
+   "grove-floor": 0.85,
+   "grove-canopy": 0.96,
+   "kingdom-hillside": 0.86
+  },
+  "acr.mas.river-pebbles-mixed": {
+   "homestead-meadow": 0.69,
+   "grove-floor": 0.7,
+   "grove-canopy": 0.79,
+   "kingdom-hillside": 0.71
+  },
+  "acr.ter.gravel-tan": {
+   "homestead-meadow": 0.86,
+   "grove-floor": 0.88,
+   "grove-canopy": 0.99,
+   "kingdom-hillside": 0.89
+  },
+  "acr.ter.shore-surf-on-sand": {
+   "homestead-meadow": 0.7,
+   "grove-floor": 0.7,
+   "grove-canopy": 0.79,
+   "kingdom-hillside": 0.71
+  },
+  "acr.arc.wood-weathered-grey": {
+   "homestead-meadow": 0.81,
+   "grove-floor": 0.83,
+   "grove-canopy": 0.93,
+   "kingdom-hillside": 0.84
+  },
+  "acr.arc.wood-painted-red-peeling": {
+   "homestead-meadow": 0.83,
+   "grove-floor": 0.84,
+   "grove-canopy": 0.95,
+   "kingdom-hillside": 0.85
+  },
+  "acr.arc.roof-slate-violet": {
+   "homestead-meadow": 0.72,
+   "grove-floor": 0.73,
+   "grove-canopy": 0.82,
+   "kingdom-hillside": 0.74
+  },
+  "acr.arc.roof-shingle-moss": {
+   "homestead-meadow": 0.66,
+   "grove-floor": 0.67,
+   "grove-canopy": 0.76,
+   "kingdom-hillside": 0.68
+  },
+  "acr.arc.thatch-straw": {
+   "homestead-meadow": 0.87,
+   "grove-floor": 0.88,
+   "grove-canopy": 1.0,
+   "kingdom-hillside": 0.9
+  },
+  "acr.arc.plaster-damaged-stone-ochre": {
+   "homestead-meadow": 0.73,
+   "grove-floor": 0.74,
+   "grove-canopy": 0.84,
+   "kingdom-hillside": 0.75
+  },
+  "acr.arc.plaster-damaged-brick": {
+   "homestead-meadow": 1.0,
+   "grove-floor": 1.01,
+   "grove-canopy": 1.14,
+   "kingdom-hillside": 1.02
+  },
+  "acr.arc.plaster-damaged-stone-grey": {
+   "homestead-meadow": 0.77,
+   "grove-floor": 0.78,
+   "grove-canopy": 0.88,
+   "kingdom-hillside": 0.79
+  },
+  "acr.veg.grass-tuft-long": {
+   "homestead-meadow": 0.96,
+   "grove-floor": 0.97,
+   "grove-canopy": 1.1,
+   "kingdom-hillside": 0.99
+  }
+ }
+}
