@@ -1,0 +1,41 @@
+{
+ "node24": {
+  "version": "v24.24.0",
+  "files": 54,
+  "passing": 314,
+  "failing": 11,
+  "introduced_regressions": [],
+  "preexisting_failures": {
+   "art/animals/owl": 2,
+   "art/bird/visit": 1,
+   "art/doe/family": 1,
+   "art/fox/visit": 4,
+   "engine/clock": 1,
+   "engine/memory": 1,
+   "engine/persistence": 1
+  },
+  "third_failure": "engine/persistence.test.mjs \"startup costs stay small for long histories and for the worst legacy shape\" (timing-sensitive; fails at 23c25e5 too, passed once when run alone)",
+  "timeouts_not_counted_as_passes": [
+   {
+    "file": "engine/intelligence.test.mjs",
+    "status": "timeout",
+    "cap_s": 150
+   },
+   {
+    "file": "engine/settlements.test.mjs",
+    "status": "timeout",
+    "cap_s": 150
+   }
+  ]
+ },
+ "browser": {
+  "browser_test.py": "pass (legacy migration, offline reload, 12-day absence, export/backup recovery, rejected mismatched update, future save protected)",
+  "standalone_test.py": "pass",
+  "environment_browser_test.py": "pass",
+  "endurance_test.py --seconds 30": "pass (offline recovery)",
+  "landmark_review.py": "pass: 52 frames, startup, navigation and Restore Prosperity",
+  "navigation_test.py": "FAIL \"Missing layer\" - identical on origin/main and on the pre-merge build (pre-existing)",
+  "oak_test.py": "FAIL assertion - identical on origin/main and the pre-merge build (pre-existing)"
+ },
+ "saves": "reference/10G.10/save_compat.mjs: 5 saves written by origin/main (ages 0-730 days) load, equal their source, and +60 days of simulation is deep-equal to the previous engine (history, structures, whole world)"
+}

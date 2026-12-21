@@ -67,3 +67,21 @@ Eligible once the release candidate is on main and verified: all nine **Integrat
 
 ## 7. Decisions needed from the owner (single approval)
 Approve the sequence in §4, including: (a) taking 10F.5C via the 10G.0 branch; (b) adopting or declining the checkpoint policy; (c) permission to merge to main, rebuild the root build and publish; (d) permission to tag and then delete the branches in §6.
+
+
+---
+# Update after execution (10G.10)
+
+Approval for the plan was given; integration and validation were executed on `claude/confident-tesla-o1jnpb`. **Not published:** this session cannot update `main`, push tags or delete remote branches (the proxy refuses remote tags, ref writes and API writes), so those steps are in `reference/10G.10/CODEX_HANDOFF.md`. Release-readiness report: `RELEASE_READINESS_10G10.md`.
+
+## Final dispositions
+| Branch | Final state | Action after publication |
+|---|---|---|
+| `claude/10g0-architecture-audit`, `claude/10f5c-continuation`, `recovery/10f5c` | **Integrated** into the release candidate (ancestors of HEAD, merged; verified by `git merge-base --is-ancestor`) | tag `archive/<name>`, then delete |
+| `claude/10g1a-world-systems-audit`, `claude/10g1b-artistic-rendering-audit`, `codex/10g2b-acrylic-feasibility` | **Integrated** | tag, delete |
+| `claude/bold-brown-k5by4y`, `claude/kind-hypatia-o4jj8g`, `claude/dazzling-galileo-6cnckm`, `claude/fervent-sagan-li97v4`, `claude/kind-cori-2lgwq8`, `claude/sweet-mccarthy-266ctu`, `claude/zen-planck-nobukw`, `codex/10g3b-homestead-acrylic`, `codex/10g3c-sprite-acrylic-preparation` | **Integrated** (ancestors of main) | tag, delete |
+| `codex/spectator-motion` (2 unique commits), `codex/western-waterwheel` (1) | **Superseded**, not restored; their commits exist only here | **tag `archive/<name>` first** to keep the history recoverable, then delete |
+| `claude/checkpoint-policy` | **Retained**: governance policy deferred for separate owner review | keep |
+| `claude/confident-tesla-o1jnpb` | **Retained**: active acrylic development branch and release candidate | keep until the artwork overhaul is complete |
+
+Resolved from the audit: the unexplained third engine-test failure is `engine/persistence.test.mjs` "startup costs stay small..." (timing-sensitive, also failing at `23c25e5`). Integration changes beyond the plan: 10F.5C annotations in the 4A spec were updated to the corrected anchors, lit-window records, tournament hearth and dive entry; the allowlist gained stage `10G.10` and owner-records for the merged documents.
