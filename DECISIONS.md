@@ -407,3 +407,6 @@ The action requires a valid current save and a verified rollback point. Keep the
 2. Homestead per-district caps rise: population budget 1→3, crew cap 1→3. Global budgets are unchanged. This is a deviation from "do not raise population limits" for one cottage; revert by restoring the two numbers.
 3. Art state is derived from structural condition each frame; nothing is saved and no migration is needed.
 4. Old-plate history faces for `fold.cottage` and `fold.garden` and the aged-plate patches are skipped while `homesteadArt.active`.
+
+## 10G.4B • Reusable Acrylic Material Library (owner approval)
+The owner approved the 10G.4B preparation deliverable (library, registry, visual catalog, Grove correspondence map; commit 4bbe483). Approved: shipped acrylic plates are the working baseline (originals kept as history and rollback); geometry and landmark identity are protected, original pixels are not; no new registration framework. Not yet decided and not implied by this approval: the canonical Homestead cottage (Layer 2 painted cottage stays a candidate), disposition of the 48 flagged materials, which missing sheets to supply, lily pads, and the 10G.4C pilot. Every material remains `owner_approval: pending` in the registry.
