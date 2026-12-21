@@ -1,0 +1,2838 @@
+{
+ "registered_images": {
+  "acorn": {
+   "path": "art/grass/acorn.png",
+   "size": [
+    56,
+    50
+   ],
+   "mode": "RGBA",
+   "bytes": 5535,
+   "sha256": "3f7e8c05c9e72b8bd44422ae7f8504f09508c2aefd3ff5707732a5c4e767271e",
+   "alpha": {
+    "bbox": [
+     9,
+     2,
+     47,
+     44
+    ],
+    "opaque_share": 0.41,
+    "transparent_share": 0.549
+   },
+   "key": "acorn",
+   "used_by": {
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-FLORA"
+   ]
+  },
+  "aged": {
+   "path": "study/art/aged.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3176694,
+   "sha256": "98a353b444346627f342ad05f799f2679253fc303750852b8b064c8a95c6deb1",
+   "alpha": null,
+   "key": "aged",
+   "used_by": {},
+   "matrix_groups": [
+    "A-WEAR"
+   ]
+  },
+  "ancientSpring": {
+   "path": "art/acrylic/ancientSpring.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "bytes": 970044,
+   "sha256": "97ad1be5fb121326bdb2a8dcec67ae2a9fccaacf49bd5131c95241bb7080045c",
+   "alpha": null,
+   "key": "ancientSpring",
+   "used_by": {
+    "ancientSpring": "static"
+   },
+   "matrix_groups": [
+    "P-SPRING"
+   ]
+  },
+  "anemone": {
+   "path": "art/depths/matted/anemone.webp",
+   "size": [
+    119,
+    98
+   ],
+   "mode": "RGBA",
+   "bytes": 11318,
+   "sha256": "0ceaf7746649e4f1342fcb6352e602d818d489128819957172e98efca4be5516",
+   "alpha": {
+    "bbox": [
+     4,
+     3,
+     101,
+     98
+    ],
+    "opaque_share": 0.124,
+    "transparent_share": 0.672
+   },
+   "key": "anemone",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "archAlgae": {
+   "path": "art/depths/matted/archAlgae.webp",
+   "size": [
+    67,
+    75
+   ],
+   "mode": "RGBA",
+   "bytes": 2818,
+   "sha256": "4600ef149929e7a40b8acec57fa95c1c4c3f9ffca7709c066d204a5dbaefa0c1",
+   "alpha": {
+    "bbox": [
+     11,
+     31,
+     61,
+     75
+    ],
+    "opaque_share": 0.021,
+    "transparent_share": 0.852
+   },
+   "key": "archAlgae",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "atlas": {
+   "path": "study/art/atlas.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGB",
+   "bytes": 2070895,
+   "sha256": "7e22c96997354c9007ac63a7f523bcb9fdea0ff54132c49ae3f98650fd2fb988",
+   "alpha": null,
+   "key": "atlas",
+   "used_by": {},
+   "matrix_groups": [
+    "A-WEAR"
+   ]
+  },
+  "autumn": {
+   "path": "engine/autumn.webp",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 489282,
+   "sha256": "4c57c7ecd84397069c67961ff19924ba359ca2d822272786cf1808120674e882",
+   "alpha": null,
+   "key": "autumn",
+   "used_by": {
+    "coast": "seasonal"
+   },
+   "matrix_groups": [
+    "P-SEASONS"
+   ]
+  },
+  "bay": {
+   "path": "art/grove/Bay Horse Animation Sprite Sheet-3.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "bytes": 894688,
+   "sha256": "66c5f3abda4621065b8e3b5126fc0b279402c3bd7fed4dae3a2d4f91c7426a28",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     2172,
+     724
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.757
+   },
+   "key": "bay",
+   "used_by": {
+    "tournament": "animated"
+   },
+   "matrix_groups": [
+    "A-HORSES"
+   ]
+  },
+  "botany": {
+   "path": "art/grass/botany.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 918142,
+   "sha256": "0afda52cc2af3bd045faba197071fbd3699c7e42759c58ccd2821d1221cc6156",
+   "alpha": {
+    "bbox": [
+     23,
+     17,
+     1253,
+     1254
+    ],
+    "opaque_share": 0.001,
+    "transparent_share": 0.785
+   },
+   "key": "botany",
+   "used_by": {
+    "coast": "animated",
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-FLORA"
+   ]
+  },
+  "buck": {
+   "path": "art/doe/buck.png",
+   "size": [
+    94,
+    61
+   ],
+   "mode": "RGBA",
+   "bytes": 8025,
+   "sha256": "47e439e7100921b31af4a97e5b328165164af763e7b25e49e0064a3c845cc4c3",
+   "alpha": {
+    "bbox": [
+     1,
+     1,
+     94,
+     59
+    ],
+    "opaque_share": 0.323,
+    "transparent_share": 0.601
+   },
+   "key": "buck",
+   "used_by": {},
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "buttercup": {
+   "path": "art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "bytes": 2067737,
+   "sha256": "59a16982b73123b5385ad33e6610006d05f6ffefe9564b18c36b5dbd009005f1",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     2172,
+     724
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.466
+   },
+   "key": "buttercup",
+   "used_by": {
+    "tapestry": "animated",
+    "east": "animated",
+    "overview": "animated",
+    "kingdom": "animated"
+   },
+   "matrix_groups": [
+    "A-MEADOW"
+   ]
+  },
+  "caustic": {
+   "path": "art/depths/caustic.webp",
+   "size": [
+    48,
+    66
+   ],
+   "mode": "RGBA",
+   "bytes": 2412,
+   "sha256": "9a2955a971231753532f58d64a309c9103c7ebc53fe14a727e8f9843a1e2dace",
+   "alpha": {
+    "bbox": [
+     1,
+     1,
+     47,
+     65
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.821
+   },
+   "key": "caustic",
+   "used_by": {
+    "ancientSpring": "animated",
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SPRING-FLORA"
+   ]
+  },
+  "chestnut": {
+   "path": "art/grove/Chestnut Horse Pixel Walk Cycle-1.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "bytes": 1002055,
+   "sha256": "bc9801e8126e340061334e1597b882ac0e247657d05dd63fd48035a9b1d62689",
+   "alpha": {
+    "bbox": [
+     0,
+     19,
+     2172,
+     708
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.695
+   },
+   "key": "chestnut",
+   "used_by": {
+    "tournament": "animated"
+   },
+   "matrix_groups": [
+    "A-HORSES"
+   ]
+  },
+  "chickadee": {
+   "path": "art/bird/chickadee.png",
+   "size": [
+    1872,
+    110
+   ],
+   "mode": "RGBA",
+   "bytes": 166644,
+   "sha256": "3e4c39d0fbc8beeec83296129ac70b71aae6c9708f49bf8f5c52fa8395573d24",
+   "alpha": {
+    "bbox": [
+     14,
+     6,
+     1861,
+     109
+    ],
+    "opaque_share": 0.222,
+    "transparent_share": 0.762
+   },
+   "key": "chickadee",
+   "used_by": {
+    "homestead": "animated",
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-WILD"
+   ]
+  },
+  "civic": {
+   "path": "art/people/civic.webp",
+   "size": [
+    512,
+    224
+   ],
+   "mode": "RGBA",
+   "bytes": 89956,
+   "sha256": "cf8d20ffe5f32bbc4b7f4df7b353bd83abcbf3d8d0a76a1447811d198c4d8baf",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     461,
+     222
+    ],
+    "opaque_share": 0.145,
+    "transparent_share": 0.69
+   },
+   "key": "civic",
+   "used_by": {
+    "tournament": "state-driven"
+   },
+   "matrix_groups": [
+    "A-PEOPLE"
+   ]
+  },
+  "coast": {
+   "path": "study/art/coast.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 4074054,
+   "sha256": "a92460c0a15ba60a0e88ebc5d79e2668740adb8b6a0ab110580aee8a933ff45a",
+   "alpha": null,
+   "key": "coast",
+   "used_by": {
+    "tapestry": "border",
+    "east": "border",
+    "overview": "border"
+   },
+   "matrix_groups": [
+    "B-FRAMES"
+   ]
+  },
+  "dace": {
+   "path": "art/depths/dace.webp",
+   "size": [
+    1344,
+    56
+   ],
+   "mode": "RGBA",
+   "bytes": 32968,
+   "sha256": "d01f2d144c78015316bfcbda4d9c22cc567db373f79beb06796ad7726d4d6cd7",
+   "alpha": {
+    "bbox": [
+     4,
+     1,
+     1341,
+     51
+    ],
+    "opaque_share": 0.207,
+    "transparent_share": 0.606
+   },
+   "key": "dace",
+   "used_by": {
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "X-SPRING-FLORA"
+   ]
+  },
+  "details": {
+   "path": "art/details/details.webp",
+   "size": [
+    512,
+    256
+   ],
+   "mode": "RGBA",
+   "bytes": 77750,
+   "sha256": "64d770571692651daeb8b4703d70d876561fbc32b4ccbd3f906a89386d6c302d",
+   "alpha": {
+    "bbox": [
+     11,
+     11,
+     506,
+     254
+    ],
+    "opaque_share": 0.087,
+    "transparent_share": 0.803
+   },
+   "key": "details",
+   "used_by": {},
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "doe": {
+   "path": "art/doe/doe.png",
+   "size": [
+    1680,
+    100
+   ],
+   "mode": "RGBA",
+   "bytes": 106941,
+   "sha256": "1c80aaeacb31c36032bfa3b5f4406488f9f2653152d923b3509b89d5261b10a5",
+   "alpha": {
+    "bbox": [
+     3,
+     3,
+     1648,
+     85
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.822
+   },
+   "key": "doe",
+   "used_by": {
+    "homestead": "animated"
+   },
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "dolphin": {
+   "path": "art/journeys/dolphin.webp",
+   "size": [
+    288,
+    56
+   ],
+   "mode": "RGBA",
+   "bytes": 5720,
+   "sha256": "e4e2e02560272e51ef502425b43ebff4a2b067fd5ea0665cd74085cab3fffdc1",
+   "alpha": {
+    "bbox": [
+     4,
+     4,
+     281,
+     47
+    ],
+    "opaque_share": 0.136,
+    "transparent_share": 0.713
+   },
+   "key": "dolphin",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "dragonfly": {
+   "path": "art/animals/dragonfly.png",
+   "size": [
+    120,
+    144
+   ],
+   "mode": "RGBA",
+   "bytes": 11159,
+   "sha256": "471db936d39795d51cc7d2d8b675fb88911cbf6b2d076aede98a00733f6ab819",
+   "alpha": {
+    "bbox": [
+     5,
+     32,
+     110,
+     138
+    ],
+    "opaque_share": 0.044,
+    "transparent_share": 0.826
+   },
+   "key": "dragonfly",
+   "used_by": {
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-WILD"
+   ]
+  },
+  "drapes": {
+   "path": "art/medieval/folds.png",
+   "size": [
+    887,
+    41
+   ],
+   "mode": "RGBA",
+   "bytes": 62869,
+   "sha256": "63f8310d9e4120967c595e0624cd3d68141b2a3398aa59ac5816200c8493304e",
+   "alpha": {
+    "bbox": [
+     20,
+     0,
+     879,
+     41
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.38
+   },
+   "key": "drapes",
+   "used_by": {
+    "kingdom": "animated"
+   },
+   "matrix_groups": [
+    "A-HORSES"
+   ]
+  },
+  "fieldAnimals": {
+   "path": "art/field/field.webp",
+   "size": [
+    1440,
+    1120
+   ],
+   "mode": "RGBA",
+   "bytes": 359818,
+   "sha256": "2510c5edcfde83a7877b04fb17577fdb88ac3844c12ff74c2a04a2dab6678742",
+   "alpha": {
+    "bbox": [
+     4,
+     38,
+     1413,
+     1116
+    ],
+    "opaque_share": 0.116,
+    "transparent_share": 0.816
+   },
+   "key": "fieldAnimals",
+   "used_by": {
+    "tapestry": "animated",
+    "east": "animated",
+    "overview": "animated",
+    "homestead": "animated"
+   },
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "flight": {
+   "path": "art/flight/flight.webp",
+   "size": [
+    384,
+    288
+   ],
+   "mode": "RGBA",
+   "bytes": 91270,
+   "sha256": "afe7f0adff0def8b1379227c83ccb16a5285bd8526d64b1e70662f5407fa249a",
+   "alpha": {
+    "bbox": [
+     1,
+     1,
+     379,
+     287
+    ],
+    "opaque_share": 0.162,
+    "transparent_share": 0.701
+   },
+   "key": "flight",
+   "used_by": {},
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "flowers": {
+   "path": "engine/meadow.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "bytes": 2736745,
+   "sha256": "5242efda096d44dcf5f8165239d782732f3458a5e8a31970cfe92c355f1721e8",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1774,
+     887
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.268
+   },
+   "key": "flowers",
+   "used_by": {},
+   "matrix_groups": [
+    "A-MEADOW"
+   ]
+  },
+  "fold": {
+   "path": "gallery/fold.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3867097,
+   "sha256": "60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160",
+   "alpha": null,
+   "key": "fold",
+   "used_by": {
+    "coast": "static"
+   },
+   "matrix_groups": [
+    "P-FOLD"
+   ]
+  },
+  "forage": {
+   "path": "engine/forage.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 1503150,
+   "sha256": "275f200bbad66a19165634f9404f995f6f5105e53f79241a2a7bf97d701cbf22",
+   "alpha": {
+    "bbox": [
+     0,
+     9,
+     1254,
+     1254
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.629
+   },
+   "key": "forage",
+   "used_by": {},
+   "matrix_groups": [
+    "A-MEADOW"
+   ]
+  },
+  "fox": {
+   "path": "art/fox/fox.png",
+   "size": [
+    620,
+    110
+   ],
+   "mode": "RGBA",
+   "bytes": 66628,
+   "sha256": "f31251b979248681ca8a5cf960bb06a71bfa590074d35abf0bdd30408189ae76",
+   "alpha": {
+    "bbox": [
+     10,
+     11,
+     590,
+     108
+    ],
+    "opaque_share": 0.258,
+    "transparent_share": 0.721
+   },
+   "key": "fox",
+   "used_by": {},
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "frog": {
+   "path": "art/animals/frog.png",
+   "size": [
+    1760,
+    120
+   ],
+   "mode": "RGBA",
+   "bytes": 114859,
+   "sha256": "ee60f254f0d15f52d20ac28e870bf910ca9a4c429ce4d2de0267c9b57b2d5027",
+   "alpha": {
+    "bbox": [
+     12,
+     10,
+     1718,
+     100
+    ],
+    "opaque_share": 0.144,
+    "transparent_share": 0.844
+   },
+   "key": "frog",
+   "used_by": {
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-WILD"
+   ]
+  },
+  "garland": {
+   "path": "art/grove/Embroidered Botanical Garland Frame-2.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 1427566,
+   "sha256": "b9d3a747f0fb7042523afbaf006b7b23eec8b0248f56035d6994541cc836126f",
+   "alpha": null,
+   "key": "garland",
+   "used_by": {
+    "coast": "border",
+    "homestead": "border"
+   },
+   "matrix_groups": [
+    "B-FRAMES"
+   ]
+  },
+  "groveFrame": {
+   "path": "art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 1803601,
+   "sha256": "35507b0c19503933e62f720ad9b9c4d9916a8938210c0f1c56a97fdb2b8a45f6",
+   "alpha": null,
+   "key": "groveFrame",
+   "used_by": {
+    "grove": "border"
+   },
+   "matrix_groups": [
+    "B-FRAMES"
+   ]
+  },
+  "guards": {
+   "path": "art/people/guards.webp",
+   "size": [
+    512,
+    359
+   ],
+   "mode": "RGBA",
+   "bytes": 218178,
+   "sha256": "0488d210dfbeb93e3f142b41d8169fdfd4e323f18717d9a1bb87ea3181b03132",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     488,
+     357
+    ],
+    "opaque_share": 0.165,
+    "transparent_share": 0.533
+   },
+   "key": "guards",
+   "used_by": {
+    "tournament": "state-driven"
+   },
+   "matrix_groups": [
+    "A-PEOPLE"
+   ]
+  },
+  "historyArt": {
+   "path": "art/history/history.webp",
+   "size": [
+    768,
+    1016
+   ],
+   "mode": "RGBA",
+   "bytes": 798746,
+   "sha256": "c8020d0f26a912794f81f2f4be19a8ecc53e6cfc77bde2e5396b05b6c7311926",
+   "alpha": {
+    "bbox": [
+     3,
+     4,
+     749,
+     1013
+    ],
+    "opaque_share": 0.017,
+    "transparent_share": 0.548
+   },
+   "key": "historyArt",
+   "used_by": {
+    "tapestry": "state-driven",
+    "east": "state-driven",
+    "overview": "state-driven",
+    "coast": "state-driven",
+    "homestead": "state-driven",
+    "kingdom": "state-driven",
+    "tournament": "state-driven"
+   },
+   "matrix_groups": [
+    "A-WEAR"
+   ]
+  },
+  "hollow": {
+   "path": "art/acrylic/hollow.webp",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 858468,
+   "sha256": "fc9ed182bb1923bcab15b40c47450873a829c23df08bb1e40afccefd3d02e80f",
+   "alpha": null,
+   "key": "hollow",
+   "used_by": {
+    "grove": "static"
+   },
+   "matrix_groups": [
+    "P-HOLLOW"
+   ]
+  },
+  "household": {
+   "path": "art/homestead/household.webp",
+   "size": [
+    2560,
+    1345
+   ],
+   "mode": "RGBA",
+   "bytes": 907168,
+   "sha256": "e2303a1d333363f425a2f36bb4b4923b0dc2dc85c88f6359d78372107f8d0115",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     2551,
+     1342
+    ],
+    "opaque_share": 0.376,
+    "transparent_share": 0.596
+   },
+   "key": "household",
+   "used_by": {
+    "homestead": "state-driven"
+   },
+   "matrix_groups": [
+    "A-PEOPLE"
+   ]
+  },
+  "hsCoast": {
+   "path": "art/homestead/coast.webp",
+   "size": [
+    682,
+    364
+   ],
+   "mode": "RGBA",
+   "bytes": 92604,
+   "sha256": "c576f0a438d055368156f462a4879a66084be540ac12ff79963fe8d90958ba54",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     682,
+     364
+    ],
+    "opaque_share": 0.458,
+    "transparent_share": 0.41
+   },
+   "key": "hsCoast",
+   "used_by": {
+    "coast": "state-driven"
+   },
+   "matrix_groups": [
+    "C-LAYER2"
+   ]
+  },
+  "hsHomestead": {
+   "path": "art/homestead/acrylic/cottage.webp",
+   "size": [
+    994,
+    576
+   ],
+   "mode": "RGBA",
+   "bytes": 248998,
+   "sha256": "740dd4b27cd179a74173bd01ede2c1b6482b25d2e910f5096c480f6248376211",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     994,
+     576
+    ],
+    "opaque_share": 0.62,
+    "transparent_share": 0.313
+   },
+   "key": "hsHomestead",
+   "used_by": {
+    "homestead": "state-driven"
+   },
+   "matrix_groups": [
+    "C-HOMESTEAD"
+   ]
+  },
+  "hsPanorama": {
+   "path": "art/homestead/panorama.webp",
+   "size": [
+    158,
+    109
+   ],
+   "mode": "RGBA",
+   "bytes": 10974,
+   "sha256": "71ca348b3360d54b1ad9848efdda6dfc8a5f8ac20a0a8d5abc6c6b72418dc84f",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     158,
+     109
+    ],
+    "opaque_share": 0.521,
+    "transparent_share": 0.222
+   },
+   "key": "hsPanorama",
+   "used_by": {
+    "tapestry": "state-driven",
+    "east": "state-driven",
+    "overview": "state-driven"
+   },
+   "matrix_groups": [
+    "C-LAYER2"
+   ]
+  },
+  "hsTapestry": {
+   "path": "art/homestead/tapestry.webp",
+   "size": [
+    196,
+    135
+   ],
+   "mode": "RGBA",
+   "bytes": 16190,
+   "sha256": "61f487400c874ecd4203c2b87f93cac8972ea4d1e83aebd0359ead38c65d6ad7",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     196,
+     135
+    ],
+    "opaque_share": 0.547,
+    "transparent_share": 0.231
+   },
+   "key": "hsTapestry",
+   "used_by": {},
+   "matrix_groups": [
+    "C-LAYER2"
+   ]
+  },
+  "hsWearCoast": {
+   "path": "art/homestead/wear-coast.webp",
+   "size": [
+    2048,
+    533
+   ],
+   "mode": "RGBA",
+   "bytes": 111264,
+   "sha256": "0fd5c2f1cf0fd62617740b78a700bcd28905e4459932a6f86e03e1651a6cff15",
+   "alpha": {
+    "bbox": [
+     3,
+     2,
+     1911,
+     423
+    ],
+    "opaque_share": 0.042,
+    "transparent_share": 0.866
+   },
+   "key": "hsWearCoast",
+   "used_by": {
+    "coast": "state-driven"
+   },
+   "matrix_groups": [
+    "C-LAYER2"
+   ]
+  },
+  "hsWearHomestead": {
+   "path": "art/homestead/wear-homestead.webp",
+   "size": [
+    2048,
+    1541
+   ],
+   "mode": "RGBA",
+   "bytes": 239562,
+   "sha256": "374ddb915196d6c16a28d2539fd4f1569da3823716f28d7c576219544d06ca9d",
+   "alpha": {
+    "bbox": [
+     2,
+     3,
+     1953,
+     1537
+    ],
+    "opaque_share": 0.041,
+    "transparent_share": 0.866
+   },
+   "key": "hsWearHomestead",
+   "used_by": {
+    "homestead": "state-driven"
+   },
+   "matrix_groups": [
+    "C-HOMESTEAD"
+   ]
+  },
+  "hsWearPanorama": {
+   "path": "art/homestead/wear-panorama.webp",
+   "size": [
+    2048,
+    70
+   ],
+   "mode": "RGBA",
+   "bytes": 17760,
+   "sha256": "2d642f9ae58be2bd2da9caba414510e8c975419db8bfbb476d3bb4a8f26159f5",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1539,
+     66
+    ],
+    "opaque_share": 0.031,
+    "transparent_share": 0.914
+   },
+   "key": "hsWearPanorama",
+   "used_by": {
+    "tapestry": "state-driven",
+    "east": "state-driven",
+    "overview": "state-driven"
+   },
+   "matrix_groups": [
+    "C-LAYER2"
+   ]
+  },
+  "hsWearTapestry": {
+   "path": "art/homestead/wear-tapestry.webp",
+   "size": [
+    2048,
+    81
+   ],
+   "mode": "RGBA",
+   "bytes": 25454,
+   "sha256": "c7e625a6ba273697e28486443ea145881c200c40148f687b9ae9c551f20a1912",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1884,
+     77
+    ],
+    "opaque_share": 0.042,
+    "transparent_share": 0.883
+   },
+   "key": "hsWearTapestry",
+   "used_by": {},
+   "matrix_groups": [
+    "C-LAYER2"
+   ]
+  },
+  "jelly": {
+   "path": "art/depths/jelly.webp",
+   "size": [
+    900,
+    100
+   ],
+   "mode": "RGBA",
+   "bytes": 75688,
+   "sha256": "c5c312ab0f32838657b720d4f0433a2cf4051a4400d946969836f2e3eac9fdb0",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     898,
+     98
+    ],
+    "opaque_share": 0.118,
+    "transparent_share": 0.404
+   },
+   "key": "jelly",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "kelpLeaf": {
+   "path": "art/depths/matted/kelpLeaf.webp",
+   "size": [
+    163,
+    138
+   ],
+   "mode": "RGBA",
+   "bytes": 10484,
+   "sha256": "b84b808b7c989caa4e4927d26aaecc0fd71830c2359fac79fa444d9a30674780",
+   "alpha": {
+    "bbox": [
+     9,
+     4,
+     147,
+     138
+    ],
+    "opaque_share": 0.012,
+    "transparent_share": 0.873
+   },
+   "key": "kelpLeaf",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "kelpTip": {
+   "path": "art/depths/matted/kelpTip.webp",
+   "size": [
+    159,
+    215
+   ],
+   "mode": "RGBA",
+   "bytes": 20932,
+   "sha256": "1a9152a71d39b1045002ccf1a4d9b758dc148241c5b47dda64bb060f35398226",
+   "alpha": {
+    "bbox": [
+     12,
+     6,
+     147,
+     215
+    ],
+    "opaque_share": 0.035,
+    "transparent_share": 0.828
+   },
+   "key": "kelpTip",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "kingdom": {
+   "path": "art/acrylic/kingdom.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 989144,
+   "sha256": "6ab51c553108422eec86dfcfb8f07888e407dfb08f0a3f68f9d05959067f9620",
+   "alpha": null,
+   "key": "kingdom",
+   "used_by": {
+    "kingdom": "static"
+   },
+   "matrix_groups": [
+    "P-KING"
+   ]
+  },
+  "lights": {
+   "path": "art/medieval/lights.png",
+   "size": [
+    887,
+    444
+   ],
+   "mode": "RGBA",
+   "bytes": 444537,
+   "sha256": "fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697",
+   "alpha": {
+    "bbox": [
+     6,
+     0,
+     887,
+     434
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.54
+   },
+   "key": "lights",
+   "used_by": {
+    "tapestry": "state-driven",
+    "east": "state-driven",
+    "overview": "state-driven",
+    "kingdom": "state-driven",
+    "tournament": "state-driven"
+   },
+   "matrix_groups": [
+    "A-HEARTH"
+   ]
+  },
+  "meadowRepair": {
+   "path": "art/medieval/Meadow-repair.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGB",
+   "bytes": 3753782,
+   "sha256": "73bddc41cd035204440338a5cced19f21a851bbbb200d821a18df25deda1c3a4",
+   "alpha": null,
+   "key": "meadowRepair",
+   "used_by": {
+    "kingdom": "static-repair"
+   },
+   "matrix_groups": [
+    "R-KING"
+   ]
+  },
+  "migrants": {
+   "path": "art/people/migrants.webp",
+   "size": [
+    512,
+    410
+   ],
+   "mode": "RGBA",
+   "bytes": 257392,
+   "sha256": "ff9b90ad5157e324220c3d65df67c0a91a9f80200481d1d2f2c704558477fb4d",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     485,
+     408
+    ],
+    "opaque_share": 0.154,
+    "transparent_share": 0.529
+   },
+   "key": "migrants",
+   "used_by": {},
+   "matrix_groups": [
+    "A-PEOPLE"
+   ]
+  },
+  "octopus": {
+   "path": "art/journeys/octopus.webp",
+   "size": [
+    560,
+    57
+   ],
+   "mode": "RGBA",
+   "bytes": 32548,
+   "sha256": "1144672e58a370981c83b0dd7dde2a5d5bb5f37f32cf208470ee937b20fc72ca",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     558,
+     55
+    ],
+    "opaque_share": 0.003,
+    "transparent_share": 0.424
+   },
+   "key": "octopus",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "owl": {
+   "path": "art/animals/owl.png",
+   "size": [
+    2800,
+    128
+   ],
+   "mode": "RGBA",
+   "bytes": 226182,
+   "sha256": "0b1844de0392d5b2713d9e1e0ed0211f49066e72b26e638bca07bef573d7b76c",
+   "alpha": {
+    "bbox": [
+     11,
+     2,
+     2733,
+     124
+    ],
+    "opaque_share": 0.163,
+    "transparent_share": 0.818
+   },
+   "key": "owl",
+   "used_by": {
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-WILD"
+   ]
+  },
+  "palomino": {
+   "path": "art/grove/Palomino Horse Animation Sprite Sheet-2.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "bytes": 2745936,
+   "sha256": "f9e9e32b7a76a27c1b008d6c640a0b1fe41b5b016c6641be392bd573d6ce31ef",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1536,
+     1024
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.0
+   },
+   "key": "palomino",
+   "used_by": {
+    "tournament": "animated"
+   },
+   "matrix_groups": [
+    "A-HORSES"
+   ]
+  },
+  "panorama": {
+   "path": "art/acrylic/panorama.webp",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGB",
+   "bytes": 964616,
+   "sha256": "7693dab525af1668b412e1b44a2599a511437542cedc7e0ae3793648185499d9",
+   "alpha": null,
+   "key": "panorama",
+   "used_by": {
+    "tapestry": "static",
+    "east": "static",
+    "overview": "static"
+   },
+   "matrix_groups": [
+    "P-PAN"
+   ]
+  },
+  "people": {
+   "path": "art/people/people.webp",
+   "size": [
+    1024,
+    720
+   ],
+   "mode": "RGBA",
+   "bytes": 954412,
+   "sha256": "00391d11a8c14278c19e92ab9a3b32b6a9564a329640bfb65cf33b5968777c54",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1022,
+     716
+    ],
+    "opaque_share": 0.021,
+    "transparent_share": 0.54
+   },
+   "key": "people",
+   "used_by": {
+    "tapestry": "state-driven",
+    "east": "state-driven",
+    "overview": "state-driven",
+    "coast": "state-driven",
+    "kingdom": "state-driven",
+    "tournament": "state-driven"
+   },
+   "matrix_groups": [
+    "A-PEOPLE"
+   ]
+  },
+  "pink": {
+   "path": "art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "bytes": 2751219,
+   "sha256": "5cc409a46a280410234ec984107e7d01fa1b444be4be10bf6487385c688e9408",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1774,
+     887
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.145
+   },
+   "key": "pink",
+   "used_by": {
+    "tapestry": "animated",
+    "east": "animated",
+    "overview": "animated",
+    "kingdom": "animated"
+   },
+   "matrix_groups": [
+    "A-MEADOW"
+   ]
+  },
+  "plume": {
+   "path": "art/medieval/plume.png",
+   "size": [
+    150,
+    143
+   ],
+   "mode": "RGBA",
+   "bytes": 27923,
+   "sha256": "7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     150,
+     143
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.372
+   },
+   "key": "plume",
+   "used_by": {
+    "tapestry": "state-driven",
+    "east": "state-driven",
+    "overview": "state-driven",
+    "coast": "state-driven",
+    "homestead": "state-driven",
+    "kingdom": "state-driven"
+   },
+   "matrix_groups": [
+    "A-HEARTH"
+   ]
+  },
+  "pondApproach": {
+   "path": "art/journeys/pondApproach.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 769834,
+   "sha256": "451b74917c3318f1eb08df4f9f35e75386d0a66da9b9e4de73c91deec296691e",
+   "alpha": null,
+   "key": "pondApproach",
+   "used_by": {
+    "ancientSpring": "static"
+   },
+   "matrix_groups": [
+    "T-POND"
+   ]
+  },
+  "pool": {
+   "path": "art/grove/pool.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 1185319,
+   "sha256": "7afed3ed34e5be646a2b8daf9b554a437e90816858d306edfa405d5da16d3c23",
+   "alpha": {
+    "bbox": [
+     0,
+     9,
+     1254,
+     1254
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.691
+   },
+   "key": "pool",
+   "used_by": {
+    "grove": "animated",
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-WILD"
+   ]
+  },
+  "ray": {
+   "path": "art/depths/ray.webp",
+   "size": [
+    1408,
+    74
+   ],
+   "mode": "RGBA",
+   "bytes": 55250,
+   "sha256": "329ff7881de5444ca3174971c0c919bc04ef375a6423c2eb5f79f6234cf470f4",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1406,
+     72
+    ],
+    "opaque_share": 0.13,
+    "transparent_share": 0.61
+   },
+   "key": "ray",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "reefFan": {
+   "path": "art/depths/matted/reefFan.webp",
+   "size": [
+    189,
+    135
+   ],
+   "mode": "RGBA",
+   "bytes": 22478,
+   "sha256": "5027019f477b13c467c45376a93cdd29700cbaeb1b1627ab5f54dc1f3970c60a",
+   "alpha": {
+    "bbox": [
+     2,
+     4,
+     172,
+     131
+    ],
+    "opaque_share": 0.116,
+    "transparent_share": 0.7
+   },
+   "key": "reefFan",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "reefFish": {
+   "path": "art/depths/reefFish.webp",
+   "size": [
+    512,
+    49
+   ],
+   "mode": "RGBA",
+   "bytes": 25052,
+   "sha256": "c953b5cef740060a249e3156ee7df7e7829207da92bdcf4d23762ebf2cb04957",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     510,
+     47
+    ],
+    "opaque_share": 0.181,
+    "transparent_share": 0.456
+   },
+   "key": "reefFish",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "reefGrass": {
+   "path": "art/depths/matted/reefGrass.webp",
+   "size": [
+    167,
+    161
+   ],
+   "mode": "RGBA",
+   "bytes": 15178,
+   "sha256": "865e2c1381f96bb5730eb06a6d3a9d93f1681465acbdbec1e5f075cd22022deb",
+   "alpha": {
+    "bbox": [
+     20,
+     32,
+     131,
+     161
+    ],
+    "opaque_share": 0.039,
+    "transparent_share": 0.803
+   },
+   "key": "reefGrass",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "reefTrim": {
+   "path": "art/depths/reefTrim.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGBA",
+   "bytes": 196566,
+   "sha256": "7a81f27595c39accd26cbc033aae29eeccff4894a93c9204cb308267b53ca9a9",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1674,
+     939
+    ],
+    "opaque_share": 0.163,
+    "transparent_share": 0.837
+   },
+   "key": "reefTrim",
+   "used_by": {
+    "sunkenSanctuary": "border"
+   },
+   "matrix_groups": [
+    "B-FRAMES"
+   ]
+  },
+  "royalFrame": {
+   "path": "art/medieval/Ornate Medieval Tapestry Frame-1.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 1496618,
+   "sha256": "4fcffd937b827302aead79a76f1cdaac8ffd254270d9707c6604ba4ddb5cec26",
+   "alpha": null,
+   "key": "royalFrame",
+   "used_by": {
+    "kingdom": "border",
+    "tournament": "border"
+   },
+   "matrix_groups": [
+    "B-FRAMES"
+   ]
+  },
+  "seahorse": {
+   "path": "art/depths/seahorse.webp",
+   "size": [
+    352,
+    62
+   ],
+   "mode": "RGBA",
+   "bytes": 21130,
+   "sha256": "f381d3e181524e7cf02c167385d3a03534c3e687ddf3417f3d072ef6fe6c7632",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     350,
+     60
+    ],
+    "opaque_share": 0.022,
+    "transparent_share": 0.559
+   },
+   "key": "seahorse",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "sheet": {
+   "path": "study/art/hare.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGB",
+   "bytes": 1793678,
+   "sha256": "470ee476733df48645c33da92bccb9fd39c1f7d710460e2190969b1c2b80fd88",
+   "alpha": null,
+   "key": "sheet",
+   "used_by": {},
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "shoal": {
+   "path": "art/depths/shoal.webp",
+   "size": [
+    576,
+    28
+   ],
+   "mode": "RGBA",
+   "bytes": 17216,
+   "sha256": "7d49ed966c196daad4e34c5eff615bb12ba40af79128a1662c436e54b1e72795",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     574,
+     26
+    ],
+    "opaque_share": 0.073,
+    "transparent_share": 0.51
+   },
+   "key": "shoal",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "shoreCrab": {
+   "path": "art/journeys/shoreCrab.webp",
+   "size": [
+    390,
+    51
+   ],
+   "mode": "RGBA",
+   "bytes": 21918,
+   "sha256": "8cf6fe51df5a2527ee5377d21c2898f27e1ff982fd840e8c8d91e0dbe9e50579",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     388,
+     49
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.311
+   },
+   "key": "shoreCrab",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "shorelineApproach": {
+   "path": "art/journeys/shorelineApproach.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 710362,
+   "sha256": "bcb0aaf0ebf8d1e9c3c91ea19a615295ac9e9bd79b50a06e9aa4eadecfe3ac01",
+   "alpha": null,
+   "key": "shorelineApproach",
+   "used_by": {
+    "sunkenSanctuary": "static"
+   },
+   "matrix_groups": [
+    "P-SANCT"
+   ]
+  },
+  "speckle": {
+   "path": "art/journeys/speckle.webp",
+   "size": [
+    540,
+    46
+   ],
+   "mode": "RGBA",
+   "bytes": 21582,
+   "sha256": "ad85472498d8ce321a24e22a8ab14417dbfb4ba47d8c3e8664dc5fae5aeda00e",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     538,
+     44
+    ],
+    "opaque_share": 0.002,
+    "transparent_share": 0.506
+   },
+   "key": "speckle",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "spring": {
+   "path": "engine/spring.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 494956,
+   "sha256": "37dc19e927f40fbb9cdbb6a2ee304c2afa5e288854acf8b76661b103a49240c8",
+   "alpha": null,
+   "key": "spring",
+   "used_by": {
+    "coast": "seasonal"
+   },
+   "matrix_groups": [
+    "P-SEASONS"
+   ]
+  },
+  "springLilies": {
+   "path": "art/depths/springLilies.webp",
+   "size": [
+    182,
+    44
+   ],
+   "mode": "RGBA",
+   "bytes": 6232,
+   "sha256": "888072fa7e72a48e4c7f5ea78b96956d9bb0fa5f936ccc1f1ae46f14b4f08ff9",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     178,
+     44
+    ],
+    "opaque_share": 0.556,
+    "transparent_share": 0.2
+   },
+   "key": "springLilies",
+   "used_by": {
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "X-SPRING-FLORA"
+   ]
+  },
+  "springLily": {
+   "path": "art/depths/springLily.webp",
+   "size": [
+    172,
+    44
+   ],
+   "mode": "RGBA",
+   "bytes": 4134,
+   "sha256": "2aeda838287e6ad2f15b4fe20e4d2e3fe19f988499ab8b011011bb781a94bf8e",
+   "alpha": {
+    "bbox": [
+     2,
+     0,
+     151,
+     44
+    ],
+    "opaque_share": 0.248,
+    "transparent_share": 0.518
+   },
+   "key": "springLily",
+   "used_by": {
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "X-SPRING-FLORA"
+   ]
+  },
+  "springPads": {
+   "path": "art/depths/springPads.webp",
+   "size": [
+    222,
+    48
+   ],
+   "mode": "RGBA",
+   "bytes": 6006,
+   "sha256": "866d4e1067f6179ecd62595e7f29971fecd375ef788eec051af81878433f1fa2",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     222,
+     48
+    ],
+    "opaque_share": 0.337,
+    "transparent_share": 0.401
+   },
+   "key": "springPads",
+   "used_by": {
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "X-SPRING-FLORA"
+   ]
+  },
+  "springReeds": {
+   "path": "art/depths/springReeds.webp",
+   "size": [
+    165,
+    175
+   ],
+   "mode": "RGBA",
+   "bytes": 14156,
+   "sha256": "f325a67b4f70476fb8fff75613c4fcfdbfebd9354c9912333fe05e44bb444170",
+   "alpha": {
+    "bbox": [
+     8,
+     0,
+     165,
+     175
+    ],
+    "opaque_share": 0.283,
+    "transparent_share": 0.547
+   },
+   "key": "springReeds",
+   "used_by": {
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "X-SPRING-FLORA"
+   ]
+  },
+  "springRushes": {
+   "path": "art/depths/springRushes.webp",
+   "size": [
+    173,
+    202
+   ],
+   "mode": "RGBA",
+   "bytes": 13532,
+   "sha256": "7f9558bffd96cf8f2dba185a36195a679f21fa04c8611f34e1be63ae42cee848",
+   "alpha": {
+    "bbox": [
+     3,
+     18,
+     173,
+     202
+    ],
+    "opaque_share": 0.219,
+    "transparent_share": 0.649
+   },
+   "key": "springRushes",
+   "used_by": {
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "X-SPRING-FLORA"
+   ]
+  },
+  "springTrim": {
+   "path": "art/depths/springTrim.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGBA",
+   "bytes": 150274,
+   "sha256": "6b13c252bcc73cc938f766a5d1bcbb346bb8a123e383e4bfef0a83d71b3e0dd5",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1674,
+     939
+    ],
+    "opaque_share": 0.127,
+    "transparent_share": 0.873
+   },
+   "key": "springTrim",
+   "used_by": {
+    "ancientSpring": "border"
+   },
+   "matrix_groups": [
+    "B-FRAMES"
+   ]
+  },
+  "standards": {
+   "path": "art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "bytes": 2776544,
+   "sha256": "11fd1895fece13c2ba79ef6af2435d7d5f0b639436c2e49e5c729b65d14a8662",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1774,
+     887
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.012
+   },
+   "key": "standards",
+   "used_by": {
+    "kingdom": "animated",
+    "tournament": "animated"
+   },
+   "matrix_groups": [
+    "A-HORSES"
+   ]
+  },
+  "sunkenSanctuary": {
+   "path": "art/depths/sunkenSanctuary.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "bytes": 1009450,
+   "sha256": "054c2a8a02922a22b11202450587e27b569e0f84a4fddfea918d087799e10e59",
+   "alpha": null,
+   "key": "sunkenSanctuary",
+   "used_by": {
+    "sunkenSanctuary": "static"
+   },
+   "matrix_groups": [
+    "P-SANCT"
+   ]
+  },
+  "surfApproach": {
+   "path": "art/journeys/surfApproach.webp",
+   "size": [
+    1675,
+    939
+   ],
+   "mode": "RGB",
+   "bytes": 685482,
+   "sha256": "bbb718e15f09e8af321a762ae47bdf7ec3fb19a7ced45e6fe2476008f7c92ccb",
+   "alpha": null,
+   "key": "surfApproach",
+   "used_by": {
+    "sunkenSanctuary": "static"
+   },
+   "matrix_groups": [
+    "P-SANCT"
+   ]
+  },
+  "tournament": {
+   "path": "art/acrylic/tournament.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 956742,
+   "sha256": "a9f4da9ff0e5dc84b2d88dc26aadc3cb9335ecd34071e91f66bb1607c0a0b2e9",
+   "alpha": null,
+   "key": "tournament",
+   "used_by": {
+    "tournament": "static"
+   },
+   "matrix_groups": [
+    "P-TOUR"
+   ]
+  },
+  "turn": {
+   "path": "art/grove/turn.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 1488069,
+   "sha256": "26b5a5a6439be25a45637d2d124c9a7357a821b2ff268edadfa43ceee704d9c9",
+   "alpha": {
+    "bbox": [
+     0,
+     23,
+     1240,
+     1254
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.643
+   },
+   "key": "turn",
+   "used_by": {
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-WILD"
+   ]
+  },
+  "turtle": {
+   "path": "art/depths/turtle.webp",
+   "size": [
+    1408,
+    100
+   ],
+   "mode": "RGBA",
+   "bytes": 86910,
+   "sha256": "114bcfaff9d998f8c60180993d06ada79d0e9e067614e2af4fe09fa3ad051dc2",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1406,
+     98
+    ],
+    "opaque_share": 0.23,
+    "transparent_share": 0.487
+   },
+   "key": "turtle",
+   "used_by": {
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "X-SANCT-LIFE"
+   ]
+  },
+  "verge": {
+   "path": "study/art/verge.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGBA",
+   "bytes": 1173443,
+   "sha256": "6bb9d5afddb502cf234501c1d94bc2669ab313d30a608973dc6f829359c99601",
+   "alpha": {
+    "bbox": [
+     0,
+     19,
+     1672,
+     941
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.728
+   },
+   "key": "verge",
+   "used_by": {
+    "homestead": "static-repair"
+   },
+   "matrix_groups": [
+    "R-VERGE"
+   ]
+  },
+  "villageAir": {
+   "path": "art/journeys/villageAir.webp",
+   "size": [
+    278,
+    82
+   ],
+   "mode": "RGBA",
+   "bytes": 5774,
+   "sha256": "86ebf151579c6a3b9e90618dfce84be3abc9620b41742a1e36cee51218e6fe76",
+   "alpha": {
+    "bbox": [
+     6,
+     0,
+     271,
+     79
+    ],
+    "opaque_share": 0.103,
+    "transparent_share": 0.753
+   },
+   "key": "villageAir",
+   "used_by": {
+    "kingdom": "static-repair"
+   },
+   "matrix_groups": [
+    "R-KING"
+   ]
+  },
+  "visiting": {
+   "path": "art/details/visiting.webp",
+   "size": [
+    512,
+    576
+   ],
+   "mode": "RGBA",
+   "bytes": 101830,
+   "sha256": "bfeb92c73acbde200ea67089e57ea492ecde0f0d807f0635b1d755023aee9c46",
+   "alpha": {
+    "bbox": [
+     4,
+     23,
+     444,
+     574
+    ],
+    "opaque_share": 0.043,
+    "transparent_share": 0.888
+   },
+   "key": "visiting",
+   "used_by": {
+    "ancientSpring": "animated"
+   },
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "visitors": {
+   "path": "art/animals/visitors.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGBA",
+   "bytes": 1691860,
+   "sha256": "897a0014f9f8a71b5e8f2d065bcd9431ca532bd64364de9d8ee3aae5e6e9f9d1",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1662,
+     941
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.573
+   },
+   "key": "visitors",
+   "used_by": {
+    "grove": "animated"
+   },
+   "matrix_groups": [
+    "A-GROVE-WILD"
+   ]
+  },
+  "wader": {
+   "path": "art/journeys/wader.webp",
+   "size": [
+    1800,
+    160
+   ],
+   "mode": "RGBA",
+   "bytes": 141894,
+   "sha256": "afd1867bb794ae9acd7e3a68ac298c457ab4477b33cad153eeb6d06b566fd872",
+   "alpha": {
+    "bbox": [
+     29,
+     16,
+     1773,
+     158
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.533
+   },
+   "key": "wader",
+   "used_by": {
+    "kingdom": "animated"
+   },
+   "matrix_groups": [
+    "A-FIELD"
+   ]
+  },
+  "waderBank": {
+   "path": "art/journeys/waderBank.webp",
+   "size": [
+    88,
+    94
+   ],
+   "mode": "RGBA",
+   "bytes": 4782,
+   "sha256": "e7576235f9311328b978efcc6bf317658f72b5716f5c9d7a15eff4c759920473",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     88,
+     94
+    ],
+    "opaque_share": 0.286,
+    "transparent_share": 0.429
+   },
+   "key": "waderBank",
+   "used_by": {
+    "kingdom": "static-repair"
+   },
+   "matrix_groups": [
+    "R-KING"
+   ]
+  },
+  "water": {
+   "path": "art/water/water.png",
+   "size": [
+    1536,
+    448
+   ],
+   "mode": "RGBA",
+   "bytes": 1698791,
+   "sha256": "a24f3c4c5fbdd13acdd1f04b1f1545a60272aa936d9fa13052894aebc38a6993",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1536,
+     448
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.369
+   },
+   "key": "water",
+   "used_by": {
+    "coast": "animated",
+    "ancientSpring": "animated",
+    "sunkenSanctuary": "animated"
+   },
+   "matrix_groups": [
+    "A-WATER"
+   ]
+  },
+  "westernSky": {
+   "path": "art/journeys/westernSky.webp",
+   "size": [
+    2171,
+    482
+   ],
+   "mode": "RGB",
+   "bytes": 257506,
+   "sha256": "7cbae8cd58eb274d57483516911f69a2849091a535fc3ca8f592452f1d38b97e",
+   "alpha": null,
+   "key": "westernSky",
+   "used_by": {
+    "tapestry": "animated",
+    "east": "animated",
+    "overview": "animated",
+    "coast": "animated"
+   },
+   "matrix_groups": [
+    "A-SKY"
+   ]
+  },
+  "winter": {
+   "path": "engine/winter.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 519982,
+   "sha256": "2794a42d6c3c0b51f3300ec7c9baabccc5914393852b804ac0f6583b4f545769",
+   "alpha": null,
+   "key": "winter",
+   "used_by": {
+    "coast": "seasonal"
+   },
+   "matrix_groups": [
+    "P-SEASONS"
+   ]
+  },
+  "works": {
+   "path": "art/people/works.webp",
+   "size": [
+    512,
+    964
+   ],
+   "mode": "RGBA",
+   "bytes": 539146,
+   "sha256": "5f29bec45f62dc87032251ee0f657b45fa74f7fc4513010458c78d8b512359c9",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     492,
+     962
+    ],
+    "opaque_share": 0.193,
+    "transparent_share": 0.571
+   },
+   "key": "works",
+   "used_by": {},
+   "matrix_groups": [
+    "A-PEOPLE"
+   ]
+  },
+  "yard": {
+   "path": "art/homestead/acrylic/yard.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 825214,
+   "sha256": "42329a564afece761473087796cd468b26c0f5a8ea4ab730ec9093d792738f64",
+   "alpha": null,
+   "key": "yard",
+   "used_by": {
+    "homestead": "static"
+   },
+   "matrix_groups": [
+    "P-YARD"
+   ]
+  }
+ },
+ "plates": {
+  "panorama": {
+   "plate": "panorama",
+   "views": [
+    "tapestry",
+    "east",
+    "overview"
+   ],
+   "active": {
+    "path": "art/acrylic/panorama.webp",
+    "size": [
+     2172,
+     724
+    ],
+    "mode": "RGB",
+    "bytes": 964616,
+    "sha256": "7693dab525af1668b412e1b44a2599a511437542cedc7e0ae3793648185499d9",
+    "alpha": null,
+    "key": "panorama",
+    "used_by": {
+     "tapestry": "static",
+     "east": "static",
+     "overview": "static"
+    },
+    "matrix_groups": [
+     "P-PAN"
+    ]
+   },
+   "original": {
+    "path": "art/Painterly Coastal Castle Valley.png",
+    "size": [
+     2172,
+     724
+    ],
+    "mode": "RGB",
+    "bytes": 3863527,
+    "sha256": "06e8928d34bf405fe300cd0b8e6b8de601c68c0b3327b86cd4bfb238620029fd",
+    "alpha": null
+   },
+   "recipe": "bash art/acrylic/register.sh panorama",
+   "raw_generation": {
+    "path": "art/acrylic/panorama.png",
+    "size": [
+     2172,
+     724
+    ],
+    "mode": "RGB",
+    "bytes": 4126811,
+    "sha256": "e982909fdf4ec8bc83d54b6c4879276aaba88d6f6c3e62ff21dc4dd9c3c3c611",
+    "alpha": null
+   },
+   "protection": "art/acrylic/register.sh mask polygons"
+  },
+  "kingdom": {
+   "plate": "kingdom",
+   "views": [
+    "kingdom"
+   ],
+   "active": {
+    "path": "art/acrylic/kingdom.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 989144,
+    "sha256": "6ab51c553108422eec86dfcfb8f07888e407dfb08f0a3f68f9d05959067f9620",
+    "alpha": null,
+    "key": "kingdom",
+    "used_by": {
+     "kingdom": "static"
+    },
+    "matrix_groups": [
+     "P-KING"
+    ]
+   },
+   "original": {
+    "path": "art/medieval/Golden Valley Kingdom Panorama.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3960737,
+    "sha256": "3e994feb4a4236ed092dd994279abc393db6532cd11f78cb72ab0830941d5f13",
+    "alpha": null
+   },
+   "recipe": "bash art/acrylic/register.sh kingdom",
+   "raw_generation": {
+    "path": "art/acrylic/kingdom.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 4215848,
+    "sha256": "437d809d2f8dec47148ef54dc51d2419f8f3d493433ad0c9907553f3fe6d01f8",
+    "alpha": null
+   }
+  },
+  "tournament": {
+   "plate": "tournament",
+   "views": [
+    "tournament"
+   ],
+   "active": {
+    "path": "art/acrylic/tournament.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 956742,
+    "sha256": "a9f4da9ff0e5dc84b2d88dc26aadc3cb9335ecd34071e91f66bb1607c0a0b2e9",
+    "alpha": null,
+    "key": "tournament",
+    "used_by": {
+     "tournament": "static"
+    },
+    "matrix_groups": [
+     "P-TOUR"
+    ]
+   },
+   "original": {
+    "path": "art/medieval/Sunlit Medieval Tournament Valley.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3548673,
+    "sha256": "d351af12287a57bb1be0d1f9cd686e2a2d4cff189d03023e1ad1f09b5b28f526",
+    "alpha": null
+   },
+   "recipe": "bash art/acrylic/register.sh tournament",
+   "raw_generation": {
+    "path": "art/acrylic/tournament.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3992013,
+    "sha256": "7fbf168b093720a7c283de3276d6da0690bf60c71b9fdf5e5d155360f17eeff1",
+    "alpha": null
+   }
+  },
+  "hollow": {
+   "plate": "hollow",
+   "views": [
+    "grove"
+   ],
+   "active": {
+    "path": "art/acrylic/hollow.webp",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 858468,
+    "sha256": "fc9ed182bb1923bcab15b40c47450873a829c23df08bb1e40afccefd3d02e80f",
+    "alpha": null,
+    "key": "hollow",
+    "used_by": {
+     "grove": "static"
+    },
+    "matrix_groups": [
+     "P-HOLLOW"
+    ]
+   },
+   "original": {
+    "path": "art/grove/hollow.png",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3556288,
+    "sha256": "00b33900652e213bd8e19db39a75834dbfb9d9c9d9f9b45440cde3e7c6021377",
+    "alpha": null
+   },
+   "recipe": "bash art/acrylic/register.sh hollow",
+   "raw_generation": {
+    "path": "art/acrylic/hollow.png",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3793345,
+    "sha256": "42502ca211fdf13cf5da0909ce7e96a8b38e2a980edcdba74991c5835b10727f",
+    "alpha": null
+   },
+   "protection": "art/grove/approved.sha256 (engine/build.py refuses a changed original)"
+  },
+  "ancientSpring": {
+   "plate": "ancientSpring",
+   "views": [
+    "ancientSpring"
+   ],
+   "active": {
+    "path": "art/acrylic/ancientSpring.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGB",
+    "bytes": 970044,
+    "sha256": "97ad1be5fb121326bdb2a8dcec67ae2a9fccaacf49bd5131c95241bb7080045c",
+    "alpha": null,
+    "key": "ancientSpring",
+    "used_by": {
+     "ancientSpring": "static"
+    },
+    "matrix_groups": [
+     "P-SPRING"
+    ]
+   },
+   "original": {
+    "path": "art/depths/ancientSpring.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGB",
+    "bytes": 1003108,
+    "sha256": "3c5ac8d0c1a6c7c5c2a2272939298cde41e2ce2982c8c3cdd69455fc1c507427",
+    "alpha": null
+   },
+   "recipe": "bash art/acrylic/register.sh ancientSpring",
+   "raw_generation": {
+    "path": "art/acrylic/ancientSpring.png",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGB",
+    "bytes": 3620070,
+    "sha256": "dc9707cc25cd285f34eb5c91ff59a7c98eff4e66eee0d5b9ac7c8af25fe59ac2",
+    "alpha": null
+   }
+  },
+  "sunkenSanctuary": {
+   "plate": "sunkenSanctuary",
+   "views": [
+    "sunkenSanctuary"
+   ],
+   "active": {
+    "path": "art/depths/sunkenSanctuary.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGB",
+    "bytes": 1009450,
+    "sha256": "054c2a8a02922a22b11202450587e27b569e0f84a4fddfea918d087799e10e59",
+    "alpha": null,
+    "key": "sunkenSanctuary",
+    "used_by": {
+     "sunkenSanctuary": "static"
+    },
+    "matrix_groups": [
+     "P-SANCT"
+    ]
+   },
+   "original": {
+    "path": "art/depths/originals/sunkenSanctuary.pre-6c.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGB",
+    "bytes": 1033334,
+    "sha256": "02fbae521b852bec9b0f15c333a557142441896aad84ed95d8982c9e6e52b8d5",
+    "alpha": null
+   },
+   "recipe": "none: never repainted in acrylic; active file is the 6C-prepared original"
+  },
+  "fold": {
+   "plate": "fold",
+   "views": [
+    "coast"
+   ],
+   "active": {
+    "path": "gallery/fold.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3867097,
+    "sha256": "60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160",
+    "alpha": null,
+    "key": "fold",
+    "used_by": {
+     "coast": "static"
+    },
+    "matrix_groups": [
+     "P-FOLD"
+    ]
+   },
+   "original": {
+    "path": "gallery/fold.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3867097,
+    "sha256": "60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160",
+    "alpha": null,
+    "key": "fold",
+    "used_by": {
+     "coast": "static"
+    },
+    "matrix_groups": [
+     "P-FOLD"
+    ]
+   },
+   "recipe": "none: base plate unchanged; cottage overlays registered by art/homestead/plates.py",
+   "seasons": [
+    {
+     "path": "engine/spring.webp",
+     "size": [
+      1672,
+      941
+     ],
+     "mode": "RGB",
+     "bytes": 494956,
+     "sha256": "37dc19e927f40fbb9cdbb6a2ee304c2afa5e288854acf8b76661b103a49240c8",
+     "alpha": null,
+     "key": "spring",
+     "used_by": {
+      "coast": "seasonal"
+     },
+     "matrix_groups": [
+      "P-SEASONS"
+     ]
+    },
+    {
+     "path": "engine/autumn.webp",
+     "size": [
+      1671,
+      941
+     ],
+     "mode": "RGB",
+     "bytes": 489282,
+     "sha256": "4c57c7ecd84397069c67961ff19924ba359ca2d822272786cf1808120674e882",
+     "alpha": null,
+     "key": "autumn",
+     "used_by": {
+      "coast": "seasonal"
+     },
+     "matrix_groups": [
+      "P-SEASONS"
+     ]
+    },
+    {
+     "path": "engine/winter.webp",
+     "size": [
+      1672,
+      941
+     ],
+     "mode": "RGB",
+     "bytes": 519982,
+     "sha256": "2794a42d6c3c0b51f3300ec7c9baabccc5914393852b804ac0f6583b4f545769",
+     "alpha": null,
+     "key": "winter",
+     "used_by": {
+      "coast": "seasonal"
+     },
+     "matrix_groups": [
+      "P-SEASONS"
+     ]
+    }
+   ]
+  },
+  "yard": {
+   "plate": "yard",
+   "views": [
+    "homestead"
+   ],
+   "active": {
+    "path": "art/homestead/acrylic/yard.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 825214,
+    "sha256": "42329a564afece761473087796cd468b26c0f5a8ea4ab730ec9093d792738f64",
+    "alpha": null,
+    "key": "yard",
+    "used_by": {
+     "homestead": "static"
+    },
+    "matrix_groups": [
+     "P-YARD"
+    ]
+   },
+   "original": {
+    "path": "study/art/yard.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 3664346,
+    "sha256": "8d67570a376bb8ee43daf704a44f88d0d0f7f3e52d086280746c99d3f6956a29",
+    "alpha": null
+   },
+   "recipe": "bash art/homestead/acrylic/prepare.sh",
+   "raw_generation": {
+    "path": "art/homestead/acrylic/paint.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB",
+    "bytes": 4259896,
+    "sha256": "a74359d1dff8438ece4ddb1b01993e7aeb370173c814a5cfe15785c312f1ebd7",
+    "alpha": null
+   },
+   "cottage": {
+    "path": "art/homestead/acrylic/cottage.webp",
+    "size": [
+     994,
+     576
+    ],
+    "mode": "RGBA",
+    "bytes": 248998,
+    "sha256": "740dd4b27cd179a74173bd01ede2c1b6482b25d2e910f5096c480f6248376211",
+    "alpha": {
+     "bbox": [
+      0,
+      0,
+      994,
+      576
+     ],
+     "opaque_share": 0.62,
+     "transparent_share": 0.313
+    },
+    "key": "hsHomestead",
+    "used_by": {
+     "homestead": "state-driven"
+    },
+    "matrix_groups": [
+     "C-HOMESTEAD"
+    ]
+   }
+  }
+ },
+ "note": "Every image the renderer loads (engine/artwork.mjs plus loadPaintings ladder) with size, mode, alpha coverage and SHA-256. Paths are canonical; nothing is duplicated here."
+}

@@ -1,0 +1,378 @@
+{
+ "id": "homestead",
+ "label": "Forgotten Homestead (Layer 3 yard)",
+ "registry": {
+  "index": 2,
+  "id": "homestead",
+  "parent": "coast",
+  "territory": "coast",
+  "art": "yard",
+  "border": "garland",
+  "anchor": [
+   570,
+   54
+  ],
+  "level": 3,
+  "landmark": "fold",
+  "scale": 2.41,
+  "dwell": 16,
+  "appeal": 0.49,
+  "schools": 0
+ },
+ "plate": {
+  "key": "yard",
+  "active": {
+   "path": "art/homestead/acrylic/yard.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 825214,
+   "sha256": "42329a564afece761473087796cd468b26c0f5a8ea4ab730ec9093d792738f64",
+   "alpha": null,
+   "key": "yard",
+   "used_by": {
+    "homestead": "static"
+   },
+   "matrix_groups": [
+    "P-YARD"
+   ]
+  },
+  "original": {
+   "path": "study/art/yard.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3664346,
+   "sha256": "8d67570a376bb8ee43daf704a44f88d0d0f7f3e52d086280746c99d3f6956a29",
+   "alpha": null
+  },
+  "raw_generation": {
+   "path": "art/homestead/acrylic/paint.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 4259896,
+   "sha256": "a74359d1dff8438ece4ddb1b01993e7aeb370173c814a5cfe15785c312f1ebd7",
+   "alpha": null
+  },
+  "recipe": "bash art/homestead/acrylic/prepare.sh",
+  "protection": null
+ },
+ "camera": "anchor [570,54], scale 2.41, parent coast",
+ "shares_plate_with": [],
+ "layers": [
+  {
+   "key": "yard",
+   "role": "static",
+   "note": "Acrylic yard plate (10G.3B), registered over study/art/yard.png original.",
+   "path": "art/homestead/acrylic/yard.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "42329a564afece761473087796cd468b26c0f5a8ea4ab730ec9093d792738f64"
+  },
+  {
+   "key": "hsHomestead",
+   "role": "state-driven",
+   "note": "Acrylic cottage cut-out 994x576 drawn at native (422,51); layers.mjs box [422,51,1416,627].",
+   "path": "art/homestead/acrylic/cottage.webp",
+   "size": [
+    994,
+    576
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     994,
+     576
+    ],
+    "opaque_share": 0.62,
+    "transparent_share": 0.313
+   },
+   "sha256": "740dd4b27cd179a74173bd01ede2c1b6482b25d2e910f5096c480f6248376211"
+  },
+  {
+   "key": "hsWearHomestead",
+   "role": "state-driven",
+   "note": "Wear atlas 2048x1541: roof tone/moss/open, wall stain/moss/crack/breach, fresh states.",
+   "path": "art/homestead/wear-homestead.webp",
+   "size": [
+    2048,
+    1541
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     3,
+     1953,
+     1537
+    ],
+    "opaque_share": 0.041,
+    "transparent_share": 0.866
+   },
+   "sha256": "374ddb915196d6c16a28d2539fd4f1569da3823716f28d7c576219544d06ca9d"
+  },
+  {
+   "key": "historyArt",
+   "role": "state-driven",
+   "note": "Homestead era overlays.",
+   "path": "art/history/history.webp",
+   "size": [
+    768,
+    1016
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     4,
+     749,
+     1013
+    ],
+    "opaque_share": 0.017,
+    "transparent_share": 0.548
+   },
+   "sha256": "c8020d0f26a912794f81f2f4be19a8ecc53e6cfc77bde2e5396b05b6c7311926"
+  },
+  {
+   "key": "verge",
+   "role": "static-repair",
+   "note": "Foreground verge occluder (RGBA 1672x941): drawn after sprites so animals pass behind it. Must be re-derived if the plate foreground changes.",
+   "path": "study/art/verge.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     19,
+     1672,
+     941
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.728
+   },
+   "sha256": "6bb9d5afddb502cf234501c1d94bc2669ab313d30a608973dc6f829359c99601"
+  },
+  {
+   "key": "household",
+   "role": "state-driven",
+   "note": "Household and works sprite atlas 2560x1345 (see sprite queue).",
+   "path": "art/homestead/household.webp",
+   "size": [
+    2560,
+    1345
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     2551,
+     1342
+    ],
+    "opaque_share": 0.376,
+    "transparent_share": 0.596
+   },
+   "sha256": "e2303a1d333363f425a2f36bb4b4923b0dc2dc85c88f6359d78372107f8d0115"
+  },
+  {
+   "key": "fieldAnimals",
+   "role": "animated",
+   "note": "Rabbit, fox, hare, gate stamps.",
+   "path": "art/field/field.webp",
+   "size": [
+    1440,
+    1120
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     4,
+     38,
+     1413,
+     1116
+    ],
+    "opaque_share": 0.116,
+    "transparent_share": 0.816
+   },
+   "sha256": "2510c5edcfde83a7877b04fb17577fdb88ac3844c12ff74c2a04a2dab6678742"
+  },
+  {
+   "key": "chickadee",
+   "role": "animated",
+   "note": "Songbird.",
+   "path": "art/bird/chickadee.png",
+   "size": [
+    1872,
+    110
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     14,
+     6,
+     1861,
+     109
+    ],
+    "opaque_share": 0.222,
+    "transparent_share": 0.762
+   },
+   "sha256": "3e4c39d0fbc8beeec83296129ac70b71aae6c9708f49bf8f5c52fa8395573d24"
+  },
+  {
+   "key": "doe",
+   "role": "animated",
+   "note": "Doe and companion.",
+   "path": "art/doe/doe.png",
+   "size": [
+    1680,
+    100
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     3,
+     1648,
+     85
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.822
+   },
+   "sha256": "1c80aaeacb31c36032bfa3b5f4406488f9f2653152d923b3509b89d5261b10a5"
+  },
+  {
+   "key": null,
+   "name": "ground painter, canopy crowns, grass",
+   "role": "animated",
+   "note": "ground.mjs cuts moss and brush from the yard plate by native rectangles; canopy crowns sampled from plate."
+  },
+  {
+   "key": "plume",
+   "role": "state-driven",
+   "note": "Chimney smoke, windows by hearth.",
+   "path": "art/medieval/plume.png",
+   "size": [
+    150,
+    143
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     150,
+     143
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.372
+   },
+   "sha256": "7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a"
+  },
+  {
+   "key": "garland",
+   "role": "border",
+   "note": "Frame; omitted in clean export.",
+   "path": "art/grove/Embroidered Botanical Garland Frame-2.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "b9d3a747f0fb7042523afbaf006b7b23eec8b0248f56035d6994541cc836126f"
+  }
+ ],
+ "render": {
+  "canvas": [
+   1920,
+   1080
+  ],
+  "clean": "scene_day.jpg",
+  "conditions": {
+   "sky": {
+    "night": 0,
+    "amber": 0
+   },
+   "rain": 0,
+   "seconds": 43245
+  },
+  "note": "Seed-0 world, world second 43200, borders off, unframed render path (renderer render(...,unframed=true))."
+ },
+ "required_dimensions": {
+  "plate": [
+   1672,
+   941
+  ],
+  "plate_mode": "RGB",
+  "canvas": [
+   1920,
+   1080
+  ],
+  "note": "All code coordinates are in native plate pixels, 800x450 scene units (x plate/800) or 450-high panorama units. Replacement art must match the native size exactly; do not resize or crop."
+ },
+ "annotations": {
+  "landmarks": {
+   "path": "reference/10G.4A/annotated/yard/landmarks.jpg",
+   "items": 3,
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "animation": {
+   "path": "reference/10G.4A/annotated/yard/animation.jpg",
+   "items": 27,
+   "size": [
+    1672,
+    941
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "homestead",
+   "to": "tapestry",
+   "seconds": 6.2
+  },
+  {
+   "from": "homestead",
+   "to": "coast",
+   "seconds": 4.8
+  },
+  {
+   "from": "homestead",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "homestead",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  }
+ ],
+ "humans_allowed": true,
+ "settlement_unit": "fold",
+ "classification": "Requires owner review",
+ "classification_note": "Owner states Layer 3 Homestead is not an approved benchmark. Yard plate and acrylic cottage are candidates for repaint to Layer 2 quality, constrained by the registered cottage footprint.",
+ "links": {
+  "clean_scene": "destinations/homestead/clean/scene_day.jpg",
+  "annotated_landmarks": "annotated/yard/landmarks.jpg",
+  "annotated_animation": "annotated/yard/animation.jpg"
+ }
+}

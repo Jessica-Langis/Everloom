@@ -1,0 +1,84 @@
+{
+ "cottage_family": [
+  "hsPanorama",
+  "hsTapestry",
+  "hsCoast",
+  "hsHomestead",
+  "hsWear*"
+ ],
+ "panorama_family": {
+  "plate": "panorama",
+  "views": [
+   "tapestry",
+   "east",
+   "overview"
+  ],
+  "camera_windows": {
+   "tapestry": [
+    0,
+    800
+   ],
+   "east": [
+    550,
+    800
+   ],
+   "overview": [
+    0,
+    1350
+   ]
+  }
+ },
+ "grove_spring_pair": {
+  "shared_art": [
+   "pool",
+   "visitors",
+   "turn",
+   "botany",
+   "caustic",
+   "water"
+  ],
+  "transition": [
+   "pondApproach"
+  ],
+  "entry": [
+   580,
+   306
+  ]
+ },
+ "coast_sanctuary_pair": {
+  "transition": [
+   "shorelineApproach",
+   "surfApproach"
+  ],
+  "entry": [
+   167,
+   246
+  ]
+ },
+ "sprite_pipeline": "reference/10G.3C/manifest.json (326 batches, 250 proposed outputs, 12 rounds)",
+ "world_state": {
+  "realm": "western",
+  "authority": "village",
+  "units_by_view": {
+   "tapestry": "village",
+   "coast": "shore",
+   "homestead": "fold",
+   "east": "village",
+   "kingdom": "village",
+   "tournament": "keep",
+   "overview": "village"
+  },
+  "humans_by_view": {
+   "homestead": "homestead",
+   "coast": "coast",
+   "tapestry": "panorama",
+   "overview": "panorama",
+   "east": "panorama",
+   "kingdom": "kingdom",
+   "tournament": "tournament",
+   "grove": null,
+   "ancientSpring": null,
+   "sunkenSanctuary": null
+  }
+ }
+}

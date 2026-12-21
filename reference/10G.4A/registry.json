@@ -1,0 +1,3821 @@
+{
+ "views": [
+  {
+   "index": 0,
+   "id": "tapestry",
+   "territory": "coast",
+   "art": "panorama",
+   "border": "hem",
+   "offset": 0,
+   "anchor": [
+    450,
+    283
+   ],
+   "zoom": 1.28,
+   "level": 1,
+   "landmark": "fold",
+   "scale": 1,
+   "dwell": 21,
+   "appeal": 0.54,
+   "schools": 0
+  },
+  {
+   "index": 1,
+   "id": "coast",
+   "parent": "tapestry",
+   "territory": "coast",
+   "art": "fold",
+   "border": "garland",
+   "anchor": [
+    575,
+    237
+   ],
+   "zoom": 1.88,
+   "level": 2,
+   "landmark": "fold",
+   "scale": 1.28,
+   "dwell": 16,
+   "appeal": 0.53,
+   "schools": 0
+  },
+  {
+   "index": 2,
+   "id": "homestead",
+   "parent": "coast",
+   "territory": "coast",
+   "art": "yard",
+   "border": "garland",
+   "anchor": [
+    570,
+    54
+   ],
+   "level": 3,
+   "landmark": "fold",
+   "scale": 2.41,
+   "dwell": 16,
+   "appeal": 0.49,
+   "schools": 0
+  },
+  {
+   "index": 3,
+   "id": "grove",
+   "parent": "coast",
+   "territory": "coast",
+   "art": "hollow",
+   "border": "groveFrame",
+   "level": 3,
+   "landmark": "grove",
+   "scale": 2.41,
+   "dwell": 22,
+   "appeal": 0.51,
+   "schools": 0
+  },
+  {
+   "index": 4,
+   "id": "east",
+   "territory": "kingdom",
+   "art": "panorama",
+   "border": "hem",
+   "offset": 550,
+   "anchor": [
+    502,
+    110
+   ],
+   "level": 1,
+   "landmark": "keep",
+   "scale": 1,
+   "climate": 0,
+   "dwell": 21,
+   "appeal": 0.51,
+   "schools": 0
+  },
+  {
+   "index": 5,
+   "id": "kingdom",
+   "parent": "east",
+   "territory": "kingdom",
+   "art": "kingdom",
+   "border": "royalFrame",
+   "crop": [
+    64,
+    18,
+    672
+   ],
+   "anchor": [
+    687,
+    83
+   ],
+   "level": 2,
+   "landmark": "keep",
+   "scale": 1.4,
+   "climate": 1,
+   "dwell": 19,
+   "appeal": 0.52,
+   "schools": 0
+  },
+  {
+   "index": 6,
+   "id": "tournament",
+   "parent": "kingdom",
+   "territory": "kingdom",
+   "art": "tournament",
+   "border": "royalFrame",
+   "anchor": [
+    617,
+    76
+   ],
+   "level": 3,
+   "landmark": "keep",
+   "scale": 2.4,
+   "climate": 2,
+   "dwell": 16,
+   "appeal": 0.5,
+   "schools": 0
+  },
+  {
+   "index": 7,
+   "id": "overview",
+   "level": 1,
+   "art": "panorama",
+   "border": "hem",
+   "offset": 0,
+   "span": 1350,
+   "climate": 0,
+   "scale": 0.5925925925925926,
+   "dwell": 20,
+   "appeal": 0.43,
+   "schools": 0
+  },
+  {
+   "index": 8,
+   "id": "ancientSpring",
+   "label": "Ancient Spring",
+   "art": "ancientSpring",
+   "parent": "grove",
+   "territory": "coast",
+   "level": 4,
+   "climate": 3,
+   "scale": 4.6,
+   "anchor": [
+    400,
+    192.52
+   ],
+   "border": "springTrim",
+   "water": {
+    "entry": [
+     580,
+     306
+    ],
+    "surface": 197,
+    "schools": [
+     {
+      "sheet": "dace",
+      "frames": [
+       [
+        0,
+        0,
+        112,
+        56,
+        56,
+        28,
+        85
+       ],
+       [
+        112,
+        0,
+        112,
+        56,
+        168,
+        28,
+        85
+       ],
+       [
+        224,
+        0,
+        112,
+        56,
+        280,
+        28,
+        85
+       ],
+       [
+        336,
+        0,
+        112,
+        56,
+        392,
+        28,
+        85
+       ],
+       [
+        448,
+        0,
+        112,
+        56,
+        504,
+        28,
+        85
+       ],
+       [
+        560,
+        0,
+        112,
+        56,
+        616,
+        28,
+        85
+       ],
+       [
+        672,
+        0,
+        112,
+        56,
+        728,
+        28,
+        85
+       ],
+       [
+        784,
+        0,
+        112,
+        56,
+        840,
+        28,
+        85
+       ],
+       [
+        896,
+        0,
+        112,
+        56,
+        952,
+        28,
+        85
+       ],
+       [
+        1008,
+        0,
+        112,
+        56,
+        1064,
+        28,
+        85
+       ],
+       [
+        1120,
+        0,
+        112,
+        56,
+        1176,
+        28,
+        85
+       ],
+       [
+        1232,
+        0,
+        112,
+        56,
+        1288,
+        28,
+        85
+       ]
+      ],
+      "life": {
+       "interval": 75
+      },
+      "size": 19,
+      "lane": [
+       192,
+       269,
+       507,
+       302
+      ],
+      "openWater": "M277 245L247 271L263 287L259 308L405 314L449 272L466 236Z"
+     },
+     {
+      "sheet": "visiting",
+      "frames": [
+       [
+        8,
+        23,
+        48,
+        17,
+        32,
+        31.5,
+        143
+       ],
+       [
+        72,
+        23,
+        48,
+        17,
+        96,
+        31.5,
+        143
+       ],
+       [
+        136,
+        23,
+        48,
+        17,
+        160,
+        31.5,
+        143
+       ],
+       [
+        200,
+        23,
+        48,
+        17,
+        224,
+        31.5,
+        143
+       ],
+       [
+        264,
+        23,
+        48,
+        17,
+        288,
+        31.5,
+        143
+       ],
+       [
+        328,
+        23,
+        48,
+        17,
+        352,
+        31.5,
+        143
+       ],
+       [
+        392,
+        23,
+        48,
+        17,
+        416,
+        31.5,
+        143
+       ]
+      ],
+      "upstream": true,
+      "life": {
+       "interval": 120
+      },
+      "size": 43,
+      "lane": [
+       175,
+       268,
+       520,
+       301
+      ],
+      "openWater": "M283 236L249 271L267 293L264 312L415 312L441 280L474 231Z"
+     },
+     {
+      "life": {
+       "interval": 128
+      },
+      "alternates": [
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          17,
+          90,
+          30,
+          11,
+          32,
+          95.5,
+          164
+         ],
+         [
+          81,
+          90,
+          30,
+          11,
+          96,
+          95.5,
+          164
+         ],
+         [
+          145,
+          90,
+          30,
+          11,
+          160,
+          95.5,
+          164
+         ],
+         [
+          209,
+          90,
+          30,
+          11,
+          224,
+          95.5,
+          164
+         ]
+        ],
+        "size": 7,
+        "lane": [
+         137,
+         211,
+         312,
+         243
+        ],
+        "openWater": "M173 208L267 209L227 249L155 243Z"
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          11,
+          152,
+          42,
+          16,
+          32,
+          160,
+          190
+         ],
+         [
+          75,
+          152,
+          42,
+          16,
+          96,
+          160,
+          190
+         ],
+         [
+          139,
+          152,
+          42,
+          16,
+          160,
+          160,
+          190
+         ],
+         [
+          203,
+          152,
+          42,
+          16,
+          224,
+          160,
+          190
+         ],
+         [
+          267,
+          152,
+          42,
+          16,
+          288,
+          160,
+          190
+         ],
+         [
+          331,
+          152,
+          42,
+          16,
+          352,
+          160,
+          190
+         ]
+        ],
+        "size": 16,
+        "lane": [
+         314,
+         316,
+         495,
+         363
+        ],
+        "limit": 1,
+        "openWater": "M367 292H457V373L373 369Z"
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          9,
+          233,
+          45,
+          21,
+          31.5,
+          243.5,
+          263
+         ],
+         [
+          73,
+          233,
+          45,
+          21,
+          95.5,
+          243.5,
+          263
+         ],
+         [
+          137,
+          233,
+          45,
+          21,
+          159.5,
+          243.5,
+          263
+         ],
+         [
+          201,
+          233,
+          45,
+          21,
+          223.5,
+          243.5,
+          263
+         ],
+         [
+          265,
+          233,
+          45,
+          21,
+          287.5,
+          243.5,
+          263
+         ],
+         [
+          329,
+          233,
+          45,
+          21,
+          351.5,
+          243.5,
+          263
+         ]
+        ],
+        "size": 13,
+        "lane": [
+         329,
+         359,
+         482,
+         368
+        ],
+        "limit": 1,
+        "bed": [
+         376,
+         365,
+         365,
+         355
+        ],
+        "openWater": "M365 325H452V387H365Z"
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          15,
+          299,
+          33,
+          19,
+          31.5,
+          308.5,
+          880
+         ],
+         [
+          79,
+          299,
+          33,
+          19,
+          95.5,
+          308.5,
+          880
+         ],
+         [
+          143,
+          299,
+          33,
+          19,
+          159.5,
+          308.5,
+          880
+         ],
+         [
+          207,
+          299,
+          33,
+          19,
+          223.5,
+          308.5,
+          880
+         ],
+         [
+          271,
+          299,
+          33,
+          19,
+          287.5,
+          308.5,
+          880
+         ],
+         [
+          335,
+          299,
+          33,
+          19,
+          351.5,
+          308.5,
+          880
+         ]
+        ],
+        "size": 7,
+        "lane": [
+         377,
+         398,
+         437,
+         399
+        ],
+        "limit": 1,
+        "bed": [
+         403,
+         397,
+         398,
+         400
+        ],
+        "openWater": "M393 376H426V408H393Z"
+       }
+      ]
+     }
+    ],
+    "waterMarks": [
+     [
+      5,
+      397,
+      131,
+      16,
+      22
+     ],
+     [
+      5,
+      421,
+      131,
+      25,
+      22
+     ],
+     [
+      5,
+      447,
+      132,
+      13,
+      20
+     ],
+     [
+      5,
+      479,
+      111,
+      23,
+      15
+     ],
+     [
+      5,
+      477,
+      131,
+      35,
+      24
+     ],
+     [
+      6,
+      432,
+      144,
+      66,
+      5
+     ],
+     [
+      4,
+      368,
+      154,
+      94,
+      8
+     ],
+     [
+      3,
+      481,
+      160,
+      116,
+      7
+     ],
+     [
+      4,
+      295,
+      178,
+      97,
+      7
+     ],
+     [
+      3,
+      390,
+      183,
+      115,
+      8
+     ],
+     [
+      4,
+      530,
+      184,
+      128,
+      7
+     ],
+     [
+      3,
+      626,
+      174,
+      70,
+      6
+     ],
+     [
+      4,
+      141,
+      184,
+      48,
+      5
+     ],
+     [
+      3,
+      214,
+      194,
+      188,
+      4
+     ],
+     [
+      4,
+      416,
+      194,
+      170,
+      4
+     ],
+     [
+      3,
+      614,
+      193,
+      196,
+      4
+     ]
+    ],
+    "pads": [
+     [
+      "springLilies",
+      44,
+      163,
+      87,
+      21
+     ],
+     [
+      "springPads",
+      226,
+      153,
+      106,
+      23
+     ],
+     [
+      "springLily",
+      685,
+      166,
+      82,
+      21
+     ]
+    ],
+    "plants": [
+     [
+      "springReeds",
+      354,
+      381,
+      79,
+      84,
+      8
+     ],
+     [
+      "springRushes",
+      664,
+      397,
+      83,
+      97,
+      6
+     ]
+    ],
+    "shore": [
+     [
+      "deer",
+      182,
+      -32,
+      0.33,
+      "M500 65H549V96H500Z"
+     ],
+     [
+      "frog",
+      -84,
+      -71,
+      0.29,
+      "M128 96H226V150L211 145L190 146L166 151L128 148Z"
+     ],
+     [
+      "dragonfly",
+      -98,
+      -103,
+      0.32,
+      "M122 38H445V151H122Z"
+     ],
+     [
+      "butterfly",
+      137,
+      -100,
+      0.27,
+      "M235 30H340V103H235Z"
+     ]
+    ],
+    "glints": [
+     [
+      "M243 332L296 319L321 344L317 361L269 355Z",
+      284,
+      340,
+      86,
+      26
+     ],
+     [
+      "M382 366L486 348L557 363L515 393L395 402Z",
+      470,
+      377,
+      166,
+      43
+     ],
+     [
+      "M561 289Q607 305 656 290L623 315L564 311Z",
+      606,
+      302,
+      91,
+      19
+     ]
+    ]
+   },
+   "dwell": 33,
+   "appeal": 0.39,
+   "schools": 3
+  },
+  {
+   "index": 9,
+   "id": "sunkenSanctuary",
+   "label": "Sunken Sanctuary",
+   "art": "sunkenSanctuary",
+   "parent": "coast",
+   "territory": "coast",
+   "level": 4,
+   "climate": 1,
+   "scale": 3.1,
+   "anchor": [
+    355,
+    160
+   ],
+   "border": "reefTrim",
+   "dwell": 39,
+   "appeal": 0.37,
+   "water": {
+    "entry": [
+     167,
+     246
+    ],
+    "surface": 28,
+    "marine": true,
+    "schools": [
+     {
+      "sheet": "shoal",
+      "frames": [
+       [
+        0,
+        0,
+        72,
+        28,
+        36,
+        14,
+        107
+       ],
+       [
+        72,
+        0,
+        72,
+        28,
+        108,
+        14,
+        107
+       ],
+       [
+        144,
+        0,
+        72,
+        28,
+        180,
+        14,
+        107
+       ],
+       [
+        216,
+        0,
+        72,
+        28,
+        252,
+        14,
+        107
+       ],
+       [
+        288,
+        0,
+        72,
+        28,
+        324,
+        14,
+        107
+       ],
+       [
+        360,
+        0,
+        72,
+        28,
+        396,
+        14,
+        107
+       ],
+       [
+        432,
+        0,
+        72,
+        28,
+        468,
+        14,
+        107
+       ],
+       [
+        504,
+        0,
+        72,
+        28,
+        540,
+        14,
+        107
+       ]
+      ],
+      "size": 18,
+      "lane": [
+       102,
+       92,
+       719,
+       192
+      ],
+      "openWater": "M171 64H640L631 106L560 119L547 185L501 210L498 145L471 152L468 218L415 256L184 226Z M487 172L494 167L493 211L484 215Z M596 178Q604 109 633 153L633 177Z",
+      "life": {
+       "interval": 86
+      }
+     },
+     {
+      "life": {
+       "interval": 292
+      },
+      "alternates": [
+       {
+        "sheet": "dolphin",
+        "frames": [
+         [
+          0,
+          0,
+          72,
+          56,
+          36,
+          28,
+          220
+         ],
+         [
+          72,
+          0,
+          72,
+          56,
+          108,
+          28,
+          220
+         ],
+         [
+          144,
+          0,
+          72,
+          56,
+          180,
+          28,
+          220
+         ],
+         [
+          216,
+          0,
+          72,
+          56,
+          252,
+          28,
+          220
+         ]
+        ],
+        "size": 60,
+        "lane": [
+         84,
+         75,
+         741,
+         118
+        ],
+        "openWater": "M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z",
+        "glide": true
+       },
+       {
+        "sheet": "dolphin",
+        "frames": [
+         [
+          0,
+          0,
+          72,
+          56,
+          36,
+          28,
+          220
+         ],
+         [
+          72,
+          0,
+          72,
+          56,
+          108,
+          28,
+          220
+         ],
+         [
+          144,
+          0,
+          72,
+          56,
+          180,
+          28,
+          220
+         ],
+         [
+          216,
+          0,
+          72,
+          56,
+          252,
+          28,
+          220
+         ]
+        ],
+        "size": 60,
+        "lane": [
+         84,
+         75,
+         741,
+         118
+        ],
+        "openWater": "M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z",
+        "glide": true
+       },
+       {
+        "sheet": "dolphin",
+        "frames": [
+         [
+          0,
+          0,
+          72,
+          56,
+          36,
+          28,
+          220
+         ],
+         [
+          72,
+          0,
+          72,
+          56,
+          108,
+          28,
+          220
+         ],
+         [
+          144,
+          0,
+          72,
+          56,
+          180,
+          28,
+          220
+         ],
+         [
+          216,
+          0,
+          72,
+          56,
+          252,
+          28,
+          220
+         ]
+        ],
+        "size": 60,
+        "lane": [
+         84,
+         75,
+         741,
+         118
+        ],
+        "openWater": "M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z",
+        "glide": true
+       },
+       {
+        "sheet": "dolphin",
+        "frames": [
+         [
+          0,
+          0,
+          72,
+          56,
+          36,
+          28,
+          220
+         ],
+         [
+          72,
+          0,
+          72,
+          56,
+          108,
+          28,
+          220
+         ],
+         [
+          144,
+          0,
+          72,
+          56,
+          180,
+          28,
+          220
+         ],
+         [
+          216,
+          0,
+          72,
+          56,
+          252,
+          28,
+          220
+         ]
+        ],
+        "size": 60,
+        "lane": [
+         84,
+         75,
+         741,
+         118
+        ],
+        "openWater": "M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z",
+        "glide": true
+       },
+       {
+        "sheet": "dolphin",
+        "frames": [
+         [
+          0,
+          0,
+          72,
+          56,
+          36,
+          28,
+          220
+         ],
+         [
+          72,
+          0,
+          72,
+          56,
+          108,
+          28,
+          220
+         ],
+         [
+          144,
+          0,
+          72,
+          56,
+          180,
+          28,
+          220
+         ],
+         [
+          216,
+          0,
+          72,
+          56,
+          252,
+          28,
+          220
+         ]
+        ],
+        "size": 60,
+        "lane": [
+         84,
+         75,
+         741,
+         118
+        ],
+        "openWater": "M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z",
+        "glide": true
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          4,
+          342,
+          56,
+          19,
+          32,
+          351.5,
+          194
+         ],
+         [
+          68,
+          342,
+          56,
+          19,
+          96,
+          351.5,
+          194
+         ],
+         [
+          132,
+          342,
+          56,
+          19,
+          160,
+          351.5,
+          194
+         ],
+         [
+          196,
+          342,
+          56,
+          19,
+          224,
+          351.5,
+          194
+         ],
+         [
+          260,
+          342,
+          56,
+          19,
+          288,
+          351.5,
+          194
+         ],
+         [
+          324,
+          342,
+          56,
+          19,
+          352,
+          351.5,
+          194
+         ]
+        ],
+        "limit": 1,
+        "size": 69,
+        "lane": [
+         103,
+         103,
+         718,
+         147
+        ],
+        "openWater": "M184 57H633L579 103L559 149H454L393 176L217 144Z",
+        "glide": true,
+        "haze": 0.69
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          4,
+          342,
+          56,
+          19,
+          32,
+          351.5,
+          194
+         ],
+         [
+          68,
+          342,
+          56,
+          19,
+          96,
+          351.5,
+          194
+         ],
+         [
+          132,
+          342,
+          56,
+          19,
+          160,
+          351.5,
+          194
+         ],
+         [
+          196,
+          342,
+          56,
+          19,
+          224,
+          351.5,
+          194
+         ],
+         [
+          260,
+          342,
+          56,
+          19,
+          288,
+          351.5,
+          194
+         ],
+         [
+          324,
+          342,
+          56,
+          19,
+          352,
+          351.5,
+          194
+         ]
+        ],
+        "limit": 1,
+        "size": 69,
+        "lane": [
+         103,
+         103,
+         718,
+         147
+        ],
+        "openWater": "M184 57H633L579 103L559 149H454L393 176L217 144Z",
+        "glide": true,
+        "haze": 0.69
+       },
+       {
+        "sheet": "visiting",
+        "frames": [
+         [
+          4,
+          405,
+          56,
+          22,
+          32,
+          416,
+          395
+         ],
+         [
+          68,
+          405,
+          56,
+          22,
+          96,
+          416,
+          395
+         ],
+         [
+          132,
+          405,
+          56,
+          22,
+          160,
+          416,
+          395
+         ],
+         [
+          196,
+          405,
+          56,
+          22,
+          224,
+          416,
+          395
+         ],
+         [
+          260,
+          405,
+          56,
+          22,
+          288,
+          416,
+          395
+         ],
+         [
+          324,
+          405,
+          56,
+          22,
+          352,
+          416,
+          395
+         ],
+         [
+          388,
+          405,
+          56,
+          22,
+          416,
+          416,
+          395
+         ]
+        ],
+        "limit": 1,
+        "size": 122,
+        "lane": [
+         65,
+         80,
+         757,
+         116
+        ],
+        "openWater": "M184 57H633L579 103L559 149H454L393 176L217 144Z",
+        "glide": true,
+        "haze": 0.51
+       }
+      ]
+     },
+     {
+      "sheet": "speckle",
+      "frames": [
+       [
+        0,
+        0,
+        108,
+        46,
+        54,
+        23,
+        132
+       ],
+       [
+        108,
+        0,
+        108,
+        46,
+        162,
+        23,
+        132
+       ],
+       [
+        216,
+        0,
+        108,
+        46,
+        270,
+        23,
+        132
+       ],
+       [
+        324,
+        0,
+        108,
+        46,
+        378,
+        23,
+        132
+       ],
+       [
+        432,
+        0,
+        108,
+        46,
+        486,
+        23,
+        132
+       ]
+      ],
+      "size": 21,
+      "lane": [
+       90,
+       166,
+       710,
+       247
+      ],
+      "openWater": "M185 189L418 179L411 243L532 217L632 199L634 270L587 298L515 322L363 333L288 298L188 267Z",
+      "life": {
+       "interval": 109
+      }
+     },
+     {
+      "sheet": "octopus",
+      "frames": [
+       [
+        0,
+        0,
+        112,
+        57,
+        56,
+        28.5,
+        300
+       ],
+       [
+        112,
+        0,
+        112,
+        57,
+        168,
+        28.5,
+        300
+       ],
+       [
+        224,
+        0,
+        112,
+        57,
+        280,
+        28.5,
+        300
+       ],
+       [
+        336,
+        0,
+        112,
+        57,
+        392,
+        28.5,
+        300
+       ],
+       [
+        448,
+        0,
+        112,
+        57,
+        504,
+        28.5,
+        300
+       ]
+      ],
+      "size": 30,
+      "lane": [
+       342,
+       307,
+       561,
+       312
+      ],
+      "openWater": "M378 262H503L517 305L482 328H396Z",
+      "life": {
+       "interval": 184
+      },
+      "bed": [
+       318,
+       302,
+       312,
+       306
+      ]
+     },
+     {
+      "sheet": "shoreCrab",
+      "frames": [
+       [
+        0,
+        0,
+        78,
+        51,
+        39,
+        25.5,
+        137
+       ],
+       [
+        78,
+        0,
+        78,
+        51,
+        117,
+        25.5,
+        137
+       ],
+       [
+        156,
+        0,
+        78,
+        51,
+        195,
+        25.5,
+        137
+       ],
+       [
+        234,
+        0,
+        78,
+        51,
+        273,
+        25.5,
+        137
+       ],
+       [
+        312,
+        0,
+        78,
+        51,
+        351,
+        25.5,
+        137
+       ]
+      ],
+      "size": 14,
+      "lane": [
+       400,
+       376,
+       603,
+       376
+      ],
+      "openWater": "M427 336H549L565 371L554 389H442Z",
+      "life": {
+       "interval": 131
+      },
+      "sideways": true,
+      "bed": [
+       376,
+       388,
+       375,
+       366
+      ]
+     },
+     {
+      "sheet": "reefFish",
+      "frames": [
+       [
+        0,
+        0,
+        64,
+        49,
+        32,
+        24.5,
+        132
+       ],
+       [
+        64,
+        0,
+        64,
+        49,
+        96,
+        24.5,
+        132
+       ],
+       [
+        128,
+        0,
+        64,
+        49,
+        160,
+        24.5,
+        132
+       ],
+       [
+        192,
+        0,
+        64,
+        49,
+        224,
+        24.5,
+        132
+       ],
+       [
+        256,
+        0,
+        64,
+        49,
+        288,
+        24.5,
+        132
+       ],
+       [
+        320,
+        0,
+        64,
+        49,
+        352,
+        24.5,
+        132
+       ],
+       [
+        384,
+        0,
+        64,
+        49,
+        416,
+        24.5,
+        132
+       ],
+       [
+        448,
+        0,
+        64,
+        49,
+        480,
+        24.5,
+        132
+       ]
+      ],
+      "size": 23,
+      "lane": [
+       111,
+       206,
+       702,
+       272
+      ],
+      "openWater": "M185 189L418 179L411 243L532 217L632 199L634 270L587 298L515 322L363 333L288 298L188 267Z",
+      "life": {
+       "interval": 105
+      }
+     },
+     {
+      "sheet": "reefFish",
+      "frames": [
+       [
+        0,
+        0,
+        64,
+        49,
+        32,
+        24.5,
+        164
+       ],
+       [
+        64,
+        0,
+        64,
+        49,
+        96,
+        24.5,
+        164
+       ],
+       [
+        128,
+        0,
+        64,
+        49,
+        160,
+        24.5,
+        164
+       ],
+       [
+        192,
+        0,
+        64,
+        49,
+        224,
+        24.5,
+        164
+       ],
+       [
+        256,
+        0,
+        64,
+        49,
+        288,
+        24.5,
+        164
+       ],
+       [
+        320,
+        0,
+        64,
+        49,
+        352,
+        24.5,
+        164
+       ],
+       [
+        384,
+        0,
+        64,
+        49,
+        416,
+        24.5,
+        164
+       ],
+       [
+        448,
+        0,
+        64,
+        49,
+        480,
+        24.5,
+        164
+       ]
+      ],
+      "size": 15,
+      "lane": [
+       99,
+       235,
+       684,
+       284
+      ],
+      "openWater": "M185 189L418 179L411 243L532 217L632 199L634 270L587 298L515 322L363 333L288 298L188 267Z",
+      "life": {
+       "interval": 121
+      }
+     },
+     {
+      "sheet": "turtle",
+      "frames": [
+       [
+        0,
+        0,
+        176,
+        100,
+        88,
+        50,
+        280
+       ],
+       [
+        176,
+        0,
+        176,
+        100,
+        264,
+        50,
+        280
+       ],
+       [
+        352,
+        0,
+        176,
+        100,
+        440,
+        50,
+        280
+       ],
+       [
+        528,
+        0,
+        176,
+        100,
+        616,
+        50,
+        280
+       ],
+       [
+        704,
+        0,
+        176,
+        100,
+        792,
+        50,
+        280
+       ],
+       [
+        880,
+        0,
+        176,
+        100,
+        968,
+        50,
+        280
+       ],
+       [
+        1056,
+        0,
+        176,
+        100,
+        1144,
+        50,
+        280
+       ],
+       [
+        1232,
+        0,
+        176,
+        100,
+        1320,
+        50,
+        280
+       ]
+      ],
+      "size": 85,
+      "lane": [
+       -12,
+       118,
+       812,
+       164
+      ],
+      "openWater": null,
+      "life": {
+       "interval": 251
+      },
+      "glide": true
+     },
+     {
+      "sheet": "ray",
+      "frames": [
+       [
+        0,
+        0,
+        176,
+        74,
+        88,
+        37,
+        208
+       ],
+       [
+        176,
+        0,
+        176,
+        74,
+        264,
+        37,
+        208
+       ],
+       [
+        352,
+        0,
+        176,
+        74,
+        440,
+        37,
+        208
+       ],
+       [
+        528,
+        0,
+        176,
+        74,
+        616,
+        37,
+        208
+       ],
+       [
+        704,
+        0,
+        176,
+        74,
+        792,
+        37,
+        208
+       ],
+       [
+        880,
+        0,
+        176,
+        74,
+        968,
+        37,
+        208
+       ],
+       [
+        1056,
+        0,
+        176,
+        74,
+        1144,
+        37,
+        208
+       ],
+       [
+        1232,
+        0,
+        176,
+        74,
+        1320,
+        37,
+        208
+       ]
+      ],
+      "size": 71,
+      "lane": [
+       56,
+       147,
+       753,
+       240
+      ],
+      "openWater": "M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z",
+      "life": {
+       "interval": 212
+      }
+     },
+     {
+      "sheet": "jelly",
+      "frames": [
+       [
+        0,
+        0,
+        90,
+        100,
+        45,
+        50,
+        203
+       ],
+       [
+        90,
+        0,
+        90,
+        100,
+        135,
+        50,
+        203
+       ],
+       [
+        180,
+        0,
+        90,
+        100,
+        225,
+        50,
+        203
+       ],
+       [
+        270,
+        0,
+        90,
+        100,
+        315,
+        50,
+        203
+       ],
+       [
+        360,
+        0,
+        90,
+        100,
+        405,
+        50,
+        203
+       ],
+       [
+        450,
+        0,
+        90,
+        100,
+        495,
+        50,
+        203
+       ],
+       [
+        540,
+        0,
+        90,
+        100,
+        585,
+        50,
+        203
+       ],
+       [
+        630,
+        0,
+        90,
+        100,
+        675,
+        50,
+        203
+       ],
+       [
+        720,
+        0,
+        90,
+        100,
+        765,
+        50,
+        203
+       ],
+       [
+        810,
+        0,
+        90,
+        100,
+        855,
+        50,
+        203
+       ]
+      ],
+      "size": 24,
+      "lane": [
+       112,
+       128,
+       730,
+       237
+      ],
+      "openWater": "M163 46H680L653 103L694 179L656 207L621 264L566 318H259L242 285L177 252L155 168Z",
+      "life": {
+       "interval": 188
+      }
+     },
+     {
+      "sheet": "seahorse",
+      "frames": [
+       [
+        0,
+        0,
+        44,
+        62,
+        22,
+        31,
+        194
+       ],
+       [
+        44,
+        0,
+        44,
+        62,
+        66,
+        31,
+        194
+       ],
+       [
+        88,
+        0,
+        44,
+        62,
+        110,
+        31,
+        194
+       ],
+       [
+        132,
+        0,
+        44,
+        62,
+        154,
+        31,
+        194
+       ],
+       [
+        176,
+        0,
+        44,
+        62,
+        198,
+        31,
+        194
+       ],
+       [
+        220,
+        0,
+        44,
+        62,
+        242,
+        31,
+        194
+       ],
+       [
+        264,
+        0,
+        44,
+        62,
+        286,
+        31,
+        194
+       ],
+       [
+        308,
+        0,
+        44,
+        62,
+        330,
+        31,
+        194
+       ]
+      ],
+      "size": 11,
+      "lane": [
+       524,
+       299,
+       678,
+       327
+      ],
+      "openWater": "M548 308L589 283L624 299L641 332L611 354L557 343Z",
+      "life": {
+       "interval": 144
+      }
+     }
+    ],
+    "plants": [
+     [
+      "kelpTip",
+      450,
+      209,
+      76,
+      103,
+      7
+     ],
+     [
+      "kelpLeaf",
+      201,
+      103,
+      78,
+      66,
+      5
+     ],
+     [
+      "reefGrass",
+      592,
+      389,
+      80,
+      77,
+      6
+     ],
+     [
+      "reefFan",
+      212,
+      397,
+      90,
+      65,
+      2
+     ],
+     [
+      "anemone",
+      698,
+      328,
+      57,
+      47,
+      3
+     ],
+     [
+      "archAlgae",
+      535,
+      240,
+      32,
+      36,
+      2
+     ]
+    ],
+    "waterMarks": [
+     [
+      3,
+      258,
+      44,
+      108,
+      9
+     ],
+     [
+      4,
+      357,
+      43,
+      111,
+      14
+     ],
+     [
+      3,
+      441,
+      52,
+      119,
+      8
+     ],
+     [
+      4,
+      515,
+      43,
+      92,
+      6
+     ],
+     [
+      3,
+      573,
+      51,
+      58,
+      6
+     ],
+     [
+      4,
+      359,
+      64,
+      129,
+      6
+     ]
+    ],
+    "glints": [
+     [
+      "M255 246L381 230L393 262L300 280Z",
+      328,
+      252,
+      166,
+      30
+     ],
+     [
+      "M368 307L509 278L525 318L431 331Z",
+      440,
+      309,
+      195,
+      45
+     ],
+     [
+      "M392 375L565 331L547 394L437 400Z",
+      481,
+      369,
+      201,
+      48
+     ],
+     [
+      "M526 208L573 155L582 201L559 218Z",
+      554,
+      204,
+      70,
+      35
+     ]
+    ]
+   },
+   "schools": 11
+  }
+ ],
+ "artwork": {
+  "historyArt": "../art/history/history.webp",
+  "people": "../art/people/people.webp",
+  "guards": "../art/people/guards.webp",
+  "migrants": "../art/people/migrants.webp",
+  "civic": "../art/people/civic.webp",
+  "works": "../art/people/works.webp",
+  "fieldAnimals": "../art/field/field.webp",
+  "details": "../art/details/details.webp",
+  "visiting": "../art/details/visiting.webp",
+  "flight": "../art/flight/flight.webp",
+  "plume": "../art/medieval/plume.png",
+  "drapes": "../art/medieval/folds.png",
+  "lights": "../art/medieval/lights.png",
+  "panorama": "../art/acrylic/panorama.webp",
+  "buttercup": "../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
+  "pink": "../art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
+  "groveFrame": "../art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
+  "bay": "../art/grove/Bay Horse Animation Sprite Sheet-3.png",
+  "chestnut": "../art/grove/Chestnut Horse Pixel Walk Cycle-1.png",
+  "garland": "../art/grove/Embroidered Botanical Garland Frame-2.png",
+  "palomino": "../art/grove/Palomino Horse Animation Sprite Sheet-2.png",
+  "standards": "../art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
+  "kingdom": "../art/acrylic/kingdom.webp",
+  "meadowRepair": "../art/medieval/Meadow-repair.png",
+  "royalFrame": "../art/medieval/Ornate Medieval Tapestry Frame-1.png",
+  "tournament": "../art/acrylic/tournament.webp",
+  "acorn": "../art/grass/acorn.png",
+  "botany": "../art/grass/botany.png",
+  "visitors": "../art/animals/visitors.png",
+  "frog": "../art/animals/frog.png",
+  "dragonfly": "../art/animals/dragonfly.png",
+  "owl": "../art/animals/owl.png",
+  "hollow": "../art/acrylic/hollow.webp",
+  "ancientSpring": "../art/acrylic/ancientSpring.webp",
+  "dace": "../art/depths/dace.webp",
+  "springLilies": "../art/depths/springLilies.webp",
+  "springLily": "../art/depths/springLily.webp",
+  "springPads": "../art/depths/springPads.webp",
+  "springReeds": "../art/depths/springReeds.webp",
+  "springRushes": "../art/depths/springRushes.webp",
+  "springTrim": "../art/depths/springTrim.webp",
+  "anemone": "../art/depths/matted/anemone.webp",
+  "archAlgae": "../art/depths/matted/archAlgae.webp",
+  "jelly": "../art/depths/jelly.webp",
+  "kelpLeaf": "../art/depths/matted/kelpLeaf.webp",
+  "kelpTip": "../art/depths/matted/kelpTip.webp",
+  "ray": "../art/depths/ray.webp",
+  "reefFan": "../art/depths/matted/reefFan.webp",
+  "reefFish": "../art/depths/reefFish.webp",
+  "reefGrass": "../art/depths/matted/reefGrass.webp",
+  "reefTrim": "../art/depths/reefTrim.webp",
+  "seahorse": "../art/depths/seahorse.webp",
+  "shoal": "../art/depths/shoal.webp",
+  "sunkenSanctuary": "../art/depths/sunkenSanctuary.webp",
+  "turtle": "../art/depths/turtle.webp",
+  "caustic": "../art/depths/caustic.webp",
+  "villageAir": "../art/journeys/villageAir.webp",
+  "wader": "../art/journeys/wader.webp",
+  "waderBank": "../art/journeys/waderBank.webp",
+  "westernSky": "../art/journeys/westernSky.webp",
+  "pondApproach": "../art/journeys/pondApproach.webp",
+  "shorelineApproach": "../art/journeys/shorelineApproach.webp",
+  "surfApproach": "../art/journeys/surfApproach.webp",
+  "dolphin": "../art/journeys/dolphin.webp",
+  "octopus": "../art/journeys/octopus.webp",
+  "shoreCrab": "../art/journeys/shoreCrab.webp",
+  "speckle": "../art/journeys/speckle.webp",
+  "yard": "../art/homestead/acrylic/yard.webp",
+  "hsHomestead": "../art/homestead/acrylic/cottage.webp",
+  "hsCoast": "../art/homestead/coast.webp",
+  "hsTapestry": "../art/homestead/tapestry.webp",
+  "hsPanorama": "../art/homestead/panorama.webp",
+  "hsWearHomestead": "../art/homestead/wear-homestead.webp",
+  "hsWearCoast": "../art/homestead/wear-coast.webp",
+  "hsWearTapestry": "../art/homestead/wear-tapestry.webp",
+  "hsWearPanorama": "../art/homestead/wear-panorama.webp",
+  "household": "../art/homestead/household.webp"
+ },
+ "trips": [
+  {
+   "from": "tapestry",
+   "to": "coast",
+   "seconds": 4.8
+  },
+  {
+   "from": "tapestry",
+   "to": "homestead",
+   "seconds": 6.2
+  },
+  {
+   "from": "tapestry",
+   "to": "grove",
+   "seconds": 10
+  },
+  {
+   "from": "tapestry",
+   "to": "east",
+   "seconds": 12
+  },
+  {
+   "from": "tapestry",
+   "to": "kingdom",
+   "seconds": 3.6
+  },
+  {
+   "from": "tapestry",
+   "to": "tournament",
+   "seconds": 3.6
+  },
+  {
+   "from": "tapestry",
+   "to": "overview",
+   "seconds": 16
+  },
+  {
+   "from": "tapestry",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "tapestry",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "coast",
+   "to": "tapestry",
+   "seconds": 4.8
+  },
+  {
+   "from": "coast",
+   "to": "homestead",
+   "seconds": 4.8
+  },
+  {
+   "from": "coast",
+   "to": "grove",
+   "seconds": 10
+  },
+  {
+   "from": "coast",
+   "to": "east",
+   "seconds": 3.6
+  },
+  {
+   "from": "coast",
+   "to": "kingdom",
+   "seconds": 3.6
+  },
+  {
+   "from": "coast",
+   "to": "tournament",
+   "seconds": 3.6
+  },
+  {
+   "from": "coast",
+   "to": "overview",
+   "seconds": 3.6
+  },
+  {
+   "from": "coast",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "coast",
+   "to": "sunkenSanctuary",
+   "seconds": 7.4
+  },
+  {
+   "from": "homestead",
+   "to": "tapestry",
+   "seconds": 6.2
+  },
+  {
+   "from": "homestead",
+   "to": "coast",
+   "seconds": 4.8
+  },
+  {
+   "from": "homestead",
+   "to": "grove",
+   "seconds": 3.6
+  },
+  {
+   "from": "homestead",
+   "to": "east",
+   "seconds": 3.6
+  },
+  {
+   "from": "homestead",
+   "to": "kingdom",
+   "seconds": 3.6
+  },
+  {
+   "from": "homestead",
+   "to": "tournament",
+   "seconds": 3.6
+  },
+  {
+   "from": "homestead",
+   "to": "overview",
+   "seconds": 3.6
+  },
+  {
+   "from": "homestead",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "homestead",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "grove",
+   "to": "tapestry",
+   "seconds": 10
+  },
+  {
+   "from": "grove",
+   "to": "coast",
+   "seconds": 10
+  },
+  {
+   "from": "grove",
+   "to": "homestead",
+   "seconds": 3.6
+  },
+  {
+   "from": "grove",
+   "to": "east",
+   "seconds": 3.6
+  },
+  {
+   "from": "grove",
+   "to": "kingdom",
+   "seconds": 3.6
+  },
+  {
+   "from": "grove",
+   "to": "tournament",
+   "seconds": 3.6
+  },
+  {
+   "from": "grove",
+   "to": "overview",
+   "seconds": 10
+  },
+  {
+   "from": "grove",
+   "to": "ancientSpring",
+   "seconds": 8
+  },
+  {
+   "from": "grove",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "east",
+   "to": "tapestry",
+   "seconds": 12
+  },
+  {
+   "from": "east",
+   "to": "coast",
+   "seconds": 3.6
+  },
+  {
+   "from": "east",
+   "to": "homestead",
+   "seconds": 3.6
+  },
+  {
+   "from": "east",
+   "to": "grove",
+   "seconds": 3.6
+  },
+  {
+   "from": "east",
+   "to": "kingdom",
+   "seconds": 4.8
+  },
+  {
+   "from": "east",
+   "to": "tournament",
+   "seconds": 6.2
+  },
+  {
+   "from": "east",
+   "to": "overview",
+   "seconds": 16
+  },
+  {
+   "from": "east",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "east",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "kingdom",
+   "to": "tapestry",
+   "seconds": 3.6
+  },
+  {
+   "from": "kingdom",
+   "to": "coast",
+   "seconds": 3.6
+  },
+  {
+   "from": "kingdom",
+   "to": "homestead",
+   "seconds": 3.6
+  },
+  {
+   "from": "kingdom",
+   "to": "grove",
+   "seconds": 3.6
+  },
+  {
+   "from": "kingdom",
+   "to": "east",
+   "seconds": 4.8
+  },
+  {
+   "from": "kingdom",
+   "to": "tournament",
+   "seconds": 4.8
+  },
+  {
+   "from": "kingdom",
+   "to": "overview",
+   "seconds": 3.6
+  },
+  {
+   "from": "kingdom",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "kingdom",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "tournament",
+   "to": "tapestry",
+   "seconds": 3.6
+  },
+  {
+   "from": "tournament",
+   "to": "coast",
+   "seconds": 3.6
+  },
+  {
+   "from": "tournament",
+   "to": "homestead",
+   "seconds": 3.6
+  },
+  {
+   "from": "tournament",
+   "to": "grove",
+   "seconds": 3.6
+  },
+  {
+   "from": "tournament",
+   "to": "east",
+   "seconds": 6.2
+  },
+  {
+   "from": "tournament",
+   "to": "kingdom",
+   "seconds": 4.8
+  },
+  {
+   "from": "tournament",
+   "to": "overview",
+   "seconds": 3.6
+  },
+  {
+   "from": "tournament",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "tournament",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "overview",
+   "to": "tapestry",
+   "seconds": 16
+  },
+  {
+   "from": "overview",
+   "to": "coast",
+   "seconds": 3.6
+  },
+  {
+   "from": "overview",
+   "to": "homestead",
+   "seconds": 3.6
+  },
+  {
+   "from": "overview",
+   "to": "grove",
+   "seconds": 10
+  },
+  {
+   "from": "overview",
+   "to": "east",
+   "seconds": 16
+  },
+  {
+   "from": "overview",
+   "to": "kingdom",
+   "seconds": 3.6
+  },
+  {
+   "from": "overview",
+   "to": "tournament",
+   "seconds": 3.6
+  },
+  {
+   "from": "overview",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "overview",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "tapestry",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "coast",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "homestead",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "grove",
+   "seconds": 8
+  },
+  {
+   "from": "ancientSpring",
+   "to": "east",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "kingdom",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "tournament",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "overview",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "tapestry",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "coast",
+   "seconds": 7.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "homestead",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "grove",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "east",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "kingdom",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "tournament",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "overview",
+   "seconds": 6.4
+  },
+  {
+   "from": "sunkenSanctuary",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  }
+ ],
+ "compositions": {
+  "coast": [
+   [
+    "Cliff breakers",
+    95,
+    112,
+    0.17
+   ],
+   [
+    "Mill and estuary",
+    225,
+    267,
+    0.19
+   ]
+  ],
+  "homestead": [
+   [
+    "Meadow flowers",
+    195,
+    380,
+    0.16
+   ],
+   [
+    "Pond edge",
+    695,
+    389,
+    0.17
+   ]
+  ],
+  "grove": [
+   [
+    "Woodland pool",
+    544,
+    314,
+    0.18
+   ],
+   [
+    "Falls through the leaves",
+    429,
+    173,
+    0.19
+   ]
+  ],
+  "kingdom": [
+   [
+    "Village stream",
+    92,
+    277,
+    0.12
+   ],
+   [
+    "Heron bank",
+    725,
+    388,
+    0.13
+   ]
+  ],
+  "tournament": [
+   [
+    "Oak and pasture",
+    124,
+    294,
+    0.19
+   ],
+   [
+    "Castle roofs",
+    637,
+    67,
+    0.16
+   ],
+   [
+    "Flowering verge",
+    315,
+    403,
+    0.17
+   ]
+  ],
+  "ancientSpring": [
+   [
+    "Lily roots",
+    274,
+    115,
+    0.12
+   ],
+   [
+    "Spring bed",
+    545,
+    355,
+    0.11
+   ]
+  ],
+  "sunkenSanctuary": [
+   [
+    "Open channel",
+    339,
+    74,
+    0.12
+   ],
+   [
+    "Sunken arches",
+    533,
+    279,
+    0.12
+   ]
+  ]
+ },
+ "grove": {
+  "id": "G",
+  "version": 1,
+  "size": [
+   1671,
+   941
+  ],
+  "base": "hollow.png",
+  "atlas": "botany.png",
+  "plants": {
+   "fern": [
+    0,
+    165,
+    565,
+    231,
+    875,
+    0.218,
+    0.024
+   ],
+   "twig": [
+    1,
+    365,
+    37,
+    938,
+    94,
+    0.122,
+    0.032
+   ],
+   "seedling": [
+    2,
+    315,
+    552,
+    592,
+    772,
+    0.119,
+    0.014
+   ],
+   "brackets": [
+    3,
+    315,
+    290,
+    1167,
+    449,
+    0.061,
+    0
+   ]
+  },
+  "stream": "M1041 418L1061 432L995 452L1011 466L974 486L1050 518L1061 542",
+  "pool": "M818 585Q1060 542 1470 570L1590 604L1512 681L1330 781L1192 764L943 688Z",
+  "slots": {
+   "deer": "M970 332H1122L1094 387L1082 402L1053 405L1026 402L1009 391Z",
+   "nest": "M272 155L297 149Q318 181 287 202L269 194Z",
+   "squirrel": "M178 257L360 53L420 0H830V120L541 201L443 267L412 385L487 465L784 573L822 687L341 600Z",
+   "owl": "M500 134H1671V548H493L426 454L417 371L441 307L457 250Z",
+   "frog": "M830 598H1210V688L902 692L900 714H830Z",
+   "butterfly": "M420 496H775V749H420Z",
+   "dragonfly": "M690 488H1671V735H828L804 666L769 632L748 621L711 612L690 591Z"
+  }
+ },
+ "panoramaRegions": [
+  [
+   "sea",
+   0,
+   126,
+   258,
+   78,
+   false
+  ],
+  [
+   "estuary",
+   0,
+   196,
+   240,
+   206,
+   false
+  ],
+  [
+   "stream",
+   255,
+   124,
+   340,
+   124,
+   true
+  ],
+  [
+   "lake",
+   893,
+   153,
+   322,
+   205,
+   true
+  ]
+ ],
+ "homesteadBoxes": {
+  "homestead": {
+   "box": [
+    422,
+    51,
+    1416,
+    627
+   ],
+   "plate": "study/art/yard.png",
+   "cells": 30
+  },
+  "coast": {
+   "box": [
+    770,
+    444,
+    1452,
+    808
+   ],
+   "plate": "gallery/fold.png",
+   "cells": 27
+  },
+  "tapestry": {
+   "box": [
+    830,
+    558,
+    1026,
+    693
+   ],
+   "plate": "study/art/coast.png",
+   "cells": 30
+  },
+  "panorama": {
+   "box": [
+    614,
+    450,
+    772,
+    559
+   ],
+   "plate": "art/Painterly Coastal Castle Valley.png",
+   "cells": 30
+  }
+ },
+ "hearthAnchors": {
+  "homestead": {
+   "scale": 1,
+   "chimney": [
+    570,
+    45,
+    34
+   ],
+   "windows": [
+    [
+     345.5,
+     204,
+     12,
+     15
+    ],
+    [
+     582,
+     204,
+     13.7,
+     17
+    ]
+   ]
+  },
+  "coast": {
+   "scale": 1,
+   "chimney": [
+    1201,
+    458,
+    105
+   ],
+   "windows": [
+    [
+     922,
+     664,
+     13,
+     14
+    ],
+    [
+     1234,
+     573,
+     3,
+     8
+    ]
+   ]
+  },
+  "panorama": {
+   "scale": 1,
+   "chimney": [
+    725,
+    453,
+    22
+   ],
+   "windows": [
+    [
+     653,
+     514,
+     2.6,
+     3
+    ],
+    [
+     731,
+     493,
+     1.6,
+     3
+    ]
+   ]
+  },
+  "mill": {
+   "windows": [
+    [
+     393.5,
+     410,
+     2.6,
+     4
+    ],
+    [
+     415.5,
+     413,
+     3,
+     3.6
+    ]
+   ]
+  },
+  "distantMill": {
+   "windows": [
+    [
+     363.5,
+     371,
+     1.3,
+     2
+    ],
+    [
+     376,
+     372,
+     1.2,
+     2
+    ]
+   ]
+  }
+ },
+ "hearths": {
+  "panorama": [
+   [
+    1416,
+    280,
+    68,
+    1
+   ],
+   [
+    1355,
+    297,
+    31,
+    2
+   ],
+   [
+    1496,
+    402,
+    46,
+    3
+   ]
+  ],
+  "kingdom": [
+   [
+    194,
+    388,
+    37,
+    1
+   ],
+   [
+    213,
+    395,
+    28,
+    2
+   ],
+   [
+    1563,
+    314,
+    45,
+    3
+   ]
+  ],
+  "tournament": [
+   [
+    417,
+    389,
+    62,
+    1
+   ],
+   [
+    233,
+    384,
+    46,
+    2
+   ],
+   [
+    376,
+    387,
+    26,
+    3
+   ]
+  ]
+ },
+ "population": {
+  "budgets": {
+   "panorama": 8,
+   "kingdom": 12,
+   "tournament": 12,
+   "coast": 2,
+   "homestead": 3
+  },
+  "routeKeys": {
+   "blue": [
+    "0",
+    "1"
+   ],
+   "red": [
+    "0",
+    "1"
+   ],
+   "flute": [
+    "0"
+   ],
+   "drum": [
+    "0"
+   ],
+   "dance": [
+    "0"
+   ],
+   "standard": [
+    "0"
+   ],
+   "stand0": [
+    "0"
+   ],
+   "stand1": [
+    "0"
+   ],
+   "stand2": [
+    "0"
+   ],
+   "stand3": [
+    "0"
+   ],
+   "stand4": [
+    "0"
+   ],
+   "stand5": [
+    "0"
+   ],
+   "usher": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "bunting": [
+    "0"
+   ],
+   "freight": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "courier": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "packtrain": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "field": [
+    "0"
+   ],
+   "pasture": [
+    "0",
+    "1",
+    "2"
+   ],
+   "produce": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "stall": [
+    "0"
+   ],
+   "workshop": [
+    "0"
+   ],
+   "orchard": [
+    "0"
+   ],
+   "square": [
+    "0",
+    "1"
+   ],
+   "seat": [
+    "0"
+   ],
+   "tent": [
+    "0"
+   ],
+   "west-road": [
+    "0",
+    "1",
+    "2"
+   ],
+   "bridge": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "lane": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "grandfather": [
+    "0",
+    "1",
+    "2"
+   ],
+   "mill-walk": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "gate-walk": [
+    "0",
+    "1",
+    "2"
+   ],
+   "post-a": [
+    "0"
+   ],
+   "post-b": [
+    "0"
+   ],
+   "patrol-wall": [
+    "0",
+    "1"
+   ],
+   "patrol-road": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "messenger-road": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "gate-attendant": [
+    "0"
+   ],
+   "herald-lists": [
+    "0",
+    "1"
+   ],
+   "herald-parade": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "exodus-family": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "exodus-father": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "exodus-porter": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "return-mother": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "exodus-cart": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "exodus-wagon": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "return-wagon": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "exodus-pack": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "return-pack": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "caravan-wagon": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "caravan-pack": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "party-lead": [
+    "0",
+    "1",
+    "2"
+   ],
+   "party-porter": [
+    "0",
+    "1",
+    "2"
+   ],
+   "return-family": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "hh-sweep": [
+    "0",
+    "1"
+   ],
+   "hh-water": [
+    "0",
+    "1"
+   ],
+   "hh-plant": [
+    "0",
+    "1"
+   ],
+   "hh-lavender": [
+    "0",
+    "1"
+   ],
+   "hh-hens": [
+    "0",
+    "1"
+   ],
+   "hh-elder-sit": [
+    "0",
+    "1"
+   ],
+   "hh-harvest": [
+    "0",
+    "1"
+   ],
+   "hh-boy": [
+    "0",
+    "1"
+   ],
+   "hh-girl": [
+    "0",
+    "1"
+   ],
+   "hh-dog": [
+    "0",
+    "1"
+   ],
+   "hh-talk": [
+    "0",
+    "1"
+   ],
+   "hh-firewood": [
+    "0",
+    "1",
+    "2"
+   ],
+   "hh-basket": [
+    "0",
+    "1",
+    "2"
+   ],
+   "harvest-carrier": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "gossip-a": [
+    "0",
+    "1"
+   ],
+   "gossip-b": [
+    "0",
+    "1"
+   ],
+   "child-b": [
+    "0",
+    "1"
+   ],
+   "mill-hand": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "traveller-bridge": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "traveller-lane": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "mill-hand-home": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "market-delivery": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "lord": [
+    "0",
+    "1",
+    "2"
+   ],
+   "lady": [
+    "0",
+    "1",
+    "2"
+   ],
+   "castle-servant": [
+    "0",
+    "1",
+    "2"
+   ],
+   "gather-a": [
+    "0",
+    "1"
+   ],
+   "gather-b": [
+    "0",
+    "1"
+   ],
+   "clear-brush": [
+    "0",
+    "1"
+   ],
+   "clear-weeds": [
+    "0",
+    "1"
+   ],
+   "house-a-roofer": [
+    "0",
+    "1"
+   ],
+   "house-a-carpenter": [
+    "0",
+    "1"
+   ],
+   "house-a-carrier": [
+    "0",
+    "1"
+   ],
+   "house-b-carpenter": [
+    "0",
+    "1"
+   ],
+   "house-b-carrier": [
+    "0",
+    "1"
+   ],
+   "span-mason": [
+    "0",
+    "1"
+   ],
+   "span-carrier": [
+    "0",
+    "1"
+   ],
+   "gate-mason": [
+    "0",
+    "1"
+   ],
+   "mill-carpenter": [
+    "0",
+    "1"
+   ],
+   "mill-carrier": [
+    "0",
+    "1"
+   ],
+   "cottage-roofer": [
+    "0",
+    "1"
+   ],
+   "cottage-carpenter": [
+    "0",
+    "1"
+   ],
+   "cottage-carrier": [
+    "0",
+    "1"
+   ],
+   "garden-mason": [
+    "0",
+    "1"
+   ],
+   "garden-carrier": [
+    "0",
+    "1"
+   ]
+  },
+  "humanByView": {
+   "homestead": {
+    "human": "homestead"
+   },
+   "coast": {
+    "human": "coast"
+   },
+   "tapestry": {
+    "human": "panorama"
+   },
+   "overview": {
+    "human": "panorama"
+   },
+   "east": {
+    "human": "panorama"
+   },
+   "kingdom": {
+    "human": "kingdom"
+   },
+   "tournament": {
+    "human": "tournament"
+   },
+   "grove": {},
+   "ancientSpring": {},
+   "sunkenSanctuary": {}
+  },
+  "eras": [
+   "prosperity",
+   "unrest",
+   "raid",
+   "fall",
+   "abandonment",
+   "rediscovery",
+   "return",
+   "restoration",
+   "renaissance"
+  ]
+ },
+ "realms": {
+  "western": {
+   "authority": "village",
+   "fallback": [
+    "shore",
+    "keep",
+    "fold"
+   ],
+   "start": "prosperity"
+  }
+ },
+ "settlementForView": {
+  "tapestry": "village",
+  "coast": "shore",
+  "homestead": "fold",
+  "east": "village",
+  "kingdom": "village",
+  "tournament": "keep",
+  "overview": "village"
+ },
+ "settlementUnits": {
+  "fold": {
+   "district": "homestead",
+   "realm": "western"
+  },
+  "shore": {
+   "district": "coast",
+   "realm": "western"
+  },
+  "village": {
+   "district": "kingdom",
+   "realm": "western"
+  },
+  "keep": {
+   "district": "tournament",
+   "realm": "western"
+  }
+ }
+}

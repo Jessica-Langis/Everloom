@@ -1,0 +1,36 @@
+{
+ "imagemagick": "Version: ImageMagick 6.9.12-98 Q16 x86_64 18038 https://legacy.imagemagick.org",
+ "plates": {
+  "panorama": {
+   "rerun_vs_committed_mean_abs": 10.04,
+   "share_pixels_differing_over_60_levels": 0.114,
+   "committed_vs_raw_generation_mean_abs": 4.26,
+   "committed_vs_original_mean_abs": 20.68
+  },
+  "kingdom": {
+   "rerun_vs_committed_mean_abs": 24.29,
+   "share_pixels_differing_over_60_levels": 0.351,
+   "committed_vs_raw_generation_mean_abs": 4.56,
+   "committed_vs_original_mean_abs": 40.61
+  },
+  "tournament": {
+   "rerun_vs_committed_mean_abs": 12.48,
+   "share_pixels_differing_over_60_levels": 0.171,
+   "committed_vs_raw_generation_mean_abs": 4.29,
+   "committed_vs_original_mean_abs": 26.96
+  },
+  "hollow": {
+   "rerun_vs_committed_mean_abs": 6.47,
+   "share_pixels_differing_over_60_levels": 0.039,
+   "committed_vs_raw_generation_mean_abs": 3.03,
+   "committed_vs_original_mean_abs": 18.69
+  },
+  "ancientSpring": {
+   "rerun_vs_committed_mean_abs": 14.57,
+   "share_pixels_differing_over_60_levels": 0.213,
+   "committed_vs_raw_generation_mean_abs": 4.37,
+   "committed_vs_original_mean_abs": 28.98
+  }
+ },
+ "reading": "Committed WebP files sit within compression noise of the raw generation (3-5 levels) and far from the original, while the script keeps the original inside its black mask polygons. Root cause (tool version, script revision or a manual step) is not determined."
+}

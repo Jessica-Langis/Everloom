@@ -1,0 +1,156 @@
+{
+ "annotated": {
+  "panorama": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/panorama/landmarks.jpg",
+    "items": 23,
+    "size": [
+     2172,
+     724
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/panorama/animation.jpg",
+    "items": 19,
+    "size": [
+     2172,
+     724
+    ]
+   }
+  },
+  "kingdom": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/kingdom/landmarks.jpg",
+    "items": 22,
+    "size": [
+     1672,
+     941
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/kingdom/animation.jpg",
+    "items": 8,
+    "size": [
+     1672,
+     941
+    ]
+   }
+  },
+  "tournament": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/tournament/landmarks.jpg",
+    "items": 18,
+    "size": [
+     1672,
+     941
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/tournament/animation.jpg",
+    "items": 13,
+    "size": [
+     1672,
+     941
+    ]
+   }
+  },
+  "hollow": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/hollow/landmarks.jpg",
+    "items": 8,
+    "size": [
+     1671,
+     941
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/hollow/animation.jpg",
+    "items": 31,
+    "size": [
+     1671,
+     941
+    ]
+   }
+  },
+  "ancientSpring": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/ancientSpring/landmarks.jpg",
+    "items": 3,
+    "size": [
+     1674,
+     939
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/ancientSpring/animation.jpg",
+    "items": 18,
+    "size": [
+     1674,
+     939
+    ]
+   }
+  },
+  "sunkenSanctuary": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/sunkenSanctuary/landmarks.jpg",
+    "items": 3,
+    "size": [
+     1674,
+     939
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/sunkenSanctuary/animation.jpg",
+    "items": 17,
+    "size": [
+     1674,
+     939
+    ]
+   }
+  },
+  "fold": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/fold/landmarks.jpg",
+    "items": 6,
+    "size": [
+     1672,
+     941
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/fold/animation.jpg",
+    "items": 28,
+    "size": [
+     1672,
+     941
+    ]
+   }
+  },
+  "yard": {
+   "landmarks": {
+    "path": "reference/10G.4A/annotated/yard/landmarks.jpg",
+    "items": 3,
+    "size": [
+     1672,
+     941
+    ]
+   },
+   "animation": {
+    "path": "reference/10G.4A/annotated/yard/animation.jpg",
+    "items": 27,
+    "size": [
+     1672,
+     941
+    ]
+   }
+  }
+ },
+ "cameras": "reference/10G.4A/shared/panorama/cameras.jpg",
+ "transitions": {
+  "grove-route": "reference/10G.4A/shared/transitions/grove-route.jpg",
+  "spring-descent": "reference/10G.4A/shared/transitions/spring-descent.jpg",
+  "sanctuary-descent": "reference/10G.4A/shared/transitions/sanctuary-descent.jpg",
+  "fold-chain": "reference/10G.4A/shared/transitions/fold-chain.jpg",
+  "keep-chain": "reference/10G.4A/shared/transitions/keep-chain.jpg"
+ }
+}

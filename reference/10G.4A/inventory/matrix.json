@@ -1,0 +1,1481 @@
+[
+ {
+  "id": "P-HOLLOW",
+  "asset": "Ancient Grove plate",
+  "files": [
+   {
+    "key": "hollow",
+    "path": "art/acrylic/hollow.webp",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "grove"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Acrylic composite (10G.3E): original hollow.png + masked acrylic paint",
+  "status": "Owner-flagged: needs stronger visible acrylic",
+  "classification": "Repaint required",
+  "replacement_scope": "Full-plate repaint at 1671x941; keep the masked regions that bind to the original only if the new paint matches",
+  "animation_dependencies": "woodwater, understory, 21 canopy crowns, 7 actor slots, 4 rotating specimens, stream/pool paths",
+  "seasonal_dependencies": "procedural only (crown atlas bare/bud/gold)",
+  "civilization_dependencies": "none (no humans)",
+  "landmark_correspondence": "Grove ridge in tapestry/overview/coast; dive entry to Ancient Spring (pool)",
+  "integration_complexity": "Medium",
+  "generation_order": 1,
+  "note": "Original art/grove/hollow.png is hash-locked and stays the rollback. register.sh is the intended composite step but does not reproduce the committed plate (see register_repro.json)."
+ },
+ {
+  "id": "A-GROVE-FLORA",
+  "asset": "Grove botany atlas and ground specimens",
+  "files": [
+   {
+    "key": "botany",
+    "path": "art/grass/botany.png",
+    "size": [
+     1254,
+     1254
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "acorn",
+    "path": "art/grass/acorn.png",
+    "size": [
+     56,
+     50
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "grove",
+   "homestead"
+  ],
+  "ownership": "shared (Grove, Homestead ground)",
+  "existing_style": "Oil-era atlas 1254x1254, 4 cells used by Grove; ground.mjs also cuts from it",
+  "status": "In use under both plates",
+  "classification": "Requires owner review",
+  "replacement_scope": "Restyle only the four Grove cells (fern, twig, seedling, brackets) if they read flat on the new plate; Homestead use is a separate decision",
+  "animation_dependencies": "rotating specimens (limit radians in layers.mjs)",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "attachment points fixed in layers.mjs",
+  "integration_complexity": "Low",
+  "generation_order": 2,
+  "note": "10G.3E notes foreground fungi already read stronger than the older botanical layers."
+ },
+ {
+  "id": "A-GROVE-WILD",
+  "asset": "Grove wildlife poses and strips",
+  "files": [
+   {
+    "key": "visitors",
+    "path": "art/animals/visitors.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "turn",
+    "path": "art/grove/turn.png",
+    "size": [
+     1254,
+     1254
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "pool",
+    "path": "art/grove/pool.png",
+    "size": [
+     1254,
+     1254
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "frog",
+    "path": "art/animals/frog.png",
+    "size": [
+     1760,
+     120
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "dragonfly",
+    "path": "art/animals/dragonfly.png",
+    "size": [
+     120,
+     144
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "owl",
+    "path": "art/animals/owl.png",
+    "size": [
+     2800,
+     128
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "chickadee",
+    "path": "art/bird/chickadee.png",
+    "size": [
+     1872,
+     110
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "grove",
+   "ancientSpring",
+   "homestead",
+   "kingdom"
+  ],
+  "ownership": "shared",
+  "existing_style": "Poses generated against the ORIGINAL hollow.png pigment",
+  "status": "Approved for first wildlife study (12/2026)",
+  "classification": "Minor artistic refinement",
+  "replacement_scope": "Restyle to the new Grove plate while keeping poses, frame counts, pivots and contact points; 10G.3C round 3 and 2 cover these",
+  "animation_dependencies": "frame strips in pool.mjs, frog.mjs, dragonfly.mjs, owl.mjs; slots and contact shadows",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "ancientSpring shore windows reuse pool.png",
+  "integration_complexity": "Medium",
+  "generation_order": 3,
+  "note": "pool.png serves Grove and the Spring shore windows (deer, frog, dragonfly, butterfly). One sheet, two destinations."
+ },
+ {
+  "id": "P-SPRING",
+  "asset": "Ancient Spring plate",
+  "files": [
+   {
+    "key": "ancientSpring",
+    "path": "art/acrylic/ancientSpring.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "ancientSpring"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Acrylic composite (10G.3E) over art/depths/ancientSpring.webp",
+  "status": "Updated with the Grove; verdict open",
+  "classification": "Requires owner review",
+  "replacement_scope": "Repaint only after the Grove master is approved, in one session so pigment and brushwork match across the dive",
+  "animation_dependencies": "dace lanes, trout lane, 4 small-visitor lanes, pads, reeds, rushes, 3 glint zones, 4 shore windows, surface split y=197",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none (no humans)",
+  "landmark_correspondence": "dive entry [580,306] in Grove view; surface split",
+  "integration_complexity": "High",
+  "generation_order": 4,
+  "note": "10G.3E: review underwater stroke scale against moving fish."
+ },
+ {
+  "id": "X-SPRING-FLORA",
+  "asset": "Spring plants, lilies, fish",
+  "files": [
+   {
+    "key": "springLilies",
+    "path": "art/depths/springLilies.webp",
+    "size": [
+     182,
+     44
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "springLily",
+    "path": "art/depths/springLily.webp",
+    "size": [
+     172,
+     44
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "springPads",
+    "path": "art/depths/springPads.webp",
+    "size": [
+     222,
+     48
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "springReeds",
+    "path": "art/depths/springReeds.webp",
+    "size": [
+     165,
+     175
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "springRushes",
+    "path": "art/depths/springRushes.webp",
+    "size": [
+     173,
+     202
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "dace",
+    "path": "art/depths/dace.webp",
+    "size": [
+     1344,
+     56
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "caustic",
+    "path": "art/depths/caustic.webp",
+    "size": [
+     48,
+     66
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "ancientSpring",
+   "sunkenSanctuary"
+  ],
+  "ownership": "shared (caustic) / perspective-specific",
+  "existing_style": "Prepared WebP strips and cut-outs",
+  "status": "In use",
+  "classification": "Minor artistic refinement",
+  "replacement_scope": "Restyle after P-SPRING approval; keep cell counts and registration (art/depths/prepare.py)",
+  "animation_dependencies": "strips animated by underwater.mjs",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "placed by spring-survey coordinates",
+  "integration_complexity": "Low",
+  "generation_order": 5,
+  "note": "caustic.webp is shared with the Sanctuary."
+ },
+ {
+  "id": "T-POND",
+  "asset": "Pond approach plate",
+  "files": [
+   {
+    "key": "pondApproach",
+    "path": "art/journeys/pondApproach.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "ancientSpring",
+   "grove"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Painted pond plate 1672x941",
+  "status": "Transition-specific",
+  "classification": "Requires owner review",
+  "replacement_scope": "Must be re-derived from the approved Grove and Spring so the dive reads continuous",
+  "animation_dependencies": "water cells over plate, caustics",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "Grove pool geometry",
+  "integration_complexity": "Medium",
+  "generation_order": 4,
+  "note": "Coordinated with P-SPRING."
+ },
+ {
+  "id": "P-FOLD",
+  "asset": "Coast base plate (Fold)",
+  "files": [
+   {
+    "key": "fold",
+    "path": "gallery/fold.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "coast"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Original oil-era plate gallery/fold.png, unchanged",
+  "status": "Layer 2 cottage is benchmark; plate itself not updated",
+  "classification": "Requires owner review",
+  "replacement_scope": "Owner decides whether the plate must be brought to the Layer 2 cottage standard or retained",
+  "animation_dependencies": "coastMotion water/mill/birds/boats, canopy crowns (19 sites), grass, history",
+  "seasonal_dependencies": "spring/autumn/winter plates blended in 4 woodland masks",
+  "civilization_dependencies": "shore unit; mill; cottage via hsCoast",
+  "landmark_correspondence": "Fold anchor chain; Grove ridge [551,98]; Sanctuary dive [167,246]",
+  "integration_complexity": "High",
+  "generation_order": 6,
+  "note": "Any repaint must keep the three season plates, canopy sites and cut-out registration."
+ },
+ {
+  "id": "P-SEASONS",
+  "asset": "Coast seasonal plates",
+  "files": [
+   {
+    "key": "spring",
+    "path": "engine/spring.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "autumn",
+    "path": "engine/autumn.webp",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "winter",
+    "path": "engine/winter.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "coast"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Full 1672x941 plates, unchanged",
+  "status": "In use",
+  "classification": "Requires owner review",
+  "replacement_scope": "Derive from the approved base plate by masked repaint (mask regions exist); do not regenerate unmasked areas",
+  "animation_dependencies": "cross-faded by season phase",
+  "seasonal_dependencies": "this is the seasonal system for the Coast",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "same registration as fold",
+  "integration_complexity": "High",
+  "generation_order": 7,
+  "note": "Only four masked woodland regions are ever shown from these plates."
+ },
+ {
+  "id": "P-YARD",
+  "asset": "Homestead yard plate",
+  "files": [
+   {
+    "key": "yard",
+    "path": "art/homestead/acrylic/yard.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "homestead"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Acrylic yard (10G.3B) over study/art/yard.png",
+  "status": "Layer 3: owner says NOT a benchmark",
+  "classification": "Requires owner review",
+  "replacement_scope": "Repaint toward Layer 2 quality while keeping the cottage footprint, gate, lane and verge",
+  "animation_dependencies": "ground cuts, 20 canopy crowns, grass, field animals, household sprites",
+  "seasonal_dependencies": "procedural",
+  "civilization_dependencies": "fold unit: cottage wear, restoration, occupancy",
+  "landmark_correspondence": "Fold chain chimney [570,45]; gate/lane per GEOGRAPHY.md",
+  "integration_complexity": "High",
+  "generation_order": 8,
+  "note": "Coordinated with C-HOMESTEAD and R-VERGE."
+ },
+ {
+  "id": "C-HOMESTEAD",
+  "asset": "Layer 3 cottage cut-out and wear",
+  "files": [
+   {
+    "key": "hsHomestead",
+    "path": "art/homestead/acrylic/cottage.webp",
+    "size": [
+     994,
+     576
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "hsWearHomestead",
+    "path": "art/homestead/wear-homestead.webp",
+    "size": [
+     2048,
+     1541
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "homestead"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Acrylic cottage 994x576 + wear atlas 2048x1541 (30 cells)",
+  "status": "Layer 3: not a benchmark",
+  "classification": "Requires owner review",
+  "replacement_scope": "Reconcile architecture with the Layer 2 cottage first (see continuity C1); wear cells follow the cottage",
+  "animation_dependencies": "wear alpha by component condition",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "fold.cottage components (roof, chimney, masonry, windows, door, gate)",
+  "landmark_correspondence": "Cottage identity across 4 perspectives",
+  "integration_complexity": "High",
+  "generation_order": 8,
+  "note": ""
+ },
+ {
+  "id": "C-LAYER2",
+  "asset": "Layer 2 cottage family",
+  "files": [
+   {
+    "key": "hsCoast",
+    "path": "art/homestead/coast.webp",
+    "size": [
+     682,
+     364
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "hsWearCoast",
+    "path": "art/homestead/wear-coast.webp",
+    "size": [
+     2048,
+     533
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "hsTapestry",
+    "path": "art/homestead/tapestry.webp",
+    "size": [
+     196,
+     135
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "hsWearTapestry",
+    "path": "art/homestead/wear-tapestry.webp",
+    "size": [
+     2048,
+     81
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "hsPanorama",
+    "path": "art/homestead/panorama.webp",
+    "size": [
+     158,
+     109
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "hsWearPanorama",
+    "path": "art/homestead/wear-panorama.webp",
+    "size": [
+     2048,
+     70
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "coast",
+   "tapestry",
+   "east",
+   "overview"
+  ],
+  "ownership": "shared cottage identity, four registrations",
+  "existing_style": "Layer 2 Homestead is the owner benchmark",
+  "status": "Protected benchmark",
+  "classification": "Approved - preserve",
+  "replacement_scope": "None. Do not regenerate; later passes must conform to it",
+  "animation_dependencies": "wear alpha by condition",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "fold.cottage",
+  "landmark_correspondence": "Fold chain",
+  "integration_complexity": "High if touched",
+  "generation_order": 0,
+  "note": "hsTapestry registers to study/art/coast.png (woven cloth plate), not the panorama."
+ },
+ {
+  "id": "R-VERGE",
+  "asset": "Homestead verge occluder",
+  "files": [
+   {
+    "key": "verge",
+    "path": "study/art/verge.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "homestead"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "RGBA 1672x941 derived from the original yard",
+  "status": "Plate-coupled occluder",
+  "classification": "Requires additional technical investigation",
+  "replacement_scope": "Re-derive from the new yard plate; check animals still pass behind it",
+  "animation_dependencies": "foreground occlusion for sprites",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "gate and verge",
+  "integration_complexity": "Medium",
+  "generation_order": 8,
+  "note": ""
+ },
+ {
+  "id": "P-KING",
+  "asset": "Kingdom plate",
+  "files": [
+   {
+    "key": "kingdom",
+    "path": "art/acrylic/kingdom.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "kingdom"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Acrylic composite (10G.3E)",
+  "status": "Named benchmark candidate",
+  "classification": "Approved - preserve",
+  "replacement_scope": "None",
+  "animation_dependencies": "river mask, ripples, falls, mill wheel, flags, 17 lit windows, hearths",
+  "seasonal_dependencies": "procedural",
+  "civilization_dependencies": "village unit (realm authority)",
+  "landmark_correspondence": "Keep chain",
+  "integration_complexity": "High if touched",
+  "generation_order": 0,
+  "note": "Confirm Q1 (which plate is the \"updated kingdom panorama\")."
+ },
+ {
+  "id": "P-PAN",
+  "asset": "Panorama plate",
+  "files": [
+   {
+    "key": "panorama",
+    "path": "art/acrylic/panorama.webp",
+    "size": [
+     2172,
+     724
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "tapestry",
+   "east",
+   "overview"
+  ],
+  "ownership": "shared by 3 perspectives",
+  "existing_style": "Acrylic composite (10G.3E)",
+  "status": "Named benchmark candidate",
+  "classification": "Approved - preserve",
+  "replacement_scope": "None",
+  "animation_dependencies": "panorama water, ships, 3 cloud banks, leaves, mill wheels, hearths, wildlife, people",
+  "seasonal_dependencies": "procedural",
+  "civilization_dependencies": "village unit; fold cottage via hsPanorama",
+  "landmark_correspondence": "Fold, mill, Grove ridge, Keep, village",
+  "integration_complexity": "High if touched",
+  "generation_order": 0,
+  "note": "Confirm Q1."
+ },
+ {
+  "id": "P-TOUR",
+  "asset": "Tournament plate",
+  "files": [
+   {
+    "key": "tournament",
+    "path": "art/acrylic/tournament.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "tournament"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Acrylic composite (10G.3E)",
+  "status": "Updated; verdict open",
+  "classification": "Requires owner review",
+  "replacement_scope": "Decide after Grove sets the bar; excluded raw regions (tent visitors, smoke) stay excluded",
+  "animation_dependencies": "cloth tiles (8), lit windows (17), hearths, banners, riders, spectators",
+  "seasonal_dependencies": "procedural",
+  "civilization_dependencies": "keep unit; gate opening in history",
+  "landmark_correspondence": "Keep chain",
+  "integration_complexity": "Medium",
+  "generation_order": 9,
+  "note": "VIS-001 (scale) is independent of artwork."
+ },
+ {
+  "id": "R-KING",
+  "asset": "Kingdom plate repairs",
+  "files": [
+   {
+    "key": "meadowRepair",
+    "path": "art/medieval/Meadow-repair.png",
+    "size": [
+     1254,
+     1254
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "villageAir",
+    "path": "art/journeys/villageAir.webp",
+    "size": [
+     278,
+     82
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "waderBank",
+    "path": "art/journeys/waderBank.webp",
+    "size": [
+     88,
+     94
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "kingdom"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Registered patches over the kingdom plate",
+  "status": "Registered in 10G.3E",
+  "classification": "Reusable without modification",
+  "replacement_scope": "Reusable only while P-KING stays",
+  "animation_dependencies": "static patches",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "village, wader bank",
+  "integration_complexity": "Low",
+  "generation_order": 0,
+  "note": ""
+ },
+ {
+  "id": "P-SANCT",
+  "asset": "Sunken Sanctuary plate and approaches",
+  "files": [
+   {
+    "key": "sunkenSanctuary",
+    "path": "art/depths/sunkenSanctuary.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "shorelineApproach",
+    "path": "art/journeys/shorelineApproach.webp",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "surfApproach",
+    "path": "art/journeys/surfApproach.webp",
+    "size": [
+     1675,
+     939
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "sunkenSanctuary",
+   "coast"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Original-style plates (6C prepared)",
+  "status": "Never acrylic-updated",
+  "classification": "Requires additional technical investigation",
+  "replacement_scope": "Scope unknown: no owner statement on the ocean. Investigate whether it is in the acrylic programme before preparing",
+  "animation_dependencies": "channel, ruins, reef, 11 schools, 6 plants, 4 glint zones, surface y=28",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none (no humans)",
+  "landmark_correspondence": "dive entry [167,246] in Coast view",
+  "integration_complexity": "High",
+  "generation_order": 10,
+  "note": "Three plates must be consistent with each other."
+ },
+ {
+  "id": "X-SANCT-LIFE",
+  "asset": "Sanctuary plants and animals",
+  "files": [
+   {
+    "key": "kelpTip",
+    "path": "art/depths/matted/kelpTip.webp",
+    "size": [
+     159,
+     215
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "kelpLeaf",
+    "path": "art/depths/matted/kelpLeaf.webp",
+    "size": [
+     163,
+     138
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "reefGrass",
+    "path": "art/depths/matted/reefGrass.webp",
+    "size": [
+     167,
+     161
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "reefFan",
+    "path": "art/depths/matted/reefFan.webp",
+    "size": [
+     189,
+     135
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "anemone",
+    "path": "art/depths/matted/anemone.webp",
+    "size": [
+     119,
+     98
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "archAlgae",
+    "path": "art/depths/matted/archAlgae.webp",
+    "size": [
+     67,
+     75
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "shoal",
+    "path": "art/depths/shoal.webp",
+    "size": [
+     576,
+     28
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "reefFish",
+    "path": "art/depths/reefFish.webp",
+    "size": [
+     512,
+     49
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "speckle",
+    "path": "art/journeys/speckle.webp",
+    "size": [
+     540,
+     46
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "octopus",
+    "path": "art/journeys/octopus.webp",
+    "size": [
+     560,
+     57
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "shoreCrab",
+    "path": "art/journeys/shoreCrab.webp",
+    "size": [
+     390,
+     51
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "turtle",
+    "path": "art/depths/turtle.webp",
+    "size": [
+     1408,
+     100
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "ray",
+    "path": "art/depths/ray.webp",
+    "size": [
+     1408,
+     74
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "jelly",
+    "path": "art/depths/jelly.webp",
+    "size": [
+     900,
+     100
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "seahorse",
+    "path": "art/depths/seahorse.webp",
+    "size": [
+     352,
+     62
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "dolphin",
+    "path": "art/journeys/dolphin.webp",
+    "size": [
+     288,
+     56
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "sunkenSanctuary"
+  ],
+  "ownership": "perspective-specific",
+  "existing_style": "Prepared WebP strips",
+  "status": "In use",
+  "classification": "Requires owner review",
+  "replacement_scope": "After P-SANCT scope is decided",
+  "animation_dependencies": "strips by underwater.mjs",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "placed by sanctuary coordinates",
+  "integration_complexity": "Medium",
+  "generation_order": 10,
+  "note": ""
+ },
+ {
+  "id": "B-FRAMES",
+  "asset": "Borders and cloth master",
+  "files": [
+   {
+    "key": "royalFrame",
+    "path": "art/medieval/Ornate Medieval Tapestry Frame-1.png",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "garland",
+    "path": "art/grove/Embroidered Botanical Garland Frame-2.png",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "groveFrame",
+    "path": "art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
+    "size": [
+     1671,
+     941
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "springTrim",
+    "path": "art/depths/springTrim.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "reefTrim",
+    "path": "art/depths/reefTrim.webp",
+    "size": [
+     1674,
+     939
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "coast",
+    "path": "study/art/coast.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "all"
+  ],
+  "ownership": "shared",
+  "existing_style": "Embroidered frames",
+  "status": "Borders default off (owner, 10G audit U1); assets kept",
+  "classification": "Reusable without modification",
+  "replacement_scope": "None",
+  "animation_dependencies": "none",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "none",
+  "integration_complexity": "Low",
+  "generation_order": 0,
+  "note": "Omitted from every clean export."
+ },
+ {
+  "id": "A-WATER",
+  "asset": "Water atlas",
+  "files": [
+   {
+    "key": "water",
+    "path": "art/water/water.png",
+    "size": [
+     1536,
+     448
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "coast",
+   "tapestry",
+   "east",
+   "overview",
+   "kingdom",
+   "tournament",
+   "ancientSpring",
+   "sunkenSanctuary",
+   "homestead",
+   "grove"
+  ],
+  "ownership": "shared",
+  "existing_style": "Atlas 1536x448 of water patches",
+  "status": "In use",
+  "classification": "Requires owner review",
+  "replacement_scope": "Restyle once, after plates; patches are keyed by waterPatches centres",
+  "animation_dependencies": "water marks, glints",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "none",
+  "integration_complexity": "Medium",
+  "generation_order": 11,
+  "note": "10G.3C round 11 (14 retained, 0 new outputs)."
+ },
+ {
+  "id": "A-SKY",
+  "asset": "Western sky plate",
+  "files": [
+   {
+    "key": "westernSky",
+    "path": "art/journeys/westernSky.webp",
+    "size": [
+     2171,
+     482
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "coast",
+   "tapestry",
+   "east",
+   "overview",
+   "kingdom",
+   "homestead"
+  ],
+  "ownership": "shared",
+  "existing_style": "Painted 2171x482 sky/cloud plate",
+  "status": "In use",
+  "classification": "Requires owner review",
+  "replacement_scope": "Pair with the panorama benchmark sky; one plate serves six views",
+  "animation_dependencies": "driftingClouds",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "none",
+  "integration_complexity": "Low",
+  "generation_order": 11,
+  "note": ""
+ },
+ {
+  "id": "A-MEADOW",
+  "asset": "Meadow and flowers",
+  "files": [
+   {
+    "key": "buttercup",
+    "path": "art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
+    "size": [
+     2172,
+     724
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "pink",
+    "path": "art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
+    "size": [
+     1774,
+     887
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "flowers",
+    "path": "engine/meadow.png",
+    "size": [
+     1774,
+     887
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "forage",
+    "path": "engine/forage.png",
+    "size": [
+     1254,
+     1254
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "tapestry",
+   "east",
+   "overview",
+   "kingdom",
+   "tournament",
+   "coast"
+  ],
+  "ownership": "shared",
+  "existing_style": "Animated sprite sheets",
+  "status": "In use",
+  "classification": "Minor artistic refinement",
+  "replacement_scope": "Restyle once for all views",
+  "animation_dependencies": "flower sway",
+  "seasonal_dependencies": "bloom by season (procedural)",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "none",
+  "integration_complexity": "Low",
+  "generation_order": 11,
+  "note": ""
+ },
+ {
+  "id": "A-WEAR",
+  "asset": "Structural wear and era overlays",
+  "files": [
+   {
+    "key": "historyArt",
+    "path": "art/history/history.webp",
+    "size": [
+     768,
+     1016
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "aged",
+    "path": "study/art/aged.png",
+    "size": [
+     1672,
+     941
+    ],
+    "mode": "RGB"
+   },
+   {
+    "key": "atlas",
+    "path": "study/art/atlas.png",
+    "size": [
+     1312,
+     1199
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "coast",
+   "homestead",
+   "tapestry",
+   "east",
+   "overview",
+   "kingdom",
+   "tournament"
+  ],
+  "ownership": "shared",
+  "existing_style": "history.webp 768x1016 cells + legacy aged/atlas study plates",
+  "status": "In use",
+  "classification": "Requires additional technical investigation",
+  "replacement_scope": "Registered to the old plates; check every cell against any repainted plate",
+  "animation_dependencies": "era and condition alpha",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "all four settlement units",
+  "landmark_correspondence": "per-site registration",
+  "integration_complexity": "High",
+  "generation_order": 12,
+  "note": "10G.3C round 12: 304 cells, 87 proposed outputs."
+ },
+ {
+  "id": "A-HEARTH",
+  "asset": "Smoke and window glow",
+  "files": [
+   {
+    "key": "plume",
+    "path": "art/medieval/plume.png",
+    "size": [
+     150,
+     143
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "lights",
+    "path": "art/medieval/lights.png",
+    "size": [
+     887,
+     444
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "coast",
+   "homestead",
+   "tapestry",
+   "east",
+   "overview",
+   "kingdom",
+   "tournament"
+  ],
+  "ownership": "shared",
+  "existing_style": "Small sprites",
+  "status": "In use",
+  "classification": "Reusable without modification",
+  "replacement_scope": "None",
+  "animation_dependencies": "hearth gating",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "occupancy",
+  "landmark_correspondence": "chimney anchors",
+  "integration_complexity": "Low",
+  "generation_order": 0,
+  "note": ""
+ },
+ {
+  "id": "A-PEOPLE",
+  "asset": "Population atlases",
+  "files": [
+   {
+    "key": "people",
+    "path": "art/people/people.webp",
+    "size": [
+     1024,
+     720
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "guards",
+    "path": "art/people/guards.webp",
+    "size": [
+     512,
+     359
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "migrants",
+    "path": "art/people/migrants.webp",
+    "size": [
+     512,
+     410
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "civic",
+    "path": "art/people/civic.webp",
+    "size": [
+     512,
+     224
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "works",
+    "path": "art/people/works.webp",
+    "size": [
+     512,
+     964
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "household",
+    "path": "art/homestead/household.webp",
+    "size": [
+     2560,
+     1345
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "coast",
+   "homestead",
+   "tapestry",
+   "east",
+   "overview",
+   "kingdom",
+   "tournament"
+  ],
+  "ownership": "shared",
+  "existing_style": "Oil-era sprite atlases",
+  "status": "10G.3C rounds 1, 4, 5, 7, 8, 10, 12 prepared",
+  "classification": "Requires owner review",
+  "replacement_scope": "Follow the 10G.3C queue; do not restyle before landscapes are approved",
+  "animation_dependencies": "walk/work cycles, pivots and foot contacts",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "all",
+  "landmark_correspondence": "none",
+  "integration_complexity": "High",
+  "generation_order": 13,
+  "note": "No humans in Grove, Ancient Spring or ocean: verified from humanDistrict()."
+ },
+ {
+  "id": "A-FIELD",
+  "asset": "Field and park wildlife",
+  "files": [
+   {
+    "key": "fieldAnimals",
+    "path": "art/field/field.webp",
+    "size": [
+     1440,
+     1120
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "fox",
+    "path": "art/fox/fox.png",
+    "size": [
+     620,
+     110
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "doe",
+    "path": "art/doe/doe.png",
+    "size": [
+     1680,
+     100
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "buck",
+    "path": "art/doe/buck.png",
+    "size": [
+     94,
+     61
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "flight",
+    "path": "art/flight/flight.webp",
+    "size": [
+     384,
+     288
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "details",
+    "path": "art/details/details.webp",
+    "size": [
+     512,
+     256
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "visiting",
+    "path": "art/details/visiting.webp",
+    "size": [
+     512,
+     576
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "wader",
+    "path": "art/journeys/wader.webp",
+    "size": [
+     1800,
+     160
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "sheet",
+    "path": "study/art/hare.png",
+    "size": [
+     1254,
+     1254
+    ],
+    "mode": "RGB"
+   }
+  ],
+  "destinations": [
+   "homestead",
+   "tapestry",
+   "east",
+   "overview",
+   "kingdom"
+  ],
+  "ownership": "shared",
+  "existing_style": "Sprite sheets",
+  "status": "10G.3C rounds 2 and 3",
+  "classification": "Requires owner review",
+  "replacement_scope": "Follow the 10G.3C queue",
+  "animation_dependencies": "excursion plans",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "none",
+  "landmark_correspondence": "none",
+  "integration_complexity": "Medium",
+  "generation_order": 13,
+  "note": ""
+ },
+ {
+  "id": "A-HORSES",
+  "asset": "Horses and standards",
+  "files": [
+   {
+    "key": "bay",
+    "path": "art/grove/Bay Horse Animation Sprite Sheet-3.png",
+    "size": [
+     2172,
+     724
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "chestnut",
+    "path": "art/grove/Chestnut Horse Pixel Walk Cycle-1.png",
+    "size": [
+     2172,
+     724
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "palomino",
+    "path": "art/grove/Palomino Horse Animation Sprite Sheet-2.png",
+    "size": [
+     1536,
+     1024
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "standards",
+    "path": "art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
+    "size": [
+     1774,
+     887
+    ],
+    "mode": "RGBA"
+   },
+   {
+    "key": "drapes",
+    "path": "art/medieval/folds.png",
+    "size": [
+     887,
+     41
+    ],
+    "mode": "RGBA"
+   }
+  ],
+  "destinations": [
+   "tournament",
+   "kingdom",
+   "tapestry",
+   "east",
+   "overview"
+  ],
+  "ownership": "shared",
+  "existing_style": "Sprite sheets",
+  "status": "10G.3C rounds 6 and 8",
+  "classification": "Requires owner review",
+  "replacement_scope": "Follow the 10G.3C queue",
+  "animation_dependencies": "walk cycles; flagStrip",
+  "seasonal_dependencies": "none",
+  "civilization_dependencies": "keep",
+  "landmark_correspondence": "none",
+  "integration_complexity": "Medium",
+  "generation_order": 14,
+  "note": ""
+ }
+]

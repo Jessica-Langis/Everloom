@@ -1,0 +1,373 @@
+{
+ "id": "tournament",
+ "label": "Tournament Grounds",
+ "registry": {
+  "index": 6,
+  "id": "tournament",
+  "parent": "kingdom",
+  "territory": "kingdom",
+  "art": "tournament",
+  "border": "royalFrame",
+  "anchor": [
+   617,
+   76
+  ],
+  "level": 3,
+  "landmark": "keep",
+  "scale": 2.4,
+  "climate": 2,
+  "dwell": 16,
+  "appeal": 0.5,
+  "schools": 0
+ },
+ "plate": {
+  "key": "tournament",
+  "active": {
+   "path": "art/acrylic/tournament.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 956742,
+   "sha256": "a9f4da9ff0e5dc84b2d88dc26aadc3cb9335ecd34071e91f66bb1607c0a0b2e9",
+   "alpha": null,
+   "key": "tournament",
+   "used_by": {
+    "tournament": "static"
+   },
+   "matrix_groups": [
+    "P-TOUR"
+   ]
+  },
+  "original": {
+   "path": "art/medieval/Sunlit Medieval Tournament Valley.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3548673,
+   "sha256": "d351af12287a57bb1be0d1f9cd686e2a2d4cff189d03023e1ad1f09b5b28f526",
+   "alpha": null
+  },
+  "raw_generation": {
+   "path": "art/acrylic/tournament.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3992013,
+   "sha256": "7fbf168b093720a7c283de3276d6da0690bf60c71b9fdf5e5d155360f17eeff1",
+   "alpha": null
+  },
+  "recipe": "bash art/acrylic/register.sh tournament",
+  "protection": null
+ },
+ "camera": "anchor [617,76], scale 2.4, parent kingdom",
+ "shares_plate_with": [],
+ "layers": [
+  {
+   "key": "tournament",
+   "role": "static",
+   "note": "Registered acrylic composite over Sunlit Medieval Tournament Valley.png.",
+   "path": "art/acrylic/tournament.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "a9f4da9ff0e5dc84b2d88dc26aadc3cb9335ecd34071e91f66bb1607c0a0b2e9"
+  },
+  {
+   "key": "standards",
+   "role": "animated",
+   "note": "Banner sheets.",
+   "path": "art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1774,
+     887
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.012
+   },
+   "sha256": "11fd1895fece13c2ba79ef6af2435d7d5f0b639436c2e49e5c729b65d14a8662"
+  },
+  {
+   "key": "bay",
+   "role": "animated",
+   "note": "Horse sheet, bay.",
+   "path": "art/grove/Bay Horse Animation Sprite Sheet-3.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     2172,
+     724
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.757
+   },
+   "sha256": "66c5f3abda4621065b8e3b5126fc0b279402c3bd7fed4dae3a2d4f91c7426a28"
+  },
+  {
+   "key": "chestnut",
+   "role": "animated",
+   "note": "Horse sheet, chestnut.",
+   "path": "art/grove/Chestnut Horse Pixel Walk Cycle-1.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     19,
+     2172,
+     708
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.695
+   },
+   "sha256": "bc9801e8126e340061334e1597b882ac0e247657d05dd63fd48035a9b1d62689"
+  },
+  {
+   "key": "palomino",
+   "role": "animated",
+   "note": "Horse sheet, palomino.",
+   "path": "art/grove/Palomino Horse Animation Sprite Sheet-2.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1536,
+     1024
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.0
+   },
+   "sha256": "f9e9e32b7a76a27c1b008d6c640a0b1fe41b5b016c6641be392bd573d6ce31ef"
+  },
+  {
+   "key": "people",
+   "role": "state-driven",
+   "note": "Spectators, riders (rider scale 1.4 in scale.mjs), heralds.",
+   "path": "art/people/people.webp",
+   "size": [
+    1024,
+    720
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1022,
+     716
+    ],
+    "opaque_share": 0.021,
+    "transparent_share": 0.54
+   },
+   "sha256": "00391d11a8c14278c19e92ab9a3b32b6a9564a329640bfb65cf33b5968777c54"
+  },
+  {
+   "key": "guards",
+   "role": "state-driven",
+   "note": "Guards and attendants.",
+   "path": "art/people/guards.webp",
+   "size": [
+    512,
+    359
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     488,
+     357
+    ],
+    "opaque_share": 0.165,
+    "transparent_share": 0.533
+   },
+   "sha256": "0488d210dfbeb93e3f142b41d8169fdfd4e323f18717d9a1bb87ea3181b03132"
+  },
+  {
+   "key": "civic",
+   "role": "state-driven",
+   "note": "Civic figures.",
+   "path": "art/people/civic.webp",
+   "size": [
+    512,
+    224
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     461,
+     222
+    ],
+    "opaque_share": 0.145,
+    "transparent_share": 0.69
+   },
+   "sha256": "cf8d20ffe5f32bbc4b7f4df7b353bd83abcbf3d8d0a76a1447811d198c4d8baf"
+  },
+  {
+   "key": "lights",
+   "role": "state-driven",
+   "note": "Window glow.",
+   "path": "art/medieval/lights.png",
+   "size": [
+    887,
+    444
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     6,
+     0,
+     887,
+     434
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.54
+   },
+   "sha256": "fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697"
+  },
+  {
+   "key": "historyArt",
+   "role": "state-driven",
+   "note": "Era overlays including the gate opening.",
+   "path": "art/history/history.webp",
+   "size": [
+    768,
+    1016
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     4,
+     749,
+     1013
+    ],
+    "opaque_share": 0.017,
+    "transparent_share": 0.548
+   },
+   "sha256": "c8020d0f26a912794f81f2f4be19a8ecc53e6cfc77bde2e5396b05b6c7311926"
+  },
+  {
+   "key": "royalFrame",
+   "role": "border",
+   "note": "Frame; omitted in clean export.",
+   "path": "art/medieval/Ornate Medieval Tapestry Frame-1.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "4fcffd937b827302aead79a76f1cdaac8ffd254270d9707c6604ba4ddb5cec26"
+  }
+ ],
+ "render": {
+  "canvas": [
+   1920,
+   1080
+  ],
+  "clean": "scene_day.jpg",
+  "conditions": {
+   "sky": {
+    "night": 0,
+    "amber": 0
+   },
+   "rain": 0,
+   "seconds": 43245
+  },
+  "note": "Seed-0 world, world second 43200, borders off, unframed render path (renderer render(...,unframed=true))."
+ },
+ "required_dimensions": {
+  "plate": [
+   1672,
+   941
+  ],
+  "plate_mode": "RGB",
+  "canvas": [
+   1920,
+   1080
+  ],
+  "note": "All code coordinates are in native plate pixels, 800x450 scene units (x plate/800) or 450-high panorama units. Replacement art must match the native size exactly; do not resize or crop."
+ },
+ "annotations": {
+  "landmarks": {
+   "path": "reference/10G.4A/annotated/tournament/landmarks.jpg",
+   "items": 18,
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "animation": {
+   "path": "reference/10G.4A/annotated/tournament/animation.jpg",
+   "items": 13,
+   "size": [
+    1672,
+    941
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "tournament",
+   "to": "east",
+   "seconds": 6.2
+  },
+  {
+   "from": "tournament",
+   "to": "kingdom",
+   "seconds": 4.8
+  },
+  {
+   "from": "tournament",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "tournament",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  }
+ ],
+ "humans_allowed": true,
+ "settlement_unit": "keep",
+ "classification": "Requires owner review",
+ "classification_note": "Updated in 10G.3E; 10G.3E records unresolved contrast concerns near the old bridge in the kingdom plate and excluded tent visitors and smoke from this plate. VIS-001 scale defect is independent of artwork.",
+ "links": {
+  "clean_scene": "destinations/tournament/clean/scene_day.jpg",
+  "annotated_landmarks": "annotated/tournament/landmarks.jpg",
+  "annotated_animation": "annotated/tournament/animation.jpg"
+ }
+}

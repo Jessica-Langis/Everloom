@@ -1,0 +1,217 @@
+[
+ {
+  "round": 1,
+  "theme": "Household and domestic animals",
+  "batches": 21,
+  "outputs": 18,
+  "frames": 106,
+  "status": {
+   "Ready for generation": 18,
+   "Retained": 3
+  },
+  "destinations": {
+   "homestead": 18
+  },
+  "unresolved_systems": 0
+ },
+ {
+  "round": 2,
+  "theme": "Land wildlife",
+  "batches": 22,
+  "outputs": 21,
+  "frames": 146,
+  "status": {
+   "Ready for generation": 21,
+   "Reference prepared": 1
+  },
+  "destinations": {
+   "homestead": 15,
+   "grove": 15,
+   "tapestry": 1,
+   "east": 1,
+   "overview": 1
+  },
+  "unresolved_systems": 5
+ },
+ {
+  "round": 3,
+  "theme": "Birds and aquatic life",
+  "batches": 39,
+  "outputs": 37,
+  "frames": 223,
+  "status": {
+   "Ready for generation": 37,
+   "Retained": 2
+  },
+  "destinations": {
+   "ancientSpring": 19,
+   "sunkenSanctuary": 19,
+   "kingdom": 3,
+   "overview": 9,
+   "tapestry": 9,
+   "east": 9,
+   "grove": 1,
+   "homestead": 1
+  },
+  "unresolved_systems": 8
+ },
+ {
+  "round": 4,
+  "theme": "Village, farm and children",
+  "batches": 22,
+  "outputs": 22,
+  "frames": 123,
+  "status": {
+   "Ready for generation": 22
+  },
+  "destinations": {
+   "kingdom": 16,
+   "overview": 4,
+   "tapestry": 4,
+   "east": 4,
+   "tournament": 5,
+   "homestead": 1,
+   "coast": 1
+  },
+  "unresolved_systems": 0
+ },
+ {
+  "round": 5,
+  "theme": "Crafts, merchants, court and mill",
+  "batches": 8,
+  "outputs": 8,
+  "frames": 39,
+  "status": {
+   "Ready for generation": 8
+  },
+  "destinations": {
+   "kingdom": 7,
+   "coast": 1,
+   "overview": 1,
+   "tapestry": 1,
+   "east": 1
+  },
+  "unresolved_systems": 0
+ },
+ {
+  "round": 6,
+  "theme": "Horses and livestock",
+  "batches": 18,
+  "outputs": 12,
+  "frames": 119,
+  "status": {
+   "Ready for generation": 12,
+   "Reference prepared": 6
+  },
+  "destinations": {
+   "overview": 9,
+   "tapestry": 9,
+   "east": 9,
+   "kingdom": 4
+  },
+  "unresolved_systems": 2
+ },
+ {
+  "round": 7,
+  "theme": "Guards and attendants",
+  "batches": 9,
+  "outputs": 9,
+  "frames": 36,
+  "status": {
+   "Ready for generation": 9
+  },
+  "destinations": {
+   "kingdom": 6,
+   "tournament": 4
+  },
+  "unresolved_systems": 0
+ },
+ {
+  "round": 8,
+  "theme": "Tournament and flags",
+  "batches": 12,
+  "outputs": 5,
+  "frames": 67,
+  "status": {
+   "Reference prepared": 7,
+   "Ready for generation": 5
+  },
+  "destinations": {
+   "kingdom": 1,
+   "tournament": 4
+  },
+  "unresolved_systems": 0
+ },
+ {
+  "round": 9,
+  "theme": "Transport and vessels",
+  "batches": 11,
+  "outputs": 4,
+  "frames": 18,
+  "status": {
+   "Reference prepared": 7,
+   "Ready for generation": 4
+  },
+  "destinations": {
+   "tapestry": 1,
+   "kingdom": 1,
+   "overview": 1,
+   "east": 1
+  },
+  "unresolved_systems": 7
+ },
+ {
+  "round": 10,
+  "theme": "Migration parties",
+  "batches": 4,
+  "outputs": 4,
+  "frames": 18,
+  "status": {
+   "Ready for generation": 4
+  },
+  "destinations": {
+   "homestead": 2
+  },
+  "unresolved_systems": 2
+ },
+ {
+  "round": 11,
+  "theme": "Plants, light and water",
+  "batches": 38,
+  "outputs": 23,
+  "frames": 159,
+  "status": {
+   "Ready for generation": 23,
+   "Reference prepared": 1,
+   "Retained": 14
+  },
+  "destinations": {
+   "grove": 6,
+   "kingdom": 6,
+   "ancientSpring": 5,
+   "all water views": 0
+  },
+  "unresolved_systems": 13
+ },
+ {
+  "round": 12,
+  "theme": "Works, damage, repair and remnants",
+  "batches": 122,
+  "outputs": 87,
+  "frames": 304,
+  "status": {
+   "Reference prepared": 4,
+   "Ready for generation": 87,
+   "Retained": 31
+  },
+  "destinations": {
+   "homestead": 21,
+   "coast": 0,
+   "overview": 0,
+   "tapestry": 0,
+   "east": 0,
+   "kingdom": 9
+  },
+  "unresolved_systems": 64
+ }
+]

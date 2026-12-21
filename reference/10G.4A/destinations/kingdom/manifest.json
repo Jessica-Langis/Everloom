@@ -1,0 +1,441 @@
+{
+ "id": "kingdom",
+ "label": "Forgotten Kingdom",
+ "registry": {
+  "index": 5,
+  "id": "kingdom",
+  "parent": "east",
+  "territory": "kingdom",
+  "art": "kingdom",
+  "border": "royalFrame",
+  "crop": [
+   64,
+   18,
+   672
+  ],
+  "anchor": [
+   687,
+   83
+  ],
+  "level": 2,
+  "landmark": "keep",
+  "scale": 1.4,
+  "climate": 1,
+  "dwell": 19,
+  "appeal": 0.52,
+  "schools": 0
+ },
+ "plate": {
+  "key": "kingdom",
+  "active": {
+   "path": "art/acrylic/kingdom.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 989144,
+   "sha256": "6ab51c553108422eec86dfcfb8f07888e407dfb08f0a3f68f9d05959067f9620",
+   "alpha": null,
+   "key": "kingdom",
+   "used_by": {
+    "kingdom": "static"
+   },
+   "matrix_groups": [
+    "P-KING"
+   ]
+  },
+  "original": {
+   "path": "art/medieval/Golden Valley Kingdom Panorama.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3960737,
+   "sha256": "3e994feb4a4236ed092dd994279abc393db6532cd11f78cb72ab0830941d5f13",
+   "alpha": null
+  },
+  "raw_generation": {
+   "path": "art/acrylic/kingdom.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 4215848,
+   "sha256": "437d809d2f8dec47148ef54dc51d2419f8f3d493433ad0c9907553f3fe6d01f8",
+   "alpha": null
+  },
+  "recipe": "bash art/acrylic/register.sh kingdom",
+  "protection": null
+ },
+ "camera": "anchor [687,83], scale 1.4, crop [64,18,672], parent east",
+ "shares_plate_with": [],
+ "layers": [
+  {
+   "key": "kingdom",
+   "role": "static",
+   "note": "Registered acrylic composite over Golden Valley Kingdom Panorama.png.",
+   "path": "art/acrylic/kingdom.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "6ab51c553108422eec86dfcfb8f07888e407dfb08f0a3f68f9d05959067f9620"
+  },
+  {
+   "key": "meadowRepair",
+   "role": "static-repair",
+   "note": "Meadow-repair.png (1254x1254): patch restoring meadow after the original figures were removed. Registered to the original plate.",
+   "path": "art/medieval/Meadow-repair.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "73bddc41cd035204440338a5cced19f21a851bbbb200d821a18df25deda1c3a4"
+  },
+  {
+   "key": "villageAir",
+   "role": "static-repair",
+   "note": "278x82 patch drawn at native (214,316) over the village.",
+   "path": "art/journeys/villageAir.webp",
+   "size": [
+    278,
+    82
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     6,
+     0,
+     271,
+     79
+    ],
+    "opaque_share": 0.103,
+    "transparent_share": 0.753
+   },
+   "sha256": "86ebf151579c6a3b9e90618dfce84be3abc9620b41742a1e36cee51218e6fe76"
+  },
+  {
+   "key": "waderBank",
+   "role": "static-repair",
+   "note": "88x94 patch drawn at native (1386,698), wader bank.",
+   "path": "art/journeys/waderBank.webp",
+   "size": [
+    88,
+    94
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     88,
+     94
+    ],
+    "opaque_share": 0.286,
+    "transparent_share": 0.429
+   },
+   "sha256": "e7576235f9311328b978efcc6bf317658f72b5716f5c9d7a15eff4c759920473"
+  },
+  {
+   "key": null,
+   "name": "river reflections, falls, mill wheel",
+   "role": "animated",
+   "note": "riverMask and ripples (kingdom.mjs), falls channels (water.mjs), wheel clip (valley-motion.mjs)."
+  },
+  {
+   "key": "standards",
+   "role": "animated",
+   "note": "Flag animation sheets 1774x887 -> flagStrip: red, blue, lion standards.",
+   "path": "art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1774,
+     887
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.012
+   },
+   "sha256": "11fd1895fece13c2ba79ef6af2435d7d5f0b639436c2e49e5c729b65d14a8662"
+  },
+  {
+   "key": "drapes",
+   "role": "animated",
+   "note": "Curtain-wall drape strip 887x41.",
+   "path": "art/medieval/folds.png",
+   "size": [
+    887,
+    41
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     20,
+     0,
+     879,
+     41
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.38
+   },
+   "sha256": "63f8310d9e4120967c595e0624cd3d68141b2a3398aa59ac5816200c8493304e"
+  },
+  {
+   "key": "buttercup",
+   "role": "animated",
+   "note": "Flower sheet.",
+   "path": "art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     2172,
+     724
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.466
+   },
+   "sha256": "59a16982b73123b5385ad33e6610006d05f6ffefe9564b18c36b5dbd009005f1"
+  },
+  {
+   "key": "pink",
+   "role": "animated",
+   "note": "Flower sheet.",
+   "path": "art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1774,
+     887
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.145
+   },
+   "sha256": "5cc409a46a280410234ec984107e7d01fa1b444be4be10bf6487385c688e9408"
+  },
+  {
+   "key": "lights",
+   "role": "state-driven",
+   "note": "Window glow.",
+   "path": "art/medieval/lights.png",
+   "size": [
+    887,
+    444
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     6,
+     0,
+     887,
+     434
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.54
+   },
+   "sha256": "fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697"
+  },
+  {
+   "key": "plume",
+   "role": "state-driven",
+   "note": "Smoke.",
+   "path": "art/medieval/plume.png",
+   "size": [
+    150,
+    143
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     150,
+     143
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.372
+   },
+   "sha256": "7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a"
+  },
+  {
+   "key": "historyArt",
+   "role": "state-driven",
+   "note": "Era overlays.",
+   "path": "art/history/history.webp",
+   "size": [
+    768,
+    1016
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     4,
+     749,
+     1013
+    ],
+    "opaque_share": 0.017,
+    "transparent_share": 0.548
+   },
+   "sha256": "c8020d0f26a912794f81f2f4be19a8ecc53e6cfc77bde2e5396b05b6c7311926"
+  },
+  {
+   "key": "wader",
+   "role": "animated",
+   "note": "Heron strip 1800x160.",
+   "path": "art/journeys/wader.webp",
+   "size": [
+    1800,
+    160
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     29,
+     16,
+     1773,
+     158
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.533
+   },
+   "sha256": "afd1867bb794ae9acd7e3a68ac298c457ab4477b33cad153eeb6d06b566fd872"
+  },
+  {
+   "key": "people",
+   "role": "state-driven",
+   "note": "Kingdom population (budget 12), guards, civic, works.",
+   "path": "art/people/people.webp",
+   "size": [
+    1024,
+    720
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1022,
+     716
+    ],
+    "opaque_share": 0.021,
+    "transparent_share": 0.54
+   },
+   "sha256": "00391d11a8c14278c19e92ab9a3b32b6a9564a329640bfb65cf33b5968777c54"
+  },
+  {
+   "key": "royalFrame",
+   "role": "border",
+   "note": "Frame; omitted in clean export.",
+   "path": "art/medieval/Ornate Medieval Tapestry Frame-1.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "4fcffd937b827302aead79a76f1cdaac8ffd254270d9707c6604ba4ddb5cec26"
+  }
+ ],
+ "render": {
+  "canvas": [
+   1920,
+   1080
+  ],
+  "clean": "scene_day.jpg",
+  "conditions": {
+   "sky": {
+    "night": 0,
+    "amber": 0
+   },
+   "rain": 0,
+   "seconds": 43245
+  },
+  "note": "Seed-0 world, world second 43200, borders off, unframed render path (renderer render(...,unframed=true))."
+ },
+ "required_dimensions": {
+  "plate": [
+   1672,
+   941
+  ],
+  "plate_mode": "RGB",
+  "canvas": [
+   1920,
+   1080
+  ],
+  "note": "All code coordinates are in native plate pixels, 800x450 scene units (x plate/800) or 450-high panorama units. Replacement art must match the native size exactly; do not resize or crop."
+ },
+ "annotations": {
+  "landmarks": {
+   "path": "reference/10G.4A/annotated/kingdom/landmarks.jpg",
+   "items": 22,
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "animation": {
+   "path": "reference/10G.4A/annotated/kingdom/animation.jpg",
+   "items": 8,
+   "size": [
+    1672,
+    941
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "kingdom",
+   "to": "east",
+   "seconds": 4.8
+  },
+  {
+   "from": "kingdom",
+   "to": "tournament",
+   "seconds": 4.8
+  },
+  {
+   "from": "kingdom",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "kingdom",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  }
+ ],
+ "humans_allowed": true,
+ "settlement_unit": "village (realm authority)",
+ "classification": "Approved - preserve",
+ "classification_note": "Updated kingdom plate is a named benchmark candidate (confirm identity, Q1). Preserve repairs and masks; they were registered to this plate in 10G.3E.",
+ "links": {
+  "clean_scene": "destinations/kingdom/clean/scene_day.jpg",
+  "annotated_landmarks": "annotated/kingdom/landmarks.jpg",
+  "annotated_animation": "annotated/kingdom/animation.jpg"
+ }
+}

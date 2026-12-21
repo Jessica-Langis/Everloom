@@ -1,0 +1,80 @@
+"""Run from the repository root: python3 reference/10G.4A/check.py
+Offline checks: package integrity, geometry, source-drift guards and protected-artwork status."""
+import json, subprocess, sys
+from hashlib import sha256
+from pathlib import Path
+from PIL import Image
+sys.path.insert(0, str(Path(__file__).parent))
+import spec, data
+
+OUT = Path('reference/10G.4A')
+ok = []
+def check(cond, msg):
+    assert cond, msg
+    ok.append(msg)
+
+# 1. registry is current: re-discover from the application and compare.
+fresh = subprocess.check_output(['node', str(OUT / 'discover.mjs')], text=True)
+check(json.loads(fresh) == json.loads((OUT / 'registry.json').read_text()), 'registry.json equals a fresh discovery from the application modules')
+reg = json.loads((OUT / 'registry.json').read_text())
+ids = [v['id'] for v in reg['views']]
+check(ids == list(spec.DEST) or set(ids) == set(spec.DEST), 'all %d registered views have a destination package: %s' % (len(ids), ', '.join(ids)))
+
+# 2. inventory: every file exists, hash and size match disk.
+inv = json.loads((OUT / 'inventory/assets.json').read_text())
+n = 0
+for k, rec in inv['registered_images'].items():
+    p = Path(rec['path']); n += 1
+    check(sha256(p.read_bytes()).hexdigest() == rec['sha256'], 'sha256 ' + rec['path'])
+    with Image.open(p) as im:
+        assert list(im.size) == rec['size'] and im.mode == rec['mode'], rec['path']
+for pk, m in inv['plates'].items():
+    for part in ('active', 'original', 'raw_generation'):
+        if part in m:
+            rec = m[part]
+            check(sha256(Path(rec['path']).read_bytes()).hexdigest() == rec['sha256'], 'plate %s %s hash' % (pk, part))
+
+# 3. destination packages: manifest, clean scene dimensions, annotated size equals the native plate.
+for did in ids:
+    d = OUT / 'destinations' / did
+    man = json.loads((d / 'manifest.json').read_text())
+    with Image.open(d / 'clean/scene_day.jpg') as im:
+        check(im.size == (1920, 1080), did + ' clean scene is the production canvas 1920x1080')
+    plate = man['plate']['active']['size']
+    for name in ('landmarks', 'animation'):
+        with Image.open(Path(man['annotations'][name]['path'])) as im:
+            check(list(im.size) == plate, '%s %s map is %dx%d, equal to the active plate' % (did, name, *plate))
+    check((d / 'README.md').exists(), did + ' README present')
+
+# 4. every annotation cites a source file and the literal is still there (drift guard).
+count, drift = 0, []
+for table in (spec.LM, spec.AN):
+    for key, items in table.items():
+        for it in items:
+            if not it.get('src'): continue
+            text = Path(it['src']).read_text()
+            if it['needle'] and it['needle'] not in text: drift.append((key, it['label'], it['needle'], it['src']))
+            count += 1
+print(count, 'cited annotation items checked against source')
+for d in drift: print('DRIFT', d)
+check(not drift, 'every annotation literal is still present in its cited source file')
+
+# 5. dependency matrix: closed vocabulary, every registered image covered by a group or explained.
+rows = json.loads((OUT / 'inventory/matrix.json').read_text())
+check(all(r['classification'] in data.CLS for r in rows), 'every matrix row uses one of the six classifications')
+covered = {f['key'] for r in rows for f in r['files']}
+uncovered = sorted(set(inv['registered_images']) - covered)
+EXPLAINED = {'hollow'}  # plate record: group P-HOLLOW
+OUT_OF_SCOPE = {'hare', 'sheet'}  # study fallbacks
+print('registered images not in a matrix group (sprite atlases are covered by reference/10G.3C):', uncovered)
+check(not [u for u in uncovered if u not in EXPLAINED and u not in OUT_OF_SCOPE], 'uncovered images are explained')
+
+# 6. protected artwork: no tracked file outside reference/10G.4A and root docs changed.
+base = subprocess.check_output(['git', 'merge-base', 'HEAD', 'origin/main'], text=True).strip()
+changed = subprocess.check_output(['git', 'diff', '--name-only', base, '--', '.', ':!reference/10G.4A', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md'], text=True).split()
+untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '--', '.', ':!reference/10G.4A', ':!10G4A_WHOLE_TAPESTRY_AUDIT.md'], text=True).split()
+check(not changed and not untracked, 'no file outside the audit package changed relative to main (art, engine, study, gallery, index.html, sw.js untouched)')
+approved = dict(line.split()[::-1] for line in Path('art/grove/approved.sha256').read_text().splitlines())
+check(sha256(Path('art/grove/hollow.png').read_bytes()).hexdigest() == approved['hollow.png'], 'original Grove master art/grove/hollow.png matches art/grove/approved.sha256')
+
+print(len(ok), 'checks passed')

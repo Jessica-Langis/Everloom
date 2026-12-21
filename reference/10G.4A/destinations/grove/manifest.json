@@ -1,0 +1,385 @@
+{
+ "id": "grove",
+ "label": "Ancient Grove",
+ "registry": {
+  "index": 3,
+  "id": "grove",
+  "parent": "coast",
+  "territory": "coast",
+  "art": "hollow",
+  "border": "groveFrame",
+  "level": 3,
+  "landmark": "grove",
+  "scale": 2.41,
+  "dwell": 22,
+  "appeal": 0.51,
+  "schools": 0
+ },
+ "plate": {
+  "key": "hollow",
+  "active": {
+   "path": "art/acrylic/hollow.webp",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 858468,
+   "sha256": "fc9ed182bb1923bcab15b40c47450873a829c23df08bb1e40afccefd3d02e80f",
+   "alpha": null,
+   "key": "hollow",
+   "used_by": {
+    "grove": "static"
+   },
+   "matrix_groups": [
+    "P-HOLLOW"
+   ]
+  },
+  "original": {
+   "path": "art/grove/hollow.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3556288,
+   "sha256": "00b33900652e213bd8e19db39a75834dbfb9d9c9d9f9b45440cde3e7c6021377",
+   "alpha": null
+  },
+  "raw_generation": {
+   "path": "art/acrylic/hollow.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3793345,
+   "sha256": "42502ca211fdf13cf5da0909ce7e96a8b38e2a980edcdba74991c5835b10727f",
+   "alpha": null
+  },
+  "recipe": "bash art/acrylic/register.sh hollow",
+  "protection": "art/grove/approved.sha256 (engine/build.py refuses a changed original)"
+ },
+ "camera": "fixed 1671x941 contain-fit; no parallax; parent coast",
+ "shares_plate_with": [],
+ "layers": [
+  {
+   "key": "hollow",
+   "role": "static",
+   "note": "Registered acrylic composite (original hollow.png + acrylic paint inside a feathered mask).",
+   "path": "art/acrylic/hollow.webp",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "fc9ed182bb1923bcab15b40c47450873a829c23df08bb1e40afccefd3d02e80f"
+  },
+  {
+   "key": "botany",
+   "role": "animated",
+   "note": "Four rotating specimens (fern, twig, seedling, brackets) cut from a 1254x1254 atlas, drawn over the plate at fixed attachments.",
+   "path": "art/grass/botany.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     23,
+     17,
+     1253,
+     1254
+    ],
+    "opaque_share": 0.001,
+    "transparent_share": 0.785
+   },
+   "sha256": "0afda52cc2af3bd045faba197071fbd3699c7e42759c58ccd2821d1221cc6156"
+  },
+  {
+   "key": null,
+   "name": "woodlandWater, understory, shedding leaves",
+   "role": "animated",
+   "note": "Stream runs, pool glints and two leaf silhouettes painted over plate; repaired inside leaf silhouettes (woodwater.mjs)."
+  },
+  {
+   "key": "visitors",
+   "role": "animated",
+   "note": "Squirrel, tit and red fox visitors, clipped to slots.",
+   "path": "art/animals/visitors.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1662,
+     941
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.573
+   },
+   "sha256": "897a0014f9f8a71b5e8f2d065bcd9431ca532bd64364de9d8ee3aae5e6e9f9d1"
+  },
+  {
+   "key": "turn",
+   "role": "animated",
+   "note": "Squirrel turn pose.",
+   "path": "art/grove/turn.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     23,
+     1240,
+     1254
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.643
+   },
+   "sha256": "26b5a5a6439be25a45637d2d124c9a7357a821b2ff268edadfa43ceee704d9c9"
+  },
+  {
+   "key": "pool",
+   "role": "animated",
+   "note": "Doe, butterfly, frog, dragonfly poses referenced to hollow.png.",
+   "path": "art/grove/pool.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     9,
+     1254,
+     1254
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.691
+   },
+   "sha256": "7afed3ed34e5be646a2b8daf9b554a437e90816858d306edfa405d5da16d3c23"
+  },
+  {
+   "key": "frog",
+   "role": "animated",
+   "note": "Bullfrog strip.",
+   "path": "art/animals/frog.png",
+   "size": [
+    1760,
+    120
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     12,
+     10,
+     1718,
+     100
+    ],
+    "opaque_share": 0.144,
+    "transparent_share": 0.844
+   },
+   "sha256": "ee60f254f0d15f52d20ac28e870bf910ca9a4c429ce4d2de0267c9b57b2d5027"
+  },
+  {
+   "key": "dragonfly",
+   "role": "animated",
+   "note": "Dragonfly.",
+   "path": "art/animals/dragonfly.png",
+   "size": [
+    120,
+    144
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     5,
+     32,
+     110,
+     138
+    ],
+    "opaque_share": 0.044,
+    "transparent_share": 0.826
+   },
+   "sha256": "471db936d39795d51cc7d2d8b675fb88911cbf6b2d076aede98a00733f6ab819"
+  },
+  {
+   "key": "owl",
+   "role": "animated",
+   "note": "Great horned owl strip, dusk only.",
+   "path": "art/animals/owl.png",
+   "size": [
+    2800,
+    128
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     11,
+     2,
+     2733,
+     124
+    ],
+    "opaque_share": 0.163,
+    "transparent_share": 0.818
+   },
+   "sha256": "0b1844de0392d5b2713d9e1e0ed0211f49066e72b26e638bca07bef573d7b76c"
+  },
+  {
+   "key": "acorn",
+   "role": "animated",
+   "note": "Acorn prop.",
+   "path": "art/grass/acorn.png",
+   "size": [
+    56,
+    50
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     9,
+     2,
+     47,
+     44
+    ],
+    "opaque_share": 0.41,
+    "transparent_share": 0.549
+   },
+   "sha256": "3f7e8c05c9e72b8bd44422ae7f8504f09508c2aefd3ff5707732a5c4e767271e"
+  },
+  {
+   "key": "chickadee",
+   "role": "animated",
+   "note": "Chickadee at the hollow nest route.",
+   "path": "art/bird/chickadee.png",
+   "size": [
+    1872,
+    110
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     14,
+     6,
+     1861,
+     109
+    ],
+    "opaque_share": 0.222,
+    "transparent_share": 0.762
+   },
+   "sha256": "3e4c39d0fbc8beeec83296129ac70b71aae6c9708f49bf8f5c52fa8395573d24"
+  },
+  {
+   "key": null,
+   "name": "canopy crowns (living[3])",
+   "role": "animated",
+   "note": "Moving leaf crowns sampled from the plate at 21 survey sites."
+  },
+  {
+   "key": "groveFrame",
+   "role": "border",
+   "note": "Embroidered frame; omitted in clean export.",
+   "path": "art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "35507b0c19503933e62f720ad9b9c4d9916a8938210c0f1c56a97fdb2b8a45f6"
+  }
+ ],
+ "render": {
+  "canvas": [
+   1920,
+   1080
+  ],
+  "clean": "scene_day.jpg",
+  "conditions": {
+   "sky": {
+    "night": 0,
+    "amber": 0
+   },
+   "rain": 0,
+   "seconds": 43245
+  },
+  "note": "Seed-0 world, world second 43200, borders off, unframed render path (renderer render(...,unframed=true))."
+ },
+ "required_dimensions": {
+  "plate": [
+   1671,
+   941
+  ],
+  "plate_mode": "RGB",
+  "canvas": [
+   1920,
+   1080
+  ],
+  "note": "All code coordinates are in native plate pixels, 800x450 scene units (x plate/800) or 450-high panorama units. Replacement art must match the native size exactly; do not resize or crop."
+ },
+ "annotations": {
+  "landmarks": {
+   "path": "reference/10G.4A/annotated/hollow/landmarks.jpg",
+   "items": 8,
+   "size": [
+    1671,
+    941
+   ]
+  },
+  "animation": {
+   "path": "reference/10G.4A/annotated/hollow/animation.jpg",
+   "items": 31,
+   "size": [
+    1671,
+    941
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "grove",
+   "to": "tapestry",
+   "seconds": 10
+  },
+  {
+   "from": "grove",
+   "to": "coast",
+   "seconds": 10
+  },
+  {
+   "from": "grove",
+   "to": "overview",
+   "seconds": 10
+  },
+  {
+   "from": "grove",
+   "to": "ancientSpring",
+   "seconds": 8
+  },
+  {
+   "from": "grove",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  }
+ ],
+ "humans_allowed": false,
+ "settlement_unit": null,
+ "classification": "Repaint required",
+ "classification_note": "Owner states the Grove needs stronger visible acrylic artistry. Original master is hash-locked; the registered plate is a masked composite, so a full repaint replaces the composite while the original stays as rollback.",
+ "links": {
+  "clean_scene": "destinations/grove/clean/scene_day.jpg",
+  "annotated_landmarks": "annotated/hollow/landmarks.jpg",
+  "annotated_animation": "annotated/hollow/animation.jpg"
+ }
+}

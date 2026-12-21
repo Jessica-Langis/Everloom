@@ -1,0 +1,425 @@
+{
+ "id": "east",
+ "label": "Eastern Tapestry (east window)",
+ "registry": {
+  "index": 4,
+  "id": "east",
+  "territory": "kingdom",
+  "art": "panorama",
+  "border": "hem",
+  "offset": 550,
+  "anchor": [
+   502,
+   110
+  ],
+  "level": 1,
+  "landmark": "keep",
+  "scale": 1,
+  "climate": 0,
+  "dwell": 21,
+  "appeal": 0.51,
+  "schools": 0
+ },
+ "plate": {
+  "key": "panorama",
+  "active": {
+   "path": "art/acrylic/panorama.webp",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGB",
+   "bytes": 964616,
+   "sha256": "7693dab525af1668b412e1b44a2599a511437542cedc7e0ae3793648185499d9",
+   "alpha": null,
+   "key": "panorama",
+   "used_by": {
+    "tapestry": "static",
+    "east": "static",
+    "overview": "static"
+   },
+   "matrix_groups": [
+    "P-PAN"
+   ]
+  },
+  "original": {
+   "path": "art/Painterly Coastal Castle Valley.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGB",
+   "bytes": 3863527,
+   "sha256": "06e8928d34bf405fe300cd0b8e6b8de601c68c0b3327b86cd4bfb238620029fd",
+   "alpha": null
+  },
+  "raw_generation": {
+   "path": "art/acrylic/panorama.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGB",
+   "bytes": 4126811,
+   "sha256": "e982909fdf4ec8bc83d54b6c4879276aaba88d6f6c3e62ff21dc4dd9c3c3c611",
+   "alpha": null
+  },
+  "recipe": "bash art/acrylic/register.sh panorama",
+  "protection": "art/acrylic/register.sh mask polygons"
+ },
+ "camera": "panorama offset 550, span 800, anchor [502,110]",
+ "shares_plate_with": [
+  "tapestry",
+  "overview"
+ ],
+ "layers": [
+  {
+   "key": "panorama",
+   "role": "static",
+   "note": "Master plate. Drawn once per frame region; every other panorama layer is registered to it.",
+   "path": "art/acrylic/panorama.webp",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "7693dab525af1668b412e1b44a2599a511437542cedc7e0ae3793648185499d9"
+  },
+  {
+   "key": null,
+   "name": "panoramaWater",
+   "role": "animated",
+   "note": "Sea, estuary, stream, lake and falls. Derived at load from plate pigment inside hand outlines; no separate art (engine/panorama-water.mjs)."
+  },
+  {
+   "key": null,
+   "name": "ships and woven boats",
+   "role": "animated",
+   "note": "Vessels cut from the plate (sea-motion.mjs, tapestry.mjs wovenBoat) and re-drawn moving over the original moorings."
+  },
+  {
+   "key": "westernSky",
+   "role": "animated",
+   "note": "Cloud banks drift as three tiles sampled from the plate sky (kingdom.mjs driftBanks); westernSky supplies margins and reflections.",
+   "path": "art/journeys/westernSky.webp",
+   "size": [
+    2171,
+    482
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "7cbae8cd58eb274d57483516911f69a2849091a535fc3ca8f592452f1d38b97e"
+  },
+  {
+   "key": null,
+   "name": "valley leaves, cloth, mill wheels",
+   "role": "animated",
+   "note": "Small masks sampled from the plate and rotated (valley-motion.mjs)."
+  },
+  {
+   "key": "hsPanorama",
+   "role": "state-driven",
+   "note": "Registered Homestead cottage cut-out 158x109 drawn at native (614,450) of the 2172x724 plate (art/homestead/layers.mjs box [614,450,772,559]).",
+   "path": "art/homestead/panorama.webp",
+   "size": [
+    158,
+    109
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     158,
+     109
+    ],
+    "opaque_share": 0.521,
+    "transparent_share": 0.222
+   },
+   "sha256": "71ca348b3360d54b1ad9848efdda6dfc8a5f8ac20a0a8d5abc6c6b72418dc84f"
+  },
+  {
+   "key": "hsWearPanorama",
+   "role": "state-driven",
+   "note": "Structural wear cells keyed to fold.cottage component condition.",
+   "path": "art/homestead/wear-panorama.webp",
+   "size": [
+    2048,
+    70
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1539,
+     66
+    ],
+    "opaque_share": 0.031,
+    "transparent_share": 0.914
+   },
+   "sha256": "2d642f9ae58be2bd2da9caba414510e8c975419db8bfbb476d3bb4a8f26159f5"
+  },
+  {
+   "key": "historyArt",
+   "role": "state-driven",
+   "note": "Era overlays (history.webp cells) for panorama sites.",
+   "path": "art/history/history.webp",
+   "size": [
+    768,
+    1016
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     4,
+     749,
+     1013
+    ],
+    "opaque_share": 0.017,
+    "transparent_share": 0.548
+   },
+   "sha256": "c8020d0f26a912794f81f2f4be19a8ecc53e6cfc77bde2e5396b05b6c7311926"
+  },
+  {
+   "key": "plume",
+   "role": "state-driven",
+   "note": "Chimney smoke sprite, hearth-gated.",
+   "path": "art/medieval/plume.png",
+   "size": [
+    150,
+    143
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     150,
+     143
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.372
+   },
+   "sha256": "7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a"
+  },
+  {
+   "key": "lights",
+   "role": "state-driven",
+   "note": "Window glow sprite, night and occupancy gated.",
+   "path": "art/medieval/lights.png",
+   "size": [
+    887,
+    444
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     6,
+     0,
+     887,
+     434
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.54
+   },
+   "sha256": "fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697"
+  },
+  {
+   "key": "buttercup",
+   "role": "animated",
+   "note": "Meadow flower sprite sheet.",
+   "path": "art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
+   "size": [
+    2172,
+    724
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     2172,
+     724
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.466
+   },
+   "sha256": "59a16982b73123b5385ad33e6610006d05f6ffefe9564b18c36b5dbd009005f1"
+  },
+  {
+   "key": "pink",
+   "role": "animated",
+   "note": "Meadow flower sprite sheet.",
+   "path": "art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
+   "size": [
+    1774,
+    887
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1774,
+     887
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.145
+   },
+   "sha256": "5cc409a46a280410234ec984107e7d01fa1b444be4be10bf6487385c688e9408"
+  },
+  {
+   "key": null,
+   "name": "grass painters",
+   "role": "procedural",
+   "note": "paintGrass blades grown from roots; no art file."
+  },
+  {
+   "key": "people",
+   "role": "state-driven",
+   "note": "Population atlases: people, guards, migrants, civic, works, household (see shared sprites).",
+   "path": "art/people/people.webp",
+   "size": [
+    1024,
+    720
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1022,
+     716
+    ],
+    "opaque_share": 0.021,
+    "transparent_share": 0.54
+   },
+   "sha256": "00391d11a8c14278c19e92ab9a3b32b6a9564a329640bfb65cf33b5968777c54"
+  },
+  {
+   "key": "fieldAnimals",
+   "role": "animated",
+   "note": "Wildlife: field, doe, flight, visiting, wader, horses.",
+   "path": "art/field/field.webp",
+   "size": [
+    1440,
+    1120
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     4,
+     38,
+     1413,
+     1116
+    ],
+    "opaque_share": 0.116,
+    "transparent_share": 0.816
+   },
+   "sha256": "2510c5edcfde83a7877b04fb17577fdb88ac3844c12ff74c2a04a2dab6678742"
+  },
+  {
+   "key": "coast",
+   "role": "border",
+   "note": "Woven cloth master used for the hem border; unframed export omits it.",
+   "path": "study/art/coast.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "a92460c0a15ba60a0e88ebc5d79e2668740adb8b6a0ab110580aee8a933ff45a"
+  }
+ ],
+ "render": {
+  "canvas": [
+   1920,
+   1080
+  ],
+  "clean": "scene_day.jpg",
+  "conditions": {
+   "sky": {
+    "night": 0,
+    "amber": 0
+   },
+   "rain": 0,
+   "seconds": 43245
+  },
+  "note": "Seed-0 world, world second 43200, borders off, unframed render path (renderer render(...,unframed=true))."
+ },
+ "required_dimensions": {
+  "plate": [
+   2172,
+   724
+  ],
+  "plate_mode": "RGB",
+  "canvas": [
+   1920,
+   1080
+  ],
+  "note": "All code coordinates are in native plate pixels, 800x450 scene units (x plate/800) or 450-high panorama units. Replacement art must match the native size exactly; do not resize or crop."
+ },
+ "annotations": {
+  "landmarks": {
+   "path": "reference/10G.4A/annotated/panorama/landmarks.jpg",
+   "items": 23,
+   "size": [
+    2172,
+    724
+   ]
+  },
+  "animation": {
+   "path": "reference/10G.4A/annotated/panorama/animation.jpg",
+   "items": 19,
+   "size": [
+    2172,
+    724
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "east",
+   "to": "tapestry",
+   "seconds": 12
+  },
+  {
+   "from": "east",
+   "to": "kingdom",
+   "seconds": 4.8
+  },
+  {
+   "from": "east",
+   "to": "tournament",
+   "seconds": 6.2
+  },
+  {
+   "from": "east",
+   "to": "overview",
+   "seconds": 16
+  },
+  {
+   "from": "east",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "east",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  }
+ ],
+ "humans_allowed": true,
+ "settlement_unit": "village (shared realm era)",
+ "classification": "Approved - preserve",
+ "classification_note": "Same plate as tapestry.",
+ "links": {
+  "clean_scene": "destinations/east/clean/scene_day.jpg",
+  "annotated_landmarks": "annotated/panorama/landmarks.jpg",
+  "annotated_animation": "annotated/panorama/animation.jpg"
+ }
+}

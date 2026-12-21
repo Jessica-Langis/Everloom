@@ -1,0 +1,395 @@
+{
+ "id": "coast",
+ "label": "Coast (Layer 2 Homestead / Fold Shore)",
+ "registry": {
+  "index": 1,
+  "id": "coast",
+  "parent": "tapestry",
+  "territory": "coast",
+  "art": "fold",
+  "border": "garland",
+  "anchor": [
+   575,
+   237
+  ],
+  "zoom": 1.88,
+  "level": 2,
+  "landmark": "fold",
+  "scale": 1.28,
+  "dwell": 16,
+  "appeal": 0.53,
+  "schools": 0
+ },
+ "plate": {
+  "key": "fold",
+  "active": {
+   "path": "gallery/fold.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3867097,
+   "sha256": "60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160",
+   "alpha": null,
+   "key": "fold",
+   "used_by": {
+    "coast": "static"
+   },
+   "matrix_groups": [
+    "P-FOLD"
+   ]
+  },
+  "original": {
+   "path": "gallery/fold.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3867097,
+   "sha256": "60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160",
+   "alpha": null,
+   "key": "fold",
+   "used_by": {
+    "coast": "static"
+   },
+   "matrix_groups": [
+    "P-FOLD"
+   ]
+  },
+  "raw_generation": null,
+  "recipe": "none: base plate unchanged; cottage overlays registered by art/homestead/plates.py",
+  "protection": null
+ },
+ "camera": "anchor [575,237], zoom 1.88, scale 1.28, parent tapestry",
+ "shares_plate_with": [],
+ "layers": [
+  {
+   "key": "fold",
+   "role": "static",
+   "note": "gallery/fold.png: base plate, summer state. Never repainted; also the fallback for every season.",
+   "path": "gallery/fold.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "60a9167c154270a43fab1cd9cbeafbdef41de8ee66fbd3c38526573c876d9160"
+  },
+  {
+   "key": "spring",
+   "role": "seasonal",
+   "note": "Full-plate spring variant, blended only inside the woodland mask (woodland.mjs).",
+   "path": "engine/spring.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "37dc19e927f40fbb9cdbb6a2ee304c2afa5e288854acf8b76661b103a49240c8"
+  },
+  {
+   "key": "autumn",
+   "role": "seasonal",
+   "note": "Full-plate autumn variant, same mask.",
+   "path": "engine/autumn.webp",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "4c57c7ecd84397069c67961ff19924ba359ca2d822272786cf1808120674e882"
+  },
+  {
+   "key": "winter",
+   "role": "seasonal",
+   "note": "Full-plate winter variant, same mask.",
+   "path": "engine/winter.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "2794a42d6c3c0b51f3300ec7c9baabccc5914393852b804ac0f6583b4f545769"
+  },
+  {
+   "key": "hsCoast",
+   "role": "state-driven",
+   "note": "Cottage cut-out 682x364 registered on the fold plate. Layer 2 Homestead benchmark art (owner-preferred).",
+   "path": "art/homestead/coast.webp",
+   "size": [
+    682,
+    364
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     682,
+     364
+    ],
+    "opaque_share": 0.458,
+    "transparent_share": 0.41
+   },
+   "sha256": "c576f0a438d055368156f462a4879a66084be540ac12ff79963fe8d90958ba54"
+  },
+  {
+   "key": "hsWearCoast",
+   "role": "state-driven",
+   "note": "Cottage wear cells.",
+   "path": "art/homestead/wear-coast.webp",
+   "size": [
+    2048,
+    533
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     2,
+     1911,
+     423
+    ],
+    "opaque_share": 0.042,
+    "transparent_share": 0.866
+   },
+   "sha256": "0fd5c2f1cf0fd62617740b78a700bcd28905e4459932a6f86e03e1651a6cff15"
+  },
+  {
+   "key": "historyArt",
+   "role": "state-driven",
+   "note": "Era overlays at coast sites.",
+   "path": "art/history/history.webp",
+   "size": [
+    768,
+    1016
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     4,
+     749,
+     1013
+    ],
+    "opaque_share": 0.017,
+    "transparent_share": 0.548
+   },
+   "sha256": "c8020d0f26a912794f81f2f4be19a8ecc53e6cfc77bde2e5396b05b6c7311926"
+  },
+  {
+   "key": null,
+   "name": "coastMotion water, mill wheel, birds, boats",
+   "role": "animated",
+   "note": "Masks sampled from plate (coast-motion.mjs); wheel clip M430 390 H485 V460 L430 450Z in native px."
+  },
+  {
+   "key": "water",
+   "role": "animated",
+   "note": "Water atlas 1536x448 cells for coast water patches.",
+   "path": "art/water/water.png",
+   "size": [
+    1536,
+    448
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1536,
+     448
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.369
+   },
+   "sha256": "a24f3c4c5fbdd13acdd1f04b1f1545a60272aa936d9fa13052894aebc38a6993"
+  },
+  {
+   "key": "westernSky",
+   "role": "animated",
+   "note": "driftingClouds.",
+   "path": "art/journeys/westernSky.webp",
+   "size": [
+    2171,
+    482
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "7cbae8cd58eb274d57483516911f69a2849091a535fc3ca8f592452f1d38b97e"
+  },
+  {
+   "key": null,
+   "name": "canopy crowns (living[1])",
+   "role": "animated",
+   "note": "crownAtlas samples the plate at survey sites; sites must stay on foliage."
+  },
+  {
+   "key": "botany",
+   "role": "animated",
+   "note": "Plant atlas for canopy and ground.",
+   "path": "art/grass/botany.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     23,
+     17,
+     1253,
+     1254
+    ],
+    "opaque_share": 0.001,
+    "transparent_share": 0.785
+   },
+   "sha256": "0afda52cc2af3bd045faba197071fbd3699c7e42759c58ccd2821d1221cc6156"
+  },
+  {
+   "key": "plume",
+   "role": "state-driven",
+   "note": "Chimney and mill smoke.",
+   "path": "art/medieval/plume.png",
+   "size": [
+    150,
+    143
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     150,
+     143
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.372
+   },
+   "sha256": "7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a"
+  },
+  {
+   "key": "people",
+   "role": "state-driven",
+   "note": "Coast population (budget 2).",
+   "path": "art/people/people.webp",
+   "size": [
+    1024,
+    720
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     2,
+     1022,
+     716
+    ],
+    "opaque_share": 0.021,
+    "transparent_share": 0.54
+   },
+   "sha256": "00391d11a8c14278c19e92ab9a3b32b6a9564a329640bfb65cf33b5968777c54"
+  },
+  {
+   "key": "garland",
+   "role": "border",
+   "note": "Botanical garland frame; omitted in clean export.",
+   "path": "art/grove/Embroidered Botanical Garland Frame-2.png",
+   "size": [
+    1671,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "b9d3a747f0fb7042523afbaf006b7b23eec8b0248f56035d6994541cc836126f"
+  }
+ ],
+ "render": {
+  "canvas": [
+   1920,
+   1080
+  ],
+  "clean": "scene_day.jpg",
+  "conditions": {
+   "sky": {
+    "night": 0,
+    "amber": 0
+   },
+   "rain": 0,
+   "seconds": 43245
+  },
+  "note": "Seed-0 world, world second 43200, borders off, unframed render path (renderer render(...,unframed=true))."
+ },
+ "required_dimensions": {
+  "plate": [
+   1672,
+   941
+  ],
+  "plate_mode": "RGB",
+  "canvas": [
+   1920,
+   1080
+  ],
+  "note": "All code coordinates are in native plate pixels, 800x450 scene units (x plate/800) or 450-high panorama units. Replacement art must match the native size exactly; do not resize or crop."
+ },
+ "annotations": {
+  "landmarks": {
+   "path": "reference/10G.4A/annotated/fold/landmarks.jpg",
+   "items": 6,
+   "size": [
+    1672,
+    941
+   ]
+  },
+  "animation": {
+   "path": "reference/10G.4A/annotated/fold/animation.jpg",
+   "items": 28,
+   "size": [
+    1672,
+    941
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "coast",
+   "to": "tapestry",
+   "seconds": 4.8
+  },
+  {
+   "from": "coast",
+   "to": "homestead",
+   "seconds": 4.8
+  },
+  {
+   "from": "coast",
+   "to": "grove",
+   "seconds": 10
+  },
+  {
+   "from": "coast",
+   "to": "ancientSpring",
+   "seconds": 6.4
+  },
+  {
+   "from": "coast",
+   "to": "sunkenSanctuary",
+   "seconds": 7.4
+  }
+ ],
+ "humans_allowed": true,
+ "settlement_unit": "shore (Fold Shore)",
+ "classification": "Requires owner review",
+ "classification_note": "Layer 2 Homestead cottage art is a named benchmark (preserve hsCoast, hsWearCoast). The surrounding fold plate and its three seasonal plates have not been acrylic-updated; whether the plate must match the benchmark is an owner decision.",
+ "links": {
+  "clean_scene": "destinations/coast/clean/scene_day.jpg",
+  "annotated_landmarks": "annotated/fold/landmarks.jpg",
+  "annotated_animation": "annotated/fold/animation.jpg"
+ }
+}

@@ -1,0 +1,1135 @@
+{
+ "id": "ancientSpring",
+ "label": "Ancient Spring",
+ "registry": {
+  "index": 8,
+  "id": "ancientSpring",
+  "label": "Ancient Spring",
+  "art": "ancientSpring",
+  "parent": "grove",
+  "territory": "coast",
+  "level": 4,
+  "climate": 3,
+  "scale": 4.6,
+  "anchor": [
+   400,
+   192.52
+  ],
+  "border": "springTrim",
+  "water": {
+   "entry": [
+    580,
+    306
+   ],
+   "surface": 197,
+   "schools": [
+    {
+     "sheet": "dace",
+     "frames": [
+      [
+       0,
+       0,
+       112,
+       56,
+       56,
+       28,
+       85
+      ],
+      [
+       112,
+       0,
+       112,
+       56,
+       168,
+       28,
+       85
+      ],
+      [
+       224,
+       0,
+       112,
+       56,
+       280,
+       28,
+       85
+      ],
+      [
+       336,
+       0,
+       112,
+       56,
+       392,
+       28,
+       85
+      ],
+      [
+       448,
+       0,
+       112,
+       56,
+       504,
+       28,
+       85
+      ],
+      [
+       560,
+       0,
+       112,
+       56,
+       616,
+       28,
+       85
+      ],
+      [
+       672,
+       0,
+       112,
+       56,
+       728,
+       28,
+       85
+      ],
+      [
+       784,
+       0,
+       112,
+       56,
+       840,
+       28,
+       85
+      ],
+      [
+       896,
+       0,
+       112,
+       56,
+       952,
+       28,
+       85
+      ],
+      [
+       1008,
+       0,
+       112,
+       56,
+       1064,
+       28,
+       85
+      ],
+      [
+       1120,
+       0,
+       112,
+       56,
+       1176,
+       28,
+       85
+      ],
+      [
+       1232,
+       0,
+       112,
+       56,
+       1288,
+       28,
+       85
+      ]
+     ],
+     "life": {
+      "interval": 75
+     },
+     "size": 19,
+     "lane": [
+      192,
+      269,
+      507,
+      302
+     ],
+     "openWater": "M277 245L247 271L263 287L259 308L405 314L449 272L466 236Z"
+    },
+    {
+     "sheet": "visiting",
+     "frames": [
+      [
+       8,
+       23,
+       48,
+       17,
+       32,
+       31.5,
+       143
+      ],
+      [
+       72,
+       23,
+       48,
+       17,
+       96,
+       31.5,
+       143
+      ],
+      [
+       136,
+       23,
+       48,
+       17,
+       160,
+       31.5,
+       143
+      ],
+      [
+       200,
+       23,
+       48,
+       17,
+       224,
+       31.5,
+       143
+      ],
+      [
+       264,
+       23,
+       48,
+       17,
+       288,
+       31.5,
+       143
+      ],
+      [
+       328,
+       23,
+       48,
+       17,
+       352,
+       31.5,
+       143
+      ],
+      [
+       392,
+       23,
+       48,
+       17,
+       416,
+       31.5,
+       143
+      ]
+     ],
+     "upstream": true,
+     "life": {
+      "interval": 120
+     },
+     "size": 43,
+     "lane": [
+      175,
+      268,
+      520,
+      301
+     ],
+     "openWater": "M283 236L249 271L267 293L264 312L415 312L441 280L474 231Z"
+    },
+    {
+     "life": {
+      "interval": 128
+     },
+     "alternates": [
+      {
+       "sheet": "visiting",
+       "frames": [
+        [
+         17,
+         90,
+         30,
+         11,
+         32,
+         95.5,
+         164
+        ],
+        [
+         81,
+         90,
+         30,
+         11,
+         96,
+         95.5,
+         164
+        ],
+        [
+         145,
+         90,
+         30,
+         11,
+         160,
+         95.5,
+         164
+        ],
+        [
+         209,
+         90,
+         30,
+         11,
+         224,
+         95.5,
+         164
+        ]
+       ],
+       "size": 7,
+       "lane": [
+        137,
+        211,
+        312,
+        243
+       ],
+       "openWater": "M173 208L267 209L227 249L155 243Z"
+      },
+      {
+       "sheet": "visiting",
+       "frames": [
+        [
+         11,
+         152,
+         42,
+         16,
+         32,
+         160,
+         190
+        ],
+        [
+         75,
+         152,
+         42,
+         16,
+         96,
+         160,
+         190
+        ],
+        [
+         139,
+         152,
+         42,
+         16,
+         160,
+         160,
+         190
+        ],
+        [
+         203,
+         152,
+         42,
+         16,
+         224,
+         160,
+         190
+        ],
+        [
+         267,
+         152,
+         42,
+         16,
+         288,
+         160,
+         190
+        ],
+        [
+         331,
+         152,
+         42,
+         16,
+         352,
+         160,
+         190
+        ]
+       ],
+       "size": 16,
+       "lane": [
+        314,
+        316,
+        495,
+        363
+       ],
+       "limit": 1,
+       "openWater": "M367 292H457V373L373 369Z"
+      },
+      {
+       "sheet": "visiting",
+       "frames": [
+        [
+         9,
+         233,
+         45,
+         21,
+         31.5,
+         243.5,
+         263
+        ],
+        [
+         73,
+         233,
+         45,
+         21,
+         95.5,
+         243.5,
+         263
+        ],
+        [
+         137,
+         233,
+         45,
+         21,
+         159.5,
+         243.5,
+         263
+        ],
+        [
+         201,
+         233,
+         45,
+         21,
+         223.5,
+         243.5,
+         263
+        ],
+        [
+         265,
+         233,
+         45,
+         21,
+         287.5,
+         243.5,
+         263
+        ],
+        [
+         329,
+         233,
+         45,
+         21,
+         351.5,
+         243.5,
+         263
+        ]
+       ],
+       "size": 13,
+       "lane": [
+        329,
+        359,
+        482,
+        368
+       ],
+       "limit": 1,
+       "bed": [
+        376,
+        365,
+        365,
+        355
+       ],
+       "openWater": "M365 325H452V387H365Z"
+      },
+      {
+       "sheet": "visiting",
+       "frames": [
+        [
+         15,
+         299,
+         33,
+         19,
+         31.5,
+         308.5,
+         880
+        ],
+        [
+         79,
+         299,
+         33,
+         19,
+         95.5,
+         308.5,
+         880
+        ],
+        [
+         143,
+         299,
+         33,
+         19,
+         159.5,
+         308.5,
+         880
+        ],
+        [
+         207,
+         299,
+         33,
+         19,
+         223.5,
+         308.5,
+         880
+        ],
+        [
+         271,
+         299,
+         33,
+         19,
+         287.5,
+         308.5,
+         880
+        ],
+        [
+         335,
+         299,
+         33,
+         19,
+         351.5,
+         308.5,
+         880
+        ]
+       ],
+       "size": 7,
+       "lane": [
+        377,
+        398,
+        437,
+        399
+       ],
+       "limit": 1,
+       "bed": [
+        403,
+        397,
+        398,
+        400
+       ],
+       "openWater": "M393 376H426V408H393Z"
+      }
+     ]
+    }
+   ],
+   "waterMarks": [
+    [
+     5,
+     397,
+     131,
+     16,
+     22
+    ],
+    [
+     5,
+     421,
+     131,
+     25,
+     22
+    ],
+    [
+     5,
+     447,
+     132,
+     13,
+     20
+    ],
+    [
+     5,
+     479,
+     111,
+     23,
+     15
+    ],
+    [
+     5,
+     477,
+     131,
+     35,
+     24
+    ],
+    [
+     6,
+     432,
+     144,
+     66,
+     5
+    ],
+    [
+     4,
+     368,
+     154,
+     94,
+     8
+    ],
+    [
+     3,
+     481,
+     160,
+     116,
+     7
+    ],
+    [
+     4,
+     295,
+     178,
+     97,
+     7
+    ],
+    [
+     3,
+     390,
+     183,
+     115,
+     8
+    ],
+    [
+     4,
+     530,
+     184,
+     128,
+     7
+    ],
+    [
+     3,
+     626,
+     174,
+     70,
+     6
+    ],
+    [
+     4,
+     141,
+     184,
+     48,
+     5
+    ],
+    [
+     3,
+     214,
+     194,
+     188,
+     4
+    ],
+    [
+     4,
+     416,
+     194,
+     170,
+     4
+    ],
+    [
+     3,
+     614,
+     193,
+     196,
+     4
+    ]
+   ],
+   "pads": [
+    [
+     "springLilies",
+     44,
+     163,
+     87,
+     21
+    ],
+    [
+     "springPads",
+     226,
+     153,
+     106,
+     23
+    ],
+    [
+     "springLily",
+     685,
+     166,
+     82,
+     21
+    ]
+   ],
+   "plants": [
+    [
+     "springReeds",
+     354,
+     381,
+     79,
+     84,
+     8
+    ],
+    [
+     "springRushes",
+     664,
+     397,
+     83,
+     97,
+     6
+    ]
+   ],
+   "shore": [
+    [
+     "deer",
+     182,
+     -32,
+     0.33,
+     "M500 65H549V96H500Z"
+    ],
+    [
+     "frog",
+     -84,
+     -71,
+     0.29,
+     "M128 96H226V150L211 145L190 146L166 151L128 148Z"
+    ],
+    [
+     "dragonfly",
+     -98,
+     -103,
+     0.32,
+     "M122 38H445V151H122Z"
+    ],
+    [
+     "butterfly",
+     137,
+     -100,
+     0.27,
+     "M235 30H340V103H235Z"
+    ]
+   ],
+   "glints": [
+    [
+     "M243 332L296 319L321 344L317 361L269 355Z",
+     284,
+     340,
+     86,
+     26
+    ],
+    [
+     "M382 366L486 348L557 363L515 393L395 402Z",
+     470,
+     377,
+     166,
+     43
+    ],
+    [
+     "M561 289Q607 305 656 290L623 315L564 311Z",
+     606,
+     302,
+     91,
+     19
+    ]
+   ]
+  },
+  "dwell": 33,
+  "appeal": 0.39,
+  "schools": 3
+ },
+ "plate": {
+  "key": "ancientSpring",
+  "active": {
+   "path": "art/acrylic/ancientSpring.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "bytes": 970044,
+   "sha256": "97ad1be5fb121326bdb2a8dcec67ae2a9fccaacf49bd5131c95241bb7080045c",
+   "alpha": null,
+   "key": "ancientSpring",
+   "used_by": {
+    "ancientSpring": "static"
+   },
+   "matrix_groups": [
+    "P-SPRING"
+   ]
+  },
+  "original": {
+   "path": "art/depths/ancientSpring.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "bytes": 1003108,
+   "sha256": "3c5ac8d0c1a6c7c5c2a2272939298cde41e2ce2982c8c3cdd69455fc1c507427",
+   "alpha": null
+  },
+  "raw_generation": {
+   "path": "art/acrylic/ancientSpring.png",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "bytes": 3620070,
+   "sha256": "dc9707cc25cd285f34eb5c91ff59a7c98eff4e66eee0d5b9ac7c8af25fe59ac2",
+   "alpha": null
+  },
+  "recipe": "bash art/acrylic/register.sh ancientSpring",
+  "protection": null
+ },
+ "camera": "water view, anchor [400,192.5], scale 4.6, parent grove, entry [580,306]",
+ "shares_plate_with": [],
+ "layers": [
+  {
+   "key": "ancientSpring",
+   "role": "static",
+   "note": "Registered acrylic composite over art/depths/ancientSpring.webp.",
+   "path": "art/acrylic/ancientSpring.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "97ad1be5fb121326bdb2a8dcec67ae2a9fccaacf49bd5131c95241bb7080045c"
+  },
+  {
+   "key": "springTrim",
+   "role": "border",
+   "note": "Rail trim RGBA 1674x939, tone-matched in code; omitted in clean export.",
+   "path": "art/depths/springTrim.webp",
+   "size": [
+    1674,
+    939
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1674,
+     939
+    ],
+    "opaque_share": 0.127,
+    "transparent_share": 0.873
+   },
+   "sha256": "6b13c252bcc73cc938f766a5d1bcbb346bb8a123e383e4bfef0a83d71b3e0dd5"
+  },
+  {
+   "key": "pondApproach",
+   "role": "static",
+   "note": "Above-water approach plate (1672x941) used during the Grove descent (underwater.mjs surfacePassage).",
+   "path": "art/journeys/pondApproach.webp",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "alpha": null,
+   "sha256": "451b74917c3318f1eb08df4f9f35e75386d0a66da9b9e4de73c91deec296691e"
+  },
+  {
+   "key": "springLilies",
+   "role": "animated",
+   "note": "Lily cluster sprite 182x44.",
+   "path": "art/depths/springLilies.webp",
+   "size": [
+    182,
+    44
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     178,
+     44
+    ],
+    "opaque_share": 0.556,
+    "transparent_share": 0.2
+   },
+   "sha256": "888072fa7e72a48e4c7f5ea78b96956d9bb0fa5f936ccc1f1ae46f14b4f08ff9"
+  },
+  {
+   "key": "springPads",
+   "role": "animated",
+   "note": "Pad sprite 222x48.",
+   "path": "art/depths/springPads.webp",
+   "size": [
+    222,
+    48
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     222,
+     48
+    ],
+    "opaque_share": 0.337,
+    "transparent_share": 0.401
+   },
+   "sha256": "866d4e1067f6179ecd62595e7f29971fecd375ef788eec051af81878433f1fa2"
+  },
+  {
+   "key": "springLily",
+   "role": "animated",
+   "note": "Single lily 172x44.",
+   "path": "art/depths/springLily.webp",
+   "size": [
+    172,
+    44
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     2,
+     0,
+     151,
+     44
+    ],
+    "opaque_share": 0.248,
+    "transparent_share": 0.518
+   },
+   "sha256": "2aeda838287e6ad2f15b4fe20e4d2e3fe19f988499ab8b011011bb781a94bf8e"
+  },
+  {
+   "key": "springReeds",
+   "role": "animated",
+   "note": "Reed sprite 165x175.",
+   "path": "art/depths/springReeds.webp",
+   "size": [
+    165,
+    175
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     8,
+     0,
+     165,
+     175
+    ],
+    "opaque_share": 0.283,
+    "transparent_share": 0.547
+   },
+   "sha256": "f325a67b4f70476fb8fff75613c4fcfdbfebd9354c9912333fe05e44bb444170"
+  },
+  {
+   "key": "springRushes",
+   "role": "animated",
+   "note": "Rush sprite 173x202.",
+   "path": "art/depths/springRushes.webp",
+   "size": [
+    173,
+    202
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     3,
+     18,
+     173,
+     202
+    ],
+    "opaque_share": 0.219,
+    "transparent_share": 0.649
+   },
+   "sha256": "7f9558bffd96cf8f2dba185a36195a679f21fa04c8611f34e1be63ae42cee848"
+  },
+  {
+   "key": "dace",
+   "role": "animated",
+   "note": "Dace strip 1344x56, twelve phases.",
+   "path": "art/depths/dace.webp",
+   "size": [
+    1344,
+    56
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     4,
+     1,
+     1341,
+     51
+    ],
+    "opaque_share": 0.207,
+    "transparent_share": 0.606
+   },
+   "sha256": "d01f2d144c78015316bfcbda4d9c22cc567db373f79beb06796ad7726d4d6cd7"
+  },
+  {
+   "key": "visiting",
+   "role": "animated",
+   "note": "Trout and small visitors (board strips).",
+   "path": "art/details/visiting.webp",
+   "size": [
+    512,
+    576
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     4,
+     23,
+     444,
+     574
+    ],
+    "opaque_share": 0.043,
+    "transparent_share": 0.888
+   },
+   "sha256": "bfeb92c73acbde200ea67089e57ea492ecde0f0d807f0635b1d755023aee9c46"
+  },
+  {
+   "key": "water",
+   "role": "animated",
+   "note": "Water atlas cells for surface marks.",
+   "path": "art/water/water.png",
+   "size": [
+    1536,
+    448
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     0,
+     1536,
+     448
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.369
+   },
+   "sha256": "a24f3c4c5fbdd13acdd1f04b1f1545a60272aa936d9fa13052894aebc38a6993"
+  },
+  {
+   "key": "caustic",
+   "role": "animated",
+   "note": "Caustic overlay 48x66.",
+   "path": "art/depths/caustic.webp",
+   "size": [
+    48,
+    66
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     1,
+     1,
+     47,
+     65
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.821
+   },
+   "sha256": "9a2955a971231753532f58d64a309c9103c7ebc53fe14a727e8f9843a1e2dace"
+  },
+  {
+   "key": "pool",
+   "role": "animated",
+   "note": "Shore wildlife borrowed from the Grove pool sheet through clipped shore windows.",
+   "path": "art/grove/pool.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "alpha": {
+    "bbox": [
+     0,
+     9,
+     1254,
+     1254
+    ],
+    "opaque_share": 0.0,
+    "transparent_share": 0.691
+   },
+   "sha256": "7afed3ed34e5be646a2b8daf9b554a437e90816858d306edfa405d5da16d3c23"
+  }
+ ],
+ "render": {
+  "canvas": [
+   1920,
+   1080
+  ],
+  "clean": "scene_day.jpg",
+  "conditions": {
+   "sky": {
+    "night": 0,
+    "amber": 0
+   },
+   "rain": 0,
+   "seconds": 43245
+  },
+  "note": "Seed-0 world, world second 43200, borders off, unframed render path (renderer render(...,unframed=true))."
+ },
+ "required_dimensions": {
+  "plate": [
+   1674,
+   939
+  ],
+  "plate_mode": "RGB",
+  "canvas": [
+   1920,
+   1080
+  ],
+  "note": "All code coordinates are in native plate pixels, 800x450 scene units (x plate/800) or 450-high panorama units. Replacement art must match the native size exactly; do not resize or crop."
+ },
+ "annotations": {
+  "landmarks": {
+   "path": "reference/10G.4A/annotated/ancientSpring/landmarks.jpg",
+   "items": 3,
+   "size": [
+    1674,
+    939
+   ]
+  },
+  "animation": {
+   "path": "reference/10G.4A/annotated/ancientSpring/animation.jpg",
+   "items": 18,
+   "size": [
+    1674,
+    939
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "ancientSpring",
+   "to": "tapestry",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "coast",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "homestead",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "grove",
+   "seconds": 8
+  },
+  {
+   "from": "ancientSpring",
+   "to": "east",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "kingdom",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "tournament",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "overview",
+   "seconds": 6.4
+  },
+  {
+   "from": "ancientSpring",
+   "to": "sunkenSanctuary",
+   "seconds": 6.4
+  }
+ ],
+ "humans_allowed": false,
+ "settlement_unit": null,
+ "classification": "Requires owner review",
+ "classification_note": "Updated in 10G.3E with the Grove. Likely to inherit the Grove verdict; confirm. Treat the Grove-to-Spring dive as one coordinated pair.",
+ "links": {
+  "clean_scene": "destinations/ancientSpring/clean/scene_day.jpg",
+  "annotated_landmarks": "annotated/ancientSpring/landmarks.jpg",
+  "annotated_animation": "annotated/ancientSpring/animation.jpg"
+ }
+}
