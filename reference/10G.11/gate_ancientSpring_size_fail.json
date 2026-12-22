@@ -1,0 +1,16 @@
+{
+ "key": "ancientSpring",
+ "shipped": "art/acrylic/ancientSpring.webp",
+ "candidate": "/tmp/claude-0/s/668129441147/scratchpad/c1b/Everloom_Ancient_Spring_Mock.png",
+ "size_ok": false,
+ "mode": "RGB",
+ "shipped_size": [
+  1674,
+  939
+ ],
+ "candidate_size": [
+  1672,
+  941
+ ],
+ "verdict": "FAIL: wrong size"
+}

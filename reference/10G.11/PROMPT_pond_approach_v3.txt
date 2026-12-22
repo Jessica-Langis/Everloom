@@ -1,0 +1,14 @@
+Traditional palette-knife acrylic painting in the owner's Style C (thick directional knife strokes, impasto ridges on lit edges), in the brush scale of the approved Ancient Grove. The attached master is the composition: restyle it IN PLACE at exactly 1672 x 941 px. Do not recompose, rescale or move any object; use the edge-map lock as the structural guide.
+
+The previous attempt grew the oak, pushed the far shore down and dropped objects. Keep these exactly where the master has them:
+1. Oak trunk and roots stay in the upper-left box (x 0-480, y 0-460), no wider than 29% of the frame; roots end at the shore, not across the foreground. The overhanging limb stays in the top band (y 0-210).
+2. Far shore line stays near y 300 (32% of height). Water fills everything below it.
+3. Waterfall: three small steps, white water, at x 1130-1530, y 60-305 (68-92% wide, top third). It is distant, not a large cascade.
+4. The pink flowering tree stands directly left of the fall, x 1170-1330, y 75-195. It was missing.
+5. Mossy lip boulders: centre x 900-1120, y 185-285; right x 1360-1640, y 225-340.
+6. Lily group left with two blooms: x 470-770, y 395-470. Lily group right with three blooms: x 1360-1672, y 370-560.
+7. The painted fish school stays at its master position (x 1100-1300, y 600-690), small and quiet.
+8. Five submerged boulders, clearly visible through clear green water, as in the master.
+9. Foreground rocks, grass blades, ferns and left lupins in their master boxes.
+
+Painterly only: change brushwork, never geometry. No people, buildings or text. Output one RGB image, 1672 x 941.

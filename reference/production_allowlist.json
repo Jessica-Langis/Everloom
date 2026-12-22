@@ -48,7 +48,9 @@
    "reference/10F.5C",
    "reference/10G.0",
    "reference/10G.2B",
-   "reference/10G.10"
+   "reference/10G.10",
+   "10G11_SESSION1B_VALIDATION.md",
+   "reference/10G.11"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",

@@ -1,0 +1,29 @@
+{
+ "key": "pondApproach",
+ "shipped": "art/journeys/pondApproach.webp",
+ "candidate": "/tmp/claude-0/s/668129441147/scratchpad/c1b/Everloom_Pond_Approach_Candidate.png",
+ "size_ok": true,
+ "mode": "RGB",
+ "shipped_size": [
+  1672,
+  941
+ ],
+ "candidate_size": [
+  1672,
+  941
+ ],
+ "layout_corr": 0.061,
+ "tiles": 91,
+ "confident_tiles": 0,
+ "confident_share": 0.0,
+ "within2_share": 0.0,
+ "within4_share": 0.0,
+ "worst_tiles": [],
+ "thresholds_proposed": {
+  "layout_corr": 0.9,
+  "within4_share": 0.85,
+  "within2_share": 0.6,
+  "confident_share": 0.7
+ },
+ "verdict": "FAIL: composition deviates from the shipped plate; regenerate"
+}
