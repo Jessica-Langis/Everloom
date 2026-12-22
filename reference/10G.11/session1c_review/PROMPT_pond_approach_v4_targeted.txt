@@ -1,0 +1,9 @@
+Traditional palette-knife acrylic painting in the owner's Style C. Keep the attached Session 1C Pond Approach painting exactly as it is (brushwork, palette, light, oak, pond, lilies, fish, boulders, waterfall). Make ONLY the five edits below, at exactly 1672 x 941 px RGB. Positions are pixels on the production master.
+
+1. Pink flowering tree: smaller and moved right so it stands directly beside the waterfall's left edge, box x 1170-1330, y 75-195. It is now about 1.5 times too large and about 100 px too far left.
+2. Far shore: remove the continuous row of mossy boulders along the shore from x 420 to 1140. Restore the master's grassy meadow bank with a few small stones and lupin spikes; keep only the mossy boulder at x 900-1120, y 185-285 and the group at x 1360-1640, y 225-340.
+3. Left bank: shrink the lupins to the left edge, box x 0-130, y 315-440. They now climb to y 700.
+4. Left lily group (two blooms): move to x 470-770, y 395-470. It is now about 80 px left and 30 px low.
+5. Waterfall: lift the top step so the three steps span y 60-305 (they now start at about y 150). Keep the base where it is.
+
+Do not change anything else. Keep the painted fish school at x 1100-1300, y 600-690, the right lily group, the five submerged boulders and the foreground rocks. No people, buildings or text. Output one RGB image, 1672 x 941.
