@@ -54,7 +54,8 @@
    "reference/10G.11",
    "10G12_LIGHTING_OVERRIDE.md",
    "10G12_ARTISTIC_REFINEMENT.md",
-   "reference/10G.12"
+   "reference/10G.12",
+   "10G12_ARTWORK_QUEUE.md"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",
