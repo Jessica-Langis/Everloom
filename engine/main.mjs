@@ -7,12 +7,16 @@ import {director} from './director.mjs'
 import {views} from './destinations.mjs'
 import {navigation,composeTrip,observationLens} from './navigation.mjs'
 import {renderer,loadPaintings} from './renderer.mjs'
+import {createLighting,loadPreference,savePreference,LIGHTING_OPTIONS} from './lighting.mjs'
 
 const canvas=document.querySelector('canvas')
 const nav=document.querySelector('nav')
 const loading=document.querySelector('#loading')
 const byId=id=>document.getElementById(id)
 const observer=director()
+// Visual lighting preference: local to this device, never part of a world save.
+const prefs=(()=>{try{return localStorage}catch{return null}})()
+const lighting=createLighting(loadPreference(prefs))
 let world,db,storage='',offline='',hideTimer
 
 let capturePending=false
@@ -118,6 +122,16 @@ function enableControls(){
       const speed=Number(control.value)
       if(db)await save({speed})
       if(!db)world=setSpeed(world,Date.now(),speed)
+      reveal()
+    }
+  }
+  {
+    const control=byId('lighting')
+    LIGHTING_OPTIONS.forEach(([id,label])=>control.add(new Option(label,id)))
+    control.value=lighting.mode
+    control.onchange=()=>{
+      lighting.set(control.value)
+      savePreference(prefs,lighting.mode)
       reveal()
     }
   }
@@ -245,11 +259,13 @@ async function start(){
     const settled=Number.isInteger(depth)
     scene.lens=lensFor(depth,dt,observer.automatic,scene.composition??observer.framing())
     if(settled&&capturePending)scene.capture=capturePainting
+    // Painters get the lighting the viewer chose; the world and the director keep the real scene.
+    const look=lighting.scene(scene,dt)
     if(diagnostics.active){
       const begin=performance.now()
-      draw(depth,scene)
+      draw(depth,look)
       diagnostics.record(ms,depth,performance.now()-begin)
-    }else draw(depth,scene)
+    }else draw(depth,look)
     listen(depth,scene)
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
     frame=requestAnimationFrame(tick)

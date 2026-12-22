@@ -31,7 +31,8 @@ export function hearthState(s,mill=false){
   const base={lit:0,smoke:0,windows:[0,0],occupancy:0}
   if(building?.remnant||building?.occupied===false||!life||!(life.residents>0))return base
   const seconds=s.seconds??0
-  const hour=hourOfDay(seconds),day=civilDay(seconds),seed=s.seed|0
+  // Lamps follow the light being shown (10G.12 override); schedules stay on the real clock.
+  const hour=s.lightHour??hourOfDay(seconds),day=civilDay(seconds),seed=s.seed|0
   const presence=hClamp(Math.min(life.residents*1.2,occupancy*1.5))
   const dark=hClamp(s.sky?.shade??0)
   // Lamps are lit from dusk until a per-day bedtime; some nights the household

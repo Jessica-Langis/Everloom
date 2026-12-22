@@ -51,7 +51,8 @@
    "reference/10G.10",
    "10G11_SESSION1B_VALIDATION.md",
    "10G11_SESSION1C_POND_REVIEW.md",
-   "reference/10G.11"
+   "reference/10G.11",
+   "10G12_LIGHTING_OVERRIDE.md"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",
@@ -113,6 +114,19 @@
    "engine/landmark_review.py",
    "engine/sanctuary.mjs",
    "engine/valley-motion.mjs",
+   "index.html",
+   "sw.js"
+  ],
+  "10G.12": [
+   "engine/browser_test.py",
+   "engine/build.py",
+   "engine/environment.mjs",
+   "engine/hearth.mjs",
+   "engine/index.html",
+   "engine/lighting.mjs",
+   "engine/lighting.test.mjs",
+   "engine/main.mjs",
+   "engine/night.mjs",
    "index.html",
    "sw.js"
   ]

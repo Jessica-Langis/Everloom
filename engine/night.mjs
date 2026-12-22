@@ -20,17 +20,22 @@ export const visibleNight=seconds=>visibleNightAt(toWorld(seconds))
 export const dayTime=seconds=>(((toWorld(seconds)+worldShift()+dayLength/3)%dayLength)+dayLength)%dayLength/worldRate()
 export const civilDay=seconds=>Math.floor((toWorld(seconds)+worldShift()+dayLength/3)/dayLength)
 export const hourOfDay=seconds=>(lightOffset(seconds)+24)%24
-export function nightSky(scene){
+// Visual lighting override (10G.12): a clock hour (0-24, midnight 0) may stand in
+// for the simulated hour when the sky is painted. Date, moon phase, weather and
+// every schedule keep reading the real clock.
+export const offsetOfHour=hour=>{const x=((hour%24)+24)%24;return x<8?x:x-24}
+export const visibleNightOfOffset=h=>duskEase((5.55-Math.abs(h))/1.61)
+export function nightSky(scene,shownHour=null){
   const {seconds:t,seed,environment:e}=scene
   // One light cycle per world day. Light, moon and nightly events follow the
   // calendar; the shimmer of cloud edges stays on physical time.
   const w=toWorld(t)
-  const day=Math.floor((w+worldShift())/dayLength),h=lightOffsetAt(w)
+  const day=Math.floor((w+worldShift())/dayLength),h=shownHour==null?lightOffsetAt(w):offsetOfHour(shownHour)
   const random=i=>skyHash(seed^Math.imul(day+1,7117),i)
   const edge=Math.abs(h)
   const shade=duskEase((7.7-edge)/3.55)
   const amber=duskEase(1-Math.abs(edge-5.87)/1.61)
-  const night=visibleNightAt(w)
+  const night=shownHour==null?visibleNightAt(w):visibleNightOfOffset(h)
   const phase=((w/dayLength+seed%28+4.4+worldLunar())%28)/28
   const lit=.5-.5*Math.cos(phase*Math.PI*2)
   const arc=h-3.8*Math.sin((phase-.5)*Math.PI*2)

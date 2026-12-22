@@ -76,22 +76,37 @@ function recentCrossings(seed,t){
   },0))
 }
 
+// Hour-dependent light of the air: shared by the simulation and by the visual
+// lighting override (relightEnvironment), so both use one formula.
+function lightTerms(hour,rain,damp,cover,soil){
+  const sun=Math.cos(2*Math.PI*(hour-13)/24)
+  return {mist:lifePulse(hour/24,.27,.135)*(.37+.53*soil+.1*damp),
+    bright:boundClimate(.63+.34*sun-.55*rain-.24*cover)}
+}
+// Same environment seen at another hour: only light, mist and clearing change.
+export function relightEnvironment(env,scene,hour){
+  const {rain,damp}=scene,w=env.weather
+  const was=lightTerms(env.hour,rain,damp,w.cover,env.history.soil)
+  const now=lightTerms(hour,rain,damp,w.cover,env.history.soil)
+  const shift=(m,wind)=>boundClimate(m+(now.mist-was.mist)*(1-.48*Math.min(1,wind))*(1-.5*rain))
+  return {...env,hour,bright:now.bright,clearing:now.bright*damp*(1-rain),
+    sites:env.sites.map(s=>({...s,mist:shift(s.mist,s.wind)})),
+    valley:{...env.valley,mist:boundClimate(env.valley.mist+(now.mist-was.mist)*(1-.48*Math.min(1,env.sites[2].wind))*(1-.5*rain))}}
+}
+
 export function environmentAt(scene){
   const {seconds:t,seed,rain,damp}=scene
   const {phase,winter,seedheads}=scene.plants[0]
   const front=coastalWeather(t)
   const weather=synoptic(seed,t)
-  const tau=2*Math.PI
   const hour=(lightOffset(t)+24)%24
-  const sun=Math.cos(tau*(hour-13)/24)
   const history=traces(seed,t,scene.environmentSeconds)
   // Temperature, memory and ecology are state of the calendar, not of motion.
   const tw=toWorld(t)
   const temp=airTemperature(seed,tw,rain)
   // Seasonal environmental memory (Assignment 6A); see engine/ENVIRONMENT.md.
   const memory=memoryAt(seed,tw)
-  const mist=lifePulse(hour/24,.27,.135)*(.37+.53*history.soil+.1*damp)
-  const bright=boundClimate(.63+.34*sun-.55*rain-.24*weather.cover)
+  const {mist,bright}=lightTerms(hour,rain,damp,weather.cover,history.soil)
   const species=(offset)=>({
     bud:lifePulse(phase,.11+offset,.105),flower:lifePulse(phase,.23+offset,.09),
     leaf:lifePulse(phase,.38+offset,.45),fruit:lifePulse(phase,.56+offset,.14),
