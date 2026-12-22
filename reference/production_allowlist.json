@@ -57,7 +57,9 @@
    "reference/10G.12",
    "10G12_ARTWORK_QUEUE.md",
    "10G13_MATERIAL_REFINEMENT.md",
-   "reference/10G.13"
+   "reference/10G.13",
+   "10G_CLOSURE_REPORT.md",
+   "reference/10G.15"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",
@@ -134,6 +136,7 @@
    "engine/main.mjs",
    "engine/moonlight.mjs",
    "engine/night.mjs",
+   "engine/sanctuary.mjs",
    "engine/water.mjs",
    "engine/whitewater.test.mjs",
    "index.html",
