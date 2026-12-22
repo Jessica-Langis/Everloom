@@ -24,15 +24,19 @@ Gate: the candidate is 1672×941, the production plate 1674×939, so the strict 
 | Feature | Production plate / engine survey | Candidate | Verdict |
 |---|---|---|---|
 | Waterline | survey surface y = 197 of 450 (43.8%) | within about 1–2% | OK |
-| Underwater tunnel centre | ≈ 74% across, 60% down | ≈ 80%, 63% (~110 px right, ~40 px lower) | **correctable**: re-survey tunnel, dive entry [580,306], fish lanes |
+| Underwater tunnel centre | ≈ 75% across, 60% down | ≈ 82%, 61% (~117 px right, same height, narrower) | **correctable**: re-survey tunnel, dive entry [580,306], fish lanes |
 | Fish open-water regions | clear water between roots and tunnel | thick roots cross them | **correctable**: lanes/masks re-drawn; or repaint the band |
 | Dive entry | inside tunnel approach | lands on the tunnel wall | **correctable** with the re-survey |
 | Waterfall | small, distant, ≈ 47–63% across, 23–36% down | larger, lower, ≈ 39–59% across, at the near shore | **geographic**, ties to the open Spring cascade decision (and the Grove fall) |
-| Frame | painted floral/oak frame baked in the plate | none | needs the frame (or an explicit engine-drawn trim) |
+| Frame | the production plate has the frame baked in, and the engine also draws `springTrim.webp` independently | none | **good**: owner decision, replacement stays frameless and the trim stays an independent engine layer |
 | Size | 1674×939 | 1672×941 | trivial resize or regenerate |
-Acrylic texture is more consistent with the Grove than the current Spring plate. Memory: equal decoded size. Prompt: `PROMPT_ancient_spring_v2.txt` (both options below).
+Acrylic texture is more consistent with the Grove than the current Spring plate. Memory: equal decoded size. Prompt: `PROMPT_ancient_spring_v2.txt`.
 
-**Decision needed from the owner (one question):** keep the Spring cascade as in the production plate (small, distant; engine-safe; recommended), or adopt the candidate's larger cascade (continuity with the new Grove fall, but needs the cascade, water marks and survey re-done). If the second, I will re-survey instead of regenerating.
+**Owner decision (recorded after this report: keep the small distant cascade, frameless replacement, mock approved only as an artistic reference):** keep the Spring cascade as in the production plate (small, distant; engine-safe; recommended), or adopt the candidate's larger cascade (continuity with the new Grove fall, but needs the cascade, water marks and survey re-done). If the second, I will re-survey instead of regenerating.
 
 ## Not done, by instruction
 No integration, no publication, no change to `art/acrylic/*`. Repository cleanup stays deferred.
+
+## Session 1C correction package (built after the owner decisions)
+Owner decisions recorded: keep the small, distant cascade (consistent with the published Grove geography); the mock is approved as an artistic reference only, keeping its acrylic texture, underwater palette and lighting; the replacement must be **frameless**, with the border remaining an independent engine layer (`art/depths/springTrim.webp`, 32/31 px left/right and 44/43 px top/bottom); the Pond Approach is regenerated, not re-registered.
+Package: `reference/10G.11/Everloom_Session1C_Corrections.zip` (32.3 MB, 31 files, built by `reference/10G.11/session1c.py`; no artwork generated, no production file modified). Contents: both prompts (Pond 275 words, Spring 261 words), the production pond master and Spring plate, landmark overlays and percent grids, geometry guides (`geometry.json`, target layout on the production plate), edge locks, the engine trim layer and its mask, the rejected Pond candidate with its overlay and gate report, the approved Spring reference with side-by-sides, the composition gate, and the approved Grove, Homestead and Kingdom benchmarks. Correction applied to this report: the Spring tunnel is about 117 px right of the production plate's (centre 82% vs 75% across) and about level, not 40 px lower.

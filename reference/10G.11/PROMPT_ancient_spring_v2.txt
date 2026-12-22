@@ -1,11 +1,10 @@
-Traditional palette-knife acrylic painting in the owner's Style C, matching the approved Ancient Grove. Revise the attached Ancient Spring mock, keeping its brushwork, palette and split above/below-water view. Output exactly 1674 x 939 px RGB, one image. Change only the positions listed; leave everything else.
+Traditional palette-knife acrylic painting in the owner's Style C, matching the approved Ancient Grove. The attached Ancient Spring mock is approved as an artistic reference for its brushwork, underwater palette and lighting: keep all three. Correct only the positions below, working on the production plate's layout guide. Output exactly 1674 x 939 px RGB, one image. Percentages are of the full image.
 
-1. Keep the ornamental floral and oak-leaf frame of the production Spring plate (the mock has none). All values below are percentages of the full framed image.
-2. Waterline: keep it at 44% of the height, a gentle line, no tall wave.
-3. Underwater tunnel: move its centre to 74% across, 60% down (the mock has it at about 80%, 63%), about 26% of the width, with the same root-spiral rim.
-4. Clear open water: keep a calm, rootless band of water between the left root column and the tunnel, roughly x 31-59%, y 52-70%, so fish can cross it. In the mock thick roots cross this area.
-5. Waterfall: a small, distant two-step cascade on the far bank, centred at 55% across, spanning 47-63%, at 23-36% down, set back behind the water, not at the near shore. The mock has it too large, too low and too far left.
-6. Left root cluster and the two large oaks stay at the sides as in the mock.
-7. Bottom boulders and leaves stay.
+1. FRAMELESS. Paint the scene full-bleed to all four edges: no border, frame, trim, vines-as-frame or flowers-as-frame. The engine draws its own border (it covers about 2% at left/right and 5% at top/bottom), so keep important detail inside that margin.
+2. Waterline: a calm line at 44% of the height, no tall wave.
+3. Underwater tunnel: centre at 75% across, 60% down, spanning about 62-88% across and 47-74% down (the mock has it at about 82% across and narrower). Keep its root-spiral rim and teal light.
+4. Open water: a calm band, free of thick roots, between the left root column and the tunnel, about 31-59% across and 52-70% down, so fish can cross. In the mock heavy roots cross it.
+5. Waterfall: the small, distant cascade of the production plate: two or three low steps on the far bank, spanning 47-64% across and 23-36% down, set back behind the water, with the far shore between it and the water. The mock's cascade is too large, too low and too far left. Do not enlarge it.
+6. Keep the two large side oaks, left root cluster, boulders, leaves and ferns as in the mock.
 
-No people, no animals, no text. Do not move the waterline or tunnel anywhere else.
+No people, animals or text.
