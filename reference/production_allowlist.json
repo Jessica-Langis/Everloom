@@ -60,7 +60,10 @@
    "reference/10G.13",
    "10G_CLOSURE_REPORT.md",
    "reference/10G.15",
-   "BUG_REMEDIATION_1.md"
+   "BUG_REMEDIATION_1.md",
+   "PERFORMANCE_10G.md",
+   "reference/perf_10G16_current.json",
+   "reference/perf_10G16_published_7af6ec6.json"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",
