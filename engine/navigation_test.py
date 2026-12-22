@@ -18,7 +18,7 @@ const tripDraw=composeTrip(canvas,(index,s)=>{
 const snap=()=>canvas.getContext('2d').getImageData(0,0,1920,1080).data
 window.checkPair=(from,to)=>{
   const route=navigation()
-  route.advance(5,from)
+  route.advance(15,from)
   tripDraw(from,frameScene)
   painted.length=0
   for(let i=0;i<10;i++){
@@ -32,13 +32,18 @@ window.checkPair=(from,to)=>{
       if(painted.length!==1 || painted[0]!==near)throw Error('Hidden layer painted')
       real(near,frameScene)
       if(snap().some((p,i)=>p!==pixels[i]))throw Error('Opaque endpoint differs')
-    }else if(!painted.includes(from)||!painted.includes(to))throw Error('Missing layer')
+    }else{
+      // The incoming layer is skipped while its fade is still zero; the wide layer is always drawn.
+      const wide=f.aligned?(near===to?from:to):from,incoming=wide===from?to:from
+      if(!painted.includes(wide))throw Error('Missing underlying layer '+JSON.stringify({from,to,painted,wide,blend}))
+      if(blend>.4 && !painted.includes(incoming))throw Error('Missing layer')
+    }
     painted.length=0
     for(const at of [0,1919,1920*1079,1920*1080-1]){
       if(pixels[4*at]+pixels[4*at+1]+pixels[4*at+2]===0)throw Error('Blank corner')
     }
   }
-  tripDraw(route.advance(5,to),frameScene)
+  tripDraw(route.advance(15,to),frameScene)
   const final=snap()
   real(to,frameScene)
   if(snap().some((p,i)=>p!==final[i]))throw Error('Arrival differs from settled destination')

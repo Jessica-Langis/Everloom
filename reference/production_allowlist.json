@@ -59,7 +59,8 @@
    "10G13_MATERIAL_REFINEMENT.md",
    "reference/10G.13",
    "10G_CLOSURE_REPORT.md",
-   "reference/10G.15"
+   "reference/10G.15",
+   "BUG_REMEDIATION_1.md"
   ],
   "10G.4D": [
    "engine/moonlight.mjs",
@@ -141,6 +142,15 @@
    "engine/whitewater.test.mjs",
    "index.html",
    "sw.js"
+  ],
+  "10G.16": [
+   "art/animals/owl.test.mjs",
+   "art/bird/visit.test.mjs",
+   "art/fox/visit.test.mjs",
+   "art/doe/family.test.mjs",
+   "engine/clock.test.mjs",
+   "engine/memory.test.mjs",
+   "engine/navigation_test.py"
   ]
  }
 }

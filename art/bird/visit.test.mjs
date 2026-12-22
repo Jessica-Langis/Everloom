@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {yardBird,oakNest} from './visit.mjs'
+import {hourOfDay} from '../../engine/night.mjs'
 import {meadow} from '../../engine/meadow.mjs'
 
 test('yard routes clear the frame, land at registered perches and replay',()=>{
@@ -10,7 +11,7 @@ test('yard routes clear the frame, land at registered perches and replay',()=>{
     if(!p[1])continue
     assert.ok((p[1].young || p[1].from[0]<0 || p[1].from[0]>800) && p.at(-1).to[0]>800)
     const t=p[1].start
-    assert.ok((t/3600+8)%24>=6 && (t/3600+8)%24<19)
+    assert.ok(hourOfDay(t)>=6 && hourOfDay(t)<19)
     for(const [j,a] of p.entries()){
       if(!j || a.hidden)continue
       seen.add(a.kind)

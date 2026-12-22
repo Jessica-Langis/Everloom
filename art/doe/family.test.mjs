@@ -30,7 +30,7 @@ test('one year of deer visits respects family timing, seasons and the gate',()=>
   assert.ok(counts.buck>10 && counts.fawn>10 && counts.buck+counts.fawn<800)
 })
 test('family poses survive observation elsewhere',()=>{
-  for(const [role,t] of [['fawn',511234],['buck',1043192]]){
+  for(const [role,t] of [['fawn',398271],['buck',930137]]){
     const pose=yardCompanion.sample(1,t)
     assert.equal(pose.role,role)
     yardCompanion.sample(992,12345678)

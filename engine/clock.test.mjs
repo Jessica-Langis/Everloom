@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
+import {dirname,join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+const HERE=dirname(fileURLToPath(import.meta.url))
 import {advance,progress,setSpeed,createWorld,observe,recover,worldSpeeds} from './world.mjs'
 import {speeds,defaultSpeed,dayLength,yearDays} from './timeline.mjs'
 import {duskOwl} from '../art/grove/owl.mjs'
@@ -83,9 +86,9 @@ test('v2 saves migrate deterministically with the calendar, structures and gener
 })
 
 test('the pacing factor stays inside settlements and no animation reads it',()=>{
-  for(const f of readdirSync('.').filter(f=>f.endsWith('.mjs')&&!f.endsWith('.test.mjs')&&f!=='settlements.mjs'))
-    assert.ok(!/\bTEMPO\b/.test(readFileSync(f,'utf8')),f+' must not use TEMPO')
-  const w=readFileSync('world.mjs','utf8')
+  for(const f of readdirSync(HERE).filter(f=>f.endsWith('.mjs')&&!f.endsWith('.test.mjs')&&f!=='settlements.mjs'))
+    assert.ok(!/\bTEMPO\b/.test(readFileSync(join(HERE,f),'utf8')),f+' must not use TEMPO')
+  const w=readFileSync(join(HERE,'world.mjs'),'utf8')
   assert.ok(!/TEMPO/.test(w))
 })
 

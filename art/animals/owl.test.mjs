@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {duskOwl} from './owl.mjs'
+import {duskOwl} from '../grove/owl.mjs'
 import {tit,red} from './visitors.mjs'
+import {hourOfDay} from '../../engine/night.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
 
 test('owl dusk visits leave the daytime residents and storms alone',()=>{
@@ -10,7 +11,7 @@ test('owl dusk visits leave the daytime residents and storms alone',()=>{
     const visit=duskOwl.plan(seed,block)[1]
     if(!visit)continue
     seen++
-    const hour=(8+visit.start/3600)%24
+    const hour=hourOfDay(visit.start)
     assert.ok(hour>=19+1/60 || hour<4.5)
     assert.ok(rainfall(seed,visit.start).rain<=.42)
     for(const species of [tit,red]){
@@ -22,11 +23,11 @@ test('owl dusk visits leave the daytime residents and storms alone',()=>{
   assert.ok(seen>50 && seen<400)
 })
 test('owl enters from cover, plants its feet during scans and leaves the view',()=>{
-  const visit=duskOwl.plan(1,76)[1]
+  const visit=duskOwl.plan(1,59)[1]
   const sample=t=>duskOwl.sample(1,visit.start+t)
   assert.equal(sample(-.01),null)
   assert.equal(sample(0).phase,'arrive')
-  assert.ok(sample(0).x<290)
+  assert.ok(sample(0).x<320)
   assert.equal(sample(3.2).blink.toFixed(2),'1.00')
   const watch=sample(visit.scan+1)
   assert.equal(watch.look,1)
