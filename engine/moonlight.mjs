@@ -331,8 +331,33 @@ function vaporTile(image,x,y,w,h){
 // from the western sky strip. Drift, fade, weather darkening and sky clipping are unchanged.
 // Set `impastoClouds.active=false` (or leave the atlas unregistered) to return to the original tiles.
 export const impastoClouds={active:true}
-let cloudAtlas=null
-export function useCloudAtlas(image){cloudAtlas=image}
+let cloudAtlas=null,warmAtlas=null,warmStep=-1
+export function useCloudAtlas(image){cloudAtlas=image;warmAtlas=null;warmStep=-1}
+// 10G.12. Sunrise and sunset clouds from the existing sprites: one extra
+// atlas-sized canvas, re-tinted only when the quantised amber light changes
+// (a handful of times per dusk). Warm gold on the lit faces, rose and lavender
+// beneath. No new artwork and no extra pass.
+function warmClouds(amber){
+  const step=Math.round(Math.min(1,amber)*4)
+  if(step<1)return cloudAtlas
+  if(step!==warmStep||!warmAtlas){
+    warmAtlas??=document.createElement('canvas')
+    warmAtlas.width=cloudAtlas.width;warmAtlas.height=cloudAtlas.height
+    const g=warmAtlas.getContext('2d'),k=step/4
+    g.drawImage(cloudAtlas,0,0)
+    g.globalCompositeOperation='source-atop'
+    g.globalAlpha=.42*k;g.fillStyle='#ffc678';g.fillRect(0,0,warmAtlas.width,warmAtlas.height)
+    // Lavender-rose undersides: a fine vertical grade inside each cell.
+    for(const set of [cloudCells.near,cloudCells.far])for(const [x,y,w,h] of set){
+      const grade=g.createLinearGradient(0,y,0,y+h)
+      grade.addColorStop(.35,'#d8849a00');grade.addColorStop(1,'#9a7ac4')
+      g.globalAlpha=.34*k;g.fillStyle=grade;g.fillRect(x,y,w,h)
+    }
+    g.globalCompositeOperation='source-over';g.globalAlpha=1
+    warmStep=step
+  }
+  return warmAtlas
+}
 export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   const map=valleyLight[place]??nightSurveys[v]
   if(!map?.sky)return
@@ -343,6 +368,7 @@ export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   c.clip(skyClips.get(map))
   weatherLight(c,s.sky,map)
   const t=s.seconds,wide=place==='panorama'
+  const atlas=cloudAtlas&&impastoClouds.active?warmClouds(s.sky?.amber??0):null
   const storm=Math.min(1,(s.rain??0)+.75*((s.inland?s.environment?.valley:s.environment)?.approach??0))
   const left=place==='tournament'?305:place==='kingdom'?164:v===2?96:0
   const extent=wide?width:place?304:v===2?246:438
@@ -359,7 +385,7 @@ export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
       const set=far?cloudCells.far:cloudCells.near,[sx,sy,sw,sh]=set[(i+Math.floor(cycle)*3)%set.length]
       dh=w*sh/sw
       dy=y+h*.5-dh*.5
-      c.drawImage(cloudAtlas,sx,sy,sw,sh,x,dy,w,dh)
+      c.drawImage(atlas,sx,sy,sw,sh,x,dy,w,dh)
     }else c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
     if(storm>.01){
       c.globalAlpha=storm*fade*.68

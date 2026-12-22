@@ -8429,7 +8429,13 @@ const waterPatches={
       [4,451,312,65,5],[4,514,319,31,3],[4,578,320,29,4],
       [3,545,343,62,6],[4,499,346,47,4],[4,639,355,34,3],
       [6,531,374,19,4],[6,562,380,24,5],[6,593,382,23,4],
-      [6,621,387,28,4],[4,653,388,19,3]],
+      [6,621,387,28,4],[4,653,388,19,3],
+      // 10G.12 whitewater of the acrylic repaint: its foam is broader than the
+      // original's, so foam stamps follow the painted white (kept left of the
+      // rock at x 660-713) and the lip and plunge below it.
+      [6,508,358,26,6],[6,531,364,30,6],[6,556,366,28,6],[6,573,374,34,8],[6,592,381,38,9],
+      [6,617,382,36,9],[6,638,386,30,8],[6,606,392,40,8],[6,630,395,34,7],[6,562,386,32,7],
+      [6,652,399,30,6],[6,680,401,34,6],[3,586,372,60,8],[3,628,392,70,9]],
     tournament:[[6,171,237,13,4],[4,180,240,18,3],[3,175,243,53,4],[3,270,226,66,3]],
     cloth:[
       [0,77,210,83,9],[0,150,218,88,10],[0,99,226,116,10],
@@ -10632,8 +10638,33 @@ function vaporTile(image,x,y,w,h){
 // from the western sky strip. Drift, fade, weather darkening and sky clipping are unchanged.
 // Set `impastoClouds.active=false` (or leave the atlas unregistered) to return to the original tiles.
 const impastoClouds={active:true}
-let cloudAtlas=null
-function useCloudAtlas(image){cloudAtlas=image}
+let cloudAtlas=null,warmAtlas=null,warmStep=-1
+function useCloudAtlas(image){cloudAtlas=image;warmAtlas=null;warmStep=-1}
+// 10G.12. Sunrise and sunset clouds from the existing sprites: one extra
+// atlas-sized canvas, re-tinted only when the quantised amber light changes
+// (a handful of times per dusk). Warm gold on the lit faces, rose and lavender
+// beneath. No new artwork and no extra pass.
+function warmClouds(amber){
+  const step=Math.round(Math.min(1,amber)*4)
+  if(step<1)return cloudAtlas
+  if(step!==warmStep||!warmAtlas){
+    warmAtlas??=document.createElement('canvas')
+    warmAtlas.width=cloudAtlas.width;warmAtlas.height=cloudAtlas.height
+    const g=warmAtlas.getContext('2d'),k=step/4
+    g.drawImage(cloudAtlas,0,0)
+    g.globalCompositeOperation='source-atop'
+    g.globalAlpha=.42*k;g.fillStyle='#ffc678';g.fillRect(0,0,warmAtlas.width,warmAtlas.height)
+    // Lavender-rose undersides: a fine vertical grade inside each cell.
+    for(const set of [cloudCells.near,cloudCells.far])for(const [x,y,w,h] of set){
+      const grade=g.createLinearGradient(0,y,0,y+h)
+      grade.addColorStop(.35,'#d8849a00');grade.addColorStop(1,'#9a7ac4')
+      g.globalAlpha=.34*k;g.fillStyle=grade;g.fillRect(x,y,w,h)
+    }
+    g.globalCompositeOperation='source-over';g.globalAlpha=1
+    warmStep=step
+  }
+  return warmAtlas
+}
 function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   const map=valleyLight[place]??nightSurveys[v]
   if(!map?.sky)return
@@ -10644,6 +10675,7 @@ function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   c.clip(skyClips.get(map))
   weatherLight(c,s.sky,map)
   const t=s.seconds,wide=place==='panorama'
+  const atlas=cloudAtlas&&impastoClouds.active?warmClouds(s.sky?.amber??0):null
   const storm=Math.min(1,(s.rain??0)+.75*((s.inland?s.environment?.valley:s.environment)?.approach??0))
   const left=place==='tournament'?305:place==='kingdom'?164:v===2?96:0
   const extent=wide?width:place?304:v===2?246:438
@@ -10660,7 +10692,7 @@ function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
       const set=far?cloudCells.far:cloudCells.near,[sx,sy,sw,sh]=set[(i+Math.floor(cycle)*3)%set.length]
       dh=w*sh/sw
       dy=y+h*.5-dh*.5
-      c.drawImage(cloudAtlas,sx,sy,sw,sh,x,dy,w,dh)
+      c.drawImage(atlas,sx,sy,sw,sh,x,dy,w,dh)
     }else c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
     if(storm>.01){
       c.globalAlpha=storm*fade*.68
@@ -15804,6 +15836,8 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
       [491,313,555,321,6],[507,301,535,311,5],[554,306,590,312,4],
       [419,339,509,351,7],[486,337,561,350,6],[531,351,594,359,5],
       [583,367,638,375,5],[646,359,672,363,4],[703,363,730,367,4],
+      // 10G.12 downstream ripples that leave the repainted rapids, left to right and toward the viewer.
+      [500,358,556,372,6],[540,368,615,386,8],[588,376,660,394,8],[625,390,700,406,8],[651,396,720,410,6],
       [501,317,529,320,3],[558,316,586,319,3]],
     tournament:[[168,238,193,242,4],[249,225,293,226,3],[155,243,192,244,3]],
     panorama:[[1037,281,1080,290,4],[1072,299,1120,306,5]]
