@@ -50,7 +50,7 @@ export const habitats=[
   {id:'central-meadow',habitat:'grassland',route:[[590,328],[650,323],[710,329],[770,336]],depth:.75,species:[['hare',2],['fox',1],['deer',1.4]],interval:189,chance:0.69},
   {id:'mid-foreground',habitat:'meadow',grass:true,route:[[520,370],[600,362],[680,367],[760,373],[840,371]],depth:.7,species:[['hare',2.5],['fox',1]],interval:250,chance:.55},
   {id:'east-island',habitat:'lake',route:[[930,318],[972,322],[1008,316]],depth:.8,species:[['heron',1]],interval:197,chance:0.7},
-  {id:'east-shore',habitat:'riverbank',route:[[1078,353],[1060,350],[1030,349],[1000,351]],depth:.72,species:[['deer',2],['heron',1],['fox',.7]],interval:201,chance:0.71},
+  {id:'east-shore',habitat:'riverbank',route:[[1078,372],[1055,374],[1030,372],[1000,369]],depth:.72,species:[['deer',2],['heron',1],['fox',.7]],interval:201,chance:0.71},
   {id:'east-pasture',habitat:'pasture',route:[[1196,272],[1230,274],[1262,270],[1300,262]],depth:.75,species:[['horse',1]],interval:420,chance:.62},
   {id:'east-foreground',habitat:'meadow',grass:true,route:[[905,372],[960,366],[1020,372],[1080,380]],depth:.7,species:[['hare',2.5],['fox',1.2]],interval:240,chance:.57},
   {id:'east-fields',habitat:'far fields',route:[[1238,141],[1280,136],[1322,138],[1352,141]],depth:1,species:[['deer',1]],interval:257,chance:0.65},

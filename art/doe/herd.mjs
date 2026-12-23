@@ -44,7 +44,11 @@ export function herdGround(sign,d,m){
   return {x,y}
 }
 
-export function herdPainter(atlas){
+// Drawn size of a member relative to its surveyed size. Raised from 1.2 so the
+// hillside deer read at Whole Tapestry distance; paths and speeds are unchanged.
+export const herdScale=2.1
+
+export function herdPainter(atlas,scale=herdScale){
   let paint
   // Resolve the articulated legs and coat together before reducing them
   // to a few woven pixels. Reuse this scratch surface across the group.
@@ -66,11 +70,11 @@ export function herdPainter(atlas){
     g.fillRect(-55,-104,132,112)
     g.globalCompositeOperation='source-over'
     const frame=document.createElement('canvas')
-    frame.width=33
-    frame.height=28
+    frame.width=50
+    frame.height=42
     const small=frame.getContext('2d')
     small.imageSmoothingQuality='high'
-    small.drawImage(tile,0,0,33,28)
+    small.drawImage(tile,0,0,50,42)
     frames[index]=frame
     return frame
   }
@@ -89,8 +93,9 @@ export function herdPainter(atlas){
       if(index>=4)continue
       c.save()
       c.translate(x,y)
-      c.scale(passage.sign*size*1.2,size*1.2)
-      c.drawImage(strideFrame(distance),-55,-104,132,112)
+      c.scale(passage.sign*size*scale,size*scale)
+      // Slow the stride by the same factor so larger hooves do not slide.
+      c.drawImage(strideFrame(distance/scale),-55,-104,132,112)
       c.restore()
     }
     c.restore()
