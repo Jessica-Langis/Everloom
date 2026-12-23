@@ -10,13 +10,17 @@ export function sunkenSanctuary(){
     return {...strip,size,lane,openWater,life:aquaticVisit({salt,interval,chance,group,night,passage})}
   }
   const distant='M0 32H800V85L621 92L480 138L320 164H0Z'
-  const dolphin={...swimStrip('dolphin',72,56,4,220),size:60,lane:[-60,75,860,118],openWater:channel,glide:true}
-  const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[-69,74,869,122],openWater:distant,glide:true,haze:.69}
-  const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[-122,70,922,103],openWater:distant,glide:true,haze:.51}
+  // The right-hand ruins, as two silhouettes in survey units. Large visitors are
+  // clipped outside them, so they pass behind the stonework instead of over it.
+  const stones='M591 117L596 102L626 97L668 85L690 90L730 107L732 122L704 127V196H674V144L662 127L650 125L637 135L630 154V233H596V125ZM478 153L496 146L516 140L525 144L521 155V233H503V160L498 163V233H484V162L478 163Z'
+  const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[-69,74,869,122],openWater:distant,behind:stones,glide:true,haze:.69}
+  const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[-122,70,922,103],openWater:distant,behind:stones,glide:true,haze:.51}
   const schools=[
     visit(swimStrip('shoal',72,28,8,107),7183,86,.99,18,[-32,92,832,192],ruins,11),
-    {life:aquaticVisit({salt:7315,interval:292,chance:.42,group:2,night:.25,passage:72}),
-      alternates:[dolphin,dolphin,dolphin,dolphin,dolphin,shark,shark,whale]},
+    // 10H: the dolphin cells hold a leaping pose with no flukes and cannot swim
+    // believably, so they stay out (MISSING_ART.md). Shark and whale keep their rarity.
+    {life:aquaticVisit({salt:7315,interval:292,chance:.16,group:2,night:.25,passage:72}),
+      alternates:[shark,shark,whale]},
     visit(swimStrip('speckle',108,46,5,132),7316,109,.79,21,[-25,166,825,247],reef,3),
     {...visit(swimStrip('octopus',112,57,5,300),7317,184,.55,30,[342,307,561,312],
       'M378 262H503L517 305L482 328H396Z',1,.92),bed:[318,302,312,306]},
@@ -25,12 +29,19 @@ export function sunkenSanctuary(){
 
     visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[-35,180,835,249],reef,5),
     visit(swimStrip('reefFish',64,49,8,164),7185,121,.9,15,[-24,205,824,261],reef,4),
-    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[-12,118,812,164],null),glide:true},
+    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[-12,118,812,164],null),behind:stones,glide:true},
     visit(swimStrip('ray',176,74,8,208),7245,212,.53,71,[-71,147,871,240],channel),
     visit(swimStrip('jelly',90,100,10,203),7249,188,.66,24,[-32,128,832,237],channel,3,1),
     visit(swimStrip('seahorse',44,62,8,194),7251,144,.68,11,[524,299,678,327],
       'M548 308L589 283L624 299L641 332L611 354L557 343Z')
   ]
+  // One rare slot, so these discoveries never coincide: a glimmer deep in the
+  // great arch, or a silver school that turns into the sunlight.
+  schools.push({life:aquaticVisit({salt:7401,interval:420,chance:.4,group:12,night:0,passage:34}),
+    alternates:[
+      {shimmer:[650,178,26,62]},
+      {...swimStrip('shoal',72,28,8,96),size:23,lane:[40,58,760,96],openWater:channel,behind:stones,flash:true}
+    ]})
   return {
     id:'sunkenSanctuary',label:'Sunken Sanctuary',art:'sunkenSanctuary',parent:'coast',
     territory:'coast',level:4,climate:1,scale:3.1,anchor:[355,160],border:'reefTrim',

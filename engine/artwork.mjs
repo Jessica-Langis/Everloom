@@ -67,7 +67,6 @@ export const artwork={
   "pondApproach": "../art/journeys/pondApproach.webp",
   "shorelineApproach": "../art/journeys/shorelineApproach.webp",
   "surfApproach": "../art/journeys/surfApproach.webp",
-  "dolphin": "../art/journeys/dolphin.webp",
   "octopus": "../art/journeys/octopus.webp",
   "shoreCrab": "../art/journeys/shoreCrab.webp",
   "speckle": "../art/journeys/speckle.webp"

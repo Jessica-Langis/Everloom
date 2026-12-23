@@ -48,9 +48,22 @@ export function aquaticSchool(art,profile){
       if(a)choices[Math.floor(a.phase/(Math.PI*2)*choices.length)](c,s,current,a)
     }
   }
+  if(profile.shimmer)return (c,s,current,visit=profile.life.sample(s.seed,s.seconds))=>{
+    if(!visit)return
+    const [x,y,w,h]=profile.shimmer,swell=Math.sin(Math.PI*visit.u)**2
+    c.save()
+    c.globalCompositeOperation='screen'
+    for(let i=0;i<3;i++){
+      const phase=visit.elapsed*.7+i*2.1
+      c.globalAlpha=swell*(.2+.1*Math.sin(phase*1.7))*(1-.6*s.sky.shade)
+      c.drawImage(art.caustic,x-w*.7+5*Math.sin(phase),y-h*.7+i*h*.4,w*1.4,h*.6)
+    }
+    c.restore()
+  }
   const {sheet,frames,size,lane:[x0,y0,x1,y1],life}=profile
   const clip=wildlifeClip(art[sheet],frames)
   const water=profile.openWater?new Path2D(profile.openWater):null
+  const hidden=profile.behind?new Path2D('M-300 -50H1100V500H-300Z'+profile.behind):null
   return (c,s,current,visit=life.sample(s.seed,s.seconds))=>{
     if(!visit)return
     const {elapsed,phase,depth,u}=visit
@@ -67,6 +80,7 @@ export function aquaticSchool(art,profile){
     const window=Math.sin(Math.PI*progress)
     c.save()
     if(water)c.clip(water)
+    if(hidden)c.clip(hidden,'evenodd')
     for(let i=0;i<count;i++){
       const angle=i*2.4+phase
       const loose=.78+.36*Math.cos(wave*.58+angle)+.28*Math.sin(wave*.26)
@@ -87,7 +101,6 @@ export function aquaticSchool(art,profile){
       c.save()
       c.translate(x,y)
       c.scale(profile.sideways?1:dir,1)
-      if(sheet==='dolphin')c.rotate(.075*Math.sin(elapsed*7.14+angle))
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
       c.globalAlpha=(.6+.36*distance-conceal)*(profile.haze??1)
@@ -122,6 +135,18 @@ export function aquaticSchool(art,profile){
         blendPoses(c,sheet==='turtle'?time/step:Math.floor(time/step)+2*f-1,frames.length,
           (g,j)=>clip.draw(g,j*step,0,-32,40/frames[0][2]))
       }else clip.draw(c,time,0,0,scale)
+      if(profile.flash){
+        // A flank turns to the light for a moment; each fish in its own time.
+        const glint=.7*Math.max(0,Math.sin(elapsed*1.9+i*.83))**14*(1-s.sky.shade)
+        if(glint>.02){
+          c.globalCompositeOperation='screen'
+          c.globalAlpha=glint
+          c.fillStyle='#eef9ff'
+          c.beginPath()
+          c.ellipse(0,0,size*.2,size*.045,0,0,Math.PI*2)
+          c.fill()
+        }
+      }
       c.restore()
     }
     c.restore()
@@ -159,9 +184,10 @@ function waterPlant(art,[sheet,x,y,w,h,flex],surface,marine){
 // Coordinates follow the Spring survey. The wake broadens and separates
 // as it approaches the viewer. Reuse the original pigments at the meniscus.
 function springCurrent(c,bed,surface){
-  const tunnel=c.createRadialGradient(611,279,1,611,279,27)
-  tunnel.addColorStop(0,'#fff5b2')
-  tunnel.addColorStop(.48,'#a6f8cd88')
+  const tunnel=c.createRadialGradient(611,279,1,611,279,62)
+  tunnel.addColorStop(0,'#e9fbc8b0')
+  tunnel.addColorStop(.3,'#a6f8cd5c')
+  tunnel.addColorStop(.65,'#8ff0c824')
   tunnel.addColorStop(1,'#74ecc200')
   const sx=bed.width/800,sy=bed.height/450
   return (t,light,phase)=>{
@@ -202,10 +228,123 @@ function springCurrent(c,bed,surface){
       c.globalAlpha=light*(.19+.074*Math.sin(t*1.31+.58*Math.sin(t*.74))+.033*Math.sin(t*2.19)+.019*Math.sin(t*3.86))
       c.translate(3*Math.sin(t*.63),2*Math.cos(t*.81))
       c.fillStyle=tunnel
-      c.fillRect(584,252,54,54)
+      c.fillRect(549,217,124,124)
     }
     c.restore()
   }
+}
+
+// Sunlight through moving water: a few uneven filaments with no edge to find,
+// painted once and then only placed. Cool and faint toward the floor.
+function lightShaft(seed){
+  const tile=document.createElement('canvas')
+  tile.width=96
+  tile.height=192
+  const g=tile.getContext('2d'),pixels=g.createImageData(96,192)
+  const strands=Array.from({length:4},(_,i)=>[1.2*skyHash(seed,i)-.6,.07+.2*skyHash(seed,i+9),.35+.65*skyHash(seed,i+19)])
+  for(let x=0;x<96;x++){
+    const u=x/47.5-1
+    let body=0
+    for(const [at,wide,power] of strands)body+=power*Math.exp(-(((u-at)/wide)**2))
+    body=Math.min(1,.62*body+.16)*(1-u*u)**2
+    for(let y=0;y<192;y++){
+      const v=y/191,o=4*(y*96+x)
+      const fade=Math.min(1,v/.12)*(1-v)**1.4*(.84+.16*Math.sin(v*13+x*.17+seed))
+      pixels.data[o]=255-105*v
+      pixels.data[o+1]=249-15*v
+      pixels.data[o+2]=212+10*v
+      pixels.data[o+3]=255*body*fade
+    }
+  }
+  g.putImageData(pixels,0,0)
+  return tile
+}
+
+function softSpot(color){
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=64
+  const g=tile.getContext('2d'),fill=g.createRadialGradient(32,32,0,32,32,32)
+  fill.addColorStop(0,color)
+  fill.addColorStop(.4,color+'66')
+  fill.addColorStop(1,color+'00')
+  g.fillStyle=fill
+  g.fillRect(0,0,64,64)
+  return tile
+}
+
+// Independent layers over the untouched Sanctuary painting. Every one follows
+// the same current and keeps its own period.
+function sanctuaryAir(c,art){
+  const haze=softSpot('#3b91a6'),glow=[softSpot('#58f3dc'),softSpot('#a98bff')]
+  const corals=[[34,412],[140,356],[196,388],[252,312],[300,350],[607,404],[662,322],[716,296],[742,196],[688,186]]
+  // Rock heads and a fish-free nook that give off bubbles now and then.
+  const vents=[[92,330],[284,372],[596,318],[730,372]]
+  const bloom=(s,t,k,flow)=>{
+    if(k.night<=.02)return
+    c.save()
+    c.globalCompositeOperation='screen'
+    for(const [i,[x,y]] of corals.entries()){
+      const breathe=Math.max(0,Math.sin(t*(.21+.03*(i%4))+i*1.7))
+      c.globalAlpha=k.night*(.13+.42*breathe**2)
+      const r=13+5*(i%3)
+      c.drawImage(glow[i%2],x-r+flow*2,y-r*.7,2*r,1.4*r)
+    }
+    c.restore()
+  }
+  const day=(s,t,k,flow,light)=>{
+    c.save()
+    // Distance thickens and clears very slowly in front of the far columns.
+    for(let i=0;i<3;i++){
+      c.globalAlpha=.11+.04*Math.sin(t*.071+i*2.4)
+      c.drawImage(haze,300+i*92+34*Math.sin(t*.043+i*2)+flow*5,128+i*11,190,104)
+    }
+    c.globalCompositeOperation='screen'
+    if(light>.002){
+      for(let i=0;i<22;i++){
+        const p=skyHash(83,i),q=skyHash(97,i)
+        const flash=Math.max(0,Math.sin(t*(.55+.6*q)+i*2.39))**5
+        if(flash<.02)continue
+        const x=40+720*p+9*Math.sin(t*.31+i)+flow*6,y=7+52*q+1.6*Math.sin(t*1.1+i)
+        c.globalAlpha=light*.55*flash*(1-q*.6)
+        c.strokeStyle=Math.abs(x-363)<110?'#ffe6a6':i%3?'#dff6ff':'#7fe8dc'
+        c.lineWidth=1+.9*q
+        c.beginPath()
+        c.moveTo(x-4-6*p,y+.8)
+        c.quadraticCurveTo(x,y-1.4,x+4+6*p,y+.6)
+        c.stroke()
+      }
+      // Faint nets of light crossing the arch, the columns and the near rocks.
+      for(const [i,[x,y,w,h]] of [[600,92,116,70],[484,150,64,96],[600,226,110,56],[36,262,130,60],[200,338,120,44]].entries()){
+        const phase=t*.34+i*1.9
+        c.globalAlpha=light*(.075+.045*Math.sin(phase*1.3))
+        c.drawImage(art.caustic,x+9*Math.sin(phase)+flow*3,y+4*Math.cos(phase*.8),w,h)
+      }
+    }
+    for(let i=0;i<34;i++){
+      const p=skyHash(s.seed,i+811),q=skyHash(s.seed,i+977)
+      const x=((p*800+t*(1.1+q)+flow*9)%800+800)%800
+      const y=70+300*q+7*Math.sin(t*.23+i)
+      c.globalAlpha=(.1+.22*light)*Math.max(0,Math.sin(t*(.19+.2*p)+i))**2
+      c.fillStyle='#d9f4e4'
+      c.fillRect(x,y,.6+p,.6+p)
+    }
+    // One short stream roughly every forty seconds, from one vent at a time.
+    const turn=Math.floor(t/41),age=t-turn*41
+    if(skyHash(s.seed,turn+1201)<.7 && age<11){
+      const [vx,vy]=vents[Math.floor(vents.length*skyHash(s.seed,turn+1303))]
+      const [bx,by,bw,bh]=reefCells.bubble
+      for(let i=0;i<12;i++){
+        const u=(age-i*.42)/5.2
+        if(u<=0||u>=1)continue
+        const r=1.1+1.6*skyHash(71,i)+u
+        const x=vx+4*u*Math.sin(t*2.3+i*1.7)+flow*14*u,y=vy-190*u
+        c.globalAlpha=.6*Math.sin(Math.PI*u)**.5
+        c.drawImage(art.reefAtlas,bx,by,bw,bh,x-r,y-r,2*r,2*r)
+      }
+    }
+    c.restore()
+  }
+  return {day,bloom}
 }
 
 export function reefOffset(u,t,phase,flow){
@@ -250,24 +389,19 @@ export function aquaticPainter(c,art,water,view){
   const shoals=schools.map(p=>aquaticSchool(art,p))
   const pool=new Path2D()
   pool.rect(0,surface,800,450-surface)
-  const rays=c.createLinearGradient(0,surface,0,450)
-  rays.addColorStop(0,'#fffad2')
-  rays.addColorStop(1,'#91e9db00')
   const depths=c.createLinearGradient(0,surface,0,450)
   depths.addColorStop(0,'#06344100')
   depths.addColorStop(1,marine?'#03274355':'#06292288')
   const glowField=marine?c.createRadialGradient(363,8,0,363,8,285):null
   glowField?.addColorStop(0,'#fff4c4')
   glowField?.addColorStop(1,'#71e5ed00')
-  const shafts=marine?[]:Array.from({length:6},(_,i)=>{
-    const path=new Path2D(),w=6+13*skyHash(71,i)
-    path.moveTo(-w,surface)
-    path.lineTo(w,surface)
-    path.lineTo(112+w*4,450)
-    path.lineTo(82-w*4,450)
-    path.closePath()
-    return path
-  })
+  // Survey x at the surface, width and reach of each shaft. They lean the way the
+  // painted light already does: down and to the left, spreading from the sun.
+  const sun=marine?363:455
+  const shafts=(marine?[238,296,338,381,432,497]:[262,322,396,447,486,547,628]).map((x,i)=>({
+    x,w:(marine?26:34)+56*skyHash(71,i),reach:(450-surface)*(.62+.34*skyHash(73,i)),
+    slant:(x-sun)/(marine?330:720)-(marine?0:.3)}))
+  let beams,air
   const caustics=glints.map(([path,x,y,w,h])=>[new Path2D(path),x,[[4,x,y,w,h]]])
   const shoreSlots=shore?.map(([id,x,y,scale,path])=>[id,x,y,scale,new Path2D(path)])
   return s=>{
@@ -279,8 +413,15 @@ export function aquaticPainter(c,art,water,view){
     if(marine){
       // 9:5 art on a 16:9 canvas. Extend the outermost rows beneath the trim.
       const height=800*bed.height/bed.width,margin=(450-height)/2
-      c.drawImage(bed,0,0,bed.width,1,0,0,800,margin+1)
-      c.drawImage(bed,0,bed.height-1,bed.width,1,0,449-margin,800,margin+1)
+      // Mirror the edge rows: one stretched row read as a striped band.
+      const rows=(margin+1)*bed.width/800
+      for(const [edge,sy] of [[margin,0],[450-margin,bed.height-rows]]){
+        c.save()
+        c.translate(0,edge)
+        c.scale(1,-1)
+        c.drawImage(bed,0,sy,bed.width,rows,0,sy?0:-1,800,margin+1)
+        c.restore()
+      }
       c.translate(0,margin)
       c.scale(1,height/450)
     }else{
@@ -368,14 +509,15 @@ export function aquaticPainter(c,art,water,view){
     c.fillRect(0,surface,800,450-surface)
     if(light>.002){
       c.globalCompositeOperation='screen'
-      c.fillStyle=rays
-      for(let i=0;i<shafts.length;i++){
+      beams??=[lightShaft(3),lightShaft(11),lightShaft(29)]
+      for(const [i,{x,w,reach,slant}] of shafts.entries()){
         c.save()
-        const ripple=(current||marine)?Math.sin(wavePhase+(130*i+38)*.034):0
-        c.globalAlpha=light*(.137+.063*Math.sin(t*.38+i)+.021*ripple)*(1+.14*Math.sin(t*1.9+i*2.1)*Math.sin(t*.57+i))
-        c.translate(130*i+38+18*Math.sin(.17*t+i)+7*flow+2.4*ripple,0)
-        c.transform(1,0,0.053*Math.sin(t*.31+i),1,0,0)
-        c.fill(shafts[i])
+        const ripple=Math.sin(wavePhase+x*.034)
+        c.globalAlpha=light*(marine?.15:.27)*(.72+.28*Math.sin(t*(.23+.05*(i%3))+i*2.3)+.07*ripple)
+        c.translate(x+9*Math.sin(.13*t+i*1.9)+5*flow+2.4*ripple,surface)
+        c.transform(1,0,slant+.035*Math.sin(t*.29+i),1,0,0)
+        const wide=w*(1+.16*Math.sin(t*.19+i*4.1))
+        c.drawImage(beams[i%3],-wide/2,0,wide,reach)
         c.restore()
       }
       // The underside of the surface: a thin bright band that undulates with the same
@@ -393,10 +535,13 @@ export function aquaticPainter(c,art,water,view){
       c.restore()
       for(const [mask,x,marks] of caustics){
         c.save()
-        c.clip(mask)
-        c.globalAlpha=.32*light
-        marks[0][1]=x+flow*9
-        water(c,t*.72,'submerged',null,marks)
+        // In the Sanctuary the surveyed outline showed as a ghost shape on open sand.
+        if(!marine){
+          c.clip(mask)
+          c.globalAlpha=.32*light
+          marks[0][1]=x+flow*9
+          water(c,t*.72,'submerged',null,marks)
+        }
         const [[,cx,cy,w,h]]=marks
         for(let j=0;j<2;j++){
           const phase=t*.39+x+j*2.7
@@ -408,7 +553,11 @@ export function aquaticPainter(c,art,water,view){
       }
     }
     c.restore()
-    if(marine)c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    if(marine){
+      air??=sanctuaryAir(c,art)
+      air.day(s,t,k,flow,light*(1-.5*k.night))
+      c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    }
     if(k.amber){
       c.globalAlpha=.105*k.amber
       c.fillStyle='#cf8547'
@@ -418,6 +567,8 @@ export function aquaticPainter(c,art,water,view){
     c.globalAlpha=k.shade*((marine?.60:.74)-.13*k.moon)
     c.fillRect(0,0,800,450)
     c.clip(pool)
+    // Living light is added after the night wash, which would otherwise bury it.
+    air?.bloom(s,t,k,flow)
     particles(s,t,k,flow,light,0,marine?9:66)
     c.restore()
   }

@@ -88,3 +88,18 @@ Use [numbered plates](LANDMARKS.md) at original resolution. Rectangles below giv
 ## 10G.0 · Seasonal artwork (deferred)
 
 Autumn, winter, spring and transitional states for Tapestry, East, Kingdom, Tournament, Homestead and Grove are specified in [10F6_SEASONAL_ART.md](10F6_SEASONAL_ART.md) as separable registered layers (permanent, deciduous, evergreen, ground cover, agricultural, snow and frost, transitional). No production before the textured acrylic direction and a representative sample are approved.
+
+## 10H · Sanctuary dolphin (suppressed 2026-12-23)
+
+`art/journeys/dolphin.webp` is four 72 × 56 cells of one arched leaping pose with the tail flukes cut off. It cannot show swimming, so the Sanctuary no longer schedules or embeds it. The source file is kept.
+
+Replacement request: a side-on impasto swimming sheet, facing right, transparent background, matching the Sanctuary's knife work and muted blue-green light.
+
+| Item | Requirement |
+|---|---|
+| Cell | At least 384 × 192 px, body about 320 px long, full flukes and pectorals inside every cell with 8 px clear |
+| Swim cycle | 12 frames of vertical tail stroke with body flexion, loopable, snout held steady |
+| Glide | 2 frames, straight body |
+| Bank / turn | 4 frames rolling toward and away from the viewer |
+| Depth transition | 3 frames pitched up and 3 pitched down |
+| Registration | Same body centre and scale in every cell |
