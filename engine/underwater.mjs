@@ -1,3 +1,4 @@
+import {reefCells} from './reef.mjs'
 import {rampCoast} from './heron.mjs'
 import {excursionEngine} from './behavior.mjs'
 import {visibleNight,skyHash} from './night.mjs'
@@ -127,26 +128,6 @@ export function aquaticSchool(art,profile){
   }
 }
 
-// Fixed foreground stems come directly from the registered bed. Moving
-// cutouts already have their alpha refined by prepare.py --mattes.
-function reefStems(image,box){
-  const layer=document.createElement('canvas')
-  const [x,y,w,h]=box
-  layer.width=w
-  layer.height=h
-  const g=layer.getContext('2d')
-  g.drawImage(image,x,y,w,h,0,0,w,h)
-  const pixels=g.getImageData(0,0,w,h),data=pixels.data
-  for(let i=0;i<data.length;i+=4){
-    if(!data[i+3])continue
-    const r=data[i],green=data[i+1],b=data[i+2]
-    const pigment=Math.min(green-b-5,green-r+12)
-    data[i+3]*=rampCoast(pigment/20)
-  }
-  g.putImageData(pixels,0,0)
-  return layer
-}
-
 function waterPlant(art,[sheet,x,y,w,h,flex],surface,marine){
   const image=art[sheet],bands=8
   const blade=sheet==='kelpTip'||sheet==='kelpLeaf'||sheet==='reefGrass'
@@ -227,39 +208,45 @@ function springCurrent(c,bed,surface){
   }
 }
 
-// Small fixed school below the left sunbeams. Sample clear water just
-// beneath each silhouette, keeping the vertical light shafts registered.
-function sanctuaryRepair(bed){
-  const tile=document.createElement('canvas')
-  tile.width=224
-  tile.height=64
-  const g=tile.getContext('2d')
-  g.filter='blur(2px)'
-  g.fillStyle='#fff'
-  for(const [x,y,w,h] of [[510,332,19,7],[551,305,27,11],[556,326,30,10],
-    [602,319,35,13],[650,335,22,9]]){
-    g.beginPath()
-    g.ellipse(x-466,y-284,w,h,.14,0,Math.PI*2)
-    g.fill()
+export function reefOffset(u,t,phase,flow){
+  return u*u*(flow+.27*Math.sin(t*.34+phase))+
+    .13*u*Math.sin(t*.84+phase+u*9)
+}
+
+export function reefLayer(atlas,[layer,name,x,y,scale]){
+  const [sx,sy,w,h,height,flex]=reefCells[name]
+  const H=height*Math.abs(scale),W=H*w/h
+  const travel=flex*Math.abs(scale)*layer/5
+  const bands=flex?Math.ceil(H/7):1
+  const phase=x*.073+y*.13
+  return (c,t,flow)=>{
+    c.save()
+    c.globalAlpha=[0,0,.44,.72,.91,.98][layer]
+    c.translate(x,y)
+    const sign=Math.sign(scale)
+    c.scale(sign,1)
+    // Shear contiguous strips around the root. Reverse current in mirrored space.
+    let lower=0
+    for(let i=1;i<=bands;i++){
+      const u=i/bands,upper=travel?travel*reefOffset(u,t,phase,sign*flow):0
+      const shear=(lower-upper)*bands/H
+      c.save()
+      c.transform(1,0,shear,1,upper+shear*H*u,0)
+      c.drawImage(atlas,sx,sy+h*(1-u),w,h/bands,-W/2,-H*u,W,H/bands)
+      c.restore()
+      lower=upper
+    }
+    c.restore()
   }
-  g.filter='none'
-  g.globalCompositeOperation='source-in'
-  g.drawImage(bed,466,333,224,64,0,0,224,64)
-  return tile
 }
 
 export function aquaticPainter(c,art,water,view){
   const {surface,marine,plants=[],schools=[],pads=[],waterMarks=[],shore,glints=[]}=view.water
   const bed=art[view.art]
-  const repair=marine?sanctuaryRepair(bed):null
+  const layers=[[],[],[],[],[],[]]
+  for(const patch of view.water.reef??[])layers[patch[0]].push(reefLayer(art.reefAtlas,patch))
   const current=view.id==='ancientSpring'?springCurrent(c,bed,surface):null
   const foliage=plants.map(p=>waterPlant(art,p,surface,marine))
-  // Restore only the painted stems over the channel, leaving open water
-  // between individual leaves. Keep this pass registered with the bed.
-  const stems=marine?[[62,75,162,150],[650,68,98,148]].map(([x,y,w,h])=>{
-    const sx=bed.width/800,sy=bed.height/450
-    return [reefStems(bed,[x*sx,y*sy,Math.round(w*sx),Math.round(h*sy)]),x,y,w,h]
-  }):[]
   const shoals=schools.map(p=>aquaticSchool(art,p))
   const pool=new Path2D()
   pool.rect(0,surface,800,450-surface)
@@ -268,8 +255,11 @@ export function aquaticPainter(c,art,water,view){
   rays.addColorStop(1,'#91e9db00')
   const depths=c.createLinearGradient(0,surface,0,450)
   depths.addColorStop(0,'#06344100')
-  depths.addColorStop(1,marine?'#031b36a0':'#06292288')
-  const shafts=Array.from({length:6},(_,i)=>{
+  depths.addColorStop(1,marine?'#03274355':'#06292288')
+  const glowField=marine?c.createRadialGradient(363,8,0,363,8,285):null
+  glowField?.addColorStop(0,'#fff4c4')
+  glowField?.addColorStop(1,'#71e5ed00')
+  const shafts=marine?[]:Array.from({length:6},(_,i)=>{
     const path=new Path2D(),w=6+13*skyHash(71,i)
     path.moveTo(-w,surface)
     path.lineTo(w,surface)
@@ -286,16 +276,18 @@ export function aquaticPainter(c,art,water,view){
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
-    // Keep masks, wildlife and movement in native survey space. Crop the
-    // sewn outer rails evenly and paint them separately in viewport space.
-    c.translate(400,225)
-    // Use only the clean inner margin of the marine painting for the
-    // final push. The destination transform is exact at arrival.
-    const remaining=marine?1-(s.reefArrival??1):0
-    const scale=1.16-.022*remaining
-    if(remaining)c.translate(2*remaining,.7*remaining)
-    c.scale(scale,scale)
-    c.translate(-400,-225)
+    if(marine){
+      // 9:5 art on a 16:9 canvas. Extend the outermost rows beneath the trim.
+      const height=800*bed.height/bed.width,margin=(450-height)/2
+      c.drawImage(bed,0,0,bed.width,1,0,0,800,margin+1)
+      c.drawImage(bed,0,bed.height-1,bed.width,1,0,449-margin,800,margin+1)
+      c.translate(0,margin)
+      c.scale(1,height/450)
+    }else{
+      c.translate(400,225)
+      c.scale(1.16,1.16)
+      c.translate(-400,-225)
+    }
     c.drawImage(bed,0,0,800,450)
     // 10F.3B.4. Seen from below, the water just under the surface refracts the bed:
     // thin horizontal slices of the same painting slide sideways by a pixel or two,
@@ -310,7 +302,6 @@ export function aquaticPainter(c,art,water,view){
         c.drawImage(bed,0,y*sy,bed.width,2*sy,dx,y,800,2)
       }
     }
-    if(repair)c.drawImage(repair,466*800/bed.width,284*450/bed.height,224*800/bed.width,64*450/bed.height)
     c.save()
     c.globalAlpha=.4+.6*light
     water(c,t,'submerged',null,waterMarks)
@@ -356,10 +347,21 @@ export function aquaticPainter(c,art,water,view){
     }
     c.save()
     c.clip(pool)
+    if(marine){
+      c.save()
+      c.globalCompositeOperation='screen'
+      c.globalAlpha=light*(.095+.026*Math.sin(.43*t)+.018*flow)
+      c.fillStyle=glowField
+      c.fillRect(0,0,800,450)
+      particles(s,t,k,flow,light,9,66)
+      c.restore()
+    }
+    for(const draw of layers[2])draw(c,t,flow)
     for(let i=0;i<shoals.length;i++){
+      if(i===3)for(const draw of layers[3])draw(c,t,flow)
       shoals[i](c,s,flow)
     }
-    for(const patch of stems)c.drawImage(...patch)
+    for(let j=4;j<=5;j++)for(const draw of layers[j])draw(c,t,flow)
     for(let i=0;i<foliage.length;i++)foliage[i](c,t,flow)
 
     c.fillStyle=depths
@@ -406,16 +408,21 @@ export function aquaticPainter(c,art,water,view){
       }
     }
     c.restore()
+    if(marine)c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     if(k.amber){
       c.globalAlpha=.105*k.amber
       c.fillStyle='#cf8547'
       c.fillRect(0,0,800,450)
     }
     c.fillStyle=marine?'#011329':'#071930'
-    c.globalAlpha=k.shade*(.74-.13*k.moon)
+    c.globalAlpha=k.shade*((marine?.60:.74)-.13*k.moon)
     c.fillRect(0,0,800,450)
     c.clip(pool)
-    for(let i=0;i<66;i++){
+    particles(s,t,k,flow,light,0,marine?9:66)
+    c.restore()
+  }
+  function particles(s,t,k,flow,light,first,end){
+    for(let i=first;i<end;i++){
       const p=skyHash(s.seed,i+301),q=skyHash(s.seed,i+590)
       const bubble=i<9
       const u=(t*(bubble?.052+.02*q:.003+.005*q)+p)%1
@@ -424,7 +431,10 @@ export function aquaticPainter(c,art,water,view){
       const y=450-(450-surface)*(bubble?u/.46:u)
       const glow=marine && i%9===0
       c.globalAlpha=(glow?.38*k.night:.16+.16*light)*Math.sin(Math.PI*(bubble?u/.46:u))**2
-      if(bubble){
+      if(bubble && marine){
+        const [bx,by,bw,bh]=reefCells.bubble,r=1.5+p*2+u
+        c.drawImage(art.reefAtlas,bx,by,bw,bh,x-r,y-r,2*r,2*r)
+      }else if(bubble){
         c.beginPath()
         c.arc(x,y,.74+p*1.48+u*1.4,0,Math.PI*2)
         c.lineWidth=.52
@@ -435,7 +445,6 @@ export function aquaticPainter(c,art,water,view){
         c.fillRect(x,y,.42+p,.42+p)
       }
     }
-    c.restore()
   }
 }
 

@@ -149,7 +149,7 @@ export const compositions={
   kingdom:[['Village stream',92,277,.12],['Heron bank',725,388,.13]],
   tournament:[['Oak and pasture',124,294,.19],['Castle roofs',637,67,.16],['Flowering verge',315,403,.17]],
   ancientSpring:[['Lily roots',274,115,.12],['Spring bed',545,355,.11]],
-  sunkenSanctuary:[['Open channel',339,74,.12],['Sunken arches',533,279,.12]]
+  sunkenSanctuary:[['Open channel',339,74,.12],['Sunken arches',604,159,.12]]
 }
 
 // Presentation only. Cycle framings on actual arrivals, without timers,
