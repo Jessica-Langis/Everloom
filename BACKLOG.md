@@ -372,8 +372,8 @@ Recorded for a later visual-correction assignment. Not investigated, not schedul
 
 Status of each requirement: [reference/refinement/REPORT.md](reference/refinement/REPORT.md). Missing dolphin sheet: [MISSING_ART.md](MISSING_ART.md).
 
-* Stronger impasto on trees, meadow, water and the intermediate Homestead; current change is subtle at full screen.
-* Denser close-Homestead foreground planting, if wanted.
-* Deer: confirm the marked location; record movement.
-* Surf and whitewater, deer and rare-event recordings; seasonal and civilization-state pass; PC and TV check.
-* Small waterwheels (survey, Fold, Tournament); Grove, East and Tournament material consistency.
+* Sanctuary and Ancient Spring frame time: full-frame screen compositing dominates; a gain needs a restructured layer pass.
+* Deer: visual gait, ground-contact and occlusion inspection; confirm the originally marked location.
+* Dolphin animation sheet (MISSING_ART.md).
+* PC and TV hardware check; reduced-motion visual pass.
+* Grove, Kingdom and Tournament plate repaint only if the owner finds them short of the benchmark.

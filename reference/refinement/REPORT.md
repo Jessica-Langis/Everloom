@@ -1,3 +1,24 @@
+# 10H.1 · Outstanding refinements
+
+This section supersedes the 10H status below where they differ. Nothing here is
+owner acceptance; the owner reviews on the screensaver.
+
+| Item | Status | Notes |
+|---|---|---|
+| Survey (Western, East), Coast (intermediate Homestead, four seasons), Whole Tapestry foreground | Done | `material.py`: approved library grass, oak, soil, water, rock and bark pieces; visible at full screen |
+| Grove, Kingdom, Tournament plates | Unchanged | Judged already heavy impasto at full screen; repainting risked approved compositions |
+| Close Homestead planting | Done | `verge.py`: three depths, taller corners, open lawn and puddle, four seasons |
+| Small waterwheels (survey, Coast, Tournament) | Done | Shared timber face, paddle boards and wet shading |
+| Steeple | Done | 10H height kept after visual review: a short cap above the village roofs; no other view or state art shows it |
+| Tournament sky patch | Fixed | Hard clip edge on drifting clouds, present before 10H |
+| Sanctuary frame edges | Fixed | 10H drew the bottom mirrored margin over the painting; top surface line now broken glints |
+| Dolphin | Deferred | No suitable artwork; image generation cannot be relied on for a consistent swim cycle, so none was attempted |
+| Deer | Unchanged | Existing routing and scale tests only; no visual gait or occlusion inspection this round |
+| Water motion, seasons, night | Checked | Two-frame difference on six views; autumn, winter and night frames of Coast, Homestead, Western |
+| Underwater frame time | Not improved | Headless software render: Spring about 24 ms, Sanctuary day about 33 to 38 ms, noise larger than any gain; a cached depth strip was tried and rejected |
+
+Limits: reduced motion, PC and TV hardware were not checked by eye.
+
 # 10H · Visual refinement and continuity corrections
 
 The annotated screenshots named in the assignment never arrived. Every defect
