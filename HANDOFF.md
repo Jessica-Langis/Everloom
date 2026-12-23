@@ -1,3 +1,32 @@
+# Current handoff — Consolidated Visual Refinement and Continuity Corrections
+
+**Paused at owner request.** Branch `work`, latest implementation `eadbbf6`, followed by this handoff commit (run `git rev-parse HEAD`). Estimated **8%** of the consolidated assignment. Baseline `8ce4dd3` remains published on main. No merge, production rebuild or deployment for this pass.
+
+Read the [complete owner brief](reference/refinement/OWNER.md) first. It preserves all requirements, order, comparisons, recordings and final report. The annotated screenshots it references were absent from available attachments. Reconcile against them if supplied. Use the approved close-up Homestead for land and Sunken Sanctuary for water. Keep original paintings, classical palette-knife character, existing clock, reduced motion, navigation, seasonal and settlement systems. No scene regeneration or new framework.
+
+## Exact next action
+
+From the repo root run `git show 8ce4dd3:index.html > /tmp/refbefore.html && python engine/build.py /tmp/refbuild`. Compare with `python reference/whole/review.py /tmp/refbefore.html /tmp/refbuild/index.html /tmp/refcheck`. Check packaged output for ghost stones, seams and roof edges before accepting A4/B1. Inspect winter and summer plus structural variants, night windows and the corresponding Eastern, Grove and Tournament views. Then isolate C2 sky by toggling the depth 2 driftingClouds call in engine/renderer.mjs locally, checking engine/moonlight.mjs sky clip, canopy, cottage masks and seasonal passes. Follow the original work order thereafter.
+
+## Progress by workstream
+
+- **A4 and B1 partial.** reference/refinement/prepare.py borrows adjacent slope and woodland pixels from original plates. Run with Python from root to reproduce seven WebPs in art/refined. Registered via engine/artwork.mjs and excluded fallback collisions in engine/build.py. LANDMARKS.md and reference/10G.4A/landmarks.json retain IDs. The left spire #22 exists in both art/medieval/Golden Valley Kingdom Panorama.png and art/acrylic/kingdom.webp. No evidence of a displaced keep component. Screened the spire with woodland and removed its night window in engine/valley-motion.mjs. Confirm owner target against annotation when available. Verify residual base, masks and silhouette. Full plates re-encoded, check incidental compression. [Native crop checks](reference/refinement/plates.jpg) show original left and candidate right for Kingdom, panorama, Whole, Fold, spring, autumn, winter. No runtime acceptance yet.
+- **A1–3, C1 pending.** Adapt reference/whole/prepare.py material and terrain masks to the refined plates. Use reference/whole/MAPPING.md, supplied Painterly grid and Impasto oak, cloud and texture sheets, reference/10G.4B and 10G.6 registries, excluding quarantined art. Keep seasonal masks aligned. Refine trees, meadow, rock, soil, reeds, water and intermediate buildings below moving layers.
+- **C2 pending.** Sky defect unconfirmed. Preserve yard. Replace bronze and burgundy broadleaves in reference/10G.4B.1/verge/placements.json and reference/10G.6/verge/seasons.py with scaled woodland groundcover, rebuild transparent seasonal verges and check occlusion.
+- **B2 pending.** Texture cached paintedWheel rim and spokes with wood-weathered-grey in engine/valley-motion.mjs. Preserve pivot (1446,533), radii 50/66, bearing, rotation, wear and water.
+- **A5 pending.** engine/panorama-life.mjs east-shore crosses water around x1000–1078, y349–353. Survey dry ground below, check all lanes and grass occlusion. Tune deer height by depth near the central meadow, starting at 1.5–2x. Seed 42, seconds 777652 and 777694 are useful baseline samples.
+- **D pending.** Split scene is art/depths/ancientSpring.webp, surface 197 in engine/spring-survey.mjs. Replace six hard polygon shafts in engine/underwater.mjs aquaticPainter with soft refracted light, depth fade and tunnel diffusion. Inspect descent separately.
+- **E pending.** Keep ruins.webp and SANCTUARY.md layering. Extend shared flow, caustics, glints, reef motion, ambient life and sparse deterministic discoveries in engine/underwater.mjs and sanctuary.mjs. Assess art/journeys/dolphin.webp four 72×56 poses for articulated stroke, glide, banking, depth and occlusion. Suppress and specify replacement in MISSING_ART.md if necessary.
+- **F–I pending.** Cross-view, season, structural, lighting and motion validation, new regression tests, performance and memory comparisons, all packaged captures, animation previews and final report remain. No new videos. Prior baseline captures in /workspace/Whole-final if available. Use reference/whole/review.py, compare.py and motion.py. Publish only after successful validation and renewed instruction to resume release.
+
+## Checks
+
+29 passed, 0 failed with `node --test engine/{whole,landmark,water,homestead-art}.test.mjs`. Final plate registration, decode and original dimensions checked for all seven. No packaged build, browser tests, extended observation or deployment on this change. Prior baseline failures still need investigation without weakening tests. engine/tapestry_test.py raw off comparison reported off,0,2604,2604,0. Check legacy tapestryLayer cottage pass. engine/persistence.test.mjs startup costs previously measured 482 ms against 100 ms for a 400-day save. Neither rerun this pass.
+
+---
+
+## Archived earlier handoffs
+
 ## 10A · Artwork preparation only
 
 From 10B (a9054c5) plus 10C. Read [the asset map](art/evolution/README.md) and the [10C ledger](art/ARCHITECTURE.md#10c--natural-reclamation-ledger). Reclamation cells are in the history atlas and bound in engine/historical-art.mjs. 10D.1 (guards and castle activity) is done, see [10_PROGRESS.md](10_PROGRESS.md). 10D.2 is next. Two oversized legacy Merchant archives remain unverified.
