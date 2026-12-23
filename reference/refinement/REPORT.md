@@ -19,6 +19,8 @@ owner acceptance; the owner reviews on the screensaver.
 
 Limits: reduced motion, PC and TV hardware were not checked by eye.
 
+Tests: full Node suite, 384 run, 383 pass. The failure is the startup timing test, which also failed before this work. The Python browser scripts were not rerun.
+
 # 10H · Visual refinement and continuity corrections
 
 The annotated screenshots named in the assignment never arrived. Every defect
