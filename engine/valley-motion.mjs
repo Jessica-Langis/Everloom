@@ -93,7 +93,7 @@ export function spin(c,mill,angle,draw){
   draw(angle)
   c.restore()
 }
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
@@ -149,7 +149,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='kingdom'){
     c.save()
     c.scale(800/image.width,450/image.height)
-    spin(c,village,angle,a=>paintedWheel(c,image,a,atlas,s))
+    spin(c,village,angle,a=>paintedWheel(c,image,a,atlas,s,wood))
     valleyBoughs(c,image,t,front)
     valleySeasons(c,leafGroups,s,front)
     c.restore()
@@ -361,9 +361,85 @@ function turnSails(c,image,t,front){
 // Golden Valley native pixels. Only timber from the unobstructed upper
 // half supplies the turning wheel. The bearing, pier and rear wall stay put.
 let cabinLeaves
+
+// Repaint the turning timbers in the wheel's own plane, where the rim is a
+// unit circle. source-atop keeps the surveyed spokes and felloes: the grain
+// and knife strokes never widen the silhouette or add a spoke.
+function impastoWheel(rim,wood){
+  const c=rim
+  c.save()
+  c.setTransform(128,0,0,128,128,128)
+  c.globalCompositeOperation='source-atop'
+  for(let i=0;i<12;i++){
+    c.save()
+    c.rotate(i*Math.PI/6)
+    c.globalAlpha=.66
+    // Spoke grain runs outward from the hub.
+    c.save()
+    c.rotate(-Math.PI/2)
+    c.drawImage(wood,(i*29)%90,(i*17)%50,180,30,.1,-.065,.68,.13)
+    c.restore()
+    // One felloe board between each pair of spokes.
+    c.rotate(Math.PI/12)
+    c.drawImage(wood,(i*37)%120,(i*13)%40,150,48,-.29,-1.02,.58,.29)
+    c.globalAlpha=1
+    c.lineCap='butt'
+    for(let k=0;k<5;k++){
+      const r=.79+.045*k+.006*((i+k)%3),from=-Math.PI/2-.24+.1*((i*3+k)%4),long=.1+.045*((i+k*2)%4)
+      c.strokeStyle=['#e7c384a6','#4a2b14b0','#b98448a0','#24150a99','#f0d7a066'][k]
+      c.lineWidth=.014+.008*((i+k)%2)
+      c.beginPath()
+      c.arc(0,0,r,from,from+long)
+      c.stroke()
+    }
+    // The joint between boards, and weathered paler wood beside it.
+    c.fillStyle='#1d1008c4'
+    c.fillRect(-.012,-1.02,.018,.27)
+    c.fillStyle=i%3?'#cda66c70':'#a9a18f80'
+    c.fillRect(.012,-.99,.03+.012*(i%2),.16)
+    c.restore()
+    c.save()
+    c.rotate(i*Math.PI/6)
+    c.fillStyle='#eec98a8c'
+    c.fillRect(-.03,-.7+.05*(i%3),.016,.3)
+    c.fillStyle='#2a180b8c'
+    c.fillRect(.014,-.66,.018,.4)
+    c.restore()
+  }
+  // Settle the grain into the painting's warm afternoon light.
+  c.globalAlpha=.2
+  c.fillStyle='#b5661c'
+  c.fillRect(-1,-1,2,2)
+  c.restore()
+}
+function wetRim(c){
+  c.save()
+  c.setTransform(128,0,0,128,128,128)
+  c.beginPath()
+  c.arc(0,0,1,0,2*Math.PI)
+  c.arc(0,0,.76,0,2*Math.PI,true)
+  c.clip()
+  const soak=c.createLinearGradient(0,-.05,0,1)
+  soak.addColorStop(0,'#14100c00')
+  soak.addColorStop(.6,'#14100c78')
+  soak.addColorStop(1,'#101a1ca8')
+  c.fillStyle=soak
+  c.fillRect(-1,-1,2,2)
+  c.lineCap='round'
+  for(let i=0;i<16;i++){
+    const a=Math.PI*(.14+.72*((i*7)%16)/16),r=.8+.18*((i*5)%7)/7
+    c.strokeStyle=i%3?'#cfe0dc8c':'#fff1cfa0'
+    c.lineWidth=.012
+    c.beginPath()
+    c.arc(0,0,r,a,a+.035+.02*(i%3))
+    c.stroke()
+  }
+  c.restore()
+  return c.canvas
+}
 // Project transverse paddles from the same angular position as the face.
 // The far half is hidden behind the rim.
-function paddles(c,angle,x,y,rx,ry,depth,count){
+function paddles(c,angle,x,y,rx,ry,depth,count,wood){
   c.save()
   c.translate(x,y)
   c.beginPath()
@@ -373,14 +449,36 @@ function paddles(c,angle,x,y,rx,ry,depth,count){
   // Conceal the fixed rungs on the exposed side only.
   c.fillStyle='#211711'
   c.fillRect(0,-ry,Math.sign(depth)*(rx+Math.abs(depth)),2*ry)
+  if(wood){
+    // The drum boards follow the rim round into shadow, broken by their joints.
+    c.save()
+    c.globalAlpha*=.5
+    c.drawImage(wood,0,0,wood.width,wood.height,0,-ry,rx+Math.abs(depth),2*ry)
+    c.restore()
+    c.lineWidth=ry*.018
+    for(let i=1;i<4;i++){
+      c.strokeStyle=i===2?'#8a623a80':'#0d0805b0'
+      c.beginPath()
+      c.ellipse(depth*i/4,0,rx,ry,0,0,Math.PI*2)
+      c.stroke()
+    }
+  }
   for(let i=0;i<count;i++){
     const a=angle+2*Math.PI*i/count
     if(Math.cos(a)*depth<0)continue
     const u=rx*Math.cos(a),v=ry*Math.sin(a)
+    const left=Math.min(u,u+depth),wide=Math.abs(depth)
     c.fillStyle='#291b10'
-    c.fillRect(Math.min(u,u+depth),v-ry*.065,Math.abs(depth),ry*.13)
-    c.fillStyle='#b68a53'
-    c.fillRect(Math.min(u,u+depth),v-ry*.052,Math.abs(depth),ry*.035)
+    c.fillRect(left,v-ry*.075,wide,ry*.15)
+    if(!wood){
+      c.fillStyle='#b68a53'
+      c.fillRect(left,v-ry*.052,wide,ry*.035)
+      continue
+    }
+    // Each board keeps its own cut of grain and a broken knife highlight.
+    c.drawImage(wood,(i*47)%160,(i*23)%60,110,26,left,v-ry*.066,wide,ry*.11)
+    c.fillStyle=i%3?'#d9ae6ea6':'#c7b08a96'
+    c.fillRect(left+wide*.06*(i%2),v-ry*.066,wide*(.62+.08*(i%4)),ry*.028)
   }
   c.restore()
 }
@@ -399,7 +497,7 @@ function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id){
   c.drawImage(image,x-2,y-2,4,4,x-2,y-2,4,4)
 }
 const wheelParts=new WeakMap()
-function paintedWheel(c,image,angle,atlas,s){
+function paintedWheel(c,image,angle,atlas,s,wood){
   let parts=wheelParts.get(image)
   if(!parts){
     const surface=()=>{
@@ -451,10 +549,11 @@ function paintedWheel(c,image,angle,atlas,s){
     shadow.addColorStop(1,'#100b06db')
     back.fillStyle=shadow
     back.fillRect(-50,-66,100,132)
-    parts={back:back.canvas,rim:rim.canvas}
+    if(wood)impastoWheel(rim,wood)
+    parts={back:back.canvas,rim:rim.canvas,wet:wood&&wetRim(surface())}
     wheelParts.set(image,parts)
   }
-  paddles(c,angle,1446,533,50,66,26,12)
+  paddles(c,angle,1446,533,50,66,26,12,wood)
   c.save()
   c.translate(-5,0)
   c.drawImage(parts.back,1401,467,100,132)
@@ -465,6 +564,8 @@ function paintedWheel(c,image,angle,atlas,s){
   c.drawImage(parts.rim,-1,-1,2,2)
   rimWear(c,atlas,s,'valley.mill')
   c.restore()
+  // Water darkens whichever timbers are low, so this shading never turns.
+  if(parts.wet)c.drawImage(parts.wet,1401,467,100,132)
   c.restore()
   c.save()
   c.clip(new Path2D('M1410 598L1419 540L1434 540Q1427 525 1444 524Q1459 513 1461 539L1467 541L1470 590L1484 590L1490 565L1508 563V603H1410Z'))

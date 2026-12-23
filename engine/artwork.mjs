@@ -10,6 +10,7 @@ export const artwork={
   "visiting": "../art/details/visiting.webp",
   "flight": "../art/flight/flight.webp",
   "plume": "../art/medieval/plume.png",
+  "wheelWood": "../art/medieval/wheel-wood.webp",
   "drapes": "../art/medieval/folds.png",
   "lights": "../art/medieval/lights.png",
   "whole": "../art/acrylic/whole.webp",
