@@ -398,7 +398,7 @@ export function aquaticPainter(c,art,water,view){
   // Survey x at the surface, width and reach of each shaft. They lean the way the
   // painted light already does: down and to the left, spreading from the sun.
   const sun=marine?363:455
-  const shafts=(marine?[238,296,338,381,432,497]:[262,322,396,447,486,547,628]).map((x,i)=>({
+  const shafts=(marine?[270,338,398,478]:[262,322,396,447,486,547,628]).map((x,i)=>({
     x,w:(marine?26:34)+56*skyHash(71,i),reach:(450-surface)*(.62+.34*skyHash(73,i)),
     slant:(x-sun)/(marine?330:720)-(marine?0:.3)}))
   let beams,air

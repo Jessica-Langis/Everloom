@@ -366,11 +366,12 @@ function yardLayer(path){
   if(yardSky)return yardSky
   const surface=()=>{
     const canvas=document.createElement('canvas')
-    canvas.width=960;canvas.height=540
+    // Only the sky opening and its feather: survey 88..352 x 48..168.
+    canvas.width=317;canvas.height=144
     return canvas
   }
   const layer=surface(),matte=surface(),g=matte.getContext('2d')
-  g.scale(1.2,1.2)
+  g.setTransform(1.2,0,0,1.2,-88*1.2,-48*1.2)
   g.filter='blur(11px)'
   g.fill(path)
   return yardSky={layer,matte}
@@ -387,7 +388,7 @@ export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   else{
     c.save();c.clip(skyClips.get(map));weatherLight(c,s.sky,map);c.restore()
     c=soft.layer.getContext('2d')
-    c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,960,540);c.setTransform(1.2,0,0,1.2,0,0)
+    c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,317,144);c.setTransform(1.2,0,0,1.2,-88*1.2,-48*1.2)
   }
   if(!soft)weatherLight(c,s.sky,map)
   const t=s.seconds,wide=place==='panorama'
@@ -428,7 +429,7 @@ export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
     c.drawImage(soft.matte,0,0)
     c.restore()
     target.globalCompositeOperation=storm>.01?'source-over':'lighten'
-    target.drawImage(soft.layer,0,0,800,450)
+    target.drawImage(soft.layer,88,48,317/1.2,120)
   }
   target.restore()
 }
