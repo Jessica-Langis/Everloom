@@ -50,7 +50,7 @@ C = confirmed consistent, O = consistent with perspective or occlusion, D = mino
 | 19 · Fold lane | `fold.lane` · Fold | O | M 0.210,0.633 · 0.092×0.135 mid<br>W 0.354,0.633 · 0.155×0.135 mid<br>C 0.278,0.603 · 0.075×0.185 mid<br>H 0.166,0.448 · 0.066×0.084 mid | Curves from 21 behind trees toward 17. Last segment inferred. Road wear and deliveries. |
 | 20 · Shore watermill | `fold.mill` · Shore | O | M 0.178,0.510 · 0.031×0.081 mid<br>W 0.300,0.510 · 0.052×0.081 mid<br>C 0.260,0.441 · 0.074×0.098 mid | Wheel behind 21. Roof pitch changes slightly. Wheel, tiles, windows, mill hand and rubble. |
 | 21 · Fold bridge | `fold.crossing` · Shore | C | M 0.170,0.549 · 0.040×0.054 mid<br>W 0.287,0.549 · 0.068×0.054 mid<br>C 0.201,0.498 · 0.120×0.060 mid | Single arch in front of 20. Parapet and arch wear. |
-| 22 · Village spire | `spire` · Village | U | K 0.197,0.384 · 0.027×0.116 mid | Pointed roof and paired tall openings behind 10. Evening light. No named church or structural ID. Missing clear M or T match. |
+| 22 · Former village spire | `spire` · Village | U | K 0.197,0.384 | Original village feature screened by woodland in production. No transfer to the keep. |
 | 23 · Field tents | `pavilions` · Keep | O | M 0.855,0.411 · 0.102×0.078 mid<br>E 0.755,0.411 · 0.172×0.078 mid<br>K 0.564,0.462 · 0.262×0.069 mid<br>T 0.666,0.574 · 0.367×0.119 mid | Peaked canopies behind 7. Flags and tent lighting. Individual order obscured. Also near red tent in T. |
 | 24 · Ridge farm | `ridge-farm` · Village | O | M 0.927,0.318 · 0.027×0.054 far<br>E 0.877,0.318 · 0.046×0.054 far | Paired gables left of 16. Outside near frame. Static. |
 | 25 · Outer towers | `east-flank` · Keep | A | M 0.802,0.276 · 0.025×0.072 far<br>E 0.666,0.276 · 0.042×0.072 far<br>K 0.917,0.215 · 0.033×0.116 far<br>T 0.908,0.174 · 0.063×0.114 far | End of 3 above 7. Red cones become battlements. Branches at right. Flags. |
@@ -61,7 +61,7 @@ C = confirmed consistent, O = consistent with perspective or occlusion, D = mino
 | 30 · Mountain falls | `upper-falls` · Valley | U | M 0.697,0.432 · 0.024×0.042 mid<br>E 0.489,0.432 · 0.041×0.042 mid<br>K 0.402,0.318 · 0.045×0.096 far | Cascade above village. M low shelf versus distant twin drop in K. Could be separate reaches. Mist and flow. |
 | 31 · Cliff cascade | `mill-falls` · Valley | U | K 0.847,0.357 · 0.031×0.078 far | Short fall behind 13 below 3. Willow conceals tail. No demonstrated source in M. Water threads. |
 | 32 · Snow ridge | `ridge` · Valley | O | M 0.771,0.117 · 0.246×0.093 far<br>E 0.614,0.117 · 0.415×0.093 far<br>K 0.495,0.185 · 0.264×0.087 far<br>T 0.503,0.236 · 0.235×0.114 far | Angular skyline behind 1. Cloud overlap. No peak-level match implied. |
-| 33 · Standing stones | `stones` · Upland | C | M 0.506,0.321 · 0.023×0.036 far<br>W 0.854,0.321 · 0.039×0.036 far<br>E 0.166,0.321 · 0.039×0.036 far<br>C 0.935,0.226 · 0.047×0.032 far | Uprights on clearing beside 34. Static, partial foliage. |
+| 33 · Grove hillside | `stones` · Upland | C | M, W, E, C | Markers retired. Grassy ridge retains its navigation identity. |
 | 34 · Wooded ridge | `grove` · Upland | O | M 0.432,0.246 · 0.187×0.231 far<br>W 0.729,0.246 · 0.316×0.231 far<br>E 0.042,0.246 · 0.316×0.231 far<br>C 0.717,0.128 · 0.264×0.215 far<br>G 0.500,0.421 · 0.938×0.711 mid | Trees above 35. Entry zone only. Zoom, canopy, wind and wildlife. |
 | 35 · Fold stream | `brook` · Upland | O | M 0.350,0.417 · 0.167×0.195 mid<br>W 0.591,0.417 · 0.282×0.195 mid<br>C 0.688,0.292 · 0.156×0.172 far | Steps down toward 20 behind slopes. Falls and river threads. No proven direct link to spring. |
 | 36 · Crooked lane oak | `oak` · Fold | O | M 0.261,0.642 · 0.069×0.180 near<br>W 0.440,0.642 · 0.116×0.180 near<br>C 0.425,0.494 · 0.209×0.430 mid | Spreading crown between 19 and 17. Wind and leaf cover. Yard tree identity uncertain. |
@@ -99,7 +99,7 @@ The master shows a tall central cone with smaller pointed flanks and outer red c
 |---|---|---|
 | P0 | 38 — dive targets native C (349,514), the river below 21 | Aim offshore, preserve freshwater entry |
 | P1 | 1–4, 25, 48 — roof shapes change and the high tower drifts during the dissolve | Register the high group now. Redraw only after approval |
-| P1 | 13–15, 22 — mill bank, spans and unmatched spire | Preserve IDs and spire pending the [art study](MISSING_ART.md) |
+| P1 | 13–15, 22 — mill bank, spans and unmatched spire | Preserve IDs and keep silhouette |
 | P1 | 1–3, 10–13, 16 — M castle windows read village occupancy. Fires and machinery survive individual loss | Bind to their existing owners and buildings |
 | P2 | 12 — roof and vent mark different ends of the farm. 14 — wear sits too far toward the pier | Keep farm grouped. Survey arch contacts against the stone |
 | P3 | 23, 30, 31 — tent order and falls lack individual matches | Await better surveys |
@@ -112,7 +112,7 @@ Owner decision (accepted with the seasonal audit): environmental conditions belo
 |---|---|---|---|
 | `fold` · Western Fold hillside and shore | Fold, Shore | M (west), W, C, H | habitats `tapestry`, `coast`, `homestead` |
 | `valley` · Eastern valley, castle slope and river | Keep, Village, Valley | M (east), E, K, T | habitat `valley` and `sites[0]` for East and Overview |
-| `upland` · wooded ridge, stones and the Ancient Grove | Upland, **Grove** | M, W, E edge, C edge, G | habitat `grove` |
+| `upland` · wooded ridge and the Ancient Grove | Upland, **Grove** | M, W, E edge, C edge, G | habitat `grove` |
 | Water bodies | Ocean, Spring, Sanctuary | S, P and every sea and river surface | `viewWaters` (kept, already geographic) |
 | `highlands` · unseen snowfields | none (feeds the valley river) | none | habitat `highlands` (unchanged) |
 

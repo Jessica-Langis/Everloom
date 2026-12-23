@@ -162,7 +162,7 @@
   },
   {
    "id": "L-GROVE-AND-STANDING-STONES",
-   "identity": "Ancient oak grove with pool; standing stones on the panorama ridge",
+   "identity": "Ancient oak grove with pool; grassy panorama ridge",
    "views": [
     "grove",
     "tapestry",
@@ -193,7 +193,7 @@
    "orientation": "grove seen from within; ridge seen from the valley",
    "shared_state": "no settlement; environment only",
    "vegetation": "oak canopy (21 crown sites in the Grove)",
-   "perspective_requirements": "Standing stones exist only on the panorama ridge (10G.4A C9). Do not paint stones into the Grove.",
+   "perspective_requirements": "Retain ridge coordinates without upright stones in any view.",
    "blocked_by": null
   },
   {

@@ -43,7 +43,7 @@ const valleyDetails={
     sky:[450,43,61,18],
     windows:[
       [92,214,'village.one',41],[127,214,'village.two',51],[147,219,null,92],
-      [158,182,null,93],[186,211,null,94],[214,216,null,95],
+      [186,211,null,94],[214,216,null,95],
       [579,114,'keep.turret',1],[591,92,'keep.turret',2],[609,95,'keep.curtain',21],
       [633,107,'keep.curtain',22],[652,74,'keep.tower',13],[663,58,'keep.tower',11],
       [674,54,'keep.tower',12],[690,92,'keep.curtain',23],[728,102,'keep.curtain',24],

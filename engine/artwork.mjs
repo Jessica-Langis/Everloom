@@ -1,4 +1,4 @@
-export const artwork={
+export const artwork= {
   "historyArt": "../art/history/history.webp",
   "people": "../art/people/people.webp",
   "guards": "../art/people/guards.webp",
@@ -12,9 +12,9 @@ export const artwork={
   "plume": "../art/medieval/plume.png",
   "drapes": "../art/medieval/folds.png",
   "lights": "../art/medieval/lights.png",
-  "whole": "../art/acrylic/whole.webp",
+  "whole": "../art/refined/whole.webp",
   "wholeSeasons": "../art/acrylic/wholeSeasons.webp",
-  "panorama": "../art/acrylic/panorama.webp",
+  "panorama": "../art/refined/panorama.webp",
   "buttercup": "../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
   "pink": "../art/grass/Animated Pink Wildflower Sprite Sheet-1.png",
   "groveFrame": "../art/grove/Ancient Grove Embroidered Tapestry Frame-3.png",
@@ -23,7 +23,7 @@ export const artwork={
   "garland": "../art/grove/Embroidered Botanical Garland Frame-2.png",
   "palomino": "../art/grove/Palomino Horse Animation Sprite Sheet-2.png",
   "standards": "../art/medieval/Forgotten Kingdom Flag Animation Sheets.png",
-  "kingdom": "../art/acrylic/kingdom.webp",
+  "kingdom": "../art/refined/kingdom.webp",
   "meadowRepair": "../art/medieval/Meadow-repair.png",
   "royalFrame": "../art/medieval/Ornate Medieval Tapestry Frame-1.png",
   "tournament": "../art/acrylic/tournament.webp",
@@ -69,8 +69,7 @@ export const artwork={
   "dolphin": "../art/journeys/dolphin.webp",
   "octopus": "../art/journeys/octopus.webp",
   "shoreCrab": "../art/journeys/shoreCrab.webp",
-  "speckle": "../art/journeys/speckle.webp"
-,
+  "speckle": "../art/journeys/speckle.webp",
   "yard": "../art/homestead/acrylic/yard.webp",
   "verge": "../art/homestead/acrylic/verge.webp",
   "vergeSpring": "../art/homestead/acrylic/verge-spring.webp",
@@ -85,5 +84,9 @@ export const artwork={
   "hsWearCoast": "../art/homestead/wear-coast.webp",
   "hsWearTapestry": "../art/homestead/wear-tapestry.webp",
   "hsWearPanorama": "../art/homestead/wear-panorama.webp",
-  "household": "../art/homestead/household.webp"
+  "household": "../art/homestead/household.webp",
+  "fold": "../art/refined/fold.webp",
+  "spring": "../art/refined/spring.webp",
+  "autumn": "../art/refined/autumn.webp",
+  "winter": "../art/refined/winter.webp"
 }
