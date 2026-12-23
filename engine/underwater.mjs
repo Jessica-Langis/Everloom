@@ -419,7 +419,7 @@ export function aquaticPainter(c,art,water,view){
         c.save()
         c.translate(0,edge)
         c.scale(1,-1)
-        c.drawImage(bed,0,sy,bed.width,rows,0,sy?0:-1,800,margin+1)
+        c.drawImage(bed,0,sy,bed.width,rows,0,sy?-margin:-1,800,margin+1)
         c.restore()
       }
       c.translate(0,margin)
@@ -493,7 +493,7 @@ export function aquaticPainter(c,art,water,view){
       c.globalCompositeOperation='screen'
       c.globalAlpha=light*(.095+.026*Math.sin(.43*t)+.018*flow)
       c.fillStyle=glowField
-      c.fillRect(0,0,800,450)
+      c.fillRect(78,0,570,293)  // transparent beyond its radius
       particles(s,t,k,flow,light,9,66)
       c.restore()
     }
@@ -526,6 +526,8 @@ export function aquaticPainter(c,art,water,view){
       c.globalAlpha=light*.34
       c.strokeStyle='#effff0'
       c.lineWidth=1.6
+      // At the top of the sea frame an unbroken stroke reads as a ruled line.
+      if(marine){c.setLineDash([9,23,4,31,16,19]);c.lineDashOffset=-t*7;c.lineCap='round'}
       c.beginPath()
       for(let x=0;x<=800;x+=8){
         const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
