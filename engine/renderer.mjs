@@ -87,7 +87,7 @@ export function renderer(canvas,art) {
   const hollow=grovePainter(ctx,art.hollow,art.groveBotany,paintWater,grass[3])
   const paintHerd=herdPainter(art.doe)
   const textile=tapestryMotion(art.coast,paintWater)
-  const motion=coastMotion(art.fold,paintWater,art.historyArt)
+  const motion=coastMotion(art.fold,paintWater,art.historyArt,art.wheelWood)
   let transition
   function landscape(index,scene){
     if(index===0){

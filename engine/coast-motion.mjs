@@ -1,4 +1,5 @@
 import {shoreWheel} from './hearth.mjs'
+import {timberWheel} from './valley-motion.mjs'
 import {rimWear} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {mistBrush} from './canopy.mjs'
@@ -8,7 +9,7 @@ import {plate} from '../study/layers.js'
 
 // All paths use the approved Fold's native 1672 x 941 coordinates.
 const tauCoast=Math.PI*2
-export function coastMotion(source,paintWater,atlas){
+export function coastMotion(source,paintWater,atlas,wood){
   const {sin,cos,PI}=Math
   const path=s=>new Path2D(s)
   // Extract once, keeping the source texels and registration point.
@@ -154,7 +155,9 @@ export function coastMotion(source,paintWater,atlas){
     c.scale(.61,1)
     c.rotate(angle)
     c.scale(1/.61,1)
-    c.drawImage(source,-460,-435)
+    const timber=wood&&timberWheel(source,460,435,17.8,29,wood)
+    if(timber)c.drawImage(timber.face,-17.8,-29,35.6,58)
+    else c.drawImage(source,-460,-435)
     c.scale(17.8,29)
     rimWear(c,atlas,millScene,'fold.mill')
     c.restore()
@@ -162,6 +165,7 @@ export function coastMotion(source,paintWater,atlas){
     c.clip(paddles)
     c.fillStyle='#573c28'
     c.fillRect(422,403,29,53)
+    if(wood){c.globalAlpha*=.55;c.drawImage(wood,422,403,29,53);c.globalAlpha/=.55}
     for(let i=0;i<20;i++){
       const a=angle+i*PI/10
       if(cos(a)>0)continue

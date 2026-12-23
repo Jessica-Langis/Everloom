@@ -135,13 +135,13 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill'))
+    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood))
     c.restore()
   }
   if(place==='tournament'){
     c.save()
     c.scale(800/image.width,450/image.height)
-    spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10,atlas,s,'valley.mill'))
+    spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10,atlas,s,'valley.mill',wood))
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -482,17 +482,55 @@ function paddles(c,angle,x,y,rx,ry,depth,count,wood){
   }
   c.restore()
 }
-function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id){
-  paddles(c,angle,x,y,rx,ry,depth,16)
+// The smaller mills share the Kingdom wheel's timber: grain and knife strokes turn with
+// the rim only (never the view through the spokes), and the wet shading stays put.
+const smallFaces=new WeakMap()
+export function timberWheel(image,x,y,rx,ry,wood){
+  let faces=smallFaces.get(image)
+  if(!faces)smallFaces.set(image,faces=new Map())
+  const key=x+','+y
+  let parts=faces.get(key)
+  if(!parts){
+    const surface=()=>{
+      const tile=document.createElement('canvas')
+      tile.width=tile.height=256
+      const ctx=tile.getContext('2d')
+      ctx.setTransform(128,0,0,128,128,128)
+      return ctx
+    }
+    const face=surface(),rim=surface()
+    for(const [ctx,hole] of [[face,0],[rim,.68]]){
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(0,0,1,0,2*Math.PI)
+      if(hole)ctx.arc(0,0,hole,0,2*Math.PI,true)
+      ctx.clip()
+      ctx.drawImage(image,x-rx,y-ry,2*rx,2*ry,-1,-1,2,2)
+      ctx.restore()
+    }
+    impastoWheel(rim,wood)
+    face.globalAlpha=.45
+    face.drawImage(rim.canvas,-1,-1,2,2)
+    faces.set(key,parts={face:face.canvas,wet:wetRim(surface())})
+  }
+  return parts
+}
+function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id,wood){
+  paddles(c,angle,x,y,rx,ry,depth,16,wood)
+  const parts=wood&&timberWheel(image,x,y,rx,ry,wood)
   c.save()
   c.translate(x,y)
   c.scale(rx,ry)
   c.beginPath()
   c.arc(0,0,1,0,2*Math.PI)
   c.clip()
+  c.save()
   c.rotate(angle)
-  c.drawImage(image,x-rx,y-ry,2*rx,2*ry,-1,-1,2,2)
+  if(parts)c.drawImage(parts.face,-1,-1,2,2)
+  else c.drawImage(image,x-rx,y-ry,2*rx,2*ry,-1,-1,2,2)
   rimWear(c,atlas,s,id)
+  c.restore()
+  if(parts)c.drawImage(parts.wet,-1,-1,2,2)
   c.restore()
   c.drawImage(image,x-2,y-2,4,4,x-2,y-2,4,4)
 }
