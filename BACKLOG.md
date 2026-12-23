@@ -372,7 +372,6 @@ Recorded for a later visual-correction assignment. Not investigated, not schedul
 
 Status of each requirement: [reference/refinement/REPORT.md](reference/refinement/REPORT.md). Missing dolphin sheet: [MISSING_ART.md](MISSING_ART.md).
 
-* Owner decision: keep or lower the Kingdom steeple (landmark 22). Send the annotated screenshots if a different structure was meant.
 * Stronger impasto on trees, meadow, water and the intermediate Homestead; current change is subtle at full screen.
 * Denser close-Homestead foreground planting, if wanted.
 * Deer: confirm the marked location; record movement.

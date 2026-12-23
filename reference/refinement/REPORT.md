@@ -15,7 +15,7 @@ not owner acceptance.
 | A3 water and coast | Partial | Same limit; water motion checked by pixel share only, no surf recording |
 | A4 standing stones | Complete | |
 | A5 deer scale and routing | Partial | 1.75x and east-shore route done; marked location unknown; no recording |
-| B1 tower above village | Deferred | Owner decision, below |
+| B1 tower above village | Complete | Steeple lowered by owner decision |
 | B2 waterwheel | Complete | Kingdom wheel; small wheels elsewhere unchanged |
 | C1 intermediate Homestead | Partial | Impasto pass is subtle; roofs, mill and bridge not repainted |
 | C2 foliage and sky patch | Partial | Patch fixed; new planting is sparse and gives less foreground occlusion |
@@ -39,11 +39,11 @@ not stored in the repository.
 
 ## B1 · the steeple
 
-The only tall structure above the left-hand houses is the church-like spire. It
-is in the protected original painting, not an overlay or a mis-registered patch.
-LANDMARKS.md row 22 records that it has no match in the Whole Tapestry or
-Tournament, and DECISIONS.md 10F.5C leaves keeping or lowering it to the owner.
-Removing or moving it would change an approved composition.
+The only tall structure above the left-hand houses is the church-like spire,
+present in the protected original painting and unmatched in other views. The
+owner chose to lower it (2026-12-23): `steeple.py` halves the spire and sets the
+tower 24 px lower behind the front roofs, and its night light moves with it.
+The original remains at 8ce4dd3.
 
 ## Tests
 
@@ -81,7 +81,6 @@ To reproduce, from the repository root with a `chromium` on PATH:
 
 ## Remaining issues
 
-- The steeple decision (B1).
 - Close Homestead: the new foreground planting is much lower and sparser than
   before, so it frames the yard less. It can be made denser if wanted.
 - Brushwork changes on the wide views are subtle at full-screen size.

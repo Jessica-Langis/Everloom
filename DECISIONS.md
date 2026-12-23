@@ -441,3 +441,7 @@ Follow-up to the seasonal audit decisions above.
 6. **Civilization and environment.** Accumulated environmental pressure may contribute to decline, moderated by settlement resilience, resources and maintenance. An individual weather event must not arbitrarily trigger collapse. Resolves the open question in 10G.C.
 7. **Offline protections unchanged.** Civilization and architecture do not advance while the app is closed. Any change to offline structural deterioration, or to major historical transitions across an absence, needs separate owner approval. Engineering note (not a change): to apply item 5 to the architecture hours actually elapsed, 10G.A must map each active interval to its calendar time. Design in that assignment, with a test against item 7.
 8. Documentation only. No runtime code, artwork, merge or deployment.
+
+## 10H · Kingdom steeple (2026-12-23)
+
+Owner decision, closing 10F.5C item (b): lower the steeple. The painted tower keeps its place; its spire is halved and it sits 24 source px lower behind the front roofs (`reference/refinement/steeple.py`, original at 8ce4dd3). Its window light moved with it. No ID changed.
