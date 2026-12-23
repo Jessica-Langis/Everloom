@@ -37,35 +37,58 @@ def plate_at(ox, oy):
 
 # Irregular clusters: (centre x, base y, spread). Bare gaps between them show the yard.
 CLUSTERS = {'left': (95, 940, 120), 'root': (255, 950, 70), 'mid': (500, 946, 110),
-            'gate': (690, 955, 60), 'bloom': (975, 942, 120), 'far': (1190, 946, 80)}
+            'gate': (690, 955, 60), 'bloom': (975, 942, 120), 'far': (1190, 946, 80),
+            'sill': (850, 958, 70), 'edge': (1640, 950, 55)}
 
 
 def P(i, x, y, s, shade=.9, flip=False):
     return dict(id=i, x=x, y=y, scale=s * 1.2, shade=shade, **({'flip': True} if flip else {}))
 
 
-PLANTS = {
-    '': [P(V+'fern-green-small', 70, 948, .66), P(V+'grass-tuft-green', 150, 952, .55), P(V+'fern-green-small', 235, 955, .42, .86, True),
-         P(V+'moss-mound-a', 150, 960, .5), P(V+'grass-tuft-green', 300, 958, .40), P(V+'ivy-trail', 450, 955, .55),
-         P(V+'grass-tuft-green-b', 520, 950, .48, .9, True), P(V+'primrose-white', 560, 956, .34), P(V+'moss-mound-a', 640, 962, .4),
-         P(V+'grass-tuft-green', 700, 958, .34), P(V+'grass-tuft-green', 920, 950, .42), P(V+'primrose-violet', 968, 954, .34),
-         P(V+'daisy-white', 1030, 950, .40), P(V+'fern-green-small', 1095, 955, .45), P(V+'grass-tuft-green-b', 1190, 952, .50),
-         P(V+'buttercup-yellow', 1238, 958, .28), P(V+'moss-mound-a', 1275, 964, .36)],
-    'spring': [P(V+'fern-green-small', 70, 950, .55), P(V+'fiddlehead-pair', 140, 955, .5), P(V+'fiddlehead-pair', 215, 958, .38, .9, True),
-               P(V+'moss-mound-a', 160, 960, .48), P(V+'primrose-white', 290, 956, .34), P(V+'ivy-trail', 450, 955, .52),
-               P(V+'primrose-violet', 505, 954, .36), P(V+'seedling-sprout', 570, 958, .45), P(V+'grass-tuft-green', 655, 958, .34),
-               P(V+'grass-tuft-green-b', 920, 950, .46), P(V+'daisy-white', 975, 952, .40), P(V+'buttercup-yellow', 1045, 956, .32),
-               P(V+'fern-green-small', 1110, 958, .40, .9, True), P(V+'primrose-violet', 1180, 954, .30), P(V+'grass-tuft-green', 1225, 955, .42)],
-    'autumn': [P(V+'fern-autumn-orange', 75, 950, .50, .72), P(V+'grass-tuft-green', 160, 955, .58, .82), P(V+'moss-mound-a', 235, 960, .48, .85),
-               P(V+'grass-tuft-green', 450, 955, .42, .78, True), P(V+'ivy-trail', 505, 958, .52, .82),
-               P(V+'grass-tuft-green-b', 590, 962, .34, .8, True), P(V+'grass-tuft-green', 680, 958, .34, .75), P(V+'grass-tuft-green', 935, 950, .52, .85),
-               P(V+'fern-autumn-orange', 1025, 956, .34, .66, True), P(V+'grass-tuft-green', 975, 960, .36, .8), P(V+'moss-mound-a', 1105, 962, .42, .8),
-               P(V+'grass-tuft-green', 1195, 952, .48, .8, True)],
-    'winter': [P(V+'grass-tuft-green', 75, 952, .55, .62), P(V+'moss-mound-a', 170, 960, .52, .7), P(V+'grass-tuft-long', 260, 960, .48, .62),
-               P(V+'ivy-trail', 450, 955, .50, .68), P(V+'grass-tuft-green', 540, 956, .40, .6, True), P(V+'moss-mound-a', 620, 968, .34, .7),
-               P(V+'grass-tuft-long', 930, 952, .52, .62), P(V+'moss-mound-a', 1015, 962, .45, .7), P(V+'grass-tuft-green', 1100, 956, .42, .6),
-               P(V+'ivy-trail', 1190, 958, .42, .65, True)],
+# Three depths, generated from one layout so all seasons share the same beds.
+#   back: taller, slightly shaded, mostly at the two corners (framing)
+#   mid:  the body of each bed
+#   front: low cover, moss, litter and small flowers that close the gaps
+# Each zone: (x0, x1, base y, count, scale factor). The lawn centre stays low and open.
+ZONES = {
+    'back':  [(0, 230, 912, 9, 1.0), (240, 330, 935, 2, .7), (1030, 1190, 930, 3, .62), (1610, 1672, 905, 3, .85)],
+    'mid':   [(0, 340, 940, 15, 1.0), (400, 700, 950, 10, .78), (900, 1300, 946, 13, .85), (1560, 1672, 938, 4, .9)],
+    'front': [(0, 800, 966, 30, 1.0), (800, 1330, 964, 19, 1.0), (1480, 1672, 964, 6, 1.0)],
 }
+SPECIES = {  # (id, base scale) per layer
+    '': {'back': [(V+'fern-green-small', .56), (V+'lavender-clump', .42), (V+'grass-tuft-green', .52), (V+'shrub-low', .46), (V+'fern-green-small', .5), (V+'astilbe-pink', .36)],
+         'mid': [(V+'fern-green-small', .42), (V+'grass-tuft-green-b', .42), (V+'grass-tuft-green', .38), (V+'daisy-grass-clump', .34), (V+'shrub-low', .34), (V+'primrose-white', .28), (V+'moss-mound-a', .38), (V+'primrose-violet', .27)],
+         'front': [(V+'moss-mound-a', .34), (V+'ivy-trail', .42), (V+'grass-tuft-long', .34), (V+'grass-tuft-green', .27), (V+'primrose-violet', .20), (V+'daisy-white', .22), (V+'buttercup-yellow', .19), (V+'seedling-sprout', .26)]},
+    'spring': {'back': [(V+'fern-green-small', .5), (V+'fiddlehead-pair', .42), (V+'grass-tuft-green', .5), (V+'shrub-low', .44), (V+'cosmos-pink', .34)],
+               'mid': [(V+'fern-green-small', .36), (V+'fiddlehead-pair', .32), (V+'primrose-white', .29), (V+'primrose-violet', .30), (V+'daisy-grass-clump', .34), (V+'grass-tuft-green-b', .40), (V+'buttercup-yellow', .28), (V+'moss-mound-a', .36)],
+               'front': [(V+'moss-mound-a', .34), (V+'ivy-trail', .40), (V+'seedling-sprout', .30), (V+'daisy-white', .23), (V+'primrose-violet', .21), (V+'primrose-white', .21), (V+'grass-tuft-green', .26)]},
+    'autumn': {'back': [(V+'fern-autumn-orange', .5), (V+'grass-tuft-green', .54), (V+'fern-green-small', .46), (V+'shrub-low', .46), (V+'grass-tuft-long', .5)],
+               'mid': [(V+'fern-autumn-orange', .34), (V+'grass-tuft-green', .42), (V+'grass-tuft-long', .42), (V+'moss-mound-a', .38), (V+'shrub-low', .32), (V+'fern-green-small', .34)],
+               'front': [(V+'moss-mound-a', .34), (V+'fern-autumn-orange', .24), (V+'ivy-trail', .40), (V+'shrub-low', .26), (V+'grass-tuft-green', .27), (V+'grass-tuft-long', .32)]},
+    'winter': {'back': [(V+'grass-tuft-long', .52), (V+'grass-tuft-green', .52), (V+'fern-autumn-orange', .40), (V+'shrub-low', .40)],
+               'mid': [(V+'grass-tuft-long', .44), (V+'grass-tuft-green', .38), (V+'moss-mound-a', .40), (V+'ivy-trail', .36), (V+'fern-autumn-orange', .28)],
+               'front': [(V+'moss-mound-a', .36), (V+'shrub-low', .24), (V+'ivy-trail', .38), (V+'grass-tuft-long', .32), (V+'grass-tuft-green', .25)]},
+}
+SHADE = {'back': .74, 'mid': .88, 'front': .93}
+SEASON_SHADE = {'': 1, 'spring': 1.02, 'autumn': .9, 'winter': .72}
+
+
+def layout(season):
+    rng = np.random.default_rng(17)
+    out = []
+    for layer in ('back', 'mid', 'front'):
+        for x0, x1, base, count, grow in ZONES[layer]:
+            species = SPECIES[season][layer]
+            order = rng.permutation(count)
+            for i in range(count):
+                x = x0 + (i + rng.uniform(.15, .85)) * (x1 - x0) / count
+                ident, scale = species[(order[i] + len(out)) % len(species)]
+                out.append(P(ident, round(x), round(base + rng.normal(0, 6)), scale * grow * rng.uniform(.82, 1.12),
+                             round(SHADE[layer] * SEASON_SHADE[season] * rng.uniform(.93, 1.05), 2), bool(rng.integers(2))))
+    return out
+
+
+PLANTS = {season: layout(season) for season in SPECIES}
 BLADE_TINT = {'': (6, 10, -6), 'spring': (2, 16, -4), 'autumn': (22, 0, -20), 'winter': (-4, -10, 0)}
 
 
