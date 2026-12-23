@@ -5,23 +5,37 @@ was located from the scenes themselves.
 
 ## Status by requirement
 
-| Item | Status | Notes |
+Complete means implemented and checked as far as the evidence below goes. It is
+not owner acceptance.
+
+| Item | Status | Outstanding |
 |---|---|---|
-| A1–A3 trees, meadow, hills, water brushwork | Done on the survey, Whole Tapestry and Coast plates | `knife.py`; moving-pixel share unchanged within 0.2 points |
-| A4 three standing stones | Done | All seasonal plates and both perspectives; landmark row 33 retired |
-| A5 deer scale and route | Done | Hillside herd 1.75×, stride matched; east-shore route moved off the river |
-| B1 tower above the village | **Not changed — owner decision** | See below |
-| B2 waterwheel | Done for the Kingdom wheel | Small survey, Fold and Tournament wheels unchanged |
-| C1 intermediate Homestead | Done | |
-| C2 close-up foliage and sky patch | Done | |
-| D1 pond light | Done | Feathered shafts; painted bands eased in open water |
-| E1 Sanctuary atmosphere | Done | Restrained; strongest at the surface, seabed and night corals |
-| E2 rare sights | Done | Arch glimmer and sunlit school share one slot; turtle passes behind the ruins |
-| E3 dolphin | Suppressed | Sheet cannot swim; replacement specified in MISSING_ART.md |
-| F cross-destination check | Partial | All ten views at noon; selected night and seasonal frames |
-| H1 comparisons, H2 recordings | Partial | Recordings: waterwheel, Sanctuary, pond |
-| H3 tests, H4 performance | See below | |
-| Deployment | Published from `main` | Root `index.html` and `sw.js` |
+| A1 trees | Partial | Brushwork added on survey, Whole and Coast plates; change is subtle at full screen |
+| A2 meadow, hills, foreground | Partial | Same plates and limit |
+| A3 water and coast | Partial | Same limit; water motion checked by pixel share only, no surf recording |
+| A4 standing stones | Complete | |
+| A5 deer scale and routing | Partial | 1.75x and east-shore route done; marked location unknown; no recording |
+| B1 tower above village | Deferred | Owner decision, below |
+| B2 waterwheel | Complete | Kingdom wheel; small wheels elsewhere unchanged |
+| C1 intermediate Homestead | Partial | Impasto pass is subtle; roofs, mill and bridge not repainted |
+| C2 foliage and sky patch | Partial | Patch fixed; new planting is sparse and gives less foreground occlusion |
+| D1 pond light | Complete | |
+| E1 Sanctuary atmosphere | Complete | Restrained; effects are faint in stills |
+| E2 rare discoveries | Complete | |
+| E3 dolphin and marine life | Partial | Dolphin suppressed, sheet specified; other swimmers not reworked |
+| F1 material consistency | Partial | Grove, East and Tournament plates unchanged |
+| F2 seasons and states | Partial | Selected seasonal and night frames; not every civilization state |
+| F3 clock, lighting, reduced motion | Partial | Existing tests pass; reduced motion not rechecked by eye |
+| G reuse and efficiency | Complete | Existing assets; one re-encoded wood tile |
+| H1 before and after | Partial | Eight-scene sheet; no separate deer or seasonal pairs |
+| H2 recordings | Partial | Waterwheel, Sanctuary, pond only |
+| H3 tests | Complete | See Tests |
+| H4 performance | Partial | Headless only; no extended observation or device check |
+| I order and report | Complete | |
+| Commit, merge, publish | Complete | `main`; code at 145f9a4 |
+
+The before and after sheet and recordings were delivered in the session and are
+not stored in the repository.
 
 ## B1 · the steeple
 

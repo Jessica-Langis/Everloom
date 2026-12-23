@@ -367,3 +367,14 @@ Recorded for a later visual-correction assignment. Not investigated, not schedul
 
 * **VIS-003** Castle waterwheel: the songbird near the wheel is undersized relative to its surroundings. Check its scale against the other birds and the depth of the spot it occupies (Kingdom and Tournament).
 * **VIS-004** Homestead hammering animation: the workbench and the body should be stationary, with motion isolated mainly to the hammering arm. Owner observation; the current motion was not measured here.
+
+## 10H refinement leftovers (2026-12-23)
+
+Status of each requirement: [reference/refinement/REPORT.md](reference/refinement/REPORT.md). Missing dolphin sheet: [MISSING_ART.md](MISSING_ART.md).
+
+* Owner decision: keep or lower the Kingdom steeple (landmark 22). Send the annotated screenshots if a different structure was meant.
+* Stronger impasto on trees, meadow, water and the intermediate Homestead; current change is subtle at full screen.
+* Denser close-Homestead foreground planting, if wanted.
+* Deer: confirm the marked location; record movement.
+* Surf and whitewater, deer and rare-event recordings; seasonal and civilization-state pass; PC and TV check.
+* Small waterwheels (survey, Fold, Tournament); Grove, East and Tournament material consistency.
