@@ -57,82 +57,101 @@ function panoramaFit(span){
   return {zoom,sky:extra*.42,ground:extra*.58}
 }
 
-function paintedMargin(image,width,sky){
-  const fit=panoramaFit(width)
-  const depth=Math.ceil(sky?fit.sky:fit.ground)
+function paintedSky(image,width){
+  const depth=Math.ceil(panoramaFit(width).sky)
   const layer=document.createElement('canvas')
   layer.width=Math.ceil(width*1.5)
-  const height=depth+(sky?74:20)
+  const height=depth+74
   layer.height=Math.ceil(height*1.5)
   const g=layer.getContext('2d')
   g.scale(layer.width/width,layer.height/height)
-  if(sky){
-    // Continuous upper sky from Golden Clouds Over Snowy Peaks.
-    g.filter='saturate(78%) sepia(19%)'
-    g.drawImage(image,0,0,image.width,Math.round(image.width*height/width),0,0,width,height)
-    // Warm the lower sky and feather across open sky only. The western
-    // headland leaves more room than the high central oaks and east peaks.
-    const pixels=g.getImageData(0,0,layer.width,layer.height)
-    const rgba=pixels.data
-    for(let i=0;i<layer.width;i++){
-      const x=i*width/layer.width
-      const west=Math.max(0,Math.min(1,(540-x)/200))
-      const reach=17+west*43+3*Math.sin(x*.038)+2*Math.cos(x*.082)
-      for(let j=0;j<layer.height;j++){
-        const y=j*height/layer.height-depth
-        const p=4*(j*layer.width+i)
-        const u=Math.min(1,Math.max(0,(y-1)/reach))
-        const warmth=Math.max(0,Math.min(1,(y+102)/106))
-        rgba[p]+=24*warmth
-        rgba[p+1]+=6*warmth
-        rgba[p+2]-=13*warmth
-        rgba[p+3]*=1-u*u*(3-2*u)
-      }
-    }
-    g.putImageData(pixels,0,0)
-    return c=>c.drawImage(layer,0,-depth,width,height)
-  }else{
-    // Overlap differently sized samples with soft edges. No scene resampling
-    // during playback. Source coordinates use a 960-wide composition survey.
-    const samples=[[218,244,157,66],[353,239,186,76],[461,238,139,80],[273,238,173,72]]
-    // Opaque underpainting prevents seams at the feathered tile junctions.
-    const [sx,sy,w,h]=samples[0],unit=image.width/960
-    const baseScale=Math.max(width/w,(depth+20)/h)
-    g.drawImage(image,sx*unit,sy*unit,w*unit,h*unit,0,0,w*baseScale,h*baseScale)
-    const swatch=document.createElement('canvas')
-    swatch.width=600
-    swatch.height=216
-    const brush=swatch.getContext('2d')
-    let seed=71
-    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-    for(let y=-45;y<depth+25;y+=60){
-      for(let x=-160;x<width;x+=146+random()*36){
-        const [sx,sy,w,h]=samples[Math.floor(random()*samples.length)]
-        const scale=2.12+random()*.42
-        brush.clearRect(0,0,600,216)
-        brush.drawImage(image,sx*image.width/960,sy*image.width/960,w*image.width/960,h*image.width/960,0,0,600,216)
-        brush.globalCompositeOperation='destination-in'
-        for(const axis of [0,1]){
-          const edge=brush.createLinearGradient(0,0,axis?0:600,axis?216:0)
-          edge.addColorStop(0,'#0000')
-          edge.addColorStop(.15,'#000')
-          edge.addColorStop(.85,'#000')
-          edge.addColorStop(1,'#0000')
-          brush.fillStyle=edge
-          brush.fillRect(0,0,600,216)
+  // Continuous upper sky from Golden Clouds Over Snowy Peaks.
+  g.filter='saturate(78%) sepia(19%)'
+  g.drawImage(image,0,0,image.width,Math.round(image.width*height/width),0,0,width,height)
+  // The high strip carries a different, wispy cloud style. Retain the
+  // colour of its sky but let the moving atlas supply the cloud shapes.
+  const wash=document.createElement('canvas')
+  wash.width=42
+  wash.height=5
+  const brush=wash.getContext('2d')
+  brush.drawImage(layer,0,0,42,5)
+  const tint=brush.getImageData(0,0,42,5).data
+  // Warm the lower sky and feather across open sky only. The western
+  // headland leaves more room than the high central oaks and east peaks.
+  const pixels=g.getImageData(0,0,layer.width,layer.height)
+  const rgba=pixels.data
+  for(let i=0;i<layer.width;i++){
+    const x=i*width/layer.width
+    const west=Math.max(0,Math.min(1,(540-x)/200))
+    const reach=17+west*43+3*Math.sin(x*.038)+2*Math.cos(x*.082)
+    for(let j=0;j<layer.height;j++){
+      const y=j*height/layer.height-depth
+      const p=4*(j*layer.width+i)
+      const u=Math.min(1,Math.max(0,(y-1)/reach))
+      const warmth=Math.max(0,Math.min(1,(y+102)/106))
+      if(y< -4){
+        const weight=.72*Math.min(1,(-y-4)/46)
+        const ax=40*i/layer.width,ay=4*j/layer.height
+        const q=4*(Math.floor(ay)*42+Math.floor(ax))
+        const fx=ax%1,fy=ay%1
+        for(let k=0;k<3;k++){
+          const a=q+k
+          const top=tint[a]*(1-fx)+tint[a+4]*fx
+          const bottom=tint[a+168]*(1-fx)+tint[a+172]*fx
+          rgba[p+k]+=weight*(top*(1-fy)+bottom*fy-rgba[p+k])
         }
-        brush.globalCompositeOperation='source-over'
-        g.drawImage(swatch,x,y,w*scale,h*scale)
       }
+      rgba[p]+=24*warmth
+      rgba[p+1]+=6*warmth
+      rgba[p+2]-=13*warmth
+      rgba[p+3]*=1-u*u*(3-2*u)
     }
   }
-  g.globalCompositeOperation='destination-in'
-  const join=g.createLinearGradient(0,0,0,20)
-  join.addColorStop(0,'#0000')
-  join.addColorStop(1,'#000')
-  g.fillStyle=join
-  g.fillRect(0,0,width,depth+20)
-  return (c)=>c.drawImage(layer,0,430,width,height)
+  g.putImageData(pixels,0,0)
+  return c=>c.drawImage(layer,0,-depth,width,height)
+}
+
+// Width, rather than destination ID, keeps both directions of a zoom
+// registered. The two 800-unit views still use their original plate.
+export function wholeWeight(span){
+  const u=Math.max(0,Math.min(1,(span-800)/550))
+  return u*u*(3-2*u)
+}
+
+// Keep one composite per renderer. Quantise only the slow environmental
+// washes. Wind, navigation, visitors, history and lighting remain live.
+export function wholePainter(art){
+  let layer,key=-1
+  return (c,width,mix,env)=>{
+    const plate=art.whole,site=env?.memory?.sites[0]
+    const leaf=site?Math.round(48*env.oak.leaf*(1-env.oak.gold)):0
+    const wet=site?Math.round(32*site.moisture*(1-site.snowCover)):0
+    const snow=site?Math.round(64*Math.min(1,site.snowCover+.25*site.frost)):0
+    const next=(leaf*33+wet)*65+snow
+    if(next!==key){
+      if(!layer){
+        layer=document.createElement('canvas')
+        layer.width=plate.width
+        layer.height=plate.height
+      }
+      const g=layer.getContext('2d'),masks=art.wholeSeasons,h=masks.height/3
+      g.drawImage(plate,0,0)
+      for(const [i,strength] of [[0,leaf/48],[1,wet/32],[2,snow/64]]){
+        if(!strength)continue
+        g.globalAlpha=strength
+        g.drawImage(masks,0,i*h,masks.width,h,0,0,layer.width,layer.height)
+      }
+      g.globalAlpha=1
+      key=next
+    }
+    c.drawImage(layer,0,0,width,width*layer.height/layer.width)
+    if(mix<1){
+      c.save()
+      c.globalAlpha=1-mix
+      c.drawImage(art.panorama,0,0,width,450)
+      c.restore()
+    }
+  }
 }
 
 export function framePainter(c,art){
@@ -255,6 +274,7 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
 
 export function kingdomPainter(c,art,props,water,herd,details,traces){
   // Assignment 6C: sea, river, lake and falls across the whole panorama.
+  const wholeGround=wholePainter(art)
   const panWater=panoramaWater(art.panorama)
   const ships=shipPainter(art.panorama,'panorama')
   // Sample the opaque cloud banks once. Feather into the fixed ridgeline
@@ -292,7 +312,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       c.drawImage(bank.tile,x+dx,y,w,h)
     }
   }
-  let meadowPatch,skyMargin,groundMargin
+  let meadowPatch,skyMargin
   // Refract only narrow strips of the actual bridge reflection below each pier.
   // Water curtains, upstream pools, three arch openings and downstream
   // shallows. Leave the island, wader rock and bridge piers untouched.
@@ -394,17 +414,14 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     }
     c.save()
     c.translate(-offset,0)
-    c.drawImage(image,0,0,width,450)
+    if(master&&fit)wholeGround(c,width,wholeWeight(span),env)
+    else c.drawImage(image,0,0,width,450)
     // Keep the feathered join above the opaque moving banks at every
     // zoom. The same overlap remains visible in both half views.
     if(master){
       driftBanks(image,t,front.strength,offset,span)
-      skyMargin??=paintedMargin(art.westernSky,width,true)
+      skyMargin??=paintedSky(art.westernSky,width)
       skyMargin(c)
-    }
-    if(fit){
-      groundMargin??=paintedMargin(image,width,false)
-      groundMargin(c)
     }
     if(place==='kingdom'){
       meadowPatch??=restoreMeadow(art.meadowRepair)
@@ -449,6 +466,10 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       meadow(c,t,800,450,s)
       if(offset+span>620 || fit)foreground(c,t,800,450,s)
       if(fit){
+        const growth=wholeWeight(span)*bloom
+        flowers(art.buttercup,159,593,56,t,front,growth)
+        flowers(art.pink,485,621,62,t,front,growth)
+        flowers(art.buttercup,1040,563,46,t,front,growth)
         flowers(art.pink,295,573,72,t,front,bloom)
         flowers(art.buttercup,705,588,63,t,front,bloom)
         flowers(art.pink,1202,583,66,t,front,bloom)

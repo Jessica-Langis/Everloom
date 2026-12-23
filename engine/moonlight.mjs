@@ -373,13 +373,17 @@ export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
   const left=place==='tournament'?305:place==='kingdom'?164:v===2?96:0
   const extent=wide?width:place?304:v===2?246:438
   for(let i=0;i<(wide?15:7);i++){
-    const far=i%3===1,w=(far?84:148)+i*53%76,h=w*(.19+.045*(i%4))
-    const cycle=(t*((far?1.7:3.6)+i*.23)+i*313)/(extent+w)
-    const u=cycle%1,x=left+u*(extent+w)-w
+    // Widen the high bank about its existing centre. Keep the path
+    // and cycle independent of zoom, including at long elapsed times.
+    const high=wide&&i>=7?Math.max(0,(span-800)/550):0
+    const far=i%3===1,travel=(far?84:148)+i*53%76
+    const w=travel*(1+high*(far?.32:.53)),h=w*(.19+.045*(i%4))
+    const cycle=(t*((far?1.7:3.6)+i*.23)+i*313)/(extent+travel)
+    const u=cycle%1,x=left+u*(extent+travel)-travel-(w-travel)*.5
     if(x+w<offset||x>offset+span)continue
     const y=(wide&&i>=7?-34-((i*43)%108):map.horizon*(far?.66:.13+.09*(i%5)))-h*.5+4*Math.sin(t*.09+i)
     const fade=Math.min(1,u*9,(1-u)*9)*(.78+.22*Math.sin(t*.13+3*i))
-    c.globalAlpha=fade*((far?.39:.69)+storm*.12)
+    c.globalAlpha=fade*((far?.39:.69)+storm*.12+high*.15)
     let dy=y,dh=h
     if(cloudAtlas&&impastoClouds.active){
       const set=far?cloudCells.far:cloudCells.near,[sx,sy,sw,sh]=set[(i+Math.floor(cycle)*3)%set.length]
