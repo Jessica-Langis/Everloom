@@ -404,12 +404,12 @@ export function aquaticPainter(c,art,water,view){
   let beams,air
   const caustics=glints.map(([path,x,y,w,h])=>[new Path2D(path),x,[[4,x,y,w,h]]])
   const shoreSlots=shore?.map(([id,x,y,scale,path])=>[id,x,y,scale,new Path2D(path)])
-  return s=>{
-    const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
-    const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
-    const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
-    c.save()
-    c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+  let backdrop
+  function composeBackdrop({width,height:high}){
+    const canvas=document.createElement('canvas')
+    canvas.width=width;canvas.height=high
+    const c=canvas.getContext('2d')
+    c.setTransform(width/800,0,0,high/450,0,0)
     if(marine){
       // 9:5 art on a 16:9 canvas. Extend the outermost rows beneath the trim.
       const height=800*bed.height/bed.width,margin=(450-height)/2
@@ -430,6 +430,27 @@ export function aquaticPainter(c,art,water,view){
       c.translate(-400,-225)
     }
     c.drawImage(bed,0,0,800,450)
+    return canvas
+  }
+  return s=>{
+    const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
+    const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
+    const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
+    c.save()
+    c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    // The still painting is composed once per canvas size and copied 1:1 afterwards,
+    // so the full plate is not resampled on every frame.
+    if(backdrop?.width!==c.canvas.width||backdrop.height!==c.canvas.height)backdrop=composeBackdrop(c.canvas)
+    c.drawImage(backdrop,0,0,800,450)
+    if(marine){
+      const height=800*bed.height/bed.width
+      c.translate(0,(450-height)/2)
+      c.scale(1,height/450)
+    }else{
+      c.translate(400,225)
+      c.scale(1.16,1.16)
+      c.translate(-400,-225)
+    }
     // 10F.3B.4. Seen from below, the water just under the surface refracts the bed:
     // thin horizontal slices of the same painting slide sideways by a pixel or two,
     // most near the waterline and fading with depth, so the undersurface breathes
