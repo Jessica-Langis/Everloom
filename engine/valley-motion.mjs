@@ -122,7 +122,7 @@ function spectatorMotion(c,image,t){
   }
 }
 
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials,wheelFace){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
@@ -164,7 +164,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood,fold&&[fold,460,435,17.8,29]))
+    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood,fold&&[fold,460,435,17.8,29],wheelFace))
     c.restore()
   }
   if(place==='tournament'){
@@ -555,9 +555,18 @@ export function timberWheel(image,x,y,rx,ry,wood,mirror=false){
 }
 // `near` is a closer painting of the same mill, [image, x, y, rx, ry], used where the
 // wheel is too small in this plate to carry clean spokes of its own.
-function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id,wood,near){
+// The Western mill's wheel is one painted face, shared by every view of it.
+let wet
+export const westernWheel=face=>face&&{face,wet:wet??=(()=>{
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=256
+  const ctx=tile.getContext('2d')
+  ctx.setTransform(128,0,0,128,128,128)
+  return wetRim(ctx)
+})()}
+function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id,wood,near,painted){
   paddles(c,angle,x,y,rx,ry,depth,16,wood)
-  const parts=wood&&(near?timberWheel(...near,wood,true):timberWheel(image,x,y,rx,ry,wood))
+  const parts=westernWheel(painted)||wood&&(near?timberWheel(...near,wood,true):timberWheel(image,x,y,rx,ry,wood))
   c.save()
   c.translate(x,y)
   c.scale(rx,ry)

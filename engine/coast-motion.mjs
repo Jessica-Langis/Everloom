@@ -1,5 +1,6 @@
 import {shoreWheel} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
+import {westernWheel} from './valley-motion.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {mistBrush} from './canopy.mjs'
 import {coastalWeather} from '../study/weather.js'
@@ -8,7 +9,7 @@ import {plate} from '../study/layers.js'
 
 // All paths use the approved Fold's native 1672 x 941 coordinates.
 const tauCoast=Math.PI*2
-export function coastMotion(source,paintWater,atlas,wood){
+export function coastMotion(source,paintWater,atlas,wood,face){
   const {sin,cos,PI}=Math
   const path=s=>new Path2D(s)
   // Extract once, keeping the source texels and registration point.
@@ -151,12 +152,17 @@ export function coastMotion(source,paintWater,atlas,wood){
     c.clip(path("M430 390 H485 V460 L430 450Z"))
     c.clip(wheelFace)
     c.translate(460,435)
-    c.scale(.61,1)
-    c.rotate(angle)
-    c.scale(1/.61,1)
-    c.drawImage(source,-460,-435)
+    // Turn in the wheel's own plane, then project into the painted oval. The
+    // face is the same even timber wheel the Panorama shows.
     c.scale(17.8,29)
+    const parts=westernWheel(face)
+    c.save()
+    c.rotate(angle)
+    if(parts)c.drawImage(parts.face,-1,-1,2,2)
+    else c.drawImage(source,442.2,406,35.6,58,-1,-1,2,2)
     rimWear(c,atlas,millScene,'fold.mill')
+    c.restore()
+    if(parts)c.drawImage(parts.wet,-1,-1,2,2)
     c.restore()
     c.save()
     c.clip(paddles)
