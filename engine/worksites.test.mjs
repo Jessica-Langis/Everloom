@@ -1,0 +1,43 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {stations,worksiteActors} from './worksites.mjs'
+import {artwork} from './artwork.mjs'
+import {createWorld,observe} from './world.mjs'
+
+const protectedViews=['grove','ancientSpring','sunkenSanctuary','homestead']
+const world=observe(createWorld(0,7))
+// The same clock the engine uses: scan for an hour that yields working figures.
+const sample=(patch={})=>{
+  const seen=[]
+  for(let seconds=0;seconds<86400;seconds+=97)seen.push(...worksiteActors({id:'coast'},{...world,...patch,seconds}))
+  return seen
+}
+
+test('work stations stay out of protected places and name a shipped atlas',()=>{
+  for(const q of stations){
+    assert.ok(!protectedViews.includes(q.view),q.id)
+    assert.ok(artwork[q.sheet],q.sheet)
+  }
+})
+
+test('coast work follows daylight and weather',()=>{
+  const fair=sample({environment:undefined,rain:0,wind:1})
+  assert.ok(fair.length)
+  for(const a of fair)assert.ok(a.opacity>0&&a.opacity<=1&&Number.isInteger(a.frame))
+  const storm=sample({environment:undefined,rain:.9,wind:2})
+  assert.ok(storm.length<fair.length)
+})
+
+test('a carrier never leaves the surveyed road',()=>{
+  const creel=stations.find(q=>q.id==='creel'),xs=creel.walk.path.map(p=>p[0])
+  for(const a of sample().filter(a=>a.id==='creel')){
+    assert.ok(a.x>=Math.min(...xs)&&a.x<=Math.max(...xs))
+  }
+})
+
+test('reduced motion holds one pose',()=>{
+  const poses=new Set()
+  for(let seconds=40000;seconds<40060;seconds++)
+    for(const a of worksiteActors({id:'coast'},{...world,seconds},true))if(a.id==='caster')poses.add(a.frame)
+  assert.ok(poses.size<=1)
+})

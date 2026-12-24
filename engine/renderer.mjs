@@ -1,5 +1,6 @@
 import {paintHistory} from './historical-art.mjs'
 import {paintPeople} from './population.mjs'
+import {paintWorksites} from './worksites.mjs'
 import {localMotes} from './atmosphere.mjs'
 import {waterWeather} from './water.mjs'
 import {smallVisitorPainter} from './small-visits.mjs'
@@ -241,7 +242,10 @@ export function renderer(canvas,art) {
     if((depth===1 || depth===2) && !scene.coastLayer){
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
-      if(!(depth===2&&homesteadRefinement.suspendInhabitants))paintPeople(ctx,art,views[depth],scene)
+      if(!(depth===2&&homesteadRefinement.suspendInhabitants)){
+        paintPeople(ctx,art,views[depth],scene)
+        paintWorksites(ctx,art,views[depth],scene)
+      }
       details(ctx,scene,views[depth].id)
       if(depth===2)driftingClouds(ctx,depth,scene,art.westernSky)
       ctx.restore()
