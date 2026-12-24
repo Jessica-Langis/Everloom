@@ -128,7 +128,7 @@ export function aquaticSchool(art,profile){
           c.restore()
           last=dy
         }
-      }else if(size>20 && (sheet==='turtle'||f>.5)){
+      }else if(size>20 && !profile.crisp && (sheet==='turtle'||f>.5)){
         const unit=frames[0][2]*scale/40
         c.scale(unit,unit)
         c.translate(0,32)

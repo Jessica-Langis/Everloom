@@ -7,6 +7,7 @@ export const artwork={
   "works": "../art/people/works.webp",
   "fieldAnimals": "../art/field/field.webp",
   "details": "../art/details/details.webp",
+  "dolphin": "../art/depths/dolphin.webp",
   "visiting": "../art/details/visiting.webp",
   "flight": "../art/flight/flight.webp",
   "plume": "../art/medieval/plume.png",

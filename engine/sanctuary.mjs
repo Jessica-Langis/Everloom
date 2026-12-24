@@ -14,13 +14,14 @@ export function sunkenSanctuary(){
   // clipped outside them, so they pass behind the stonework instead of over it.
   const stones='M591 117L596 102L626 97L668 85L690 90L730 107L732 122L704 127V196H674V144L662 127L650 125L637 135L630 154V233H596V125ZM478 153L496 146L516 140L525 144L521 155V233H503V160L498 163V233H484V162L478 163Z'
   const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[-69,74,869,122],openWater:distant,behind:stones,glide:true,haze:.69}
+  const dolphin={...swimStrip('dolphin',256,176,12,130),limit:2,size:72,lane:[-72,94,872,168],openWater:distant,behind:stones,glide:true,haze:.94,crisp:true}
   const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[-122,70,922,103],openWater:distant,behind:stones,glide:true,haze:.51}
   const schools=[
     visit(swimStrip('shoal',72,28,8,107),7183,86,.99,18,[-32,92,832,192],ruins,11),
-    // 10H: the dolphin cells hold a leaping pose with no flukes and cannot swim
-    // believably, so they stay out (MISSING_ART.md). Shark and whale keep their rarity.
+    // A twelve-pose swim cycle (reference/artwork-library). One rare slot shared
+    // with the shark and whale, so large visitors never crowd each other.
     {life:aquaticVisit({salt:7315,interval:292,chance:.16,group:2,night:.25,passage:72}),
-      alternates:[shark,shark,whale]},
+      alternates:[dolphin,dolphin,shark,whale]},
     visit(swimStrip('speckle',108,46,5,132),7316,109,.79,21,[-25,166,825,247],reef,3),
     {...visit(swimStrip('octopus',112,57,5,300),7317,184,.55,30,[342,307,561,312],
       'M378 262H503L517 305L482 328H396Z',1,.92),bed:[318,302,312,306]},

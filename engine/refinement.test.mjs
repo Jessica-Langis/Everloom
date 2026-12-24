@@ -24,11 +24,13 @@ test('the east-shore route stays on the bank below the waterline',()=>{
   for(const [x,y] of route)assert.ok(y>=365 && x>=990 && x<=1085)
 })
 
-test('the Sanctuary keeps the dolphin out and large visitors behind the ruins',()=>{
+test('the Sanctuary dolphin swims a full cycle and large visitors stay behind the ruins',()=>{
   const {schools}=views.find(v=>v.id==='sunkenSanctuary').water
   const all=schools.flatMap(s=>[s,...s.alternates??[]])
-  assert.ok(!all.some(s=>s.sheet==='dolphin'))
-  assert.equal(artwork.dolphin,undefined)
+  const dolphin=all.find(s=>s.sheet==='dolphin')
+  assert.equal(dolphin.frames.length,12)
+  assert.ok(dolphin.glide&&dolphin.behind&&dolphin.haze<1)
+  assert.equal(artwork.dolphin,'../art/depths/dolphin.webp')
   for(const s of all)if(s.sheet==='turtle'||s.size>60&&s.sheet==='visiting')assert.ok(s.behind,s.sheet)
   // One slot carries both rare sights, so they cannot happen together.
   const rare=schools.filter(s=>s.alternates?.some(a=>a.shimmer))
