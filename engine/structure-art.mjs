@@ -200,7 +200,7 @@ export function composeOverlay(atlas,image,view,id,state){
         }
       }
     }
-    if(state.scorch&&kind!=='canopy'){
+    if(state.scorch&&kind!=='canopy'&&!id.includes('crossing')){
       for(let i=0;i<Math.ceil(state.scorch*2);i++){
         const [px,py]=at(20+i)
         patch('scorch',px,py-size*.08,size*.17,size*.28,salt+20+i,.62*state.scorch,'multiply')
@@ -214,14 +214,16 @@ export function composeOverlay(atlas,image,view,id,state){
         if(kind==='roof')patch(work>=0?'rafters':'roofHole',px,py,r*1.15,r*.85,salt+i,1)
         else if(kind==='rail')patch('timberBroken',px,py,Math.max(r,w*.07),h,salt+i,1)
         else if(kind==='canopy'){
-          g.save()
-          ragged(g,px,py,r*.5,r*.7,salt+i)
-          g.clip()
-          fill('multiply','#2a2018',.8)
-          g.restore()
+          // Sagging, holed cloth reads as a soft hollow, never a black patch.
+          const hollow=g.createRadialGradient(px,py,0,px,py,r*.8)
+          hollow.addColorStop(0,'#2a2018')
+          hollow.addColorStop(1,'#2a201800')
+          fill('multiply',hollow,.5)
         }else{
-          patch('cracked',px,py,r*.45,r,salt+i,.7,'multiply')
-          if(wound>.55&&i<2)patch('missing',px,kind==='battlement'||kind==='parapet'?y+h*.2:py,r*.85,r*.7,salt+9+i,1)
+          patch('cracked',px,py,r*.45,r,salt+i,id.includes('crossing')?.3:.7,'multiply')
+          // Crossings stay whole and passable: their stone only weathers.
+          if(wound>.55&&i<2&&id.includes('crossing'))patch('stoneWeathered',px,py,r*.7,r*.5,salt+9+i,.55)
+          else if(wound>.55&&i<2)patch('missing',px,kind==='battlement'||kind==='parapet'?y+h*.2:py,r*.85,r*.7,salt+9+i,1)
         }
       }
     }

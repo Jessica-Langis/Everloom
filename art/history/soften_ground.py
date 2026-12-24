@@ -23,6 +23,12 @@ def soften(atlas, rects):
         grass = np.array([142, 138, 66.])
         a[..., :3] += (grass - a[..., :3]) * .3
         atlas.paste(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA'), (x, y))
+    # Ruts run at their own angle, so on a lane they must stay a faint wear.
+    x, y, w, h = rects['rut']
+    a = np.asarray(atlas.crop((x, y, x + w, y + h))).astype(float)
+    a[..., :3] += (np.array([128, 108, 72.]) - a[..., :3]) * .6
+    a[..., 3] *= .38
+    atlas.paste(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA'), (x, y))
     # The abandoned plough is a few pixels wide: lift it out of near-black.
     x, y, w, h = rects['plough']
     a = np.asarray(atlas.crop((x, y, x + w, y + h))).astype(float)
