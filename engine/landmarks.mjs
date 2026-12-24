@@ -117,7 +117,7 @@ add('tournament','lists.gallery',
   ['canopy','canopy',657,521,752,482,792,481,1010,498,1008,529,790,512,662,534],
   ['posts','rail',662,536,790,515,1008,531,1008,540,790,524,662,545])
 add('tournament','lists.rail',['rails','rail',635,606,1010,590,1360,578,1360,586,1010,599,636,617])
-add('tournament','lists.fence',['rails','rail',160,668,590,716,590,736,160,690],['posts','rail',364,690,394,692,392,795,366,792])
+add('tournament','lists.fence',['rails','rail',192,679,366,720,366,736,192,700],['rails','rail',384,718,566,743,566,759,384,737],['posts','rail',367,692,392,694,392,793,367,790])
 
 // Whole Tapestry and both realm halves share the master panorama.
 add('panorama','keep.tower',

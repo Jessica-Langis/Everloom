@@ -18,9 +18,9 @@ export const stations=[
   {id:'creel',view:'coast',sheet:'fishers',h:13,rest:31,speed:4.2,
     walk:{path:[[238,296],[216,287],[201,279],[190,266]],frames:[8,9,10,11]}},
   // Field hands below the cottage, and a small flock on the hill behind it.
-  {id:'hoer',view:'coast',sheet:'farm',x:392,y:338,h:22,rest:19,seasons:7,
+  {id:'hoer',view:'coast',sheet:'farm',x:262,y:352,h:22,rest:19,seasons:7,
     cycle:[[0,.6],[1,.45],[2,.45],[3,.8],[0,.6],[1,.45],[2,.45],[3,2.2]]},
-  {id:'planter',view:'coast',sheet:'farm',x:430,y:346,h:23,flip:true,rest:27,seasons:3,
+  {id:'planter',view:'coast',sheet:'farm',x:296,y:361,h:23,flip:true,rest:27,seasons:3,
     cycle:[[4,1.7],[5,2.1],[4,1.2]]},
   {id:'shepherd',view:'coast',sheet:'flock',x:645,y:131,h:8,rest:0,cycle:[[0,9],[1,4],[2,2.2],[1,3],[0,6]]},
   ...[[659,133,7,false],[668,127,10,false],[677,135,8,true],[689,129,9,true],[700,136,7,false],[681,122,11,false]]
