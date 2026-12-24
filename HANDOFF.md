@@ -1,6 +1,6 @@
 ## 10H.3 refinement · Sprites into the paint (2026-12-24)
 
-Work branch only; not merged. Owner review pending.
+Owner approved merge and publication.
 
 - reference/artwork-library/impasto.py repaints every work-station and planting pose: per-scene
   colour (Kingdom golden, Coast muted olive-gold), brush dabs along the forms, raised paint, broken
