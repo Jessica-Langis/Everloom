@@ -77,7 +77,36 @@ export function composeOverlay(atlas,image,view,id,state){
   const list=landmarks[view][id]
   const margin=state.wild||state.collapse||Object.values(state.parts).some(p=>p[2]>=0||p[1])?18:6
   const [bx,by,bw,bh]=bounds(list,margin)
-  const g=plate(bw,bh)
+  let g=plate(bw,bh)
+  const whole=g
+  // Wall and garden repaints fade out at their edge; a flat survey line would
+  // show against the brushwork. The mask is the shape's blurred shadow.
+  const soften=points=>{
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+    const r=Math.max(2,Math.min(9,(Math.max(...xs)-Math.min(...xs))*.2,(Math.max(...ys)-Math.min(...ys))*.3))
+    const m=plate(bw,bh),far=bw*2
+    m.shadowColor='#000'
+    m.shadowBlur=r
+    m.shadowOffsetX=far
+    m.translate(-bx-far,-by)
+    outline(m,points)
+    m.fill()
+    m.globalCompositeOperation='destination-out'
+    m.lineWidth=r
+    m.stroke()
+    return m.canvas
+  }
+  const alone=()=>{
+    g=plate(bw,bh)
+    g.translate(-bx,-by)
+  }
+  const join=points=>{
+    g.setTransform(1,0,0,1,0,0)
+    g.globalCompositeOperation='destination-in'
+    g.drawImage(soften(points),0,0)
+    whole.drawImage(g.canvas,bx,by)
+    g=whole
+  }
   const ix=image.width/plates[view][0],iy=image.height/plates[view][1]
   const under=()=>g.drawImage(image,bx*ix,by*iy,bw*ix,bh*iy,bx,by,bw,bh)
   const fill=(mode,colour,alpha)=>{
@@ -117,6 +146,7 @@ export function composeOverlay(atlas,image,view,id,state){
     const touched=weather||hurt||work>=0||repaired||state.moss||state.scorch||state.collapse||
       (small||kind==='gate')&&(boarded||state.vacant)
     if(!touched)return
+    if(kind==='wall')alone()
     g.save()
     outline(g,points)
     g.clip()
@@ -212,12 +242,14 @@ export function composeOverlay(atlas,image,view,id,state){
       }
     }
     g.restore()
+    if(kind==='wall')join(points)
   })
   for(const {component,kind,points} of list){
     if(kind!=='garden')continue
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
     const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
     const salt=salted(id+'.'+component+x)
+    alone()
     g.save()
     outline(g,points)
     g.clip()
@@ -239,6 +271,7 @@ export function composeOverlay(atlas,image,view,id,state){
       }
     }
     g.restore()
+    join(points)
     const clumps=['tuft','leafy','fern','bramble','mound']
     const n=Math.ceil(state.wild*w/(h*.5+3)*1.6)
     for(let i=0;i<n;i++){

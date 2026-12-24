@@ -825,7 +825,8 @@ function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
     c.drawImage(tile,(i+1)%12*w,0,w,h,x,y,w,h)
     c.globalAlpha=alpha
   }
-  paint.cloth={tile,x,y,w,h}
+  const edge=side=>sections.map(q=>hanging?[q[side]-x,anchor+q[0]-y]:[anchor+q[0]-x,q[side]-y])
+  paint.cloth={tile,x,y,w,h,outline:[...edge(1),...edge(2).reverse()]}
   // A faded or torn cloth replaces the painted one, so it covers it completely.
   paint.worn=(c,t,front,worldX,art,materials)=>{
     const back=art.back

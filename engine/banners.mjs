@@ -7,7 +7,7 @@ import {structureCells,bareBanners} from './structure-cells.mjs'
 // `cloth` is the baked wind tile: twelve poses of w x h, hung at (x, y).
 // reference/10H4/banners.py prepares the background behind each banner; its
 // alpha is also the exact outline of the cloth.
-export function bannerArt({tile,x,y,w,h},image,state,hanging,materials,key){
+export function bannerArt({tile,x,y,w,h,outline},image,state,hanging,materials,key){
   const bare=bareBanners[key]
   if(!bare)return null
   const [px,py,clean]=bare
@@ -41,6 +41,13 @@ export function bannerArt({tile,x,y,w,h},image,state,hanging,materials,key){
     if(state!=='furled'){
       g.globalCompositeOperation='destination-in'
       g.drawImage(cloth.canvas,0,0)
+      // The mask can take in blue hills; the surveyed outline bounds it.
+      if(outline){
+        g.beginPath()
+        outline.forEach(([u,v],j)=>j?g.lineTo(u,v):g.moveTo(u,v))
+        g.closePath()
+        g.fill()
+      }
     }
     if(torn){
       g.globalCompositeOperation='destination-in'
