@@ -1,3 +1,12 @@
+## Artwork library expansion · first checkpoint (2026-12-24)
+
+Done: all 49 sheets inventoried and classified (reference/artwork-library/MATRIX.md); the Sunken
+Sanctuary dolphin restored with a twelve-pose cycle, behind the ruins, at the old rarity (shared slot
+with shark and whale).
+
+Not done: no civilization, vegetation or overlay artwork is integrated. The "Pending" rows in the
+matrix need a sited placement, frame registration and grounding checks each.
+
 ## 10H.2 · Branch reconciliation and final corrections (2026-12-24)
 
 Base: main d6d8e5d. Work branch: claude/bold-keller-i8vcqq. No branch was deleted.
