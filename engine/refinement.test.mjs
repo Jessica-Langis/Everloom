@@ -53,3 +53,28 @@ test('the retired ridge stones have no code references',()=>{
   for(const name of ['destinations.mjs','continuity.mjs','traces.mjs','settlements.mjs'])
     assert.doesNotMatch(readFileSync(new URL(name,here),'utf8'),/standing.?stone/i)
 })
+
+test('coast planting stays on the plate, inside its atlas, and rooted while it sways',async()=>{
+  const {coastPlanting,plantingPainter}=await import('./planting.mjs')
+  assert.equal(artwork.coastPlanting,'../art/planting/coast.webp')
+  for(const [cell,x,y,h,stiff] of coastPlanting){
+    assert.ok(cell>=0&&cell<10&&x>0&&x<1672&&y>0&&y<=941&&h>0&&stiff>=0&&stiff<=1)
+  }
+  const fake=()=>({clearRect(){},drawImage(){},fillRect(){},getImageData:()=>({data:[90,100,60,255]})})
+  globalThis.document={createElement:()=>{
+    const canvas={getContext:()=>({...fake(),canvas})}
+    return canvas
+  }}
+  const paint=plantingPainter({})
+  for(const seconds of [0,3.7,900]){
+    const draws=[]
+    paint({save(){},restore(){},scale(){},drawImage:(...a)=>draws.push(a)},{width:1672,height:941},{seconds},0)
+    assert.equal(draws.length,coastPlanting.length*6)
+    // The lowest band of each clump barely moves; its top may.
+    coastPlanting.forEach(([,x,,h],i)=>{
+      const base=draws[i*6+5],w=base[7]
+      assert.ok(Math.abs(base[5]-(x-w/2))<h*.01)
+    })
+  }
+  delete globalThis.document
+})

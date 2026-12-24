@@ -24,6 +24,7 @@ import {views} from './destinations.mjs'
 import {clothInterior,tapestryMotion} from './tapestry.mjs'
 import {fieldHare} from './hare-painter.mjs'
 import {coastMotion} from './coast-motion.mjs'
+import {plantingPainter} from './planting.mjs'
 import {woodlandPainter} from './woodland.mjs'
 import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
@@ -88,6 +89,7 @@ export function renderer(canvas,art) {
   const paintHerd=herdPainter(art.doe)
   const textile=tapestryMotion(art.coast,paintWater)
   const motion=coastMotion(art.fold,paintWater,art.historyArt,art.wheelWood)
+  const planting=plantingPainter(art.coastPlanting)
   let transition
   function landscape(index,scene){
     if(index===0){
@@ -120,6 +122,7 @@ export function renderer(canvas,art) {
       target.drawImage(base,0,0,800,450)
       paintCottage(target,art,'coast',scene)
       if(!scene.coastLayer)paintHistory(target,art.historyArt,'coast',scene)
+      if(!scene.coastLayer)planting(target,base,scene,Math.floor(phase*112))
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112),scene)
       if(!scene.coastLayer){
         target.save()
