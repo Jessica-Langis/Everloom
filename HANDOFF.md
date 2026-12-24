@@ -1,3 +1,24 @@
+## Outstanding after 10H.3 refinement (recorded 2026-12-24, not started)
+
+Constraints for any of this work: keep the approved paintings, and keep frame times at or near the
+current medians (Coast about 36 ms, Kingdom 27 ms, Sanctuary 22 ms in the capture container).
+
+Artwork (details in MISSING_ART.md):
+1. Six-to-eight-frame creel carrier walk with alternating legs.
+2. Three-quarter perspective smithy and stable art matching the Kingdom village.
+3. Landmark-specific deterioration and reconstruction art.
+
+Engineering:
+- Shared foreground occlusion for inhabitants and props. Today only work stations get grass tucked
+  over their feet (tuckFeet in engine/worksites.mjs); paintPeople figures get none, and neither is
+  hidden by larger foreground plants.
+- Placement reservations so props and people cannot overlap during civilization transitions.
+  Positions are hand-set per station in engine/worksites.mjs; nothing checks them against each other
+  or against paintPeople.
+- Subtle forge light at night, baked or cheap to draw (no per-frame canvas filters).
+- Landmark deterioration and reconstruction drawn from the existing civilization eras, once the art
+  exists. No new simulation state.
+
 ## 10H.3 refinement · Sprites into the paint (2026-12-24)
 
 Owner approved merge and publication.

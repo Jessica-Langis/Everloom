@@ -111,3 +111,17 @@ cycles for mill workers.
 Refinement pass: no replacement was required. Wanted for quality: a six-to-eight-pose creel walk with
 clearly alternating legs; smithy, stable and goods drawn at the Kingdom's distant three-quarter angle
 (the current side-on art is repainted, not redrawn).
+
+### Outstanding requirements after the refinement (recorded 2026-12-24)
+
+All art: transparent background, classical acrylic impasto, lit from the upper left, one consistent
+foot pivot and scale across a sequence. Never repaint the approved plates.
+
+| Need | Requirement |
+|---|---|
+| Creel carrier walk | 6 to 8 frames, side view, legs clearly alternating, basket and identity matching the current carrier; loops cleanly |
+| Kingdom smithy and stable | Forge, anvil, smith, horses and stable hands in the village's distant three-quarter view, covering the poses now used |
+| Forge at night | No new art required if drawn as light; a lit-mouth variant of the three-quarter forge would help |
+| Landmark deterioration and reconstruction | Damaged and repair-in-progress states of each approved landmark, painted per view to register over the plate |
+
+Foreground occlusion and placement reservations are engineering work (see HANDOFF.md).
