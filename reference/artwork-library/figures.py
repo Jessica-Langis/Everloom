@@ -44,3 +44,51 @@ build('fishers', 'reference/artwork-library/source/fishers.png', 270, [
     (110, 605, 130, 470), (420, 605, 450, 450), (740, 605, 760, 440), (1080, 612, 1090, 430),
     (160, 912, 160, 750), (490, 912, 480, 750), (800, 912, 800, 750), (1120, 912, 1110, 750),
     (130, 1232, 150, 1090), (440, 1232, 450, 1060), (760, 1232, 750, 1080)])
+
+
+def boxed(name, source, standing, boxes, width, cut=24, anchor='centre'):
+    """Poses picked by a box on a 1300px-wide view of the sheet: every figure part
+    centred in the box belongs to the pose. `anchor` holds the part that must not move."""
+    im = Image.open(source).convert('RGBA')
+    a = np.asarray(im).copy()
+    a[a[..., 3] < cut, 3] = 0
+    labels, n = ndimage.label(ndimage.binary_closing(a[..., 3] > 0, iterations=2))
+    centres = ndimage.center_of_mass(labels > 0, labels, range(1, n + 1))
+    sizes = np.bincount(labels.ravel())
+    f, scale = a.shape[1] / 1300, 80 / standing
+    atlas = Image.new('RGBA', (width * len(boxes), CELL[1]))
+    for k, box in enumerate(boxes):
+        x0, y0, x1, y1 = (v * f for v in box)
+        ids = [i + 1 for i, (y, x) in enumerate(centres) if x0 <= x < x1 and y0 <= y < y1 and sizes[i + 1] > 120]
+        mask = np.isin(labels, ids) & (a[..., 3] > 0)
+        ys, xs = np.where(mask)
+        part = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+        part[~mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 3] = 0
+        p = Image.fromarray(part, 'RGBA').convert('RGBa')
+        p = p.resize((max(1, round(p.width * scale)), max(1, round(p.height * scale))), Image.LANCZOS).convert('RGBA')
+        if p.width > width or p.height > FEET[1]:
+            raise SystemExit(f'{name} {k} does not fit: {p.size}')
+        x = {'left': 4, 'centre': (width - p.width) // 2, 'right': width - 4 - p.width}[anchor]
+        cell = Image.new('RGBA', (width, CELL[1]))
+        cell.paste(p, (x, FEET[1] - p.height))
+        atlas.paste(cell, (k * width, 0))
+    atlas.save(f'art/worksites/{name}.webp', quality=90, method=6)
+    print(name, atlas.size)
+
+
+SRC = 'reference/artwork-library/source/'
+# Hammer blows 0-3, tongs 4, quench 5-6; the anvil on the right holds still.
+boxed('smith', SRC + 'smith.png', 205, [(40, 0, 180, 165), (200, 0, 340, 165), (370, 0, 500, 165), (520, 0, 660, 165),
+                                        (370, 330, 530, 488), (40, 488, 190, 650), (205, 488, 350, 650)], 128, anchor='right')
+boxed('forge', SRC + 'smith.png', 172, [(690, 165, 870, 325), (875, 165, 1060, 325), (1065, 165, 1250, 325)], 128)
+# Grooming 0-1, feeding 2-3.
+boxed('stable', SRC + 'stable.png', 223, [(20, 0, 320, 240), (350, 0, 650, 240), (10, 250, 320, 480), (335, 250, 645, 480)], 128, cut=215)
+# Hoe 0-3, planting 4-5, scattering grain to hens 6-8.
+boxed('farm', SRC + 'farm.png', 160, [(340, 0, 433, 175), (433, 0, 530, 175), (530, 0, 630, 175), (630, 0, 730, 175),
+                                      (840, 40, 930, 175), (930, 40, 1018, 175),
+                                      (950, 190, 1070, 345), (1070, 190, 1180, 345), (1180, 190, 1300, 345)], 128, cut=215)
+# Shepherd watching 0-1, pointing 2; sheep walking 3-6, grazing 7-9, standing 10, lying 11.
+boxed('flock', SRC + 'shepherd.png', 158, [(20, 480, 170, 655), (190, 480, 345, 655), (360, 170, 510, 335),
+                                           (20, 675, 135, 765), (135, 675, 245, 765), (245, 675, 355, 765), (355, 675, 460, 765),
+                                           (800, 690, 900, 765), (905, 690, 1000, 765), (1005, 690, 1100, 765),
+                                           (20, 770, 125, 867), (690, 780, 785, 867)], 128, cut=215)

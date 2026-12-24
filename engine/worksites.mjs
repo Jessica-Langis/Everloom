@@ -1,4 +1,4 @@
-import {populationContext} from './population.mjs'
+import {populationContext,humanDistrict,civilization} from './population.mjs'
 import {skyHash} from './night.mjs'
 
 // People who work on one spot, or walk one short surveyed path. Figures on a
@@ -14,19 +14,47 @@ export const stations=[
   {id:'quay',view:'coast',sheet:'fishers',x:171,y:262,h:13,flip:true,rest:9,
     cycle:[[12,1.6],[13,1],[14,1.3],[13,.9]]},
   {id:'creel',view:'coast',sheet:'fishers',h:13,rest:31,speed:4.2,
-    walk:{path:[[238,296],[216,287],[201,279],[190,266]],frames:[8,9,10,11]}}
+    walk:{path:[[238,296],[216,287],[201,279],[190,266]],frames:[8,9,10,11]}},
+  // Field hands below the cottage, and a small flock on the hill behind it.
+  {id:'hoer',view:'coast',sheet:'farm',x:392,y:338,h:22,rest:19,seasons:7,
+    cycle:[[0,.6],[1,.45],[2,.45],[3,.8],[0,.6],[1,.45],[2,.45],[3,2.2]]},
+  {id:'planter',view:'coast',sheet:'farm',x:430,y:346,h:23,flip:true,rest:27,seasons:3,
+    cycle:[[4,1.7],[5,2.1],[4,1.2]]},
+  {id:'shepherd',view:'coast',sheet:'flock',x:566,y:199,h:10,rest:0,cycle:[[0,9],[1,4],[2,2.2],[1,3],[0,6]]},
+  ...[[584,201,7,false],[596,193,10,false],[607,204,8,true],[622,196,9,true],[636,205,7,false],[612,188,11,false]]
+    .map(([x,y,frame,flip],i)=>({id:'sheep'+i,view:'coast',sheet:'flock',x,y,h:10,flip,rest:0,
+      cycle:frame>=10?[[frame,30]]:[[frame,3.1+i*.4],[7+(frame-6)%3,1.7],[7+(frame-5)%3,2.3]]})),
+  // Kingdom positions are painting units: the close view crops to [64,18,672].
+  // The village smithy, stable yard and hen yard on the Kingdom green.
+  {id:'forge',view:'kingdom',sheet:'forge',x:108,y:253,h:14,rest:0,prop:true,cycle:[[0,.3],[1,.25],[2,.35],[1,.2]]},
+  {id:'smith',view:'kingdom',sheet:'smith',x:125,y:257,h:13,rest:6,
+    cycle:[[0,.5],[1,.18],[2,.18],[3,.34],[0,.5],[1,.18],[2,.18],[3,.34],[0,.5],[1,.18],[3,.34],[0,1],[4,1.6],[5,1.3],[6,1.5]]},
+  {id:'groom',view:'kingdom',sheet:'stable',x:139,y:290,h:15,rest:0,cycle:[[0,1.1],[1,.9],[0,1.3],[1,1.2]]},
+  {id:'hay',view:'kingdom',sheet:'stable',x:107,y:276,h:14,rest:0,cycle:[[2,2.4],[3,1.8]]},
+  {id:'hens',view:'kingdom',sheet:'farm',x:104,y:239,h:11,rest:4,cycle:[[6,1.1],[7,.9],[8,1.4],[7,1]]}
 ]
 
 // Days a station is worked. Weather and darkness send everyone in.
 export function worksiteActors(view,s,still=false){
   const context=populationContext(view,s)
-  if(!context||context.night)return []
+  const out=[]
+  // Buildings stay through night and storm; only the people go in.
+  const district=humanDistrict(view),standing=district&&civilization(district,s.eras?.[district])
+  for(const q of stations){
+    if(q.view!==view.id||!q.prop||!standing?.occupied)continue
+    let u=still?0:s.seconds%q.cycle.reduce((n,[,d])=>n+d,0),frame=q.cycle[0][0]
+    for(const [f,d] of q.cycle){
+      if(u<d){frame=f;break}
+      u-=d
+    }
+    out.push({...q,frame,opacity:1})
+  }
+  if(!context||context.night)return out
   const {hour,stress,phase,life,policy}=context
   const daylight=Math.min(1,Math.max(0,(hour-6.5)*1.2))*Math.min(1,Math.max(0,(18.6-hour)*1.2))
   const fair=Math.min(1,Math.max(0,(.34-stress)*7))
-  const out=[]
   for(const q of stations){
-    if(q.view!==view.id||!policy.occupied)continue
+    if(q.view!==view.id||q.prop||!policy.occupied)continue
     if(q.seasons!==undefined&&!(q.seasons&(1<<Math.floor(phase*4))))continue
     const salt=[...q.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0)|0,7)
     // Prosperity fills the sites; decline empties them one at a time.
@@ -72,9 +100,11 @@ export function paintWorksites(c,art,view,s){
     c.translate(a.x,a.y)
     c.globalAlpha*=a.opacity
     c.fillStyle='rgba(42,31,20,.3)'
+    if(!a.prop){
     c.beginPath()
     c.ellipse(0,-.3,a.h*.3,a.h*.06,0,0,Math.PI*2)
     c.fill()
+    }
     c.scale(a.flip?-k:k,k)
     // Sit a little back in the air with the painting around it.
     c.filter='saturate(78%) brightness(88%)'
