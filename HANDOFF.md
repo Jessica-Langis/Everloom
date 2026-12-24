@@ -19,6 +19,25 @@ Engineering:
 - Landmark deterioration and reconstruction drawn from the existing civilization eras, once the art
   exists. No new simulation state.
 
+## 10H.5 · Visual consistency and polish
+
+Base: main 7d44791. Work branch: claude/eloquent-ride-nkny97.
+
+| Area | Change |
+|---|---|
+| Homestead | Footing, overgrowth, shores and shutter layers added; loss shows when the house is empty, on all four perspectives (art/homestead/wear.py, engine/homestead-art.mjs) |
+| Western waterwheel | New twelve-spoke impasto face on the Coast, panorama and tapestry mill (art/medieval/wheel-face.py) |
+| Banners | Eleven hand-traced backgrounds rebuilt, so those cloths tear and vanish; five still only fade |
+| Kingdom field | The floating field and plough decals are feathered and grounded (art/history/soften_ground.py, already applied: do not run it twice) |
+| Dolphin | Arc with painted rise and dive glides |
+| Audit | Faint lane ruts; abandoned crossings keep their stone; canopy cloth hollows no longer black squares; soft station shadows |
+
+Protected: bridges stay whole, no humans in the Grove, Spring or Sanctuary, Homestead inhabitants
+stay disabled. Deer and stable were inspected and left as they were. Not covered: the audit used
+prosperity and abandonment in one season, with a night check of four views. Open observation, not
+changed: the Grove's near oak sprigs are crisper than the painting behind them.
+Missing artwork: [reference/10H5](reference/10H5/README.md).
+
 ## 10H.3 refinement · Sprites into the paint (2026-12-24)
 
 Owner approved merge and publication.
