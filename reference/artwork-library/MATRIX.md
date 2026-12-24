@@ -57,6 +57,15 @@ frame-by-frame animation or grounding checks.
 | 47 | Three_Dolphins_in_Motion-5 | Painterly Nature Elements Sheet-6.png | e2be0e0797a8 | DUPLICATE | Oak boughs and seasonal leaf sprays | - | Not needed | Canopy boughs and Grove sprays already move; new boughs would need painted branches that do not exist. |
 | 48 | Three_Dolphins_in_Motion-5 | Three Dolphins in Motion-5.png | 4e890ff25dd5 | REFERENCE | Dolphin ascend, dive, glide, bank poses | 13 poses | Not integrated | Single poses, baked checkerboard; no matching transition frames. |
 
-## Mill operations
+## Replacement sheets (Migration_and_Millcraft package, received 2026-12-24)
 
-No suitable artwork: the only mill sheet is pixel style (quarantined). The painted wheels keep turning.
+All six are classical impasto with real transparency. Era mapping is in engine/worksites.mjs; placement is the Coast and Kingdom close views only.
+
+| Sheet | SHA-256 | Status | Use and limits |
+|---|---|---|---|
+| Impasto Medieval Ruin Asset Sheet-2.png | f1998a20c0f7 | Not integrated | Castle and tower ruins would replace the approved castle; needs matching repaints of each view. |
+| Medieval Migration and Millcraft Asset Sheet-6.png | 2d90de8e6f5a | Integrated | Grain sacks, flour barrels and a loaded handcart at the Coast mill in trading eras. Travellers duplicate the migrant atlas; mill machinery would overlap the painted mills; workers are single poses, not cycles. |
+| Medieval Ruins Reconstruction Asset Sheet-3.png | 62666771d9ef | Integrated | Stone cart, roped timber, mortar sacks and hoist in return, restoration and renaissance. Scaffolded walls unused: they would change approved buildings. |
+| Medieval Ruins, Repairs, and Village Life-1.png | 4d8f88f949ba | Not integrated | Same subjects as the four integrated sheets at smaller size; kept as reference. |
+| Medieval Village Asset Collection-5.png | 7479d6053337 | Integrated | Barricade and stake barrier in unrest and raid. Doors, walls and houses unused: they would change approved buildings. |
+| Ruined Medieval Village Asset Sheet-4.png | b73bd1b97449 | Integrated | Broken cart, split barrels, rubble, fence and wheel in raid, fall, abandonment, rediscovery and return. |

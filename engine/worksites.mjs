@@ -34,6 +34,29 @@ export const stations=[
   {id:'hens',view:'kingdom',sheet:'farm',x:104,y:239,h:11,rest:4,cycle:[[6,1.1],[7,.9],[8,1.4],[7,1]]}
 ]
 
+// Still ground props that record what an era has done to a place. Cells of the
+// props atlas. They follow the settlement's own policy, so no new states exist.
+const war=p=>p.era==='unrest'||p.era==='raid'
+const wrecked=p=>p.era==='raid'||p.era==='fall'
+const overgrown=p=>p.era==='abandonment'||p.era==='rediscovery'||p.era==='return'
+const mending=p=>p.era==='return'||p.era==='restoration'
+const building=p=>p.construction
+const milling=p=>p.occupied&&p.trade
+for(const [view,when,list] of [
+  ['coast',milling,[[11,221,226,8],[12,229,228,8]]],
+  ['coast',war,[[5,252,268,15]]],
+  ['coast',wrecked,[[0,372,336,24],[2,238,300,12]]],
+  ['coast',overgrown,[[0,372,336,24],[1,232,252,11],[3,330,330,20],[2,414,348,18]]],
+  ['coast',mending,[[7,448,346,23],[8,352,336,22]]],
+  ['coast',building,[[9,436,330,21]]],
+  ['kingdom',war,[[6,88,246,9],[5,94,297,13]]],
+  ['kingdom',wrecked,[[0,94,298,14],[2,116,258,12]]],
+  ['kingdom',overgrown,[[4,116,256,13],[1,142,262,11],[3,164,286,13],[0,120,286,14]]],
+  ['kingdom',mending,[[7,158,286,13],[8,118,276,12]]],
+  ['kingdom',building,[[10,104,248,17],[9,132,262,11]]]
+])for(const [cell,x,y,h] of list)
+  stations.push({id:view+'-prop-'+stations.length,view,sheet:'props',x,y,h,rest:0,prop:true,when,cycle:[[cell,60]]})
+
 // Days a station is worked. Weather and darkness send everyone in.
 export function worksiteActors(view,s,still=false){
   const context=populationContext(view,s)
@@ -41,7 +64,7 @@ export function worksiteActors(view,s,still=false){
   // Buildings stay through night and storm; only the people go in.
   const district=humanDistrict(view),standing=district&&civilization(district,s.eras?.[district])
   for(const q of stations){
-    if(q.view!==view.id||!q.prop||!standing?.occupied)continue
+    if(q.view!==view.id||!q.prop||!standing||!(q.when?q.when(standing):standing.occupied))continue
     let u=still?0:s.seconds%q.cycle.reduce((n,[,d])=>n+d,0),frame=q.cycle[0][0]
     for(const [f,d] of q.cycle){
       if(u<d){frame=f;break}

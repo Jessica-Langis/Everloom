@@ -519,7 +519,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     c.restore()
     c.save()
     c.globalAlpha=.48
-    cloudShadow(c,front.centre-offset,span,450+(fit?.ground??0))
+    cloudShadow(c,front.centre-offset,span,450+(fit?.ground??0),-(fit?.sky??0))
     c.restore()
     if(site){
       c.save()

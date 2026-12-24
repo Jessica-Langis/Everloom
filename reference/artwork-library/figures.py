@@ -101,3 +101,45 @@ boxed('flock', SRC + 'shepherd.png', 158, [(20, 480, 170, 655), (190, 480, 345, 
                                            (20, 675, 135, 765), (135, 675, 245, 765), (245, 675, 355, 765), (355, 675, 460, 765),
                                            (800, 690, 900, 765), (905, 690, 1000, 765), (1005, 690, 1100, 765),
                                            (20, 770, 125, 867), (690, 780, 785, 867)], 128, cut=215)
+
+
+def props():
+    """Still ground props for civilization states, one per 128 x 104 cell. `tall` is the
+    height against an adult; boxes are in the pixels of the 1536 x 1024 sheets."""
+    picks = [
+        ('overgrown', (20, 290, 470, 545), 1.0),    # 0 broken cart
+        ('overgrown', (875, 285, 1170, 500), .95),  # 1 split barrels
+        ('overgrown', (360, 725, 830, 895), .6),    # 2 rubble
+        ('overgrown', (10, 715, 350, 935), .8),     # 3 broken fence
+        ('overgrown', (1170, 290, 1536, 500), .9),  # 4 wheel among stones
+        ('defence', (295, 5, 668, 190), 1.0),       # 5 barricade
+        ('defence', (5, 5, 265, 180), .9),          # 6 stake barrier
+        ('reconstruction', (25, 550, 525, 768), .9),    # 7 stone cart
+        ('reconstruction', (515, 400, 895, 548), .55),  # 8 roped timber
+        ('reconstruction', (965, 572, 1258, 732), .6),  # 9 mortar sacks
+        ('reconstruction', (890, 0, 1197, 382), 1.22),  # 10 hoist
+        ('millwork', (540, 478, 725, 610), .7),     # 11 grain sacks
+        ('millwork', (730, 480, 945, 610), .75),    # 12 flour barrels
+        ('millwork', (340, 478, 545, 620), .8)]     # 13 loaded handcart
+    atlas = Image.new('RGBA', (CELL[0] * len(picks), CELL[1]))
+    for k, (sheet, (x0, y0, x1, y1), tall) in enumerate(picks):
+        a = np.asarray(Image.open(f'{SRC}{sheet}.png').convert('RGBA')).copy()
+        part = a[y0:y1, x0:x1].copy()
+        part[part[..., 3] < 215, 3] = 0
+        # Drop slivers of the neighbouring pieces that fall inside the box.
+        labels, n = ndimage.label(part[..., 3] > 0)
+        sizes = np.bincount(labels.ravel())
+        edge = set(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+        for i in range(1, n + 1):
+            if sizes[i] < 40 or i in edge and sizes[i] < .35 * sizes[1:].max():
+                part[labels == i, 3] = 0
+        ys, xs = np.where(part[..., 3] > 0)
+        part = part[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        p = Image.fromarray(part, 'RGBA').convert('RGBa')
+        p.thumbnail((124, round(80 * tall)), Image.LANCZOS)
+        atlas.paste(p.convert('RGBA'), (k * CELL[0] + (CELL[0] - p.width) // 2, FEET[1] - p.height))
+    save(atlas, 'props')
+    print('props', atlas.size)
+
+
+props()
