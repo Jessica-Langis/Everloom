@@ -81,6 +81,100 @@ build('fishers', 'reference/artwork-library/source/fishers.png', 270, [
     'coast', groups=[range(8), [12, 13, 14]])
 
 
+def creel(source):
+    """10H.4C walk: eight poses, pinned by the cap so the carrier walks in place
+    and the feet, not the body, do the moving."""
+    a = np.asarray(Image.open(source).convert('RGBA')).copy()
+    a[a[..., 3] < 24, 3] = 0
+    labels, _ = ndimage.label(a[..., 3] > 110)
+    ids = sorted(np.argsort(np.bincount(labels.ravel())[1:])[-8:] + 1, key=lambda i: np.nonzero(labels == i)[1].mean())
+    atlas = Image.new('RGBA', (CELL[0] * 8, CELL[1]))
+    scale = None
+    for k, i in enumerate(ids):
+        mask = ndimage.binary_dilation(labels == i, iterations=2) & (a[..., 3] > 0)
+        ys, xs = np.nonzero(mask)
+        part = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+        part[~mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 3] = 0
+        scale = scale or 80 / part.shape[0]
+        pivot = xs[ys < ys.min() + 50].mean() - 40 - xs.min()
+        im = Image.fromarray(part, 'RGBA').convert('RGBa')
+        im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS).convert('RGBA')
+        cell = Image.new('RGBA', CELL)
+        cell.paste(im, (round(FEET[0] - pivot * scale), FEET[1] - im.height), im)
+        atlas.paste(cell, (k * CELL[0], 0))
+    save(atlas, 'creel', 'coast')
+    print('creel', atlas.size)
+
+
+creel('reference/artwork-library/source/creel.png')
+
+
+def carry_key(source):
+    """The mill sheet is painted on soft grey paper: watershed the figures off it."""
+    a = np.asarray(Image.open(source).convert('RGB')).astype(np.float32)
+    W=a.shape[1]/1536
+    x0,y0,x1,y1=[int(v*W) for v in (20,108,930,280)]
+    c=a[y0:y1,x0:x1]; g=c.mean(-1)
+    std=np.sqrt(np.maximum(0,ndimage.uniform_filter(g*g,5)-ndimage.uniform_filter(g,5)**2))
+    sat=c.max(-1)-c.min(-1)
+    smooth=ndimage.gaussian_filter(c,(1,1,0))
+    step=np.zeros(g.shape)
+    for ax in (0,1):
+        step=np.maximum(step,np.sqrt(((smooth-np.roll(smooth,1,ax))**2).sum(-1)))
+        step=np.maximum(step,np.sqrt(((smooth-np.roll(smooth,-1,ax))**2).sum(-1)))
+    soft=(step<7)&(std<9)
+    lab,n=ndimage.label(soft)
+    sizes=np.bincount(lab.ravel())
+    border=set(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]]))
+    bg=np.isin(lab,[i for i in range(1,n+1) if i in border or sizes[i]>60])
+    lum=ndimage.gaussian_filter(g,1)
+    paper=np.stack([ndimage.uniform_filter(c[...,k]*bg,41) for k in range(3)],-1)/np.maximum(1e-6,ndimage.uniform_filter(bg.astype(float),41))[...,None]
+    d=np.sqrt(((c-paper)**2).sum(-1))
+    sure_fg=ndimage.binary_opening((d>55)|(lum<paper.mean(-1)-45),iterations=1)
+    sure_bg=ndimage.binary_erosion(bg)&(d<16)
+    grad=np.hypot(ndimage.sobel(ndimage.gaussian_filter(c.mean(-1),.7),0),ndimage.sobel(ndimage.gaussian_filter(c.mean(-1),.7),1))
+    markers=np.zeros(g.shape,np.int16); markers[sure_bg]=1; markers[sure_fg]=2
+    lab=ndimage.watershed_ift((np.clip(grad/grad.max()*255*3,0,255)).astype(np.uint8),markers)
+    bg=lab!=2
+    fg=ndimage.binary_opening(~bg,iterations=1)
+    lab,n=ndimage.label(fg); sizes=np.bincount(lab.ravel()); keep=np.isin(lab,[i for i in range(1,n+1) if sizes[i]>1500])
+    holes=ndimage.binary_fill_holes(keep)&~keep; l2,m=ndimage.label(holes); s2=np.bincount(l2.ravel())
+    keep|=np.isin(l2,[i for i in range(1,m+1) if s2[i]<90])
+    closed=ndimage.binary_closing(np.pad(keep,12),structure=np.ones((3,3)),iterations=7)[12:-12,12:-12]
+    keep|=closed&((d>15)|(std>9))
+    holes=ndimage.binary_fill_holes(keep)&~keep; l2,m=ndimage.label(holes); s2=np.bincount(l2.ravel())
+    keep|=np.isin(l2,[i for i in range(1,m+1) if s2[i]<160])
+    return np.dstack([c.astype(np.uint8), (ndimage.gaussian_filter(keep.astype(float), .7) * 255).astype(np.uint8)])
+
+
+def mill(source):
+    """10H.4C sack carrier. Pose 8 lost its front leg to the paper, so the cycle
+    closes on pose 4, the same contact stride."""
+    a = carry_key(source)
+    labels, n = ndimage.label(a[..., 3] > 128)
+    sizes = np.bincount(labels.ravel())[1:]
+    ids = sorted(np.argsort(sizes)[-8:] + 1, key=lambda i: np.nonzero(labels == i)[1].mean())
+    atlas = Image.new('RGBA', (CELL[0] * 8, CELL[1]))
+    scale = None
+    for k, i in enumerate(ids[:7] + [ids[3]]):
+        mask = ndimage.binary_dilation(labels == i, iterations=2) & (a[..., 3] > 0)
+        ys, xs = np.nonzero(mask)
+        part = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+        part[~mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 3] = 0
+        scale = scale or 80 / part.shape[0]
+        pivot = xs[ys < ys.min() + 22].mean() - 22 - xs.min()
+        im = Image.fromarray(part, 'RGBA').convert('RGBa')
+        im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS).convert('RGBA')
+        cell = Image.new('RGBA', CELL)
+        cell.paste(im, (round(FEET[0] - pivot * scale), FEET[1] - im.height), im)
+        atlas.paste(cell, (k * CELL[0], 0))
+    save(atlas, 'mill', 'coast')
+    print('mill', atlas.size)
+
+
+mill('reference/artwork-library/source/mill-workers.png')
+
+
 def boxed(name, source, standing, boxes, width, scene, groups=(), cut=24, anchor='centre'):
     """Poses picked by a box on a 1300px-wide view of the sheet: every figure part
     centred in the box belongs to the pose. `anchor` holds the part that must not move."""

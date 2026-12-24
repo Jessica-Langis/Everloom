@@ -15,8 +15,11 @@ export const stations=[
     cycle:[[4,1.5],[5,1.3],[6,1.6],[5,1.1],[4,1.2],[7,3.4]]},
   {id:'quay',view:'coast',sheet:'fishers',x:171,y:262,h:13,flip:true,rest:9,
     cycle:[[12,1.6],[13,1],[14,1.3],[13,.9]]},
-  {id:'creel',view:'coast',sheet:'fishers',h:13,rest:31,speed:4.2,
-    walk:{path:[[238,296],[216,287],[201,279],[190,266]],frames:[8,9,10,11]}},
+  {id:'creel',view:'coast',sheet:'creel',h:13,rest:31,speed:4.2,
+    walk:{path:[[238,296],[216,287],[201,279],[190,266]],frames:[0,1,2,3,4,5,6,7]}},
+  // Grain up the road to the mill yard, only while the Fold mill is turning and trade moves.
+  {id:'miller',view:'coast',sheet:'mill',h:12,rest:38,speed:3.1,trade:'fold.mill',
+    walk:{path:[[207,275],[221,261],[235,252],[242,241],[238,233]],frames:[0,1,2,3,4,5,6,7]}},
   // Field hands below the cottage, and a small flock on the hill behind it.
   {id:'hoer',view:'coast',sheet:'farm',x:262,y:352,h:22,rest:19,seasons:7,
     cycle:[[0,.6],[1,.45],[2,.45],[3,.8],[0,.6],[1,.45],[2,.45],[3,2.2]]},
@@ -81,6 +84,10 @@ export function worksiteActors(view,s,still=false){
   for(const q of stations){
     if(q.view!==view.id||q.prop||!policy.occupied)continue
     if(q.seasons!==undefined&&!(q.seasons&(1<<Math.floor(phase*4))))continue
+    if(q.trade){
+      const mill=s.buildings?.[q.trade]
+      if(!policy.trade||mill&&(mill.occupied===false||(mill.components.wheel?.condition??1)<=.3))continue
+    }
     const salt=[...q.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0)|0,7)
     // Prosperity fills the sites; decline empties them one at a time.
     const share=life?Math.min(life.residents,life.farming??1):1
@@ -101,9 +108,9 @@ export function worksiteActors(view,s,still=false){
       const d=still?length/2:u*q.speed
       const leg=legs.findLast(l=>l.from<=d),f=(d-leg.from)/leg.d
       opacity*=still?1:Math.min(1,u*1.5,(go-u)*1.5)
-      // A stride is about 0.4 of the body height; one pose per half stride.
+      // Eight poses make two steps, about one and a half body heights of ground.
       out.push({...q,x:leg.a[0]+(leg.b[0]-leg.a[0])*f,y:leg.a[1]+(leg.b[1]-leg.a[1])*f,
-        flip:leg.b[0]<leg.a[0],frame:frames[Math.floor(d/(q.h*.2))%frames.length],opacity})
+        flip:leg.b[0]<leg.a[0],frame:frames[Math.floor(d/(q.h*.19))%frames.length],opacity})
       continue
     }
     const total=q.cycle.reduce((n,[,d])=>n+d,0)

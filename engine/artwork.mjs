@@ -11,6 +11,8 @@ export const artwork={
   "dolphin": "../art/depths/dolphin.webp",
   "coastPlanting": "../art/planting/coast.webp",
   "fishers": "../art/worksites/fishers.webp",
+  "creel": "../art/worksites/creel.webp",
+  "mill": "../art/worksites/mill.webp",
   "smith": "../art/worksites/smith.webp",
   "forge": "../art/worksites/forge.webp",
   "stable": "../art/worksites/stable.webp",

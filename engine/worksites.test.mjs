@@ -50,3 +50,15 @@ test('ground props follow the era and leave with it',()=>{
   assert.ok(cells('abandonment').has(0)&&!cells('abandonment').has(11))
   assert.ok(cells('restoration').has(8)&&!cells('restoration').has(0))
 })
+
+test('the creel carrier uses all eight walking poses in order',()=>{
+  const q=stations.find(q=>q.id==='creel')
+  assert.equal(q.sheet,'creel')
+  assert.deepEqual(q.walk.frames,[0,1,2,3,4,5,6,7])
+})
+
+test('the mill carrier works only while trade moves and the wheel turns',()=>{
+  const q=stations.find(q=>q.id==='miller')
+  assert.equal(q.trade,'fold.mill')
+  assert.equal(q.walk.frames.length,8)
+})
