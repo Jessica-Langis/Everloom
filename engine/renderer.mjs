@@ -70,7 +70,7 @@ export function renderer(canvas,art) {
   const traceIds=[null,'coast','homestead','grove']
   const vergeFor=seasonalVerge(art)
   const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>{
-    const ground=i>=2?groundPainter(i,i===3?{...art,botany:art.groveBotany}:art):null
+    const ground=i>=2?groundPainter(i,i===3?{...art,botany:art.groveBotany}:{...art,cottageOwned:()=>homesteadArt.active}):null
     const id=traceIds[i]
     return livingPainter(i,source,i===3?art.groveBotany:art.botany,id?(c,scene)=>{
       ground?.(c,scene)

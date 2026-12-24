@@ -273,3 +273,12 @@ test('10G.6 seasonal verge: each season selects its own painting, the summer ver
   assert.equal(seasonalVerge({verge:art.verge})(.5),art.verge,'without seasonal paintings the summer verge is used')
   for(const k of ['vergeSpring','vergeAutumn','vergeWinter'])assert.ok(existsSync(new URL('../engine/'+artwork[k],import.meta.url)),k)
 })
+
+test('an empty, reclaimed house shows more loss than the same house lived in',()=>{
+  const lived=cottageProfile(all(sceneOf(),.75))
+  const empty={...lived,lapse:1}
+  const a=layerAlphas('homestead',lived),b=layerAlphas('homestead',empty)
+  assert.ok(!(a.roofOpen1>.01)&&b.roofOpen1>.9,'holes appear only once the house is given up')
+  for(const id in a)if(!id.includes('Fresh'))assert.ok(b[id]>=a[id],id)
+  assert.equal(layerAlphas('homestead',{...empty,work:{...empty.work,roof:1}}).roofOpen1,0,'finished work closes them')
+})

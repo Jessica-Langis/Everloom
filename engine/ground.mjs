@@ -298,10 +298,13 @@ export function groundPainter(view,art){
         g.setTransform(2.4,0,0,2.4,-2.4*x,-2.4*y)
         g.clearRect(x,y,w,h)
         if(!grove){
+          // The cottage's own wear layers replace this older ivy and roof loss.
           if(x){
+            if(!art.cottageOwned?.()){
             const aging=built===sample?s:successionAt(seed,built,view)
             reclaimWall(g,palette,{...aging,tiles:aging.tiles*(scene.roofWear??1),ivy:aging.ivy*(scene.wallWear??1)},
               scene.environment?.ecology?.reclamation??durable.reclamation)
+            }
           }
           else wornLane(g,s.wear,seed)
         }
