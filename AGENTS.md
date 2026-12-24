@@ -13,3 +13,15 @@ Read README, VISION, WORLD_DESIGN, ART_DIRECTION, ARCHITECTURE, DIRECTOR, BUILD_
 9. Ask owner only about consequential experience changes or approval gates, not routine implementation choices. If an approved requirement conflicts with another, document options and request targeted decision rather than silently choosing.
 
 If these documents conflict, DECISIONS records explicit owner selections; VISION establishes priority. Later explicit owner decisions supersede earlier ones. Proposed engineering approaches must be validated. No invented approvals.
+
+## Git checkpoint policy (all agents)
+
+Explicit owner and session instructions override this section, including which branch to use.
+
+1. Work on a pushed branch: the one the owner or session names, otherwise `claude/<topic>` or `codex/<topic>`.
+2. Commit and push after each validated workstream, and during long work. Prefix unfinished checkpoints `WIP:`.
+3. Keep a `HANDOFF.md` section per assignment: branch, completed, remaining, validation done and not done.
+4. After pushing, check the remote has the commit.
+5. Only validated work reaches `main` or deployment, and only when the owner or assignment authorizes it.
+6. To resume another agent's work, fetch first and read its commits and HANDOFF section.
+7. Never discard or rewrite another agent's unfinished work without owner approval.
