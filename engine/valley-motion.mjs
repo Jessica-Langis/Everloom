@@ -1,3 +1,7 @@
+import {bannerOwners} from './landmarks.mjs'
+import {bannerState} from './condition.mjs'
+import {bannerArt} from './banners.mjs'
+import {structureArt} from './structure-art.mjs'
 import {shoreWheel} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
@@ -118,7 +122,7 @@ function spectatorMotion(c,image,t){
   }
 }
 
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
@@ -151,7 +155,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.restore()
   }
   hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
-  valleyTiles(c,image,place,t,front,width,folds,offset,span)
+  valleyTiles(c,image,place,s,front,width,folds,offset,span,materials)
   if(place==='panorama' && offset+span>1288 && valleyActivity(s,'valley.windmill')>0)turnSails(c,image,t,front)
   // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
   // the shore's; the valley mill belongs to the village.
@@ -807,7 +811,7 @@ function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
     }
     g.putImageData(buffer,frame*w,0)
   }
-  return (c,t,front,worldX)=>{
+  const paint=(c,t,front,worldX)=>{
     const gust=front.gust(worldX)
     const power=Math.min(1,(hanging?.42:.64)+.26*front.strength+.36*gust)
     const rate=(rooted?1.36:hanging?1.85:4.4)+.26*Math.sin(phase)
@@ -821,6 +825,20 @@ function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
     c.drawImage(tile,(i+1)%12*w,0,w,h,x,y,w,h)
     c.globalAlpha=alpha
   }
+  paint.cloth={tile,x,y,w,h}
+  // A faded or torn cloth replaces the painted one, so it covers it completely.
+  paint.worn=(c,t,front,worldX,art,materials)=>{
+    const back=art.back
+    if(back)c.drawImage(materials,...back.cell,x-back.left,y-back.top,back.cell[2],back.cell[3])
+    if(!art.frames)return
+    const pose=(phase+t*(hanging?1.85:4.4)+.45*front.gust(worldX))*6/Math.PI
+    const i=Math.floor(pose),alpha=c.globalAlpha
+    c.drawImage(art.frames,i%12*w,0,w,h,x,y,w,h)
+    c.globalAlpha=alpha*(pose-i)
+    c.drawImage(art.frames,(i+1)%12*w,0,w,h,x,y,w,h)
+    c.globalAlpha=alpha
+  }
+  return paint
 }
 
 // Native painting coordinates. Each section follows a free edge away
@@ -872,23 +890,26 @@ const pavilionCloth={
     [536,1161,1181,38],[536,1229,1246,39],[548,1296,1307,24],[548,1339,1351,24]]
 }
 const valleyTileCache=new WeakMap()
-function valleyTiles(c,image,place,t,front,width,folds,offset,span){
+function valleyTiles(c,image,place,s,front,width,folds,offset,span,materials){
+  const t=s.seconds
   const scale=width/image.width
   if(place==='panorama' && offset+span<1530*scale)return
   let tiles=valleyTileCache.get(image)
   if(!tiles){
     const {flags,banners,tips}=valleyFabric[place]
     tiles=[]
-    function add(spec,hanging,rooted=false){
+    function add(spec,hanging,rooted=false,owner,cloth){
       const [anchor,,sections,key]=spec
       const left=hanging?Math.min(...sections.map(a=>a[1])):anchor
       const right=hanging?Math.max(...sections.map(a=>a[2])):anchor+sections.at(-1)[0]
       const sheet=rooted?null:folds[key||(hanging?'lion':'red')]
-      tiles.push({left:(left-5)*scale,right:(right+5)*scale,rooted,
+      tiles.push({left:(left-5)*scale,right:(right+5)*scale,rooted,hanging,owner,key:cloth,worn:{},
         bake:()=>clothTile(image,spec,hanging,sheet,rooted)})
     }
-    for(const flag of flags)add(flag,false)
-    for(const banner of banners)add(banner,true)
+    const owners=bannerOwners[place]??{}
+    const owner=(list,i)=>typeof list==='string'?list:list?.[i]
+    flags.forEach((flag,i)=>add(flag,false,false,owner(owners.flags,i),place+'.flag'+i))
+    banners.forEach((banner,i)=>add(banner,true,false,owner(owners.banners,i),place+'.banner'+i))
     for(const tip of tips)add(tip,true,true)
     for(const [y,l,r,h,taper=0] of pavilionCloth[place]){
       add([y,Math.min(2.7,h*.067),[[0,l,r],[h,l+taper,r-taper]],'curtain'],true)
@@ -901,7 +922,14 @@ function valleyTiles(c,image,place,t,front,width,folds,offset,span){
   for(const tile of tiles){
     if(tile.right<offset || tile.left>offset+span || (span>800 && tile.rooted))continue
     tile.paint??=tile.bake()
-    tile.paint(c,clock,front,tile.left)
+    const state=materials&&tile.owner&&structureArt.active&&s.buildings?bannerState(s,tile.owner,tile.key):'intact'
+    if(state==='intact'||state==='renewed')tile.paint(c,clock,front,tile.left)
+    else{
+      const art=tile.worn[state]!==undefined?tile.worn[state]
+        :tile.worn[state]=bannerArt(tile.paint.cloth,image,state,tile.hanging,materials,tile.key)
+      if(art)tile.paint.worn(c,clock,front,tile.left,art,materials)
+      else tile.paint(c,clock,front,tile.left)
+    }
   }
   c.restore()
 }

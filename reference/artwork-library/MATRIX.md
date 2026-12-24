@@ -97,3 +97,7 @@ Production cells are built by `reference/10H4/materials.py` into `art/structure/
 | Medieval Garden Lifecycle Sprite Sheet-3.png | 29c814dccc20 | EXTEND | Garden states and plant clumps (baked checkerboard) | Keyed plant clumps; arches, fountains and pergolas rejected as new landmarks. |
 | Medieval Heraldic Banner Asset Sheet-2.png | 137cb70f686d | EXTEND | Banner states, pennants, hardware (baked checkerboard) | Only the torn silhouettes are used, as tear masks; painted heraldry is kept. |
 | Medieval Stone Bridge Asset Collection-1.png | 9e7fdc1e4afa | EXTEND | Bridge states, scaffold, rubble, timbers (baked checkerboard) | Keyed scaffold, rubble, timbers and barrier; whole bridges not used. |
+
+## Re-supplied packages (10H.4, checked by content hash)
+
+Dolphins, migration/millcraft, tournament spectators, ruins debris, knight/horse, clouds, oak branches and the texture atlas match files already classified above; no new sheets. Session 1, 1B and 1C packages are Grove, Spring and Pond Approach painting briefs, masks and candidates (background art, owner-approval gated). None fills a 10H.4 structural, banner, bridge, garden or character gap. Not integrated.
