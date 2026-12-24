@@ -29,6 +29,8 @@ not a regression. Repeat calls take about 2 ms. The threshold is unchanged.
 Checks: no deer route or hill-herd sample falls on painted water (seeds 0–5). Deer seen grounded
 in eight groups; the central-meadow capture showed none and was not re-shot.
 
+Tests: 384 run, 383 pass (engine 353/354, other 30/30); the one failure is the startup test above.
+
 Open: owner acceptance; TV check; dolphin artwork; checkpoint-policy decision.
 Next: the supplemental artwork library assignment (four uploaded packages, not yet opened).
 
