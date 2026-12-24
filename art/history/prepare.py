@@ -90,6 +90,8 @@ for key,prefix,box,m,s in [
     take(key,prefix,box,m,s,'silhouette')
 for i in range(7):
     take('mason'+str(i),'Medieval Mason',(219*i,560,219*i+218,770),'worker','rebuilding','silhouette')
+from soften_ground import soften
+soften(atlas, {k:v['cell'] for k,v in cells.items()})
 atlas.crop((0,0,atlas.width,v+shelf+3)).save(root/'history.webp',lossless=True,method=6)
 (root/'cells.json').write_text(json.dumps(cells,indent=2)+'\n')
 (root/'cells.mjs').write_text('export const historyCells='+json.dumps({k:v['cell'] for k,v in cells.items()})+'\n')

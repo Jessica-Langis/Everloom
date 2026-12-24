@@ -135,3 +135,22 @@ Foreground occlusion and placement reservations are engineering work (see HANDOF
 | 10H4-3 | M | Mill loading, stacking and cart cycles with separate carts, several frames each | Supplied sheet has one pose per action |
 | 10H4-4 | M | Clean backgrounds (or separate cloth layers) for the banners that can only fade | Inpainting behind them left visible smears |
 | 10H4-5 | M | Homestead cottage deterioration painted to register with the current plate | Current overlays read as subtle |
+
+## 10H.5 · Current outstanding artwork
+
+This section supersedes the earlier lists where they differ. Reference crops, registration masks and
+prompts are in [reference/10H5](reference/10H5/README.md).
+
+| Need | Folder | Why existing material cannot do it |
+|---|---|---|
+| Repaint behind the arch banner (`kingdom.banner5`) | `kingdom-arch-banner` | The voussoirs would not rebuild cleanly; it still only fades |
+| Repaints behind four very small panorama cloths | `panorama-small-cloths` | Not attempted this round; they only fade |
+| Mill loading, unloading and cart cycles | `mill-activity` | Only a carry cycle exists |
+| Stable grooming and leading cycles (optional) | `stable-activity` | The current poses read consistently; more motion needs one horse drawn across frames |
+| Dolphin turn and bank frames | `dolphin-turning` | The rise and dive glides are integrated; no supplied pose turns |
+| Cottage paint-overs, prosperous and abandoned (optional) | `homestead-states` | Wear is built from plate materials; sagging timbers would need new painting |
+
+Resolved since the older lists: banner backgrounds for all but the five cloths above (items 20 and
+10H4-4), the Homestead wear layers (10H4-5, pending owner judgement of the look), and the dolphin
+rise and dive frames (part of 10H4-1).
+

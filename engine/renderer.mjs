@@ -70,7 +70,7 @@ export function renderer(canvas,art) {
   const traceIds=[null,'coast','homestead','grove']
   const vergeFor=seasonalVerge(art)
   const living=[art.coast,art.fold,art.yard,art.hollow].map((source,i)=>{
-    const ground=i>=2?groundPainter(i,i===3?{...art,botany:art.groveBotany}:art):null
+    const ground=i>=2?groundPainter(i,i===3?{...art,botany:art.groveBotany}:{...art,cottageOwned:()=>homesteadArt.active}):null
     const id=traceIds[i]
     return livingPainter(i,source,i===3?art.groveBotany:art.botany,id?(c,scene)=>{
       ground?.(c,scene)
@@ -89,8 +89,8 @@ export function renderer(canvas,art) {
 
   const hollow=grovePainter(ctx,art.hollow,art.groveBotany,paintWater,grass[3])
   const paintHerd=herdPainter(art.doe)
-  const textile=tapestryMotion(art.coast,paintWater)
-  const motion=coastMotion(art.fold,paintWater,art.historyArt,art.wheelWood)
+  const textile=tapestryMotion(art.coast,paintWater,art.wheelFace)
+  const motion=coastMotion(art.fold,paintWater,art.historyArt,art.wheelWood,art.wheelFace)
   const planting=plantingPainter(art.coastPlanting)
   let transition
   function landscape(index,scene){

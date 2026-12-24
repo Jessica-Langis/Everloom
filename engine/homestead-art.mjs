@@ -1,5 +1,6 @@
 import {coastalSeason} from './woodland.mjs'
 import {plate} from '../study/layers.js'
+import {structureCondition} from './condition.mjs'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 
 // Only the yard uses the replacement building and its matching wear atlas.
@@ -34,14 +35,22 @@ export function cottageProfile(s){
     windows:k.windows.condition,door:k.door.condition,gate:g?.gate.condition??1}
   const work={roof:workProgress(k.roof,hour),chimney:workProgress(k.chimney,hour),masonry:workProgress(k.masonry,hour),
     windows:workProgress(k.windows,hour),door:workProgress(k.door,hour),gate:workProgress(g?.gate,hour)}
-  return {condition,work,remnant:!!cottage.remnant,occupied:!!cottage.occupied}
+  // How far an empty house has been given back to the weather and the garden,
+  // read from the shared Western Realm life. It only deepens what is shown;
+  // component conditions and repairs are untouched.
+  const read=structureCondition(s,'fold.cottage')
+  const lapse=read&&!read.remnant?clamp(read.reclaim/.2):0
+  return {condition,work,lapse,remnant:!!cottage.remnant,occupied:!!cottage.occupied}
 }
+// Displayed loss beyond the recorded condition while a house stands empty. New
+// work on a part holds its share back as it progresses.
+const lapseLoss={roof:.34,masonry:.34,chimney:.2,windows:.3,door:.32,gate:0}
 // Alpha for every wear layer of a view. Pure, so tests and previews share it.
 export function layerAlphas(view,profile){
   const cells=homesteadLayers[view]?.cells??{}
   const out={}
   for(const [id,cell] of Object.entries(cells)){
-    const cond=profile.condition[cell.part]
+    const cond=profile.condition[cell.part]-(profile.lapse??0)*(lapseLoss[cell.part]??0)*(1-(profile.work[cell.part]??0))
     out[id]=cell.kind==='fresh'?profile.work[cell.part]>0?Math.pow(profile.work[cell.part],.7)*.92:0
       :wearAlpha(cond,cell.on,cell.full)
   }
@@ -62,6 +71,8 @@ const roofCuts={
     ['cottage',42,-5,'M1150 525L1163 507 1176 506 1167 525Z'],
     ['cottage',-14,24,'M1103 626L1111 608 1132 606 1124 623Z'],
     ['cottage',-51,2,'M865 617L909 563 925 561 888 611Z'],
+    ['cottage',62,-6,'M897 588L910 566 938 552 978 546 984 556 950 566 932 584 912 592Z'],
+    ['cottage',-52,6,'M1168 527L1186 522 1208 530 1204 550 1184 548 1170 540Z'],
     ['mill',-15,-1,'M412 385L427 367 437 368 423 385Z'],
     ['mill',15,1,'M449 383L456 372 464 372 456 382Z'],
     ['mill',-24,0,'M398 400L412 385 421 384 412 402Z']
@@ -112,7 +123,13 @@ function paintRoofs(c,art,view,s){
 // own 450-high frame (before its horizontal offset is applied) for the master.
 export function paintCottage(c,art,view,s,profile){
   if(!homesteadArt.active)return false
-  if(view!=='homestead')return paintRoofs(c,art,view,s)
+  // The distant cottages keep their own plates: the roof repaint first, then
+  // the same wear and repair layers as the close view.
+  if(view!=='homestead'){
+    const roofs=paintRoofs(c,art,view,s)
+    paintWear(c,art,view,profile??cottageProfile(s))
+    return roofs
+  }
   profile??=cottageProfile(s)
   const [base,wear]=(images[view]??[]).map(k=>art[k])
   const layers=homesteadLayers[view]
@@ -121,19 +138,31 @@ export function paintCottage(c,art,view,s,profile){
   c.save()
   c.scale(sx,sy)
   c.drawImage(base,layers.box[0],layers.box[1])
-  if(profile&&wear){
-    const alphas=layerAlphas(view,profile),was=c.globalAlpha
-    for(const [id,cell] of Object.entries(layers.cells)){
-      const a=alphas[id]
-      if(!(a>.01))continue
-      const [x,y,w,h]=cell.rect
-      c.globalAlpha=was*a
-      c.drawImage(wear,x,y,w,h,cell.at[0],cell.at[1],w,h)
-    }
-    c.globalAlpha=was
+  c.restore()
+  paintWear(c,art,view,profile)
+  return true
+}
+// The distant paintings hide the doorstep behind grass and have no second window,
+// so only what they actually show wears there, and never over the foreground.
+const hidden={coast:/^(door|footing|overgrowth|shores|win1)/,
+  panorama:/^(door|footing|overgrowth|shores|wallMoss)/,tapestry:/^(door|footing|overgrowth|shores|wallMoss)/}
+const foreground={coast:'M760 420H1420V622L1340 622 1250 644 1180 662 1100 672 1000 684 840 690 760 692Z'}
+function paintWear(c,art,view,profile){
+  const wear=art[images[view]?.[1]],layers=homesteadLayers[view]
+  if(!profile||!wear||!layers)return
+  const alphas=layerAlphas(view,profile)
+  c.save()
+  c.scale(...viewScale(view))
+  if(foreground[view])c.clip(new Path2D(foreground[view]))
+  const was=c.globalAlpha
+  for(const [id,cell] of Object.entries(layers.cells)){
+    const a=alphas[id]
+    if(!(a>.01)||hidden[view]?.test(id))continue
+    const [x,y,w,h]=cell.rect
+    c.globalAlpha=was*a
+    c.drawImage(wear,x,y,w,h,cell.at[0],cell.at[1],w,h)
   }
   c.restore()
-  return true
 }
 
 // 10G.6: the close-up foreground follows the same season the Coast plate follows (coastalSeason: spring, fold = summer,

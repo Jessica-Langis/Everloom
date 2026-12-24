@@ -349,7 +349,7 @@ function wovenBoat(source,x,y,outline,origin,range,period,travel){
 
 // Native textile coordinates. Complete the hidden spokes from the opposite
 // half of the face so the stone parapet never rotates into view.
-function wovenWheel(source){
+function wovenWheel(source,painted){
   const face=plate(20,32)
   face.drawImage(source,527,468,20,16,0,0,20,16)
   face.translate(20,32)
@@ -367,13 +367,14 @@ function wovenWheel(source){
     // Turn in the wheel plane and project back into the fixed oval rim.
     c.scale(8/14,1)
     c.rotate(t*2*Math.PI/45)
-    c.drawImage(face.canvas,-17.5,-16,35,32)
+    if(painted)c.drawImage(painted,-16,-16,32,32)
+    else c.drawImage(face.canvas,-17.5,-16,35,32)
     c.restore()
   }
 }
 
-export function tapestryMotion(source,paintWater){
-  const wheel=wovenWheel(source)
+export function tapestryMotion(source,paintWater,wheelFace){
+  const wheel=wovenWheel(source,wheelFace)
   const clouds=wovenSky(source)
   const tips=wovenTips(source)
   const boats=[

@@ -14,7 +14,10 @@ export function sunkenSanctuary(){
   // clipped outside them, so they pass behind the stonework instead of over it.
   const stones='M591 117L596 102L626 97L668 85L690 90L730 107L732 122L704 127V196H674V144L662 127L650 125L637 135L630 154V233H596V125ZM478 153L496 146L516 140L525 144L521 155V233H503V160L498 163V233H484V162L478 163Z'
   const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[-69,74,869,122],openWater:distant,behind:stones,glide:true,haze:.69}
-  const dolphin={...swimStrip('dolphin',256,176,12,130),limit:2,size:72,lane:[-72,94,872,168],openWater:distant,behind:stones,glide:true,haze:.94,crisp:true}
+  const dolphin={...swimStrip('dolphin',256,176,12,130),limit:2,size:72,lane:[-72,94,872,168],openWater:distant,behind:stones,glide:true,haze:.94,crisp:true,
+    // One rise and dive over the middle of a passage. The painted glide poses
+    // (cells 12 and 13) cover the steep parts; their own painted pitch is noted.
+    arc:{height:30,rise:[3072,-.38],dive:[3328,.34]}}
   const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[-122,70,922,103],openWater:distant,behind:stones,glide:true,haze:.51}
   const schools=[
     visit(swimStrip('shoal',72,28,8,107),7183,86,.99,18,[-32,92,832,192],ruins,11),

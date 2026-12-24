@@ -55,7 +55,7 @@ frame-by-frame animation or grounding checks.
 | 45 | Three_Dolphins_in_Motion-5 | Impasto Dolphins in Motion-3.png | 529cfdb45ddd | REFERENCE | Dolphin ascend, dive, glide, bank poses | 13 poses | Not integrated | Single poses, baked checkerboard; no matching transition frames. |
 | 46 | Three_Dolphins_in_Motion-5 | Impasto Teal Dolphins in Motion-2.png | 7c98fb131cc5 | REFERENCE | Dolphin ascend, dive, glide, bank poses | 13 poses | Not integrated | Single poses, baked checkerboard; no matching transition frames. |
 | 47 | Three_Dolphins_in_Motion-5 | Painterly Nature Elements Sheet-6.png | e2be0e0797a8 | DUPLICATE | Oak boughs and seasonal leaf sprays | - | Not needed | Canopy boughs and Grove sprays already move; new boughs would need painted branches that do not exist. |
-| 48 | Three_Dolphins_in_Motion-5 | Three Dolphins in Motion-5.png | 4e890ff25dd5 | REFERENCE | Dolphin ascend, dive, glide, bank poses | 13 poses | Not integrated | Single poses, baked checkerboard; no matching transition frames. |
+| 48 | Three_Dolphins_in_Motion-5 | Three Dolphins in Motion-5.png | 4e890ff25dd5 | REFERENCE | Dolphin ascend, dive, glide, bank poses | 13 poses | Integrated | 10H.5: the gentlest pose is the Sanctuary dolphin's diving glide (art/depths/dolphin.webp). Other poses unused. |
 
 Refinement: extracted poses are repainted per scene by impasto.py when figures.py or planting.py
 runs. Source sheets are unchanged.
@@ -111,4 +111,4 @@ Dolphins, migration/millcraft, tournament spectators, ruins debris, knight/horse
 | Blacksmith action sequence | Duplicate, kept existing | Same character and three-quarter view as the production atlas |
 | Stable hands activities | Reference | Single poses with differently drawn horses would jitter |
 | Stable horses, forge components | Reference, not integrated | Existing forge and stable already work |
-| Dolphin transitions | Quarantined | Water is painted into the frames and they are smaller than the approved sprite |
+| Dolphin transitions | Quarantined | Water is painted into the frames and they are smaller than the approved sprite. 10H.5: clean single poses from the Three Dolphins set now serve rising and diving |

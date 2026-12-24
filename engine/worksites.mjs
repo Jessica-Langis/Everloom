@@ -132,7 +132,10 @@ function stationShadow(atlas){
   let out=stationShadows.get(atlas)
   if(!out){
     const g=plate(atlas.width,atlas.height)
+    // A soft edge, so a long evening shadow never reads as a drawn stroke.
+    g.filter='blur(3px)'
     g.drawImage(atlas,0,0)
+    g.filter='none'
     g.globalCompositeOperation='source-in'
     g.fillStyle='#14201a'
     g.fillRect(0,0,atlas.width,atlas.height)

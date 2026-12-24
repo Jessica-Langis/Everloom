@@ -24,6 +24,7 @@ export const artwork={
   "flight": "../art/flight/flight.webp",
   "plume": "../art/medieval/plume.png",
   "wheelWood": "../art/medieval/wheel-wood.webp",
+  "wheelFace": "../art/medieval/wheel-face.webp",
   "drapes": "../art/medieval/folds.png",
   "lights": "../art/medieval/lights.png",
   "whole": "../art/acrylic/whole.webp",

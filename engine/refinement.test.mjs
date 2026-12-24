@@ -30,6 +30,7 @@ test('the Sanctuary dolphin swims a full cycle and large visitors stay behind th
   const dolphin=all.find(s=>s.sheet==='dolphin')
   assert.equal(dolphin.frames.length,12)
   assert.ok(dolphin.glide&&dolphin.behind&&dolphin.haze<1)
+  assert.deepEqual([dolphin.arc.rise[0],dolphin.arc.dive[0]],[12*256,13*256],'rise and dive poses follow the cycle')
   assert.equal(artwork.dolphin,'../art/depths/dolphin.webp')
   for(const s of all)if(s.sheet==='turtle'||s.size>60&&s.sheet==='visiting')assert.ok(s.behind,s.sheet)
   // One slot carries both rare sights, so they cannot happen together.

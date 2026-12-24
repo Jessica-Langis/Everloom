@@ -62,6 +62,8 @@ export function aquaticSchool(art,profile){
   }
   const {sheet,frames,size,lane:[x0,y0,x1,y1],life}=profile
   const clip=wildlifeClip(art[sheet],frames)
+  const arc=profile.arc
+  const poses=arc?[arc.rise,arc.dive].map(([x])=>wildlifeClip(art[sheet],[[x,0,256,176,x+128,88,1000]])):null
   const water=profile.openWater?new Path2D(profile.openWater):null
   const hidden=profile.behind?new Path2D('M-300 -50H1100V500H-300Z'+profile.behind):null
   return (c,s,current,visit=life.sample(s.seed,s.seconds))=>{
@@ -90,6 +92,14 @@ export function aquaticSchool(art,profile){
       const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
       const forage=visit.linger && !profile.glide?size*.24*window**6:0
       let y=y0+(y1-y0)*z+forage+pulse
+      // Rise and fall along one smooth hump; heading follows the path.
+      let heading=0,gliding=0
+      if(arc){
+        const v=Math.max(0,Math.min(1,(progress-.2)/.6))
+        y-=arc.height*Math.sin(Math.PI*v)**2
+        heading=Math.atan(-arc.height*Math.PI*Math.sin(2*Math.PI*v)/(.6*span))
+        gliding=Math.max(0,Math.min(1,(Math.abs(heading)-.2)/.06))
+      }
       // A flipper stroke changes pitch, not shell size or opacity.
       const distance=sheet==='turtle'?depth:z
       const scale=size/frames[0][2]*(.65+.32*distance+.08*Math.sin(angle))
@@ -101,6 +111,7 @@ export function aquaticSchool(art,profile){
       c.save()
       c.translate(x,y)
       c.scale(profile.sideways?1:dir,1)
+      if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
       c.globalAlpha=(.6+.36*distance-conceal)*(profile.haze??1)
@@ -134,6 +145,12 @@ export function aquaticSchool(art,profile){
         c.translate(0,32)
         blendPoses(c,sheet==='turtle'?time/step:Math.floor(time/step)+2*f-1,frames.length,
           (g,j)=>clip.draw(g,j*step,0,-32,40/frames[0][2]))
+      }else if(gliding){
+        const up=heading<0,[,painted]=up?arc.rise:arc.dive,alpha=c.globalAlpha
+        if(gliding<1){c.globalAlpha=alpha*(1-gliding);clip.draw(c,time,0,0,scale)}
+        c.globalAlpha=alpha*gliding
+        c.rotate(-painted)
+        poses[up?0:1].draw(c,0,0,0,scale)
       }else clip.draw(c,time,0,0,scale)
       if(profile.flash){
         // A flank turns to the light for a moment; each fish in its own time.
