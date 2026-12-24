@@ -10,7 +10,7 @@ export const coastPlanting=[
   [1,122,668,52,.15],[3,216,672,42,.1],[0,286,664,42,.15],[2,306,566,34,.1],[0,22,728,60,.15],
   // Shrubs on the banks below the mill road and beside the cottage.
   [5,372,608,38,.8],[8,338,570,28,.75],[6,562,670,44,.85],[4,612,694,44,.7,true],
-  [7,742,880,56,.5,true],[9,806,894,46,.6,true],[5,1356,692,56,.8],[6,842,704,48,.85]
+  [7,742,880,56,.5,true],[9,806,894,46,.6,true],[5,1356,692,56,.8],[6,780,724,40,.85]
 ]
 
 export function plantingPainter(atlas,plants=coastPlanting){

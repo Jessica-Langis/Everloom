@@ -6,17 +6,42 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+from impasto import paint
+
 CELL = (128, 104)
 FEET = (64, 100)
 
 
-def save(atlas, name):
-    """Sit a little back in the air with the painting around the figures. Baked here:
+def register(atlas, width, group):
+    """Slide later poses so the planted part stays where the first pose put it."""
+    a = np.asarray(atlas).copy()
+
+    def planted(k):
+        m = a[:, k * width:(k + 1) * width, 3] > 128
+        ys = np.where(m.any(1))[0]
+        m[:int(ys.max() - .35 * (ys.max() - ys.min()))] = False
+        return m
+    ref = planted(group[0])
+    for k in group[1:]:
+        m = planted(k)
+        d = max(range(-24, 25), key=lambda d: (np.roll(m, d, 1) & ref).sum() / max(1, (np.roll(m, d, 1) | ref).sum()))
+        cell = a[:, k * width:(k + 1) * width].copy()
+        used = np.where(cell[..., 3].any(0))[0]
+        d = int(np.clip(d, -used.min(), width - 1 - used.max()))
+        a[:, k * width:(k + 1) * width] = np.roll(cell, d, 1)
+    return Image.fromarray(a, 'RGBA')
+
+
+def save(atlas, name, scene, groups=(), width=128):
+    """Repaint every pose for the scene it stands in (see impasto.py). Baked here:
     a canvas filter at run time costs several times the whole frame."""
-    a = np.asarray(atlas).astype(np.float32)
-    grey = a[..., :3] @ np.array([.2126, .7152, .0722], np.float32)
-    a[..., :3] = np.clip((grey[..., None] + (a[..., :3] - grey[..., None]) * .78) * .88, 0, 255)
-    Image.fromarray(a.round().astype(np.uint8), 'RGBA').save(f'art/worksites/{name}.webp', quality=90, method=6)
+    for group in groups:
+        atlas = register(atlas, width, group)
+    out = Image.new('RGBA', atlas.size)
+    for k in range(atlas.width // width):
+        here = scene(k) if callable(scene) else scene
+        out.paste(paint(atlas.crop((k * width, 0, (k + 1) * width, atlas.height)), here, seed=k), (k * width, 0))
+    out.save(f'art/worksites/{name}.webp', quality=92, method=6)
 
 
 def pose(a, labels, x, y):
@@ -27,7 +52,7 @@ def pose(a, labels, x, y):
     return mask
 
 
-def build(name, source, standing, feet, solid=110):
+def build(name, source, standing, feet, scene, groups=(), solid=110):
     a = np.asarray(Image.open(source).convert('RGBA')).copy()
     a[a[..., 3] < 24, 3] = 0
     labels, _ = ndimage.label(a[..., 3] > solid)
@@ -43,7 +68,7 @@ def build(name, source, standing, feet, solid=110):
         cell = Image.new('RGBA', CELL)
         cell.paste(im, (round(FEET[0] - (fx - xs.min()) * scale), round(FEET[1] - (ys.max() - ys.min()) * scale) - 1 + round((ys.max() - fy) * scale)), im)
         atlas.paste(cell, (k * CELL[0], 0))
-    save(atlas, name)
+    save(atlas, name, scene, groups)
     print(name, atlas.size)
 
 
@@ -52,10 +77,11 @@ build('fishers', 'reference/artwork-library/source/fishers.png', 270, [
     (135, 294, 120, 140), (420, 294, 430, 130), (725, 294, 700, 120), (1045, 294, 1030, 120),
     (110, 605, 130, 470), (420, 605, 450, 450), (740, 605, 760, 440), (1080, 612, 1090, 430),
     (160, 912, 160, 750), (490, 912, 480, 750), (800, 912, 800, 750), (1120, 912, 1110, 750),
-    (130, 1232, 150, 1090), (440, 1232, 450, 1060), (760, 1232, 750, 1080)])
+    (130, 1232, 150, 1090), (440, 1232, 450, 1060), (760, 1232, 750, 1080)],
+    'coast', groups=[range(8), [12, 13, 14]])
 
 
-def boxed(name, source, standing, boxes, width, cut=24, anchor='centre'):
+def boxed(name, source, standing, boxes, width, scene, groups=(), cut=24, anchor='centre'):
     """Poses picked by a box on a 1300px-wide view of the sheet: every figure part
     centred in the box belongs to the pose. `anchor` holds the part that must not move."""
     im = Image.open(source).convert('RGBA')
@@ -81,26 +107,29 @@ def boxed(name, source, standing, boxes, width, cut=24, anchor='centre'):
         cell = Image.new('RGBA', (width, CELL[1]))
         cell.paste(p, (x, FEET[1] - p.height))
         atlas.paste(cell, (k * width, 0))
-    save(atlas, name)
+    save(atlas, name, scene, groups, width)
     print(name, atlas.size)
 
 
 SRC = 'reference/artwork-library/source/'
 # Hammer blows 0-3, tongs 4, quench 5-6; the anvil on the right holds still.
 boxed('smith', SRC + 'smith.png', 205, [(40, 0, 180, 165), (200, 0, 340, 165), (370, 0, 500, 165), (520, 0, 660, 165),
-                                        (370, 330, 530, 488), (40, 488, 190, 650), (205, 488, 350, 650)], 128, anchor='right')
-boxed('forge', SRC + 'smith.png', 172, [(690, 165, 870, 325), (875, 165, 1060, 325), (1065, 165, 1250, 325)], 128)
+                                        (370, 330, 530, 488), (40, 488, 190, 650), (205, 488, 350, 650)], 128,
+      'kingdom', groups=[range(4), [5, 6]], anchor='right')
+boxed('forge', SRC + 'smith.png', 172, [(690, 165, 870, 325), (875, 165, 1060, 325), (1065, 165, 1250, 325)], 128, 'kingdom')
 # Grooming 0-1, feeding 2-3.
-boxed('stable', SRC + 'stable.png', 223, [(20, 0, 320, 240), (350, 0, 650, 240), (10, 250, 320, 480), (335, 250, 645, 480)], 128, cut=215)
+boxed('stable', SRC + 'stable.png', 223, [(20, 0, 320, 240), (350, 0, 650, 240), (10, 250, 320, 480), (335, 250, 645, 480)], 128,
+      'kingdom', groups=[[0, 1], [2, 3]], cut=215)
 # Hoe 0-3, planting 4-5, scattering grain to hens 6-8.
 boxed('farm', SRC + 'farm.png', 160, [(340, 0, 433, 175), (433, 0, 530, 175), (530, 0, 630, 175), (630, 0, 730, 175),
                                       (840, 40, 930, 175), (930, 40, 1018, 175),
-                                      (950, 190, 1070, 345), (1070, 190, 1180, 345), (1180, 190, 1300, 345)], 128, cut=215)
+                                      (950, 190, 1070, 345), (1070, 190, 1180, 345), (1180, 190, 1300, 345)], 128,
+      lambda k: 'kingdom' if k >= 6 else 'coast', groups=[range(4), [4, 5], [6, 7, 8]], cut=215)
 # Shepherd watching 0-1, pointing 2; sheep walking 3-6, grazing 7-9, standing 10, lying 11.
 boxed('flock', SRC + 'shepherd.png', 158, [(20, 480, 170, 655), (190, 480, 345, 655), (360, 170, 510, 335),
                                            (20, 675, 135, 765), (135, 675, 245, 765), (245, 675, 355, 765), (355, 675, 460, 765),
                                            (800, 690, 900, 765), (905, 690, 1000, 765), (1005, 690, 1100, 765),
-                                           (20, 770, 125, 867), (690, 780, 785, 867)], 128, cut=215)
+                                           (20, 770, 125, 867), (690, 780, 785, 867)], 128, 'coast', groups=[[0, 1], [7, 8, 9]], cut=215)
 
 
 def props():
@@ -138,7 +167,8 @@ def props():
         p = Image.fromarray(part, 'RGBA').convert('RGBa')
         p.thumbnail((124, round(80 * tall)), Image.LANCZOS)
         atlas.paste(p.convert('RGBA'), (k * CELL[0] + (CELL[0] - p.width) // 2, FEET[1] - p.height))
-    save(atlas, 'props')
+    save(atlas, 'props', 'coast')
+    save(atlas, 'propsKingdom', 'kingdom')
     print('props', atlas.size)
 
 

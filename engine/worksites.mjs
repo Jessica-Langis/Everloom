@@ -1,5 +1,6 @@
 import {populationContext,humanDistrict,civilization} from './population.mjs'
 import {skyHash} from './night.mjs'
+import {plate} from '../study/layers.js'
 
 // People who work on one spot, or walk one short surveyed path. Figures on a
 // spot cannot slide; walkers step in proportion to the ground they cover.
@@ -9,7 +10,7 @@ export const stations=[
   // Casting and hauling are one long cycle: ready, throw, gather, lift.
   {id:'caster',view:'coast',sheet:'fishers',x:112,y:281,h:17,flip:true,rest:14,
     cycle:[[0,2.4],[1,.34],[2,.3],[3,1.5],[4,1.3],[5,1.2],[6,1.4],[7,3]]},
-  {id:'shallows',view:'coast',sheet:'fishers',x:122,y:352,h:24,rest:23,
+  {id:'shallows',view:'coast',sheet:'fishers',wet:true,x:122,y:352,h:24,rest:23,
     cycle:[[4,1.5],[5,1.3],[6,1.6],[5,1.1],[4,1.2],[7,3.4]]},
   {id:'quay',view:'coast',sheet:'fishers',x:171,y:262,h:13,flip:true,rest:9,
     cycle:[[12,1.6],[13,1],[14,1.3],[13,.9]]},
@@ -20,18 +21,18 @@ export const stations=[
     cycle:[[0,.6],[1,.45],[2,.45],[3,.8],[0,.6],[1,.45],[2,.45],[3,2.2]]},
   {id:'planter',view:'coast',sheet:'farm',x:430,y:346,h:23,flip:true,rest:27,seasons:3,
     cycle:[[4,1.7],[5,2.1],[4,1.2]]},
-  {id:'shepherd',view:'coast',sheet:'flock',x:566,y:199,h:10,rest:0,cycle:[[0,9],[1,4],[2,2.2],[1,3],[0,6]]},
-  ...[[584,201,7,false],[596,193,10,false],[607,204,8,true],[622,196,9,true],[636,205,7,false],[612,188,11,false]]
-    .map(([x,y,frame,flip],i)=>({id:'sheep'+i,view:'coast',sheet:'flock',x,y,h:10,flip,rest:0,
+  {id:'shepherd',view:'coast',sheet:'flock',x:645,y:131,h:8,rest:0,cycle:[[0,9],[1,4],[2,2.2],[1,3],[0,6]]},
+  ...[[659,133,7,false],[668,127,10,false],[677,135,8,true],[689,129,9,true],[700,136,7,false],[681,122,11,false]]
+    .map(([x,y,frame,flip],i)=>({id:'sheep'+i,view:'coast',sheet:'flock',x,y,h:8,flip,rest:0,
       cycle:frame>=10?[[frame,30]]:[[frame,3.1+i*.4],[7+(frame-6)%3,1.7],[7+(frame-5)%3,2.3]]})),
   // Kingdom positions are painting units: the close view crops to [64,18,672].
   // The village smithy, stable yard and hen yard on the Kingdom green.
-  {id:'forge',view:'kingdom',sheet:'forge',x:108,y:253,h:14,rest:0,prop:true,cycle:[[0,.3],[1,.25],[2,.35],[1,.2]]},
-  {id:'smith',view:'kingdom',sheet:'smith',x:125,y:257,h:13,rest:6,
+  {id:'forge',view:'kingdom',sheet:'forge',x:97,y:228.5,h:9.5,rest:0,prop:true,cycle:[[0,.3],[1,.25],[2,.35],[1,.2]]},
+  {id:'smith',view:'kingdom',sheet:'smith',x:108,y:229,h:9.2,rest:6,
     cycle:[[0,.5],[1,.18],[2,.18],[3,.34],[0,.5],[1,.18],[2,.18],[3,.34],[0,.5],[1,.18],[3,.34],[0,1],[4,1.6],[5,1.3],[6,1.5]]},
-  {id:'groom',view:'kingdom',sheet:'stable',x:139,y:290,h:15,rest:0,cycle:[[0,1.1],[1,.9],[0,1.3],[1,1.2]]},
-  {id:'hay',view:'kingdom',sheet:'stable',x:107,y:276,h:14,rest:0,cycle:[[2,2.4],[3,1.8]]},
-  {id:'hens',view:'kingdom',sheet:'farm',x:104,y:239,h:11,rest:4,cycle:[[6,1.1],[7,.9],[8,1.4],[7,1]]}
+  {id:'groom',view:'kingdom',sheet:'stable',x:119,y:229,h:9,rest:0,cycle:[[0,1.1],[1,.9],[0,1.3],[1,1.2]]},
+  {id:'hay',view:'kingdom',sheet:'stable',x:81,y:228.5,h:9,rest:0,cycle:[[2,2.4],[3,1.8]]},
+  {id:'hens',view:'kingdom',sheet:'farm',x:168,y:229,h:8.6,rest:4,cycle:[[6,1.1],[7,.9],[8,1.4],[7,1]]}
 ]
 
 // Still ground props that record what an era has done to a place. Cells of the
@@ -45,17 +46,17 @@ const milling=p=>p.occupied&&p.trade
 for(const [view,when,list] of [
   ['coast',milling,[[11,221,226,8],[12,229,228,8]]],
   ['coast',war,[[5,252,268,15]]],
-  ['coast',wrecked,[[0,372,336,24],[2,238,300,12]]],
-  ['coast',overgrown,[[0,372,336,24],[1,232,252,11],[3,330,330,20],[2,414,348,18]]],
-  ['coast',mending,[[7,448,346,23],[8,352,336,22]]],
+  ['coast',wrecked,[[0,358,337,23],[2,238,300,12]]],
+  ['coast',overgrown,[[0,358,337,23],[1,232,252,11],[3,330,330,20],[2,414,348,18]]],
+  ['coast',mending,[[7,476,354,23],[8,352,336,22]]],
   ['coast',building,[[9,436,330,21]]],
-  ['kingdom',war,[[6,88,246,9],[5,94,297,13]]],
-  ['kingdom',wrecked,[[0,94,298,14],[2,116,258,12]]],
-  ['kingdom',overgrown,[[4,116,256,13],[1,142,262,11],[3,164,286,13],[0,120,286,14]]],
-  ['kingdom',mending,[[7,158,286,13],[8,118,276,12]]],
-  ['kingdom',building,[[10,104,248,17],[9,132,262,11]]]
+  ['kingdom',war,[[6,82,247,8],[5,96,249,9]]],
+  ['kingdom',wrecked,[[0,108,252,11],[2,90,249,8]]],
+  ['kingdom',overgrown,[[2,72,229,8],[4,119,248,9],[1,68,249,7],[3,83,248,10],[0,101,252,11]]],
+  ['kingdom',mending,[[7,80,249,10],[8,98,250,10]]],
+  ['kingdom',building,[[10,116,249,11],[9,68,247,8]]],
 ])for(const [cell,x,y,h] of list)
-  stations.push({id:view+'-prop-'+stations.length,view,sheet:'props',x,y,h,rest:0,prop:true,when,cycle:[[cell,60]]})
+  stations.push({id:view+'-prop-'+stations.length,view,sheet:view==='kingdom'?'propsKingdom':'props',x,y,h,rest:0,prop:true,when,cycle:[[cell,60]]})
 
 // Days a station is worked. Weather and darkness send everyone in.
 export function worksiteActors(view,s,still=false){
@@ -115,21 +116,65 @@ export function worksiteActors(view,s,still=false){
   return out.sort((a,b)=>a.y-b.y)
 }
 
-export function paintWorksites(c,art,view,s){
+// One flat stationShadow per atlas, made once.
+const stationShadows=new WeakMap()
+function stationShadow(atlas){
+  let out=stationShadows.get(atlas)
+  if(!out){
+    const g=plate(atlas.width,atlas.height)
+    g.drawImage(atlas,0,0)
+    g.globalCompositeOperation='source-in'
+    g.fillStyle='#14201a'
+    g.fillRect(0,0,atlas.width,atlas.height)
+    stationShadows.set(atlas,out=g.canvas)
+  }
+  return out
+}
+
+// Blades of the painting itself, standing just in front of the feet.
+function tuckFeet(c,ground,a,width){
+  const sx=ground.width/800,sy=ground.height/450,reach=a.h*width
+  c.save()
+  c.beginPath()
+  for(let i=0,x=a.x-reach;x<a.x+reach;i++){
+    const w=a.h*(.05+.04*skyHash(31,i)),tall=a.h*(.03+.11*skyHash(37,i)*skyHash(41,i+3))
+    c.moveTo(x,a.y+a.h*.05)
+    c.lineTo(x+w*(.2+skyHash(43,i)),a.y-tall)
+    c.lineTo(x+w,a.y+a.h*.05)
+    c.closePath()
+    x+=w*.9
+  }
+  c.clip()
+  const x=a.x-reach,y=a.y-a.h*.16,w=reach*2,h=a.h*.22
+  c.drawImage(ground,x*sx,y*sy,w*sx,h*sy,x,y,w,h)
+  c.restore()
+}
+
+export function paintWorksites(c,art,view,s,ground){
   const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Both paintings are lit from the upper left. Shadows lengthen at dusk and
+  // nearly leave at night, when there is no sun to throw them.
+  const sun=1-.85*(s.sky?.shade??0),low=s.sky?.amber??0
   for(const a of worksiteActors(view,s,still)){
-    const k=a.h/80
-    c.save()
-    c.translate(a.x,a.y)
-    c.globalAlpha*=a.opacity
-    c.fillStyle='rgba(42,31,20,.3)'
-    if(!a.prop){
-    c.beginPath()
-    c.ellipse(0,-.3,a.h*.3,a.h*.06,0,0,Math.PI*2)
-    c.fill()
+    const k=a.h/80,atlas=art[a.sheet],dark=stationShadow(atlas),cell=a.frame*128
+    const draw=(image,skew,flat)=>{
+      c.save()
+      c.translate(a.x,a.y)
+      c.transform(1,0,skew,flat,0,0)
+      c.scale(a.flip?-k:k,k)
+      c.drawImage(image,cell,0,128,104,-64,-100,128,104)
+      c.restore()
     }
-    c.scale(a.flip?-k:k,k)
-    c.drawImage(art[a.sheet],a.frame*128,0,128,104,-64,-100,128,104)
-    c.restore()
+    const alpha=c.globalAlpha
+    if(!a.wet){
+      c.globalAlpha=alpha*a.opacity*.34*sun
+      draw(dark,-(.75+.8*low),.26+.12*low)
+      c.globalAlpha=alpha*a.opacity*.5
+      draw(dark,0,.1)
+    }
+    c.globalAlpha=alpha*a.opacity
+    draw(atlas,0,1)
+    c.globalAlpha=alpha
+    if(ground&&a.opacity>.9)tuckFeet(c,ground,a,a.wide??.5)
   }
 }

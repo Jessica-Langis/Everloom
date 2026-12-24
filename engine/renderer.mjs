@@ -244,7 +244,7 @@ export function renderer(canvas,art) {
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       if(!(depth===2&&homesteadRefinement.suspendInhabitants)){
         paintPeople(ctx,art,views[depth],scene)
-        paintWorksites(ctx,art,views[depth],scene)
+        paintWorksites(ctx,art,views[depth],scene,views[depth].id==='coast'?coastFor(scene.plants[0].phase):null)
       }
       details(ctx,scene,views[depth].id)
       if(depth===2)driftingClouds(ctx,depth,scene,art.westernSky)

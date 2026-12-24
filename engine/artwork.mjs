@@ -16,6 +16,7 @@ export const artwork={
   "farm": "../art/worksites/farm.webp",
   "flock": "../art/worksites/flock.webp",
   "props": "../art/worksites/props.webp",
+  "propsKingdom": "../art/worksites/propsKingdom.webp",
   "visiting": "../art/details/visiting.webp",
   "flight": "../art/flight/flight.webp",
   "plume": "../art/medieval/plume.png",

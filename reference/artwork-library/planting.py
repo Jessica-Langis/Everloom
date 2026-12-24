@@ -4,6 +4,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+from impasto import paint
+
 SOURCE = 'reference/artwork-library/source/coastal-vegetation.png'
 CELL = (192, 160)
 # A point inside each chosen plant on the 1536 x 1024 sheet, in atlas order.
@@ -26,6 +28,8 @@ for k, (x, y) in enumerate(PICKS):
     part[~mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 3] = 0
     plant = Image.fromarray(part, 'RGBA')
     plant.thumbnail((CELL[0] - 4, CELL[1] - 4), Image.LANCZOS)
-    atlas.paste(plant, (k * CELL[0] + (CELL[0] - plant.width) // 2, CELL[1] - 2 - plant.height))
+    cell = Image.new('RGBA', CELL)
+    cell.paste(plant, ((CELL[0] - plant.width) // 2, CELL[1] - 2 - plant.height))
+    atlas.paste(paint(cell, 'coast', seed=k, dab=(7, 2.6), step=2.6), (k * CELL[0], 0))
     print(k, part.shape[1], part.shape[0])
 atlas.save('art/planting/coast.webp', quality=90, method=6)

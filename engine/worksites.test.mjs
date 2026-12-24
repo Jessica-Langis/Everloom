@@ -44,7 +44,7 @@ test('reduced motion holds one pose',()=>{
 
 test('ground props follow the era and leave with it',()=>{
   const cells=era=>new Set(worksiteActors({id:'coast'},{...world,seconds:14400,eras:{coast:era}})
-    .filter(a=>a.sheet==='props').map(a=>a.cycle[0][0]))
+    .filter(a=>a.sheet.startsWith('props')).map(a=>a.cycle[0][0]))
   assert.deepEqual([...cells('prosperity')].sort((a,b)=>a-b),[11,12])
   assert.ok(cells('raid').has(5)&&!cells('prosperity').has(5))
   assert.ok(cells('abandonment').has(0)&&!cells('abandonment').has(11))

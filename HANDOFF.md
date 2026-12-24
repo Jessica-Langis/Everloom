@@ -1,3 +1,22 @@
+## 10H.3 refinement · Sprites into the paint (2026-12-24)
+
+Work branch only; not merged. Owner review pending.
+
+- reference/artwork-library/impasto.py repaints every work-station and planting pose: per-scene
+  colour (Kingdom golden, Coast muted olive-gold), brush dabs along the forms, raised paint, broken
+  edges, a lit upper-left side. The earlier 22% desaturation and 12% darkening is gone.
+- Run time (engine/worksites.mjs): cast shadow away from the sun that lengthens at dusk and fades at
+  night, contact shadow, and blades of the plate drawn back over the feet.
+- figures.py registers each pose sequence on its planted part (creel carrier drifted up to 14 px).
+- Kingdom smithy, stable and hens moved from the meadow and riverbank to the village yard at villager
+  scale. Kingdom era props sit on the path verge and yard; the flock moved clear of the oak; two
+  Coast carts no longer overlap the field hands.
+- Props now have two atlases (props, propsKingdom). No sprite was replaced with new artwork.
+
+Not solved: at normal viewing size Kingdom figures are about 25 px tall, so brush texture mostly
+reads as colour and light. Grass tucking does not hide feet behind larger foreground plants. The
+creel carrier's four walk poses are close to one another. Night forge casts no glow.
+
 ## 10H.3 · Artwork integration (2026-12-24)
 
 Base: main f02a6b5. Work branch: claude/bold-keller-i8vcqq. Per-sheet record:

@@ -107,3 +107,7 @@ transparent, one object per cell, drawn for a named building.
 Replacement impasto sheets arrived and their ground props are integrated. Still wanted, if wanted at
 all: damaged and repaired versions of the approved buildings, painted to match each view, and frame
 cycles for mill workers.
+
+Refinement pass: no replacement was required. Wanted for quality: a six-to-eight-pose creel walk with
+clearly alternating legs; smithy, stable and goods drawn at the Kingdom's distant three-quarter angle
+(the current side-on art is repainted, not redrawn).

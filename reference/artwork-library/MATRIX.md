@@ -57,6 +57,9 @@ frame-by-frame animation or grounding checks.
 | 47 | Three_Dolphins_in_Motion-5 | Painterly Nature Elements Sheet-6.png | e2be0e0797a8 | DUPLICATE | Oak boughs and seasonal leaf sprays | - | Not needed | Canopy boughs and Grove sprays already move; new boughs would need painted branches that do not exist. |
 | 48 | Three_Dolphins_in_Motion-5 | Three Dolphins in Motion-5.png | 4e890ff25dd5 | REFERENCE | Dolphin ascend, dive, glide, bank poses | 13 poses | Not integrated | Single poses, baked checkerboard; no matching transition frames. |
 
+Refinement: extracted poses are repainted per scene by impasto.py when figures.py or planting.py
+runs. Source sheets are unchanged.
+
 ## Replacement sheets (Migration_and_Millcraft package, received 2026-12-24)
 
 All six are classical impasto with real transparency. Era mapping is in engine/worksites.mjs; placement is the Coast and Kingdom close views only.
