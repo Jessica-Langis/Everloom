@@ -1,3 +1,37 @@
+## 10H.2 · Branch reconciliation and final corrections (2026-12-24)
+
+Base: main d6d8e5d. Work branch: claude/bold-keller-i8vcqq. No branch was deleted.
+
+| Branch | Unique change | Class | Reason |
+|---|---|---|---|
+| codex/western-waterwheel | 2ded560 moving mill wheel, Western/Whole | SUPERSEDED | main already turns that wheel (`fold.mill`) |
+| codex/spectator-motion | 2ded560 (same commit) | SUPERSEDED | as above |
+| codex/spectator-motion | 6e5f2fa seated figures stir, Tournament | KEEP | ported to engine/valley-motion.mjs |
+| codex/spectator-motion | 6e5f2fa same, Kingdom | REJECT | its points fall on grass and fence marks, not figures |
+| work | eadbbf6, 8d2d23b paused early 10H attempt | SUPERSEDED / REJECT | older art; would undo the lowered steeple |
+| work | standing-stone note in 10G.4A/landmarks.json | KEEP | ported |
+| claude/checkpoint-policy | 4482933 checkpoint rules for AGENTS.md, CLAUDE.md | NEEDS REVIEW | changes standing agent rules; owner decision, not merged |
+
+Corrections: the Coast wheel draws the painted face again (the 10H.1 timber rebuild blurred it);
+the small Western mill wheel takes clean spokes from the closer Coast painting; the Sanctuary
+reef arch now sits on the sand (at 44% it read as a ghost frame); the East cloud clip follows the
+oak crowns instead of cutting straight across them; both underwater backdrops are composed once
+per canvas size (pixel-identical).
+
+Performance (headless software rendering, median of 60 frames, both run orders):
+Ancient Spring 22.1–24.2 ms → 16.3–16.6 ms. Sunken Sanctuary day 30.7–33.0 ms → 24.2–24.8 ms.
+Costs one extra canvas-sized buffer per underwater view. Night was not benchmarked separately.
+
+Startup test: `first observe` fails its 100 ms limit. The commit that added the test (38b4b13)
+takes 204–250 ms cold in this container, the same as today, so this is environment-dependent,
+not a regression. Repeat calls take about 2 ms. The threshold is unchanged.
+
+Checks: no deer route or hill-herd sample falls on painted water (seeds 0–5). Deer seen grounded
+in eight groups; the central-meadow capture showed none and was not re-shot.
+
+Open: owner acceptance; TV check; dolphin artwork; checkpoint-policy decision.
+Next: the supplemental artwork library assignment (four uploaded packages, not yet opened).
+
 ## 10A · Artwork preparation only
 
 From 10B (a9054c5) plus 10C. Read [the asset map](art/evolution/README.md) and the [10C ledger](art/ARCHITECTURE.md#10c--natural-reclamation-ledger). Reclamation cells are in the history atlas and bound in engine/historical-art.mjs. 10D.1 (guards and castle activity) is done, see [10_PROGRESS.md](10_PROGRESS.md). 10D.2 is next. Two oversized legacy Merchant archives remain unverified.
