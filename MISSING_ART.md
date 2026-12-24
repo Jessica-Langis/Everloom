@@ -101,3 +101,9 @@ See `reference/artwork-library/MATRIX.md`. Quarantined: the pixel-style mill, ru
 defence and banner sheets, the wagons, the flat botanical sheet and the dappled-light panels. Damage,
 defence, banner and reconstruction overlays therefore remain missing: supply them in acrylic impasto,
 transparent, one object per cell, drawn for a named building.
+
+## 10H.3 (2026-12-24)
+
+Replacement impasto sheets arrived and their ground props are integrated. Still wanted, if wanted at
+all: damaged and repaired versions of the approved buildings, painted to match each view, and frame
+cycles for mill workers.

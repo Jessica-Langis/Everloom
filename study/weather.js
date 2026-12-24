@@ -33,7 +33,8 @@ export function coastalWeather(t) {
   return {centre,gust,cover,direction,strength}
 }
 
-export function cloudShadow(ctx,centre,width=800,height=450) {
+// `top` is negative when a zoomed lens shows sky above the painting.
+export function cloudShadow(ctx,centre,width=800,height=450,top=0) {
   // Gradient projection is x + y/4, matching the local cast-shadow sampler.
   const wash=ctx.createLinearGradient(centre-450,0,centre-450+900*16/17,900*4/17)
   wash.addColorStop(0,'#1b304700')
@@ -43,5 +44,5 @@ export function cloudShadow(ctx,centre,width=800,height=450) {
   // 10F.4B. The wash is transparent outside its band, so fill only the band (with the
   // slant's 1/4 * height margin) and nothing at all while the front is off the picture.
   const left=Math.max(0,Math.floor(centre-450-height/4-2)),right=Math.min(width,Math.ceil(centre+450+2))
-  if(right>left)ctx.fillRect(left,0,right-left,height)
+  if(right>left)ctx.fillRect(left,top,right-left,height-top)
 }

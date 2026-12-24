@@ -1,3 +1,26 @@
+## 10H.3 · Artwork integration (2026-12-24)
+
+Base: main f02a6b5. Work branch: claude/bold-keller-i8vcqq. Per-sheet record:
+reference/artwork-library/MATRIX.md. Atlases are rebuilt by planting.py and figures.py there.
+
+| Stream | What changed |
+|---|---|
+| 10H.3B | 15 wind-moved clumps on the Coast close view (engine/planting.mjs). Oak boughs and clouds not added: existing motion already covers them |
+| 10H.3C | Net caster, wading fisher, crate hand, creel carrier on the Coast (engine/worksites.mjs) |
+| 10H.3D | Kingdom smithy, stable hands, hen keeper; Coast field hands, shepherd and flock. Migrant, guard and mounted-patrol atlases retained |
+| 10H.3E | Era props from the replacement sheets: barricades, overgrown debris, rebuilding materials, mill goods |
+| 10H.3F | Zoomed-out sky seam fixed (cloud shadow now reaches the revealed sky). Central-meadow deer seen grounded |
+
+Limits, stated plainly:
+- Placement is the Coast and Kingdom close views. The wider views do not show these figures or props.
+- Homestead inhabitants stay disabled.
+- Reduced motion: only the planting and work stations hold still. The rest of the app has never
+  honoured the setting.
+- Castle ruins, scaffolded walls, doors and houses are unused: they need matching repaints of the
+  approved buildings.
+- The small Western waterwheel is unchanged since 10H.2 and still crude at close zoom.
+- Placement and scale were judged from captures by the implementer. Owner visual approval is pending.
+
 ## Artwork library expansion · first checkpoint (2026-12-24)
 
 Done: all 49 sheets inventoried and classified (reference/artwork-library/MATRIX.md); the Sunken
