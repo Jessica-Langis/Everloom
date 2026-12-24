@@ -1,3 +1,4 @@
+import {paintStructures,covered} from './structure-art.mjs'
 import {paintHistory} from './historical-art.mjs'
 import {paintPeople} from './population.mjs'
 import {paintWorksites} from './worksites.mjs'
@@ -122,7 +123,10 @@ export function renderer(canvas,art) {
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
       paintCottage(target,art,'coast',scene)
-      if(!scene.coastLayer)paintHistory(target,art.historyArt,'coast',scene)
+      if(!scene.coastLayer){
+        paintHistory(target,art.historyArt,'coast',scene,0,800,art.structure?covered:undefined)
+        paintStructures(target,art.structure,base,'coast',scene)
+      }
       if(!scene.coastLayer)planting(target,base,scene,Math.floor(phase*112))
       motion(target,scene.seconds,base,scene.coastLayer,Math.floor(phase*112),scene)
       if(!scene.coastLayer){

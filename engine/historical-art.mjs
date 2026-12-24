@@ -60,7 +60,7 @@ export function material(kind,state){
   return kind+state[0].toUpperCase()+state.slice(1)
 }
 
-export function paintHistory(c,atlas,view,s,left=0,span=800){
+export function paintHistory(c,atlas,view,s,left=0,span=800,covered){
   if(!atlas||!s.buildings||!historyFaces[view])return
   const master=view==='panorama',scale=master?450/724:view==='homestead'?1:800/1672
   c.save()
@@ -71,7 +71,8 @@ export function paintHistory(c,atlas,view,s,left=0,span=800){
     // 10F.5B. The approved cottage carries its own wear layers; these faces belong to the old ruin plate.
     if(homesteadArt.active&&(id==='fold.cottage'||id==='fold.garden'))continue
     const b=s.buildings[id],component=b?.components[part]
-    if(!component)continue
+    // A surveyed structural mask (10H.4) replaces the older rectangular face.
+    if(!component||covered?.(view,id,part,kind))continue
     // Original sound stonework already spans the arch. Avoid atlas rectangles
     // across the openings and let the mill's own tile repairs carry roof wear.
     if(homesteadArt.active&&(id==='fold.mill'||id==='fold.crossing')){

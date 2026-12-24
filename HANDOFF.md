@@ -936,3 +936,13 @@ homestead-art caches small feathered repairs from the original projection and re
 coast-motion had divided physical age by a weather-dependent period. The camera delta is capped separately, visibility resets its previous frame, and the water samples physical seconds on entry and resume. A pause may skip unseen action. No missed frames are replayed. The breaker phase now uses bounded modulation and positive wrapping. Weather changes impact strength. Legacy tapestry spray lifetime, droplet count and saltwater thread phase no longer jump with sea state.
 
 36 targeted Node checks passed across immersion, homestead-art, prosperity, structures, scale, sea-motion, core and water. The four immersion checks also passed after mask refinement. One production build used engine/build.py with the existing d7e9f75 embedded image dictionary in place of re-encoding. The index SHA-256 matches sw.js. Focused Chromium validation covered seeded scenes, transitions, surf, packaged startup, confirmed Restore Prosperity and travel to Coast without page errors. No endurance runs. Restore the d7e9f75 source and package together for a full rollback. The old art switch alone does not revert lamp transforms or wave timing.
+
+## Assignment 10H.4 — structural civilization overhaul (in progress)
+
+Branch `claude/eloquent-ride-nkny97`. Not to be merged into main until the owner reviews the lifecycle comparisons.
+
+Checkpoint 1 (baseline 390/390 tests before any change):
+- Inventory of 18 new sheets in `reference/artwork-library/MATRIX.md`; material atlas pipeline `reference/10H4/materials.py`.
+- `engine/placement.mjs` (occluders, water, footprint reservations), `engine/landmarks.mjs` (masks per view and structure ID), `engine/condition.mjs` (pure reading of existing history and settlement life), `engine/structure-art.mjs` (cached overlays).
+
+Remaining: banner lifecycle drawing, character animation (10H.4C), forge light, cross-view and lifecycle validation, performance, release build, report.

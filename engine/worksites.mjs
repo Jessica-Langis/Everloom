@@ -1,6 +1,7 @@
 import {populationContext,humanDistrict,civilization} from './population.mjs'
 import {skyHash} from './night.mjs'
 import {plate} from '../study/layers.js'
+import {reserve,occlude} from './placement.mjs'
 
 // People who work on one spot, or walk one short surveyed path. Figures on a
 // spot cannot slide; walkers step in proportion to the ground they cover.
@@ -73,7 +74,7 @@ export function worksiteActors(view,s,still=false){
     }
     out.push({...q,frame,opacity:1})
   }
-  if(!context||context.night)return out
+  if(!context||context.night)return reserve(out)
   const {hour,stress,phase,life,policy}=context
   const daylight=Math.min(1,Math.max(0,(hour-6.5)*1.2))*Math.min(1,Math.max(0,(18.6-hour)*1.2))
   const fair=Math.min(1,Math.max(0,(.34-stress)*7))
@@ -113,7 +114,8 @@ export function worksiteActors(view,s,still=false){
     }
     out.push({...q,frame,opacity})
   }
-  return out.sort((a,b)=>a.y-b.y)
+  // Nobody stands inside a cart, a rubble heap or one another.
+  return reserve(out).sort((a,b)=>a.y-b.y)
 }
 
 // One flat stationShadow per atlas, made once.
@@ -176,5 +178,6 @@ export function paintWorksites(c,art,view,s,ground){
     draw(atlas,0,1)
     c.globalAlpha=alpha
     if(ground&&a.opacity>.9)tuckFeet(c,ground,a,a.wide??.5)
+    occlude(c,ground,view.id,a)
   }
 }

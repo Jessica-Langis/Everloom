@@ -1,3 +1,4 @@
+import {occlude} from './placement.mjs'
 import {paintBanksAt,usableGallery} from './grandstand.mjs'
 import {skyHash,lightOffset,civilDay,dayTime} from "./night.mjs"
 import {hourSeconds} from "./timeline.mjs"
@@ -435,7 +436,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
   return actors.sort((a,b)=>a.y-b.y)
 }
 
-export function paintPeople(c,art,view,s,left,right){
+export function paintPeople(c,art,view,s,left,right,ground,width){
   // Construction equipment stays overnight, so it is not gated by the daylight context.
   const site=humanDistrict(view),sitePolicy=site&&civilization(site,s.eras?.[site])
   if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
@@ -502,6 +503,7 @@ export function paintPeople(c,art,view,s,left,right){
     }else if(guard)drawCell(c,art[sheet],cell)
     else c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
     c.restore()
+    if(ground&&a.opacity>.9)occlude(c,ground,view.id==='kingdom'||view.id==='tournament'?view.id:'panorama',a,width)
   }
 }
 

@@ -1,3 +1,4 @@
+import {paintStructures,covered} from './structure-art.mjs'
 import {paintHistory} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {paintPeople} from './population.mjs'
@@ -436,7 +437,8 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       c.restore()
     }
     if(master)paintCottage(c,art,'panorama',s)
-    paintHistory(c,art.historyArt,place,s,offset,fit?width:span)
+    paintHistory(c,art.historyArt,place,s,offset,fit?width:span,art.structure?covered:undefined)
+    paintStructures(c,art.structure,image,place,s,offset,fit?width:span)
     driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
     if(master){
       panWater(c,t,s,offset,fit?width:span)
@@ -455,7 +457,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
     valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold)
-    paintPeople(c,art,views[v],s,offset,offset+span)
+    paintPeople(c,art,views[v],s,offset,offset+span,image,width)
     if(place==='kingdom')paintWorksites(c,art,views[v],s,image)
     if(master){
       c.save()

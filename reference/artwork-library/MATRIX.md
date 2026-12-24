@@ -72,3 +72,28 @@ All six are classical impasto with real transparency. Era mapping is in engine/w
 | Medieval Ruins, Repairs, and Village Life-1.png | 4d8f88f949ba | Not integrated | Same subjects as the four integrated sheets at smaller size; kept as reference. |
 | Medieval Village Asset Collection-5.png | 7479d6053337 | Integrated | Barricade and stake barrier in unrest and raid. Doors, walls and houses unused: they would change approved buildings. |
 | Ruined Medieval Village Asset Sheet-4.png | b73bd1b97449 | Integrated | Broken cart, split barrels, rubble, fence and wheel in raid, fall, abandonment, rediscovery and return. |
+
+## 10H.4 sheets (received 2026-12-24)
+
+Production cells are built by `reference/10H4/materials.py` into `art/structure/materials.webp`. Used source sheets are in `reference/10H4/source/`.
+
+| Sheet | SHA-256 | Class | Subject | Notes |
+|--|--|--|--|--|
+| Bearded Creel Carrier Walk Cycle.png | 8be0e682a097 | REFERENCE | Creel carrier, 8 poses, transparent | Candidate for the 10H.4C walk (checked below). |
+| Blacksmith Character Reference and Animation Sheet-4.png | 72f7f53951a1 | REFERENCE | Blacksmith turnaround and 26 poses on painted paper | Checked in 10H.4C. |
+| Everloom Creel Carrier Walking Cycle-1.png | 269c8222d1c3 | DUPLICATE | Labelled 8-pose walk on paper | Same figure as the transparent cycle, with captions. |
+| Everloom Forge Components Reference Sheet-5.png | bd305140b421 | REFERENCE | Forge, anvils, forge states, tools | Checked in 10H.4C. |
+| Everloom Horse Stable Reference Sheet-7.png | e8c024779802 | REFERENCE | Stable horses, standing and tethered | Checked in 10H.4C. |
+| Everloom Mill Workers Reference Sheet-8.png | d35a49fdf2e1 | REFERENCE | Mill workers: carry, load, unload, stack | Checked in 10H.4C. |
+| Everloom Stable Work Reference Sheet-6.png | 9ed3ec144eed | REFERENCE | Stable hands: groom, feed, water, lead | Checked in 10H.4C. |
+| Medieval Rustic Animation Sprite Sheet-2.png | cf8f85b0a1cd | DUPLICATE | Composite of creel, smith, stable, mill and dolphin strips | Smaller than the dedicated sheets. |
+| Painterly Sprite Sheet_ Rustic Work Cycles-3.png | c2b240616056 | DUPLICATE | Composite of the same subjects | Smaller than the dedicated sheets. |
+| Everloom Castle Gate States-2.png | b6015ffb0f15 | REFERENCE | Gate boarded, breached, repaired | Whole gatehouses would replace the approved castle; the braced-timber treatment comes from the Homestead swatch. |
+| Everloom Curtain Wall Asset Sheet-3.png | a9ee915b5f5f | EXTEND | Scorch, cracked, missing stone swatches | Swatches integrated as masks on existing walls; whole walls not used. |
+| Everloom Homestead Construction Art Sheet-5.png | 3a46af4f3bd2 | EXTEND | Stone, timber, shutter and door swatches | Integrated; whole cottages not used. |
+| Medieval Castle States Art Sheet-1.png | 60d2e8ad0294 | EXTEND | Rafters swatch, keep states | Rafters integrated; whole castles not used. |
+| Medieval Fantasy Watermill Concept Sheet-6.png | 09801fc0c9db | REFERENCE | Mill states, wheel variants, window details | Wheel variants do not register with the painted wheels, which keep the existing timber repaint. |
+| Village House Evolution Art Sheet-4.png | 32b04450f048 | EXTEND | Moss roof, broken roof, new roof, ivy, shutters, window | Swatches integrated; whole houses not used. |
+| Medieval Garden Lifecycle Sprite Sheet-3.png | 29c814dccc20 | EXTEND | Garden states and plant clumps (baked checkerboard) | Keyed plant clumps; arches, fountains and pergolas rejected as new landmarks. |
+| Medieval Heraldic Banner Asset Sheet-2.png | 137cb70f686d | EXTEND | Banner states, pennants, hardware (baked checkerboard) | Only the torn silhouettes are used, as tear masks; painted heraldry is kept. |
+| Medieval Stone Bridge Asset Collection-1.png | 9e7fdc1e4afa | EXTEND | Bridge states, scaffold, rubble, timbers (baked checkerboard) | Keyed scaffold, rubble, timbers and barrier; whole bridges not used. |
