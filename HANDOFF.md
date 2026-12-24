@@ -4,6 +4,8 @@ Done: all 49 sheets inventoried and classified (reference/artwork-library/MATRIX
 Sanctuary dolphin restored with a twelve-pose cycle, behind the ruins, at the old rarity (shared slot
 with shark and whale).
 
+Checks: 384 tests run, 383 pass (the startup timing test fails as before). Frame times unchanged.
+
 Not done: no civilization, vegetation or overlay artwork is integrated. The "Pending" rows in the
 matrix need a sited placement, frame registration and grounding checks each.
 
