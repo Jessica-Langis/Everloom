@@ -93,7 +93,32 @@ export function spin(c,mill,angle,draw){
   draw(angle)
   c.restore()
 }
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood){
+// The people already painted at the pavilion tables stir now and then. Native plate
+// units: centre x, head y, half width, height, lean, period and delay in seconds.
+// Ported from codex/spectator-motion (6e5f2fa); its Kingdom entries fell on bare
+// meadow marks, so only the seated figures move.
+export const spectators=[
+  [153,578,6,15,1.35,10.7,.4],[165,578,5,13,-1.1,13.1,3.6],
+  [242,582,6,16,.95,14.3,8.2],[267,586,6,15,-1.45,11.9,6.3]
+]
+function spectatorMotion(c,image,t){
+  for(const [x,y,r,h,lean,period,delay] of spectators){
+    const u=((t+delay)%period)/2.8
+    if(u>=1)continue
+    const weight=Math.sin(Math.PI*u)**2
+    c.save()
+    c.beginPath()
+    c.ellipse(x,y+h/2,r,h/2,0,0,2*Math.PI)
+    c.clip()
+    c.translate(x,y+h)
+    c.rotate(lean*weight/h)
+    c.translate(0,.045*h*weight*Math.sin(2*Math.PI*u))
+    c.drawImage(image,x-r-2,y-2,2*r+4,h+4,-r-2,-h-2,2*r+4,h+4)
+    c.restore()
+  }
+}
+
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
@@ -135,13 +160,14 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood))
+    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood,fold&&[fold,460,435,17.8,29]))
     c.restore()
   }
   if(place==='tournament'){
     c.save()
     c.scale(800/image.width,450/image.height)
     spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10,atlas,s,'valley.mill',wood))
+    if(village>0)spectatorMotion(c,image,t)
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -485,7 +511,9 @@ function paddles(c,angle,x,y,rx,ry,depth,count,wood){
 // The smaller mills share the Kingdom wheel's timber: grain and knife strokes turn with
 // the rim only (never the view through the spokes), and the wet shading stays put.
 const smallFaces=new WeakMap()
-export function timberWheel(image,x,y,rx,ry,wood){
+// `mirror` rebuilds the face from its upper half, turned half round: use it where a
+// wall or rail painted across the lower spokes would otherwise turn with them.
+export function timberWheel(image,x,y,rx,ry,wood,mirror=false){
   let faces=smallFaces.get(image)
   if(!faces)smallFaces.set(image,faces=new Map())
   const key=x+','+y
@@ -505,7 +533,13 @@ export function timberWheel(image,x,y,rx,ry,wood){
       ctx.arc(0,0,1,0,2*Math.PI)
       if(hole)ctx.arc(0,0,hole,0,2*Math.PI,true)
       ctx.clip()
-      ctx.drawImage(image,x-rx,y-ry,2*rx,2*ry,-1,-1,2,2)
+      if(mirror)for(const turn of [0,Math.PI]){
+        ctx.save()
+        ctx.rotate(turn)
+        ctx.drawImage(image,x-rx,y-ry,2*rx,ry,-1,-1,2,1.02)
+        ctx.restore()
+      }
+      else ctx.drawImage(image,x-rx,y-ry,2*rx,2*ry,-1,-1,2,2)
       ctx.restore()
     }
     impastoWheel(rim,wood)
@@ -515,9 +549,11 @@ export function timberWheel(image,x,y,rx,ry,wood){
   }
   return parts
 }
-function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id,wood){
+// `near` is a closer painting of the same mill, [image, x, y, rx, ry], used where the
+// wheel is too small in this plate to carry clean spokes of its own.
+function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id,wood,near){
   paddles(c,angle,x,y,rx,ry,depth,16,wood)
-  const parts=wood&&timberWheel(image,x,y,rx,ry,wood)
+  const parts=wood&&(near?timberWheel(...near,wood,true):timberWheel(image,x,y,rx,ry,wood))
   c.save()
   c.translate(x,y)
   c.scale(rx,ry)
@@ -532,7 +568,7 @@ function smallWheel(c,image,angle,x,y,rx,ry,depth,atlas,s,id,wood){
   c.restore()
   if(parts)c.drawImage(parts.wet,-1,-1,2,2)
   c.restore()
-  c.drawImage(image,x-2,y-2,4,4,x-2,y-2,4,4)
+  if(!(wood&&near))c.drawImage(image,x-2,y-2,4,4,x-2,y-2,4,4)
 }
 const wheelParts=new WeakMap()
 function paintedWheel(c,image,angle,atlas,s,wood){

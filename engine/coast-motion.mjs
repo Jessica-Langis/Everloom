@@ -1,5 +1,4 @@
 import {shoreWheel} from './hearth.mjs'
-import {timberWheel} from './valley-motion.mjs'
 import {rimWear} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {mistBrush} from './canopy.mjs'
@@ -155,9 +154,7 @@ export function coastMotion(source,paintWater,atlas,wood){
     c.scale(.61,1)
     c.rotate(angle)
     c.scale(1/.61,1)
-    const timber=wood&&timberWheel(source,460,435,17.8,29,wood)
-    if(timber)c.drawImage(timber.face,-17.8,-29,35.6,58)
-    else c.drawImage(source,-460,-435)
+    c.drawImage(source,-460,-435)
     c.scale(17.8,29)
     rimWear(c,atlas,millScene,'fold.mill')
     c.restore()

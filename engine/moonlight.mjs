@@ -30,7 +30,7 @@ const silverBanks=[
 ]
 // Artwork coordinates share the camera transform with every moving layer.
 const valleyLight={
-  panorama:{sky:'M0 -160H1350V26L946 31L790 49L585 29L410 86L270 99L0 126Z',
+  panorama:{sky:'M0 -160H1350V26L946 31L790 51L765 45L752 39L745 32L732 24L718 22L703 28L695 36L680 33L665 36L655 43L640 49L620 39L605 34L592 37L585 42L410 86L270 99L0 126Z',
     disc:[221,62,10],sun:162,horizon:108,pools:[[176,144,175,34],[621,224,224,55],[1047,112,119,50],[1055,316,159,38]],
     banks:[[506,249,170,23,-.26],[727,340,203,24,.12],[1052,120,90,20,-.04]],fog:[[336,171,145],[920,187,140],[1093,306,103]],
     // Assignment 7A: mill meadow, central meadow, lake shore and woodland edge.

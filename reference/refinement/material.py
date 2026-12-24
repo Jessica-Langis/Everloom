@@ -200,21 +200,6 @@ def depth_blend(plate, painted, depth, guard):
     return plate + (painted - plate) * weight * guard[..., None]
 
 
-def wheel(out, box, seed):
-    """Weathered grain inside a painted wheel; the runtime turns these same pixels."""
-    x, y, rx, ry = box
-    bark = load('trees/bark-oak-rust').resize((int(rx * 2.6), int(ry * 2.6)), Image.LANCZOS)
-    a = np.asarray(bark.crop((int(rx * .3), int(ry * .3), int(rx * .3) + int(rx * 2), int(ry * .3) + int(ry * 2))), np.float32)
-    h, w = a.shape[:2]
-    lum = a[..., :3] @ [.3, .59, .11]
-    yy, xx = np.mgrid[:h, :w]
-    inside = np.clip((1 - ((xx - w / 2) / rx) ** 2 - ((yy - h / 2) / ry) ** 2) * 4, 0, 1)
-    x0, y0 = int(x - rx), int(y - ry)
-    region = out[y0:y0 + h, x0:x0 + w]
-    wood = np.clip((region @ [.3, .59, .11]) / 150, 0, 1)
-    out[y0:y0 + h, x0:x0 + w] = np.clip(region + ((lum - lum.mean()) * .6 * inside * wood)[..., None], 0, 255)
-
-
 def save(a, path):
     im = knife.image(a)
     if path.endswith('.png'):
@@ -234,7 +219,6 @@ def run(name):
         accents(painted, plate, layers, config['scale'], 'summer', 480)
         guard = 1 - knife.polygon((plate.shape[1], plate.shape[0]), config['protect'], 2)
         out = depth_blend(plate, painted, knife.ramp([(0, .4), (150, .62), (330, .92), (724, 1)]), guard)
-        wheel(out, (393 * 2172 / 1920, 381 * 724 / 640, 9, 13), 1)
         save(out, path)
     elif name == 'coast':
         config = knife.coast_config()

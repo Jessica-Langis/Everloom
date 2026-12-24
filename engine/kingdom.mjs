@@ -453,7 +453,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     waterWeather(c,s,place,site)
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
-    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood)
+    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold)
     paintPeople(c,art,views[v],s,offset,offset+span)
     if(master){
       c.save()

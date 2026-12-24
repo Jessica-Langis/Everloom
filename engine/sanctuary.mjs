@@ -51,7 +51,7 @@ export function sunkenSanctuary(){
     water:{entry:[97,120,4.15],surface:0,marine:true,schools,
       // Layer, cell, bottom centre, scale. Negative scale mirrors the foliage.
       reef:[
-        [2,'shoot',355,285,.64],[2,'meadow',392,286,.65],[2,'arch',459,276,.61],
+        [2,'shoot',355,285,.64],[2,'meadow',392,286,.65],
         [3,'weed',122,315,.82],[3,'soft',153,323,.85],[3,'grass',585,339,.9],
         [3,'hard',667,333,1],[3,'narrow',707,337,-1],
         [4,'ribbon',94,388,1],[4,'fan',138,393,1],[4,'plate',98,410,1],
