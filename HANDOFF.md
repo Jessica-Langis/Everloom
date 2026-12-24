@@ -937,12 +937,29 @@ coast-motion had divided physical age by a weather-dependent period. The camera 
 
 36 targeted Node checks passed across immersion, homestead-art, prosperity, structures, scale, sea-motion, core and water. The four immersion checks also passed after mask refinement. One production build used engine/build.py with the existing d7e9f75 embedded image dictionary in place of re-encoding. The index SHA-256 matches sw.js. Focused Chromium validation covered seeded scenes, transitions, surf, packaged startup, confirmed Restore Prosperity and travel to Coast without page errors. No endurance runs. Restore the d7e9f75 source and package together for a full rollback. The old art switch alone does not revert lamp transforms or wave timing.
 
-## Assignment 10H.4 — structural civilization overhaul (in progress)
+## Assignment 10H.4 — structural civilization overhaul
 
-Branch `claude/eloquent-ride-nkny97`. Not to be merged into main until the owner reviews the lifecycle comparisons.
+Branch `claude/eloquent-ride-nkny97`. The owner authorized merge and publication without further visual approval.
 
-Checkpoint 1 (baseline 390/390 tests before any change):
-- Inventory of 18 new sheets in `reference/artwork-library/MATRIX.md`; material atlas pipeline `reference/10H4/materials.py`.
-- `engine/placement.mjs` (occluders, water, footprint reservations), `engine/landmarks.mjs` (masks per view and structure ID), `engine/condition.mjs` (pure reading of existing history and settlement life), `engine/structure-art.mjs` (cached overlays).
+### What changed
+- Placement: `engine/placement.mjs` (occluders, water, footprint reservations).
+- Landmarks and condition: `engine/landmarks.mjs` (masks per view and structure ID), `engine/condition.mjs` (pure reading of existing history and settlement life; no new saved state), `engine/structure-art.mjs` (cached overlays, rebuilt only when a structure's state changes; wall and garden edges feathered).
+- Banners: `engine/banners.mjs` fades, tears, removes and returns the painted cloths. Backgrounds behind them come from `reference/10H4/banners.py` (run before `materials.py`).
+- People: eight-pose creel carrier and a mill sack carrier on the Coast road; the miller stops when trade stops or the mill is empty or its wheel broken. Field hands moved off the oak trunk.
+- Night: `forgeLight` in `engine/worksites.mjs` (glow, sparks in working hours, embers later; none when the village is empty).
 
-Remaining: banner lifecycle drawing, character animation (10H.4C), forge light, cross-view and lifecycle validation, performance, release build, report.
+### Condition mapping
+Prosperity shows the approved painting. Unrest and fall add weathering, damage and boarded openings; abandonment adds ivy, roof holes, rubble, overgrown gardens and faded or missing cloth; return and restoration show scaffolds, new timber and stone, turned soil and returning banners. Older mends stay visible in later generations. "Decline" and "reconstruction" are not separate eras: unrest/fall and return cover them.
+
+### Validation
+- Full suite 400/400 on 2026-12-24 (baseline 390/390); the startup timing test passed here, threshold unchanged.
+- Captures: `reference/10H4/review/lifecycle-east.jpg`, `lifecycle-west.jpg` (six eras per view) and `coast-walkers.gif`. Night was checked on the Kingdom view only; seasons were not varied systematically.
+- Frame time (headless software Chromium, 1920x1080, median ms, baseline a117139 → now): prosperity views within 1.1 ms; abandonment Kingdom 24.9 → 26.4, Tournament 21.1 → 24.9, others within 2 ms. One-off overlay build raises the first ruined frame by up to 45 ms (Tournament 25 → 70, Kingdom 59 → 98).
+
+### Known limitations
+- The Homestead cottage changes only subtly (ivy, roof moss); its approved art was not retuned.
+- Some banners (no clean background behind them) only fade; they never tear or vanish.
+- Bridges weather and crack but are never impassable: routing cannot represent a broken crossing.
+- A historical ground decal above the Kingdom tournament field can look like it floats; it is identical in the previous release.
+- Not done: Western waterwheel refinement, central-meadow deer verification. Homestead inhabitants remain disabled.
+- Dolphin, blacksmith and stable sheets were not integrated (see the artwork matrix).

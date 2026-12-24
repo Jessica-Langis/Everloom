@@ -134,3 +134,7 @@ Owner decision (accepted with the seasonal audit): environmental conditions belo
 5. Fixed-range checks: at one instant, zone-level quantities are equal across views; microsite differences stay inside the documented bounds.
 
 Planned in **10G.E step E.1**, after 10G.A corrects the interim East mapping (R1). **Decided by the owner:** Coast, Homestead and Tapestry take the shared zone precipitation value instead of today's `wet` multipliers (1.0, 0.88, 0.48). Local differences come only through the terms above.
+
+## 10H.4 runtime masks
+
+`engine/landmarks.mjs` holds the per-view masks for stable structure IDs in the Kingdom, Tournament Grounds, panorama and Coast plates, and `engine/placement.mjs` the foliage occluders in front of them. One structure ID takes its condition from the same record in every view.

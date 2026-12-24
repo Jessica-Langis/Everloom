@@ -101,3 +101,14 @@ Production cells are built by `reference/10H4/materials.py` into `art/structure/
 ## Re-supplied packages (10H.4, checked by content hash)
 
 Dolphins, migration/millcraft, tournament spectators, ruins debris, knight/horse, clouds, oak branches and the texture atlas match files already classified above; no new sheets. Session 1, 1B and 1C packages are Grove, Spring and Pond Approach painting briefs, masks and candidates (background art, owner-approval gated). None fills a 10H.4 structural, banner, bridge, garden or character gap. Not integrated.
+
+## 10H.4 character sheets — outcome
+
+| Source | Outcome | Reason |
+| --- | --- | --- |
+| Creel carrier walk cycle | Integrated (`art/worksites/creel.webp`) | Eight clean poses with alternating legs; replaces the earlier walk |
+| Mill workers reference | Partly integrated (`art/worksites/mill.webp`) | Sack-carrying walk only; pose 8 lost a leg in keying and reuses pose 4. Loading, cart and stacking poses remain reference |
+| Blacksmith action sequence | Duplicate, kept existing | Same character and three-quarter view as the production atlas |
+| Stable hands activities | Reference | Single poses with differently drawn horses would jitter |
+| Stable horses, forge components | Reference, not integrated | Existing forge and stable already work |
+| Dolphin transitions | Quarantined | Water is painted into the frames and they are smaller than the approved sprite |

@@ -125,3 +125,13 @@ foot pivot and scale across a sequence. Never repaint the approved plates.
 | Landmark deterioration and reconstruction | Damaged and repair-in-progress states of each approved landmark, painted per view to register over the plate |
 
 Foreground occlusion and placement reservations are engineering work (see HANDOFF.md).
+
+## Added by 10H.4
+
+| # | Type | Required | Why |
+| --- | --- | --- | --- |
+| 10H4-1 | M | Dolphin transition frames on true transparency, at production size | Supplied frames have water baked in |
+| 10H4-2 | M | Stable activity cycles drawn over one consistent horse | Supplied poses change the horse between frames |
+| 10H4-3 | M | Mill loading, stacking and cart cycles with separate carts, several frames each | Supplied sheet has one pose per action |
+| 10H4-4 | M | Clean backgrounds (or separate cloth layers) for the banners that can only fade | Inpainting behind them left visible smears |
+| 10H4-5 | M | Homestead cottage deterioration painted to register with the current plate | Current overlays read as subtle |
