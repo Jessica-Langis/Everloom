@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {stations,worksiteActors} from './worksites.mjs'
+import {stations,worksiteActors,forgeLight} from './worksites.mjs'
 import {artwork} from './artwork.mjs'
 import {createWorld,observe} from './world.mjs'
 
@@ -61,4 +61,13 @@ test('the mill carrier works only while trade moves and the wheel turns',()=>{
   const q=stations.find(q=>q.id==='miller')
   assert.equal(q.trade,'fold.mill')
   assert.equal(q.walk.frames.length,8)
+})
+
+test('the forge lights only an occupied village after dark',()=>{
+  const world={seed:11,seconds:86400*40+3600*20,sky:{shade:.8},lightHour:19,eras:{kingdom:'prosperity'}}
+  const view={id:'kingdom'}
+  assert.ok(forgeLight(view,world)?.working>.5)
+  assert.equal(forgeLight(view,{...world,sky:{shade:0}}),null)
+  assert.equal(forgeLight(view,{...world,eras:{kingdom:'abandonment'}}),null)
+  assert.ok(forgeLight(view,{...world,lightHour:2}).working===0)
 })

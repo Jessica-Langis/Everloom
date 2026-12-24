@@ -1,3 +1,4 @@
+import {hourOfDay} from './night.mjs'
 import {populationContext,humanDistrict,civilization} from './population.mjs'
 import {skyHash} from './night.mjs'
 import {plate} from '../study/layers.js'
@@ -156,6 +157,50 @@ function tuckFeet(c,ground,a,width){
   c.clip()
   const x=a.x-reach,y=a.y-a.h*.16,w=reach*2,h=a.h*.22
   c.drawImage(ground,x*sx,y*sy,w*sx,h*sy,x,y,w,h)
+  c.restore()
+}
+
+// 10H.4G. The smithy fire after dark: a small warm pool on the hearth, masonry
+// and ground, sparks while the evening's work goes on, banked embers later.
+// The forge only stands in an occupied village, so an empty one stays dark.
+export function forgeLight(view,s){
+  const forge=worksiteActors(view,s,true).find(a=>a.id==='forge')
+  const dark=Math.min(1,Math.max(0,s.sky?.shade??0))
+  if(!forge||!(dark>.03))return null
+  const hour=s.lightHour??hourOfDay(s.seconds)
+  const working=Math.min(1,Math.max(0,(hour-16.5)))*Math.min(1,Math.max(0,(21.5-hour)*1.5))
+  return {x:forge.x,y:forge.y,h:forge.h,dark,working,strength:dark*(.35+.65*working)}
+}
+export function paintForgeLight(c,view,s,state=forgeLight(view,s)){
+  if(!state)return
+  const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+  const t=still?0:s.seconds
+  const flick=.86+.09*Math.sin(t*5.3)+.05*Math.sin(t*11.7+1.9)
+  const {x,y,h,working,strength}=state
+  c.save()
+  c.globalCompositeOperation='lighter'
+  for(const [dx,dy,rx,ry,color,alpha] of [[0,-.45,1.9,1.1,'#d5641a',.26],[0,-.42,.75,.55,'#ff9d35',.5],
+    [0,-.4,.28,.22,'#ffd98f',.7],[.4,-.02,2.1,.42,'#c95a14',.2]]){
+    c.save()
+    c.translate(x+dx*h,y+dy*h)
+    c.scale(rx*h,ry*h)
+    const g=c.createRadialGradient(0,0,0,0,0,1)
+    g.addColorStop(0,color)
+    g.addColorStop(1,color+'00')
+    c.fillStyle=g
+    c.globalAlpha=Math.min(1,alpha*strength*flick)
+    c.fillRect(-1,-1,2,2)
+    c.restore()
+  }
+  if(working>.05&&!still){
+    c.fillStyle='#ffc46a'
+    for(let i=0;i<5;i++){
+      const u=(t*(.9+.13*i)+i*.37)%1
+      if(u>.6)continue
+      c.globalAlpha=strength*working*(1-u/.6)
+      c.fillRect(x+(skyHash(i,Math.floor(t*(.9+.13*i)+i*.37))-.5)*h*.9*u*2,y-h*(.45+u*.8-u*u*.6),.55,.55)
+    }
+  }
   c.restore()
 }
 

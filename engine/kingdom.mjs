@@ -2,7 +2,7 @@ import {paintStructures,covered} from './structure-art.mjs'
 import {paintHistory} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
 import {paintPeople} from './population.mjs'
-import {paintWorksites} from './worksites.mjs'
+import {paintWorksites,paintForgeLight} from './worksites.mjs'
 import {waterWeather} from './water.mjs'
 import {panoramaWater} from './panorama-water.mjs'
 import {kingdomVisitors,riverHeron} from './kingdom-life.mjs'
@@ -533,6 +533,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     paintNight(c,master?0:v,s,place,offset)
     c.translate(-offset,0)
     valleyLights(c,art,place,s)
+    if(place==='kingdom')paintForgeLight(c,views[v],s)
     if(master&&offset<480){
       const h=hearthState(s)
       c.scale(...viewScale('panorama'))
