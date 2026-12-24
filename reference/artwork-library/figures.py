@@ -10,6 +10,15 @@ CELL = (128, 104)
 FEET = (64, 100)
 
 
+def save(atlas, name):
+    """Sit a little back in the air with the painting around the figures. Baked here:
+    a canvas filter at run time costs several times the whole frame."""
+    a = np.asarray(atlas).astype(np.float32)
+    grey = a[..., :3] @ np.array([.2126, .7152, .0722], np.float32)
+    a[..., :3] = np.clip((grey[..., None] + (a[..., :3] - grey[..., None]) * .78) * .88, 0, 255)
+    Image.fromarray(a.round().astype(np.uint8), 'RGBA').save(f'art/worksites/{name}.webp', quality=90, method=6)
+
+
 def pose(a, labels, x, y):
     """The connected figure with most pixels around a point above its feet."""
     near = labels[max(0, y - 40):y + 40, max(0, x - 40):x + 40]
@@ -34,7 +43,7 @@ def build(name, source, standing, feet, solid=110):
         cell = Image.new('RGBA', CELL)
         cell.paste(im, (round(FEET[0] - (fx - xs.min()) * scale), round(FEET[1] - (ys.max() - ys.min()) * scale) - 1 + round((ys.max() - fy) * scale)), im)
         atlas.paste(cell, (k * CELL[0], 0))
-    atlas.save(f'art/worksites/{name}.webp', quality=90, method=6)
+    save(atlas, name)
     print(name, atlas.size)
 
 
@@ -72,7 +81,7 @@ def boxed(name, source, standing, boxes, width, cut=24, anchor='centre'):
         cell = Image.new('RGBA', (width, CELL[1]))
         cell.paste(p, (x, FEET[1] - p.height))
         atlas.paste(cell, (k * width, 0))
-    atlas.save(f'art/worksites/{name}.webp', quality=90, method=6)
+    save(atlas, name)
     print(name, atlas.size)
 
 

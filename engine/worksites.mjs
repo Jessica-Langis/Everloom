@@ -106,8 +106,6 @@ export function paintWorksites(c,art,view,s){
     c.fill()
     }
     c.scale(a.flip?-k:k,k)
-    // Sit a little back in the air with the painting around it.
-    c.filter='saturate(78%) brightness(88%)'
     c.drawImage(art[a.sheet],a.frame*128,0,128,104,-64,-100,128,104)
     c.restore()
   }
