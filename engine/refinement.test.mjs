@@ -57,7 +57,7 @@ test('the retired ridge stones have no code references',()=>{
 
 test('coast planting stays on the plate, inside its atlas, and rooted while it sways',async()=>{
   const {coastPlanting,plantingPainter}=await import('./planting.mjs')
-  assert.equal(artwork.coastPlanting,'../art/planting/coast.webp')
+  assert.equal(artwork.coastPlanting,'../art/sharp/coastPlanting.webp')
   for(const [cell,x,y,h,stiff] of coastPlanting){
     assert.ok(cell>=0&&cell<10&&x>0&&x<1672&&y>0&&y<=941&&h>0&&stiff>=0&&stiff<=1)
   }

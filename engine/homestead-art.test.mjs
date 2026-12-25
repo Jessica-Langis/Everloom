@@ -246,7 +246,8 @@ test('crews attend real orders only, within the district crew cap',()=>{
 })
 
 test('10G.4B.1 foreground verge is registered, present, and the study verge is kept for rollback',()=>{
-  assert.equal(artwork.verge,'../art/homestead/acrylic/verge.webp')
+  assert.equal(artwork.verge,'../art/sharp/verge.webp')
+  assert.ok(existsSync(new URL('../art/homestead/acrylic/verge.webp',import.meta.url)),'unsharpened verge kept')
   assert.ok(existsSync(new URL('../engine/'+artwork.verge,import.meta.url)))
   assert.ok(existsSync(new URL('../study/art/verge.png',import.meta.url)),'original verge kept')
 })

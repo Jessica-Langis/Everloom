@@ -18,6 +18,14 @@ Engineering:
 - Landmark deterioration and reconstruction drawn from the existing civilization eras, once the art
   exists. No new simulation state.
 
+## Foliage sharpening (2026-12-25)
+
+Branch: main. The owner chose strength B after before/after previews. art/sharp/sharpen.py writes
+sharpened copies of 23 painted layers (vegetation hues only) to art/sharp; engine/artwork.mjs points
+at them. Originals are unchanged: repoint artwork.mjs and rebuild to roll back. Sprite animals,
+flowers and the underwater plant sprites were not sharpened. The Spring and Sanctuary views were
+not screenshot-checked.
+
 ## Prop placement checks (2026-12-25)
 
 Branch: main (owner asked for direct pushes). Hens moved from x 168 to 214 (they stood in the house-a
