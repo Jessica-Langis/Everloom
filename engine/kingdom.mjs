@@ -123,7 +123,7 @@ export function wholeWeight(span){
 // Keep one composite per renderer. Quantise only the slow environmental
 // washes. Wind, navigation, visitors, history and lighting remain live.
 export function wholePainter(art){
-  let layer,key=-1
+  let layer,halves,key=-1
   return (c,width,mix,env)=>{
     const plate=art.whole,site=env?.memory?.sites[0]
     const leaf=site?Math.round(48*env.oak.leaf*(1-env.oak.gold)):0
@@ -150,7 +150,18 @@ export function wholePainter(art){
     if(mix<1){
       c.save()
       c.globalAlpha=1-mix
-      c.drawImage(art.panorama,0,0,width,450)
+      // Dissolve a single opaque survey so the unpainted base cannot
+      // show through between two independently fading colour layers.
+      if(!halves && art.easternPaint){
+        halves=document.createElement('canvas')
+        halves.width=art.panorama.width
+        halves.height=art.panorama.height
+        const g=halves.getContext('2d')
+        g.drawImage(art.panorama,0,0)
+        g.drawImage(art.westernPaint,0,0)
+        g.drawImage(art.easternPaint,art.westernPaint.width,0)
+      }
+      c.drawImage(halves??art.panorama,0,0,width,450)
       c.restore()
     }
   }
@@ -421,6 +432,13 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     // Keep the feathered join above the opaque moving banks at every
     // zoom. The same overlap remains visible in both half views.
     if(master){
+      // Keep the approved left-hand draw and extend it at native x=1288.
+      // Both cameras see the same paint during the horizontal pan.
+      if(!fit && art.westernPaint){
+        const split=art.westernPaint.width*450/image.height
+        c.drawImage(art.westernPaint,0,0,split,450)
+        if(offset+span>split)c.drawImage(art.easternPaint,split,0,width-split,450)
+      }
       driftBanks(image,t,front.strength,offset,span)
       skyMargin??=paintedSky(art.westernSky,width)
       skyMargin(c)
@@ -456,7 +474,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     waterWeather(c,s,place,site)
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
-    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace)
+    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace,art.westernPaint,art.easternPaint)
     paintPeople(c,art,views[v],s,offset,offset+span,image,width)
     if(place==='kingdom')paintWorksites(c,art,views[v],s,image)
     if(master){

@@ -122,11 +122,14 @@ function spectatorMotion(c,image,t){
   }
 }
 
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials,wheelFace){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials,wheelFace,western,eastern){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
-    cabinLeaves??=crownAtlas(image,leaves,{bare:0,bud:0,gold:0},width,450).atlas
+    const split=western.width*450/image.height
+    const life={bare:0,bud:0,gold:0}
+    westernLeaves??=crownAtlas(western,leaves,life,split,450).atlas
+    easternLeaves??=crownAtlas(eastern,leaves.map(([x,y,r])=>[x-split,y,r]),life,width-split,450).atlas
     for(let i=0;i<leaves.length;i++){
       const [x,y,r]=leaves[i]
       if(x+r<offset || x-r>offset+span)continue
@@ -134,7 +137,9 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
       c.save()
       c.translate(x,y+r)
       c.rotate((.026+.052*front.gust(x)+.026*front.strength)*(Math.sin(wave)+.32*Math.sin(2.7*wave+i)))
-      c.drawImage(cabinLeaves,i*128,0,128,128,-r,-2*r,r*2,r*2)
+      // Sample the same registered paint as the static crown below.
+      const atlas=x<split?westernLeaves:easternLeaves
+      c.drawImage(atlas,i*128,0,128,128,-r,-2*r,r*2,r*2)
       c.restore()
     }
   }
@@ -390,7 +395,7 @@ function turnSails(c,image,t,front){
 
 // Golden Valley native pixels. Only timber from the unobstructed upper
 // half supplies the turning wheel. The bearing, pier and rear wall stay put.
-let cabinLeaves
+let easternLeaves,westernLeaves
 
 // Repaint the turning timbers in the wheel's own plane, where the rim is a
 // unit circle. source-atop keeps the surveyed spokes and felloes: the grain
