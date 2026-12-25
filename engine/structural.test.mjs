@@ -6,6 +6,10 @@ import {structureCondition,bannerState,bannerStates,gardenState} from './conditi
 import {occluders,openWater,inWater,reserve,inFront,footprint,overlaps} from './placement.mjs'
 import {stations} from './worksites.mjs'
 import {structureCells} from './structure-cells.mjs'
+import {posts,attendants} from './guards.mjs'
+import {sitesFor} from './works.mjs'
+import {bodyHeight} from './scale.mjs'
+import {worksCells} from '../art/people/works-cells.mjs'
 import {createWorld,advance,observe,settle,owed} from './world.mjs'
 
 test('every mask names a registered structure part and stays on its plate',()=>{
@@ -76,4 +80,23 @@ test('a figure behind the foreground is covered and one in front is not',()=>{
 
 test('material cells stay inside the atlas',()=>{
   for(const [x,y,w,h] of Object.values(structureCells))assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=768)
+})
+
+// Things that never move must be authored clear of each other. Walkers may pass,
+// and the supplies of one building site or the debris of an era are composed clusters.
+test('stations, guard posts and building supplies stand on clear ground',()=>{
+  const items=stations.filter(q=>!q.walk).map(q=>({...q,group:q.when?'era':q.id}))
+  for(const view of ['kingdom','coast'])for(const site of sitesFor(view))for(const p of site.props){
+    const h=bodyHeight(view,p.y,p.h),[cell]=worksCells[p.cell]
+    // Drawn width: a scaffold is far wider than its height suggests.
+    items.push({id:site.id+':'+p.cell,view,x:p.x,y:p.y,h,prop:true,group:site.id,rx:cell[2]*cell[5]*h/128})
+  }
+  for(const {id,at:[x,y,h]} of [...posts,...attendants])
+    items.push({id,view:'kingdom',x,y,h:bodyHeight('kingdom',y,h),group:id})
+  const ground=a=>({...footprint(a),...(a.rx&&{rx:a.rx})})
+  const clashes=[]
+  items.forEach((a,i)=>items.slice(i+1).forEach(b=>{
+    if(a.view===b.view&&a.group!==b.group&&overlaps(ground(a),ground(b)))clashes.push(a.id+' x '+b.id)
+  }))
+  assert.deepEqual(clashes,[])
 })

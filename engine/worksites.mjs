@@ -37,7 +37,7 @@ export const stations=[
     cycle:[[0,.5],[1,.18],[2,.18],[3,.34],[0,.5],[1,.18],[2,.18],[3,.34],[0,.5],[1,.18],[3,.34],[0,1],[4,1.6],[5,1.3],[6,1.5]]},
   {id:'groom',view:'kingdom',sheet:'stable',x:119,y:229,h:9,rest:0,cycle:[[0,1.1],[1,.9],[0,1.3],[1,1.2]]},
   {id:'hay',view:'kingdom',sheet:'stable',x:81,y:228.5,h:9,rest:0,cycle:[[2,2.4],[3,1.8]]},
-  {id:'hens',view:'kingdom',sheet:'farm',x:168,y:229,h:8.6,rest:4,cycle:[[6,1.1],[7,.9],[8,1.4],[7,1]]}
+  {id:'hens',view:'kingdom',sheet:'farm',x:214,y:229,h:8.6,rest:4,cycle:[[6,1.1],[7,.9],[8,1.4],[7,1]]}
 ]
 
 // Still ground props that record what an era has done to a place. Cells of the

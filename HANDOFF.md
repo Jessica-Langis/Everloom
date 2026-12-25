@@ -12,12 +12,19 @@ Engineering:
 - Shared foreground occlusion for inhabitants and props. Today only work stations get grass tucked
   over their feet (tuckFeet in engine/worksites.mjs); paintPeople figures get none, and neither is
   hidden by larger foreground plants.
-- Placement reservations so props and people cannot overlap during civilization transitions.
-  Positions are hand-set per station in engine/worksites.mjs; nothing checks them against each other
-  or against paintPeople.
+- Placement: fixed stations, guard posts and building supplies are now checked (see below). Walkers
+  from paintPeople still pass through them.
 - Subtle forge light at night, baked or cheap to draw (no per-frame canvas filters).
 - Landmark deterioration and reconstruction drawn from the existing civilization eras, once the art
   exists. No new simulation state.
+
+## Prop placement checks (2026-12-25)
+
+Branch: main (owner asked for direct pushes). Hens moved from x 168 to 214 (they stood in the house-a
+repair supplies) and guard post-a from x 541 to 522 (it stood inside the gate scaffold). A test in
+engine/structural.test.mjs fails on overlaps between things that never move, using drawn width for
+building supplies. Not covered: walkers passing through stations and supplies (left as is), and
+hand-placed household and Homestead props.
 
 ## Audit fixes: freeze, double download, loading a copy
 

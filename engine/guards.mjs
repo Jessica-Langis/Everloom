@@ -20,7 +20,7 @@ export function garrison(policy,life){
 }
 
 export const posts=Object.freeze([
-  {id:'post-a',at:[541,139,6.5],variant:'guardStand',frame:0,left:false,threshold:.1},
+  {id:'post-a',at:[522,139,6.5],variant:'guardStand',frame:0,left:false,threshold:.1},
   {id:'post-b',at:[563,138,6.5],variant:'guardStand',frame:2,left:true,threshold:.45}
 ])
 
