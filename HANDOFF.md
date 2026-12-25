@@ -18,6 +18,16 @@ Engineering:
 - Landmark deterioration and reconstruction drawn from the existing civilization eras, once the art
   exists. No new simulation state.
 
+## Open: repaint the tapestry and Coast (2026-12-25, moving to Codex)
+
+Start from main. Not started: no new paintings and no code changes.
+Owner feedback: the north star is the Homestead scene (art/homestead/acrylic/yard.webp). Coast trees
+(gallery/fold.png) look blotchy; the main tapestry (art/acrylic/panorama.webp, whole.webp) looks
+wonky and repetitive. The fault is in the source paintings, not the foliage sharpening.
+Constraint: keep the layout. People, animals, water and masks are positioned on the current
+paintings. The app now loads sharpened copies from art/sharp (see art/sharp/sharpen.py), so new
+paintings need that script re-run or engine/artwork.mjs repointed, then engine/build.py.
+
 ## Foliage sharpening (2026-12-25)
 
 Branch: main. The owner chose strength B after before/after previews. art/sharp/sharpen.py writes
