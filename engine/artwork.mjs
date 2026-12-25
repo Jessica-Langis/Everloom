@@ -29,6 +29,7 @@ export const artwork={
   "lights": "../art/medieval/lights.png",
   "whole": "../art/sharp/whole.webp",
   "wholeSeasons": "../art/sharp/wholeSeasons.webp",
+  "westernPaint": "../art/acrylic/western.webp",
   "panorama": "../art/sharp/panorama.webp",
   "buttercup": "../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
   "pink": "../art/grass/Animated Pink Wildflower Sprite Sheet-1.png",

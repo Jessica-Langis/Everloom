@@ -1,3 +1,38 @@
+## Western Realm acrylic benchmark | codex/western-acrylic | awaiting owner review
+
+Based on 16f2143. The earlier handoff below describes the pre-benchmark state.
+The original Coastal Castle Valley painting and registered acrylic PNG contain
+clear branch forks, directional grass and distinct stone banks. The registered
+8ce4dd3 WebP preserves them. The later knife and close-spaced tuft/leaf passes
+obscure those shapes. Strength B increases the contrast of small flecks.
+The same defects appear before live lighting or weather. No global lighting
+change was justified. The moving crown cutouts did need the new paint source.
+
+- Rebuild with python -X utf8 reference/refinement/western.py from repo root
+  with git history available. Uses knife.healed, survey masks, directional
+  groups of strokes, 10G.6 oak sprays and 10G.4B bark, tile, timber and stone.
+  The new art/acrylic/western.webp starts at native panorama (0,0), 1288 x 724.
+  The mill wheel stays clear. The original painting and all shared assets remain.
+- engine/artwork.mjs registers the separate layer. engine/kingdom.mjs draws
+  it below condition, water, animal, grass and light passes and fades it by
+  camera position. engine/valley-motion.mjs matches moving leaf samples.
+  Roll back by reverting the benchmark commit. For rebuilds keep a copy of
+  index.html before python engine/build.py . and run
+  python engine/keep_embedded.py . PATH_TO_COPY westernPaint afterwards.
+- Rebuilt index.html and sw.js. SHA-256 of the LF package matches sw.js
+  778776157f2c5b9312ea5d29a57e95d8b5ad04552fc8598a3ebdd650d8b93ca6.
+  All 117 existing embedded payloads match. 49 Node checks passed across
+  refinement, whole, whitewater, grass, lighting, homestead-art and panorama-life.
+  Edge packaged history_review state 0, seed 17 at 2383000, 1920 x 1080,
+  unframed. Western pixels changed. East, Whole, Coast and Homestead RGBA
+  hashes matched the baseline. Matched slider delivered separately.
+- Review the two oaks, Grove, foreground rhythm and river edge. Architecture
+  accents are restrained at survey scale. No new generation needed for this
+  candidate. Night, extreme weather, seasonal transitions and TV appearance
+  still need visual review. No performance or endurance claim. Hold Whole,
+  East and Untamed Coast for owner approval. No merge or deployment.
+
+
 ## Outstanding after 10H.3 refinement (recorded 2026-12-24, not started)
 
 Constraints for any of this work: keep the approved paintings, and keep frame times at or near the

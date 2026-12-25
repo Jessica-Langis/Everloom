@@ -416,11 +416,20 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     }
     c.save()
     c.translate(-offset,0)
+    // Both pan directions use the same camera coordinates. Fade the western
+    // underpainting out before reaching either shared survey endpoint.
+    const westMix=master && art.westernPaint ? (1-wholeWeight(span))*Math.max(0,1-offset/550) : 0
     if(master&&fit)wholeGround(c,width,wholeWeight(span),env)
     else c.drawImage(image,0,0,width,450)
     // Keep the feathered join above the opaque moving banks at every
     // zoom. The same overlap remains visible in both half views.
     if(master){
+      if(westMix>0){
+        c.save()
+        c.globalAlpha*=westMix
+        c.drawImage(art.westernPaint,0,0,art.westernPaint.width*450/image.height,450)
+        c.restore()
+      }
       driftBanks(image,t,front.strength,offset,span)
       skyMargin??=paintedSky(art.westernSky,width)
       skyMargin(c)
@@ -456,7 +465,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     waterWeather(c,s,place,site)
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
-    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace)
+    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace,art.westernPaint,westMix)
     paintPeople(c,art,views[v],s,offset,offset+span,image,width)
     if(place==='kingdom')paintWorksites(c,art,views[v],s,image)
     if(master){
