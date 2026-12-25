@@ -19,6 +19,14 @@ Engineering:
 - Landmark deterioration and reconstruction drawn from the existing civilization eras, once the art
   exists. No new simulation state.
 
+## Audit fixes: freeze, double download, loading a copy
+
+Branch claude/eloquent-ride-nkny97. A failed frame no longer stops the animation (engine/main.mjs).
+The offline worker reuses the just-downloaded page from the browser cache when its bytes match
+(engine/sw.js); private windows with a small cache still download twice. Settings has "Load a
+copy"; the replaced world is kept under the `preimport` key. Validated: persistence tests and the
+browser test. Not done: the reset control ARCHITECTURE mentions, and audit items 4 to 6.
+
 ## 10H.5 · Visual consistency and polish
 
 Base: main 7d44791. Work branch: claude/eloquent-ride-nkny97.
