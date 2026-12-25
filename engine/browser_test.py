@@ -107,6 +107,45 @@ def exercise(browser, url, site):
     assert json.loads(store(page,'current'))['seed']==first['seed']
     print('Offline reload, 12-day absence, export and backup recovery passed')
 
+    # Load a copy: a bad file changes nothing; a good one replaces the world.
+    def choose(payload):
+        page.click('canvas') if page.locator('nav').is_hidden() else None
+        if page.locator('#preferences').is_hidden():
+            page.click('#settings')
+        with page.expect_file_chooser() as chooser:
+            page.click('#import')
+        chooser.value.set_files(files=[dict(name='copy.json',mimeType='application/json',buffer=payload.encode())])
+        page.wait_for_selector('#load[open]')
+
+    choose('{"version":99}')
+    assert page.locator('#confirm-load').is_disabled()
+    assert 'newer' in page.locator('#load-error').text_content()
+    page.click('#cancel-load')
+    choose('not a world')
+    assert page.locator('#confirm-load').is_disabled()
+    page.click('#cancel-load')
+    other=dict(saved,seed=(saved['seed']+1)%2**32)
+    other.pop('structures')
+    choose(json.dumps(other))
+    assert page.locator('#confirm-load').is_disabled()  # no structures: damaged
+    page.click('#cancel-load')
+    choose(json.dumps(saved))
+    with page.expect_navigation():
+        page.click('#confirm-load')
+    ready(page)
+    assert json.loads(store(page,'current'))['seed']==saved['seed']
+    assert json.loads(store(page,'preimport'))['seed']==first['seed']
+
+    # One failed frame must not stop the animation.
+    page.evaluate("""()=>{const P=CanvasRenderingContext2D.prototype,old=P.drawImage;let n=0
+      P.drawImage=function(...a){if(!n++)throw Error('injected frame failure');return old.apply(this,a)}}""")
+    page.wait_for_timeout(1000)
+    look="document.querySelector('canvas').toDataURL()"
+    before=page.evaluate(look)
+    page.wait_for_timeout(2000)
+    assert page.evaluate(look)!=before and page.locator('#loading').is_hidden()
+    print('Saved copy loaded, bad copies refused, painting survived a failed frame')
+
     context.set_offline(False)
     # Serve a mismatched worker first, then a complete new build.
     worker=site/'sw.js'

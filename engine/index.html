@@ -36,10 +36,10 @@ dialog h2{margin:0;font:normal 1.4rem Georgia,serif;color:#f1dbac}
 dialog p{line-height:1.5}
 dialog footer{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
 dialog button{padding:.65rem .85rem;min-height:44px}
-#confirm-prosperity{background:#304b3c;border-color:#ab9364;color:#f1dbac}
-#confirm-prosperity:hover{background:#42614e}
+#confirm-prosperity,#confirm-load{background:#304b3c;border-color:#ab9364;color:#f1dbac}
+#confirm-prosperity:hover,#confirm-load:hover{background:#42614e}
 dialog button:disabled{opacity:.6;cursor:wait}
-#restore-error{color:#f6ca9b}
+#restore-error,#load-error{color:#f6ca9b}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
@@ -55,6 +55,7 @@ dialog button:disabled{opacity:.6;cursor:wait}
 <button id="sound" aria-pressed="false">Sound off</button>
 <button id="capture">Capture</button>
 <button id="export">Save a copy</button>
+<button id="import" aria-haspopup="dialog">Load a copy</button>
 <button id="restore-prosperity" aria-haspopup="dialog">Restore Prosperity</button>
 <details id="dev" hidden><summary>Developer preview</summary>
 <label>Preview <select id="horizon"><option value="90">3 months</option><option value="365">1 year</option><option value="1825">5 years</option><option value="3650">10 years</option></select></label>
@@ -70,5 +71,13 @@ dialog button:disabled{opacity:.6;cursor:wait}
 <p id="restore-error" role="alert" hidden></p>
 <footer><button id="cancel-prosperity" autofocus>Cancel</button>
 <button id="confirm-prosperity">Restore Prosperity</button></footer>
+</dialog>
+<input id="import-file" type="file" accept=".json,application/json" hidden>
+<dialog id="load" aria-labelledby="load-title" aria-describedby="load-description">
+<h2 id="load-title">Load this saved world?</h2>
+<p id="load-description">It replaces the world on this device. Save a copy of the current world first if you want to keep it.</p>
+<p id="load-error" role="alert" hidden></p>
+<footer><button id="cancel-load" autofocus>Cancel</button>
+<button id="confirm-load">Load this world</button></footer>
 </dialog>
 <script type="module" src="main.mjs"></script></html>

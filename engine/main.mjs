@@ -1,6 +1,6 @@
 import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
-import {openHistory,checkpoint} from './history.mjs'
+import {openHistory,checkpoint,readCopy} from './history.mjs'
 import {advance,progress,createWorld,observe,worldSpeeds,setSpeed,owed,settle} from './world.mjs'
 import {previewSession} from './settlements.mjs'
 import {director} from './director.mjs'
@@ -57,7 +57,7 @@ function reveal(){
 }
 function scheduleHide(){
   clearTimeout(hideTimer)
-  if(byId("prosperity").open)return
+  if(document.querySelector('dialog[open]'))return
   hideTimer=setTimeout(()=>{
     if(!nav.matches(":focus-visible, :has(:focus-visible)"))hideControls()
   },document.fullscreenElement?3200:4600)
@@ -106,6 +106,41 @@ function enableControls(){
     }finally{
       cancel.disabled=confirm.disabled=false
       if(dialog.open)cancel.focus()
+    }
+  }
+  // Loading a saved copy replaces this device's world, so it is checked first
+  // and confirmed. The page then reloads to paint the loaded world from scratch.
+  const loader=byId('load'),file=byId('import-file'),accept=byId('confirm-load'),refusal=byId('load-error')
+  let copy
+  byId('import').onclick=()=>{file.value='';file.click()}
+  file.onchange=async()=>{
+    const chosen=file.files[0]
+    if(!chosen)return
+    copy=undefined
+    refusal.hidden=true
+    try{
+      if(!db)throw Error('Storage is unavailable, so a copy cannot be kept.')
+      const text=await chosen.text()
+      readCopy(text,Date.now())
+      copy=text
+    }catch(error){
+      refusal.textContent=error.message
+      refusal.hidden=false
+    }
+    accept.disabled=!copy
+    loader.showModal()
+    clearTimeout(hideTimer)
+  }
+  byId('cancel-load').onclick=()=>loader.close()
+  loader.onclose=scheduleHide
+  accept.onclick=async()=>{
+    accept.disabled=true
+    try{
+      await checkpoint(db,Date.now(),null,{kind:'load',text:copy})
+      location.reload()
+    }catch{
+      refusal.textContent='The copy could not be loaded. Your world is unchanged.'
+      refusal.hidden=false
     }
   }
   byId('capture').onclick=()=>{
@@ -180,7 +215,7 @@ function enableControls(){
     setTimeout(()=>URL.revokeObjectURL(link.href),10000)
   }
   document.addEventListener('keydown',event=>{
-    if(dialog.open)return
+    if(document.querySelector('dialog[open]'))return
     if(event.target.tagName==='SELECT' || event.altKey||event.ctrlKey||event.metaKey) return
     if(event.key==='ArrowLeft') manual(observer.target-1)
     if(event.key==='ArrowRight') manual(observer.target+1)
@@ -236,8 +271,8 @@ async function start(){
   const listen=ambience(byId('sound'))
   loading.hidden=true
   const diagnostics=installDiagnostics(canvas,views)
-  let previous,frame
-  function tick(ms){
+  let previous,frame,failures=0
+  function paint(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
     const current=progress(world,Date.now())
@@ -245,7 +280,6 @@ async function start(){
     // keep the last picture meanwhile, so a stale state is never painted.
     if(owed(current)){
       world=settle(current)
-      frame=requestAnimationFrame(tick)
       return
     }
     // Retain hourly results between checkpoints, even in session-only mode.
@@ -268,6 +302,26 @@ async function start(){
     }else draw(depth,look)
     listen(depth,scene)
     canvas.dataset.view=Number.isInteger(depth)?views[depth].id:'transition'
+  }
+  // One bad frame must never stop an unattended display. A failed paint can
+  // leave canvas state half-saved, so the painters are rebuilt before retrying.
+  function tick(ms){
+    try{
+      paint(ms)
+      if(failures){failures=0;loading.hidden=true}
+    }catch(error){
+      if(!failures)console.error(error)
+      if(failures%60===0){
+        try{
+          canvas.width=canvas.width
+          draw=composeTrip(canvas,renderer(canvas,art))
+        }catch(rebuild){console.error(rebuild)}
+      }
+      if(++failures===180){
+        loading.querySelector('span').textContent='The picture has stopped. Reload to try again.'
+        loading.hidden=false
+      }
+    }
     frame=requestAnimationFrame(tick)
   }
   canvas.addEventListener('contextlost',event=>{event.preventDefault();cancelAnimationFrame(frame)})

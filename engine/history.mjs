@@ -1,5 +1,18 @@
 import {intervene} from './structures.mjs'
-import {restoreProsperity,progress,setSpeed,createWorld,recover,owed,settle} from './world.mjs'
+import {restoreProsperity,progress,setSpeed,createWorld,recover,owed,settle,observe} from './world.mjs'
+
+// A file from "Save a copy", checked in full before it may replace anything.
+// Throws with a message for the person who chose it.
+export function readCopy(text,now){
+  const {status,world}=text.length<5e6?recover(text,null):{}
+  if(status==='newer')throw Error('This copy was saved by a newer version of Everloom. Reload, then try again.')
+  if(!world)throw Error('This file is not an Everloom copy, or it is damaged.')
+  // A copy from a device whose clock ran ahead must not freeze until we catch up.
+  let loaded=progress({...world,through:Math.min(world.through,now)},now)
+  while(owed(loaded))loaded=settle(loaded)
+  observe(loaded)
+  return loaded
+}
 
 // One read/write transaction serializes checkpoints across tabs. Each writer
 // advances the latest stored clock, never a stale local copy.
@@ -29,6 +42,18 @@ export function checkpoint(db,now,setting,intervention) {
       result=recover(primary.result??null,backup.result??null)
       // Never manufacture a replacement or intervene on an unverified save.
       if(restoring&&result.status!=='current')return tx.abort()
+      if(intervention?.kind==='load'){
+        if(!result.world)return tx.abort()
+        let loaded
+        try{loaded=readCopy(intervention.text,now)}catch{return tx.abort()}
+        const before=JSON.stringify(result.world)
+        // The replaced world stays on the device until the next load.
+        history.put(before,'preimport')
+        history.put(before,'backup')
+        history.put(JSON.stringify(loaded),'current')
+        result={status:'current',world:loaded}
+        return
+      }
       if(result.status==='empty'){
         result.world=createWorld(now,crypto.getRandomValues(new Uint32Array(1))[0])
       }
