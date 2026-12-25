@@ -1,3 +1,44 @@
+## Whole Tapestry, Eastern Tapestry and Untamed Coast | codex/western-acrylic
+
+Owner approved Western benchmark 49a2a4a. This entry supersedes its P1 hold.
+The three extensions await owner visual approval. Do not merge or deploy.
+
+- The old registered drawings retain branch forks, masonry and river edges
+  that were hidden by dense material stamps and accented by foliage sharpening.
+  The Whole foreground had a second tuft pass over repeated grass sweeps.
+  The Coast mill and bridge were also obscured outside the old protection mask.
+  Recovered those features with the pinned source drawings and local paint.
+- reference/refinement/extend.py writes six derivatives under art/acrylic/survey.
+  Run python -X utf8 reference/refinement/extend.py from repo root with git
+  history. Uses knife.py, material.py, 10G.4B and 10G.6. No new generation.
+  The 884 x 724 eastern continuation starts at x=1288. The Whole plate uses
+  the same paint above its own foreground blend. Coast shares stroke plans
+  across four 1672 x 941 plates. The historical autumn input is normalized
+  from 1671 wide as in the original pipeline. Winter omits leaf sprays.
+- engine/artwork.mjs registers the plates. engine/kingdom.mjs joins both
+  halves for pans and caches their opaque composite for overview transitions.
+  engine/valley-motion.mjs samples moving leaves from the corresponding half.
+  Existing season masks, live lighting, routes, wear, water and camera data
+  are unchanged. Original artwork remains available. Revert this commit alone
+  for the approved Western version.
+- Save previous index.html, run python engine/build.py . then python
+  engine/keep_embedded.py . PATH_TO_COPY easternPaint whole fold spring autumn winter
+  Rebuilt index.html and sw.js. Verified SHA-256 of LF index.html
+  515c523f3949b30279d3cd9a9b8819994748e8cd6f18cc4247d563b7b1be4096.
+  113 existing embedded payloads identical, five replaced and one added.
+- 65 Node checks passed including new engine/whole.test.mjs registration
+  and zoom-cache checks, grass, homestead-art, lighting, whitewater,
+  panorama-life, refinement, water and continuity. Edge packaged comparison
+  using history_review state 0, seed 17 at 2383000. Western and Homestead
+  canvas PNGs identical. All three requested views changed. Pan, overview
+  zoom and Coast days 4, 8, 12, 17, 24 and 27 rendered without exceptions.
+  Three matched full-resolution sliders delivered separately.
+- Review the Whole foreground overlap, eastern river and Coast oak silhouettes.
+  No outstanding repaint dependency identified. Night, severe weather, the
+  full seasonal cycle and TV playback have not had visual sign-off. Frame
+  times and endurance were not benchmarked.
+
+
 ## Western Realm acrylic benchmark | codex/western-acrylic | awaiting owner review
 
 Based on 16f2143. The earlier handoff below describes the pre-benchmark state.

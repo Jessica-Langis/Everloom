@@ -27,8 +27,9 @@ export const artwork={
   "wheelFace": "../art/medieval/wheel-face.webp",
   "drapes": "../art/medieval/folds.png",
   "lights": "../art/medieval/lights.png",
-  "whole": "../art/sharp/whole.webp",
+  "whole": "../art/acrylic/survey/whole.webp",
   "wholeSeasons": "../art/sharp/wholeSeasons.webp",
+  "easternPaint": "../art/acrylic/survey/easternPaint.webp",
   "westernPaint": "../art/acrylic/western.webp",
   "panorama": "../art/sharp/panorama.webp",
   "buttercup": "../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png",
@@ -101,9 +102,9 @@ export const artwork={
   "hsWearTapestry": "../art/homestead/wear-tapestry.webp",
   "hsWearPanorama": "../art/homestead/wear-panorama.webp",
   "household": "../art/homestead/household.webp",
-  "autumn": "../art/sharp/autumn.webp",
+  "autumn": "../art/acrylic/survey/autumn.webp",
   "coast": "../art/sharp/coast.webp",
-  "winter": "../art/sharp/winter.webp",
-  "spring": "../art/sharp/spring.webp",
-  "fold": "../art/sharp/fold.webp"
+  "winter": "../art/acrylic/survey/winter.webp",
+  "spring": "../art/acrylic/survey/spring.webp",
+  "fold": "../art/acrylic/survey/fold.webp"
 }

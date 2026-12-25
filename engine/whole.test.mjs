@@ -51,3 +51,33 @@ test('Seasonal passes use shared moisture, leaf and snow cover and restore state
     assert.equal(draws[2][1],art.whole)
   }finally{if(saved)globalThis.document=saved;else delete globalThis.document}
 })
+
+test('Survey paint meets at the registered cut and Coast seasons share a grid',()=>{
+  const [w,h]=dimensions('panorama')
+  const [west,wh]=dimensions('westernPaint')
+  assert.equal(wh,h)
+  assert.equal(west,Math.ceil(800*h/450))
+  assert.deepEqual(dimensions('easternPaint'),[w-west,h])
+  for(const key of ['fold','spring','autumn','winter'])
+    assert.deepEqual(dimensions(key),[1672,941])
+})
+
+test('Zoom blends the joined halves once and reuses them under seasonal changes',()=>{
+  const art={panorama:{width:2172,height:724},westernPaint:{width:1288},easternPaint:{width:884},
+    whole:{width:2172,height:1014},wholeSeasons:{height:1521}}
+  const saved=globalThis.document
+  const layers=[]
+  globalThis.document={createElement(){
+    const calls=[]
+    layers.push(calls)
+    return {getContext:()=>({drawImage(...args){calls.push(args)}})}
+  }}
+  const c={drawImage(){},save(){},restore(){}}
+  try{
+    const draw=wholePainter(art)
+    draw(c,1350,.5)
+    draw(c,1350,.8,{oak:{leaf:1,gold:0},memory:{sites:[{moisture:1,snowCover:0,frost:0}]}})
+    assert.equal(layers.length,2)
+    assert.deepEqual(layers[1],[[art.panorama,0,0],[art.westernPaint,0,0],[art.easternPaint,1288,0]])
+  }finally{if(saved)globalThis.document=saved;else delete globalThis.document}
+})
