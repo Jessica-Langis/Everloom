@@ -1,5 +1,5 @@
 import {meadowAt as meadow} from './meadow.mjs'
-import {red} from '../art/animals/visitors.mjs'
+import {red,rootEdge} from '../art/animals/visitors.mjs'
 import {yardDoe} from '../art/doe/visit.mjs'
 import {resident} from './resident.mjs'
 import {rainfall} from './rainfall.mjs'
@@ -25,7 +25,7 @@ export function groundNoise(seed,n){
 function burial(seed,a){
   // Same upper edge of the raised root as rootEdge() in art/animals/visitors.mjs.
   const paw=a.x+37*resident(seed,'oak','red',971).scale
-  return {when:a.end,x:paw,y:622+.27*(paw-474)}
+  return {when:a.end,x:paw,y:rootEdge(paw)}
 }
 let mastHistory
 export function oakRecruit(seed,t){

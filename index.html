@@ -1124,8 +1124,7 @@ const doeCells=[
   [1301,606,1393,660,1339,660], [1405,603,1497,660,1443,660]
 ]
 
-// Ground coordinates in the 800 x 450 yard. A shallow loop skirts the roots
-// on the near side, then returns behind the trunk on the gate side.
+// A single meadow crossing in front of the oak and above the pond.
 const yardDoe=excursionEngine({
   interval:210,salt:74623,
   plan(ctx){
@@ -1133,7 +1132,7 @@ const yardDoe=excursionEngine({
     ctx.add({hidden:true},5+ctx.random()*128)
     const encounter=ctx.choose([['pass',5],['graze',4],['rest',1]])
     const speed=36+ctx.random()*8
-    const turn=199+ctx.random()*23
+    const glade=300+ctx.random()*85
     let x=-60
     const move=to=>{
       ctx.add({kind:'walk',encounter,from:x,to},Math.abs(to-x)/speed)
@@ -1141,17 +1140,15 @@ const yardDoe=excursionEngine({
     }
     const stay=(kind,duration)=>ctx.add({kind,encounter,from:x,to:x},duration)
     if(encounter==='rest'){
-      move(79+ctx.random()*16)
+      move(glade)
       stay('settle',1.4)
       stay('rest',14+ctx.random()*15)
       stay('rise',1.5)
     }else if(encounter==='graze'){
-      move(155+ctx.random()*23)
+      move(glade)
       stay('graze',4+ctx.random()*4)
     }
-    move(turn)
-    stay('turn',.92)
-    move(12)
+    move(872)
   },
   pose:yardStep
 })
@@ -1183,19 +1180,16 @@ const yardCompanion=excursionEngine({
     const walk=to=>add('walk',to,Math.abs(to-x)/speed)
     walk(fawn?113+ctx.random()*12:147+ctx.random()*25)
     add('listen',x,fawn?.55+ctx.random()*.65:1.9+ctx.random()*3.4)
-    walk(fawn?mother[1].to-9:197+ctx.random()*12)
-    add('turn',x,fawn?.76:1.09)
-    walk(10)
+    walk(872)
   },
   pose:yardStep
 })
 
 function yardStep(a,u){
-    const returning=a.to<a.from
-    const x=a.from+(a.to-a.from)*u
-    const phase=a.kind==='turn'?u*u*(3-2*u):returning?1:0
-    const y=355-13*Math.min(1,Math.max(0,(x-95)/100))-34*phase-12*phase*Math.min(1,Math.max(0,(190-x)/100))
-    return {x,y:y+(a.role==='fawn'?13*(1-phase):0),u,phase,returning}
+  const x=a.from+(a.to-a.from)*u
+  const progress=Math.min(1,Math.max(0,(x-92)/470))
+  const y=356-32*progress*progress*(3-2*progress)
+  return {x,y:y+(a.role==='fawn'?12:0),u}
 }
 // Coordinates in the doe's local painted space. A carpus folds forward,
 // a hock folds back. The shoulder can glide under the coat at full reach.
@@ -1418,101 +1412,6 @@ function deerPainter(atlas,buck,role){
   const joins=new Path2D('M-60 -110H65V12H34L32 -47 Q30 -44 27 -42 Q21 -36 10 -37 C-4 -36 -9 -40 -15 -42 Q-22 -38 -29 -42 H-60Z')
   const grazingJoins=new Path2D('M-60 -110H65V12H26V-38 Q20 -36 10 -37 C-4 -36 -9 -40 -15 -42 Q-22 -38 -29 -42 H-60Z')
   const stand=clip([0],[1])
-  // The sheet has side views only. Draw two flat back-view cels once,
-  // borrowing coat colour from the flank. No face, skew or rotating layers.
-  function backCel(quarter){
-    const canvas=document.createElement('canvas')
-    canvas.width=240
-    canvas.height=208
-    const c=canvas.getContext('2d')
-    c.setTransform(2,0,0,2,120,200)
-    function patch(path,colour,texture=false){
-      const shape=new Path2D(path)
-      c.save()
-      c.fillStyle=colour
-      c.fill(shape)
-      if(texture){
-        c.clip(shape)
-        c.globalAlpha=.64
-        for(let y=-98;y<-30;y+=16){
-          for(let x=-36;x<36;x+=24)c.drawImage(atlas,17,29,24,16,x,y,24,16)
-        }
-        c.globalAlpha=.27
-        for(let i=0;i<290;i++){
-          const x=Math.sin(i*9.85)*24,y=-96+(i*13.76)%65
-          c.strokeStyle=i%3?'#edc382':'#392313'
-          c.lineWidth=.55
-          c.beginPath()
-          c.moveTo(x,y)
-          c.lineTo(x*.94,y+1.6)
-          c.stroke()
-        }
-        c.globalAlpha=1
-      }
-      c.strokeStyle=texture?'#58361f55':'#58361f99'
-      c.lineWidth=.7
-      c.stroke(shape)
-      c.restore()
-    }
-    const rump=quarter?-13:0
-    const shoulder=quarter?12:0
-    const head=quarter?22:0
-    for(const far of [true,false]){
-      c.save()
-      c.translate(shoulder,-5)
-      doeLeg(c,false,far,0,0,0,5)
-      c.restore()
-    }
-    if(quarter)patch('M-14 -60 Q21 -70 22 -52 Q22 -32 6 -36 L-15 -42Z','#936037',true)
-    c.save()
-    c.translate(head,0)
-    patch(quarter?'M-21 -57 Q-5 -66 -6 -78 L4 -78 Q1 -58 -2 -49 Q-10 -42 -21 -57Z':
-      'M-10 -52 Q-4 -70 -5 -78 L5 -78 Q4 -70 10 -52Z','#91562e',true)
-    for(const side of [-1,1]){
-      c.save()
-      c.scale(side,1)
-      patch('M3 -81 Q7 -94 16 -94 Q16 -84 5 -80Z','#aa7747')
-      patch('M6 -83 Q11 -91 14 -92 Q12 -86 6 -83Z','#d3aa70')
-      c.restore()
-    }
-    patch('M-6 -80 Q-7 -87 0 -87 Q7 -87 6 -80 L4 -73 Q0 -70 -4 -73Z','#80502a',true)
-    c.restore()
-    c.save()
-    c.translate(rump,0)
-    const coat=c.createLinearGradient(-16,0,16,0)
-    coat.addColorStop(0,'#694125')
-    coat.addColorStop(.5,'#c18a50')
-    coat.addColorStop(1,'#80512a')
-    patch('M-13 -37 C-19 -57 -12 -65 0 -64 C13 -65 18 -54 13 -37 Q0 -31 -13 -37Z',coat,true)
-    for(const far of [true,false])doeLeg(c,true,far,0,0,0,8)
-    if(young)dapples(c,true)
-    c.translate(quarter?-7:0,0)
-    patch('M-7 -54 Q-8 -46 -5 -40 L0 -36 5 -41 Q8 -47 7 -54 Q0 -61 -7 -54Z','#c3a579')
-    patch('M-4 -59 Q0 -63 4 -59 Q4 -49 0 -44 Q-4 -49 -4 -59Z','#956439',true)
-    c.restore()
-    return canvas
-  }
-  let away,diagonal
-  function pivot(ctx,u){
-    // One brief step away between intact side profiles.
-    const edge=Math.min(u,1-u)
-    ctx.save()
-    if(edge<.12){
-      if(u>.5)ctx.scale(-1,1)
-      profile(ctx,stand,0,0,0,0)
-    }else{
-      const middle=edge>=.34
-      if(!middle && u>.5)ctx.scale(-1,1)
-      const cel=middle?(away??=backCel(false)):(diagonal??=backCel(true))
-      ctx.drawImage(cel,-60,-100,120,104)
-      if(buck){
-        // Keep the two beams attached at the crown through both cels.
-        const w=middle?42:36
-        ctx.drawImage(buck,60,0,34,21,(middle?0:22)-w*.46,-107,w,24)
-      }
-    }
-    ctx.restore()
-  }
   function profile(ctx,motion,time,distance,stride,bob,listen=0){
     for(const rear of [true,false])doeLeg(ctx,rear,true,distance,stride)
     ctx.save()
@@ -1540,31 +1439,24 @@ function deerPainter(atlas,buck,role){
   const settle=clip([8,9,10,11,12],[210,150,160,190,290])
   const rise=clip([12,11,10,9,8],[180,180,190,200,250])
   const rest=clip([12,13,12],[420,160,420])
-  const oak=new Path2D('M70 160L71 196 80 228 92 245 104 264 115 275 129 294 151 305 165 320H800V160Z')
   return (ctx,a)=>{
-    const angle=(a.kind==='turn'?a.u:a.phase)*Math.PI
-    const scale=(.96-.20*a.phase)*(young?.62:buck?1.075:1)
+    const scale=(.96-.11*Math.min(1,Math.max(0,a.x/800)))*(young?.62:buck?1.075:1)
     const length=scale*(young?.89:buck?1.04:1)
     const folding={settle,rise,rest}[a.kind]
-    const turning=a.kind==='turn'
     const stride=a.kind==='walk'?Math.min(1,(a.end-a.start)*Math.min(a.u,1-a.u)*4):0
     const travel=Math.abs(a.x-a.from)
     ctx.save()
-    if(a.returning)ctx.clip(oak)
-    ctx.translate(a.x+11*Math.sin(angle),a.y)
-    ctx.scale((a.returning?-1:1)*length,scale)
-    const width=1-.32*Math.sin(angle)**2
+    ctx.translate(a.x,a.y)
+    ctx.scale(length,scale)
     const shadow=ctx.createRadialGradient(0,0,0,0,0,38)
     shadow.addColorStop(0,'#28170699')
     shadow.addColorStop(1,'#28170600')
     ctx.save()
-    ctx.scale(width,folding?.23:.16)
+    ctx.scale(1,folding?.23:.16)
     ctx.fillStyle=shadow
     ctx.fillRect(-38,-38,76,76)
     ctx.restore()
-    if(turning){
-      pivot(ctx,a.u)
-    }else if(folding){
+    if(folding){
       folding.draw(ctx,a.u*folding.duration,0,0,1)
     }else{
       const motion=a.kind==='graze'?graze:stand
@@ -4848,7 +4740,7 @@ const grove={
   slots:{
     deer:'M870 368H1120L1105 425L1080 442L1040 446L990 446L930 446L880 436Z',
     nest:'M402 188L440 184Q462 206 446 230L412 234L400 212Z',
-    squirrel:'M470 20H900V130L470 170ZM370 520H770L850 740L370 700Z',
+    squirrel:'M470 20H900V130L470 170ZM160 440H800V790H160Z',
     owl:'M520 100H1671V700H640L585 650L540 590L515 500L505 400L510 300L525 200Z',
     frog:'M790 600H1210V740L960 748L930 752L790 735Z',
     butterfly:'M420 600H800V860H420Z',
@@ -4945,7 +4837,7 @@ function groveMotion(t,weather,seed=13){
   }
 }
 return {groveMotion}})()
-const {tit,red,groveActors}=(()=>{
+const {tit,red,groveActors,rootEdge}=(()=>{
 
 const ease=u=>u*u*(3-2*u)
 function dwell(ctx,action,min,range){
@@ -5011,14 +4903,14 @@ const red=excursionEngine({
     if(!a.travel)return {distance:0,lift:0}
     // The sheet's eight leap beats compress to plant, reach and recovery.
     // Use distance for stride phase so slower approaches shorten the cadence.
-    const length=a.limb?263:161
+    const length=a.limb?263:a.x-282
     const distance=length*ease(a.travel===1?1-u:u)
     // End each approach on a planted beat. No airborne pose at either
     // end of the leap, at the final short step, or on reversing the route.
     const jump=a.bound && distance>5 && distance<82
-    const steps=a.limb?8:4
+    const steps=a.limb?8:7
     const beat=!a.bound?distance/length*steps:
-      distance>=82?2*(distance-82)/(length-82):
+      distance>=82?5*(distance-82)/(length-82):
       jump?(distance-5)/77:0
     const phase=beat%1
     const progress=a.travel===1?1-phase:phase
@@ -5115,7 +5007,9 @@ function settle(c,image,s,t,seed){
 
 // Upper edges of the painted oak limb and raised root (native Grove pixels).
 const limbEdge=x=>118-.12*(x-510)
-const rootEdge=x=>622+.27*(x-474)
+// Native survey from the dark cavity up onto the sunlit root.
+const rootEdge=x=>x<330 ? 634 : x<413 ? 634-(x-330)*.52 :
+  x<470 ? 590.84+(x-413)*.32 : 609.08+(x-470)*.35
 function groveActors(image,turn,seed,t,acorn){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
   if(bird)actors.nest=c=>{
@@ -5129,10 +5023,11 @@ function groveActors(image,turn,seed,t,acorn){
       c.translate(s.x+d,limbEdge(s.x+d))
       c.rotate(-Math.atan(.12))
     }else{
-      // Upper edge of the nearest raised root.
-      c.clip(new Path2D('M370 450H760V700L716 688L624 663L581 652L525 636L474 622L370 590Z'))
-      c.translate(s.x-d,rootEdge(s.x-d))
-      c.rotate(Math.atan(.27))
+      const x=s.x-d
+      c.translate(x,rootEdge(x))
+      c.rotate(Math.atan((rootEdge(x+16)-rootEdge(x-16))/32))
+      // Emerge from the shaded hollow with the entire tail intact.
+      c.globalAlpha*=ease(Math.max(0,Math.min(1,(x-282)/52)))
     }
     const sign=(s.returning || s.travel===-1?-1:1)*(s.limb?-1:1)
     const sizeFactor=resident(seed,'oak','red',971).scale
@@ -5180,7 +5075,7 @@ function groveActors(image,turn,seed,t,acorn){
   }
   return actors
 }
-return {tit,red,groveActors}})()
+return {tit,red,groveActors,rootEdge}})()
 const {frogPose,paintFrog,frogLaunch}=(()=>{
 // All positions refer to the near eye. Both ends of the arc meet a painted
 // pose at the same point, even on a cold seek into the middle of a visit.
@@ -9188,7 +9083,7 @@ function groundNoise(seed,n){
 function burial(seed,a){
   // Same upper edge of the raised root as rootEdge() in art/animals/visitors.mjs.
   const paw=a.x+37*resident(seed,'oak','red',971).scale
-  return {when:a.end,x:paw,y:622+.27*(paw-474)}
+  return {when:a.end,x:paw,y:rootEdge(paw)}
 }
 let mastHistory
 function oakRecruit(seed,t){
@@ -9366,9 +9261,8 @@ function ecoStatic(){
     if(!edges.some(e=>e.key===key))edges.push({key,a,b})
   }))
   const trailList=[
-    {id:'homestead.doe',route:'homestead.doe',habitat:'homestead',length:280,
-      // Outbound and return lanes, as in the existing worn-lane drawing.
-      paths:{homestead:[ecoRoutePath('homestead.doe',-60,220).homestead,ecoRoutePath('homestead.doe',220,-60).homestead]}},
+    {id:'homestead.doe',route:'homestead.doe',habitat:'homestead',length:932,
+      paths:{homestead:[ecoRoutePath('homestead.doe',-60,872).homestead]}},
     {id:'homestead.fox',route:'homestead.fox',habitat:'homestead',length:128,paths:{homestead:[ecoRoutePath('homestead.fox',166,294).homestead]}},
     ...edges.map(e=>({id:'homestead.hare:'+e.key,route:'homestead.hare',edge:e.key,habitat:'homestead',length:1,
       paths:{homestead:[ecoRoutePath('homestead.hare',0,1,e).homestead]}})),
@@ -9377,7 +9271,7 @@ function ecoStatic(){
       paths:Object.fromEntries(Object.entries(ecoRoutePath('kingdom.pasture',0,1)).map(([k,v])=>[k,[v]]))},
     {id:'kingdom.bank',route:'kingdom.bank',habitat:'valley',length:115,paths:{kingdom:[ecoRoutePath('kingdom.bank',33,148).kingdom]}}
   ]
-  const doeGlade=yardStep({kind:'walk',from:166,to:166},0)
+  const doeGlade=yardStep({kind:'walk',from:342,to:342},0)
   const grazing=[
     {id:'homestead.glade',route:'homestead.doe',habitat:'homestead',at:{homestead:[doeGlade.x,doeGlade.y]}},
     ...yardSites.filter(s=>s.food>0).map(s=>({id:'homestead.'+s.name,route:'homestead.hare',habitat:'homestead',site:s.name,at:{homestead:[s.x,s.y]}})),

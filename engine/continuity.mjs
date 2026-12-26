@@ -82,9 +82,8 @@ function ecoStatic(){
     if(!edges.some(e=>e.key===key))edges.push({key,a,b})
   }))
   const trailList=[
-    {id:'homestead.doe',route:'homestead.doe',habitat:'homestead',length:280,
-      // Outbound and return lanes, as in the existing worn-lane drawing.
-      paths:{homestead:[ecoRoutePath('homestead.doe',-60,220).homestead,ecoRoutePath('homestead.doe',220,-60).homestead]}},
+    {id:'homestead.doe',route:'homestead.doe',habitat:'homestead',length:932,
+      paths:{homestead:[ecoRoutePath('homestead.doe',-60,872).homestead]}},
     {id:'homestead.fox',route:'homestead.fox',habitat:'homestead',length:128,paths:{homestead:[ecoRoutePath('homestead.fox',166,294).homestead]}},
     ...edges.map(e=>({id:'homestead.hare:'+e.key,route:'homestead.hare',edge:e.key,habitat:'homestead',length:1,
       paths:{homestead:[ecoRoutePath('homestead.hare',0,1,e).homestead]}})),
@@ -93,7 +92,7 @@ function ecoStatic(){
       paths:Object.fromEntries(Object.entries(ecoRoutePath('kingdom.pasture',0,1)).map(([k,v])=>[k,[v]]))},
     {id:'kingdom.bank',route:'kingdom.bank',habitat:'valley',length:115,paths:{kingdom:[ecoRoutePath('kingdom.bank',33,148).kingdom]}}
   ]
-  const doeGlade=yardStep({kind:'walk',from:166,to:166},0)
+  const doeGlade=yardStep({kind:'walk',from:342,to:342},0)
   const grazing=[
     {id:'homestead.glade',route:'homestead.doe',habitat:'homestead',at:{homestead:[doeGlade.x,doeGlade.y]}},
     ...yardSites.filter(s=>s.food>0).map(s=>({id:'homestead.'+s.name,route:'homestead.hare',habitat:'homestead',site:s.name,at:{homestead:[s.x,s.y]}})),

@@ -51,7 +51,7 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
         # Isolate local helper names from the legacy single-file bundle.
         for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory,sprayAtlas'),
                               ('layers','grovePainter'),('motion','groveMotion'),
-                              ('visitors','tit,red,groveActors'),('frog','frogPose,paintFrog,frogLaunch'),
+                              ('visitors','tit,red,groveActors,rootEdge'),('frog','frogPose,paintFrog,frogLaunch'),
                               ('dragonfly','dragonflyPose,paintDragonfly'),('pool','poolLife,pondActors,butterfly'),
                               ('owl','duskOwl,owlActor,owlFlightTime')]:
             parts.append('const {'+exports+'}=(()=>{')

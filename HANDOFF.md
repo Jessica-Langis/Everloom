@@ -1,3 +1,18 @@
+## Forgotten Kingdom and wildlife | codex/grove-brushwork | visual review
+
+32def90 restores UTF-8 in the standalone package and softens selected
+Kingdom foliage, mountain slopes and reflections. Preserve impasto brickwork,
+roof shingles, bark, rocks, clouds and falls. 34 targeted checks passed before
+final feathering. Final Edge comparison at seed 17, 608400 ms matched the
+Grove, Homestead and Western frames and sampled castle and bridge regions.
+
+Wildlife follows separately. Homestead deer cross the meadow once with
+feeding and resting stops. Grove squirrel uses the painted root from the
+hollow with a wider slot and shared paw coordinates for buried nuts.
+33 targeted tests passed. Checked ten Edge frames at seed 1, deer block 0
+and squirrel block 9. Verified replay controls and embedded artwork identity.
+No full endurance, TV or seasonal sweep. No deployment.
+
 ## Ancient Grove | codex/grove-brushwork | awaiting visual review
 
 Grove only. Keep impasto bark, roots, rocks, falls, roof shingles and clouds.
