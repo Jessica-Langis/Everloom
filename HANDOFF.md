@@ -1,3 +1,75 @@
+## Shoreline Approach | local visual review
+
+The 10G.7 shoreline mock matches art/journeys/shorelineApproach.webp in RGB. Restored the original foam, sand and reflections with selective acrylic rock, cliff, cloud and surf relief. No wave motion edits. Edge 1920x1080 matched camera positions .065, .22, .37, .56 and .86, seed 17 at 608400 ms. The fully submerged frame, Grove, Spring and Sanctuary matched d78c079. 27 targeted tests passed, 129 previous assets unchanged. No TV or endurance sweep. No deployment.
+
+## Pond Approach | local visual review
+
+The Session 1B 1672 x 941 mock matches art/journeys/pondApproach.webp in RGB. Used as the baseline for pondPainting with registered acrylic accents and oak, boulder and cascade sheet relief. No wave, camera or wildlife changes. Matched Edge frames at u=0, .48 and .94, 1920x1080, seed 17 at 608400 ms. Grove, Spring and Sanctuary matched aa45000. 45 targeted tests passed. All 126 previous embedded images identical. No endurance or TV sweep. No deployment.
+
+## Sunken Sanctuary | local visual review
+
+Used the registered original Impasto Sunken Ruins Underwater via art/depths/ruins.webp. Matched the source PNG to the Art Library archive. Quieted open light shafts and sand while retaining the acrylic rocks, coral and ruins. No water motion changes. Edge 1920x1080 at 608400 ms seed 17, protected samples and six other cameras matched e387f32. 26 targeted tests passed, all 125 prior payloads identical. No endurance or TV sweep. No deployment.
+
+## Ancient Spring | local visual review
+
+Original art/depths/ancientSpring.webp matches the archived pre-acrylic RGB. Used it selectively in the light, understory, pool, tunnel and bed. Kept acrylic rocks, bark, roots, waterfall and continuous open-water beams to avoid old rectangular fish-removal marks. No changes to water motion. Edge 1920x1080 at 608400 ms seed 17, protected samples and five other cameras matched 9a98ea3. 26 targeted tests passed. All 124 prior payloads identical. No full seasonal or endurance sweep. No deployment.
+
+## Tournament Grounds | local visual review
+
+The original Sunlit Medieval Tournament Valley.png matches the Art Library backup. Reviewed Moonlit Medieval Tournament Grounds as a lighting reference. tournamentPainting retains registered acrylic clouds, bark, rocks, roofs, masonry and water. 23 targeted tests passed. Edge 1920x1080 at 608400 ms seed 17. Western, Grove, Kingdom and Homestead frames matched ffc6603. All 123 prior embedded assets identical. No endurance, TV or full seasonal sweep. No deployment.
+
+After the art updates, review all bodies of water. Owner requests more visible wave activity at the foot of the distant Homestead cliffs, beyond the gate. No wave changes this pass.
+
+## Homestead source restoration | local visual review
+
+Replaced the right cutout and both edge treatments with native art/homestead/acrylic/paint.png. Retained registered left eaves, gate and yard. See homesteadMaterials in renderer.mjs for 10G.4B oak rust, fieldstone large and shingle moss relief. Compared Sunlit Cottage Garden by the Bay and Restored Cottage by the Sea. Local Edge daylight and forced rain at 1920x1080, 42 targeted tests, package digest and unchanged unrelated embedded assets checked. No seasonal or TV sweep. Rollback a8558db.
+
+## Homestead right gable | local review
+
+Feathered the replacement backdrop from the eave through ivy to the garden wall. Compared Edge dry and forced rain frames against 3324967. Changes confined to the right gable area. No deployment.
+
+## Homestead follow-up | local visual review
+
+Against 825c604, soften lawn relief and add sparse tapered strokes at decode.
+Blend the replacement chimney surround into the underlying sky and foliage.
+Edge 1920x1080 matched dry and forced rain frames, seed 17, 608400 ms.
+Verified sample masonry and package digest. 37 targeted tests passed.
+No seasonal sweep, TV or endurance check. No deployment.
+
+## Forgotten Homestead | codex/grove-brushwork | visual review
+
+Softened selected meadow strokes, pond reflections, foliage and distant slopes.
+Kept the original yard asset. Compare against b596c9e. 37 targeted tests
+passed before narrowing the foliage selections. Final Edge 1920x1080 check
+(seed 17, 608400 ms) matched sampled masonry, shingles, roots, trunks and sky.
+Western, Grove and Kingdom frames identical. Package digest verified.
+No seasonal or endurance sweep. Local only.
+
+## Forgotten Kingdom and wildlife | codex/grove-brushwork | visual review
+
+32def90 restores UTF-8 in the standalone package and softens selected
+Kingdom foliage, mountain slopes and reflections. Preserve impasto brickwork,
+roof shingles, bark, rocks, clouds and falls. 34 targeted checks passed before
+final feathering. Final Edge comparison at seed 17, 608400 ms matched the
+Grove, Homestead and Western frames and sampled castle and bridge regions.
+
+Wildlife follows separately. Homestead deer cross the meadow once with
+feeding and resting stops. Grove squirrel uses the painted root from the
+hollow with a wider slot and shared paw coordinates for buried nuts.
+33 targeted tests passed. Checked ten Edge frames at seed 1, deer block 0
+and squirrel block 9. Verified replay controls and embedded artwork identity.
+No full endurance, TV or seasonal sweep. No deployment.
+
+## Ancient Grove | codex/grove-brushwork | awaiting visual review
+
+Grove only. Keep impasto bark, roots, rocks, falls, roof shingles and clouds.
+At decode, groveBrushwork softens selected foliage and open water before
+animation samples are cut. All embedded art is identical to 8b94396.
+21 targeted Node checks passed (refinement, whole, water, lighting).
+Edge 1920x1080, seed 17, t=608400. Western and Homestead frames identical.
+Sampled oak, root, rock and falls regions unchanged. Package digest verified.
+No endurance, TV, startup timing or seasonal sweep. No production deployment.
+
 ## Remaining acrylic cleanup | codex/remaining-acrylic | awaiting owner review
 
 Based on main at 48cce47. The approval and deployment recorded below cover

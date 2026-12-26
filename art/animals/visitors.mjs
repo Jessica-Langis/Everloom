@@ -65,14 +65,14 @@ export const red=excursionEngine({
     if(!a.travel)return {distance:0,lift:0}
     // The sheet's eight leap beats compress to plant, reach and recovery.
     // Use distance for stride phase so slower approaches shorten the cadence.
-    const length=a.limb?263:161
+    const length=a.limb?263:a.x-282
     const distance=length*ease(a.travel===1?1-u:u)
     // End each approach on a planted beat. No airborne pose at either
     // end of the leap, at the final short step, or on reversing the route.
     const jump=a.bound && distance>5 && distance<82
-    const steps=a.limb?8:4
+    const steps=a.limb?8:7
     const beat=!a.bound?distance/length*steps:
-      distance>=82?2*(distance-82)/(length-82):
+      distance>=82?5*(distance-82)/(length-82):
       jump?(distance-5)/77:0
     const phase=beat%1
     const progress=a.travel===1?1-phase:phase
@@ -169,7 +169,9 @@ function settle(c,image,s,t,seed){
 
 // Upper edges of the painted oak limb and raised root (native Grove pixels).
 export const limbEdge=x=>118-.12*(x-510)
-export const rootEdge=x=>622+.27*(x-474)
+// Native survey from the dark cavity up onto the sunlit root.
+export const rootEdge=x=>x<330 ? 634 : x<413 ? 634-(x-330)*.52 :
+  x<470 ? 590.84+(x-413)*.32 : 609.08+(x-470)*.35
 export function groveActors(image,turn,seed,t,acorn){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
   if(bird)actors.nest=c=>{
@@ -183,10 +185,11 @@ export function groveActors(image,turn,seed,t,acorn){
       c.translate(s.x+d,limbEdge(s.x+d))
       c.rotate(-Math.atan(.12))
     }else{
-      // Upper edge of the nearest raised root.
-      c.clip(new Path2D('M370 450H760V700L716 688L624 663L581 652L525 636L474 622L370 590Z'))
-      c.translate(s.x-d,rootEdge(s.x-d))
-      c.rotate(Math.atan(.27))
+      const x=s.x-d
+      c.translate(x,rootEdge(x))
+      c.rotate(Math.atan((rootEdge(x+16)-rootEdge(x-16))/32))
+      // Emerge from the shaded hollow with the entire tail intact.
+      c.globalAlpha*=ease(Math.max(0,Math.min(1,(x-282)/52)))
     }
     const sign=(s.returning || s.travel===-1?-1:1)*(s.limb?-1:1)
     const sizeFactor=resident(seed,'oak','red',971).scale

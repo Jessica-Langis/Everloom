@@ -3,8 +3,7 @@ import {meadow} from '../../engine/meadow.mjs'
 import {rainfall} from '../../engine/rainfall.mjs'
 import {excursionEngine} from '../../engine/behavior.mjs'
 
-// Ground coordinates in the 800 x 450 yard. A shallow loop skirts the roots
-// on the near side, then returns behind the trunk on the gate side.
+// A single meadow crossing in front of the oak and above the pond.
 export const yardDoe=excursionEngine({
   interval:210,salt:74623,
   plan(ctx){
@@ -12,7 +11,7 @@ export const yardDoe=excursionEngine({
     ctx.add({hidden:true},5+ctx.random()*128)
     const encounter=ctx.choose([['pass',5],['graze',4],['rest',1]])
     const speed=36+ctx.random()*8
-    const turn=199+ctx.random()*23
+    const glade=300+ctx.random()*85
     let x=-60
     const move=to=>{
       ctx.add({kind:'walk',encounter,from:x,to},Math.abs(to-x)/speed)
@@ -20,17 +19,15 @@ export const yardDoe=excursionEngine({
     }
     const stay=(kind,duration)=>ctx.add({kind,encounter,from:x,to:x},duration)
     if(encounter==='rest'){
-      move(79+ctx.random()*16)
+      move(glade)
       stay('settle',1.4)
       stay('rest',14+ctx.random()*15)
       stay('rise',1.5)
     }else if(encounter==='graze'){
-      move(155+ctx.random()*23)
+      move(glade)
       stay('graze',4+ctx.random()*4)
     }
-    move(turn)
-    stay('turn',.92)
-    move(12)
+    move(872)
   },
   pose:yardStep
 })
@@ -62,17 +59,14 @@ export const yardCompanion=excursionEngine({
     const walk=to=>add('walk',to,Math.abs(to-x)/speed)
     walk(fawn?113+ctx.random()*12:147+ctx.random()*25)
     add('listen',x,fawn?.55+ctx.random()*.65:1.9+ctx.random()*3.4)
-    walk(fawn?mother[1].to-9:197+ctx.random()*12)
-    add('turn',x,fawn?.76:1.09)
-    walk(10)
+    walk(872)
   },
   pose:yardStep
 })
 
 export function yardStep(a,u){
-    const returning=a.to<a.from
-    const x=a.from+(a.to-a.from)*u
-    const phase=a.kind==='turn'?u*u*(3-2*u):returning?1:0
-    const y=355-13*Math.min(1,Math.max(0,(x-95)/100))-34*phase-12*phase*Math.min(1,Math.max(0,(190-x)/100))
-    return {x,y:y+(a.role==='fawn'?13*(1-phase):0),u,phase,returning}
+  const x=a.from+(a.to-a.from)*u
+  const progress=Math.min(1,Math.max(0,(x-92)/470))
+  const y=356-32*progress*progress*(3-2*progress)
+  return {x,y:y+(a.role==='fawn'?12:0),u}
 }

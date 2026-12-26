@@ -51,9 +51,471 @@ export async function loadPaintings() {
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
-    return [id,image]
+    return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
   }))
-  return Object.fromEntries(entries)
+  const art=Object.fromEntries(entries)
+  art.ancientSpring=springPainting(art)
+  art.sunkenSanctuary=sanctuaryPainting(art)
+  art.pondApproach=pondPainting(art)
+  art.shorelineApproach=shorelinePainting(art)
+  art.tournament=tournamentPainting(art)
+  homesteadMaterials(art)
+  return art
+}
+
+// Both paintings share the 1674 x 939 survey. The cleaned original
+// excludes baked wildlife, so the existing fish lanes and frog visits
+// remain the only moving subjects. Coordinates below use 860 x 482.
+function springPainting(art){
+  const base=art.springOriginal
+  const plate=document.createElement('canvas')
+  plate.width=base.width
+  plate.height=base.height
+  const c=plate.getContext('2d')
+  c.drawImage(base,0,0)
+  const layer=document.createElement('canvas')
+  layer.width=plate.width
+  layer.height=plate.height
+  const g=layer.getContext('2d')
+  g.drawImage(art.ancientSpring,0,0)
+  g.save()
+  g.scale(plate.width/860,plate.height/482)
+  g.globalCompositeOperation='destination-out'
+  g.filter='blur(10px)'
+  // Glade light, understory, open pool and sunbeams. Leave all the
+  // falls and their splash line, overhanging roots and rock shelves.
+  for(const outline of [
+    'M332 84L365 32 474 32 507 69 474 92 437 107 374 95Z',
+    'M511 34L596 33 586 70 562 91 540 75Z',
+    'M37 79L81 58 110 101 177 113 191 140 121 148 88 169 32 164Z',
+    'M328 170L416 162 550 163 622 173 682 180 694 201 263 201 247 180Z',
+    'M602 303Q628 258 671 267Q709 280 682 319Q649 345 610 321Z',
+    'M357 398L410 380 460 377 476 398 562 391 604 379 646 382 592 409 572 424 465 426 428 397Z'
+  ])g.fill(new Path2D(outline))
+  g.restore()
+  c.drawImage(layer,0,0)
+  // The old fish removal left rectangular fills in the original beams.
+  // Keep the continuous acrylic column and quiet only its open water.
+  const column=document.createElement('canvas')
+  column.width=plate.width
+  column.height=plate.height
+  const mask=column.getContext('2d',{willReadFrequently:true})
+  mask.save()
+  mask.scale(plate.width/860,plate.height/482)
+  mask.fillStyle='#fff'
+  for(const outline of [
+    'M213 295L276 259 312 237 376 221 504 220 467 263 418 315 370 340 331 328 284 333 243 321Z',
+    'M362 315L447 283 486 264 464 310 478 335 429 348 371 338Z',
+  ])mask.fill(new Path2D(outline))
+  mask.restore()
+  return finishBrushwork(plate,column,mask,true)
+}
+
+// The original Sanctuary painting, without the later knife pass, follows
+// the same 1683 x 935 arch and reef survey. Work only in open water and
+// sandy channels. Leave the painted relief intact everywhere else.
+function sanctuaryPainting(art){
+  const source=art.sanctuaryOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/880,plate.height/489)
+  // Keep the bright surface crest. Long shafts go through open water
+  // above the receding columns, with room for their uneven capitals.
+  c.fillStyle='#fff'
+  c.fill(new Path2D('M-8 14Q148 75 286 44Q400 83 522 45Q704 75 888 7V87L816 135 810 112 741 80 666 98 639 118 643 164 587 179 578 146 543 142 519 160 516 198 490 208 475 229 454 210 406 224 404 258 350 277 315 250 275 258 250 285 181 254 110 226 49 228 -8 189Z'))
+  // Sand in the gaps between the rock shelves, below the arch openings.
+  c.fillStyle='#00f'
+  for(const path of [
+    'M332 310L404 293 459 301 474 315 532 324 514 341 450 337 383 341Z',
+    'M307 365L352 348 388 349 368 373 340 379Z',
+    'M371 393L452 372 500 369 482 397 424 411Z',
+    'M423 416L498 403 585 406 675 399 697 416 672 455 608 476 548 453 491 445 459 461Z'
+  ])c.fill(new Path2D(path))
+  c.restore()
+  // Reuse the inward edge falloff. Use the original for the enclosed
+  // water, retaining the current foreground and its animation contacts.
+  const mask=c.getImageData(0,0,plate.width,plate.height)
+  const open=finishBrushwork(source,plate,c,true)
+  const ctx=open.getContext('2d')
+  const matte=document.createElement('canvas')
+  matte.width=plate.width
+  matte.height=plate.height
+  matte.getContext('2d').putImageData(mask,0,0)
+  ctx.globalCompositeOperation='destination-in'
+  ctx.filter='blur(8px)'
+  ctx.drawImage(matte,0,0)
+  ctx.filter='none'
+  ctx.globalCompositeOperation='destination-over'
+  ctx.drawImage(art.sunkenSanctuary,0,0)
+  ctx.globalCompositeOperation='source-over'
+  return open
+}
+
+  function relief(ctx,tile,path,x,y,w,h,angle,amount){
+    ctx.save()
+    ctx.clip(new Path2D(path))
+    ctx.translate(x,y)
+    ctx.rotate(angle)
+    ctx.globalCompositeOperation='soft-light'
+    ctx.globalAlpha=amount
+    ctx.filter='grayscale(1)'
+    ctx.drawImage(tile,0,0,w,h)
+    ctx.restore()
+  }
+
+// Original 1672 x 941 approach, traced at 900 x 507. Isolate the
+// reflections from the lily pads, reeds, falls and submerged boulders.
+function pondPainting(art){
+  const source=art.pondOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  c.fillStyle='#fff'
+  for(const path of [
+    'M343 41L455 45 520 62 467 110 376 135 298 120 359 101Z',
+    'M3 235L74 220 142 238 106 273 18 299Z',
+    'M252 67L282 81 283 112 227 98Z'
+  ])c.fill(new Path2D(path))
+  c.fillStyle='#00f'
+  c.fill(new Path2D('M273 188L525 160 617 172 788 180 809 215 732 265 636 285 528 322 401 321 326 302 280 270 381 255 434 222 345 205 266 211Z'))
+  c.restore()
+  finishBrushwork(source,plate,c,true)
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  // Return the registered acrylic accents to the rock faces and oak.
+  c.save()
+  c.clip(new Path2D('M0 8L126 0 292 0 235 39 158 60 133 102 144 161 243 207 256 233 127 255 88 202 0 173Z M480 141L520 100 620 109 763 33 900 0V184L784 160 602 158Z M0 307L69 319 168 358 201 427 0 413Z M351 359L434 333 530 367 480 403 389 374Z M449 467L513 408 617 414 652 475 769 441 818 491 472 506Z'))
+  c.drawImage(art.pondApproach,0,0,900,507)
+  c.restore()
+  // Follow the trunk grain and the root as it turns toward the pond.
+  relief(c,art.hsBark,'M70 0H174L139 72 125 119 138 166 116 199 80 178 66 116 45 75Z',48,-8,134,222,.09,.52)
+  relief(c,art.hsBark,'M102 140L140 157 176 184 232 206 245 229 176 216 130 192Z',250,186,77,185,1.98,.47)
+  for(const [x,y,w,h,path] of [
+    [454,91,178,81,'M477 148Q510 75 578 113L610 152 534 154Z'],
+    [-30,327,241,130,'M0 364Q51 329 146 368L194 411 156 438 97 384 0 380Z'],
+    [425,388,240,139,'M448 466Q514 368 624 431L648 464 584 493 485 476Z'],
+    [597,418,201,109,'M615 489Q688 416 760 455L783 498 721 507 630 507Z'],
+    [312,321,225,105,'M349 364Q407 311 498 356L519 386 451 373 400 374Z']
+  ])relief(c,art.pondRock,path,x,y,w,h,0,.48)
+  relief(c,art.pondCascade,'M716 62L798 55 775 120 708 114Z',678,43,150,92,0,.50)
+  relief(c,art.pondCascade,'M622 126L803 122 808 162 593 156Z',577,106,246,70,0,.44)
+  c.restore()
+  return plate
+}
+
+// Match the original 1672 x 941 shoreline survey. Keep the arch opening,
+// gulls, sun and starfish clear of the added relief.
+function shorelinePainting(art){
+  const source=art.shoreOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  c.fillStyle='#00f'
+  for(const path of [
+    'M51 241L141 255 167 273 121 262 97 271Z',
+    'M220 393L259 385 308 394 267 419 223 403Z',
+    'M283 437L371 452 431 475 495 501 370 510 358 479 361 457 291 456Z',
+    'M328 163L884 149 907 196 808 204 686 191 520 196 346 183Z',
+    'M320 272L477 239 598 274 724 280 881 270 867 305 757 329 571 316 442 290Z',
+    'M276 390L387 361 518 380 569 413 512 440 413 403 331 396Z'
+  ])c.fill(new Path2D(path))
+  c.restore()
+  finishBrushwork(source,plate,c,true)
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  // Mix back the directional acrylic accents inside the cliffs and stones.
+  c.save()
+  c.clip(new Path2D('M0 0H136L164 91 103 112 0 101Z M158 29L288 48 488 97 515 149 313 158 275 110 224 144 175 109Z M78 122L211 126 281 198 124 219Z M0 224L100 271 36 316 168 355 217 394 148 406 96 453 163 501 0 507Z M139 238L205 219 291 263 220 275Z M567 437L609 413 734 440 774 480 859 470 914 510 656 505Z'))
+  c.globalAlpha=.75
+  c.drawImage(art.shorelineApproach,0,0,900,507)
+  c.restore()
+  relief(c,art.shoreCliff,'M163 37L374 74 449 128 322 143 277 106 227 141 186 111Z',154,35,292,119,.08,.54)
+  relief(c,art.shoreCliff,'M16 19L129 3 157 82 54 106Z',-18,9,183,117,-.09,.48)
+  for(const [x,y,w,h] of [[-48,301,266,142],[557,406,213,86],[137,207,158,76],[717,95,83,59]])
+    relief(c,art.pondRock,'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',x,y,w,h,0,.4)
+  // Pick up cloud pigment in the existing light, away from the sun.
+  for(const [tile,x,y,w,h,angle] of [
+    [art.shoreCloud,437,3,175,97,-.04],
+    [art.shoreBand,543,22,195,60,-.11],
+    [art.shoreBand,772,49,162,45,-.12]
+  ]){
+    c.save()
+    c.translate(x,y)
+    c.rotate(angle)
+    // Centre the pale sheet's luminance before applying its ridges.
+    // This preserves the horizon light and avoids a second cloud bank.
+    c.filter='grayscale(1) brightness(0.68) contrast(2.7)'
+    c.globalCompositeOperation='soft-light'
+    c.globalAlpha=.58
+    c.drawImage(tile,0,0,w,h)
+    c.restore()
+  }
+  // Restore the curling foam's silhouette and follow its break with
+  // the palette-knife crests. The live water marks still ride above it.
+  relief(c,art.shoreCrest,'M427 220L484 202 586 220 706 213 791 210 747 242 650 261 540 255 500 244Z',452,199,316,72,.016,.68)
+  relief(c,art.shoreFoam,'M537 226L620 210 753 220 733 243 658 265 552 251Z',514,207,253,73,-.014,.55)
+  relief(c,art.shoreCrest,'M207 186L346 182 442 197 327 213 241 202Z',220,176,219,47,.02,.45)
+  c.restore()
+  return plate
+}
+
+// The original sunlit mock and the acrylic pass share a 1672 x 941 grid.
+// Use the original brushwork in the open field and valley. Preserve the
+// relief of masonry, clouds, tree, boulders and roofs on the same grid.
+function tournamentPainting(art){
+  const source=art.tournamentOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d')
+  c.drawImage(source,0,0)
+  const relief=document.createElement('canvas')
+  relief.width=plate.width
+  relief.height=plate.height
+  const g=relief.getContext('2d')
+  g.save()
+  g.scale(plate.width/900,plate.height/507)
+  g.filter='blur(5px)'
+  for(const outline of [
+    // Sky, branches, trunk and ridge line.
+    'M-20 -20H925V92L829 88 719 72 579 107 534 106 499 115 455 91 379 115 301 116 262 131 204 124 145 140 88 125 43 158 17 216 -20 259Z',
+    // Castle and curtain walls, terraced outcrops and entrance arch.
+    'M568 79L708 14 917 10 923 374 841 385 807 347 781 327 791 271 782 235 737 210 697 211 621 224 550 193 515 188 522 159 568 155Z',
+    'M419 237L457 198 516 185 552 197 529 230 508 248 464 239 443 234Z',
+    'M678 244L738 240 721 264 708 259 689 272Z',
+    // Mill, village, bridge and the existing water painting.
+    'M140 233L167 208 264 205 277 229 350 226 362 250 312 272 191 288 160 264Z',
+    // Foreground stones, garden wall and flagstone path.
+    'M-10 321L55 335 93 379 105 414 148 394 222 422 248 459 268 514 -10 522Z',
+    'M283 508L330 464 399 473 413 517Z',
+    'M408 401L573 366 588 350 732 335 711 369 583 409 476 439 419 433Z',
+    'M484 503L545 444 665 381 725 352 694 402 681 431 788 513Z',
+    'M744 447L786 407 835 403 858 366 914 342 920 383 852 418 818 441 771 475Z'
+  ])g.fill(new Path2D(outline))
+  g.restore()
+  g.globalCompositeOperation='source-in'
+  g.drawImage(art.tournament,0,0)
+  c.drawImage(relief,0,0)
+  return plate
+}
+
+// Work at native size once, before moving canopy and water samples are cut.
+// Trace foliage and open reflections on the 836 x 471 survey. The oak,
+// exposed roots, stone banks and waterfall stay outside these selections.
+function groveBrushwork(source){
+  const {width:w,height:h}=source
+  const plate=document.createElement('canvas')
+  plate.width=w
+  plate.height=h
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(w/836,h/471)
+  c.fillStyle='#fff'
+  for(const path of [
+    'M0 0H159L185 41 152 34 125 52 110 88 74 101 48 69 0 100Z',
+    'M246 0H389L356 37 301 22 234 47Z',
+    'M437 0H563L522 44 479 70 441 71 393 39Z',
+    'M559 0H649L603 42 568 27Z',
+    'M658 0H836V153L751 182 684 189 637 190 621 162 669 158 700 94 660 71 728 59 794 13 684 32Z',
+    'M265 152L301 112 364 71 411 81 445 111 523 88 554 72 640 90 677 136 590 167 586 207 534 214 468 193 396 220 338 201 251 223Z',
+    'M0 362L42 345 151 366 188 425 128 471H0Z',
+    'M487 399L528 377 615 406 592 441 537 429Z',
+    'M755 409L797 368 826 420 789 445Z'
+  ])c.fill(new Path2D(path))
+  c.fillStyle='#00f'
+  c.fill(new Path2D('M337 309L474 298 523 297 573 309 661 308 753 316 836 327V378L788 373 768 390 731 379 676 400 562 371 484 381 456 350 388 346 344 333Z'))
+  c.restore()
+  return finishBrushwork(source,plate,c,false)
+}
+
+// The Kingdom survey is in the uncropped painting's 1000 x 563 space.
+// Keep the skyline, masonry, banners, trunks, banks and cascades clear.
+function kingdomBrushwork(source){
+  const {width:w,height:h}=source
+  const plate=document.createElement('canvas')
+  plate.width=w
+  plate.height=h
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(w/1000,h/563)
+  c.fillStyle='#fff'
+  for(const path of [
+    // Mountain flanks, distant forest and the gap behind the tournament.
+    'M98 167L160 147 219 155 252 122 277 105 345 137 410 112 449 110 529 86 599 120 640 132 627 155 578 185 555 163 525 195 475 227 429 235 411 222 363 245 302 251 274 229 217 231 207 198 188 220 127 225 75 216 78 188Z',
+    // Oak sprays and foreground plants.
+    'M105 0H385L362 35 292 37 252 62 202 55 174 40 103 63Z',
+    'M154 98L214 78 260 146 217 165 157 143Z',
+    'M296 48L339 34 378 76 349 99 294 84Z',
+    'M64 310L125 307 166 338 235 346 276 384 178 369 107 354Z',
+    'M0 399L62 383 113 425 74 468 0 499Z',
+    'M311 458L341 420 394 425 492 448 545 512 555 563 471 563 408 500Z',
+    'M254 488L274 452 445 523 466 563 322 563Z',
+    'M302 282L335 263 366 277 372 316 338 342 291 330Z',
+    'M426 305L455 286 487 295 501 334 463 349 423 335Z',
+    'M730 246L802 205 847 223 848 268 808 286 772 308 730 300Z',
+    'M761 384L810 370 881 373 847 398 797 412 756 402Z'
+  ])c.fill(new Path2D(path))
+  // The twin falls stay in relief against the softer distant ridge.
+  c.clearRect(384,150,41,65)
+  c.fillStyle='#00f'
+  for(const path of [
+    'M277 366L394 379 516 385 554 375 696 377 688 414 817 428 853 444 803 459 622 442 576 423 518 413 463 431 403 417 332 391Z',
+    'M631 512L704 493 797 512 912 493 1000 502V563H715L733 531Z',
+    'M205 311L292 298 284 313 243 312Z'
+  ])c.fill(new Path2D(path))
+  c.restore()
+  return finishBrushwork(source,plate,c,true)
+}
+
+// Keep the cottage, gable, ivy, chimney and adjoining canopy on one
+// registered painting. No alpha cut through the foliage beside the roof.
+function homesteadMaterials(art){
+  const cottage=document.createElement('canvas')
+  cottage.width=1672
+  cottage.height=941
+  const c=cottage.getContext('2d')
+  // Retain the registered gate and left eaves. The uncut painting
+  // takes over inside matching shingles and runs through the entire
+  // right canopy, without a seam at the chimney or edge of the ivy.
+  c.drawImage(art.hsLeft,422,51)
+  c.save()
+  c.clip(new Path2D('M1110 0H1672V614H1060V170L1110 140Z'))
+  c.drawImage(art.hsHomestead,0,0)
+  c.restore()
+  c.save()
+  // Borrow relief only. A neutral monochrome soft-light pass keeps the
+  // existing tile colour, mortar joints, bark grain and lighting.
+  c.scale(1672/800,941/450)
+  relief(c,art.hsShingles,'M306 170L363 110 545 83 543 99 568 98 515 158 368 170Z',287,113,310,87,-.135,.32)
+  c.restore()
+  art.hsHomestead=cottage
+  const yard=art.yard.getContext('2d')
+  yard.save()
+  yard.scale(1672/800,941/450)
+  relief(yard,art.hsBark,'M8 101L38 56 69 41 51 102 45 159 61 224 81 265 122 303 73 284 40 254 21 214 9 156Z',-4,30,130,284,0,.33)
+  relief(yard,art.hsBark,'M28 249L57 259 95 293 154 314 103 310 62 290Z',153,288,48,154,2.04,.30)
+  yard.restore()
+  c.save()
+  c.scale(1672/800,941/450)
+  relief(c,art.hsStone,'M547 221L603 211 666 206 711 207 791 192 797 231 719 248 608 259 553 255Z',540,218,267,65,-.102,.35)
+  relief(c,art.hsStone,'M555 49L589 49 589 86 557 83Z',545,36,68,58,0,.24)
+  c.restore()
+}
+
+// Homestead in yard coordinates. Keep the roof, wall, oak and its roots,
+// path, sky and pond rim outside the feathered selections.
+
+function yardBrushwork(source){
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/800,plate.height/450)
+  c.fillStyle='#fff'
+  for(const shape of [
+    'M88 159L143 171 173 191 181 213 166 225 112 223 92 202Z M204 191L280 179 286 216 249 216Z',
+
+    'M238 1H322L305 20 266 27Z',
+    'M757 0H800V61L776 49Z',
+    'M768 160L800 137V199L760 205Z',
+    'M0 375L40 357 99 369 118 407 77 450H0Z'
+  ])c.fill(new Path2D(shape))
+  // Follow the long horizontal strokes of the mown meadow.
+  c.fillStyle='#00ff00'
+  c.fill(new Path2D('M0 345L102 339 185 329 152 306 151 289 355 284 469 294 800 296V358L673 370 564 403 605 450H99L128 395 73 355 0 370Z'))
+  c.fillStyle='#00f'
+  c.fill(new Path2D('M650 411L736 393 800 395V430L716 431Z'))
+  c.restore()
+  return finishBrushwork(source,plate,c,true,true)
+}
+
+
+function finishBrushwork(source,plate,c,feathered,yard=false){
+  const {width:w,height:h}=source
+  const mask=c.getImageData(0,0,w,h).data
+  if(feathered){
+    // Fade inward at the boundary without extending into masonry or falls.
+    c.filter='blur(9px)'
+    c.globalCompositeOperation='copy'
+    c.drawImage(plate,0,0)
+    c.filter='none'
+    c.globalCompositeOperation='source-over'
+    const soft=c.getImageData(0,0,w,h).data
+    for(let i=3;i<mask.length;i+=4)mask[i]*=Math.max(0,(soft[i]-128)/127)
+  }
+  c.drawImage(source,0,0)
+  const frame=c.getImageData(0,0,w,h), p=frame.data
+  // Two separable, range-weighted passes follow the local pigment instead
+  // of mixing the dark oak hollow with its sunlit rim.
+  const tmp=new Uint8ClampedArray(p)
+  const range=feathered ? 26500 : 29000
+  const grassWeights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/69000))
+  const weights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/range))
+  for(const horizontal of [true,false]){
+    const src=horizontal?p:tmp, dst=horizontal?tmp:p
+    const step=horizontal?4:w*4
+    for(let y=0,i=0;y<h;y++){
+      for(let x=0;x<w;x++,i+=4){
+        const lawn=mask[i+1]>0 && mask[i]===0
+        const horizontalMarks=mask[i]===0
+        // Reject warm branch and trunk pigments inside the canopy.
+        const radius=lawn ? (horizontal ? 8 : 5) : feathered ? (horizontalMarks ? (horizontal ? 6 : 2) : 4) : 5
+        const amount=lawn ? mask[i+3]/255*.77 : feathered ? mask[i+3]/255*(horizontalMarks ? .57 : .58) : mask[i+3]/255*(horizontalMarks ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
+        if(!amount)continue
+        const pos=horizontal?x:y, end=horizontal?w:h
+        const r=src[i],g=src[i+1],b=src[i+2]
+        let red=0,green=0,blue=0,total=0
+        for(let k=Math.max(-radius,-pos);k<=Math.min(radius,end-pos-1);k++){
+          const j=i+k*step
+          const d=Math.abs(src[j]-r)+Math.abs(src[j+1]-g)+Math.abs(src[j+2]-b)
+          const a=(radius+1-Math.abs(k))*(lawn?grassWeights:weights)[d]
+          red+=a*src[j];green+=a*src[j+1];blue+=a*src[j+2];total+=a
+        }
+        const gain=.93*amount
+        dst[i]=r+gain*(red/total-r)
+        dst[i+1]=g+gain*(green/total-g)
+        dst[i+2]=b+gain*(blue/total-b)
+        dst[i+3]=255
+      }
+    }
+  }
+  c.putImageData(frame,0,0)
+  // Small tapered strokes pick up the local sun or shadow. Only the
+  // green lawn selection receives them, once at decode, never per frame.
+  if(yard){
+    let seed=591
+    const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    c.save()
+    for(let i=0;i<3400;i++){
+      const x=Math.floor(rnd()*w), y=Math.floor((.64+.35*rnd())*h)
+      const at=(y*w+x)*4
+      if(mask[at]!==0 || !mask[at+1] || mask[at+3]<225)continue
+      const near=Math.min(1,Math.max(0,(y/h-.74)*6))
+      const dx=5+18*rnd(),dy=-dx*(.04+.39*near+.2*rnd())
+      const k=4*((y+Math.round(dy))*w+x+Math.ceil(dx))
+      if(mask[k]!==0 || !mask[k+1] || mask[k+3]<225 || x+dx>=w)continue
+      const light=rnd()<.58?28:-23
+      c.fillStyle='rgb('+(p[at]+light)+','+(p[at+1]+light)+','+(p[at+2]+light*.66)+')'
+      c.globalAlpha=.22+.27*rnd()
+      c.beginPath()
+      c.moveTo(x,y)
+      c.quadraticCurveTo(x+dx*.48,y+dy*.42-1.7,x+dx,y+dy)
+      c.quadraticCurveTo(x+dx*.34,y+dy*.55+1.5,x,y)
+      c.fill()
+    }
+    c.restore()
+  }
+  return plate
 }
 
 export function renderer(canvas,art) {
