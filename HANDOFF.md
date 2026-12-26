@@ -1341,3 +1341,6 @@ Reviewed 72 release captures across 12 scenes (four seasons, daylight and winter
 ## Winter crowns | codex/winter-branches
 Reused the bare cell of the 10G.6 Impasto Oak Branches and Leaves sheet and the existing Coast winter wood. Matched the panorama, halves and overview, exposed close branches, adjusted willow crowns and protected cloud occlusion. Seasonal changes are confined to the painting load. No source paintings or saves changed.
 Reviewed 60 release renders (12 views in all seasons and winter night). 25 focused tests passed. The comparison viewer includes the previous winter release. Small background foliage remains in the original paintings, especially in enclosed woods. Long simulations and device performance were not tested for this pass.
+
+## Autumn leaf drift | codex/autumn-leaf-drift
+Loose leaves no longer cross the whole screen or jump when the wind changes: each falls near its own starting point and fades before reseeding, on a clock the weather cannot speed up. Autumn carries 10 instead of 18 (`engine/breeze.mjs`). World speed (1x to 32x) does not change leaf motion. Rebuilt with `engine/build.py`. 26 focused tests passed; live motion and TV not watched.
