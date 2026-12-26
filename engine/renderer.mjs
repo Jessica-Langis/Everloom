@@ -51,7 +51,7 @@ export async function loadPaintings() {
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
-    return [id,id==='hollow'?groveBrushwork(image):image]
+    return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):image]
   }))
   return Object.fromEntries(entries)
 }
@@ -82,13 +82,68 @@ function groveBrushwork(source){
   c.fillStyle='#00f'
   c.fill(new Path2D('M337 309L474 298 523 297 573 309 661 308 753 316 836 327V378L788 373 768 390 731 379 676 400 562 371 484 381 456 350 388 346 344 333Z'))
   c.restore()
+  return finishBrushwork(source,plate,c,false)
+}
+
+// The Kingdom survey is in the uncropped painting's 1000 x 563 space.
+// Keep the skyline, masonry, banners, trunks, banks and cascades clear.
+function kingdomBrushwork(source){
+  const {width:w,height:h}=source
+  const plate=document.createElement('canvas')
+  plate.width=w
+  plate.height=h
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(w/1000,h/563)
+  c.fillStyle='#fff'
+  for(const path of [
+    // Mountain flanks, distant forest and the gap behind the tournament.
+    'M98 167L160 147 219 155 252 122 277 105 345 137 410 112 449 110 529 86 599 120 640 132 627 155 578 185 555 163 525 195 475 227 429 235 411 222 363 245 302 251 274 229 217 231 207 198 188 220 127 225 75 216 78 188Z',
+    // Oak sprays and foreground plants.
+    'M105 0H385L362 35 292 37 252 62 202 55 174 40 103 63Z',
+    'M154 98L214 78 260 146 217 165 157 143Z',
+    'M296 48L339 34 378 76 349 99 294 84Z',
+    'M64 310L125 307 166 338 235 346 276 384 178 369 107 354Z',
+    'M0 399L62 383 113 425 74 468 0 499Z',
+    'M311 458L341 420 394 425 492 448 545 512 555 563 471 563 408 500Z',
+    'M254 488L274 452 445 523 466 563 322 563Z',
+    'M302 282L335 263 366 277 372 316 338 342 291 330Z',
+    'M426 305L455 286 487 295 501 334 463 349 423 335Z',
+    'M730 246L802 205 847 223 848 268 808 286 772 308 730 300Z',
+    'M761 384L810 370 881 373 847 398 797 412 756 402Z'
+  ])c.fill(new Path2D(path))
+  // The twin falls stay in relief against the softer distant ridge.
+  c.clearRect(384,150,41,65)
+  c.fillStyle='#00f'
+  for(const path of [
+    'M277 366L394 379 516 385 554 375 696 377 688 414 817 428 853 444 803 459 622 442 576 423 518 413 463 431 403 417 332 391Z',
+    'M631 512L704 493 797 512 912 493 1000 502V563H715L733 531Z',
+    'M205 311L292 298 284 313 243 312Z'
+  ])c.fill(new Path2D(path))
+  c.restore()
+  return finishBrushwork(source,plate,c,true)
+}
+
+function finishBrushwork(source,plate,c,kingdom){
+  const {width:w,height:h}=source
   const mask=c.getImageData(0,0,w,h).data
+  if(kingdom){
+    // Fade inward at the boundary without extending into masonry or falls.
+    c.filter='blur(9px)'
+    c.globalCompositeOperation='copy'
+    c.drawImage(plate,0,0)
+    c.filter='none'
+    c.globalCompositeOperation='source-over'
+    const soft=c.getImageData(0,0,w,h).data
+    for(let i=3;i<mask.length;i+=4)mask[i]*=Math.max(0,(soft[i]-128)/127)
+  }
   c.drawImage(source,0,0)
   const frame=c.getImageData(0,0,w,h), p=frame.data
   // Two separable, range-weighted passes follow the local pigment instead
   // of mixing the dark oak hollow with its sunlit rim.
   const tmp=new Uint8ClampedArray(p)
-  const weights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/29000))
+  const range=kingdom ? 26500 : 29000
+  const weights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/range))
   for(const horizontal of [true,false]){
     const src=horizontal?p:tmp, dst=horizontal?tmp:p
     const step=horizontal?4:w*4
@@ -96,15 +151,16 @@ function groveBrushwork(source){
       for(let x=0;x<w;x++,i+=4){
         const water=mask[i]===0
         // Reject warm branch and trunk pigments inside the canopy.
-        const amount=mask[i+3]/255*(water ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
+        const radius=kingdom ? (water ? (horizontal ? 6 : 2) : 4) : 5
+        const amount=kingdom ? mask[i+3]/255*(water ? .57 : .58) : mask[i+3]/255*(water ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
         if(!amount)continue
         const pos=horizontal?x:y, end=horizontal?w:h
         const r=src[i],g=src[i+1],b=src[i+2]
         let red=0,green=0,blue=0,total=0
-        for(let k=Math.max(-5,-pos);k<=Math.min(5,end-pos-1);k++){
+        for(let k=Math.max(-radius,-pos);k<=Math.min(radius,end-pos-1);k++){
           const j=i+k*step
           const d=Math.abs(src[j]-r)+Math.abs(src[j+1]-g)+Math.abs(src[j+2]-b)
-          const a=(6-Math.abs(k))*weights[d]
+          const a=(radius+1-Math.abs(k))*weights[d]
           red+=a*src[j];green+=a*src[j+1];blue+=a*src[j+2];total+=a
         }
         const gain=.93*amount
