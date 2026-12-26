@@ -1,7 +1,41 @@
-## Whole Tapestry, Eastern Tapestry and Untamed Coast | codex/western-acrylic
+## Acrylic restoration | Approved and live on GitHub Pages
 
-Owner approved Western benchmark 49a2a4a. This entry supersedes its P1 hold.
-The three extensions await owner visual approval. Do not merge or deploy.
+The owner approved all four scenes. [PR #31](https://github.com/Jessica-Langis/Everloom/pull/31)
+merged `codex/western-acrylic` into `main` at `62b46f3`. The release includes
+Western benchmark `49a2a4a` and extension `520bbb3`.
+
+| Updated scene | Cleanup |
+| --- | --- |
+| Western Realm | Homestead oaks, Ancient Grove canopy, meadow strokes, masonry and riverbanks |
+| Whole Tapestry | Shared panorama paint and the transition into the foreground meadow |
+| Eastern Tapestry | Grove overlap, castle and village materials, bridges, river edges and slopes |
+| Untamed Coast | Oak branches, cottage roof, mill, stone bridge, reeds and grass across all four seasons |
+
+The Forgotten Homestead close-up remains the unchanged style reference.
+The Grove canopy work applies to the landscape views only.
+
+### Release checks on the merged package
+
+- All 164 Edge render checks passed across the four cameras at 1920 x 1080.
+  The 41 conditions per camera included 29 evenly spaced samples through a
+  full seasonal cycle and rollover. Representative frames were reviewed visually.
+- Checked natural midnight, sunrise, daylight, sunset, night lighting, mist,
+  rain, storm, mixed precipitation and snow. Storm and snow also ran with
+  the night lighting override. No browser errors or failed frame checks.
+- All 28 automated tests passed across night, nightwatch, lighting, environment,
+  cloud shadows, Whole Tapestry, grass and water. TV playback, frame timing
+  and endurance were outside this release check.
+
+### Deployment verification
+
+[GitHub Pages](https://jessica-langis.github.io/Everloom/) served HTTP 200 for
+the site root, `index.html` and `sw.js`. Both HTML responses matched the merged
+package byte for byte (48,576,820 bytes). The live service worker also matched
+the committed file and declared the same HTML SHA-256.
+
+`515c523f3949b30279d3cd9a9b8819994748e8cd6f18cc4247d563b7b1be4096`
+
+## Whole Tapestry, Eastern Tapestry and Untamed Coast | Approved extension
 
 - The old registered drawings retain branch forks, masonry and river edges
   that were hidden by dense material stamps and accented by foliage sharpening.
@@ -33,13 +67,8 @@ The three extensions await owner visual approval. Do not merge or deploy.
   canvas PNGs identical. All three requested views changed. Pan, overview
   zoom and Coast days 4, 8, 12, 17, 24 and 27 rendered without exceptions.
   Three matched full-resolution sliders delivered separately.
-- Review the Whole foreground overlap, eastern river and Coast oak silhouettes.
-  No outstanding repaint dependency identified. Night, severe weather, the
-  full seasonal cycle and TV playback have not had visual sign-off. Frame
-  times and endurance were not benchmarked.
 
-
-## Western Realm acrylic benchmark | codex/western-acrylic | awaiting owner review
+## Western Realm acrylic benchmark | Approved baseline at 49a2a4a
 
 Based on 16f2143. The earlier handoff below describes the pre-benchmark state.
 The original Coastal Castle Valley painting and registered acrylic PNG contain
@@ -67,12 +96,6 @@ change was justified. The moving crown cutouts did need the new paint source.
   Edge packaged history_review state 0, seed 17 at 2383000, 1920 x 1080,
   unframed. Western pixels changed. East, Whole, Coast and Homestead RGBA
   hashes matched the baseline. Matched slider delivered separately.
-- Review the two oaks, Grove, foreground rhythm and river edge. Architecture
-  accents are restrained at survey scale. No new generation needed for this
-  candidate. Night, extreme weather, seasonal transitions and TV appearance
-  still need visual review. No performance or endurance claim. Hold Whole,
-  East and Untamed Coast for owner approval. No merge or deployment.
-
 
 ## Outstanding after 10H.3 refinement (recorded 2026-12-24, not started)
 
@@ -94,12 +117,11 @@ Engineering:
 - Landmark deterioration and reconstruction drawn from the existing civilization eras, once the art
   exists. No new simulation state.
 
-## Open: repaint the tapestry and Coast (2026-12-25, moving to Codex)
+## Original tapestry and Coast brief (2026-12-25, completed in PR #31)
 
-Start from main. Not started: no new paintings and no code changes.
 Owner feedback: the north star is the Homestead scene (art/homestead/acrylic/yard.webp). Coast trees
 (gallery/fold.png) look blotchy; the main tapestry (art/acrylic/panorama.webp, whole.webp) looks
-wonky and repetitive. The fault is in the source paintings, not the foliage sharpening.
+wonky and repetitive. See the benchmark diagnosis above.
 Constraint: keep the layout. People, animals, water and masks are positioned on the current
 paintings. The app now loads sharpened copies from art/sharp (see art/sharp/sharpen.py), so new
 paintings need that script re-run or engine/artwork.mjs repointed, then engine/build.py.
