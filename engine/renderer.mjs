@@ -51,7 +51,7 @@ export async function loadPaintings() {
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
-    return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):image]
+    return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
   }))
   return Object.fromEntries(entries)
 }
@@ -124,10 +124,37 @@ function kingdomBrushwork(source){
   return finishBrushwork(source,plate,c,true)
 }
 
-function finishBrushwork(source,plate,c,kingdom){
+// Homestead in yard coordinates. Keep the roof, wall, oak and its roots,
+// path, sky and pond rim outside the feathered selections.
+function yardBrushwork(source){
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/800,plate.height/450)
+  c.fillStyle='#fff'
+  for(const shape of [
+    'M88 159L143 171 173 191 181 213 166 225 112 223 92 202Z M204 191L280 179 286 216 249 216Z',
+
+    'M238 1H322L305 20 266 27Z',
+    'M757 0H800V61L776 49Z',
+    'M768 160L800 137V199L760 205Z',
+    'M0 375L40 357 99 369 118 407 77 450H0Z'
+  ])c.fill(new Path2D(shape))
+  // Follow the long horizontal strokes of the mown meadow.
+  c.fillStyle='#00f'
+  c.fill(new Path2D('M0 345L102 339 185 329 152 306 151 289 355 284 469 294 800 296V358L673 370 564 403 605 450H99L128 395 73 355 0 370Z'))
+  c.fill(new Path2D('M650 411L736 393 800 395V430L716 431Z'))
+  c.restore()
+  return finishBrushwork(source,plate,c,true)
+}
+
+
+function finishBrushwork(source,plate,c,feathered){
   const {width:w,height:h}=source
   const mask=c.getImageData(0,0,w,h).data
-  if(kingdom){
+  if(feathered){
     // Fade inward at the boundary without extending into masonry or falls.
     c.filter='blur(9px)'
     c.globalCompositeOperation='copy'
@@ -142,17 +169,17 @@ function finishBrushwork(source,plate,c,kingdom){
   // Two separable, range-weighted passes follow the local pigment instead
   // of mixing the dark oak hollow with its sunlit rim.
   const tmp=new Uint8ClampedArray(p)
-  const range=kingdom ? 26500 : 29000
+  const range=feathered ? 26500 : 29000
   const weights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/range))
   for(const horizontal of [true,false]){
     const src=horizontal?p:tmp, dst=horizontal?tmp:p
     const step=horizontal?4:w*4
     for(let y=0,i=0;y<h;y++){
       for(let x=0;x<w;x++,i+=4){
-        const water=mask[i]===0
+        const horizontalMarks=mask[i]===0
         // Reject warm branch and trunk pigments inside the canopy.
-        const radius=kingdom ? (water ? (horizontal ? 6 : 2) : 4) : 5
-        const amount=kingdom ? mask[i+3]/255*(water ? .57 : .58) : mask[i+3]/255*(water ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
+        const radius=feathered ? (horizontalMarks ? (horizontal ? 6 : 2) : 4) : 5
+        const amount=feathered ? mask[i+3]/255*(horizontalMarks ? .57 : .58) : mask[i+3]/255*(horizontalMarks ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
         if(!amount)continue
         const pos=horizontal?x:y, end=horizontal?w:h
         const r=src[i],g=src[i+1],b=src[i+2]

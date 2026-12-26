@@ -1,3 +1,12 @@
+## Forgotten Homestead | codex/grove-brushwork | visual review
+
+Softened selected meadow strokes, pond reflections, foliage and distant slopes.
+Kept the original yard asset. Compare against b596c9e. 37 targeted tests
+passed before narrowing the foliage selections. Final Edge 1920x1080 check
+(seed 17, 608400 ms) matched sampled masonry, shingles, roots, trunks and sky.
+Western, Grove and Kingdom frames identical. Package digest verified.
+No seasonal or endurance sweep. Local only.
+
 ## Forgotten Kingdom and wildlife | codex/grove-brushwork | visual review
 
 32def90 restores UTF-8 in the standalone package and softens selected
