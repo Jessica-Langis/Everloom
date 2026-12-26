@@ -1333,3 +1333,7 @@ Checked all 12 views in Chromium and inspected exposed skies with the atlas disa
 
 ### Combined release review
 Compared the claude/world-polish worktree with the original local files. Kept the shared scene, weather, menu and crowd edits, and adopted the updated shoreline path test with dimension checks intact. All 19 focused tests passed, including the former pond path failure. The staged HTML hash matches the offline worker. Publication requested by the owner.
+
+## Seasonal art and surf | codex/seasonal-art-and-surf
+Fixed winter sky contamination, stale seasonal colors, foliage and bank blending, impasto cloud spacing and nighttime sun masking. Ocean and spring use independent moving water layers from reference/10G.4B/library/water and art/depths. Keep the foreground and underlying painting stationary.
+Reviewed 72 release captures across 12 scenes (four seasons, daylight and winter night), plus both motion previews. 24 focused tests passed. Long-run performance not verified for this build. Some frosted tree crowns retain their source painting silhouettes.

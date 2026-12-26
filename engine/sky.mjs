@@ -10,7 +10,7 @@ import {cloudCells} from '../art/atmosphere/clouds.mjs'
 export const skies={
   coast:{size:[1672,941],area:[45,58,1625,268],count:4},
   survey:{size:[1672,941],area:[0,0,1672,180],count:4},
-  panorama:{size:[2172,724],area:[0,0,2172,175],count:6,over:258,grow:1.08},
+  panorama:{size:[2172,724],area:[0,0,2172,175],count:5,over:258,grow:1.02},
   kingdom:{size:[1672,941],area:[200,0,1672,230],count:4},
   tournament:{size:[1672,941],area:[200,0,1672,250],count:4},
   yard:{size:[1672,941],area:[120,0,1450,310],count:3},
@@ -67,20 +67,20 @@ export function formations(key,t,storm=0){
       const cell=row.cells[(i+r*2)%row.cells.length]
       const jitter=skyFraction((i+1)*.618+r*.371)
       // A second, unrelated draw breaks the even beat of one cloud per slot.
-      const scatter=skyFraction((i+1)*.754+r*.569)
+      const scatter=skyFraction(Math.sin(i*37.21+r*11.13)*312.78)
       let w=wide*height*grow*(.62+.62*jitter),h=w*cell[3]/cell[2]
       // Scale uniformly; a formation never stretches to fit its row.
       const tall=Math.min(1,height*.62*grow/h)
       w*=tall;h*=tall
       const run=(i+.85*scatter+r*.29)/n*period+row.speed*t
       const x=x0-reach+((run%period)+period)%period
-      const y=top+height*row.at-h/2+height*.24*(skyFraction(scatter*3.7)-.5)
-      list.push({cell,x,y,w,h,alpha,row:r})
+      const y=top+height*row.at-h/2+height*(over?.46:.27)*(skyFraction(scatter*3.7)-.5)
+      list.push({cell,x,y,w,h,alpha:alpha*(r===3?.74:r===2?.85:1),row:r})
     }
   }
   if(over)lay(skyRows[0],4,4,-over,over,.8)
   if(over)lay(skyRows[2],5,2,-over*.8,over,.68,.65)
-  if(over)lay(skyRows[1],7,3,-over*.92,over,.92,1.3)
+  if(over)lay(skyRows[1],7,3,-over*.81,over,.89,1.36)
   // Far rows first, so nearer cloud passes in front.
   for(const r of [0,3,2,1])lay(skyRows[r],r,count,y0,H,skyRows[r].alpha)
   // A building storm closes the gaps with broad banks from the same sheet.
@@ -133,7 +133,19 @@ function layerFor(key){
   let margin=null
   if(over){
     margin=skySurface(width,over+2)
-    margin.getContext('2d').drawImage(wash,0,0,width,1,0,0,width,over+2)
+    // Continue the top colours without extruding one row into vertical stripes.
+    const g=margin.getContext('2d')
+    g.drawImage(wash,0,0,width,10,0,0,width,over+2)
+    const pixels=g.getImageData(0,0,width,over+2),a=pixels.data
+    const row=a.slice((over+1)*width*4)
+    const avg=[0,0,0]
+    for(let j=0;j<row.length;j+=4)for(let k=0;k<3;k++)avg[k]+=row[j+k]/width
+    for(let j=0;j<a.length;j+=4){
+      const x=j/4%width,v=1-Math.floor(j/4/width)/(over+1)
+      const grain=skyFraction(Math.sin(j*.237)*451.7)-.5
+      for(let k=0;k<3;k++)a[j+k]=row[x*4+k]*(1-v)+v*(avg[k]-[17,21,19][k]+grain*4)
+    }
+    g.putImageData(pixels,0,0)
   }
   return skyLayers[key]={layer,mask,margin,state:''}
 }
@@ -149,6 +161,25 @@ export function paintClouds(c,key,scene,x=0,y=0,width=800){
   const entry=layerFor(key),{layer,mask,margin}=entry
   // Zoom overscan belongs to the background, including cloud-free captures.
   if(margin)c.drawImage(margin,x,y-over*scale,margin.width*scale,margin.height*scale)
+  if(key==='shore'){
+    // The protected solar opening in the shoreline wash retains daytime
+    // paint. At dusk cover just that opening with adjacent clear sky.
+    const shade=Math.min(1,(scene.sky?.shade??0)*1.55)
+    if(shade){
+      if(!entry.dusk){
+        const patch=skySurface(202,185),g=patch.getContext('2d')
+        g.drawImage(skyArt.shore,1090,0,202,185,0,0,202,185)
+        g.globalCompositeOperation='destination-in'
+        const fade=g.createRadialGradient(101,111,51,101,111,81)
+        fade.addColorStop(0,'#fff');fade.addColorStop(1,'#fff0')
+        g.fillStyle=fade;g.fillRect(0,0,202,185)
+        entry.dusk=patch
+      }
+      c.save();c.globalAlpha*=shade
+      c.drawImage(entry.dusk,x+1288*scale,y,202*scale,185*scale)
+      c.restore()
+    }
+  }
   if(!skyAtlas)return
   const t=scene.seconds,storm=stormAmount(scene),amber=scene.sky?.amber??0
   // Cloud drift is a few pixels a second; thirty redraws a second is seamless.

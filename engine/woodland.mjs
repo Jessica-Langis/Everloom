@@ -15,7 +15,7 @@ export function coastalSeason(day){
 export const leafTones={spring:[74,.64,1.04,.8],fold:[62,.6,1,.8],autumn:[33,.7,.98,.45],winter:[37,.32,.97,.5]}
 export const seasonPaintings=['panorama','westernPaint','easternPaint','whole','fold','coast','yard',
   'hsHomestead','hsLeft','hollow','kingdom','tournament','tournamentOriginal',
-  'shorelineApproach','shoreOriginal','pondApproach','pondOriginal',
+  'pondApproach','pondOriginal',
   'meadowRepair','waderBank',
   'breeze','coastPlanting','botany','groveBotany']
 // The season as a short key that changes only in quarter steps of a turn, so
@@ -101,6 +101,16 @@ export function winterness(key){
 }
 // A patch of bare twigs from the Coast's winter painting, in thousandths of it.
 const twigPatch=[658,22,84,127]
+export function twigInk(rgba,w,h){
+  const ink=new Float32Array(w*h)
+  const l=i=>(rgba[i*4]+2*rgba[i*4+1]+rgba[i*4+2])/4
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+    const i=y*w+x
+    const local=(l(i-2)+l(i+2)+l(i-w*2)+l(i+w*2))/4
+    ink[i]=Math.max(0,Math.min(1,(local-l(i)-6)/42))
+  }
+  return ink
+}
 function bareCrowns(pixels,leaves,twigs,ellipses,amount){
   const {width,height,data}=pixels
   const [tx,ty,tw,th]=twigPatch
@@ -109,7 +119,8 @@ function bareCrowns(pixels,leaves,twigs,ellipses,amount){
   tile.width=w;tile.height=h
   const t=tile.getContext('2d',{willReadFrequently:true})
   t.drawImage(twigs,tx*twigs.naturalWidth/1000,ty*twigs.naturalHeight/1000,w,h,0,0,w,h)
-  const bare=t.getImageData(0,0,w,h).data
+  // Only the dark strokes survive. Never sample the Coast's sky colour.
+  const relief=twigInk(t.getImageData(0,0,w,h).data,w,h)
   for(const [cx,cy,rx,ry] of ellipses){
     const x0=cx*width/1000,y0=cy*height/1000,a=rx*width/1000,b=ry*height/1000
     for(let y=Math.max(0,y0-b|0);y<Math.min(height,y0+b);y++)for(let x=Math.max(0,x0-a|0);x<Math.min(width,x0+a);x++){
@@ -121,11 +132,27 @@ function bareCrowns(pixels,leaves,twigs,ellipses,amount){
       const hue=60*(high===r?((g-blue)/span+6)%6:high===g?(blue-r)/span+2:(r-g)/span+4)
       const weight=edge*amount*toneRamp(hue,32,44)*(1-toneRamp(hue,150,170))*toneRamp(span/high,.2,.36)
       if(!weight)continue
-      // Mirrored tiling hides the repeat; the old light and shade stay.
-      const u=x%(w*2),v=y%(h*2)
-      const q=(((v<h?v:2*h-1-v)*w)+(u<w?u:2*w-1-u))*4
-      const shade=.6+.4*(.3*r+.59*g+.11*blue)/140
-      for(let c=0;c<3;c++)data[p+c]+=(Math.min(255,bare[q+c]*shade)-data[p+c])*weight
+      // Keep local pigment and value variation between fine branch strokes.
+      // Drooping willows already have long branches in the source painting.
+      const u=(x+cx)%(w*2),v=(y+cy)%(h*2)
+      const q=(v<h?v:2*h-1-v)*w+(u<w?u:2*w-1-u)
+      const ink=ellipses===crowns.kingdom && cy>400?0:relief[q]
+      // Open small gaps to the existing pale sky between the Homestead
+      // leaves. Never cut the warm branch pigments or the opaque roof.
+      if(ellipses===crowns.yard && y<height*.17 && ink<.08){
+        for(const offset of [-11,16,-23,32]){
+          if(x+offset<0 || x+offset>=width)continue
+          const n=p+4*offset
+          if(leaves[n+2]<136 || leaves[n+2]<leaves[n+1] || leaves[n+3]<245)continue
+          for(let c=0;c<3;c++)data[p+c]+=(leaves[n+c]-data[p+c])*weight*.8
+          break
+        }
+      }
+      const value=(data[p]+2*data[p+1]+data[p+2])*.25
+      for(let c=0;c<3;c++){
+        const target=value*[1.08,1,.91][c]*(1-.64*ink)
+        data[p+c]+=(target-data[p+c])*weight*.88
+      }
     }
   }
 }

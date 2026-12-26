@@ -70,10 +70,11 @@ function paintBanks(g,atlas,seats,count,context,t){
     const lean=Math.sin(t*(.47+jitter*.35)+index)*.3
     const h=23+row*1.4+jitter*1.4
     const type=jitter<.24?'bench':jitter<.61?'sit':'rest'
-    const frame=type==='bench'?Math.floor(seat.order*3):Math.min(5,3+Math.floor(seat.order*3))
+    const seedForPose=Math.floor(jitter*65535)
+    const frame=type==='bench'?Math.floor(skyHash(seedForPose,index)*3):Math.min(5,3+Math.floor(skyHash(seedForPose,index)*3))
     const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
     g.save()
-    g.globalAlpha=.94*opacity
+    g.globalAlpha=.83*opacity
     g.translate(x+lean,y-2.7*lift)
     g.scale((index%4<2?1:-1)*h/64,h/64)
     g.rotate(lean*.09+lift*.08)
@@ -106,5 +107,8 @@ export function paintBanksAt(c,atlas,s,context){
     group.tick=tick
     group.count=count
   }
+  c.save()
+  c.filter="blur(.48px) saturate(.82)"
   c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
+  c.restore()
 }

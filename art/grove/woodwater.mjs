@@ -142,7 +142,8 @@ export function woodlandWater(base,paintWater,atlas){
       const h=w*sh/sw*squash
       const p=t*(i?.054:.071)+i*2.2
       c.save()
-      c.globalAlpha=.9
+      c.globalAlpha=.57
+      c.filter="saturate(.58) blur(.55px)"
       c.translate(x+w/2+29*Math.sin(p)+7*Math.sin(.127*t+i),
         y+h/2+6*Math.cos(p)+1.1*Math.sin(.59*t+i))
       c.rotate(.22*Math.sin(.103*t+i)+.045*Math.sin(.76*t))

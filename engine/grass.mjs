@@ -105,7 +105,7 @@ export function paintGrass(view,bands){
     }
     c.save()
     c.scale(width/600,height/337.5)
-    c.globalAlpha*=[.73,.76,.65,.61][view]
+    c.globalAlpha*=[.51,.48,.55,.55][view]
     paths.forEach((p,i)=>{
       if(i===4 && env)c.globalAlpha*=.69+.31*env.seedheads
       c.fillStyle=colors[i]
