@@ -53,6 +53,7 @@ export const artwork={
   "dragonfly": "../art/animals/dragonfly.png",
   "owl": "../art/animals/owl.png",
   "hollow": "../art/acrylic/details/hollow.webp",
+  "springOriginal": "../art/depths/ancientSpring.webp",
   "ancientSpring": "../art/acrylic/details/ancientSpring.webp",
   "dace": "../art/depths/dace.webp",
   "springLilies": "../art/depths/springLilies.webp",

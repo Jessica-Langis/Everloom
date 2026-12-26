@@ -54,9 +54,58 @@ export async function loadPaintings() {
     return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
   }))
   const art=Object.fromEntries(entries)
+  art.ancientSpring=springPainting(art)
   art.tournament=tournamentPainting(art)
   homesteadMaterials(art)
   return art
+}
+
+// Both paintings share the 1674 x 939 survey. The cleaned original
+// excludes baked wildlife, so the existing fish lanes and frog visits
+// remain the only moving subjects. Coordinates below use 860 x 482.
+function springPainting(art){
+  const base=art.springOriginal
+  const plate=document.createElement('canvas')
+  plate.width=base.width
+  plate.height=base.height
+  const c=plate.getContext('2d')
+  c.drawImage(base,0,0)
+  const layer=document.createElement('canvas')
+  layer.width=plate.width
+  layer.height=plate.height
+  const g=layer.getContext('2d')
+  g.drawImage(art.ancientSpring,0,0)
+  g.save()
+  g.scale(plate.width/860,plate.height/482)
+  g.globalCompositeOperation='destination-out'
+  g.filter='blur(10px)'
+  // Glade light, understory, open pool and sunbeams. Leave all the
+  // falls and their splash line, overhanging roots and rock shelves.
+  for(const outline of [
+    'M332 84L365 32 474 32 507 69 474 92 437 107 374 95Z',
+    'M511 34L596 33 586 70 562 91 540 75Z',
+    'M37 79L81 58 110 101 177 113 191 140 121 148 88 169 32 164Z',
+    'M328 170L416 162 550 163 622 173 682 180 694 201 263 201 247 180Z',
+    'M602 303Q628 258 671 267Q709 280 682 319Q649 345 610 321Z',
+    'M357 398L410 380 460 377 476 398 562 391 604 379 646 382 592 409 572 424 465 426 428 397Z'
+  ])g.fill(new Path2D(outline))
+  g.restore()
+  c.drawImage(layer,0,0)
+  // The old fish removal left rectangular fills in the original beams.
+  // Keep the continuous acrylic column and quiet only its open water.
+  const column=document.createElement('canvas')
+  column.width=plate.width
+  column.height=plate.height
+  const mask=column.getContext('2d',{willReadFrequently:true})
+  mask.save()
+  mask.scale(plate.width/860,plate.height/482)
+  mask.fillStyle='#fff'
+  for(const outline of [
+    'M213 295L276 259 312 237 376 221 504 220 467 263 418 315 370 340 331 328 284 333 243 321Z',
+    'M362 315L447 283 486 264 464 310 478 335 429 348 371 338Z',
+  ])mask.fill(new Path2D(outline))
+  mask.restore()
+  return finishBrushwork(plate,column,mask,true)
 }
 
 // The original sunlit mock and the acrylic pass share a 1672 x 941 grid.

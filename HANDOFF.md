@@ -1,3 +1,7 @@
+## Ancient Spring | local visual review
+
+Original art/depths/ancientSpring.webp matches the archived pre-acrylic RGB. Used it selectively in the light, understory, pool, tunnel and bed. Kept acrylic rocks, bark, roots, waterfall and continuous open-water beams to avoid old rectangular fish-removal marks. No changes to water motion. Edge 1920x1080 at 608400 ms seed 17, protected samples and five other cameras matched 9a98ea3. 26 targeted tests passed. All 124 prior payloads identical. No full seasonal or endurance sweep. No deployment.
+
 ## Tournament Grounds | local visual review
 
 The original Sunlit Medieval Tournament Valley.png matches the Art Library backup. Reviewed Moonlit Medieval Tournament Grounds as a lighting reference. tournamentPainting retains registered acrylic clouds, bark, rocks, roofs, masonry and water. 23 targeted tests passed. Edge 1920x1080 at 608400 ms seed 17. Western, Grove, Kingdom and Homestead frames matched ffc6603. All 123 prior embedded assets identical. No endurance, TV or full seasonal sweep. No deployment.
