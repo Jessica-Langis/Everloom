@@ -209,6 +209,63 @@ function pondPainting(art){
   return plate
 }
 
+// One impasto pass for the whole shoreline cloud bank, so no part of the sky
+// reads heavier than another. Strokes take their colour and direction from the
+// painted clouds and catch light from the sun. Coordinates are the 1672 x 941 survey.
+function cloudBrushwork(source,c){
+  const w=source.width,h=Math.round(source.height*.27)
+  const read=document.createElement('canvas')
+  read.width=w
+  read.height=h
+  const r=read.getContext('2d',{willReadFrequently:true})
+  r.drawImage(source,0,0)
+  const p=r.getImageData(0,0,w,h).data
+  const at=(x,y)=>4*(Math.max(0,Math.min(h-1,y|0))*w+Math.max(0,Math.min(w-1,x|0)))
+  const luma=(x,y)=>{const i=at(x,y);return .3*p[i]+.59*p[i+1]+.11*p[i+2]}
+  const ramp=(a,b,v)=>Math.max(0,Math.min(1,(v-a)/(b-a)))
+  const hash=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)}
+  const sunX=1388,sunY=115,step=6
+  c.save()
+  c.lineCap='round'
+  let n=0
+  for(let gy=0;gy<h;gy+=step)for(let gx=380;gx<w;gx+=step){
+    n++
+    const x=gx+(hash(n)-.5)*step,y=gy+(hash(n+.3)-.5)*step
+    const i=at(x,y),red=p[i],green=p[i+1],blue=p[i+2]
+    // Fade out toward the horizon rocks, the headland and the sun disc.
+    // Dark pixels are trees or stone; clear blue sky stays smooth.
+    let k=ramp(380,520,x)*ramp(h,h-75,y)*ramp(34,85,Math.hypot(x-sunX,y-sunY))
+    let dark=luma(x,y)
+    // A stroke is wider than its centre; stay clear of pine tips and stone.
+    for(let q=0;q<8;q++)dark=Math.min(dark,luma(x+13*Math.cos(q*.785),y+13*Math.sin(q*.785)))
+    k*=ramp(88,128,dark)*(1-.75*ramp(40,80,blue-red))
+    if(k<.03)continue
+    // Lay each stroke along the cloud form, sweeping gently where it is flat.
+    const gxl=luma(x+7,y)-luma(x-7,y),gyl=luma(x,y+7)-luma(x,y-7)
+    const flat=1-ramp(3,16,Math.hypot(gxl,gyl))
+    let angle=Math.atan2(gxl,-gyl)
+    if(Math.cos(angle)<0)angle+=Math.PI
+    if(angle>Math.PI)angle-=2*Math.PI
+    angle=angle*(1-flat)+(-.28+.5*Math.sin(x*.021+y*.033))*flat+(hash(n+.6)-.5)*.35
+    const len=8+9*hash(n+.9),dx=Math.cos(angle)*len/2,dy=Math.sin(angle)*len/2
+    const bend=(hash(n+1.2)-.5)*6,bx=-Math.sin(angle)*bend,by=Math.cos(angle)*bend
+    const far=Math.hypot(sunX-x,sunY-y)||1,lx=(sunX-x)/far*1.7,ly=(sunY-y)/far*1.7
+    const stroke=(ox,oy,width,alpha,shift)=>{
+      c.globalAlpha=alpha*k
+      c.lineWidth=width
+      c.strokeStyle='rgb('+Math.max(0,Math.min(255,red+shift))+','+Math.max(0,Math.min(255,green+shift))+','+Math.max(0,Math.min(255,blue+shift*.85))+')'
+      c.beginPath()
+      c.moveTo(x-dx+ox,y-dy+oy)
+      c.quadraticCurveTo(x+bx+ox,y+by+oy,x+dx+ox,y+dy+oy)
+      c.stroke()
+    }
+    stroke(-lx,-ly,6.5,.4,-24)
+    stroke(0,0,5.5,.75,(hash(n+1.5)-.5)*12)
+    stroke(lx,ly,1.8,.5,28)
+  }
+  c.restore()
+}
+
 // Match the original 1672 x 941 shoreline survey. Keep the arch opening,
 // gulls, sun and starfish clear of the added relief.
 function shorelinePainting(art){
@@ -230,6 +287,7 @@ function shorelinePainting(art){
   ])c.fill(new Path2D(path))
   c.restore()
   finishBrushwork(source,plate,c,true)
+  cloudBrushwork(source,c)
   c.save()
   c.scale(plate.width/900,plate.height/507)
   // Mix back the directional acrylic accents inside the cliffs and stones.
@@ -242,23 +300,6 @@ function shorelinePainting(art){
   relief(c,art.shoreCliff,'M16 19L129 3 157 82 54 106Z',-18,9,183,117,-.09,.48)
   for(const [x,y,w,h] of [[-48,301,266,142],[557,406,213,86],[137,207,158,76],[717,95,83,59]])
     relief(c,art.pondRock,'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',x,y,w,h,0,.4)
-  // Pick up cloud pigment in the existing light, away from the sun.
-  for(const [tile,x,y,w,h,angle] of [
-    [art.shoreCloud,437,3,175,97,-.04],
-    [art.shoreBand,543,22,195,60,-.11],
-    [art.shoreBand,772,49,162,45,-.12]
-  ]){
-    c.save()
-    c.translate(x,y)
-    c.rotate(angle)
-    // Centre the pale sheet's luminance before applying its ridges.
-    // This preserves the horizon light and avoids a second cloud bank.
-    c.filter='grayscale(1) brightness(0.68) contrast(2.7)'
-    c.globalCompositeOperation='soft-light'
-    c.globalAlpha=.58
-    c.drawImage(tile,0,0,w,h)
-    c.restore()
-  }
   // Restore the curling foam's silhouette and follow its break with
   // the palette-knife crests. The live water marks still ride above it.
   relief(c,art.shoreCrest,'M427 220L484 202 586 220 706 213 791 210 747 242 650 261 540 255 500 244Z',452,199,316,72,.016,.68)

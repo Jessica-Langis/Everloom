@@ -1,3 +1,10 @@
+## Shoreline cloud consistency | claude/shoreline-clouds | visual review
+
+Removed the three cloud-sheet stamps (shoreCloud, shoreBand), which covered only
+part of the sky. cloudBrushwork in renderer.mjs paints one impasto pass over the
+whole bank. Compared camera positions .065 to .86; four other views pixel-identical.
+No deployment.
+
 ## Shoreline Approach | local visual review
 
 The 10G.7 shoreline mock matches art/journeys/shorelineApproach.webp in RGB. Restored the original foam, sand and reflections with selective acrylic rock, cliff, cloud and surf relief. No wave motion edits. Edge 1920x1080 matched camera positions .065, .22, .37, .56 and .86, seed 17 at 608400 ms. The fully submerged frame, Grove, Spring and Sanctuary matched d78c079. 27 targeted tests passed, 129 previous assets unchanged. No TV or endurance sweep. No deployment.

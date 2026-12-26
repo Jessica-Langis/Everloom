@@ -89,8 +89,6 @@ export const artwork={
   "pondApproach": "../art/acrylic/details/pondApproach.webp",
   "shoreOriginal": "../art/journeys/shorelineApproach.webp",
   "shoreCliff": "../reference/10G.4B/library/masonry/acr.mas.rock-face-moss.webp",
-  "shoreCloud": "../reference/10G.4B/library/atmosphere/acr.atm.cloud-cumulus-large-oil-01.webp",
-  "shoreBand": "../reference/10G.4B/library/atmosphere/acr.atm.cloud-band-horizontal-oil-12.webp",
   "shoreCrest": "../reference/10G.4B/library/water/acr.wat.surf-crest-a.webp",
   "shoreFoam": "../reference/10G.4B/library/water/acr.wat.surf-crest-c.webp",
   "shorelineApproach": "../art/acrylic/details/shorelineApproach.webp",
