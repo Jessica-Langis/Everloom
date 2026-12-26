@@ -449,3 +449,7 @@ Owner decision, closing 10F.5C item (b): lower the steeple. The painted tower ke
 ## Shared season colour (owner request, 2026-12-26)
 
 "Give all land scenes the same season and leaf color." Every land painting, the two shorelines included, now takes its leaf and grass pigment from one season tone (`engine/woodland.mjs`, `leafTones`) driven by the authoritative plant phase. This supersedes "The Tapestry stays unchanged" for leaf colour. It recolours approved paintings at load; no artwork file changed. R6 (new seasonal artwork) stays deferred. The underwater views are unchanged.
+
+## Immersion pass (owner request, 2026-12-26)
+
+"Fix all remaining items using our art library... as if you were standing in the field and could feel the wind." Library art may be packed into the app. One gusting wind now moves foreground grass and loose leaves in every land view and both shorelines. Painted-over additions that read as stickers were removed: the round shrubs on the Coast banks and the Grove seedling. No approved painting file changed.

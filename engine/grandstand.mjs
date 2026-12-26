@@ -25,7 +25,7 @@ export function attendance(s,context){
   const {policy,stress,phase,hour,event}=context
   if(!policy.occupied || !policy.density || (policy.occupations&&!policy.occupations.includes('spectator')))return 0
   const daylight=clamp((hour-6.5)/1.5)*clamp((19-hour)/1.5)
-  const base=daylight*(3+2*skyHash(s.seed,event.day))*clamp(1-stress*2)
+  const base=daylight*(5+1.5*skyHash(s.seed,event.day))*clamp(1-stress*2)
   const show=event.audience
   const crowd=context.life?context.life.attendance:policy.density
   if(!show || !policy.festivals)return base*crowd

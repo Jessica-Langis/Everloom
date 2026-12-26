@@ -61,7 +61,7 @@ function scheduleHide(){
   if(document.querySelector('dialog[open]'))return
   hideTimer=setTimeout(()=>{
     if(!nav.matches(":focus-visible, :has(:focus-visible)"))hideControls()
-  },document.fullscreenElement?3200:4600)
+  },document.fullscreenElement?6000:8000)
 }
 
 function manual(i){
@@ -191,7 +191,13 @@ function enableControls(){
     setTimeout(run,0)
   }
   byId('dev').hidden=!developer
-  canvas.onclick=()=>nav.hidden?reveal():hideControls()
+  // The black bars around the picture answer a tap as the picture does.
+  document.addEventListener('click',event=>{
+    if(event.target===canvas||event.target===document.body||event.target===document.documentElement){
+      if(nav.hidden)reveal()
+      else hideControls()
+    }
+  })
   nav.addEventListener("pointermove",scheduleHide)
   nav.addEventListener("focusout",()=>{if(!nav.hidden)reveal()})
   document.addEventListener("fullscreenchange",()=>{
@@ -201,12 +207,16 @@ function enableControls(){
   })
   byId('previous').onclick=()=>manual((observer.target+views.length-1)%views.length)
   byId('next').onclick=()=>manual((observer.target+1)%views.length)
-  byId('auto').onclick=()=>{observer.resume(); refresh();hideControls()}
+  byId('auto').onclick=()=>{observer.resume();reveal()}
   byId('full').onclick=async()=>{
     try {
       if(document.fullscreenElement) await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
-    } catch {byId('full').textContent='Fullscreen unavailable'}
+    } catch {
+      const label=byId('full').lastChild
+      label.textContent='Fullscreen unavailable'
+      setTimeout(()=>{label.textContent='Full screen'},3000)
+    }
   }
   byId('export').onclick=()=>{
     const link=document.createElement('a')
@@ -218,8 +228,9 @@ function enableControls(){
   document.addEventListener('keydown',event=>{
     if(document.querySelector('dialog[open]'))return
     if(event.target.tagName==='SELECT' || event.altKey||event.ctrlKey||event.metaKey) return
-    if(event.key==='ArrowLeft') manual(observer.target-1)
-    if(event.key==='ArrowRight') manual(observer.target+1)
+    // The arrows wrap exactly as Previous and Next do.
+    if(event.key==='ArrowLeft') manual((observer.target+views.length-1)%views.length)
+    if(event.key==='ArrowRight') manual((observer.target+1)%views.length)
     // Down and Up step one level: landscape, its shoreline, the water below.
     if(event.key==='ArrowDown'){
       const here=views[observer.target].id

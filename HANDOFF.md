@@ -1284,3 +1284,23 @@ Branch `claude/shared-seasons`, from main at 34a9762. Local commit only.
 - Cost on the development PC: startup about 1.7 s longer. Not measured on a TV, and the in-session repaint was not watched live.
 - Limits: only the Coast has bare winter trees; elsewhere winter is pale leaves. Flowers stay in bloom all year. New seasonal artwork (10F.6) is still needed for both.
 - Tests: `season.test.mjs` with shoreline, sky, immersion, water, core, whole, homestead-art and panorama-life: 80 pass. Full suite not run.
+
+## Immersion pass
+
+Branch `claude/immersive-scenes`, from main at 814f4a9. Local only.
+
+Done:
+- `engine/breeze.mjs`, `art/wind/` (packed from the library's nature and oak sheets, with `prepare.py` and source hashes).
+- Coast workers take the local ground light; pad-like shrubs and the Grove seedling removed; Grove twig darkened.
+- Winter fades violet and pink blossom and drops flowering clumps.
+- Clouds scattered less evenly. Quiet-day stands slightly fuller (still under the 15% rule).
+- Menu: stays 6 to 8 s, arrows wrap, black bars answer taps, Observe keeps the menu, fullscreen error clears, larger touch targets.
+
+Open:
+- Library people, sheep, heron and horse sheets were not swapped in. Only the Coast workers were relit.
+- Stands stay sparse on ordinary days by the approved rule. Coast deer are still faint.
+- No bare winter trees outside the Coast. Painting styles still differ between views. Weather still barely shows in the Grove and springs.
+- The thin lines beside the sailboat and the Sanctuary arc were not looked for again.
+- "Shadow structures": no further block or seam was identified in the day renders checked.
+- Menu icons are unchanged.
+- Not checked: live motion, TV performance, full test suite.

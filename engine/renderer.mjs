@@ -29,6 +29,8 @@ import {clothInterior,tapestryMotion} from './tapestry.mjs'
 import {fieldHare} from './hare-painter.mjs'
 import {coastMotion} from './coast-motion.mjs'
 import {plantingPainter} from './planting.mjs'
+import {breezePainter} from './breeze.mjs'
+import {shoreSeason} from './shoreline.mjs'
 import {woodlandPainter,seasonStep,leafTone,leafTones,seasonPaintings,tonePainting} from './woodland.mjs'
 import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
@@ -658,6 +660,7 @@ export function renderer(canvas,art) {
   const border=framePainter(ctx,art)
   const underwater=new Map()
   const shoreline=shorePainter(ctx,art,views)
+  const breeze=breezePainter(art.breeze)
   function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
     if(views[depth]?.shoreline)shoreline(depth,scene)
     else if(views[depth]?.water){
@@ -670,6 +673,7 @@ export function renderer(canvas,art) {
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       localMotes(ctx,scene,views[depth]?.id)
       ctx.restore()
+      breeze(ctx,scene,views[depth]?.id,shoreSeason(scene.plants?.[0]?.phase),canvas.width,canvas.height)
     }
     const lens=scene.lens
     if(lens?.view===depth && lens.zoom>.00001){

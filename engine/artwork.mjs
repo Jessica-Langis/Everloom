@@ -10,6 +10,7 @@ export const artwork={
   "details": "../art/details/details.webp",
   "dolphin": "../art/depths/dolphin.webp",
   "coastPlanting": "../art/sharp/coastPlanting.webp",
+  "breeze": "../art/wind/breeze.webp",
   "fishers": "../art/worksites/fishers.webp",
   "creel": "../art/worksites/creel.webp",
   "mill": "../art/worksites/mill.webp",
