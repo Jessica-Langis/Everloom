@@ -31,13 +31,14 @@ import {coastMotion} from './coast-motion.mjs'
 import {plantingPainter} from './planting.mjs'
 import {breezePainter} from './breeze.mjs'
 import {shoreSeason} from './shoreline.mjs'
-import {woodlandPainter,seasonStep,leafTone,leafTones,seasonPaintings,tonePainting} from './woodland.mjs'
+import {woodlandPainter,seasonStep,leafTone,leafTones,seasonPaintings,tonePainting,crowns,winterness} from './woodland.mjs'
 import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
 import {createPainter} from '../study/paint.js'
 import {cloudShadow,coastalWeather} from '../study/weather.js'
 import {windDrive} from './weather.mjs'
+import {shelterWeather} from './shelter.mjs'
 
 import {grovePainter} from '../art/grove/layers.mjs'
 import {groveMotion} from '../art/grove/motion.mjs'
@@ -50,6 +51,13 @@ export async function loadPaintings(season=seasonStep(.29)) {
   const tone=leafTone(season)
   const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   for(const name of groveFiles)files[name]??=name
+  const cold=winterness(season)
+  let twigs
+  if(cold){
+    twigs=new Image()
+    twigs.src=typeof embedded==='undefined'?new URL(artwork.winter??'./winter.webp',import.meta.url):embedded.winter
+    await twigs.decode()
+  }
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     const image=new Image()
     const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
@@ -61,16 +69,18 @@ export async function loadPaintings(season=seasonStep(.29)) {
     const own=['spring','autumn','winter'].includes(id)?leafTones[id]:seasonPaintings.includes(id)?tone:null
     // Toning is heavy; give the picture on screen a turn between paintings.
     if(own)await new Promise(resolve=>setTimeout(resolve))
-    const paint=own?tonePainting(image,own):image
+    const bare=cold&&crowns[id]&&{twigs,crowns:crowns[id],amount:cold}
+    const paint=own?tonePainting(image,own,bare):image
     return [id,id==='hollow'?groveBrushwork(paint):id==='kingdom'?kingdomBrushwork(paint):id==='yard'?yardBrushwork(paint):paint]
   }))
   const art=Object.fromEntries(entries)
-  cleanPaintings(art)
+  if(typeof embedded==='undefined')cleanPaintings(art)
   art.ancientSpring=springPainting(art)
   art.sunkenSanctuary=sanctuaryPainting(art)
   art.pondApproach=pondPainting(art)
   art.shorelineApproach=shorelinePainting(art)
   art.tournament=tournamentPainting(art)
+  treeMaterials(art,cold)
   homesteadMaterials(art)
   return art
 }
@@ -221,9 +231,6 @@ function pondPainting(art){
   return plate
 }
 
-// One impasto pass for the whole shoreline cloud bank, so no part of the sky
-// reads heavier than another. Strokes take their colour and direction from the
-// painted clouds and catch light from the sun. Coordinates are the 1672 x 941 survey.
 // Match the original 1672 x 941 shoreline survey. Keep the arch opening,
 // gulls, sun and starfish clear of the added relief.
 function shorelinePainting(art){
@@ -270,7 +277,7 @@ function shorelinePainting(art){
 
 // The original sunlit mock and the acrylic pass share a 1672 x 941 grid.
 // Use the original brushwork in the open field and valley. Preserve the
-// relief of masonry, clouds, tree, boulders and roofs on the same grid.
+// relief of masonry, tree, boulders and roofs on the same grid.
 function tournamentPainting(art){
   const source=art.tournamentOriginal
   const plate=document.createElement('canvas')
@@ -417,6 +424,67 @@ function homesteadMaterials(art){
   c.restore()
 }
 
+// Painterly Oak Foliage Sprite Sheet-1 (Art Library/New). Borrow only the
+// relief of the paint, never the sheet's colour or rectangular silhouette.
+// Work once, before any wind or reflection samples are cut.
+function treeMaterials(art,cold){
+  const survey=[[630,90,120,110],[790,110,110,125],[915,90,100,125],
+    [475,430,120,115],[800,430,85,100],[260,465,85,100]]
+  const canopySites={...crowns,panorama:crowns.whole.map(([x,y,u,v])=>[x,y*1.4,u,v*1.4]),
+    coast:survey,fold:survey,spring:survey,autumn:survey,winter:survey,
+    ancientSpring:[[100,45,130,100],[430,50,255,100],[845,55,175,100]],
+    shorelineApproach:[[240,50,130,105],[70,40,90,90]]}
+  const tile=document.createElement('canvas')
+  tile.width=1536;tile.height=1024
+  const g=tile.getContext('2d',{willReadFrequently:true})
+  g.drawImage(art.oakFoliage,0,0)
+  const pigment=g.getImageData(0,0,1536,1024).data
+  for(const [name,sites] of Object.entries(canopySites)){
+    const image=art[name],{width:w,height:h}=image
+    const c=image.getContext('2d')
+    const frame=c.getImageData(0,0,w,h),p=frame.data
+    const bare=name==='winter'?1:['spring','fold','autumn'].includes(name)?0:cold
+    sites.forEach(([cx,cy,rx,ry],i)=>{
+      const x=cx*w/1000,y=cy*h/1000,a=rx*w/1000,b=ry*h/1000
+      const cell=i*7%16
+      for(let j=Math.max(0,Math.floor(y-b));j<Math.min(h,y+b);j++){
+        const v=(j-y)/b
+        for(let k=Math.max(0,Math.floor(x-a));k<Math.min(w,x+a);k++){
+          const u=(k-x)/a,rim=Math.min(1,2.4*(1-u*u-v*v))
+          if(rim<=0)continue
+          const q=4*(j*w+k),r=p[q],green=p[q+1],blue=p[q+2]
+          const leaf=Math.min(1,(green-blue-9)/35,(green-r+37)/35,(green-35)/55)
+          if(leaf<=0||p[q+3]<220)continue
+          const sx=384*(cell%4)+Math.floor(192*(1+u))
+          const sy=256*Math.floor(cell/4)+Math.floor(128*(1+v))
+          const t=4*(sy*1536+sx)
+          const value=(pigment[t]+2*pigment[t+1]+pigment[t+2])*.25
+          const light=(value-105)*.34*leaf*rim*(1-bare)*pigment[t+3]/255
+          for(let channel=0;channel<3;channel++)p[q+channel]+=light
+        }
+      }
+    })
+    c.putImageData(frame,0,0)
+  }
+  // Follow the grain inside each exposed trunk. The cottage and pond
+  // already receive this same material in their own registered passes.
+  for(const [name,path,x,y,w,h,angle] of [
+    ['hollow','M15 364L145 167 256 52 336 14 257 112 171 213 95 395Z',211,-50,158,495,.56],
+    ['hollow','M241 337L290 247 308 406 419 574 336 546 255 459Z',203,230,169,384,-.19],
+    ['kingdom','M0 165L86 73 135 54 59 160 38 320 0 351Z',16,31,129,337,.12],
+    ['tournament','M0 126L112 38 57 145 29 305 0 360Z',20,24,110,358,.16],
+    ['ancientSpring','M64 0H142L119 108 161 213 90 192 56 100Z',43,0,125,228,-.08],
+    ['ancientSpring','M846 0H944L923 113 868 191 789 224 849 127Z',831,-20,165,274,.13]
+  ]){
+    const image=art[name],c=image.getContext('2d')
+    c.save()
+    c.scale(image.width/1000,image.height/1000)
+    relief(c,art.hsBark,path,x,y,w,h,angle,.39)
+    c.restore()
+  }
+}
+
+
 // Homestead in yard coordinates. Keep the roof, wall, oak and its roots,
 // path, sky and pond rim outside the feathered selections.
 
@@ -487,7 +555,7 @@ function finishBrushwork(source,plate,c,feathered,yard=false){
           const a=(radius+1-Math.abs(k))*(lawn?grassWeights:weights)[d]
           red+=a*src[j];green+=a*src[j+1];blue+=a*src[j+2];total+=a
         }
-        const gain=.93*amount
+        const gain=(!horizontalMarks && !lawn && g>b+15 && g>r-32 ? .51 : .93)*amount
         dst[i]=r+gain*(red/total-r)
         dst[i+1]=g+gain*(green/total-g)
         dst[i+2]=b+gain*(blue/total-b)
@@ -714,6 +782,11 @@ export function renderer(canvas,art) {
       details(ctx,scene,'grove')
       ctx.restore()
       precipitation(ctx,2,{...scene,rain:climate?.sites[3].rain??.38*scene.rain,damp:.75*scene.damp})
+      ctx.save()
+      ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
+      shelterWeather(ctx,{seconds:t,wind:scene.wind,damp:scene.damp,
+        rain:Math.max(climate?.sites[3].rain??0,.75*(scene.rain??0))},{floor:340,pools:[[330,280,380,62]]})
+      ctx.restore()
       paintNight(ctx,depth,scene)
       return
     }

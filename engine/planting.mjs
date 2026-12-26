@@ -7,10 +7,7 @@ import {plate} from '../study/layers.js'
 export const coastPlanting=[
   // Cattails and plumes rooted on the lower edges of the estuary islands.
   [1,72,455,40,.15],[2,150,456,30,.15],[0,34,592,46,.15],[2,170,592,32,.1],
-  [1,122,668,52,.15],[3,216,672,42,.1],[0,286,664,42,.15],[2,306,566,34,.1],[0,22,728,60,.15],
-  // Shrubs on the banks below the mill road and beside the cottage.
-  [5,372,608,38,.8],[8,338,570,28,.75],[6,562,670,44,.85],[4,612,694,44,.7,true],
-  [7,742,880,56,.5,true],[9,806,894,46,.6,true],[5,1356,692,56,.8],[6,780,724,40,.85]
+  [1,122,668,52,.15],[3,216,672,42,.1],[0,286,664,42,.15],[2,306,566,34,.1],[0,22,728,60,.15]
 ]
 
 export function plantingPainter(atlas,plants=coastPlanting){
@@ -41,10 +38,7 @@ export function plantingPainter(atlas,plants=coastPlanting){
     c.save()
     c.scale(800/1672,450/941)
     for(let i=0;i<plants.length;i++){
-      const [cell,x,y,h,stiff,flower]=plants[i],{image,w,pale}=tinted[i]
-      // The round shrubs sat on top of the painted banks like pads; only the
-      // reeds, which grow out of the water's edge, are still planted.
-      if(cell>3)continue
+      const [,x,y,h,stiff,flower]=plants[i],{image,w,pale}=tinted[i]
       if(flower&&pale)continue                // under snow the flowers are gone
       // Root-anchored: the offset grows with height, so the base never slides.
       const sway=still?0:h*(.16-.12*stiff)*(.45*gust+(.35+.65*gust)*Math.sin(t*(1.15+stiff)+i*2.1+x*.01)*.55)

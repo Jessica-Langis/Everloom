@@ -1313,3 +1313,23 @@ Branch `claude/immersive-scenes`. Local only.
 - The Kingdom heron's leg slice in `engine/kingdom-life.mjs` was refitted.
 - Not swapped: field workers, mill carrier, smith and stable hands (the library sheets found for them have painted backgrounds or a different drawing style, or were not identified). Crowd, guard and migrant figures already come from the library.
 - Tests: works, worksites, shoreline, panorama-life, population, historical-art related: 57 pass. Live motion and TV not checked.
+
+## Deer, stands, menu, seasons, weather and shoreline brushwork
+
+Branch `claude/immersive-scenes`. Owner request, 2026-12-26.
+
+- Menu: no icons, small text strip at the lower left (`engine/index.html`, `engine/main.mjs`).
+- Tournament stands: ordinary days are now well attended (rule changed by the owner; `grandstand.mjs`, `population.test.mjs`).
+- Coast hill deer: larger, darker and drawn from finer frames (`art/doe/herd.mjs`).
+- Winter: leaves inside listed broadleaf crowns become frosted twigs taken from the Coast winter painting (`woodland.mjs`, `crowns`). The old leaf outlines remain. Spent blossom dries to straw.
+- Weather in the Grove and springs: dimmer light, drops, rings and mist (`shelter.mjs`).
+- Shorelines: the ocean and spring shoreline paintings are repainted in strokes with the paint relief of the approved Kingdom painting (`art/style/`). Originals are kept. Not yet visually approved.
+- Removed the round shrub entries left in `planting.mjs`, which had made one planting test fail.
+- Not checked: live motion, TV performance, the full test suite.
+
+## Impasto skies and oak foliage — codex/impasto-skies-and-oaks
+Local changes on top of unfinished scene edits. Build clears registered skies and secondary plates with the existing washes before bundling. Runtime uses the impasto atlas. Art Library/New/Painterly Oak Foliage Sprite Sheet-1.png supplies crown texture, with the existing oak bark tile on exposed trunks. Grove wind samples the painted crowns. Original paintings unchanged.
+Checked all 12 views in Chromium and inspected exposed skies with the atlas disabled. Visual approval and long-run performance remain open. The existing whole.test.mjs path assertion expects the former acrylic pond path. No deployment.
+
+### Combined release review
+Compared the claude/world-polish worktree with the original local files. Kept the shared scene, weather, menu and crowd edits, and adopted the updated shoreline path test with dimension checks intact. All 19 focused tests passed, including the former pond path failure. The staged HTML hash matches the offline worker. Publication requested by the owner.

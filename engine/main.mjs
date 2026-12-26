@@ -24,9 +24,9 @@ let capturePending=false
 const lensFor=observationLens()
 function capturePainting(surface){
   capturePending=false
-  byId('capture').lastChild.textContent='Capture'
+  byId('capture').textContent='Capture'
   surface.toBlob(blob=>{
-    if(!blob){reveal();byId('capture').lastChild.textContent='Retry capture';return}
+    if(!blob){reveal();byId('capture').textContent='Retry capture';return}
     const link=document.createElement('a')
     link.download='Everloom-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png'
     link.href=URL.createObjectURL(blob)
@@ -70,15 +70,6 @@ function manual(i){
 }
 
 function enableControls(){
-  const paths={
-    auto:'M2 12Q12 -2 22 12Q12 26 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12',
-    capture:'M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
-    full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
-    settings:'M3 7H7M11 7H21M3 17H13M17 17H21M7 5H11V9H7ZM13 15H17V19H13Z'
-  }
-  for(const [id,path] of Object.entries(paths)){
-    byId(id).insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>')
-  }
   byId('settings').onclick=()=>{settings(byId('preferences').hidden);scheduleHide()}
   const dialog=byId('prosperity'),cancel=byId('cancel-prosperity')
   const confirm=byId('confirm-prosperity'),error=byId('restore-error')
@@ -146,7 +137,7 @@ function enableControls(){
   }
   byId('capture').onclick=()=>{
     capturePending=true
-    byId('capture').lastChild.textContent='Capture pending'
+    byId('capture').textContent='Capture pending'
     scheduleHide()
   }
   {
@@ -201,7 +192,7 @@ function enableControls(){
   nav.addEventListener("pointermove",scheduleHide)
   nav.addEventListener("focusout",()=>{if(!nav.hidden)reveal()})
   document.addEventListener("fullscreenchange",()=>{
-    byId("full").lastChild.textContent=document.fullscreenElement?"Exit full screen":"Full screen"
+    byId("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen"
     if(document.fullscreenElement)hideControls()
     else reveal()
   })
@@ -213,7 +204,7 @@ function enableControls(){
       if(document.fullscreenElement) await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
     } catch {
-      const label=byId('full').lastChild
+      const label=byId('full')
       label.textContent='Fullscreen unavailable'
       setTimeout(()=>{label.textContent='Full screen'},3000)
     }

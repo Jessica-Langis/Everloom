@@ -45,9 +45,10 @@ function fadeBlossom(data,p){
   const high=Math.max(r,g,b),span=high-Math.min(r,g,b)
   if(b<=g||!span||span/high<.14)return
   const hue=60*(high===r?((g-b)/span+6)%6:high===g?(b-r)/span+2:(r-g)/span+4)
-  const w=.65*toneRamp(hue,255,275)*(1-toneRamp(hue,340,355))
+  const w=.95*toneRamp(hue,250,270)
   const grey=.3*r+.59*g+.11*b
-  for(let c=0;c<3;c++)data[p+c]+=(grey-data[p+c])*w
+  // Spent heads dry to straw rather than turning ash grey.
+  for(let c=0;c<3;c++)data[p+c]+=(Math.min(255,grey*[1.08,1,.82][c])-data[p+c])*w
 }
 // Recolour RGBA pixels in place so their typical leaf matches the tone.
 export function toneLeaves(data,[hue,sat,gain,spread]){
@@ -76,14 +77,68 @@ export function toneLeaves(data,[hue,sat,gain,spread]){
   }
   return data
 }
-export function tonePainting(image,tone){
+// Broadleaf crowns in each painting, [centre x, centre y, radius x, radius y]
+// in thousandths of the picture. Pines and firs are left out.
+export const crowns={
+  whole:[[355,155,40,60],[455,125,55,90],[535,120,60,90],[575,165,35,55],[325,255,35,45],[265,435,48,65],
+    [390,430,50,70],[620,415,30,55],[170,355,22,35],[940,500,30,60],[860,560,30,40]],
+  westernPaint:[[760,170,65,90],[875,185,75,110],[950,235,45,80],[600,250,60,80],[640,305,50,60],
+    [540,370,40,50],[450,590,80,90],[660,590,80,85]],
+  easternPaint:[[60,600,70,80],[655,558,50,55],[845,722,50,70],[650,800,45,60],[930,800,60,90],
+    [590,742,40,50],[110,650,50,50]],
+  kingdom:[[180,80,200,125],[420,60,85,90],[330,545,45,65],[785,480,58,100],[465,570,35,50],[970,290,40,70]],
+  tournament:[[120,85,130,125],[330,60,110,90],[460,40,80,60],[415,445,30,45],[290,630,25,35]],
+  yard:[[90,85,115,115],[255,50,110,85],[400,60,90,70],[40,220,50,80],[760,90,90,100],[880,95,115,115],
+    [950,250,60,85],[500,150,80,60]],
+  hollow:[[110,90,135,115],[760,115,245,135],[560,270,240,150],[530,345,40,60]],
+  pondApproach:[[200,60,205,95],[405,55,100,80],[350,140,120,100],[650,60,150,80]],
+}
+crowns.hsHomestead=crowns.yard
+// Winter in the current season key, 0 to 1.
+export function winterness(key){
+  const [from,to,u]=key.split(':')
+  return (from==='winter'?1-u:0)+(to==='winter'?+u:0)
+}
+// A patch of bare twigs from the Coast's winter painting, in thousandths of it.
+const twigPatch=[658,22,84,127]
+function bareCrowns(pixels,leaves,twigs,ellipses,amount){
+  const {width,height,data}=pixels
+  const [tx,ty,tw,th]=twigPatch
+  const w=Math.round(tw*twigs.naturalWidth/1000),h=Math.round(th*twigs.naturalHeight/1000)
+  const tile=document.createElement('canvas')
+  tile.width=w;tile.height=h
+  const t=tile.getContext('2d',{willReadFrequently:true})
+  t.drawImage(twigs,tx*twigs.naturalWidth/1000,ty*twigs.naturalHeight/1000,w,h,0,0,w,h)
+  const bare=t.getImageData(0,0,w,h).data
+  for(const [cx,cy,rx,ry] of ellipses){
+    const x0=cx*width/1000,y0=cy*height/1000,a=rx*width/1000,b=ry*height/1000
+    for(let y=Math.max(0,y0-b|0);y<Math.min(height,y0+b);y++)for(let x=Math.max(0,x0-a|0);x<Math.min(width,x0+a);x++){
+      const p=(y*width+x)*4
+      const edge=toneRamp(1-Math.hypot((x-x0)/a,(y-y0)/b),0,.3)
+      const r=leaves[p],g=leaves[p+1],blue=leaves[p+2]
+      const high=Math.max(r,g,blue),span=high-Math.min(r,g,blue)
+      if(!edge||!span)continue
+      const hue=60*(high===r?((g-blue)/span+6)%6:high===g?(blue-r)/span+2:(r-g)/span+4)
+      const weight=edge*amount*toneRamp(hue,32,44)*(1-toneRamp(hue,150,170))*toneRamp(span/high,.2,.36)
+      if(!weight)continue
+      // Mirrored tiling hides the repeat; the old light and shade stay.
+      const u=x%(w*2),v=y%(h*2)
+      const q=(((v<h?v:2*h-1-v)*w)+(u<w?u:2*w-1-u))*4
+      const shade=.6+.4*(.3*r+.59*g+.11*blue)/140
+      for(let c=0;c<3;c++)data[p+c]+=(Math.min(255,bare[q+c]*shade)-data[p+c])*weight
+    }
+  }
+}
+export function tonePainting(image,tone,winter){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.naturalWidth=image.naturalWidth||image.width
   canvas.height=canvas.naturalHeight=image.naturalHeight||image.height
   const g=canvas.getContext('2d',{willReadFrequently:true})
   g.drawImage(image,0,0)
   const pixels=g.getImageData(0,0,canvas.width,canvas.height)
+  const leaves=winter&&pixels.data.slice()
   toneLeaves(pixels.data,tone)
+  if(winter)bareCrowns(pixels,leaves,winter.twigs,winter.crowns,winter.amount)
   g.putImageData(pixels,0,0)
   return canvas
 }

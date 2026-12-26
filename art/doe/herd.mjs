@@ -46,7 +46,7 @@ export function herdGround(sign,d,m){
 
 // Drawn size of a member relative to its surveyed size. Raised from 1.2 so the
 // hillside deer read at Whole Tapestry distance; paths and speeds are unchanged.
-export const herdScale=2.1
+export const herdScale=2.4
 
 export function herdPainter(atlas,scale=herdScale){
   let paint
@@ -66,15 +66,15 @@ export function herdPainter(atlas,scale=herdScale){
     g.clearRect(-55,-104,132,112)
     paint(g,{kind:'walk',x:0,y:0,from:-index,phase:0,u:.5,start:0,end:1})
     g.globalCompositeOperation='source-atop'
-    g.fillStyle='#361d0d66'
+    g.fillStyle='#2a1407a6'
     g.fillRect(-55,-104,132,112)
     g.globalCompositeOperation='source-over'
     const frame=document.createElement('canvas')
-    frame.width=50
-    frame.height=42
+    frame.width=100
+    frame.height=84
     const small=frame.getContext('2d')
     small.imageSmoothingQuality='high'
-    small.drawImage(tile,0,0,50,42)
+    small.drawImage(tile,0,0,100,84)
     frames[index]=frame
     return frame
   }

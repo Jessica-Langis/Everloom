@@ -1,6 +1,6 @@
 // One sky system for every painting that shows open sky. Cloud artwork comes only
 // from the impasto collection atlas (reference/clouds). Each painting's baked
-// clouds are covered once, at load, by a clear wash sampled from its own blue
+// clouds are covered once, at build or module load, by a clear wash sampled from its own blue
 // (art/atmosphere/sky-*.webp, alpha = the hand-surveyed sky). Runtime clouds are
 // drawn through that same alpha, so they cannot spill onto ridges or leaves.
 import {cloudCells} from '../art/atmosphere/clouds.mjs'
@@ -10,7 +10,7 @@ import {cloudCells} from '../art/atmosphere/clouds.mjs'
 export const skies={
   coast:{size:[1672,941],area:[45,58,1625,268],count:4},
   survey:{size:[1672,941],area:[0,0,1672,180],count:4},
-  panorama:{size:[2172,724],area:[0,0,2172,175],count:6,over:258,grow:1.35},
+  panorama:{size:[2172,724],area:[0,0,2172,175],count:6,over:258,grow:1.08},
   kingdom:{size:[1672,941],area:[200,0,1672,230],count:4},
   tournament:{size:[1672,941],area:[200,0,1672,250],count:4},
   yard:{size:[1672,941],area:[120,0,1450,310],count:3},
@@ -21,15 +21,15 @@ export const washes={
   coast:'skyCoast',fold:'skyFold',autumn:'skyAutumn',winter:'skyWinter',spring:'skySpring',
   panorama:'skyPanorama',whole:'skyWhole',easternPaint:'skyPanorama',westernPaint:'skyPanorama',
   kingdom:'skyKingdom',tournament:'skyTournament',tournamentOriginal:'skyTournament',
-  yard:'skyYard',shoreOriginal:'skyShore'
+  yard:'skyYard',hsHomestead:'skyYard',hsLeft:'skyYard',shoreOriginal:'skyShore',shorelineApproach:'skyShore'
 }
 
 // The eastern half takes its blue from the same wash as the western half, at
 // the western painting's width, so no tint step splits the sky where they meet.
-const washStart={easternPaint:'westernPaint'}
+export const washOffsets={easternPaint:[1288,0],hsLeft:[422,51]}
 
 // Cover a painting's baked sky. Returns a canvas that stands in for the image.
-export function cleanSky(image,wash,from=0){
+export function cleanSky(image,wash,from=0,top=0){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.naturalWidth=image.width
   canvas.height=canvas.naturalHeight=image.height
@@ -37,14 +37,14 @@ export function cleanSky(image,wash,from=0){
   g.drawImage(image,0,0)
   // source-atop keeps a cut-out painting's own transparency.
   g.globalCompositeOperation='source-atop'
-  g.drawImage(wash,-from,0)
+  g.drawImage(wash,-from,-top)
   g.globalCompositeOperation='source-over'
   return canvas
 }
 export function cleanPaintings(paintings){
   for(const [name,wash] of Object.entries(washes))
     if(paintings[name]&&paintings[wash])
-      paintings[name]=cleanSky(paintings[name],paintings[wash],paintings[washStart[name]]?.width)
+      paintings[name]=cleanSky(paintings[name],paintings[wash],...(washOffsets[name]??[]))
 }
 
 // Height rows of one sky: high wisps, the main cumulus, scattered small cloud and
@@ -52,9 +52,9 @@ export function cleanPaintings(paintings){
 const skyPick=(kind,...which)=>which.map(i=>cloudCells[kind][i])
 const skyRows=[
   {at:.15,wide:1.5,alpha:.82,speed:5.2,cells:[...cloudCells.wisp]},
-  {at:.40,wide:1.5,alpha:.97,speed:6.6,cells:[...skyPick('cumulus',0),...skyPick('small',0),...skyPick('cumulus',1),...skyPick('small',2),...skyPick('cumulus',2),...skyPick('small',3)]},
-  {at:.63,wide:.9,alpha:.92,speed:4.4,cells:[...skyPick('small',1,3,0,4,2,6,5)]},
-  {at:.86,wide:1.3,alpha:.62,speed:2.1,cells:[...skyPick('bank',1),...skyPick('small',4),...skyPick('bank',0),...skyPick('wisp',3),...skyPick('bank',2),...skyPick('small',6)]}
+  {at:.39,wide:1.42,alpha:.96,speed:6.6,cells:[...skyPick('cumulus',0),...skyPick('small',0),...skyPick('cumulus',1),...skyPick('small',2),...skyPick('cumulus',2),...skyPick('small',3)]},
+  {at:.64,wide:.76,alpha:.78,speed:4.4,cells:[...skyPick('small',1,3,0,4,2,6,5)]},
+  {at:.86,wide:1.1,alpha:.55,speed:2.1,cells:[...skyPick('bank',1),...skyPick('small',4),...skyPick('bank',0),...skyPick('wisp',3),...skyPick('bank',2),...skyPick('small',6)]}
 ]
 const skyFraction=v=>v-Math.floor(v)
 // Pure placement, so continuity and repetition can be tested without a canvas.
@@ -74,13 +74,13 @@ export function formations(key,t,storm=0){
       w*=tall;h*=tall
       const run=(i+.85*scatter+r*.29)/n*period+row.speed*t
       const x=x0-reach+((run%period)+period)%period
-      const y=top+height*row.at-h/2+height*.16*(skyFraction(scatter*3.7)-.5)
+      const y=top+height*row.at-h/2+height*.24*(skyFraction(scatter*3.7)-.5)
       list.push({cell,x,y,w,h,alpha,row:r})
     }
   }
   if(over)lay(skyRows[0],4,4,-over,over,.8)
-  if(over)lay(skyRows[2],5,4,-over*.8,over,.82,.7)
-  if(over)lay(skyRows[1],7,4,-over*.92,over,.94,1.1)
+  if(over)lay(skyRows[2],5,2,-over*.8,over,.68,.65)
+  if(over)lay(skyRows[1],7,3,-over*.92,over,.92,1.3)
   // Far rows first, so nearer cloud passes in front.
   for(const r of [0,3,2,1])lay(skyRows[r],r,count,y0,H,skyRows[r].alpha)
   // A building storm closes the gaps with broad banks from the same sheet.
@@ -144,18 +144,20 @@ export function stormAmount(scene){
 // Draw one painting's sky over it: (x, y, width) is where the painting itself
 // sits in the current context.
 export function paintClouds(c,key,scene,x=0,y=0,width=800){
-  if(!skyAtlas||!skyArt[key])return
+  if(!skyArt[key])return
   const sky=skies[key],over=sky.over??0,scale=width/sky.size[0]
   const entry=layerFor(key),{layer,mask,margin}=entry
+  // Zoom overscan belongs to the background, including cloud-free captures.
+  if(margin)c.drawImage(margin,x,y-over*scale,margin.width*scale,margin.height*scale)
+  if(!skyAtlas)return
   const t=scene.seconds,storm=stormAmount(scene),amber=scene.sky?.amber??0
-  // Cloud drift is a few pixels a second; ten redraws a second is seamless.
+  // Cloud drift is a few pixels a second; thirty redraws a second is seamless.
   const state=Math.round(t*30)+'/'+Math.round(storm*50)+'/'+Math.round(amber*4)
   if(state!==entry.state){
     entry.state=state
     const g=layer.getContext('2d'),image=warmAtlas(amber)
     g.globalCompositeOperation='source-over';g.globalAlpha=1
     g.clearRect(0,0,layer.width,layer.height)
-    if(margin)g.drawImage(margin,0,0)
     for(const f of formations(key,t,storm)){
       const [sx,sy,sw,sh]=f.cell
       if(f.x+f.w<0||f.x>layer.width)continue
