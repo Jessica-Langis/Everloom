@@ -21,11 +21,32 @@ for line in (grove/'approved.sha256').read_text().splitlines():
     if hashlib.sha256(asset.read_bytes()).hexdigest() != digest:
         raise ValueError('Approved Grove image changed: '+name)
     if Path(name).stem not in artwork: grove_files.append(asset)
+# Use the renderer's own registrations. Ship clear skies even when a
+# secondary layer is sampled independently of the running sky compositor.
+sky = json.loads(subprocess.check_output([
+    'node','--input-type=module','-e',
+    "import {washes, washOffsets} from './sky.mjs'; console.log(JSON.stringify({washes,washOffsets}))"
+], cwd=root))
 images = {}
 for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     if path.stem in artwork and path not in sources:
         continue  # A registered painting replaces the original found by name (kept for rollback).
-    if path.suffix == '.webp':
+    key = sources.get(path,path.stem)
+    if key in sky['washes']:
+        wash = root/artwork[sky['washes'][key]]
+        x,y = sky['washOffsets'].get(key,(0,0))
+        overlay = f'overlay=x={-x}:y={-y}:format=rgb'
+        if key in ('westernPaint','hsLeft'):
+            # Restore the original cutout alpha, including the feathered rim.
+            graph = f'[0]format=rgba,split[base][a];[a]alphaextract[mask];[base][1]{overlay}[rgb];[rgb][mask]alphamerge'
+        else:
+            graph = f'[0][1]{overlay}'
+        with tempfile.TemporaryDirectory() as scratch:
+            encoded = Path(scratch)/'clear.webp'
+            subprocess.check_call(['ffmpeg','-v','error','-i',str(path),'-i',str(wash),
+                '-filter_complex',graph,'-frames:v','1','-c:v','libwebp','-quality','97',str(encoded)])
+            data = encoded.read_bytes()
+    elif path.suffix == '.webp':
         data = path.read_bytes()
     else:
         # Encode to a seekable file. FFmpeg's WebP muxer back-patches the RIFF
@@ -46,10 +67,10 @@ almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]
 entry = 'field' if field else 'almanac' if almanac else 'main'
 for module in ['../study/layers.js','../study/hare.js','../study/weather.js','../study/paint.js',
-               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','timeline.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','field-animals.mjs','panorama-life.mjs','panorama-wildlife.mjs','small-visits.mjs','kingdom-life.mjs','reef.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','shoreline.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','events.mjs','director.mjs','woodland.mjs','sea-motion.mjs','coast-motion.mjs','planting.mjs','breeze.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','../art/atmosphere/clouds.mjs','sky.mjs','moonlight.mjs','valley-motion.mjs','panorama-water.mjs','traces.mjs','structure-cells.mjs','landmarks.mjs','placement.mjs','condition.mjs','structure-art.mjs','banners.mjs','people-cells.mjs','../art/people/guard-cells.mjs','../art/people/migrant-cells.mjs','../art/people/civic-cells.mjs','../art/people/works-cells.mjs','../art/homestead/household-cells.mjs','animation.mjs','scale.mjs','guards.mjs','migration.mjs','routines.mjs','household.mjs','works.mjs','village.mjs','grandstand.mjs','population.mjs','worksites.mjs','structures.mjs','settlements.mjs','../art/history/cells.mjs','../art/homestead/layers.mjs','homestead-art.mjs','historical-art.mjs','hearth.mjs','lighting.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
+               'meadow.mjs','weather.mjs','flowers.mjs','rainfall.mjs','showers.mjs','behavior.mjs','resident.mjs','../art/bird/nest.mjs','../art/bird/visit.mjs','../art/bird/paint.mjs','wildlife-clip.mjs','../art/doe/cells.mjs','../art/doe/visit.mjs','../art/doe/legs.mjs','../art/doe/paint.mjs','../art/doe/herd.mjs','habitat.mjs','../art/fox/visit.mjs','../art/fox/paint.mjs','hare-life.mjs','hare-painter.mjs','ecology.mjs','leaf.mjs','sound.mjs','environment.mjs','timeline.mjs','night.mjs','phenomena.mjs','memory.mjs','world.mjs','history.mjs','heron.mjs','artwork.mjs','horses.mjs','field-animals.mjs','panorama-life.mjs','panorama-wildlife.mjs','small-visits.mjs','kingdom-life.mjs','reef.mjs','underwater.mjs','spring-survey.mjs','sanctuary.mjs','shoreline.mjs','destinations.mjs','navigation.mjs','encounters.mjs','framing.mjs','events.mjs','director.mjs','woodland.mjs','sea-motion.mjs','coast-motion.mjs','planting.mjs','breeze.mjs','shelter.mjs','tapestry.mjs','water.mjs','grass.mjs','atmosphere.mjs','succession.mjs','continuity.mjs','ground.mjs','canopy.mjs','../art/atmosphere/clouds.mjs','sky.mjs','moonlight.mjs','valley-motion.mjs','panorama-water.mjs','traces.mjs','structure-cells.mjs','landmarks.mjs','placement.mjs','condition.mjs','structure-art.mjs','banners.mjs','people-cells.mjs','../art/people/guard-cells.mjs','../art/people/migrant-cells.mjs','../art/people/civic-cells.mjs','../art/people/works-cells.mjs','../art/homestead/household-cells.mjs','animation.mjs','scale.mjs','guards.mjs','migration.mjs','routines.mjs','household.mjs','works.mjs','village.mjs','grandstand.mjs','population.mjs','worksites.mjs','structures.mjs','settlements.mjs','../art/history/cells.mjs','../art/homestead/layers.mjs','homestead-art.mjs','historical-art.mjs','hearth.mjs','lighting.mjs','kingdom.mjs','renderer.mjs','diagnostics.mjs',entry+'.mjs']:
     if module == 'small-visits.mjs':
         # Isolate local helper names from the legacy single-file bundle.
-        for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory,sprayAtlas'),
+        for unit, exports in [('woodwater','woodlandWater,shedding'),('understory','understory'),
                               ('layers','grovePainter'),('motion','groveMotion'),
                               ('visitors','tit,red,groveActors,rootEdge'),('frog','frogPose,paintFrog,frogLaunch'),
                               ('dragonfly','dragonflyPose,paintDragonfly'),('pool','poolLife,pondActors,butterfly'),

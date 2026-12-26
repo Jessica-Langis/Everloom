@@ -453,3 +453,7 @@ Owner decision, closing 10F.5C item (b): lower the steeple. The painted tower ke
 ## Immersion pass (owner request, 2026-12-26)
 
 "Fix all remaining items using our art library... as if you were standing in the field and could feel the wind." Library art may be packed into the app. One gusting wind now moves foreground grass and loose leaves in every land view and both shorelines. Painted-over additions that read as stickers were removed: the round shrubs on the Coast banks and the Grove seedling. No approved painting file changed.
+
+## Stands, menu and shoreline brushwork
+
+Owner, 2026-12-26: the tournament stands may be well filled outside tournaments; the menu is minimal, without icons, mainly for testing; painting styles should be unified using the art sheets as source textures.

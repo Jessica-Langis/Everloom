@@ -1,3 +1,4 @@
+import {shelterWeather} from './shelter.mjs'
 import {reefCells} from './reef.mjs'
 import {paintClouds} from './sky.mjs'
 import {rampCoast} from './heron.mjs'
@@ -595,6 +596,13 @@ export function aquaticPainter(c,art,water,view){
     // Living light is added after the night wash, which would otherwise bury it.
     air?.bloom(s,t,k,flow)
     particles(s,t,k,flow,light,0,marine?9:66)
+    c.restore()
+    // Rain reaches the surface and dims the water below it.
+    const line=marine?surface:225+(surface-225)*1.16
+    c.save()
+    c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+    shelterWeather(c,{seconds:t,wind:site?.wind??s.wind,damp:site?.damp??s.damp,
+      rain:Math.max(site?.rain??0,.75*(s.rain??0))},{floor:Math.max(12,line),pools:[[40,line-3,720,7]]})
     c.restore()
   }
   function particles(s,t,k,flow,light,first,end){

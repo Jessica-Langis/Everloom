@@ -111,7 +111,8 @@ function seats(seconds,rain=0,phase=.3){
   const ctx=populationContext(arena,s)
   return ctx?attendance(s,ctx):0
 }
-assert.ok(seats(100)>0 && seats(100)<capacity*.15)
+// Owner, 2026-12-26: the stands are never near empty by day.
+assert.ok(seats(100)>capacity*.25 && seats(100)<capacity*.6)
 assert.ok(seats(2000)<seats(2050)&&seats(2050)<seats(2100))
 assert.ok(seats(2152)>seats(2190)&&seats(2190)>seats(2250))
 assert.ok(seats(2116)<seats(3316))

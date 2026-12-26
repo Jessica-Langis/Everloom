@@ -51,3 +51,13 @@ test('legacy cloud artwork and filters are gone from the package',()=>{
   for(const key of ['clouds',...new Set(Object.values(washes))])
     assert.equal(embedded[key].split(',')[1],fs.readFileSync(new URL(artwork[key],import.meta.url)).toString('base64'),key)
 })
+
+test('offline skies are cleared before any scene or cutout is drawn',()=>{
+  const embedded=JSON.parse(read('../index.html').split('const embedded = ')[1].split('\n')[0])
+  for(const name of Object.keys(washes)){
+    const raw=fs.readFileSync(new URL(artwork[name],import.meta.url))
+    assert.notEqual(Buffer.compare(Buffer.from(embedded[name].split(',')[1],'base64'),raw),0,name)
+  }
+  for(const name of ['hsLeft','hsHomestead','shorelineApproach','shoreOriginal','whole','westernPaint','easternPaint'])
+    assert.ok(washes[name],name)
+})

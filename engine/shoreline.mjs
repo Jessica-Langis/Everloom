@@ -4,6 +4,7 @@
 // Every coordinate is in the 800 x 450 view. No people live here.
 import {paintClouds} from './sky.mjs'
 import {paintNight,weatherSky} from './moonlight.mjs'
+import {shelterWeather} from './shelter.mjs'
 import {waterWeather} from './water.mjs'
 import {precipitation} from './showers.mjs'
 import {memoryFor} from './memory.mjs'
@@ -392,6 +393,13 @@ export function shorePainter(c,art,views){
     weatherSky(c,index,s,view.id)
     c.restore()
     precipitation(c,2,{...s,damp:.75*(site.damp??0)})
+    if(view.shoreline!=='ocean'){
+      c.save()
+      c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
+      shelterWeather(c,{seconds:t,wind,damp:site.damp,rain:Math.max(s.rain,.75*(scene.rain??0))},
+        {floor:400,pools:[[260,250,460,130]]})
+      c.restore()
+    }
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     paintNight(c,index,s,view.id)

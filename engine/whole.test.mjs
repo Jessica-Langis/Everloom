@@ -89,7 +89,9 @@ test('Restored destinations and approaches retain their original animation grids
     pondApproach:[1672,941],shorelineApproach:[1672,941],surfApproach:[1675,939]
   }
   for(const [key,shape] of Object.entries(grids)){
-    assert.equal(artwork[key],'../art/acrylic/details/'+key+'.webp')
+    // The two shorelines carry the impasto repaint.
+    const folder=['pondApproach','shorelineApproach'].includes(key)?'style':'acrylic/details'
+    assert.equal(artwork[key],'../art/'+folder+'/'+key+'.webp')
     assert.deepEqual(dimensions(key),shape,key)
   }
 })
