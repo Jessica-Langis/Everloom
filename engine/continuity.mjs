@@ -747,7 +747,9 @@ const ecoViews={
   east:{habitat:'tapestry',routes:[],homestead:true},
   kingdom:{habitat:'valley',routes:['kingdom.pasture','kingdom.bank']},
   tournament:{habitat:'valley',routes:['kingdom.pasture']},
-  sunkenSanctuary:{habitat:'coast',routes:[]}
+  sunkenSanctuary:{habitat:'coast',routes:[]},
+  oceanShoreline:{habitat:'coast',routes:[]},
+  springShoreline:{habitat:'grove',routes:[]}
 }
 export function ecologyFor(ecology,view){
   if(!ecology||!view)return null

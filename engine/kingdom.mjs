@@ -192,7 +192,7 @@ export function framePainter(c,art){
     g.fillRect(0,0,layer.width,layer.height)
     g.drawImage(clean,0,0)
     g.scale(layer.width/800,layer.height/450)
-    shadeThread(g,k,view.water?view.climate:v,id)
+    shadeThread(g,k,view.water||view.shoreline?view.climate:v,id)
     g.restore()
     g.save()
     g.globalCompositeOperation='destination-in'

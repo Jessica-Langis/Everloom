@@ -39,7 +39,13 @@ const valleyLight={
     fog:[[309,157,139],[534,299,113]],flies:[[206,338],[315,354],[628,311],[383,216]]},
   tournament:{sky:'M329 81L433 1H599L585 66L494 93L402 77Z',
     disc:[480,53,11],sun:442,horizon:107,pools:[[329,116,166,37],[597,92,120,60],[327,311,204,44]],
-    banks:[[549,166,146,23,-.24],[443,326,170,22,-.14]],fog:[[286,195,139]],flies:[[148,271],[361,372],[577,348],[696,279]]}
+    banks:[[549,166,146,23,-.24],[443,326,170,22,-.14]],fog:[[286,195,139]],flies:[[148,271],[361,372],[577,348],[696,279]]},
+  oceanShoreline:{sky:'M236 0H800V126L560 128 520 116 478 128 440 118 420 92 370 66 322 40 268 20Z',
+    disc:[664,30,10],sun:664,horizon:128,pools:[[664,190,70,95],[566,206,150,30],[380,300,150,60],[92,330,110,80]],
+    banks:[[196,110,88,22,-.3],[350,66,90,16,.3],[96,318,86,26,.2],[586,392,80,18,0]],fog:[[300,132,120],[660,128,150]]},
+  springShoreline:{horizon:142,pools:[[262,250,90,80],[640,96,70,56],[500,300,190,80],[132,96,110,90]],
+    banks:[[96,150,66,80,.5],[500,116,70,18,-.2],[60,388,80,30,.2],[700,62,70,30,-.3]],
+    fog:[[420,150,150],[640,150,110]],flies:[[176,238],[92,372],[520,128],[744,330]]}
 }
 // Landscape lighting stays independent of the woven frame palette.
 function nightWash(c,shade,horizon,scatter,x=0,width=800){
@@ -252,6 +258,8 @@ const threadPalette={
   silver:'#a6afa7',gold:'#bc843e',dayGold:'#dfaa4e',
   ancientSpring:{upper:'#788848',lower:'#43968b',thread:'#d5b46b',shadow:'#345750'},
   sunkenSanctuary:{upper:'#175965',lower:'#24598a',thread:'#75aa92',shadow:'#143b52'},
+  oceanShoreline:{upper:'#22627a',lower:'#2f7d74',thread:'#c9ad6c',shadow:'#173d4e'},
+  springShoreline:{upper:'#6c8444',lower:'#3f8a78',thread:'#d5b46b',shadow:'#2c4c42'},
   dye:.74,moonGain:.19,amberGain:.14
 }
 

@@ -364,7 +364,7 @@ test('automatic routes include skips, revisits and varied holds with no forced c
       if(d.target===prior)continue
       assert.ok(t-since>=16)
       lingered ||= t-since>45
-      jumps.add(String(prior)+d.target)
+      jumps.add(prior+'>'+d.target)
       prior=d.target
       since=t
       route+=prior
@@ -372,10 +372,11 @@ test('automatic routes include skips, revisits and varied holds with no forced c
     routes.add(route)
   }
   assert.ok(routes.size>=10 && lingered)
-  // Hidden worlds open only from and return only to their parent.
+  // Hidden worlds open only from and return only to their parent or shoreline.
   let allowed=0
   for(const a of views)for(const b of views){
-    if(a===b || (b.water && b.parent!==a.id) || (a.water && b.id!==a.parent))continue
+    const enters=(water,land)=>water.parent===land.id||water.shore===land.id
+    if(a===b || (b.water && !enters(b,a)) || (a.water && !enters(a,b)))continue
     allowed++
   }
   assert.equal(jumps.size,allowed)

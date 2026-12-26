@@ -289,7 +289,8 @@ export function memoryRecord(seed,t){
 
 // Which memory a destination reads. Nested views of one place share state.
 const viewWaters={tapestry:'river',overview:'river',coast:'river',homestead:'pool',grove:'brook',
-  east:'valley',kingdom:'valley',tournament:'valley',ancientSpring:'spring',sunkenSanctuary:'river'}
+  east:'valley',kingdom:'valley',tournament:'valley',ancientSpring:'spring',sunkenSanctuary:'river',
+  oceanShoreline:'river',springShoreline:'spring'}
 export function memoryFor(memory,view){
   if(!memory||!view)return null
   const site=view.territory==='kingdom'&&view.level>1?memory.valley:memory.sites[view.climate??['tapestry','coast','homestead','grove'].indexOf(view.id)]

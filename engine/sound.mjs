@@ -11,6 +11,12 @@ export function levels(depth,seconds,wind,rain=0,damp=0) {
     const air=Math.max(0,Math.cos(seconds*.23)*Math.sin(seconds*.57))**8
     return [.082+.036*surge,.012+.014*surge,0,.004+.009*rain+.017*air]
   }
+  if(views[depth]?.shoreline){
+    const swell=.5+.32*Math.sin(seconds*.75)+.18*Math.sin(seconds*1.19)
+    return views[depth].shoreline==='ocean'
+      ? [.27*(.38+swell),.1*(.7+wind),.008,.056*rain+.004*damp]
+      : [0,.03*(.7+wind),.052*(.35+wind),.048+.056*rain]
+  }
   if(views[depth]?.art==='panorama')depth=0
   else if(views[depth]?.territory==='kingdom'){
     const bank=views[depth].id==='kingdom'

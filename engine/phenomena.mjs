@@ -95,7 +95,7 @@ export function skyEvents(scene){
 // Destinations whose paintings show these events. Grove and underwater
 // views have no open sky; only a distant lightning flash reaches the Grove.
 export function showsSky(view){
-  return Boolean(view) && !view.water && view.id!=='grove'
+  return Boolean(view) && !view.water && view.id!=='grove' && view.id!=='springShoreline'
 }
 
 // Bounded observer interest in an event under way. Lightning counts the storm,

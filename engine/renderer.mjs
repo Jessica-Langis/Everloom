@@ -9,6 +9,7 @@ import {aquaticPainter,surfacePassage} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
 import {paintNight,weatherSky} from './moonlight.mjs'
+import {shorePainter} from './shoreline.mjs'
 import {cleanPaintings,useSkyArt,paintClouds} from './sky.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
 import {homesteadArt,homesteadRefinement,paintCottage,seasonalVerge} from './homestead-art.mjs'
@@ -641,8 +642,10 @@ export function renderer(canvas,art) {
   const expansion=kingdomPainter(ctx,art,assets,paintWater,paintHerd,details,traces)
   const border=framePainter(ctx,art)
   const underwater=new Map()
+  const shoreline=shorePainter(ctx,art,views)
   function render(depth,scene,unframed=false,offset=views[depth]?.offset,span=views[depth]?.span){
-    if(views[depth]?.water){
+    if(views[depth]?.shoreline)shoreline(depth,scene)
+    else if(views[depth]?.water){
       if(!underwater.has(depth))underwater.set(depth,aquaticPainter(ctx,art,paintWater,views[depth]))
       underwater.get(depth)(scene)
     }else if((offset!=null && !scene.tapestryLayer) || views[depth]?.territory==='kingdom')expansion(depth,scene,offset,span)

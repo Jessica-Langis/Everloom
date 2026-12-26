@@ -1,3 +1,15 @@
+## Shoreline destinations restored | claude/shoreline-destinations | visual review
+
+Built on claude/impasto-clouds (cloud art) and the horse commit; merge those first. Not pushed.
+
+Recovered art (unchanged, already packaged): Ocean Shoreline is art.shorelineApproach (restored original with 10G.7 selective acrylic relief, built by shorelinePainting); Spring Shoreline is art.pondApproach (pondPainting). art.surfApproach was not made a destination: it is a half-submerged frame made for the retired waterline passage. surfacePassage stays in underwater.mjs, unused by live navigation as before.
+
+engine/shoreline.mjs holds both views and their painter. Water, kelp and foliage move by resampling the painting's own pixels inside surveyed regions; clouds (ocean), rain rings, rainbow, night, sound and saved world weather are shared. No navigation.mjs change: shoreline trips use the ordinary 3.6 s and 6.4 s dissolves. The two views are appended (indices 10, 11). Water views gain `shore`, so the director may enter and leave them from the shoreline or the landscape. Down/Up step landscape, shoreline, water; keys - and = select the shorelines.
+
+Also fixes core.test route encoding, which was ambiguous past ten views. The director reachability test that failed after the horse commit passes with twelve views.
+
+Limits: surveyed regions are hand traced; seasons are a light grade with drifting petals or leaves and snow, not repainted foliage; the ocean cliffs keep their painted gulls still (a distant heron flies instead); a faint haze edge remains beside the large sea stack from the cloud wash; no destination persistence exists in the app, so none was added. Evidence: ../review/shoreline-destinations/.
+
 ## Pasture horses no longer turn | claude/shoreline-clouds | visual review
 
 The turn frames (art/details) did not match the walking sheets' colours. Horses now
