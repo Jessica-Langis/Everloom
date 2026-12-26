@@ -1,3 +1,7 @@
+## Pond Approach | local visual review
+
+The Session 1B 1672 x 941 mock matches art/journeys/pondApproach.webp in RGB. Used as the baseline for pondPainting with registered acrylic accents and oak, boulder and cascade sheet relief. No wave, camera or wildlife changes. Matched Edge frames at u=0, .48 and .94, 1920x1080, seed 17 at 608400 ms. Grove, Spring and Sanctuary matched aa45000. 45 targeted tests passed. All 126 previous embedded images identical. No endurance or TV sweep. No deployment.
+
 ## Sunken Sanctuary | local visual review
 
 Used the registered original Impasto Sunken Ruins Underwater via art/depths/ruins.webp. Matched the source PNG to the Art Library archive. Quieted open light shafts and sand while retaining the acrylic rocks, coral and ruins. No water motion changes. Edge 1920x1080 at 608400 ms seed 17, protected samples and six other cameras matched e387f32. 26 targeted tests passed, all 125 prior payloads identical. No endurance or TV sweep. No deployment.

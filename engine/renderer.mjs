@@ -56,6 +56,7 @@ export async function loadPaintings() {
   const art=Object.fromEntries(entries)
   art.ancientSpring=springPainting(art)
   art.sunkenSanctuary=sanctuaryPainting(art)
+  art.pondApproach=pondPainting(art)
   art.tournament=tournamentPainting(art)
   homesteadMaterials(art)
   return art
@@ -150,6 +151,61 @@ function sanctuaryPainting(art){
   ctx.drawImage(art.sunkenSanctuary,0,0)
   ctx.globalCompositeOperation='source-over'
   return open
+}
+
+  function relief(ctx,tile,path,x,y,w,h,angle,amount){
+    ctx.save()
+    ctx.clip(new Path2D(path))
+    ctx.translate(x,y)
+    ctx.rotate(angle)
+    ctx.globalCompositeOperation='soft-light'
+    ctx.globalAlpha=amount
+    ctx.filter='grayscale(1)'
+    ctx.drawImage(tile,0,0,w,h)
+    ctx.restore()
+  }
+
+// Original 1672 x 941 approach, traced at 900 x 507. Isolate the
+// reflections from the lily pads, reeds, falls and submerged boulders.
+function pondPainting(art){
+  const source=art.pondOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  c.fillStyle='#fff'
+  for(const path of [
+    'M343 41L455 45 520 62 467 110 376 135 298 120 359 101Z',
+    'M3 235L74 220 142 238 106 273 18 299Z',
+    'M252 67L282 81 283 112 227 98Z'
+  ])c.fill(new Path2D(path))
+  c.fillStyle='#00f'
+  c.fill(new Path2D('M273 188L525 160 617 172 788 180 809 215 732 265 636 285 528 322 401 321 326 302 280 270 381 255 434 222 345 205 266 211Z'))
+  c.restore()
+  finishBrushwork(source,plate,c,true)
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  // Return the registered acrylic accents to the rock faces and oak.
+  c.save()
+  c.clip(new Path2D('M0 8L126 0 292 0 235 39 158 60 133 102 144 161 243 207 256 233 127 255 88 202 0 173Z M480 141L520 100 620 109 763 33 900 0V184L784 160 602 158Z M0 307L69 319 168 358 201 427 0 413Z M351 359L434 333 530 367 480 403 389 374Z M449 467L513 408 617 414 652 475 769 441 818 491 472 506Z'))
+  c.drawImage(art.pondApproach,0,0,900,507)
+  c.restore()
+  // Follow the trunk grain and the root as it turns toward the pond.
+  relief(c,art.hsBark,'M70 0H174L139 72 125 119 138 166 116 199 80 178 66 116 45 75Z',48,-8,134,222,.09,.52)
+  relief(c,art.hsBark,'M102 140L140 157 176 184 232 206 245 229 176 216 130 192Z',250,186,77,185,1.98,.47)
+  for(const [x,y,w,h,path] of [
+    [454,91,178,81,'M477 148Q510 75 578 113L610 152 534 154Z'],
+    [-30,327,241,130,'M0 364Q51 329 146 368L194 411 156 438 97 384 0 380Z'],
+    [425,388,240,139,'M448 466Q514 368 624 431L648 464 584 493 485 476Z'],
+    [597,418,201,109,'M615 489Q688 416 760 455L783 498 721 507 630 507Z'],
+    [312,321,225,105,'M349 364Q407 311 498 356L519 386 451 373 400 374Z']
+  ])relief(c,art.pondRock,path,x,y,w,h,0,.48)
+  relief(c,art.pondCascade,'M716 62L798 55 775 120 708 114Z',678,43,150,92,0,.50)
+  relief(c,art.pondCascade,'M622 126L803 122 808 162 593 156Z',577,106,246,70,0,.44)
+  c.restore()
+  return plate
 }
 
 // The original sunlit mock and the acrylic pass share a 1672 x 941 grid.
@@ -278,17 +334,6 @@ function homesteadMaterials(art){
   c.save()
   // Borrow relief only. A neutral monochrome soft-light pass keeps the
   // existing tile colour, mortar joints, bark grain and lighting.
-  function relief(ctx,tile,path,x,y,w,h,angle,amount){
-    ctx.save()
-    ctx.clip(new Path2D(path))
-    ctx.translate(x,y)
-    ctx.rotate(angle)
-    ctx.globalCompositeOperation='soft-light'
-    ctx.globalAlpha=amount
-    ctx.filter='grayscale(1)'
-    ctx.drawImage(tile,0,0,w,h)
-    ctx.restore()
-  }
   c.scale(1672/800,941/450)
   relief(c,art.hsShingles,'M306 170L363 110 545 83 543 99 568 98 515 158 368 170Z',287,113,310,87,-.135,.32)
   c.restore()
