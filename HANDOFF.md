@@ -1,3 +1,12 @@
+## Pasture horses no longer turn | claude/shoreline-clouds | visual review
+
+The turn frames (art/details) did not match the walking sheets' colours. Horses now
+enter from behind painted scenery, graze on open lawn and leave behind other scenery,
+one direction per visit, in the Kingdom and Tournament views. Ecology uses mirrored
+positions for right-to-left visits and leaves no trail wear at the hidden ends.
+63 targeted tests passed. intelligence and settlements tests were still running at
+commit time. Tapestry hill herd turns are unchanged. No deployment.
+
 ## Shoreline cloud consistency | claude/shoreline-clouds | visual review
 
 Removed the three cloud-sheet stamps (shoreCloud, shoreBand), which covered only

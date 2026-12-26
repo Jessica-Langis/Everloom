@@ -5,9 +5,12 @@ import {rainfall} from './rainfall.mjs'
 
 // Both scales observe the same pasture. Tracks use fractional distance
 // along the clear side of the tournament rail, never the stands or road.
+// The horses have no turn painted in their own colours, so they never turn in
+// sight: each track starts and ends behind painted scenery and a visit crosses
+// it once. Points are evenly spaced in x to hold the walking pace.
 export const paddocks=[
-  {track:[[362,216],[398,226],[447,227],[493,226]],limits:[['tent roof',347,180,510,214],['rail',330,231,510,245]]},
-  {track:[[107,296],[164,302],[220,310],[273,319]],limits:[['stands',80,240,300,290],['fence',80,331,300,370]]}
+  {track:[[370,226],[410,226],[450,227],[490,227],[530,227],[570,226]],limits:[['tent roof',347,180,510,214],['rail',330,231,510,245]]},
+  {track:[[110,297],[246,326],[382,330],[518,317],[654,301],[790,295]],limits:[['stands',80,240,300,290],['fence',80,331,300,370]]}
 ]
 export function hoofPoint(site,p){
   const n=p*(site.track.length-1),i=Math.min(site.track.length-2,Math.floor(n))
@@ -24,29 +27,28 @@ export const meadowHorses=excursionEngine({
     if(!pastureOpen || visibleNight(ctx.time)>.5 || rainfall(ctx.seed,Math.max(0,ctx.time-18)).rain>.6)return
     const coat=ctx.choose([['palomino',7],['bay',2],['chestnut',1]])
     const social=coat==='palomino' && ctx.random()<.34
-    let at=0,reverse=false
+    // One direction for the whole visit; distance runs from entry to exit.
+    const reverse=ctx.random()<.5
+    let at=0
     function wait(gait,duration){
       ctx.add({coat,social,reverse,gait,from:at,to:at},duration)
     }
     function travel(to){
       const gait=coat==='palomino' && ctx.random()<.24?'trot':'walk'
-      ctx.add({coat,social,reverse,gait,from:at,to},Math.abs(to-at)*(gait==='walk'?12.8:7.5))
+      ctx.add({coat,social,reverse,gait,from:at,to},Math.abs(to-at)*(gait==='walk'?52:30))
       at=to
     }
-    travel((social?.68:.46)+ctx.random()*.14)
+    // Stops sit on open lawn, measured from the left end of the track.
+    const stops=[.28+ctx.random()*.07,.52+ctx.random()*.06]
+    const [first,second]=reverse?[1-stops[1],1-stops[0]]:stops
+    travel(first)
     wait('alert',3+ctx.random()*5)
     if(coat==='palomino'){
       wait(social || ctx.random()<.68?'graze':'rest',24+ctx.random()*38)
-      travel(.87+ctx.random()*.12)
+      travel(second)
       wait('graze',10+ctx.random()*25)
     }
-    wait('turn',1.8)
-    reverse=true
-    if(coat==='palomino'){
-      travel(social?.67:.51)
-      wait('alert',4+ctx.random()*9)
-    }
-    travel(0)
+    travel(1)
   },
   pose(a,u){
     // Ease into each stop without resetting the stride at a frame boundary.
@@ -109,95 +111,50 @@ export function horseDetailSize(coat,span,turn){
   const height=coat==='bay'?171/250:coat==='chestnut'?190/250:109/171
   return span*(turn?height*64/51:1.17)
 }
-// The small quarter views are painted in darker gold than the pasture
-// sheet. Match their midtones once, retaining the alpha and hoof line.
-let lightPivot
-function palominoPivot(sheet){
-  if(lightPivot)return lightPivot
-  const tile=document.createElement('canvas')
-  tile.width=320
-  tile.height=64
-  const g=tile.getContext('2d')
-  g.filter='saturate(66%) brightness(120%)'
-  g.drawImage(sheet,0,128,320,64,0,0,320,64)
-  return lightPivot=tile
-}
 let pastureMasks
 export function paintHorses(c,art,s,near){
   const a=meadowHorses.sample(s.seed,s.seconds)
   if(!a)return
   // Keep the live pavilion in front, including its moving curtains.
+  // The whole canvas minus the painted things that stand in front of the route.
   pastureMasks??=[
-    new Path2D('M390 194H523V231L391 229L385 222Z'),
-    new Path2D('M160 256H306V328L185 324L163 308L157 300L158 280Z')
-  ]
+    // Left pavilion, three banners and the right pavilion.
+    'M341 244L342 230 360 218 376 215 398 229 400 244Z M401 200H409V229H401Z M497 200H509V236H497Z M533 200H545V233H533Z M546 232V220L557 208 571 206 588 218V232Z',
+    // Left pavilion, barrel, banner post, then lupins and the stone gate.
+    'M0 200H160V306H0Z M503 309Q518 304 533 309V347H503Z M645 200H655V266H656V305H650V266H645Z M652 320L658 313 663 298 669 292 673 288 677 302 681 292 686 283 690 290 694 271 693 250 696 200H800V375H652Z'
+  ].map(hidden=>new Path2D('M0 0H800V450H0Z '+hidden))
   c.save()
-  c.clip(pastureMasks[Number(near)])
+  c.clip(pastureMasks[Number(near)],'evenodd')
   function horse(follower){
-    const d=a.distance-(follower?.32:0)
+    const d=a.distance-(follower?.08:0)
     if(d<0)return
-    const p=d
-    const {x,y}=hoofPoint(paddocks[Number(near)],p)
+    const site=paddocks[Number(near)]
+    const {x,y}=hoofPoint(site,a.reverse?1-d:d)
     const {coat,elapsed}=a
     const light=coat==='palomino',moving=a.from!==a.to
     const remaining=a.end-s.seconds
     const beat=s.seconds+(follower?3.7:0)
-    // The same plan and fractional track are used at both resolutions.
-    // Each partner pivots in place before the return leg.
-    const pivot=a.gait==='turn'?Math.max(0,Math.min(1,(a.u-(follower?.17:0))/.83)):0
-    const turn=Math.min(pivot,1-pivot)*2
-    const arc=turn*turn*(3-2*turn)
-    const turned=a.reverse || pivot>.5
-    const graze=a.gait==='graze' || (!light && a.gait==='alert' && a.end-a.start>5)
+    // Only the palomino sheet has grazing poses painted in its own colours.
+    const graze=a.gait==='graze'
     const lower=graze?Math.max(0,Math.min(1,(elapsed-(follower?2.1:0))/1.35,remaining/1.25)):0
     const gait=lower>.05?'graze':moving?a.gait:a.gait==='rest'?'rest':'alert'
     const span=(near?42:12)*(follower?.92:1)
     const scale=span/(light?171:250)
     c.save()
     c.translate(x,y-(follower?(near?3:1):0))
-    c.scale(turned?-1:1,1)
+    c.scale(a.reverse?-1:1,1)
     c.fillStyle='#3f260a66'
     c.beginPath()
-    c.ellipse(-span*.04,0,span*(.44-.22*arc),span*.05,-.04,0,Math.PI*2)
+    c.ellipse(-span*.04,0,span*.44,span*.05,-.04,0,Math.PI*2)
     c.fill()
-
-    if(arc>0 || (!light && lower>0)){
-      const row=light?2:coat==='bay'?0:1
-      const size=light?scale*131*64/51:horseDetailSize(coat,span,arc>0)
-      const sheet=light?palominoPivot(art.details):art.details
-      const detail=(g,j)=>g.drawImage(sheet,j*64,light?0:row*64,64,64,-size/2,-size*62/64,size,size)
-      // Ease through the registered profile before the narrower quarter
-      // views. Only the frontal pose is mirrored across the midpoint.
-      const mix=arc>0?Math.min(5,5.25*arc):lower
-      if(mix<1){
-        const [sx,sy,sw,sh]=horseCells[coat][0][0]
-        blendPoses(c,mix,2,(g,j)=>{
-          if(j)detail(g,arc>0?0:5)
-          else g.drawImage(art[coat],sx,sy,sw,sh,-sw*scale/2,-sh*scale,sw*scale,sh*scale)
-        })
-      }else{
-        const frame=arc>0?mix-1:5.5+.5*Math.sin(beat*1.15)
-        if(light && frame===4){
-          // Hold the frontal stance while handing off the heading.
-          blendPoses(c,Math.min(1,.5+Math.abs(pivot-.5)*8),2,(g,j)=>{
-            if(!j)g.scale(-1,1)
-            detail(g,4)
-          })
-        }else blendPoses(c,frame,light?5:7,detail)
-      }
-      c.restore()
-      return
-    }
 
     const row=light?{walk:2,trot:3,graze:1,rest:5,alert:0}[gait]:0
     const cells=horseCells[coat][row]
-    // Measure the actual painted rail, including its unequal segments.
-    const run=near?166:131
-    const trackX=Math.max(0,Math.min(run,x-paddocks[Number(near)].track[0][0]))
-    const stride=run*(follower?.92:1)/(gait==='trot'?7:11)
+    const walked=Math.abs(x-site.track[a.reverse?site.track.length-1:0][0])
+    const stride=span*(gait==='trot'?.56:.36)
     // Drive the foot cycle by distance, including acceleration and braking.
     // A short sub-frame correction keeps the loaded foot over its print.
-    let phase=(turned?run-trackX:trackX)/stride*cells.length+(follower?2.35:0)
+    let phase=walked/stride*cells.length+(follower?2.35:0)
     if(!moving){
       if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
       else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))
@@ -230,7 +187,7 @@ export function paintHorses(c,art,s,near){
       // Pin the middle and legs. Deflections grow out from the dock and poll.
       const flick=Math.max(0,Math.cos(beat*.91))**8*Math.sin(beat*6)
       const ear=Math.max(0,Math.sin(beat*1.17))**12*Math.sin(beat*11)
-      const nod=.033*Math.sin(beat*1.37)+.047*ear+(!light?.57*lower:0)
+      const nod=.033*Math.sin(beat*1.37)+.047*ear
       c.drawImage(image,left+w*.14,top,w*.62,h,-width*.36,-height,width*.62+.04,height)
       c.save()
       c.translate(-width*.36,0)

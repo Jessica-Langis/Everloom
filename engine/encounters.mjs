@@ -85,8 +85,7 @@ export function encounterAt(id,seed,at){
     }
     read(meadowHorses,a=>{
       if(a.social && a.gait==='graze')moment(a.start+1,a.start+6,.25)
-      if(a.gait==='turn')moment(a.start-.5,a.end,.17)
-      if(a.from===0 || a.to===0)return
+      if(a.from===0 || a.to===1)return
       moment(a.start,a.end,a.social?.22:a.gait==='rest'?.06:.13)
     })
     if(id==='kingdom')read(bankVisit,a=>moment(a.start,a.end,a.from===a.to?.24:.12))
