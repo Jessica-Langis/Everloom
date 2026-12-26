@@ -17674,6 +17674,7 @@ async function loadPaintings() {
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
+    if(id==='hsHomestead')return [id,blendChimneySurround(image)]
     return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
   }))
   return Object.fromEntries(entries)
@@ -17749,6 +17750,33 @@ function kingdomBrushwork(source){
 
 // Homestead in yard coordinates. Keep the roof, wall, oak and its roots,
 // path, sky and pond rim outside the feathered selections.
+
+// The replacement has a strip of its own backdrop around the chimney.
+// Feather only this overlap in native 994 x 576 coordinates. The first
+// course of the older chimney starts above the new cap, so keep it covered.
+function blendChimneySurround(image){
+  const plate=document.createElement('canvas')
+  plate.width=image.width
+  plate.height=image.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.drawImage(image,0,0)
+  const patch=c.getImageData(660,0,230,150)
+  const ramp=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+  for(let y=0;y<150;y++)for(let x=0;x<230;x++){
+    const at=4*(y*230+x)+3
+    const u=660+x
+    const sides=ramp((u-716)/9)*ramp((823-u)/8)
+    const chimney=sides*ramp((y-11)/10)
+    const ridge=ramp((y-(108-.13*(u-720)))/10)
+    const gable=ramp((y-91-1.47*(u-818))/17)
+    const roof=u<725?ridge:u>815?gable:0
+    const keep=Math.max(chimney,roof,ramp((y-116)/30))
+    patch.data[at]*=keep
+  }
+  c.putImageData(patch,660,0)
+  return plate
+}
+
 function yardBrushwork(source){
   const plate=document.createElement('canvas')
   plate.width=source.width
@@ -17766,15 +17794,16 @@ function yardBrushwork(source){
     'M0 375L40 357 99 369 118 407 77 450H0Z'
   ])c.fill(new Path2D(shape))
   // Follow the long horizontal strokes of the mown meadow.
-  c.fillStyle='#00f'
+  c.fillStyle='#00ff00'
   c.fill(new Path2D('M0 345L102 339 185 329 152 306 151 289 355 284 469 294 800 296V358L673 370 564 403 605 450H99L128 395 73 355 0 370Z'))
+  c.fillStyle='#00f'
   c.fill(new Path2D('M650 411L736 393 800 395V430L716 431Z'))
   c.restore()
-  return finishBrushwork(source,plate,c,true)
+  return finishBrushwork(source,plate,c,true,true)
 }
 
 
-function finishBrushwork(source,plate,c,feathered){
+function finishBrushwork(source,plate,c,feathered,yard=false){
   const {width:w,height:h}=source
   const mask=c.getImageData(0,0,w,h).data
   if(feathered){
@@ -17793,16 +17822,18 @@ function finishBrushwork(source,plate,c,feathered){
   // of mixing the dark oak hollow with its sunlit rim.
   const tmp=new Uint8ClampedArray(p)
   const range=feathered ? 26500 : 29000
+  const grassWeights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/69000))
   const weights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/range))
   for(const horizontal of [true,false]){
     const src=horizontal?p:tmp, dst=horizontal?tmp:p
     const step=horizontal?4:w*4
     for(let y=0,i=0;y<h;y++){
       for(let x=0;x<w;x++,i+=4){
+        const lawn=mask[i+1]>0 && mask[i]===0
         const horizontalMarks=mask[i]===0
         // Reject warm branch and trunk pigments inside the canopy.
-        const radius=feathered ? (horizontalMarks ? (horizontal ? 6 : 2) : 4) : 5
-        const amount=feathered ? mask[i+3]/255*(horizontalMarks ? .57 : .58) : mask[i+3]/255*(horizontalMarks ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
+        const radius=lawn ? (horizontal ? 8 : 5) : feathered ? (horizontalMarks ? (horizontal ? 6 : 2) : 4) : 5
+        const amount=lawn ? mask[i+3]/255*.77 : feathered ? mask[i+3]/255*(horizontalMarks ? .57 : .58) : mask[i+3]/255*(horizontalMarks ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
         if(!amount)continue
         const pos=horizontal?x:y, end=horizontal?w:h
         const r=src[i],g=src[i+1],b=src[i+2]
@@ -17810,7 +17841,7 @@ function finishBrushwork(source,plate,c,feathered){
         for(let k=Math.max(-radius,-pos);k<=Math.min(radius,end-pos-1);k++){
           const j=i+k*step
           const d=Math.abs(src[j]-r)+Math.abs(src[j+1]-g)+Math.abs(src[j+2]-b)
-          const a=(radius+1-Math.abs(k))*weights[d]
+          const a=(radius+1-Math.abs(k))*(lawn?grassWeights:weights)[d]
           red+=a*src[j];green+=a*src[j+1];blue+=a*src[j+2];total+=a
         }
         const gain=.93*amount
@@ -17822,6 +17853,31 @@ function finishBrushwork(source,plate,c,feathered){
     }
   }
   c.putImageData(frame,0,0)
+  // Small tapered strokes pick up the local sun or shadow. Only the
+  // green lawn selection receives them, once at decode, never per frame.
+  if(yard){
+    let seed=591
+    const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    c.save()
+    for(let i=0;i<3400;i++){
+      const x=Math.floor(rnd()*w), y=Math.floor((.64+.35*rnd())*h)
+      const at=(y*w+x)*4
+      if(mask[at]!==0 || !mask[at+1] || mask[at+3]<225)continue
+      const near=Math.min(1,Math.max(0,(y/h-.74)*6))
+      const dx=5+18*rnd(),dy=-dx*(.04+.39*near+.2*rnd())
+      const k=4*((y+Math.round(dy))*w+x+Math.ceil(dx))
+      if(mask[k]!==0 || !mask[k+1] || mask[k+3]<225 || x+dx>=w)continue
+      const light=rnd()<.58?28:-23
+      c.fillStyle='rgb('+(p[at]+light)+','+(p[at+1]+light)+','+(p[at+2]+light*.66)+')'
+      c.globalAlpha=.22+.27*rnd()
+      c.beginPath()
+      c.moveTo(x,y)
+      c.quadraticCurveTo(x+dx*.48,y+dy*.42-1.7,x+dx,y+dy)
+      c.quadraticCurveTo(x+dx*.34,y+dy*.55+1.5,x,y)
+      c.fill()
+    }
+    c.restore()
+  }
   return plate
 }
 

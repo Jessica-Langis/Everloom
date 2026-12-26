@@ -1,3 +1,11 @@
+## Homestead follow-up | local visual review
+
+Against 825c604, soften lawn relief and add sparse tapered strokes at decode.
+Blend the replacement chimney surround into the underlying sky and foliage.
+Edge 1920x1080 matched dry and forced rain frames, seed 17, 608400 ms.
+Verified sample masonry and package digest. 37 targeted tests passed.
+No seasonal sweep, TV or endurance check. No deployment.
+
 ## Forgotten Homestead | codex/grove-brushwork | visual review
 
 Softened selected meadow strokes, pond reflections, foliage and distant slopes.
