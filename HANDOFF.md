@@ -1,3 +1,13 @@
+## Scene drawing glitches
+
+Branch: `claude/scene-glitches`, from `claude/shoreline-destinations` (d4de1fd). Local only.
+
+Completed: East sky seam (the eastern painting now takes its blue from the panorama wash); smear above the Homestead roof (cottage cut-out rim trimmed); mirrored band and dashed line at the top of the Sunken Sanctuary (the 9:5 art now fills the frame, a 1% stretch); wide-view sea dashes (tapered crests, broken surf); Spring petals reshaped and softened; Ocean foam kept off standing rocks; smaller splash dots under the falls.
+
+Remaining: two faint thin lines beside the near sail boat in the wide views; present before this work, source not found. Sprite blending, paint styles and season agreement were not in this assignment.
+
+Validation: before and after renders compared by eye; affected tests run. Full suite, a real TV and live motion not checked. Owner visual approval pending.
+
 ## Shoreline destinations restored | claude/shoreline-destinations | visual review
 
 Built on claude/impasto-clouds (cloud art) and the horse commit; merge those first. Not pushed.

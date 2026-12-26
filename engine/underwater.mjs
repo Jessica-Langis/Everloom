@@ -428,21 +428,9 @@ export function aquaticPainter(c,art,water,view){
     canvas.width=width;canvas.height=high
     const c=canvas.getContext('2d')
     c.setTransform(width/800,0,0,high/450,0,0)
-    if(marine){
-      // 9:5 art on a 16:9 canvas. Extend the outermost rows beneath the trim.
-      const height=800*bed.height/bed.width,margin=(450-height)/2
-      // Mirror the edge rows: one stretched row read as a striped band.
-      const rows=(margin+1)*bed.width/800
-      for(const [edge,sy] of [[margin,0],[450-margin,bed.height-rows]]){
-        c.save()
-        c.translate(0,edge)
-        c.scale(1,-1)
-        c.drawImage(bed,0,sy,bed.width,rows,0,sy?-margin:-1,800,margin+1)
-        c.restore()
-      }
-      c.translate(0,margin)
-      c.scale(1,height/450)
-    }else{
+    // The sea painting is 9:5 and simply fills the frame: a 1% stretch cannot be
+    // seen, while a mirrored band beyond its edges could.
+    if(!marine){
       c.translate(400,225)
       c.scale(1.16,1.16)
       c.translate(-400,-225)
@@ -460,11 +448,7 @@ export function aquaticPainter(c,art,water,view){
     // so the full plate is not resampled on every frame.
     if(backdrop?.width!==c.canvas.width||backdrop.height!==c.canvas.height)backdrop=composeBackdrop(c.canvas)
     c.drawImage(backdrop,0,0,800,450)
-    if(marine){
-      const height=800*bed.height/bed.width
-      c.translate(0,(450-height)/2)
-      c.scale(1,height/450)
-    }else{
+    if(!marine){
       c.translate(400,225)
       c.scale(1.16,1.16)
       c.translate(-400,-225)
@@ -559,21 +543,21 @@ export function aquaticPainter(c,art,water,view){
         c.drawImage(beams[i%3],-wide/2,0,wide,reach)
         c.restore()
       }
-      // The underside of the surface: a thin bright band that undulates with the same
-      // swell that moves the slices above, brightening where the surface crests.
-      c.save()
-      c.globalAlpha=light*.34
-      c.strokeStyle='#effff0'
-      c.lineWidth=1.6
-      // At the top of the sea frame an unbroken stroke reads as a ruled line.
-      if(marine){c.setLineDash([9,23,4,31,16,19]);c.lineDashOffset=-t*7;c.lineCap='round'}
-      c.beginPath()
-      for(let x=0;x<=800;x+=8){
-        const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
-        x?c.lineTo(x,y):c.moveTo(x,y)
+      if(!marine){
+        // The underside of the surface: a thin bright band that undulates with the same
+        // swell that moves the slices above, brightening where the surface crests.
+        c.save()
+        c.globalAlpha=light*.34
+        c.strokeStyle='#effff0'
+        c.lineWidth=1.6
+        c.beginPath()
+        for(let x=0;x<=800;x+=8){
+          const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
+          x?c.lineTo(x,y):c.moveTo(x,y)
+        }
+        c.stroke()
+        c.restore()
       }
-      c.stroke()
-      c.restore()
       for(const [mask,x,marks] of caustics){
         c.save()
         // In the Sanctuary the surveyed outline showed as a ghost shape on open sand.

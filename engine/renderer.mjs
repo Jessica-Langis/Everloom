@@ -378,6 +378,12 @@ function homesteadMaterials(art){
   // takes over inside matching shingles and runs through the entire
   // right canopy, without a seam at the chimney or edge of the ivy.
   c.drawImage(art.hsLeft,422,51)
+  // The cut-out's soft rim carries its old backdrop above the ridge and the
+  // left verge, a smear against open sky. Trim it back to the tiles.
+  c.save()
+  c.globalCompositeOperation='destination-out'
+  c.fill(new Path2D('M562 131H1145V159L1072 169 965 181 905 190 795 204 713 215 705 236 669 280 632 322 594 364 590 370H562Z'))
+  c.restore()
   c.save()
   c.clip(new Path2D('M1110 0H1672V614H1060V170L1110 140Z'))
   c.drawImage(art.hsHomestead,0,0)

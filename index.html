@@ -6292,21 +6292,9 @@ function aquaticPainter(c,art,water,view){
     canvas.width=width;canvas.height=high
     const c=canvas.getContext('2d')
     c.setTransform(width/800,0,0,high/450,0,0)
-    if(marine){
-      // 9:5 art on a 16:9 canvas. Extend the outermost rows beneath the trim.
-      const height=800*bed.height/bed.width,margin=(450-height)/2
-      // Mirror the edge rows: one stretched row read as a striped band.
-      const rows=(margin+1)*bed.width/800
-      for(const [edge,sy] of [[margin,0],[450-margin,bed.height-rows]]){
-        c.save()
-        c.translate(0,edge)
-        c.scale(1,-1)
-        c.drawImage(bed,0,sy,bed.width,rows,0,sy?-margin:-1,800,margin+1)
-        c.restore()
-      }
-      c.translate(0,margin)
-      c.scale(1,height/450)
-    }else{
+    // The sea painting is 9:5 and simply fills the frame: a 1% stretch cannot be
+    // seen, while a mirrored band beyond its edges could.
+    if(!marine){
       c.translate(400,225)
       c.scale(1.16,1.16)
       c.translate(-400,-225)
@@ -6324,11 +6312,7 @@ function aquaticPainter(c,art,water,view){
     // so the full plate is not resampled on every frame.
     if(backdrop?.width!==c.canvas.width||backdrop.height!==c.canvas.height)backdrop=composeBackdrop(c.canvas)
     c.drawImage(backdrop,0,0,800,450)
-    if(marine){
-      const height=800*bed.height/bed.width
-      c.translate(0,(450-height)/2)
-      c.scale(1,height/450)
-    }else{
+    if(!marine){
       c.translate(400,225)
       c.scale(1.16,1.16)
       c.translate(-400,-225)
@@ -6423,21 +6407,21 @@ function aquaticPainter(c,art,water,view){
         c.drawImage(beams[i%3],-wide/2,0,wide,reach)
         c.restore()
       }
-      // The underside of the surface: a thin bright band that undulates with the same
-      // swell that moves the slices above, brightening where the surface crests.
-      c.save()
-      c.globalAlpha=light*.34
-      c.strokeStyle='#effff0'
-      c.lineWidth=1.6
-      // At the top of the sea frame an unbroken stroke reads as a ruled line.
-      if(marine){c.setLineDash([9,23,4,31,16,19]);c.lineDashOffset=-t*7;c.lineCap='round'}
-      c.beginPath()
-      for(let x=0;x<=800;x+=8){
-        const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
-        x?c.lineTo(x,y):c.moveTo(x,y)
+      if(!marine){
+        // The underside of the surface: a thin bright band that undulates with the same
+        // swell that moves the slices above, brightening where the surface crests.
+        c.save()
+        c.globalAlpha=light*.34
+        c.strokeStyle='#effff0'
+        c.lineWidth=1.6
+        c.beginPath()
+        for(let x=0;x<=800;x+=8){
+          const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
+          x?c.lineTo(x,y):c.moveTo(x,y)
+        }
+        c.stroke()
+        c.restore()
       }
-      c.stroke()
-      c.restore()
       for(const [mask,x,marks] of caustics){
         c.save()
         // In the Sanctuary the surveyed outline showed as a ghost shape on open sand.
@@ -6833,6 +6817,9 @@ const shoreStrand=[[258,152],[240,186],[256,232],[176,250],[104,263],[132,292],[
 function shoreRocks(list){
   return list.map(([x,y,w,h])=>'M'+(x-w)+' '+y+'a'+w+' '+h+' 0 1 0 '+2*w+' 0a'+w+' '+h+' 0 1 0 '+-2*w+' 0Z').join('')
 }
+// Foam runs round the rocks standing in the shallows, not over them.
+const shoreDry='M0 0H800V450H0Z'+shoreRocks([[173,281,46,15],[246,325,34,15],[312,287,42,12],
+  [130,240,28,10],[196,219,60,23],[297,409,27,12]])
 const shoreUnit=x=>x<0?0:x>1?1:x
 function shoreSeason(phase=0){
   return phase<.2?'spring':phase<.52?'summer':phase<.78?'autumn':'winter'
@@ -6961,16 +6948,19 @@ function shorePainter(c,art,views){
           const a=.55*fade*light*clump*(1-lag/15)
           if(a<.02)continue
           const px=x+(22-reach+lag)*near+ripple,py=y-(6-reach*.45+lag*.4)*near+ripple*.6
-          const r=(.6+2.3*skyHash(17,id))*near,shade=shades[Math.min(3,Math.floor(a/.14))]
+          const r=(.5+1.5*skyHash(17,id))*near,shade=shades[Math.min(3,Math.floor(a/.14))]
           shade.moveTo(px+r*1.8,py)
           shade.ellipse(px,py,r*1.8,r*.55,0,0,Math.PI*2)
         }
       }
+      c.save()
+      c.clip(path(shoreDry),'evenodd')
       c.fillStyle='#eef8f4'
       shades.forEach((shade,i)=>{
         c.globalAlpha=.07+.14*i
         c.fill(shade)
       })
+      c.restore()
     }
   }
 
@@ -7023,7 +7013,7 @@ function shorePainter(c,art,views){
     for(const [x,y,w] of [[562,141,22],[636,141,34],[698,142,18]]){
       for(let i=0;i<16;i++){
         const u=(t*(.8+.5*skyHash(x,i))+skyHash(x+1,i))%1
-        dot(x+w*(skyHash(x+2,i)-.5)*(1+u),y+3*u-4*Math.sin(Math.PI*u),.7+1.3*(1-u),'#eefaff',.6*(1-u)*light)
+        dot(x+w*(skyHash(x+2,i)-.5)*(1+u),y+3*u-4*Math.sin(Math.PI*u),.35+.65*(1-u),'#eefaff',.45*(1-u)*light)
       }
       c.strokeStyle='#dff6f0'
       c.lineWidth=.8
@@ -7049,15 +7039,18 @@ function shorePainter(c,art,views){
       // Airborne first, then afloat and carried by the slow current.
       const x=from[0]-70*fall*(.4+wind)+16*Math.sin(u*19+i)*(1-fall*.7)-26*shoreUnit(u-.62)*(1+wind)
       const y=from[1]+(land-from[1])*fall+(u>.62?.8*Math.sin(t*1.3+i):4*Math.sin(u*31+i))
-      const size=1+1.3*skyHash(91,i)
+      const size=.8+.9*skyHash(91,i)
       c.save()
       c.translate(x,y)
       c.rotate(u>.62?i:u*23+i)
       c.scale(1,u>.62?.42:.4+.6*Math.abs(Math.sin(t*2+i)))
-      c.globalAlpha=Math.min(1,(1-u)*5,u*14)*.92*light
+      c.globalAlpha=Math.min(1,(1-u)*5,u*14)*.72*light
       c.fillStyle=colors[i%colors.length]
+      // Pointed at the stem and full at the tip: a petal or leaf, not a dot.
       c.beginPath()
-      c.ellipse(0,0,size*1.5,size,0,0,Math.PI*2)
+      c.moveTo(-size*1.7,0)
+      c.quadraticCurveTo(size*.3,-size*1.3,size*1.4,-size*.2)
+      c.quadraticCurveTo(size*.9,size*1.1,-size*1.7,0)
       c.fill()
       c.restore()
     }
@@ -10893,13 +10886,17 @@ const skies={
 // Which wash covers which painting.
 const washes={
   coast:'skyCoast',fold:'skyFold',autumn:'skyAutumn',winter:'skyWinter',spring:'skySpring',
-  panorama:'skyPanorama',whole:'skyWhole',easternPaint:'skyEastern',westernPaint:'skyPanorama',
+  panorama:'skyPanorama',whole:'skyWhole',easternPaint:'skyPanorama',westernPaint:'skyPanorama',
   kingdom:'skyKingdom',tournament:'skyTournament',tournamentOriginal:'skyTournament',
   yard:'skyYard',shoreOriginal:'skyShore'
 }
 
+// The eastern half takes its blue from the same wash as the western half, at
+// the western painting's width, so no tint step splits the sky where they meet.
+const washStart={easternPaint:'westernPaint'}
+
 // Cover a painting's baked sky. Returns a canvas that stands in for the image.
-function cleanSky(image,wash){
+function cleanSky(image,wash,from=0){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.naturalWidth=image.width
   canvas.height=canvas.naturalHeight=image.height
@@ -10907,13 +10904,14 @@ function cleanSky(image,wash){
   g.drawImage(image,0,0)
   // source-atop keeps a cut-out painting's own transparency.
   g.globalCompositeOperation='source-atop'
-  g.drawImage(wash,0,0)
+  g.drawImage(wash,-from,0)
   g.globalCompositeOperation='source-over'
   return canvas
 }
 function cleanPaintings(paintings){
   for(const [name,wash] of Object.entries(washes))
-    if(paintings[name]&&paintings[wash])paintings[name]=cleanSky(paintings[name],paintings[wash])
+    if(paintings[name]&&paintings[wash])
+      paintings[name]=cleanSky(paintings[name],paintings[wash],paintings[washStart[name]]?.width)
 }
 
 // Height rows of one sky: high wisps, the main cumulus, scattered small cloud and
@@ -12425,6 +12423,15 @@ function waterHash(i){
   x=Math.imul(x^(x>>>15),0x85ebca6b)
   return ((x^(x>>>13))>>>0)/4294967296
 }
+// A crest is a shallow arc pointed at both ends, never a ruled dash.
+function panCrest(g,x,y,X,Y,rise,thick){
+  const mx=(x+X)/2,my=(y+Y)/2-rise
+  g.beginPath()
+  g.moveTo(x,y)
+  g.quadraticCurveTo(mx,my-thick,X,Y)
+  g.quadraticCurveTo(mx,my+thick,x,y)
+  g.fill()
+}
 const waterEase=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
 
 function panMeasure(line){
@@ -12531,22 +12538,14 @@ function panoramaWater(image,K=2){
       for(let k=0;k<5;k++){
         const h=waterHash(i*7+k)
         const x=h*250+8*Math.sin(t*.07+i)
-        const length=(6+14*waterHash(i*13+k))*spread
+        const length=(4+8*waterHash(i*13+k))*spread
         const lift=.5*Math.sin(t*.9+x*.2+i)
-        g.globalAlpha=fade*energy*.32
-        g.strokeStyle='#28445a'
-        g.lineWidth=1.3*spread+.4
-        g.beginPath()
-        g.moveTo(x,y+1.1+lift)
-        g.lineTo(x+length,y+1.3+lift)
-        g.stroke()
-        g.globalAlpha=fade*energy*(.5+.3*h)
-        g.strokeStyle='#f6f0dc'
-        g.lineWidth=.8*spread+.45
-        g.beginPath()
-        g.moveTo(x,y+lift)
-        g.lineTo(x+length,y+.2+lift)
-        g.stroke()
+        g.globalAlpha=fade*energy*.2
+        g.fillStyle='#28445a'
+        panCrest(g,x,y+1.1+lift,x+length,y+1.3+lift,.9*spread+.3,1.2*spread+.4)
+        g.globalAlpha=fade*energy*(.24+.2*h)
+        g.fillStyle='#e9eee6'
+        panCrest(g,x,y+lift,x+length,y+.2+lift,.9*spread+.3,.8*spread+.4)
       }
     }
     // Surf breaking along the western shore, segment by segment.
@@ -12557,14 +12556,16 @@ function panoramaWater(image,K=2){
         const u=(t/period+waterHash(s*9+i+70))%1
         const wash=Math.sin(Math.PI*Math.min(1,u*1.6))**2*(u<.62?1:0)
         if(wash<.02)continue
-        g.globalAlpha=wash*energy*.85
-        g.strokeStyle='#fffaf0'
-        g.lineWidth=1.5
         const back=-3.5*(1-u)
-        g.beginPath()
-        g.moveTo(x,y+back)
-        g.lineTo(X,Y+back)
-        g.stroke()
+        g.fillStyle='#fffaf0'
+        // Broken into unequal flecks of surf, so no ruled line shows.
+        const pieces=Math.max(2,Math.round(Math.hypot(X-x,Y-y)/9))
+        for(let p=0;p<pieces;p++){
+          const id=s*97+i*13+p,a=(p+.3*waterHash(id))/pieces,b=a+(.4+.35*waterHash(id+5))/pieces
+          const jut=2.2*(waterHash(id+9)-.5)+back
+          g.globalAlpha=wash*energy*(.3+.4*waterHash(id+3))
+          panCrest(g,x+(X-x)*a,y+(Y-y)*a+jut,x+(X-x)*b,y+(Y-y)*b+jut,.8,1.1)
+        }
       }
     })
   }
@@ -18265,6 +18266,12 @@ function homesteadMaterials(art){
   // takes over inside matching shingles and runs through the entire
   // right canopy, without a seam at the chimney or edge of the ivy.
   c.drawImage(art.hsLeft,422,51)
+  // The cut-out's soft rim carries its old backdrop above the ridge and the
+  // left verge, a smear against open sky. Trim it back to the tiles.
+  c.save()
+  c.globalCompositeOperation='destination-out'
+  c.fill(new Path2D('M562 131H1145V159L1072 169 965 181 905 190 795 204 713 215 705 236 669 280 632 322 594 364 590 370H562Z'))
+  c.restore()
   c.save()
   c.clip(new Path2D('M1110 0H1672V614H1060V170L1110 140Z'))
   c.drawImage(art.hsHomestead,0,0)

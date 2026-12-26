@@ -36,6 +36,9 @@ const shoreStrand=[[258,152],[240,186],[256,232],[176,250],[104,263],[132,292],[
 function shoreRocks(list){
   return list.map(([x,y,w,h])=>'M'+(x-w)+' '+y+'a'+w+' '+h+' 0 1 0 '+2*w+' 0a'+w+' '+h+' 0 1 0 '+-2*w+' 0Z').join('')
 }
+// Foam runs round the rocks standing in the shallows, not over them.
+const shoreDry='M0 0H800V450H0Z'+shoreRocks([[173,281,46,15],[246,325,34,15],[312,287,42,12],
+  [130,240,28,10],[196,219,60,23],[297,409,27,12]])
 const shoreUnit=x=>x<0?0:x>1?1:x
 export function shoreSeason(phase=0){
   return phase<.2?'spring':phase<.52?'summer':phase<.78?'autumn':'winter'
@@ -164,16 +167,19 @@ export function shorePainter(c,art,views){
           const a=.55*fade*light*clump*(1-lag/15)
           if(a<.02)continue
           const px=x+(22-reach+lag)*near+ripple,py=y-(6-reach*.45+lag*.4)*near+ripple*.6
-          const r=(.6+2.3*skyHash(17,id))*near,shade=shades[Math.min(3,Math.floor(a/.14))]
+          const r=(.5+1.5*skyHash(17,id))*near,shade=shades[Math.min(3,Math.floor(a/.14))]
           shade.moveTo(px+r*1.8,py)
           shade.ellipse(px,py,r*1.8,r*.55,0,0,Math.PI*2)
         }
       }
+      c.save()
+      c.clip(path(shoreDry),'evenodd')
       c.fillStyle='#eef8f4'
       shades.forEach((shade,i)=>{
         c.globalAlpha=.07+.14*i
         c.fill(shade)
       })
+      c.restore()
     }
   }
 
@@ -226,7 +232,7 @@ export function shorePainter(c,art,views){
     for(const [x,y,w] of [[562,141,22],[636,141,34],[698,142,18]]){
       for(let i=0;i<16;i++){
         const u=(t*(.8+.5*skyHash(x,i))+skyHash(x+1,i))%1
-        dot(x+w*(skyHash(x+2,i)-.5)*(1+u),y+3*u-4*Math.sin(Math.PI*u),.7+1.3*(1-u),'#eefaff',.6*(1-u)*light)
+        dot(x+w*(skyHash(x+2,i)-.5)*(1+u),y+3*u-4*Math.sin(Math.PI*u),.35+.65*(1-u),'#eefaff',.45*(1-u)*light)
       }
       c.strokeStyle='#dff6f0'
       c.lineWidth=.8
@@ -252,15 +258,18 @@ export function shorePainter(c,art,views){
       // Airborne first, then afloat and carried by the slow current.
       const x=from[0]-70*fall*(.4+wind)+16*Math.sin(u*19+i)*(1-fall*.7)-26*shoreUnit(u-.62)*(1+wind)
       const y=from[1]+(land-from[1])*fall+(u>.62?.8*Math.sin(t*1.3+i):4*Math.sin(u*31+i))
-      const size=1+1.3*skyHash(91,i)
+      const size=.8+.9*skyHash(91,i)
       c.save()
       c.translate(x,y)
       c.rotate(u>.62?i:u*23+i)
       c.scale(1,u>.62?.42:.4+.6*Math.abs(Math.sin(t*2+i)))
-      c.globalAlpha=Math.min(1,(1-u)*5,u*14)*.92*light
+      c.globalAlpha=Math.min(1,(1-u)*5,u*14)*.72*light
       c.fillStyle=colors[i%colors.length]
+      // Pointed at the stem and full at the tip: a petal or leaf, not a dot.
       c.beginPath()
-      c.ellipse(0,0,size*1.5,size,0,0,Math.PI*2)
+      c.moveTo(-size*1.7,0)
+      c.quadraticCurveTo(size*.3,-size*1.3,size*1.4,-size*.2)
+      c.quadraticCurveTo(size*.9,size*1.1,-size*1.7,0)
       c.fill()
       c.restore()
     }

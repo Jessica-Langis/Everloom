@@ -19,13 +19,17 @@ export const skies={
 // Which wash covers which painting.
 export const washes={
   coast:'skyCoast',fold:'skyFold',autumn:'skyAutumn',winter:'skyWinter',spring:'skySpring',
-  panorama:'skyPanorama',whole:'skyWhole',easternPaint:'skyEastern',westernPaint:'skyPanorama',
+  panorama:'skyPanorama',whole:'skyWhole',easternPaint:'skyPanorama',westernPaint:'skyPanorama',
   kingdom:'skyKingdom',tournament:'skyTournament',tournamentOriginal:'skyTournament',
   yard:'skyYard',shoreOriginal:'skyShore'
 }
 
+// The eastern half takes its blue from the same wash as the western half, at
+// the western painting's width, so no tint step splits the sky where they meet.
+const washStart={easternPaint:'westernPaint'}
+
 // Cover a painting's baked sky. Returns a canvas that stands in for the image.
-export function cleanSky(image,wash){
+export function cleanSky(image,wash,from=0){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.naturalWidth=image.width
   canvas.height=canvas.naturalHeight=image.height
@@ -33,13 +37,14 @@ export function cleanSky(image,wash){
   g.drawImage(image,0,0)
   // source-atop keeps a cut-out painting's own transparency.
   g.globalCompositeOperation='source-atop'
-  g.drawImage(wash,0,0)
+  g.drawImage(wash,-from,0)
   g.globalCompositeOperation='source-over'
   return canvas
 }
 export function cleanPaintings(paintings){
   for(const [name,wash] of Object.entries(washes))
-    if(paintings[name]&&paintings[wash])paintings[name]=cleanSky(paintings[name],paintings[wash])
+    if(paintings[name]&&paintings[wash])
+      paintings[name]=cleanSky(paintings[name],paintings[wash],paintings[washStart[name]]?.width)
 }
 
 // Height rows of one sky: high wisps, the main cumulus, scattered small cloud and
