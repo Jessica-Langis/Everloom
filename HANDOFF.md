@@ -1304,3 +1304,12 @@ Open:
 - "Shadow structures": no further block or seam was identified in the day renders checked.
 - Menu icons are unchanged.
 - Not checked: live motion, TV performance, full test suite.
+
+## Library figures
+
+Branch `claude/immersive-scenes`. Local only.
+
+- `art/figures/` rebuilds the fishers, creel carrier, shepherd and flock, and heron atlases from the owner's library sheets (`prepare.py`, source hashes in `sources.json`). Each pose keeps the old footing and size. The repainted atlases stay in `art/worksites/` and `art/journeys/` for rollback.
+- The Kingdom heron's leg slice in `engine/kingdom-life.mjs` was refitted.
+- Not swapped: field workers, mill carrier, smith and stable hands (the library sheets found for them have painted backgrounds or a different drawing style, or were not identified). Crowd, guard and migrant figures already come from the library.
+- Tests: works, worksites, shoreline, panorama-life, population, historical-art related: 57 pass. Live motion and TV not checked.
