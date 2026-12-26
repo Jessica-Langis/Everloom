@@ -157,7 +157,7 @@ export function director(destinations=views){
         if(view.water && i!==target && ((here.id!==view.parent && here.id!==view.shore) || age<360))return
         if(here.water && i!==target && view.id!==here.parent && view.id!==here.shore)return
         if(i!==target && age<13)return
-        const discovery=m.seen===null ? (view.water?.34:.26)+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
+        const discovery=m.seen===null ? (view.water?.5:.26)+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
         const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
         const story=changed ? .38*history : 0
         const linger=i===target ? .111 : 0

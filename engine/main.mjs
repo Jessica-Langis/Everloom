@@ -222,20 +222,17 @@ function enableControls(){
     // The arrows wrap exactly as Previous and Next do.
     if(event.key==='ArrowLeft') manual((observer.target+views.length-1)%views.length)
     if(event.key==='ArrowRight') manual((observer.target+1)%views.length)
-    // Down and Up step one level: landscape, its shoreline, the water below.
+    // Down and Up step one level: landscape and the water below it.
     if(event.key==='ArrowDown'){
       const here=views[observer.target].id
-      let child=views.findIndex(v=>v.shoreline && v.parent===here)
-      if(child<0)child=views.findIndex(v=>v.water && (v.shore===here||v.parent===here))
+      const child=views.findIndex(v=>v.water && v.parent===here)
       if(child>=0)manual(child)
     }
     if(event.key==='ArrowUp'){
       const here=views[observer.target]
-      const up=here.water?here.shore??here.parent:here.shoreline?here.parent:null
+      const up=here.water?here.parent:null
       if(up)manual(views.findIndex(v=>v.id===up))
     }
-    if(event.key==='-')manual(views.findIndex(v=>v.id==='oceanShoreline'))
-    if(event.key==='=')manual(views.findIndex(v=>v.id==='springShoreline'))
     if(event.key==='Home') manual(0)
     if(event.key==='End') manual(views.length-1)
     if(event.key==='0' && views[9]?.water)manual(9)

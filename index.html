@@ -6465,7 +6465,7 @@ function aquaticPainter(c,art,water,view){
 function springDestination(survey){
   const {surface,schools=[]}=survey
   return {
-    id:'ancientSpring',label:'Ancient Spring',art:'ancientSpring',parent:'grove',shore:'springShoreline',
+    id:'ancientSpring',label:'Ancient Spring',art:'ancientSpring',parent:'grove',
     territory:'coast',level:4,climate:3,scale:4.6,anchor:[400,225+(surface-225)*1.16],
     border:'springTrim',water:{entry:[580,306],...survey},dwell:33,appeal:.39,
     activity:waterInterest(schools)
@@ -6733,7 +6733,7 @@ function sunkenSanctuary(){
       {...swimStrip('shoal',72,28,8,96),size:23,lane:[40,58,760,96],openWater:channel,behind:stones,flash:true}
     ]})
   return {
-    id:'sunkenSanctuary',label:'Sunken Sanctuary',art:'sunkenSanctuary',parent:'coast',shore:'oceanShoreline',
+    id:'sunkenSanctuary',label:'Sunken Sanctuary',art:'sunkenSanctuary',parent:'coast',
     territory:'coast',level:4,climate:1,scale:3.1,anchor:[355,160],border:'reefTrim',
     dwell:39,appeal:.37,activity:waterInterest(schools),
     // Open water in front of the outer cliffs, clear of the Fold mill race.
@@ -7304,9 +7304,9 @@ const views=[
     climate:2,dwell:16,appeal:.5,activity:(s,lead)=>horseInterest(s,lead)+railInterest(s,lead)+.14*s.wind+.1*(1-s.rain)+.09*(s.sky?.moon??0)},
   {id:'overview',level:1,art:'panorama',border:'hem',offset:0,span:1350,climate:0,
     scale:800/1350,dwell:20,appeal:.43,activity:(s,lead=2.4)=>.17*(s.sky?.amber??0)+.07*s.wind+.8*panoramaInterest(s.seed,s.seconds+lead)},
-  ancientSpringSurvey(),sunkenSanctuary(),
-  // Appended, so established positions and number keys do not move.
-  ...shorelineViews()
+  // The two shorelines (shorelineViews in shoreline.mjs) are left out by owner
+  // decision: their painted base does not match the rest of the world.
+  ancientSpringSurvey(),sunkenSanctuary()
 ]
 
 function birdInterest(scene,lead){
@@ -7984,7 +7984,7 @@ function director(destinations=views){
         if(view.water && i!==target && ((here.id!==view.parent && here.id!==view.shore) || age<360))return
         if(here.water && i!==target && view.id!==here.parent && view.id!==here.shore)return
         if(i!==target && age<13)return
-        const discovery=m.seen===null ? (view.water?.34:.26)+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
+        const discovery=m.seen===null ? (view.water?.5:.26)+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
         const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
         const story=changed ? .38*history : 0
         const linger=i===target ? .111 : 0
@@ -19717,20 +19717,17 @@ function enableControls(){
     // The arrows wrap exactly as Previous and Next do.
     if(event.key==='ArrowLeft') manual((observer.target+views.length-1)%views.length)
     if(event.key==='ArrowRight') manual((observer.target+1)%views.length)
-    // Down and Up step one level: landscape, its shoreline, the water below.
+    // Down and Up step one level: landscape and the water below it.
     if(event.key==='ArrowDown'){
       const here=views[observer.target].id
-      let child=views.findIndex(v=>v.shoreline && v.parent===here)
-      if(child<0)child=views.findIndex(v=>v.water && (v.shore===here||v.parent===here))
+      const child=views.findIndex(v=>v.water && v.parent===here)
       if(child>=0)manual(child)
     }
     if(event.key==='ArrowUp'){
       const here=views[observer.target]
-      const up=here.water?here.shore??here.parent:here.shoreline?here.parent:null
+      const up=here.water?here.parent:null
       if(up)manual(views.findIndex(v=>v.id===up))
     }
-    if(event.key==='-')manual(views.findIndex(v=>v.id==='oceanShoreline'))
-    if(event.key==='=')manual(views.findIndex(v=>v.id==='springShoreline'))
     if(event.key==='Home') manual(0)
     if(event.key==='End') manual(views.length-1)
     if(event.key==='0' && views[9]?.water)manual(9)

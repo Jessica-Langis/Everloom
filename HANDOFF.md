@@ -1344,3 +1344,6 @@ Reviewed 60 release renders (12 views in all seasons and winter night). 25 focus
 
 ## Autumn leaf drift | codex/autumn-leaf-drift
 Loose leaves no longer cross the whole screen or jump when the wind changes: each falls near its own starting point and fades before reseeding, on a clock the weather cannot speed up. Autumn carries 10 instead of 18 (`engine/breeze.mjs`). World speed (1x to 32x) does not change leaf motion. Rebuilt with `engine/build.py`. 26 focused tests passed; live motion and TV not watched.
+
+## Shorelines out of the rotation | claude/remove-shores
+The Ocean and Spring Shoreline scenes are no longer destinations: not visited automatically, not reachable by Previous/Next, arrows or the `-` and `=` keys. Ten scenes remain in their old positions. The painter, artwork and `shorelineViews()` stay in `engine/shoreline.mjs` for a later repaint. The Ancient Spring is now entered only from the Grove, so its first-visit pull in `director.mjs` was raised to keep it within fifteen minutes. 69 focused tests passed. The unused shoreline art is still embedded in `index.html`.

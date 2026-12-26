@@ -457,3 +457,6 @@ Owner decision, closing 10F.5C item (b): lower the steeple. The painted tower ke
 ## Stands, menu and shoreline brushwork
 
 Owner, 2026-12-26: the tournament stands may be well filled outside tournaments; the menu is minimal, without icons, mainly for testing; painting styles should be unified using the art sheets as source textures.
+
+## Shorelines removed from the rotation
+Owner, 2026-12-26: remove the two shore scenes from the rotation; their background layer does not match the preferred art style.
