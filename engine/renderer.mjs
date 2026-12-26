@@ -31,7 +31,7 @@ import {coastMotion} from './coast-motion.mjs'
 import {plantingPainter} from './planting.mjs'
 import {breezePainter} from './breeze.mjs'
 import {shoreSeason} from './shoreline.mjs'
-import {woodlandPainter,seasonStep,leafTone,leafTones,seasonPaintings,tonePainting,crowns,winterness} from './woodland.mjs'
+import {woodlandPainter,seasonStep,leafTone,leafTones,seasonPaintings,tonePainting,crowns,winterness,winterWood} from './woodland.mjs'
 import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
@@ -118,6 +118,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
     }
   }
   homesteadMaterials(art)
+  winterWood(art,cold)
   return art
 }
 

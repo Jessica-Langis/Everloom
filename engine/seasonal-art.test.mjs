@@ -37,3 +37,12 @@ test('both shorelines have registered independent paint layers',()=>{
   }
   assert.doesNotMatch(source,/\b(?:strip|swell)\(p,/)
 })
+
+test('winter wood is dormant outside winter and uses the registered impasto oak sheet',async()=>{
+  const {winterWood,winterness}=await import('./woodland.mjs')
+  assert.equal(winterness('autumn:winter:0.5'),.5)
+  assert.equal(winterness('winter:spring:0.25'),.75)
+  assert.doesNotThrow(()=>winterWood(null,winterness('spring:fold:0.5')))
+  assert.ok(existsSync(new URL(artwork.oakWinter,import.meta.url)))
+  assert.match(artwork.oakWinter,/Impasto Oak Branches and Leaves/)
+})

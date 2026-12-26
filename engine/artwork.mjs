@@ -109,6 +109,7 @@ export const artwork={
   "vergeSpring": "../art/sharp/vergeSpring.webp",
   "vergeAutumn": "../art/sharp/vergeAutumn.webp",
   "vergeWinter": "../art/sharp/vergeWinter.webp",
+  "oakWinter": "../reference/10G.6/source/Impasto Oak Branches and Leaves Asset Sheet.png",
   "oakFoliage": "../art/atmosphere/oak-foliage.png",
   "clouds": "../art/atmosphere/clouds.webp",
   "skyCoast": "../art/atmosphere/sky-coast.webp",

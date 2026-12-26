@@ -1337,3 +1337,7 @@ Compared the claude/world-polish worktree with the original local files. Kept th
 ## Seasonal art and surf | codex/seasonal-art-and-surf
 Fixed winter sky contamination, stale seasonal colors, foliage and bank blending, impasto cloud spacing and nighttime sun masking. Ocean and spring use independent moving water layers from reference/10G.4B/library/water and art/depths. Keep the foreground and underlying painting stationary.
 Reviewed 72 release captures across 12 scenes (four seasons, daylight and winter night), plus both motion previews. 24 focused tests passed. Long-run performance not verified for this build. Some frosted tree crowns retain their source painting silhouettes.
+
+## Winter crowns | codex/winter-branches
+Reused the bare cell of the 10G.6 Impasto Oak Branches and Leaves sheet and the existing Coast winter wood. Matched the panorama, halves and overview, exposed close branches, adjusted willow crowns and protected cloud occlusion. Seasonal changes are confined to the painting load. No source paintings or saves changed.
+Reviewed 60 release renders (12 views in all seasons and winter night). 25 focused tests passed. The comparison viewer includes the previous winter release. Small background foliage remains in the original paintings, especially in enclosed woods. Long simulations and device performance were not tested for this pass.
