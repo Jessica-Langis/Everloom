@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1
 button:hover,button:focus-visible{border-color:#dbbe8d}
 button[aria-pressed=true]{background:#304b3c;color:#f1dbac;border-color:#ab9364}
 output{display:block;font:12px system-ui;color:#d1bea0;margin-top:3px}
-@media(pointer:coarse){button{min-height:36px}nav{padding:4px}}
+@media(pointer:coarse){button,select,#time summary{min-height:44px}nav{padding:4px}}
 body:has(nav[hidden]) canvas{cursor:none}
 nav:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:2px;align-items:center;max-width:min(94vw,1040px)}
 output{flex-basis:100%}output:empty{display:none}
@@ -38,7 +38,7 @@ dialog footer{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
 dialog button{padding:.65rem .85rem;min-height:44px}
 #confirm-prosperity,#confirm-load{background:#304b3c;border-color:#ab9364;color:#f1dbac}
 #confirm-prosperity:hover,#confirm-load:hover{background:#42614e}
-dialog button:disabled{opacity:.6;cursor:wait}
+dialog button:disabled{opacity:.6;cursor:default}
 #restore-error,#load-error{color:#f6ca9b}
 </style>
 <main id="loading"><h1>Everloom</h1><span>Opening Everloom…</span></main>

@@ -207,6 +207,33 @@ export function paintForgeLight(c,view,s,state=forgeLight(view,s)){
   c.restore()
 }
 
+// Figures take on some of the colour of the light around their feet, so they
+// belong to the painting they stand in. One probe per spot and painting.
+const probes=new WeakMap()
+let figure
+function groundLight(ground,a){
+  let seen=probes.get(ground)
+  if(!seen)probes.set(ground,seen=new Map())
+  const key=Math.round(a.x/8)+':'+Math.round(a.y/8)
+  if(!seen.has(key)){
+    const probe=plate(1,1),sx=ground.width/800,sy=ground.height/450
+    probe.drawImage(ground,(a.x-a.h)*sx,(a.y-a.h)*sy,a.h*2*sx,a.h*1.3*sy,0,0,1,1)
+    const [r,g,b]=probe.getImageData(0,0,1,1).data
+    seen.set(key,`rgb(${r},${g},${b})`)
+  }
+  return seen.get(key)
+}
+function lit(atlas,cell,colour){
+  figure??=plate(128,104)
+  figure.globalCompositeOperation='copy'
+  figure.drawImage(atlas,cell,0,128,104,0,0,128,104)
+  figure.globalCompositeOperation='source-atop'
+  figure.globalAlpha=.26
+  figure.fillStyle=colour
+  figure.fillRect(0,0,128,104)
+  figure.globalAlpha=1
+  return figure.canvas
+}
 export function paintWorksites(c,art,view,s,ground){
   const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
   // Both paintings are lit from the upper left. Shadows lengthen at dusk and
@@ -230,7 +257,14 @@ export function paintWorksites(c,art,view,s,ground){
       draw(dark,0,.1)
     }
     c.globalAlpha=alpha*a.opacity
-    draw(atlas,0,1)
+    if(ground){
+      const blended=lit(atlas,cell,groundLight(ground,a))
+      c.save()
+      c.translate(a.x,a.y)
+      c.scale(a.flip?-k:k,k)
+      c.drawImage(blended,-64,-100,128,104)
+      c.restore()
+    }else draw(atlas,0,1)
     c.globalAlpha=alpha
     if(ground&&a.opacity>.9)tuckFeet(c,ground,a,a.wide??.5)
     occlude(c,ground,view.id,a)

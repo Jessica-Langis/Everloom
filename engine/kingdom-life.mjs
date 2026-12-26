@@ -202,10 +202,10 @@ export function riverHeron(c,art,s){
   }else{
     const watch=holdCoast(age,25,1.1,3,1)+holdCoast(age,113,.85,2,1)
     const frame=preen>.5?11:fish>.96?4:fish>.54?3:fish>.12||pivot>.1?2:watch>.54?1:0
-    // Trim printed grass at the feet. Keep the lower body fixed as the
+    // The legs are cut from the bottom rows and stay planted. Keep the lower body fixed as the
     // neck extends. The beak reaches the current just left of the rock.
-    const left=frame===0?42:frame===1?43:frame===2?21:0
-    const right=frame===0?113:frame===1?96:frame===2?81:150
+    const left=frame===0?28:frame===1?32:frame===2?8:0
+    const right=frame===0?100:frame===1?100:frame===2?108:150
     c.scale(.28,.275)
     c.translate(-75,-158)
     c.drawImage(art.wader,frame*150+left,110,right-left,50,left,110,right-left,50)

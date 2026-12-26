@@ -40,6 +40,8 @@ export function grovePainter(c,base,atlas,paintWater,grass){
     const [cell,u,v,x,y,s,limit]=grove.plants[name]
     c.save()
     if(name==='twig')c.globalAlpha*=1-.94*(oak?.bare??0)
+    // The leaves sit back into the shade of the painted crown.
+    if(name==='twig')c.filter='brightness(.8) saturate(.82)'
     c.translate(x,y)
     c.rotate(limit*Math.max(-1,Math.min(1,angle)))
     c.scale(s*amount,s*amount)
@@ -83,7 +85,6 @@ export function grovePainter(c,base,atlas,paintWater,grass){
     }
     for(const name of ['nest','owl','squirrel','frog','dragonfly','butterfly'])animal(name,actors)
     if(!hide.includes('brackets'))plant('brackets',decay,0)
-    if(!hide.includes('seedling'))plant('seedling',growth,ferns*.5)
     if(!hide.includes('twig'))plant('twig',1,leaves,scene?.environment?.oak)
     if(light){
       c.save()

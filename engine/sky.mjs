@@ -66,13 +66,15 @@ export function formations(key,t,storm=0){
     for(let i=0;i<n;i++){
       const cell=row.cells[(i+r*2)%row.cells.length]
       const jitter=skyFraction((i+1)*.618+r*.371)
-      let w=wide*height*grow*(.8+.38*jitter),h=w*cell[3]/cell[2]
+      // A second, unrelated draw breaks the even beat of one cloud per slot.
+      const scatter=skyFraction((i+1)*.754+r*.569)
+      let w=wide*height*grow*(.62+.62*jitter),h=w*cell[3]/cell[2]
       // Scale uniformly; a formation never stretches to fit its row.
       const tall=Math.min(1,height*.62*grow/h)
       w*=tall;h*=tall
-      const run=(i+.34*jitter+r*.29)/n*period+row.speed*t
+      const run=(i+.85*scatter+r*.29)/n*period+row.speed*t
       const x=x0-reach+((run%period)+period)%period
-      const y=top+height*row.at-h/2+height*.07*(jitter-.5)
+      const y=top+height*row.at-h/2+height*.16*(skyFraction(scatter*3.7)-.5)
       list.push({cell,x,y,w,h,alpha,row:r})
     }
   }

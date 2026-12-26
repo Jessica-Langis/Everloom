@@ -41,7 +41,10 @@ export function plantingPainter(atlas,plants=coastPlanting){
     c.save()
     c.scale(800/1672,450/941)
     for(let i=0;i<plants.length;i++){
-      const [,x,y,h,stiff,flower]=plants[i],{image,w,pale}=tinted[i]
+      const [cell,x,y,h,stiff,flower]=plants[i],{image,w,pale}=tinted[i]
+      // The round shrubs sat on top of the painted banks like pads; only the
+      // reeds, which grow out of the water's edge, are still planted.
+      if(cell>3)continue
       if(flower&&pale)continue                // under snow the flowers are gone
       // Root-anchored: the offset grows with height, so the base never slides.
       const sway=still?0:h*(.16-.12*stiff)*(.45*gust+(.35+.65*gust)*Math.sin(t*(1.15+stiff)+i*2.1+x*.01)*.55)

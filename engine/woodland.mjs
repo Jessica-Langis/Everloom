@@ -16,7 +16,8 @@ export const leafTones={spring:[74,.64,1.04,.8],fold:[62,.6,1,.8],autumn:[33,.7,
 export const seasonPaintings=['panorama','westernPaint','easternPaint','whole','fold','coast','yard',
   'hsHomestead','hsLeft','hollow','kingdom','tournament','tournamentOriginal',
   'shorelineApproach','shoreOriginal','pondApproach','pondOriginal',
-  'meadowRepair','waderBank']
+  'meadowRepair','waderBank',
+  'breeze','coastPlanting','botany','groveBotany']
 // The season as a short key that changes only in quarter steps of a turn, so
 // paintings are retoned a few times a season and never every frame.
 export function seasonStep(phase=0){
@@ -38,6 +39,16 @@ function leafPixel(r,g,b){
   const weight=toneRamp(hue,36,48)*(1-toneRamp(hue,135,160))*toneRamp(sat,.18,.34)*toneRamp(high,13,36)
   return weight?[hue,sat,high,weight]:null
 }
+// Violet and pink petals lose most of their colour; red cloth and roofs do not.
+function fadeBlossom(data,p){
+  const r=data[p],g=data[p+1],b=data[p+2]
+  const high=Math.max(r,g,b),span=high-Math.min(r,g,b)
+  if(b<=g||!span||span/high<.14)return
+  const hue=60*(high===r?((g-b)/span+6)%6:high===g?(b-r)/span+2:(r-g)/span+4)
+  const w=.65*toneRamp(hue,255,275)*(1-toneRamp(hue,340,355))
+  const grey=.3*r+.59*g+.11*b
+  for(let c=0;c<3;c++)data[p+c]+=(grey-data[p+c])*w
+}
 // Recolour RGBA pixels in place so their typical leaf matches the tone.
 export function toneLeaves(data,[hue,sat,gain,spread]){
   const hues=new Uint32Array(360),sats=new Uint32Array(101)
@@ -50,7 +61,10 @@ export function toneLeaves(data,[hue,sat,gain,spread]){
   if(!count)return data
   const median=bins=>{let i=0,sum=0;while((sum+=bins[i])<count/2)i++;return i}
   const middle=median(hues),turn=hue-middle,scale=sat/(median(sats)/100)
+  // In winter the painted blossom fades toward dry seed heads.
+  const fade=sat<.4
   for(let p=0;p<data.length;p+=4){
+    if(fade)fadeBlossom(data,p)
     const leaf=leafPixel(data[p],data[p+1],data[p+2])
     if(!leaf)continue
     const [h,s,v,w]=leaf
