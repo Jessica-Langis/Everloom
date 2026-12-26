@@ -212,3 +212,156 @@ export function woodlandPainter(art){
     return result.canvas
   }
 }
+
+// Winter replacements use the same 800-wide registration in both halves
+// and in the overview. All cuts happen before motion extracts its samples.
+export function winterWood(art,cold){
+  if(!cold)return
+  const surface=(w,h)=>{
+    const c=document.createElement('canvas')
+    c.width=w;c.height=h
+    return c.getContext('2d')
+  }
+  const oak=surface(389,318)
+  oak.filter='sepia(.47) saturate(.95) brightness(.68)'
+  oak.drawImage(art.oakWinter,0,682,389,318,0,0,389,318)
+  const scale=art.winter.width/800
+  // Reuse two scratch buffers across the survey cuts. Reset on resize
+  // and discard earlier transformations before each new registration.
+  const layer=surface(1,1),mask=surface(1,1)
+  function paint(name,path,feather,draw){
+    const target=art[name],w=target.width,h=target.height
+    const k=['westernPaint','easternPaint'].includes(name)?art.panorama.width/800:w/800
+    const left=name==='easternPaint'?art.westernPaint.width:0
+    for(const ctx of [layer,mask]){
+      if(ctx.canvas.width!==w||ctx.canvas.height!==h){
+        ctx.canvas.width=w;ctx.canvas.height=h
+      }else{
+        ctx.resetTransform();ctx.clearRect(0,0,w,h)
+        ctx.globalCompositeOperation='source-over'
+      }
+    }
+    layer.setTransform(k,0,0,k,-left,0)
+    draw(layer)
+    mask.setTransform(k,0,0,k,-left,0)
+    mask.filter='blur('+feather*k+'px)'
+    mask.fill(new Path2D(path))
+    // Extend the cut through the top edge where the canopy leaves frame.
+    if(name==='yard'&&feather>0){
+      mask.filter='none'
+      mask.fillRect(84,0,342,2);mask.fillRect(484,0,316,2)
+    }
+    layer.resetTransform()
+    layer.filter='none'
+    layer.globalCompositeOperation='destination-in'
+    layer.drawImage(mask.canvas,0,0)
+    const g=target.getContext('2d')
+    g.save()
+    g.globalAlpha=cold
+    g.drawImage(layer.canvas,0,0)
+    g.restore()
+  }
+  function coast(g,x,y,w,h,l,t,a,b){
+    g.drawImage(art.winter,x*scale,y*scale,w*scale,h*scale,l,t,a,b)
+  }
+  // The ridge is one continuous winter wood in the Coast survey. Cut
+  // above the stream and below the cloud layer. Keep the mill and roof.
+  for(const name of ['whole','panorama','westernPaint','easternPaint']){
+    paint(name,'M235 79L254 42 312 38 351 16 394 18 425 10 457 17 481 51 474 83 442 86 408 74 369 87 339 84 314 99 273 93Z',4,g=>{
+      coast(g,414,0,367,148,218,6,270,100)
+    })
+    for(const [x,y,w,h,flip] of [[208,191,77,57,0],[310,192,81,62,1],[493,184,52,50,0],[687,174,39,38,1]]){
+      if((name==='easternPaint'&&x<400)||(name==='westernPaint'&&x>550))continue
+      paint(name,'M'+(x-w*.48)+' '+(y-h*.3)+'q-13 -'+(h*.78)+' '+(w*.5)+' -'+(h*.74)+'q'+(w*.6)+' 0 '+(w*.48)+' '+(h*.74)+'l-'+(w*.31)+' 1 -6 '+(h*.29)+'h-11l-2 -12Z',3,g=>{
+        g.translate(x,y)
+        if(flip)g.scale(-1,1)
+        g.filter='contrast(1.19) brightness(1.04)'
+        coast(g,564,113,235,202,-w*.55,-h*1.09,w*1.1,h*1.18)
+      })
+    }
+  }
+  function protect(wash,draw){
+    const image=art[wash],ctx=surface(image.width,image.height)
+    ctx.drawImage(image,0,0)
+    ctx.globalCompositeOperation='destination-out'
+    ctx.globalAlpha=cold
+    ctx.scale(image.width/800,image.width/800)
+    draw(ctx)
+    art[wash]=ctx.canvas
+  }
+  protect('skyPanorama',g=>{
+    g.filter='blur(8px)'
+    g.fill(new Path2D('M245 63L278 44 337 33 401 12 466 23 481 75 246 91Z'))
+  })
+  function sprays(g,sites){
+    for(const [x,y,length,angle,mirror=1] of sites){
+      g.save()
+      g.translate(x,y);g.rotate(angle)
+      g.scale(length/385,length*mirror/385)
+      g.drawImage(oak.canvas,-23,-300)
+      g.restore()
+    }
+  }
+  // The origin of each sprite is the broken end of the woody stem.
+  // Continue the local sky wash and the adjacent distant mountain slope.
+  function open(name,path,column,sites){
+    if(name==='yard'){
+      // The building overlay extends through the right canopy. Reveal
+      // the matching yard beneath, keeping the chimney and roof opaque.
+      const overlay=art.hsHomestead,g=overlay.getContext('2d')
+      g.save()
+      g.globalAlpha=cold
+      g.globalCompositeOperation='destination-out'
+      g.scale(overlay.width/800,overlay.width/800)
+      g.fill(new Path2D('M528 0H800V130L775 146 751 141 727 125 686 108 653 131 593 67 590 39 588 32 584 32 583 36 548 42 546 65 532 63Z'))
+      g.restore()
+    }
+    paint(name,path,1.1,g=>{
+      const image=art[name],s=image.width/800
+      const yard=name==='yard'
+      const fill=g.createLinearGradient(0,0,0,yard?144:100)
+      for(const [stop,x,y] of yard?[[0,455,5],[.48,289,69],[1,182,139]]:[[0,column,3],[.5,357,51],[1,310,54]]){
+        const [red,green,blue]=image.getContext('2d').getImageData(x*s,y*s,1,1).data
+        fill.addColorStop(stop,'rgb('+red+','+green+','+blue+')')
+      }
+      g.fillStyle=fill
+      g.fillRect(0,0,800,145)
+      if(!yard){
+        const ridge=name==='kingdom'?214:175
+        g.save();g.translate(ridge,0);g.scale(-1,1)
+        g.beginPath();g.moveTo(0,78);g.lineTo(55,82);g.lineTo(103,91);g.lineTo(169,94);g.lineTo(169,146);g.lineTo(0,146);g.clip()
+        g.drawImage(image,ridge*s,77*s,169*s,70*s,0,77,169,70)
+        g.restore()
+      }
+    })
+    protect({yard:'skyYard',kingdom:'skyKingdom',tournament:'skyTournament'}[name],g=>sprays(g,sites))
+    paint(name,'M0 0H800V195H0Z',0,g=>sprays(g,sites))
+  }
+  // hsHomestead is a transparent building layer, never a sky source.
+  open('yard','M83 0H428V38L343 49 267 79 246 126 107 112 81 126 84 95 120 72 146 44 184 32 229 17 177 20 138 34 115 60 77 77 66 46Z M483 0H800V133L775 144 753 139 771 102 726 117 690 91 644 124 594 72 589 33 585 32 548 41 545 63 480 58Z',463,
+      [[78,74,136,.26],[115,60,104,1.12],[152,28,87,.45],[188,21,146,.86],[258,4,87,.35],[715,127,149,-2.08,-1],[750,122,114,-.31],[757,110,84,.05],[684,96,85,-2.66,-1],[706,106,133,-2.35,-1]])
+  open('kingdom','M48 0H405V65L310 66 295 85 222 75 196 51 159 71 219 99 207 136 57 140 78 95 118 72 151 50 102 66 52 91 35 67Z',417,
+    [[55,89,144,.4],[99,68,94,1.12],[122,61,146,.18],[152,42,132,.62],[227,20,98,.94]])
+  open('tournament','M104 0H447V71L358 60 336 90 199 91 164 73 186 128 62 130 76 101 131 71 103 65 68 85 48 72 78 42 126 34Z',461,
+    [[70,92,76,.87],[73,50,122,.31],[124,30,151,.72],[211,12,98,1.05],[246,10,118,.47]])
+  // Fine drooping stems from the Coast's winter thicket follow the
+  // willows, preserving their long lower branches and the mill wheel.
+  for(const [x,y,w,h] of [[263,241,33,30],[632,204,38,33],[376,250,23,20]]){
+    paint('kingdom',`M${x-w} ${y+9}q0 -${h+12} ${w} -${h+10}t${w} ${h+10}l-12 8 -18 -4 -17 3Z`,4,g=>{
+      g.save()
+      g.filter='contrast(1.45) brightness(1.08)'
+      g.globalAlpha=.72
+      coast(g,440,106,56,47,x-w-8,y-h-9,w*2+16,h+36)
+      g.restore()
+    })
+  }
+  // In the enclosed woods the space between limbs shows more forest.
+  paint('hollow','M0 0H175L123 44 77 79 0 84Z M258 0H369L309 25 263 21Z M387 0H800V107L697 127 586 143 511 160 426 146 366 138 368 99 301 161 269 170 289 96 346 61 412 105 460 97 536 57 597 68 662 49 590 40 531 27 463 66 426 75 378 43Z',6,g=>{
+    coast(g,454,35,321,76,0,-10,800,200)
+  })
+  for(const [name,sites] of [
+    ['hollow',[[24,85,129,.18],[339,58,97,1.4],[425,86,114,1.04],[495,69,136,.5],[591,46,169,.88],[627,49,131,.37]]],
+    ['pondApproach',[[167,39,94,.6],[247,21,79,1.14],[381,7,86,.94]]],
+    ['ancientSpring',[[307,42,75,.45],[554,37,59,-2.65,-1]]]
+  ])paint(name,'M0 0H800V202H0Z',0,g=>sprays(g,sites))
+}
