@@ -51,9 +51,72 @@ export async function loadPaintings() {
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
-    return [id,image]
+    return [id,id==='hollow'?groveBrushwork(image):image]
   }))
   return Object.fromEntries(entries)
+}
+
+// Work at native size once, before moving canopy and water samples are cut.
+// Trace foliage and open reflections on the 836 x 471 survey. The oak,
+// exposed roots, stone banks and waterfall stay outside these selections.
+function groveBrushwork(source){
+  const {width:w,height:h}=source
+  const plate=document.createElement('canvas')
+  plate.width=w
+  plate.height=h
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(w/836,h/471)
+  c.fillStyle='#fff'
+  for(const path of [
+    'M0 0H159L185 41 152 34 125 52 110 88 74 101 48 69 0 100Z',
+    'M246 0H389L356 37 301 22 234 47Z',
+    'M437 0H563L522 44 479 70 441 71 393 39Z',
+    'M559 0H649L603 42 568 27Z',
+    'M658 0H836V153L751 182 684 189 637 190 621 162 669 158 700 94 660 71 728 59 794 13 684 32Z',
+    'M265 152L301 112 364 71 411 81 445 111 523 88 554 72 640 90 677 136 590 167 586 207 534 214 468 193 396 220 338 201 251 223Z',
+    'M0 362L42 345 151 366 188 425 128 471H0Z',
+    'M487 399L528 377 615 406 592 441 537 429Z',
+    'M755 409L797 368 826 420 789 445Z'
+  ])c.fill(new Path2D(path))
+  c.fillStyle='#00f'
+  c.fill(new Path2D('M337 309L474 298 523 297 573 309 661 308 753 316 836 327V378L788 373 768 390 731 379 676 400 562 371 484 381 456 350 388 346 344 333Z'))
+  c.restore()
+  const mask=c.getImageData(0,0,w,h).data
+  c.drawImage(source,0,0)
+  const frame=c.getImageData(0,0,w,h), p=frame.data
+  // Two separable, range-weighted passes follow the local pigment instead
+  // of mixing the dark oak hollow with its sunlit rim.
+  const tmp=new Uint8ClampedArray(p)
+  const weights=Float32Array.from({length:766},(_,d)=>Math.exp(-d*d/29000))
+  for(const horizontal of [true,false]){
+    const src=horizontal?p:tmp, dst=horizontal?tmp:p
+    const step=horizontal?4:w*4
+    for(let y=0,i=0;y<h;y++){
+      for(let x=0;x<w;x++,i+=4){
+        const water=mask[i]===0
+        // Reject warm branch and trunk pigments inside the canopy.
+        const amount=mask[i+3]/255*(water ? .73 : Math.min(1,Math.max(0,(p[i+1]-p[i]+31)/22)))
+        if(!amount)continue
+        const pos=horizontal?x:y, end=horizontal?w:h
+        const r=src[i],g=src[i+1],b=src[i+2]
+        let red=0,green=0,blue=0,total=0
+        for(let k=Math.max(-5,-pos);k<=Math.min(5,end-pos-1);k++){
+          const j=i+k*step
+          const d=Math.abs(src[j]-r)+Math.abs(src[j+1]-g)+Math.abs(src[j+2]-b)
+          const a=(6-Math.abs(k))*weights[d]
+          red+=a*src[j];green+=a*src[j+1];blue+=a*src[j+2];total+=a
+        }
+        const gain=.93*amount
+        dst[i]=r+gain*(red/total-r)
+        dst[i+1]=g+gain*(green/total-g)
+        dst[i+2]=b+gain*(blue/total-b)
+        dst[i+3]=255
+      }
+    }
+  }
+  c.putImageData(frame,0,0)
+  return plate
 }
 
 export function renderer(canvas,art) {

@@ -1,3 +1,13 @@
+## Ancient Grove | codex/grove-brushwork | awaiting visual review
+
+Grove only. Keep impasto bark, roots, rocks, falls, roof shingles and clouds.
+At decode, groveBrushwork softens selected foliage and open water before
+animation samples are cut. All embedded art is identical to 8b94396.
+21 targeted Node checks passed (refinement, whole, water, lighting).
+Edge 1920x1080, seed 17, t=608400. Western and Homestead frames identical.
+Sampled oak, root, rock and falls regions unchanged. Package digest verified.
+No endurance, TV, startup timing or seasonal sweep. No production deployment.
+
 ## Remaining acrylic cleanup | codex/remaining-acrylic | awaiting owner review
 
 Based on main at 48cce47. The approval and deployment recorded below cover
