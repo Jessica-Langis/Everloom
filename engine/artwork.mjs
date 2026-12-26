@@ -43,6 +43,7 @@ export const artwork={
   "kingdom": "../art/acrylic/details/kingdom.webp",
   "meadowRepair": "../art/medieval/Meadow-repair.png",
   "royalFrame": "../art/medieval/Ornate Medieval Tapestry Frame-1.png",
+  "tournamentOriginal": "../art/medieval/Sunlit Medieval Tournament Valley.png",
   "tournament": "../art/acrylic/details/tournament.webp",
   "acorn": "../art/grass/acorn.png",
   "botany": "../art/grass/botany.png",

@@ -54,8 +54,49 @@ export async function loadPaintings() {
     return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
   }))
   const art=Object.fromEntries(entries)
+  art.tournament=tournamentPainting(art)
   homesteadMaterials(art)
   return art
+}
+
+// The original sunlit mock and the acrylic pass share a 1672 x 941 grid.
+// Use the original brushwork in the open field and valley. Preserve the
+// relief of masonry, clouds, tree, boulders and roofs on the same grid.
+function tournamentPainting(art){
+  const source=art.tournamentOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d')
+  c.drawImage(source,0,0)
+  const relief=document.createElement('canvas')
+  relief.width=plate.width
+  relief.height=plate.height
+  const g=relief.getContext('2d')
+  g.save()
+  g.scale(plate.width/900,plate.height/507)
+  g.filter='blur(5px)'
+  for(const outline of [
+    // Sky, branches, trunk and ridge line.
+    'M-20 -20H925V92L829 88 719 72 579 107 534 106 499 115 455 91 379 115 301 116 262 131 204 124 145 140 88 125 43 158 17 216 -20 259Z',
+    // Castle and curtain walls, terraced outcrops and entrance arch.
+    'M568 79L708 14 917 10 923 374 841 385 807 347 781 327 791 271 782 235 737 210 697 211 621 224 550 193 515 188 522 159 568 155Z',
+    'M419 237L457 198 516 185 552 197 529 230 508 248 464 239 443 234Z',
+    'M678 244L738 240 721 264 708 259 689 272Z',
+    // Mill, village, bridge and the existing water painting.
+    'M140 233L167 208 264 205 277 229 350 226 362 250 312 272 191 288 160 264Z',
+    // Foreground stones, garden wall and flagstone path.
+    'M-10 321L55 335 93 379 105 414 148 394 222 422 248 459 268 514 -10 522Z',
+    'M283 508L330 464 399 473 413 517Z',
+    'M408 401L573 366 588 350 732 335 711 369 583 409 476 439 419 433Z',
+    'M484 503L545 444 665 381 725 352 694 402 681 431 788 513Z',
+    'M744 447L786 407 835 403 858 366 914 342 920 383 852 418 818 441 771 475Z'
+  ])g.fill(new Path2D(outline))
+  g.restore()
+  g.globalCompositeOperation='source-in'
+  g.drawImage(art.tournament,0,0)
+  c.drawImage(relief,0,0)
+  return plate
 }
 
 // Work at native size once, before moving canopy and water samples are cut.

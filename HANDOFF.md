@@ -1,3 +1,9 @@
+## Tournament Grounds | local visual review
+
+The original Sunlit Medieval Tournament Valley.png matches the Art Library backup. Reviewed Moonlit Medieval Tournament Grounds as a lighting reference. tournamentPainting retains registered acrylic clouds, bark, rocks, roofs, masonry and water. 23 targeted tests passed. Edge 1920x1080 at 608400 ms seed 17. Western, Grove, Kingdom and Homestead frames matched ffc6603. All 123 prior embedded assets identical. No endurance, TV or full seasonal sweep. No deployment.
+
+After the art updates, review all bodies of water. Owner requests more visible wave activity at the foot of the distant Homestead cliffs, beyond the gate. No wave changes this pass.
+
 ## Homestead source restoration | local visual review
 
 Replaced the right cutout and both edge treatments with native art/homestead/acrylic/paint.png. Retained registered left eaves, gate and yard. See homesteadMaterials in renderer.mjs for 10G.4B oak rust, fieldstone large and shingle moss relief. Compared Sunlit Cottage Garden by the Bay and Restored Cottage by the Sea. Local Edge daylight and forced rain at 1920x1080, 42 targeted tests, package digest and unchanged unrelated embedded assets checked. No seasonal or TV sweep. Rollback a8558db.
