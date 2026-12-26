@@ -1241,3 +1241,12 @@ Prosperity shows the approved painting. Unrest and fall add weathering, damage a
 - A historical ground decal above the Kingdom tournament field can look like it floats; it is identical in the previous release.
 - Not done: Western waterwheel refinement, central-meadow deer verification. Homestead inhabitants remain disabled.
 - Dolphin, blacksmith and stable sheets were not integrated (see the artwork matrix).
+
+## Impasto cloud replacement (branch claude/impasto-clouds)
+
+All clouds now come from the owner's impasto collection sheet. See
+[reference/clouds/README.md](reference/clouds/README.md) for the pipeline, coverage,
+retired systems and limitations. Sky module: `engine/sky.mjs`; tests:
+`engine/sky.test.mjs`. `index.html` was patched module by module from 59324c2,
+because a fresh `build.py` run re-encodes unrelated assets differently.
+Not pushed or deployed; awaiting owner visual review.

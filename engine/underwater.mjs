@@ -1,4 +1,5 @@
 import {reefCells} from './reef.mjs'
+import {paintClouds} from './sky.mjs'
 import {rampCoast} from './heron.mjs'
 import {excursionEngine} from './behavior.mjs'
 import {visibleNight,skyHash} from './night.mjs'
@@ -684,6 +685,7 @@ export function surfacePassage(c,art,water){
     c.scale(scale,scale)
     c.translate(-400-38*push,-225-56*push)
     c.drawImage(art.shorelineApproach,0,0,800,450)
+    paintClouds(c,'shore',{seconds:t,rain:site.rain,sky:k})
     c.globalAlpha=.84+.12*site.wind
     c.save()
     // Foreground foam passes faster than the rocky horizon.

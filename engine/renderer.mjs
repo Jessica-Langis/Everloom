@@ -8,7 +8,8 @@ import {smallVisitorPainter} from './small-visits.mjs'
 import {aquaticPainter,surfacePassage} from './underwater.mjs'
 import {artwork} from './artwork.mjs'
 import {kingdomPainter,framePainter} from './kingdom.mjs'
-import {paintNight,driftingClouds,useCloudAtlas} from './moonlight.mjs'
+import {paintNight,weatherSky} from './moonlight.mjs'
+import {cleanPaintings,useSkyArt,paintClouds} from './sky.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
 import {homesteadArt,homesteadRefinement,paintCottage,seasonalVerge} from './homestead-art.mjs'
 import {groundPainter} from './ground.mjs'
@@ -54,6 +55,7 @@ export async function loadPaintings() {
     return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
   }))
   const art=Object.fromEntries(entries)
+  cleanPaintings(art)
   art.ancientSpring=springPainting(art)
   art.sunkenSanctuary=sanctuaryPainting(art)
   art.pondApproach=pondPainting(art)
@@ -212,60 +214,6 @@ function pondPainting(art){
 // One impasto pass for the whole shoreline cloud bank, so no part of the sky
 // reads heavier than another. Strokes take their colour and direction from the
 // painted clouds and catch light from the sun. Coordinates are the 1672 x 941 survey.
-function cloudBrushwork(source,c){
-  const w=source.width,h=Math.round(source.height*.27)
-  const read=document.createElement('canvas')
-  read.width=w
-  read.height=h
-  const r=read.getContext('2d',{willReadFrequently:true})
-  r.drawImage(source,0,0)
-  const p=r.getImageData(0,0,w,h).data
-  const at=(x,y)=>4*(Math.max(0,Math.min(h-1,y|0))*w+Math.max(0,Math.min(w-1,x|0)))
-  const luma=(x,y)=>{const i=at(x,y);return .3*p[i]+.59*p[i+1]+.11*p[i+2]}
-  const ramp=(a,b,v)=>Math.max(0,Math.min(1,(v-a)/(b-a)))
-  const hash=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)}
-  const sunX=1388,sunY=115,step=6
-  c.save()
-  c.lineCap='round'
-  let n=0
-  for(let gy=0;gy<h;gy+=step)for(let gx=380;gx<w;gx+=step){
-    n++
-    const x=gx+(hash(n)-.5)*step,y=gy+(hash(n+.3)-.5)*step
-    const i=at(x,y),red=p[i],green=p[i+1],blue=p[i+2]
-    // Fade out toward the horizon rocks, the headland and the sun disc.
-    // Dark pixels are trees or stone; clear blue sky stays smooth.
-    let k=ramp(380,520,x)*ramp(h,h-75,y)*ramp(34,85,Math.hypot(x-sunX,y-sunY))
-    let dark=luma(x,y)
-    // A stroke is wider than its centre; stay clear of pine tips and stone.
-    for(let q=0;q<8;q++)dark=Math.min(dark,luma(x+13*Math.cos(q*.785),y+13*Math.sin(q*.785)))
-    k*=ramp(88,128,dark)*(1-.75*ramp(40,80,blue-red))
-    if(k<.03)continue
-    // Lay each stroke along the cloud form, sweeping gently where it is flat.
-    const gxl=luma(x+7,y)-luma(x-7,y),gyl=luma(x,y+7)-luma(x,y-7)
-    const flat=1-ramp(3,16,Math.hypot(gxl,gyl))
-    let angle=Math.atan2(gxl,-gyl)
-    if(Math.cos(angle)<0)angle+=Math.PI
-    if(angle>Math.PI)angle-=2*Math.PI
-    angle=angle*(1-flat)+(-.28+.5*Math.sin(x*.021+y*.033))*flat+(hash(n+.6)-.5)*.35
-    const len=8+9*hash(n+.9),dx=Math.cos(angle)*len/2,dy=Math.sin(angle)*len/2
-    const bend=(hash(n+1.2)-.5)*6,bx=-Math.sin(angle)*bend,by=Math.cos(angle)*bend
-    const far=Math.hypot(sunX-x,sunY-y)||1,lx=(sunX-x)/far*1.7,ly=(sunY-y)/far*1.7
-    const stroke=(ox,oy,width,alpha,shift)=>{
-      c.globalAlpha=alpha*k
-      c.lineWidth=width
-      c.strokeStyle='rgb('+Math.max(0,Math.min(255,red+shift))+','+Math.max(0,Math.min(255,green+shift))+','+Math.max(0,Math.min(255,blue+shift*.85))+')'
-      c.beginPath()
-      c.moveTo(x-dx+ox,y-dy+oy)
-      c.quadraticCurveTo(x+bx+ox,y+by+oy,x+dx+ox,y+dy+oy)
-      c.stroke()
-    }
-    stroke(-lx,-ly,6.5,.4,-24)
-    stroke(0,0,5.5,.75,(hash(n+1.5)-.5)*12)
-    stroke(lx,ly,1.8,.5,28)
-  }
-  c.restore()
-}
-
 // Match the original 1672 x 941 shoreline survey. Keep the arch opening,
 // gulls, sun and starfish clear of the added relief.
 function shorelinePainting(art){
@@ -287,7 +235,6 @@ function shorelinePainting(art){
   ])c.fill(new Path2D(path))
   c.restore()
   finishBrushwork(source,plate,c,true)
-  cloudBrushwork(source,c)
   c.save()
   c.scale(plate.width/900,plate.height/507)
   // Mix back the directional acrylic accents inside the cliffs and stones.
@@ -560,7 +507,7 @@ function finishBrushwork(source,plate,c,feathered,yard=false){
 }
 
 export function renderer(canvas,art) {
-  useCloudAtlas(art.clouds)
+  useSkyArt(art)
   // Grove atlas: pivots and the litter-leaf cell of art/grove/botany_impasto.png (see art/grove/prepare_botany.py)
   Object.assign(art.groveBotany,{pivot:[[313,565],null,[315,552],[315,295]],leafCut:[20,1274,161,208,null]})
   const ctx=canvas.getContext('2d',{alpha:false})
@@ -587,6 +534,7 @@ export function renderer(canvas,art) {
   const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
     traceVerge:(c,scene)=>traces(c,scene,'homestead','verge'),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
   state.paintCottage=(c,view,scene)=>paintCottage(c,art,view,scene)
+  state.paintSky=(c,scene)=>paintClouds(c,'yard',scene)
   const {paint,assets}=createPainter(ctx,state,art)
   const coastFor=woodlandPainter(art)
 
@@ -599,6 +547,7 @@ export function renderer(canvas,art) {
   function landscape(index,scene){
     if(index===0){
       ctx.drawImage(art.coast,0,0,800,450)
+      if(!scene.tapestryLayer||scene.tapestryLayer==='clouds')paintClouds(ctx,'coast',scene)
       textile(ctx,scene)
       paintCottage(ctx,art,'tapestry',scene)
       if(!scene.tapestryLayer){
@@ -625,6 +574,7 @@ export function renderer(canvas,art) {
       }
       const target=ctx.globalAlpha<1 ? transition : ctx
       target.drawImage(base,0,0,800,450)
+      if(!scene.coastLayer||scene.coastLayer==='clouds')paintClouds(target,'survey',scene)
       paintCottage(target,art,'coast',scene)
       if(!scene.coastLayer){
         paintHistory(target,art.historyArt,'coast',scene,0,800,art.structure?covered:undefined)
@@ -637,7 +587,7 @@ export function renderer(canvas,art) {
         target.scale(800/1672,450/941)
         waterWeather(target,scene,"coast",scene.environment?.sites[1])
         target.restore()
-        driftingClouds(target,1,scene,art.westernSky)
+        weatherSky(target,1,scene)
         living[1](target,scene,800,450)
         grass[1](target,scene.seconds,800,450,scene)
       }
@@ -754,7 +704,7 @@ export function renderer(canvas,art) {
         paintWorksites(ctx,art,views[depth],scene,views[depth].id==='coast'?coastFor(scene.plants[0].phase):null)
       }
       details(ctx,scene,views[depth].id)
-      if(depth===2)driftingClouds(ctx,depth,scene,art.westernSky)
+      if(depth===2)weatherSky(ctx,depth,scene)
       ctx.restore()
     }
     if(depth>=1){

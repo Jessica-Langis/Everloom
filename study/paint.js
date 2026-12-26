@@ -57,6 +57,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
     const mix = depth*depth*(3-2*depth)
     if (mix<1) {
       ctx.drawImage(yard,0,0,800,450)
+      state.paintSky?.(ctx,state.conditions)
       state.paintCottage?.(ctx,'homestead',state.conditions)
       state.paintWater?.(ctx,t,'horizon')
       state.canopy?.(ctx,state.conditions,800,450)

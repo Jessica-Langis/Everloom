@@ -1,5 +1,3 @@
-import {mistBrush} from './canopy.mjs'
-import {cloudCells} from '../art/atmosphere/clouds.mjs'
 import {skyHash} from './night.mjs'
 import {clothInterior} from './tapestry.mjs'
 import {waterPatches} from './water.mjs'
@@ -319,135 +317,16 @@ function moonlitHem(c,k){
 }
 
 const skyClips=new Map()
-let vaporTiles
-// Recover illuminated cloud edges from blue sky once at native resolution.
-// Survey positions are relative to the 850-wide reference.
-function vaporTile(image,x,y,w,h){
-  const tile=document.createElement('canvas')
-  tile.width=w*2
-  tile.height=h*2
-  const g=tile.getContext('2d'),scale=image.width/850
-  g.drawImage(image,x*scale,y*scale,w*scale,h*scale,0,0,w*2,h*2)
-  const pixels=g.getImageData(0,0,w*2,h*2),d=pixels.data
-  for(let p=0;p<d.length;p+=4){
-    const u=(p/4%(2*w)-w)/w,v=(Math.floor(p/(8*w))-h)/h
-    const rim=Math.max(0,Math.min(1,(1-u*u-v*v)*3))
-    d[p+3]=255*rim*Math.max(0,Math.min(1,(d[p]-d[p+2]+76)/79,(d[p]-80)/100))
-  }
-  g.putImageData(pixels,0,0)
-  return tile
-}
-// 10G.4D. Prepared impasto cloud sprites (art/atmosphere/clouds.webp) replace the vapor tiles cut
-// from the western sky strip. Drift, fade, weather darkening and sky clipping are unchanged.
-// Set `impastoClouds.active=false` (or leave the atlas unregistered) to return to the original tiles.
-export const impastoClouds={active:true}
-let cloudAtlas=null,warmAtlas=null,warmStep=-1
-export function useCloudAtlas(image){cloudAtlas=image;warmAtlas=null;warmStep=-1}
-// 10G.12. Sunrise and sunset clouds from the existing sprites: one extra
-// atlas-sized canvas, re-tinted only when the quantised amber light changes
-// (a handful of times per dusk). Warm gold on the lit faces, rose and lavender
-// beneath. No new artwork and no extra pass.
-function warmClouds(amber){
-  const step=Math.round(Math.min(1,amber)*4)
-  if(step<1)return cloudAtlas
-  if(step!==warmStep||!warmAtlas){
-    warmAtlas??=document.createElement('canvas')
-    warmAtlas.width=cloudAtlas.width;warmAtlas.height=cloudAtlas.height
-    const g=warmAtlas.getContext('2d'),k=step/4
-    g.drawImage(cloudAtlas,0,0)
-    g.globalCompositeOperation='source-atop'
-    g.globalAlpha=.42*k;g.fillStyle='#ffc678';g.fillRect(0,0,warmAtlas.width,warmAtlas.height)
-    // Lavender-rose undersides: a fine vertical grade inside each cell.
-    for(const set of [cloudCells.near,cloudCells.far])for(const [x,y,w,h] of set){
-      const grade=g.createLinearGradient(0,y,0,y+h)
-      grade.addColorStop(.35,'#d8849a00');grade.addColorStop(1,'#9a7ac4')
-      g.globalAlpha=.34*k;g.fillStyle=grade;g.fillRect(x,y,w,h)
-    }
-    g.globalCompositeOperation='source-over';g.globalAlpha=1
-    warmStep=step
-  }
-  return warmAtlas
-}
-// The yard's sky is a small opening between the oak and the roof. A hard path
-// clip cut drifting sprites into a flat blue patch there, so they pass through a
-// feathered matte and only ever lighten the painted sky in fair weather.
-// Where a painted sky opening is small, its outline is cut by hand, so clouds pass
-// through a feathered matte and only ever lighten the sky beneath in fair weather.
-// Each box is survey units [x, y, width, height]: the opening and its feather only.
-const softBoxes={yard:[88,48,317/1.2,120],tournament:[310,0,310,120]}
-const softSkies={}
-function softSky(key,path){
-  if(softSkies[key])return softSkies[key]
-  const box=softBoxes[key]
-  const surface=()=>{
-    const canvas=document.createElement('canvas')
-    canvas.width=Math.round(box[2]*1.2);canvas.height=Math.round(box[3]*1.2)
-    return canvas
-  }
-  const layer=surface(),matte=surface(),g=matte.getContext('2d')
-  g.setTransform(1.2,0,0,1.2,-box[0]*1.2,-box[1]*1.2)
-  g.filter='blur(11px)'
-  g.fill(path)
-  return softSkies[key]={layer,matte,box}
-}
-export function driftingClouds(c,v,s,image,place,width=800,offset=0,span=800){
+// Rainbows and lightning, held inside the surveyed opening. The clouds
+// themselves are painted by sky.mjs.
+export function weatherSky(c,v,s,place){
   const map=valleyLight[place]??nightSurveys[v]
   if(!map?.sky)return
-  vaporTiles??=[[12,3,205,94],[399,64,116,57],[474,33,208,138],[677,85,173,79],
-    [143,52,144,79],[259,9,193,73],[271,120,146,68]].map(box=>vaporTile(image,...box))
   if(!skyClips.has(map))skyClips.set(map,new Path2D(map.sky))
   c.save()
-  const key=v===2&&!place?'yard':place==='tournament'?place:null
-  const soft=key&&softSky(key,skyClips.get(map)),target=c
-  if(!soft)c.clip(skyClips.get(map))
-  else{
-    c.save();c.clip(skyClips.get(map));weatherLight(c,s.sky,map);c.restore()
-    c=soft.layer.getContext('2d')
-    const [bx,by]=soft.box
-    c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,soft.layer.width,soft.layer.height);c.setTransform(1.2,0,0,1.2,-bx*1.2,-by*1.2)
-  }
-  if(!soft)weatherLight(c,s.sky,map)
-  const t=s.seconds,wide=place==='panorama'
-  const atlas=cloudAtlas&&impastoClouds.active?warmClouds(s.sky?.amber??0):null
-  const storm=Math.min(1,(s.rain??0)+.75*((s.inland?s.environment?.valley:s.environment)?.approach??0))
-  const left=place==='tournament'?305:place==='kingdom'?164:v===2?96:0
-  const extent=wide?width:place?304:v===2?246:438
-  for(let i=0;i<(wide?15:7);i++){
-    // Widen the high bank about its existing centre. Keep the path
-    // and cycle independent of zoom, including at long elapsed times.
-    const high=wide&&i>=7?Math.max(0,(span-800)/550):0
-    const far=i%3===1,travel=(far?84:148)+i*53%76
-    const w=travel*(1+high*(far?.32:.53)),h=w*(.19+.045*(i%4))
-    const cycle=(t*((far?1.7:3.6)+i*.23)+i*313)/(extent+travel)
-    const u=cycle%1,x=left+u*(extent+travel)-travel-(w-travel)*.5
-    if(x+w<offset||x>offset+span)continue
-    const y=(wide&&i>=7?-34-((i*43)%108):map.horizon*(far?.66:.13+.09*(i%5)))-h*.5+4*Math.sin(t*.09+i)
-    const fade=Math.min(1,u*9,(1-u)*9)*(.78+.22*Math.sin(t*.13+3*i))
-    c.globalAlpha=fade*((far?.39:.69)+storm*.12+high*.15)
-    let dy=y,dh=h
-    if(cloudAtlas&&impastoClouds.active){
-      const set=far?cloudCells.far:cloudCells.near,[sx,sy,sw,sh]=set[(i+Math.floor(cycle)*3)%set.length]
-      dh=w*sh/sw
-      dy=y+h*.5-dh*.5
-      c.drawImage(atlas,sx,sy,sw,sh,x,dy,w,dh)
-    }else c.drawImage(vaporTiles[(i+Math.floor(cycle)*3)%7],x,y,w,h)
-    if(storm>.01){
-      c.globalAlpha=storm*fade*.68
-      c.globalCompositeOperation='multiply'
-      c.drawImage(mistBrush(i%4),x,dy+dh*.25,w,dh)
-      c.globalCompositeOperation='source-over'
-    }
-  }
-  if(soft){
-    c.globalAlpha=1
-    c.globalCompositeOperation='destination-in'
-    c.setTransform(1,0,0,1,0,0)
-    c.drawImage(soft.matte,0,0)
-    c.restore()
-    target.globalCompositeOperation=storm>.01?'source-over':'lighten'
-    target.drawImage(soft.layer,...soft.box)
-  }
-  target.restore()
+  c.clip(skyClips.get(map))
+  weatherLight(c,s.sky,map)
+  c.restore()
 }
 
 // Event envelopes arrive with the observed sky. No local event clock.
