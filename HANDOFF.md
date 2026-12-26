@@ -1,3 +1,43 @@
+## Scene drawing glitches
+
+Branch: `claude/scene-glitches`, from `claude/shoreline-destinations` (d4de1fd). Local only.
+
+Completed: East sky seam (the eastern painting now takes its blue from the panorama wash); smear above the Homestead roof (cottage cut-out rim trimmed); mirrored band and dashed line at the top of the Sunken Sanctuary (the 9:5 art now fills the frame, a 1% stretch); wide-view sea dashes (tapered crests, broken surf); Spring petals reshaped and softened; Ocean foam kept off standing rocks; smaller splash dots under the falls.
+
+Remaining: two faint thin lines beside the near sail boat in the wide views; present before this work, source not found. Sprite blending, paint styles and season agreement were not in this assignment.
+
+Validation: before and after renders compared by eye; affected tests run. Full suite, a real TV and live motion not checked. Owner visual approval pending.
+
+## Shoreline destinations restored | claude/shoreline-destinations | visual review
+
+Built on claude/impasto-clouds (cloud art) and the horse commit; merge those first. Not pushed.
+
+Recovered art (unchanged, already packaged): Ocean Shoreline is art.shorelineApproach (restored original with 10G.7 selective acrylic relief, built by shorelinePainting); Spring Shoreline is art.pondApproach (pondPainting). art.surfApproach was not made a destination: it is a half-submerged frame made for the retired waterline passage. surfacePassage stays in underwater.mjs, unused by live navigation as before.
+
+engine/shoreline.mjs holds both views and their painter. Water, kelp and foliage move by resampling the painting's own pixels inside surveyed regions; clouds (ocean), rain rings, rainbow, night, sound and saved world weather are shared. No navigation.mjs change: shoreline trips use the ordinary 3.6 s and 6.4 s dissolves. The two views are appended (indices 10, 11). Water views gain `shore`, so the director may enter and leave them from the shoreline or the landscape. Down/Up step landscape, shoreline, water; keys - and = select the shorelines.
+
+Also fixes core.test route encoding, which was ambiguous past ten views. The director reachability test that failed after the horse commit passes with twelve views.
+
+Limits: surveyed regions are hand traced; seasons are a light grade with drifting petals or leaves and snow, not repainted foliage; the ocean cliffs keep their painted gulls still (a distant heron flies instead); no destination persistence exists in the app, so none was added. Ocean polish: the haze beside the large sea stack was a rectangular rock-texture pass in shorelinePainting, now clipped to the rock. Wave, foam, falls and petal rates no longer depend on weather, which moved motion already in progress; a test covers it. Weed patches need no outline clip and foam flecks fill in batches (about 41 ms a frame draw-only, Coast about 47 in the same run; earlier 51 and 44). Coast headlandSurf does not have the rate fault: d05c0cc fixed it, and immersion.test covers it.
+
+Evidence: ../review/shoreline-destinations/.
+
+## Pasture horses no longer turn | claude/shoreline-clouds | visual review
+
+The turn frames (art/details) did not match the walking sheets' colours. Horses now
+enter from behind painted scenery, graze on open lawn and leave behind other scenery,
+one direction per visit, in the Kingdom and Tournament views. Ecology uses mirrored
+positions for right-to-left visits and leaves no trail wear at the hidden ends.
+63 targeted tests passed, then all 41 intelligence and settlements tests after the
+commit. Tapestry hill herd turns are unchanged. No deployment.
+
+## Shoreline cloud consistency | claude/shoreline-clouds | visual review
+
+Removed the three cloud-sheet stamps (shoreCloud, shoreBand), which covered only
+part of the sky. cloudBrushwork in renderer.mjs paints one impasto pass over the
+whole bank. Compared camera positions .065 to .86; four other views pixel-identical.
+No deployment.
+
 ## Shoreline Approach | local visual review
 
 The 10G.7 shoreline mock matches art/journeys/shorelineApproach.webp in RGB. Restored the original foam, sand and reflections with selective acrylic rock, cliff, cloud and surf relief. No wave motion edits. Edge 1920x1080 matched camera positions .065, .22, .37, .56 and .86, seed 17 at 608400 ms. The fully submerged frame, Grove, Spring and Sanctuary matched d78c079. 27 targeted tests passed, 129 previous assets unchanged. No TV or endurance sweep. No deployment.
@@ -1225,3 +1265,12 @@ Prosperity shows the approved painting. Unrest and fall add weathering, damage a
 - A historical ground decal above the Kingdom tournament field can look like it floats; it is identical in the previous release.
 - Not done: Western waterwheel refinement, central-meadow deer verification. Homestead inhabitants remain disabled.
 - Dolphin, blacksmith and stable sheets were not integrated (see the artwork matrix).
+
+## Impasto cloud replacement (branch claude/impasto-clouds)
+
+All clouds now come from the owner's impasto collection sheet. See
+[reference/clouds/README.md](reference/clouds/README.md) for the pipeline, coverage,
+retired systems and limitations. Sky module: `engine/sky.mjs`; tests:
+`engine/sky.test.mjs`. `index.html` was patched module by module from 59324c2,
+because a fresh `build.py` run re-encodes unrelated assets differently.
+Not pushed or deployed; awaiting owner visual review.

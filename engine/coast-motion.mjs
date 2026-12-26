@@ -224,22 +224,6 @@ export function coastMotion(source,paintWater,atlas,wood,face){
     }
   }
 
-  // A single softly bounded bank of painted clouds. No moving land pixels.
-  let sky
-  function clouds(c,t){
-    if(!sky){
-      const g=plate(960,197)
-      g.filter='blur(9px)'
-      g.fill(new Path2D('M-40 -40 H970 L862 88 L699 97 L536 120 L310 147 L-40 176Z'))
-      g.filter='none'
-      g.globalCompositeOperation='source-in'
-      g.drawImage(source,0,0)
-      sky=g.canvas
-    }
-    const drift=11*(1+sin(t*.012-.9+coastalWeather(t).direction*.24))+2*(1+sin(t*.031))
-    c.drawImage(sky,-drift,0)
-  }
-
   // Small isolated leaf crowns and luminous tips only. The dark branches
   // and all ground remain on the underlying, untransformed seasonal plate.
   const crowns=[
@@ -301,7 +285,7 @@ export function coastMotion(source,paintWater,atlas,wood,face){
     tree:windPatch(crowns,0,'tree'),
     grass:windPatch(grasses,crowns.length,'grass'),
     reed:windPatch(reeds,crowns.length+grasses.length,'reed'),
-    clouds, water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>{currents(c,t,sea,'sea');headlandSurf(c,t,coastRough(millScene))},
+    water:(c,t)=>paintWater?.(c,t,'coast',rivers), sails, sea:(c,t)=>{currents(c,t,sea,'sea');headlandSurf(c,t,coastRough(millScene))},
     river:(c,t)=>currents(c,t,rivers,'river'),
     falls:(c,t)=>currents(c,t,falls,'falls'), mill, bird, deer
   }

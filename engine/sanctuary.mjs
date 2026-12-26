@@ -47,7 +47,7 @@ export function sunkenSanctuary(){
       {...swimStrip('shoal',72,28,8,96),size:23,lane:[40,58,760,96],openWater:channel,behind:stones,flash:true}
     ]})
   return {
-    id:'sunkenSanctuary',label:'Sunken Sanctuary',art:'sunkenSanctuary',parent:'coast',
+    id:'sunkenSanctuary',label:'Sunken Sanctuary',art:'sunkenSanctuary',parent:'coast',shore:'oceanShoreline',
     territory:'coast',level:4,climate:1,scale:3.1,anchor:[355,160],border:'reefTrim',
     dwell:39,appeal:.37,activity:waterInterest(schools),
     // Open water in front of the outer cliffs, clear of the Fold mill race.

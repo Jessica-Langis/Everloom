@@ -44,6 +44,15 @@ function waterHash(i){
   x=Math.imul(x^(x>>>15),0x85ebca6b)
   return ((x^(x>>>13))>>>0)/4294967296
 }
+// A crest is a shallow arc pointed at both ends, never a ruled dash.
+function panCrest(g,x,y,X,Y,rise,thick){
+  const mx=(x+X)/2,my=(y+Y)/2-rise
+  g.beginPath()
+  g.moveTo(x,y)
+  g.quadraticCurveTo(mx,my-thick,X,Y)
+  g.quadraticCurveTo(mx,my+thick,x,y)
+  g.fill()
+}
 const waterEase=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
 
 function panMeasure(line){
@@ -150,22 +159,14 @@ export function panoramaWater(image,K=2){
       for(let k=0;k<5;k++){
         const h=waterHash(i*7+k)
         const x=h*250+8*Math.sin(t*.07+i)
-        const length=(6+14*waterHash(i*13+k))*spread
+        const length=(4+8*waterHash(i*13+k))*spread
         const lift=.5*Math.sin(t*.9+x*.2+i)
-        g.globalAlpha=fade*energy*.32
-        g.strokeStyle='#28445a'
-        g.lineWidth=1.3*spread+.4
-        g.beginPath()
-        g.moveTo(x,y+1.1+lift)
-        g.lineTo(x+length,y+1.3+lift)
-        g.stroke()
-        g.globalAlpha=fade*energy*(.5+.3*h)
-        g.strokeStyle='#f6f0dc'
-        g.lineWidth=.8*spread+.45
-        g.beginPath()
-        g.moveTo(x,y+lift)
-        g.lineTo(x+length,y+.2+lift)
-        g.stroke()
+        g.globalAlpha=fade*energy*.2
+        g.fillStyle='#28445a'
+        panCrest(g,x,y+1.1+lift,x+length,y+1.3+lift,.9*spread+.3,1.2*spread+.4)
+        g.globalAlpha=fade*energy*(.24+.2*h)
+        g.fillStyle='#e9eee6'
+        panCrest(g,x,y+lift,x+length,y+.2+lift,.9*spread+.3,.8*spread+.4)
       }
     }
     // Surf breaking along the western shore, segment by segment.
@@ -176,14 +177,16 @@ export function panoramaWater(image,K=2){
         const u=(t/period+waterHash(s*9+i+70))%1
         const wash=Math.sin(Math.PI*Math.min(1,u*1.6))**2*(u<.62?1:0)
         if(wash<.02)continue
-        g.globalAlpha=wash*energy*.85
-        g.strokeStyle='#fffaf0'
-        g.lineWidth=1.5
         const back=-3.5*(1-u)
-        g.beginPath()
-        g.moveTo(x,y+back)
-        g.lineTo(X,Y+back)
-        g.stroke()
+        g.fillStyle='#fffaf0'
+        // Broken into unequal flecks of surf, so no ruled line shows.
+        const pieces=Math.max(2,Math.round(Math.hypot(X-x,Y-y)/9))
+        for(let p=0;p<pieces;p++){
+          const id=s*97+i*13+p,a=(p+.3*waterHash(id))/pieces,b=a+(.4+.35*waterHash(id+5))/pieces
+          const jut=2.2*(waterHash(id+9)-.5)+back
+          g.globalAlpha=wash*energy*(.3+.4*waterHash(id+3))
+          panCrest(g,x+(X-x)*a,y+(Y-y)*a+jut,x+(X-x)*b,y+(Y-y)*b+jut,.8,1.1)
+        }
       }
     })
   }

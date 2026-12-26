@@ -14,7 +14,9 @@ import {paintGrass} from './grass.mjs'
 import {poolLife} from '../art/grove/pool.mjs'
 import {dragonflyPose,paintDragonfly} from '../art/animals/dragonfly.mjs'
 import {views} from './destinations.mjs'
-import {paintNight,shadeThread,driftingClouds} from './moonlight.mjs'
+import {paintNight,shadeThread,weatherSky} from './moonlight.mjs'
+import {paintClouds} from './sky.mjs'
+import {cloudCells} from '../art/atmosphere/clouds.mjs'
 import {coastalWeather,cloudShadow} from '../study/weather.js'
 import {windDrive} from './weather.mjs'
 import {panoramaWildlife} from './panorama-wildlife.mjs'
@@ -57,60 +59,6 @@ function panoramaFit(span){
   const zoom=800/span
   const extra=450*(1/zoom-1)
   return {zoom,sky:extra*.42,ground:extra*.58}
-}
-
-function paintedSky(image,width){
-  const depth=Math.ceil(panoramaFit(width).sky)
-  const layer=document.createElement('canvas')
-  layer.width=Math.ceil(width*1.5)
-  const height=depth+74
-  layer.height=Math.ceil(height*1.5)
-  const g=layer.getContext('2d')
-  g.scale(layer.width/width,layer.height/height)
-  // Continuous upper sky from Golden Clouds Over Snowy Peaks.
-  g.filter='saturate(78%) sepia(19%)'
-  g.drawImage(image,0,0,image.width,Math.round(image.width*height/width),0,0,width,height)
-  // The high strip carries a different, wispy cloud style. Retain the
-  // colour of its sky but let the moving atlas supply the cloud shapes.
-  const wash=document.createElement('canvas')
-  wash.width=42
-  wash.height=5
-  const brush=wash.getContext('2d')
-  brush.drawImage(layer,0,0,42,5)
-  const tint=brush.getImageData(0,0,42,5).data
-  // Warm the lower sky and feather across open sky only. The western
-  // headland leaves more room than the high central oaks and east peaks.
-  const pixels=g.getImageData(0,0,layer.width,layer.height)
-  const rgba=pixels.data
-  for(let i=0;i<layer.width;i++){
-    const x=i*width/layer.width
-    const west=Math.max(0,Math.min(1,(540-x)/200))
-    const reach=17+west*43+3*Math.sin(x*.038)+2*Math.cos(x*.082)
-    for(let j=0;j<layer.height;j++){
-      const y=j*height/layer.height-depth
-      const p=4*(j*layer.width+i)
-      const u=Math.min(1,Math.max(0,(y-1)/reach))
-      const warmth=Math.max(0,Math.min(1,(y+102)/106))
-      if(y< -4){
-        const weight=.72*Math.min(1,(-y-4)/46)
-        const ax=40*i/layer.width,ay=4*j/layer.height
-        const q=4*(Math.floor(ay)*42+Math.floor(ax))
-        const fx=ax%1,fy=ay%1
-        for(let k=0;k<3;k++){
-          const a=q+k
-          const top=tint[a]*(1-fx)+tint[a+4]*fx
-          const bottom=tint[a+168]*(1-fx)+tint[a+172]*fx
-          rgba[p+k]+=weight*(top*(1-fy)+bottom*fy-rgba[p+k])
-        }
-      }
-      rgba[p]+=24*warmth
-      rgba[p+1]+=6*warmth
-      rgba[p+2]-=13*warmth
-      rgba[p+3]*=1-u*u*(3-2*u)
-    }
-  }
-  g.putImageData(pixels,0,0)
-  return c=>c.drawImage(layer,0,-depth,width,height)
 }
 
 // Width, rather than destination ID, keeps both directions of a zoom
@@ -244,7 +192,7 @@ export function framePainter(c,art){
     g.fillRect(0,0,layer.width,layer.height)
     g.drawImage(clean,0,0)
     g.scale(layer.width/800,layer.height/450)
-    shadeThread(g,k,view.water?view.climate:v,id)
+    shadeThread(g,k,view.water||view.shoreline?view.climate:v,id)
     g.restore()
     g.save()
     g.globalCompositeOperation='destination-in'
@@ -290,42 +238,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
   const wholeGround=wholePainter(art)
   const panWater=panoramaWater(art.panorama)
   const ships=shipPainter(art.panorama,'panorama')
-  // Sample the opaque cloud banks once. Feather into the fixed ridgeline
-  // and pin the panorama ends. Each band moves on its own slow wind cycle.
-  const banks=[[12,0,379,82],[389,0,151,35],[804,0,515,24]]
-  function driftBanks(image,t,wind,offset,span){
-    for(const bank of banks){
-      const [x,y,w,h]=bank
-      if(x+w+12<offset||x-12>offset+span)continue
-      if(!bank.tile){
-        const tile=document.createElement('canvas')
-        const scale=image.height/450
-        tile.width=Math.round(w*scale)
-        tile.height=Math.round(h*scale)
-        const g=tile.getContext('2d')
-        g.drawImage(image,x*scale,y*scale,w*scale,h*scale,0,0,tile.width,tile.height)
-        g.globalCompositeOperation='destination-in'
-        const fade=g.createLinearGradient(0,0,0,tile.height)
-        fade.addColorStop(0,'#fff')
-        fade.addColorStop(.54,'#fff')
-        fade.addColorStop(1,'#fff0')
-        g.fillStyle=fade
-        g.fillRect(0,0,tile.width,tile.height)
-        const edge=g.createLinearGradient(0,0,tile.width,0)
-        edge.addColorStop(0,'#fff0')
-        edge.addColorStop(.09,'#fff')
-        edge.addColorStop(.91,'#fff')
-        edge.addColorStop(1,'#fff0')
-        g.fillStyle=edge
-        g.fillRect(0,0,tile.width,tile.height)
-        bank.tile=tile
-      }
-      const phase=t*(.041+h*.00051)+x
-      const dx=(4+h*.06)*Math.sin(phase+.28*wind)+1.2*Math.sin(t*.134+x)
-      c.drawImage(bank.tile,x+dx,y,w,h)
-    }
-  }
-  let meadowPatch,skyMargin
+  let meadowPatch
   // Refract only narrow strips of the actual bridge reflection below each pier.
   // Water curtains, upstream pools, three arch openings and downstream
   // shallows. Leave the island, wader rock and bridge piers untouched.
@@ -346,10 +259,11 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       // Narrow broken echoes of sky and riverbank below the arches.
       const wave=t*1.32+x*.17
       const cloud=x<510
-      const source=cloud?art.westernSky:image
-      const sx=cloud?(source.width-225)*(.5+.48*Math.sin(t*.046+x*.004)):x*image.width/800
+      const source=cloud?art.clouds:image
+      const [cx,cy,cw,ch]=cloudCells.cumulus[0]
+      const sx=cloud?cx+(cw-220)*(.5+.48*Math.sin(t*.046+x*.004)):x*image.width/800
       c.globalAlpha=(.09+.06*Math.sin(wave))*(1-.68*s.rain)
-      c.drawImage(source,sx,cloud?232:Math.floor((298-(y-310))*image.height/450),
+      c.drawImage(source,sx,cloud?cy+ch*.55:Math.floor((298-(y-310))*image.height/450),
         cloud?220:88,6,x+Math.sin(wave)*2,y+3.6,w*.84,1.4)
     }
     c.restore()
@@ -439,10 +353,9 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
         c.drawImage(art.westernPaint,0,0,split,450)
         if(offset+span>split)c.drawImage(art.easternPaint,split,0,width-split,450)
       }
-      driftBanks(image,t,front.strength,offset,span)
-      skyMargin??=paintedSky(art.westernSky,width)
-      skyMargin(c)
     }
+    // Impasto cloud goes over the clear sky of whichever painting is showing.
+    paintClouds(c,master?'panorama':place,s,0,0,master?width:800)
     if(place==='kingdom'){
       meadowPatch??=restoreMeadow(art.meadowRepair)
       c.drawImage(meadowPatch,0,422*450/941,480*800/1672,480*450/941)
@@ -457,7 +370,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     if(master)paintCottage(c,art,'panorama',s)
     paintHistory(c,art.historyArt,place,s,offset,fit?width:span,art.structure?covered:undefined)
     paintStructures(c,art.structure,image,place,s,offset,fit?width:span)
-    driftingClouds(c,v,s,art.westernSky,place,width,offset,span)
+    weatherSky(c,v,s,place)
     if(master){
       panWater(c,t,s,offset,fit?width:span)
       ships(c,s,offset,fit?width:span)

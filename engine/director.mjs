@@ -154,8 +154,8 @@ export function director(destinations=views){
         if(!ready(i))return
         const m=memory[i]
         const age=m.seen===null?Infinity:elapsed-m.seen
-        if(view.water && i!==target && (here.id!==view.parent || age<360))return
-        if(here.water && i!==target && view.id!==here.parent)return
+        if(view.water && i!==target && ((here.id!==view.parent && here.id!==view.shore) || age<360))return
+        if(here.water && i!==target && view.id!==here.parent && view.id!==here.shore)return
         if(i!==target && age<13)return
         const discovery=m.seen===null ? (view.water?.34:.26)+Math.min(.24,elapsed/1400) : .126*Math.min(1,age/78)
         const changed=m.evidence!==undefined && view.evidence(scene)!==m.evidence
@@ -172,6 +172,7 @@ export function director(destinations=views){
           (1/surface-m.settled/Math.max(1,watched))*.6)):0
         // Short journeys between related paintings read as one world.
         const related=i!==target&&(view.parent===here.id||here.parent===view.id||
+          view.shore===here.id||here.shore===view.id||
           (view.landmark&&view.landmark===here.landmark))?.03:0
         const lead=travelSeconds(here,view)
         const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
@@ -183,7 +184,7 @@ export function director(destinations=views){
           (view.id==='overview'?.19+.09*(scene.sky?.amber??0):0):0
         const wander=wide && here.offset!=null && i!==target?.07*Math.sin(now*.015):0
         const heritage=view.territory==='kingdom'?(history-1)*.26:0
-        const returnToLand=here.water && view.id===here.parent?.42:0
+        const returnToLand=here.water && (view.id===here.parent||view.id===here.shore)?.42:0
         const inland=view.id==='kingdom'||view.id==='tournament'
         const approaching=inland?(scene.environment?.valley?.approach??0):0
         const follow=inland && here.id==='tapestry' && railCrossing(scene.seed,now)?.13:0

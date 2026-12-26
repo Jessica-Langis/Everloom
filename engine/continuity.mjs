@@ -67,7 +67,10 @@ function ecoRoutePath(route,from,to,extra={}){
   if(route==='homestead.doe')return {homestead:ecoLines(u=>yardStep({kind:'walk',from,to,role:extra.role},u))}
   if(route==='homestead.fox')return {homestead:[[from,267],[to,267]]}
   if(route==='tapestry.herd')return {tapestry:ecoLines(u=>herdGround(extra.sign??1,at(u),{phase:0,lane:0}))}
-  if(route==='kingdom.pasture')return {kingdom:ecoLines(u=>hoofPoint(paddocks[0],at(u))),tournament:ecoLines(u=>hoofPoint(paddocks[1],at(u)))}
+  if(route==='kingdom.pasture'){
+    const open=u=>Math.min(.84,Math.max(.18,at(u)))
+    return {kingdom:ecoLines(u=>hoofPoint(paddocks[0],open(u))),tournament:ecoLines(u=>hoofPoint(paddocks[1],open(u)))}
+  }
   if(route==='kingdom.bank')return {kingdom:[[from,bankGround(from)],[to,bankGround(to)]]}
   if(route==='homestead.hare')return {homestead:[[extra.a.x+(extra.b.x-extra.a.x)*from,extra.a.y+(extra.b.y-extra.a.y)*from],
     [extra.a.x+(extra.b.x-extra.a.x)*to,extra.a.y+(extra.b.y-extra.a.y)*to]]}
@@ -142,9 +145,11 @@ function ecoExtract(n,seed,block){
         from:0,to:640,dir:a.sign,speed:a.speed,key:route})
     }else if(n===5){
       const id='pasture-'+a.coat
-      if(a.from!==a.to)out.push({...base,kind:'pass',species:'horse',id,from:a.from,to:a.to,dir:Math.sign(a.to-a.from),fast:a.gait==='trot',key:route})
+      // Horse plans count distance from the entry end; ecology needs track position.
+      const from=a.reverse?1-a.from:a.from,to=a.reverse?1-a.to:a.to
+      if(from!==to)out.push({...base,kind:'pass',species:'horse',id,from,to,dir:Math.sign(to-from),fast:a.gait==='trot',key:route})
       else if(a.gait==='graze'||a.gait==='rest')out.push({...base,kind:a.gait,species:'horse',id,
-        place:a.gait==='graze'?'kingdom.pasture'+Math.min(4,Math.floor(a.from*5)):'kingdom.pasture.rest',at:a.from})
+        place:a.gait==='graze'?'kingdom.pasture'+Math.min(4,Math.floor(from*5)):'kingdom.pasture.rest',at:from})
     }else if(n===6){
       if(a.species==='bird')continue
       const id='kingdom/bank/'+a.species
@@ -742,7 +747,9 @@ const ecoViews={
   east:{habitat:'tapestry',routes:[],homestead:true},
   kingdom:{habitat:'valley',routes:['kingdom.pasture','kingdom.bank']},
   tournament:{habitat:'valley',routes:['kingdom.pasture']},
-  sunkenSanctuary:{habitat:'coast',routes:[]}
+  sunkenSanctuary:{habitat:'coast',routes:[]},
+  oceanShoreline:{habitat:'coast',routes:[]},
+  springShoreline:{habitat:'grove',routes:[]}
 }
 export function ecologyFor(ecology,view){
   if(!ecology||!view)return null

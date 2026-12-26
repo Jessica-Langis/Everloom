@@ -1,3 +1,4 @@
+import {shorelineViews} from './shoreline.mjs'
 import {sunkenSanctuary} from './sanctuary.mjs'
 import {ancientSpringSurvey} from './spring-survey.mjs'
 import {railInterest} from './kingdom-life.mjs'
@@ -57,7 +58,9 @@ export const views=[
     climate:2,dwell:16,appeal:.5,activity:(s,lead)=>horseInterest(s,lead)+railInterest(s,lead)+.14*s.wind+.1*(1-s.rain)+.09*(s.sky?.moon??0)},
   {id:'overview',level:1,art:'panorama',border:'hem',offset:0,span:1350,climate:0,
     scale:800/1350,dwell:20,appeal:.43,activity:(s,lead=2.4)=>.17*(s.sky?.amber??0)+.07*s.wind+.8*panoramaInterest(s.seed,s.seconds+lead)},
-  ancientSpringSurvey(),sunkenSanctuary()
+  ancientSpringSurvey(),sunkenSanctuary(),
+  // Appended, so established positions and number keys do not move.
+  ...shorelineViews()
 ]
 
 function birdInterest(scene,lead){

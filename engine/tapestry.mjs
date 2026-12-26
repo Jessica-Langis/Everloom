@@ -17,81 +17,6 @@ function linenEase(v){
 
 // Native textile coordinates. Join the two ends in open sky, narrowing
 // the overlap above the wooded ridge so no tree pixels enter the repeat.
-function wovenSky(source){
-  const left=50,top=60,width=1190,height=140,period=835
-  const strip=plate(width,height)
-  strip.drawImage(source,-left,-top)
-  const original=strip.getImageData(0,0,width,height).data
-  strip.filter='blur(1.2px)'
-  strip.drawImage(source,-left,-top)
-  const soft=strip.getImageData(0,0,width,height).data
-  const tile=plate(period,height),mask=plate(width,height)
-  const pigment=tile.createImageData(period,height)
-  const edge=mask.createImageData(width,height)
-  const grain=mask.createImageData(width,height)
-  for(let j=0;j<height;j++){
-    const overlap=245-220*linenEase((j-77)/22)
-    for(let i=0;i<width;i++){
-      const k=4*(j*width+i)
-      if(i<period){
-        const mix=linenEase(i/overlap)
-        const out=4*(j*period+i)
-        for(let ch=0;ch<3;ch++){
-          const q=k+ch,r=q+4*period
-          const a=.72*original[q]+.28*soft[q]
-          const b=.72*original[r]+.28*soft[r]
-          pigment.data[out+ch]=a*mix+b*(1-mix)
-        }
-        pigment.data[out+3]=255
-      }
-      // Keep the finest thread contrast registered to the stationary cloth.
-      const fibre=128+original[k+1]-soft[k+1]
-      grain.data.set([fibre,fibre,fibre,255],k)
-      const bottom=height-40*linenEase((i-800)/68)
-      const right=width-80*linenEase((j-10)/33)
-      edge.data[k+3]=255*linenEase(i/10)*linenEase(j/4)*
-        linenEase((bottom-j)/30)*linenEase((right-i)/120)
-    }
-  }
-  tile.putImageData(pigment,0,0)
-  mask.putImageData(edge,0,0)
-  const yarn=plate(width,height)
-  yarn.putImageData(grain,0,0)
-  const sky=plate(width,height)
-  // A single continuous strip avoids fractional-pixel seams during travel.
-  const roll=plate(width+period+2,height)
-  for(let x=0;x<roll.canvas.width;x+=period)roll.drawImage(tile.canvas,x,0)
-  // 10F.3B.2. One painted tile repeating every 835 px read as a loop. The lower
-  // cloud bank now travels as its own layer, slower and half a tile out of phase,
-  // crossfaded into the upper bank over a soft band, and both layers speed up and
-  // slow down with long swells of wind. They realign only after hours.
-  const lower=plate(width,height),band=plate(width,height)
-  const ramp=band.createLinearGradient(0,0,0,height)
-  ramp.addColorStop(0,'#0000');ramp.addColorStop(.3,'#0000');ramp.addColorStop(.58,'#000f');ramp.addColorStop(1,'#000f')
-  band.fillStyle=ramp;band.fillRect(0,0,width,height)
-  const travel=(t,rate,phase)=>rate*(t+60*Math.sin(.0113*t+phase)+12*Math.sin(.0291*t+2*phase))
-  return (c,t)=>{
-    const sway=coastalWeather(t).direction*3+4*Math.sin(.047*t)+2*Math.sin(.083*t)
-    const upper=(((-(travel(t,1.45,0)+sway))%period)+period)%period
-    const under=(((-(travel(t,1.12,1.7)+sway*.6)-period/2)%period)+period)%period
-    lower.globalCompositeOperation='copy'
-    lower.drawImage(roll.canvas,-under,0)
-    lower.globalCompositeOperation='destination-in'
-    lower.drawImage(band.canvas,0,0)
-    sky.globalCompositeOperation='copy'
-    sky.drawImage(roll.canvas,-upper,0)
-    sky.globalCompositeOperation='source-over'
-    sky.drawImage(lower.canvas,0,0)
-    sky.globalCompositeOperation='overlay'
-    sky.globalAlpha=.36
-    sky.drawImage(yarn.canvas,0,0)
-    sky.globalAlpha=1
-    sky.globalCompositeOperation='destination-in'
-    sky.drawImage(mask.canvas,0,0)
-    c.drawImage(sky.canvas,left*1200/source.width,top*675/source.height,
-      width*1200/source.width,height*675/source.height)
-  }
-}
 
 // Short runs follow existing rows of water and stop before any bank.
 const wovenWater={
@@ -375,7 +300,6 @@ function wovenWheel(source,painted){
 
 export function tapestryMotion(source,paintWater,wheelFace){
   const wheel=wovenWheel(source,wheelFace)
-  const clouds=wovenSky(source)
   const tips=wovenTips(source)
   const boats=[
     wovenBoat(source,70,300,'M82 344 L84 334 L89 328 L90 321 L92 320 L92 314 H96 L96 320 H100 L102 345 L99 348 L99 359 L90 359 L89 347Z',60,138,371,40),
@@ -386,7 +310,6 @@ export function tapestryMotion(source,paintWater,wheelFace){
     c.save()
     clothInterior(c)
     c.scale(2/3,2/3)
-    if(!only || only==='clouds')clouds(c,t)
     c.globalAlpha=1
     if(!only)paintWater?.(c,t,'cloth',wovenChannels)
     if(!only || only==='sails')for(let i=0;i<boats.length;i++)boats[i](c,t,scene,i)

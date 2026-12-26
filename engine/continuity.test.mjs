@@ -124,13 +124,14 @@ test('grazing follows actual feeding stops and regrows; density never goes bare'
   const seed=1
   const e=ecologyAt(seed,birth(seed)+70*day)
   const at=id=>e.grazing.find(x=>x.id===id)
-  // Horses graze only on the far part of the track (planned stops at 0.46-0.99).
+  // Horses graze on the open lawn only (stops at .28-.58); the ends are hidden.
   assert.equal(at('kingdom.pasture0').pressure,0)
-  assert.equal(at('kingdom.pasture1').pressure,0)
-  assert.ok(at('kingdom.pasture4').pressure>.3)
+  assert.equal(at('kingdom.pasture3').pressure,0)
+  assert.equal(at('kingdom.pasture4').pressure,0)
+  assert.ok(at('kingdom.pasture1').pressure>.3)
   for(const x of e.grazing)assert.ok(x.density>=.45 && x.density<=1 && x.available<=1)
   // Regrowth in the growing season: pressure lower in summer than in late winter.
-  const p=d=>ecologyAt(seed,birth(seed)+d*day).grazing.find(x=>x.id==='kingdom.pasture4').pressure
+  const p=d=>ecologyAt(seed,birth(seed)+d*day).grazing.find(x=>x.id==='kingdom.pasture1').pressure
   assert.ok(p(73)<p(80),'summer regrowth')
   // New worlds start ungrazed.
   for(const x of ecologyAt(seed,birth(seed)).grazing)assert.equal(x.pressure,0)
