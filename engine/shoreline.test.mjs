@@ -49,9 +49,15 @@ function drawn(index,wind,storm,water){
     moveTo(){}
     ellipse(){}
   }
-  globalThis.document??={createElement:()=>({getContext:()=>({drawImage(){}})})}
+  const brush={
+    drawImage(){},putImageData(){},fillRect(){},
+    createRadialGradient(){return {addColorStop(){}}},
+    getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)}}
+  }
+  globalThis.document??={createElement:()=>({getContext:()=>brush})}
+  const art=new Proxy({},{get:()=>({width:32,height:16})})
   const site={wind,rain:0,damp:0,snow:0,mist:0}
-  shorePainter(ctx,{},views)(index,{seconds:36000.5,seed:7,sky:{shade:0,amber:0,moon:0},plants:[{phase:.1}],
+  shorePainter(ctx,art,views)(index,{seconds:36000.5,seed:7,sky:{shade:0,amber:0,moon:0},plants:[{phase:.1}],
     environment:{sites:[site,site,site,site],weather:{storm},memory:null}})
   return log
 }

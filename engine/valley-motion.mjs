@@ -128,8 +128,8 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama'){
     const split=western.width*450/image.height
     const life={bare:0,bud:0,gold:0}
-    westernLeaves??=crownAtlas(western,leaves,life,split,450).atlas
-    easternLeaves??=crownAtlas(eastern,leaves.map(([x,y,r])=>[x-split,y,r]),life,width-split,450).atlas
+    const westernLeaves=movingCrownAtlas(western,leaves,life,split)
+    const easternLeaves=movingCrownAtlas(eastern,leaves.map(([x,y,r])=>[x-split,y,r]),life,width-split)
     for(let i=0;i<leaves.length;i++){
       const [x,y,r]=leaves[i]
       if(x+r<offset || x-r>offset+span)continue
@@ -395,7 +395,13 @@ function turnSails(c,image,t,front){
 
 // Golden Valley native pixels. Only timber from the unobstructed upper
 // half supplies the turning wheel. The bearing, pier and rear wall stay put.
-let easternLeaves,westernLeaves
+// A season change supplies new canvases. Let old paint and samples expire together.
+const seasonalCrowns=new WeakMap()
+function movingCrownAtlas(image,sites,life,width){
+  if(!seasonalCrowns.has(image))
+    seasonalCrowns.set(image,crownAtlas(image,sites,life,width,450).atlas)
+  return seasonalCrowns.get(image)
+}
 
 // Repaint the turning timbers in the wheel's own plane, where the rim is a
 // unit circle. source-atop keeps the surveyed spokes and felloes: the grain

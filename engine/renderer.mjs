@@ -75,12 +75,48 @@ export async function loadPaintings(season=seasonStep(.29)) {
   }))
   const art=Object.fromEntries(entries)
   if(typeof embedded==='undefined')cleanPaintings(art)
+  // Match the sunlit hill exposure to the panorama, below the skyline.
+  for(const name of ['fold','spring','autumn','winter']){
+    const g=art[name].getContext('2d')
+    const wash=g.createLinearGradient(0,50,0,800)
+    wash.addColorStop(0,'#ffefb000');wash.addColorStop(.4,'#ffe9a91a');wash.addColorStop(1,'#fbe8aa10')
+    g.save();g.globalCompositeOperation='screen';g.fillStyle=wash;g.fillRect(0,0,1672,941);g.restore()
+  }
   art.ancientSpring=springPainting(art)
   art.sunkenSanctuary=sanctuaryPainting(art)
   art.pondApproach=pondPainting(art)
   art.shorelineApproach=shorelinePainting(art)
   art.tournament=tournamentPainting(art)
+  // Apply the shared season only to dry banks and foliage. The submerged
+  // roots, emerald water and marine weeds retain their own pigments.
+  for(const [key,outline] of [
+    ['ancientSpring','M0 0H800V197H0Z'],
+    ['shorelineApproach','M0 0H223L292 47 412 104 469 135 292 160 219 230 100 268 0 417Z'],
+    ['pondApproach','M0 0H800V145L703 150 578 126 290 140 176 186 135 285 0 341Z']
+  ])seasonBanks(art[key],tone,outline)
   treeMaterials(art,cold)
+  if(cold){
+    // Dormant flowers recede into the supporting stems, using nearby pigment.
+    for(const [key,areas] of [
+      ['yard',[[225,212,355,77]]],['hsHomestead',[[225,212,355,77]]],
+      ['pondApproach',[[555,26,93,68],[0,154,113,89],[260,176,75,49],[733,158,67,57],[555,177,71,65],[765,53,35,43]]]
+    ]){
+      const image=art[key],g=image.getContext('2d')
+      for(const [x,y,w,h] of areas){
+        const l=Math.floor(x*image.width/800),top=Math.floor(y*image.height/450)
+        const block=g.getImageData(l,top,Math.floor(w*image.width/800),Math.floor(h*image.height/450))
+        const a=block.data,src=a.slice(),stride=block.width*4
+        for(let i=0;i<a.length-stride*12;i+=4){
+          const petal=Math.min(1,Math.max(0,(src[i]-src[i+1]-12)/36,(src[i+2]-src[i+1]-7)/28))
+          if(!petal)continue
+          const fall=key==='pondApproach'?.94:.65
+          const value=(src[i+stride*11]+2*src[i+stride*11+1]+src[i+stride*11+2])*.25
+          for(let k=0;k<3;k++)a[i+k]+=(value*[.93,.94,.92][k]-a[i+k])*cold*petal*fall
+        }
+        g.putImageData(block,l,top)
+      }
+    }
+  }
   homesteadMaterials(art)
   return art
 }
@@ -173,6 +209,15 @@ function sanctuaryPainting(art){
   ctx.globalCompositeOperation='destination-over'
   ctx.drawImage(art.sunkenSanctuary,0,0)
   ctx.globalCompositeOperation='source-over'
+  // The left gold kelp belongs under the same blue water as the ruins.
+  const patch=ctx.getImageData(0,110,390,555),d=patch.data
+  for(let i=0;i<d.length;i+=4){
+    const weight=Math.min(1,Math.max(0,(d[i+1]-d[i+2]-9)/50))*(1-i/4%390/390)
+    d[i]*=1-.28*weight
+    d[i+1]*=1-.12*weight
+    d[i+2]+=28*weight
+  }
+  ctx.putImageData(patch,0,110)
   return open
 }
 
@@ -424,6 +469,22 @@ function homesteadMaterials(art){
   c.restore()
 }
 
+function seasonBanks(image,tone,outline){
+  const c=image.getContext('2d')
+  const layer=tonePainting(image,tone)
+  const g=layer.getContext('2d')
+  g.save()
+  g.globalCompositeOperation='destination-in'
+  g.filter='blur(7px)'
+  const mask=document.createElement('canvas')
+  mask.width=image.width;mask.height=image.height
+  const m=mask.getContext('2d')
+  m.scale(image.width/800,image.height/450)
+  m.fill(new Path2D(outline))
+  g.drawImage(mask,0,0)
+  g.restore()
+  c.drawImage(layer,0,0)
+}
 // Painterly Oak Foliage Sprite Sheet-1 (Art Library/New). Borrow only the
 // relief of the paint, never the sheet's colour or rectangular silhouette.
 // Work once, before any wind or reflection samples are cut.
@@ -468,7 +529,8 @@ function treeMaterials(art,cold){
   }
   // Follow the grain inside each exposed trunk. The cottage and pond
   // already receive this same material in their own registered passes.
-  for(const [name,path,x,y,w,h,angle] of [
+  for(const [name,path,x,y,w,h,angle,strength=.39] of [
+    ['pondApproach','M24 18L152 0 125 69 94 128 98 286 146 411 40 376 21 210Z',22,-12,150,433,.04,.72],
     ['hollow','M15 364L145 167 256 52 336 14 257 112 171 213 95 395Z',211,-50,158,495,.56],
     ['hollow','M241 337L290 247 308 406 419 574 336 546 255 459Z',203,230,169,384,-.19],
     ['kingdom','M0 165L86 73 135 54 59 160 38 320 0 351Z',16,31,129,337,.12],
@@ -479,7 +541,7 @@ function treeMaterials(art,cold){
     const image=art[name],c=image.getContext('2d')
     c.save()
     c.scale(image.width/1000,image.height/1000)
-    relief(c,art.hsBark,path,x,y,w,h,angle,.39)
+    relief(c,art.hsBark,path,x,y,w,h,angle,strength)
     c.restore()
   }
 }

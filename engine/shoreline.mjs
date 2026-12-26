@@ -1,5 +1,5 @@
 // Ocean Shoreline and Spring Shoreline. The recovered approach paintings stay
-// whole: water, kelp and foliage move by resampling their own pixels along
+// intact. The surf runs on separate paint layers, with plant motion in
 // surveyed regions, and the shared sky, night and weather layers do the rest.
 // Every coordinate is in the 800 x 450 view. No people live here.
 import {paintClouds} from './sky.mjs'
@@ -45,7 +45,120 @@ export function shoreSeason(phase=0){
   return phase<.2?'spring':phase<.52?'summer':phase<.78?'autumn':'winter'
 }
 
+// Each front approaches the viewer, steepens on the shoal and breaks in
+// sections. Its spent foam moves slower than the incoming face.
+export function breakerPhase(t,lane){
+  const cycle=t/7.8+lane/3
+  const u=cycle-Math.floor(cycle)
+  const y=135+187*u**1.65
+  const crest=Math.sin(Math.PI*shoreUnit((y-140)/116))
+  const foam=Math.sin(Math.PI*shoreUnit((y-178)/128))
+  return {y,crest,foam,number:Math.floor(cycle)*3+lane}
+}
+
+// Extract ridges and flecks from the owner's water library. Keep only light
+// pigments in foam, and key the blue of the face to this cove's green water.
+function surfMaterial(image,foam,curtain=false){
+  const tile=document.createElement('canvas')
+  tile.width=image.width;tile.height=image.height
+  const g=tile.getContext('2d')
+  g.drawImage(image,0,0)
+  const frame=g.getImageData(0,0,tile.width,tile.height),a=frame.data
+  for(let i=0;i<a.length;i+=4){
+    const x=i/4%tile.width/tile.width,y=Math.floor(i/4/tile.width)/tile.height
+    const r=a[i],v=(r+2*a[i+1]+a[i+2])/4
+    const rim=shoreUnit(6*Math.min(x,1-x,y,1-y))
+    if(foam){
+      a[i+3]*=rim*shoreUnit((r-77)/105)
+      a[i]=v*1.02;a[i+1]=v*1.01;a[i+2]=v*.98
+    }else{
+      a[i+3]*=rim*Math.sin(Math.PI*y)
+      a[i]=v*.22;a[i+1]=v*.52+23;a[i+2]=v*.42+23
+    }
+  }
+  g.putImageData(frame,0,0)
+  if(curtain){
+    // Feather the flow inside the painted waterfall, excluding its boulders.
+    g.globalCompositeOperation='destination-in'
+    const fade=g.createRadialGradient(312,113,12,312,113,78)
+    fade.addColorStop(0,'white');fade.addColorStop(1,'#fff0')
+    g.fillStyle=fade;g.fillRect(0,0,tile.width,tile.height)
+  }
+  // Pre-filter small impasto flecks once, avoiding high-frequency shimmer.
+  const small=document.createElement('canvas')
+  small.width=tile.width;small.height=tile.height
+  const brush=small.getContext('2d')
+  brush.filter='blur(1.2px)'
+  brush.drawImage(tile,0,0)
+  return small
+}
+
+// Remove the old stationary whitecap once. Sample adjacent unbroken water,
+// preserving native brush size. No pixels of the landscape move with a wave.
+function quietShoal(p){
+  const g=p.getContext('2d'),frame=g.getImageData(0,0,1600,900),a=frame.data
+  const before=a.slice()
+  for(let y=350;y<480;y++)for(let x=824;x<1350;x++){
+    const i=4*(y*1600+x)
+    const edge=shoreUnit(Math.min(x-824,1350-x,y-350,480-y)/25)
+    const mask=edge*shoreUnit((a[i]-53)/72)
+    const j=4*((y+108)*1600+x-95)
+    for(let k=0;k<3;k++)a[i+k]+=mask*(before[j+k]-a[i+k])
+  }
+  g.putImageData(frame,0,0)
+}
+
+function movingSurf(art){
+  const faces=[art.shoreCrest,art.shoreFoam,art.longSwell].map(im=>surfMaterial(im,false))
+  const lace=[art.foamLine,art.foamBrush,art.shoreFoam,art.shoreCrest].map(im=>surfMaterial(im,true))
+  return (c,t,power,light)=>{
+    for(let lane=0;lane<3;lane++){
+      const {y,number,crest,foam}=breakerPhase(t,lane)
+      const seed=number+147
+      const centre=530+65*(skyHash(seed,17)-.5)
+      for(let i=0;i<19;i++){
+        const x=245+32*i-.28*(y-172)+11*Math.sin(i*4.19+seed)
+        const v=skyHash(seed,i)
+        const bend=9*Math.sin(x*.017+seed)+4*Math.sin(x*.042-seed)+.037*(x-470)
+        const h=(12+18*v)*crest*Math.min(1.45,power)
+        const lip=y+bend-.48*h
+        const shoal=shoreUnit(1.4-Math.abs(x-centre)/165)
+        const bank=shoreUnit((x-274)/92)
+        if(crest>.001 && i%2===0){
+          c.globalAlpha=bank*.49*crest
+          c.drawImage(faces[i%3],x-96,lip,204+24*v,18+h)
+        }
+        // A curling edge forms first. Staggered tufts spill forward into
+        // short wakes, then dissolve with the undertow.
+        for(let j=0;j<3;j++){
+          const a=skyHash(seed+11,i*3+j)
+          const age=shoreUnit((y-166-23*a-12*Math.sin(x*.033+seed))/80)
+          const impact=Math.sin(Math.PI*age)
+          const strength=bank*(.12+.88*shoal)*(.55+.45*v)
+          const w=54+55*a
+          const front=lip+age*(12+16*a)+j*3
+          if(impact>.01){
+            c.globalAlpha=light*impact*strength*.98
+            c.drawImage(lace[(i+j)%4],x-w*.56+j*9,front-6-a*8,w,14+impact*(14+16*a))
+          }
+          if(foam>.01){
+            c.globalAlpha=light*foam*strength*.47
+            c.drawImage(lace[(i+j+2)%4],x-42+j*8,y+bend+8*a+j*4,w,5+7*a)
+          }
+          if(impact>.4 && shoal>.25){
+            const f=age*3+a-Math.floor(age*3+a)
+            c.globalAlpha=impact*light*shoal*Math.sin(Math.PI*f)*.48
+            c.drawImage(lace[1],x-17+j*11+f*6,front-5-4*f*(1-f)*(10+10*v),14+11*v,5+3*a)
+          }
+        }
+      }
+    }
+  }
+}
+
+
 export function shorePainter(c,art,views){
+  let fronts
   const plates=new Map(),paths=new Map()
   const path=d=>paths.get(d)??paths.set(d,new Path2D(d)).get(d)
   // A device-resident copy, made on first visit only.
@@ -56,46 +169,14 @@ export function shorePainter(c,art,views){
       p.width=1600
       p.height=900
       p.getContext('2d').drawImage(art[view.art],0,0,1600,900)
+      if(view.shoreline==='ocean'){
+        quietShoal(p)
+        fronts=movingSurf(art)
+        fronts.wash=surfMaterial(art.foamLine,true)
+      }
       plates.set(view.art,p)
     }
     return p
-  }
-  // Copy a horizontal strip of the painting, displaced by (dx,dy).
-  function strip(p,x,y,w,h,dx,dy){
-    const sy=Math.max(0,Math.min(450-h,y+dy))
-    const sx=Math.max(0,Math.min(800-w,x-dx))
-    c.drawImage(p,sx*2,sy*2,w*2,h*2,x,y,w,h)
-  }
-  // Perspective swell: small and tight at the far edge, broad underfoot.
-  function swell(p,t,region,top,gain,roll,speed){
-    c.save()
-    c.clip(path(region),'evenodd')
-    for(let y=top;y<450;y+=3){
-      const d=(y-top)/(450-top),amp=(.2+1.9*d)*gain
-      const phase=38*Math.sqrt(d+.03)
-      const dy=amp*roll*Math.sin(t*speed-phase)
-      const dx=amp*(.8*Math.sin(t*speed*.62+phase*1.7)+.4*Math.sin(t*speed*1.9+y*.19))
-      strip(p,0,y,800,Math.min(3.6,450-y),dx,dy)
-    }
-    c.restore()
-  }
-  // Weed under water: strongest mid-patch, still at its surveyed edges.
-  function weed(p,t,[x,y,w,h],reach,seed){
-    for(let row=0;row<h;row+=3){
-      const free=Math.sin(Math.PI*(row+1.5)/h)
-      for(let col=0;col<12;col++){
-        const dx=reach*free*Math.sin(Math.PI*(col+.5)/12)**2*Math.sin(t*1.25+seed+row*.05+col*.12)
-        if(Math.abs(dx)>.08)strip(p,x+col*w/12,y+row,w/12+.6,Math.min(3.6,h-row),dx,0)
-      }
-    }
-  }
-  // Blades and stems pivot about their base; roots never move.
-  function sway(p,t,[x,y,w,h],reach,seed){
-    for(let row=0;row<h;row+=3){
-      const free=(1-row/h)**1.5
-      const dx=reach*free*(Math.sin(t*1.25+seed+row*.035)+.45*Math.sin(t*2.7+seed*2+row*.09))
-      if(Math.abs(dx)>.05)strip(p,x,y+row,w,Math.min(3.6,h-row),dx,0)
-    }
   }
   function dot(x,y,r,color,a){
     if(a<.01)return
@@ -125,22 +206,17 @@ export function shorePainter(c,art,views){
     c.restore()
   }
 
-  function surf(p,t,s,site,storm,tide){
+  function surf(t,s,site,storm,tide){
     const k=s.sky,light=1-.72*(k.shade??0)
     const power=1+.9*storm+.5*site.wind+.25*tide
-    // The painted breaker heaves and leans shoreward.
-    const beat=t*.86,lift=Math.sin(beat),lean=Math.cos(beat)
     c.save()
-    c.beginPath()
-    c.ellipse(562,207,138,31,-.03,0,Math.PI*2)
-    c.clip()
-    for(let x=420;x<706;x+=8){
-      const edge=Math.sin(Math.PI*shoreUnit((x-420)/286))
-      strip(p,x,172,8.8,70,-2.2*power*edge*lean,2.6*power*edge*lift)
-    }
+    c.clip(path(shoreSea),'evenodd')
+    c.clip(path('M260 128H800V363H248L328 236 333 199 263 177Z'))
+    c.imageSmoothingQuality='high'
+    fronts(c,t,power,light)
     c.restore()
-    // Spray off the crest, the arch, the stacks and the near boulders.
-    for(const [x,y,w,reach,period,n] of [[470,204,210,19,7.3,70],[262,138,36,30,6.1,34],
+    // Rock impacts have their own timing.
+    for(const [x,y,w,reach,period,n] of [[262,138,36,30,6.1,34],
       [656,126,32,24,8.9,26],[742,124,30,17,10.3,18],[240,208,40,19,5.4,24],[528,384,54,15,6.8,22]]){
       const u=(t/period+x*.013)%1,burst=Math.sin(Math.PI*shoreUnit(u/.42))
       for(let i=0;i<n;i++){
@@ -149,6 +225,22 @@ export function shorePainter(c,art,views){
           .35+.8*a*(1-age),'#f2fbff',.55*burst*(1-age*.7)*light)
       }
     }
+    // Wet lace follows the strand. Independent contact patches alternate
+    // between fast run-up and slower backwash, avoiding the dry rocks.
+    c.save()
+    c.clip(path(shoreDry),'evenodd')
+    for(let i=4;i<shoreStrand.length-1;i++){
+      const [x,y]=shoreStrand[i],[end,bottom]=shoreStrand[i+1]
+      const u=(t/5.2+i*.057)%1
+      const run=Math.sin(Math.PI*u**.76)
+      c.save()
+      c.translate(x+34-26*run,y-16+18*run)
+      c.rotate(Math.atan2(bottom-y,end-x))
+      c.globalAlpha=.46*light*run
+      c.drawImage(fronts.wash,-9,-8,Math.hypot(bottom-y,end-x)+21,14+7*run)
+      c.restore()
+    }
+    c.restore()
     // Foam runs up the sand, stalls, then thins as it drains back. Loose
     // flecks in irregular clumps, so no drawn edge ever shows.
     for(let j=0;j<3;j++){
@@ -210,43 +302,69 @@ export function shorePainter(c,art,views){
     c.restore()
   }
 
-  function falls(p,t,s,storm,tide){
-    const light=1-.72*(s.sky.shade??0),flow=1+.5*storm+.4*tide
-    // Rates stay fixed; a fuller fall is brighter and heavier, not faster.
+  // Detached paint from the registered cascade, reflection and lily sheets.
+  // The landscape, riverbed and reflected trunks stay fixed in world space.
+  let springInk
+  function falls(t,s,storm,tide,season){
+    springInk??={
+      torrent:surfMaterial(art.fallCurtain,true,true),
+      spray:surfMaterial(art.splash,true),
+      ripple:surfMaterial(art.ripplePaint,true),
+      glimmer:surfMaterial(art.reflectedLight,true)
+    }
+    const {torrent,spray,ripple,glimmer}=springInk
+    const light=1-.63*(s.sky.shade??0),flow=1+.42*storm+.3*tide
     c.save()
     c.clip(path(shoreFalls))
-    for(let y=36;y<142;y+=2)strip(p,540,y,170,2.6,.5*Math.sin(t*9-y*.55),2.2*Math.sin(t*7.3-y*.42))
-    c.lineCap='round'
-    c.strokeStyle='#f4fcff'
-    for(let i=0;i<150;i++){
-      const u=(t*(.9+.7*skyHash(61,i))+skyHash(63,i))%1
-      const x=542+164*skyHash(67,i),y=34+108*u
-      c.globalAlpha=Math.min(1,(.2+.38*skyHash(69,i))*light*flow)
-      c.lineWidth=.6+1.1*skyHash(59,i)
-      c.beginPath()
-      c.moveTo(x-2.5*u,y)
-      c.lineTo(x-2.5*u-1.2,y+4+6*u)
-      c.stroke()
+    for(const [x,y,w,h,dx] of [[666,36,26,67,-21],[687,63,12,47,4],
+      [552,112,18,26,-6],[616,112,41,27,-6],[694,125,12,16,-3]]){
+      for(let i=0;i<10;i++){
+        const v=skyHash(x,i),u=(t*(.76+.26*v)+skyHash(y,i))%1
+        const drop=u*(.42+.58*u)
+        c.globalAlpha=Math.min(.56,.37*flow*light*Math.sin(Math.PI*u)**2)
+        c.drawImage(torrent,225,30,168,160,x+dx*drop+v*w-9,y+drop*h-12,16+7*v,20+12*drop)
+      }
     }
     c.restore()
-    // Churn and widening rings where each curtain meets the pool.
-    for(const [x,y,w] of [[562,141,22],[636,141,34],[698,142,18]]){
-      for(let i=0;i<16;i++){
-        const u=(t*(.8+.5*skyHash(x,i))+skyHash(x+1,i))%1
-        dot(x+w*(skyHash(x+2,i)-.5)*(1+u),y+3*u-4*Math.sin(Math.PI*u),.35+.65*(1-u),'#eefaff',.45*(1-u)*light)
-      }
-      c.strokeStyle='#dff6f0'
-      c.lineWidth=.8
-      for(let i=0;i<3;i++){
-        const u=(t*.23+i/3+x*.01)%1
-        c.globalAlpha=.4*(1-u)*light
-        c.beginPath()
-        c.ellipse(x,y+4,w*(.45+1.3*u),2+9*u,0,.12,Math.PI-.12)
-        c.stroke()
+    c.save()
+    c.clip(path(shorePool),'evenodd')
+    for(const [x,y,w] of [[558,141,22],[633,143,44],[696,143,17]]){
+      for(let i=0;i<4;i++){
+        const u=(t*.28+i/4+x*.01)%1
+        const a=w*(.85+2.8*u)
+        c.globalAlpha=.42*(1-u)*light
+        c.drawImage(ripple,x-a,y+13*u-5,a*2,9+18*u)
       }
     }
+    // Bright flecks move with the current. Gaps let deep reflections show.
+    for(let i=0;i<58;i++){
+      const u=(.12*t+skyHash(47,i))%1
+      const x=180+630*skyHash(11,i)-u*38,y=141+skyHash(53,i)**2*206+u*16
+      const w=25+skyHash(19,i)*93
+      c.globalAlpha=.42*light*Math.sin(u*Math.PI)**2*(.76+.24*Math.sin(t*2+i))
+      c.drawImage(glimmer,x-w/2,y,w,4+8*skyHash(32,i))
+    }
+    if(season!=='winter'){
+      for(const [x,y,w] of [[316,207,38],[717,246,27],[757,198,34]]){
+        const a=x+t*.83,dx=2*Math.sin(a*.53),dy=.84*Math.sin(a)
+        c.globalAlpha=.23*light
+        c.drawImage(ripple,x-9+dx,y+2+dy,w+18,7)
+        c.globalAlpha=.8*light
+        c.drawImage(art.springLily,x+dx,y-w*.19+dy,w,w*.245)
+      }
+    }
+    c.restore()
+    c.save()
+    for(const [x,y,w] of [[559,138,20],[631,140,37],[696,142,13],[657,104,20]]){
+      for(let i=0;i<6;i++){
+        const u=(t*(.95+.26*skyHash(49,i))+i/6)%1
+        c.globalAlpha=.6*light*Math.sin(Math.PI*u)
+        c.drawImage(spray,x+(skyHash(x,i)-.5)*w-10,y-3-5*flow*4*u*(1-u),18+9*u,7+4*u)
+      }
+    }
+    c.restore()
   }
-  // Blossom in spring, green leaves in high summer, gold and rust in autumn.
+
   function drift(t,s,season,wind){
     if(season==='winter')return
     const [colors,count]={spring:[['#f6b6c8','#ffd5de','#f09ab4'],24],
@@ -300,7 +418,7 @@ export function shorePainter(c,art,views){
     c.restore()
   }
 
-  function seasonal(t,s,season,site){
+  function seasonal(t,s,season,site,ocean){
     c.save()
     if(season==='winter'){
       c.globalCompositeOperation='saturation'
@@ -311,7 +429,7 @@ export function shorePainter(c,art,views){
       c.globalAlpha=.5
       c.fillStyle='#a9c2e6'
       c.fillRect(0,0,800,450)
-    }else if(season==='autumn'){
+    }else if(season==='autumn'&&!ocean){
       c.globalCompositeOperation='soft-light'
       c.globalAlpha=.34
       c.fillStyle='#d0791f'
@@ -338,30 +456,19 @@ export function shorePainter(c,art,views){
     // Remembered water: a wet season raises the margin and quickens the falls.
     const tide=shoreUnit(memoryFor(scene.environment?.memory,view)?.water??0)
     const season=shoreSeason(scene.plants?.[0]?.phase)
-    const wind=site.wind??0,gust=1.1+3.2*wind
+    const wind=site.wind??0
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     c.drawImage(p,0,0,800,450)
     if(view.shoreline==='ocean'){
       paintClouds(c,'shore',s)
-      swell(p,t,shoreSea,127,.9+1.2*storm+.6*wind+.25*tide,1.25,1.7)
-      // Submerged weed leans with each surge. The patches avoid the standing
-      // rocks, so hundreds of small copies need no outline clip.
-      weed(p,t*.85,[676,290,124,112],4.5+4*wind,1)
-      weed(p,t*.85,[530,290,148,72],3.5+3*wind,2)
-      weed(p,t*.85,[312,252,160,52],3+3*wind,4)
-      surf(p,t,s,{wind},storm,tide)
-      glints(t,s,shoreSea,[636,694],[134,330],150,.95)
+      surf(t,s,{wind},storm,tide)
+      glints(t,s,shoreSea,[636+9*(sky.arc??0),694+9*(sky.arc??0)],[134,330],150,.95)
       glints(t,s,shoreSea,[330,640],[300,440],60,.3)
-      sway(p,t,[0,76,104,122],gust,0)
-      sway(p,t,[0,246,66,52],gust*.8,2)
-      sway(p,t,[0,322,46,90],gust,5)
       crab(t,s)
       heron(t,s)
     }else{
-      // Sheltered water: slow, shallow ripples that carry the reflections.
-      swell(p,t,shorePool,139,.55+.7*storm+.35*wind+.5*s.rain,.7,1.05)
-      falls(p,t,s,storm,tide)
+      falls(t,s,storm,tide,season)
       glints(t,s,shorePool,[170,330],[190,330],55,.75)
       glints(t,s,shorePool,[260,760],[250,440],80,.5)
       if(art.caustic){
@@ -375,12 +482,6 @@ export function shorePainter(c,art,views){
         }
         c.restore()
       }
-      const reach=gust*.8
-      sway(p,t,[178,262,166,146],reach,1)
-      sway(p,t,[712,276,88,128],reach,3)
-      sway(p,t,[0,340,128,110],reach*.8,6)
-      sway(p,t,[0,146,104,92],reach*.6,8)
-      sway(p,t,[560,36,88,56],reach*.45,2)
       drift(t,s,season,wind)
       visitors(t,s,season)
     }
@@ -389,7 +490,7 @@ export function shorePainter(c,art,views){
     else c.clip(path(shorePool),'evenodd')
     waterWeather(c,s,view.id,site)
     c.restore()
-    seasonal(t,s,season,site)
+    seasonal(t,s,season,site,view.shoreline==='ocean')
     weatherSky(c,index,s,view.id)
     c.restore()
     precipitation(c,2,{...s,damp:.75*(site.damp??0)})

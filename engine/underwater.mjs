@@ -189,6 +189,7 @@ function waterPlant(art,[sheet,x,y,w,h,flex],surface,marine){
         const u=i/bands,dy=h/bands
         const next=u*u*(sway+leaf+.2*reach*Math.sin(1.23*t+phase-3*u))
         c.save()
+        if(marine&&blade)c.globalAlpha*=.79
         c.translate(x+next,y-u*h)
         c.transform(1,0,(last-next)/dy,1,0,0)
         c.drawImage(image,part*image.width/sections,(1-u)*image.height,image.width/sections,image.height/bands,
@@ -453,6 +454,12 @@ export function aquaticPainter(c,art,water,view){
       c.translate(400,225)
       c.scale(1.16,1.16)
       c.translate(-400,-225)
+    }
+    if(!marine){
+      c.save()
+      c.globalAlpha=.34
+      c.drawImage(bed,0,(surface-6)*bed.height/450,bed.width,4*bed.height/450,0,surface-2,800,4)
+      c.restore()
     }
     // 10F.3B.4. Seen from below, the water just under the surface refracts the bed:
     // thin horizontal slices of the same painting slide sideways by a pixel or two,
