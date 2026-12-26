@@ -1,3 +1,7 @@
+## Sunken Sanctuary | local visual review
+
+Used the registered original Impasto Sunken Ruins Underwater via art/depths/ruins.webp. Matched the source PNG to the Art Library archive. Quieted open light shafts and sand while retaining the acrylic rocks, coral and ruins. No water motion changes. Edge 1920x1080 at 608400 ms seed 17, protected samples and six other cameras matched e387f32. 26 targeted tests passed, all 125 prior payloads identical. No endurance or TV sweep. No deployment.
+
 ## Ancient Spring | local visual review
 
 Original art/depths/ancientSpring.webp matches the archived pre-acrylic RGB. Used it selectively in the light, understory, pool, tunnel and bed. Kept acrylic rocks, bark, roots, waterfall and continuous open-water beams to avoid old rectangular fish-removal marks. No changes to water motion. Edge 1920x1080 at 608400 ms seed 17, protected samples and five other cameras matched 9a98ea3. 26 targeted tests passed. All 124 prior payloads identical. No full seasonal or endurance sweep. No deployment.

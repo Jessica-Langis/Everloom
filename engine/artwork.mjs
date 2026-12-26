@@ -74,6 +74,7 @@ export const artwork={
   "reefTrim": "../art/depths/reefTrim.webp",
   "seahorse": "../art/depths/seahorse.webp",
   "shoal": "../art/depths/shoal.webp",
+  "sanctuaryOriginal": "../art/depths/ruins.webp",
   "sunkenSanctuary": "../art/acrylic/details/sunkenSanctuary.webp",
   "reefAtlas": "../art/depths/reef.webp",
   "turtle": "../art/depths/turtle.webp",

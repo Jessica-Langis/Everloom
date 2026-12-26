@@ -55,6 +55,7 @@ export async function loadPaintings() {
   }))
   const art=Object.fromEntries(entries)
   art.ancientSpring=springPainting(art)
+  art.sunkenSanctuary=sanctuaryPainting(art)
   art.tournament=tournamentPainting(art)
   homesteadMaterials(art)
   return art
@@ -106,6 +107,49 @@ function springPainting(art){
   ])mask.fill(new Path2D(outline))
   mask.restore()
   return finishBrushwork(plate,column,mask,true)
+}
+
+// The original Sanctuary painting, without the later knife pass, follows
+// the same 1683 x 935 arch and reef survey. Work only in open water and
+// sandy channels. Leave the painted relief intact everywhere else.
+function sanctuaryPainting(art){
+  const source=art.sanctuaryOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/880,plate.height/489)
+  // Keep the bright surface crest. Long shafts go through open water
+  // above the receding columns, with room for their uneven capitals.
+  c.fillStyle='#fff'
+  c.fill(new Path2D('M-8 14Q148 75 286 44Q400 83 522 45Q704 75 888 7V87L816 135 810 112 741 80 666 98 639 118 643 164 587 179 578 146 543 142 519 160 516 198 490 208 475 229 454 210 406 224 404 258 350 277 315 250 275 258 250 285 181 254 110 226 49 228 -8 189Z'))
+  // Sand in the gaps between the rock shelves, below the arch openings.
+  c.fillStyle='#00f'
+  for(const path of [
+    'M332 310L404 293 459 301 474 315 532 324 514 341 450 337 383 341Z',
+    'M307 365L352 348 388 349 368 373 340 379Z',
+    'M371 393L452 372 500 369 482 397 424 411Z',
+    'M423 416L498 403 585 406 675 399 697 416 672 455 608 476 548 453 491 445 459 461Z'
+  ])c.fill(new Path2D(path))
+  c.restore()
+  // Reuse the inward edge falloff. Use the original for the enclosed
+  // water, retaining the current foreground and its animation contacts.
+  const mask=c.getImageData(0,0,plate.width,plate.height)
+  const open=finishBrushwork(source,plate,c,true)
+  const ctx=open.getContext('2d')
+  const matte=document.createElement('canvas')
+  matte.width=plate.width
+  matte.height=plate.height
+  matte.getContext('2d').putImageData(mask,0,0)
+  ctx.globalCompositeOperation='destination-in'
+  ctx.filter='blur(8px)'
+  ctx.drawImage(matte,0,0)
+  ctx.filter='none'
+  ctx.globalCompositeOperation='destination-over'
+  ctx.drawImage(art.sunkenSanctuary,0,0)
+  ctx.globalCompositeOperation='source-over'
+  return open
 }
 
 // The original sunlit mock and the acrylic pass share a 1672 x 941 grid.
