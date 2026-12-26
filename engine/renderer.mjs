@@ -246,8 +246,10 @@ function shorelinePainting(art){
   c.restore()
   relief(c,art.shoreCliff,'M163 37L374 74 449 128 322 143 277 106 227 141 186 111Z',154,35,292,119,.08,.54)
   relief(c,art.shoreCliff,'M16 19L129 3 157 82 54 106Z',-18,9,183,117,-.09,.48)
-  for(const [x,y,w,h] of [[-48,301,266,142],[557,406,213,86],[137,207,158,76],[717,95,83,59]])
+  for(const [x,y,w,h] of [[-48,301,266,142],[557,406,213,86],[137,207,158,76]])
     relief(c,art.pondRock,'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',x,y,w,h,0,.4)
+  // The sea stack stands against open sky: keep its texture inside the rock.
+  relief(c,art.pondRock,'M721 145L724 139 729 129 731 117 737 118 743 106 753 97 759 97 762 104 769 106 775 111 778 115 781 126 786 132 797 135V145Z',717,95,83,59,0,.4)
   // Restore the curling foam's silhouette and follow its break with
   // the palette-knife crests. The live water marks still ride above it.
   relief(c,art.shoreCrest,'M427 220L484 202 586 220 706 213 791 210 747 242 650 261 540 255 500 244Z',452,199,316,72,.016,.68)

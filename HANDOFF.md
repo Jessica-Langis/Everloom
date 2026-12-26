@@ -8,7 +8,9 @@ engine/shoreline.mjs holds both views and their painter. Water, kelp and foliage
 
 Also fixes core.test route encoding, which was ambiguous past ten views. The director reachability test that failed after the horse commit passes with twelve views.
 
-Limits: surveyed regions are hand traced; seasons are a light grade with drifting petals or leaves and snow, not repainted foliage; the ocean cliffs keep their painted gulls still (a distant heron flies instead); a faint haze edge remains beside the large sea stack from the cloud wash; no destination persistence exists in the app, so none was added. Evidence: ../review/shoreline-destinations/.
+Limits: surveyed regions are hand traced; seasons are a light grade with drifting petals or leaves and snow, not repainted foliage; the ocean cliffs keep their painted gulls still (a distant heron flies instead); no destination persistence exists in the app, so none was added. Ocean polish: the haze beside the large sea stack was a rectangular rock-texture pass in shorelinePainting, now clipped to the rock. Wave, foam, falls and petal rates no longer depend on weather, which moved motion already in progress; a test covers it. Weed patches need no outline clip and foam flecks fill in batches (about 41 ms a frame draw-only, Coast about 47 in the same run; earlier 51 and 44). Coast headlandSurf does not have the rate fault: d05c0cc fixed it, and immersion.test covers it.
+
+Evidence: ../review/shoreline-destinations/.
 
 ## Pasture horses no longer turn | claude/shoreline-clouds | visual review
 

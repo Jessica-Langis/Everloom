@@ -101,14 +101,6 @@ export function shorePainter(c,art,views){
     c.arc(x,y,r,0,Math.PI*2)
     c.fill()
   }
-  function fleck(x,y,r,color,a){
-    if(a<.01)return
-    c.globalAlpha=Math.min(1,a)
-    c.fillStyle=color
-    c.beginPath()
-    c.ellipse(x,y,r*1.8,r*.55,0,0,Math.PI*2)
-    c.fill()
-  }
   function glints(t,s,region,[x0,x1],[y0,y1],count,gain){
     const k=s.sky,light=gain*(1-.85*(k.shade??0))*(1-.7*(s.rain??0))
     if(light<.02)return
@@ -156,10 +148,11 @@ export function shorePainter(c,art,views){
     // Foam runs up the sand, stalls, then thins as it drains back. Loose
     // flecks in irregular clumps, so no drawn edge ever shows.
     for(let j=0;j<3;j++){
-      const u=(t/(8.2-.7*storm)+j/3)%1
+      const u=(t/7.9+j/3)%1
       const run=u<.45?Math.sin(u/.45*Math.PI/2):1-(u-.45)/.55*.85
       const reach=(9+9*storm+7*tide)*run,fade=u<.45?shoreUnit(u/.2):1-shoreUnit((u-.45)/.55)
       if(fade<.03)continue
+      const shades=[new Path2D(),new Path2D(),new Path2D(),new Path2D()]
       for(let i=0;i<shoreStrand.length-1;i++){
         const [ax,ay]=shoreStrand[i],[bx,by]=shoreStrand[i+1]
         for(let n=0;n<22;n++){
@@ -168,10 +161,19 @@ export function shorePainter(c,art,views){
           const clump=shoreUnit(1.6*Math.sin((i+v)*4.7+j*2.1)+.7)
           const ripple=3.4*Math.sin((i+v)*2.3+j*4+t*.7)*near
           const lag=(skyHash(13,id)**2)*12
-          fleck(x+(22-reach+lag)*near+ripple,y-(6-reach*.45+lag*.4)*near+ripple*.6,
-            (.6+2.3*skyHash(17,id))*near,'#eef8f4',.55*fade*light*clump*(1-lag/15))
+          const a=.55*fade*light*clump*(1-lag/15)
+          if(a<.02)continue
+          const px=x+(22-reach+lag)*near+ripple,py=y-(6-reach*.45+lag*.4)*near+ripple*.6
+          const r=(.6+2.3*skyHash(17,id))*near,shade=shades[Math.min(3,Math.floor(a/.14))]
+          shade.moveTo(px+r*1.8,py)
+          shade.ellipse(px,py,r*1.8,r*.55,0,0,Math.PI*2)
         }
       }
+      c.fillStyle='#eef8f4'
+      shades.forEach((shade,i)=>{
+        c.globalAlpha=.07+.14*i
+        c.fill(shade)
+      })
     }
   }
 
@@ -203,15 +205,16 @@ export function shorePainter(c,art,views){
 
   function falls(p,t,s,storm,tide){
     const light=1-.72*(s.sky.shade??0),flow=1+.5*storm+.4*tide
+    // Rates stay fixed; a fuller fall is brighter and heavier, not faster.
     c.save()
     c.clip(path(shoreFalls))
     for(let y=36;y<142;y+=2)strip(p,540,y,170,2.6,.5*Math.sin(t*9-y*.55),2.2*Math.sin(t*7.3-y*.42))
     c.lineCap='round'
     c.strokeStyle='#f4fcff'
     for(let i=0;i<150;i++){
-      const u=(t*(.9+.7*skyHash(61,i))*flow+skyHash(63,i))%1
+      const u=(t*(.9+.7*skyHash(61,i))+skyHash(63,i))%1
       const x=542+164*skyHash(67,i),y=34+108*u
-      c.globalAlpha=(.2+.38*skyHash(69,i))*light
+      c.globalAlpha=Math.min(1,(.2+.38*skyHash(69,i))*light*flow)
       c.lineWidth=.6+1.1*skyHash(59,i)
       c.beginPath()
       c.moveTo(x-2.5*u,y)
@@ -243,7 +246,7 @@ export function shorePainter(c,art,views){
       summer:[['#a9c247','#d5d86a'],9],autumn:[['#d98a26','#b8531d','#e5b23a'],40]}[season]
     const light=1-.7*(s.sky.shade??0)
     for(let i=0;i<count;i++){
-      const u=(t*(.028+.022*skyHash(81,i))*(1+.8*wind)+skyHash(83,i))%1
+      const u=(t*(.034+.026*skyHash(81,i))+skyHash(83,i))%1
       const from=season==='spring'?[566+104*skyHash(85,i),52]:[150+330*skyHash(85,i),40+40*skyHash(87,i)]
       const fall=shoreUnit(u/.62),land=150+230*skyHash(89,i)
       // Airborne first, then afloat and carried by the slow current.
@@ -331,13 +334,12 @@ export function shorePainter(c,art,views){
     c.drawImage(p,0,0,800,450)
     if(view.shoreline==='ocean'){
       paintClouds(c,'shore',s)
-      swell(p,t,shoreSea,127,.9+1.2*storm+.6*wind+.25*tide,1.25,1.5+.5*wind)
-      // Submerged weed leans with each surge.
-      c.save()
-      c.clip(path(shoreSea),'evenodd')
-      weed(p,t*.85,[530,290,270,116],4.5+4*wind,1)
+      swell(p,t,shoreSea,127,.9+1.2*storm+.6*wind+.25*tide,1.25,1.7)
+      // Submerged weed leans with each surge. The patches avoid the standing
+      // rocks, so hundreds of small copies need no outline clip.
+      weed(p,t*.85,[676,290,124,112],4.5+4*wind,1)
+      weed(p,t*.85,[530,290,148,72],3.5+3*wind,2)
       weed(p,t*.85,[312,252,160,52],3+3*wind,4)
-      c.restore()
       surf(p,t,s,{wind},storm,tide)
       glints(t,s,shoreSea,[636,694],[134,330],150,.95)
       glints(t,s,shoreSea,[330,640],[300,440],60,.3)
