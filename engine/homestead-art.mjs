@@ -137,7 +137,7 @@ export function paintCottage(c,art,view,s,profile){
   const [sx,sy]=viewScale(view)
   c.save()
   c.scale(sx,sy)
-  c.drawImage(base,layers.box[0],layers.box[1])
+  c.drawImage(base,0,0)
   c.restore()
   paintWear(c,art,view,profile)
   return true

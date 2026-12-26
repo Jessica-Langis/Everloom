@@ -51,10 +51,11 @@ export async function loadPaintings() {
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
-    if(id==='hsHomestead')return [id,blendChimneySurround(image)]
     return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
   }))
-  return Object.fromEntries(entries)
+  const art=Object.fromEntries(entries)
+  homesteadMaterials(art)
+  return art
 }
 
 // Work at native size once, before moving canopy and water samples are cut.
@@ -125,48 +126,54 @@ function kingdomBrushwork(source){
   return finishBrushwork(source,plate,c,true)
 }
 
+// Keep the cottage, gable, ivy, chimney and adjoining canopy on one
+// registered painting. No alpha cut through the foliage beside the roof.
+function homesteadMaterials(art){
+  const cottage=document.createElement('canvas')
+  cottage.width=1672
+  cottage.height=941
+  const c=cottage.getContext('2d')
+  // Retain the registered gate and left eaves. The uncut painting
+  // takes over inside matching shingles and runs through the entire
+  // right canopy, without a seam at the chimney or edge of the ivy.
+  c.drawImage(art.hsLeft,422,51)
+  c.save()
+  c.clip(new Path2D('M1110 0H1672V614H1060V170L1110 140Z'))
+  c.drawImage(art.hsHomestead,0,0)
+  c.restore()
+  c.save()
+  // Borrow relief only. A neutral monochrome soft-light pass keeps the
+  // existing tile colour, mortar joints, bark grain and lighting.
+  function relief(ctx,tile,path,x,y,w,h,angle,amount){
+    ctx.save()
+    ctx.clip(new Path2D(path))
+    ctx.translate(x,y)
+    ctx.rotate(angle)
+    ctx.globalCompositeOperation='soft-light'
+    ctx.globalAlpha=amount
+    ctx.filter='grayscale(1)'
+    ctx.drawImage(tile,0,0,w,h)
+    ctx.restore()
+  }
+  c.scale(1672/800,941/450)
+  relief(c,art.hsShingles,'M306 170L363 110 545 83 543 99 568 98 515 158 368 170Z',287,113,310,87,-.135,.32)
+  c.restore()
+  art.hsHomestead=cottage
+  const yard=art.yard.getContext('2d')
+  yard.save()
+  yard.scale(1672/800,941/450)
+  relief(yard,art.hsBark,'M8 101L38 56 69 41 51 102 45 159 61 224 81 265 122 303 73 284 40 254 21 214 9 156Z',-4,30,130,284,0,.33)
+  relief(yard,art.hsBark,'M28 249L57 259 95 293 154 314 103 310 62 290Z',153,288,48,154,2.04,.30)
+  yard.restore()
+  c.save()
+  c.scale(1672/800,941/450)
+  relief(c,art.hsStone,'M547 221L603 211 666 206 711 207 791 192 797 231 719 248 608 259 553 255Z',540,218,267,65,-.102,.35)
+  relief(c,art.hsStone,'M555 49L589 49 589 86 557 83Z',545,36,68,58,0,.24)
+  c.restore()
+}
+
 // Homestead in yard coordinates. Keep the roof, wall, oak and its roots,
 // path, sky and pond rim outside the feathered selections.
-
-// The replacement has a strip of its own backdrop around the chimney.
-// Feather only this overlap in native 994 x 576 coordinates. The first
-// course of the older chimney starts above the new cap, so keep it covered.
-function blendChimneySurround(image){
-  const plate=document.createElement('canvas')
-  plate.width=image.width
-  plate.height=image.height
-  const c=plate.getContext('2d',{willReadFrequently:true})
-  c.drawImage(image,0,0)
-  const patch=c.getImageData(660,0,230,150)
-  const ramp=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
-  for(let y=0;y<150;y++)for(let x=0;x<230;x++){
-    const at=4*(y*230+x)+3
-    const u=660+x
-    const sides=ramp((u-716)/9)*ramp((823-u)/8)
-    const chimney=sides*ramp((y-11)/10)
-    const ridge=ramp((y-(108-.13*(u-720)))/10)
-    const gable=ramp((y-91-1.47*(u-818))/17)
-    const roof=u<725?ridge:u>815?gable:0
-    const keep=Math.max(chimney,roof,ramp((y-116)/30))
-    patch.data[at]*=keep
-  }
-  c.putImageData(patch,660,0)
-  // Strip the replacement backdrop outside the right eave. In this
-  // local crop the eave runs from (20,44) to (137,230). Blend through
-  // the ivy below it, stopping at the top course of the garden wall.
-  const right=c.getImageData(795,80,199,375)
-  for(let y=0;y<375;y++)for(let x=0;x<199;x++){
-    const eave=22+.635*(y-44)
-    const roof=ramp((Math.max(22,eave)+39-x)/33)
-    const ivy=ramp((183+4*Math.sin(y*.085)-x)/53)
-    const garden=ramp((y-(352-.18*x)+12)/15)
-    const transition=ramp((y-221)/22)
-    const edge=Math.min(roof,ivy+(1-ivy)*ramp((195-y)/36))*(1-transition)+ivy*transition
-    right.data[4*(y*199+x)+3]*=Math.max(edge,garden)
-  }
-  c.putImageData(right,795,80)
-  return plate
-}
 
 function yardBrushwork(source){
   const plate=document.createElement('canvas')

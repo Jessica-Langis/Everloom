@@ -1,3 +1,7 @@
+## Homestead source restoration | local visual review
+
+Replaced the right cutout and both edge treatments with native art/homestead/acrylic/paint.png. Retained registered left eaves, gate and yard. See homesteadMaterials in renderer.mjs for 10G.4B oak rust, fieldstone large and shingle moss relief. Compared Sunlit Cottage Garden by the Bay and Restored Cottage by the Sea. Local Edge daylight and forced rain at 1920x1080, 42 targeted tests, package digest and unchanged unrelated embedded assets checked. No seasonal or TV sweep. Rollback a8558db.
+
 ## Homestead right gable | local review
 
 Feathered the replacement backdrop from the eave through ivy to the garden wall. Compared Edge dry and forced rain frames against 3324967. Changes confined to the right gable area. No deployment.
