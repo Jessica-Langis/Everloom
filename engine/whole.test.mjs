@@ -81,3 +81,15 @@ test('Zoom blends the joined halves once and reuses them under seasonal changes'
     assert.deepEqual(layers[1],[[art.panorama,0,0],[art.westernPaint,0,0],[art.easternPaint,1288,0]])
   }finally{if(saved)globalThis.document=saved;else delete globalThis.document}
 })
+
+test('Restored destinations and approaches retain their original animation grids',()=>{
+  const grids={
+    hollow:[1671,941],kingdom:[1672,941],tournament:[1672,941],
+    ancientSpring:[1674,939],sunkenSanctuary:[1683,935],
+    pondApproach:[1672,941],shorelineApproach:[1672,941],surfApproach:[1675,939]
+  }
+  for(const [key,shape] of Object.entries(grids)){
+    assert.equal(artwork[key],'../art/acrylic/details/'+key+'.webp')
+    assert.deepEqual(dimensions(key),shape,key)
+  }
+})

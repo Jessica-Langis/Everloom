@@ -1,3 +1,43 @@
+## Remaining acrylic cleanup | codex/remaining-acrylic | awaiting owner review
+
+Based on main at 48cce47. The approval and deployment recorded below cover
+the earlier release only. Hold this candidate for visual approval.
+
+- Ancient Grove, Forgotten Kingdom and Tournament Grounds. Retained the
+  established silhouettes and restored local leaf, bark, masonry, bridge,
+  grass and water detail. The earlier foliage sharpening emphasized tiny
+  edges. The first broad pass obscured some leaf veins, so the final blend
+  retains more of the approved drawing along veins, forks and painted rims.
+- Ancient Spring and Sunken Sanctuary. Restrained root, stone, reef shelf
+  and pool work follows existing painted planes. No changes to the moving
+  waterline, arch openings, kelp sprites, school masks or occlusion logic.
+- Pond, Shoreline and Surf approaches. Selective treatment of reflections,
+  trunks, rocks, sand, wave faces, foam and submerged masonry. The shoreline
+  still has some finer photographic detail outside the painted areas. Review
+  the cliff and wet sand in particular. No full-scene regeneration.
+- Run python -X utf8 reference/refinement/finish.py from repo root. The
+  script reuses knife.py, material.py, extend.py and library pieces. Eight
+  derivative WebPs in art/acrylic/details are routed by engine/artwork.mjs.
+  Source paintings, camera, animation, lighting and simulation code unchanged.
+  Restore by reverting this branch's cleanup commit.
+- Save prior index.html, run python engine/build.py . then
+  python engine/keep_embedded.py . PATH_TO_COPY hollow kingdom tournament ancientSpring sunkenSanctuary pondApproach shorelineApproach surfApproach
+  Verified 111 other embedded payloads identical. The rebuilt index.html
+  (49,899,471 bytes, LF) matches the sw.js SHA-256 declaration
+  244cf3b11ec7e9192de33caf7a2c79a98490299ed0d5f692bf7e154dcb3ac623.
+- 38 Node tests passed including original-grid and reef registration guards
+  in engine/whole.test.mjs and engine/reef.test.mjs. Matched Edge daylight
+  renders at 1920 x 1080, seed 1, t=608400. The first default canvas run
+  flagged an East PNG hash difference. Rechecked both packages with
+  willReadFrequently enabled. Only the eight intended frames changed.
+  Western, Whole, East, Coast and Homestead matched, including a direct
+  Eastern RGB comparison. No change to their embedded assets.
+- 48 additional nonblank render checks across the eight targets at midnight,
+  storm, snow, sunset, mist and storm at night. No browser errors. Delivered
+  a separate slider gallery with matched JPEG previews. TV playback,
+  endurance and exhaustive seasonal coverage were not tested in this pass.
+
+
 ## Acrylic restoration | Approved and live on GitHub Pages
 
 The owner approved all four scenes. [PR #31](https://github.com/Jessica-Langis/Everloom/pull/31)
