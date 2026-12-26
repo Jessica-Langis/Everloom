@@ -17774,6 +17774,20 @@ function blendChimneySurround(image){
     patch.data[at]*=keep
   }
   c.putImageData(patch,660,0)
+  // Strip the replacement backdrop outside the right eave. In this
+  // local crop the eave runs from (20,44) to (137,230). Blend through
+  // the ivy below it, stopping at the top course of the garden wall.
+  const right=c.getImageData(795,80,199,375)
+  for(let y=0;y<375;y++)for(let x=0;x<199;x++){
+    const eave=22+.635*(y-44)
+    const roof=ramp((Math.max(22,eave)+39-x)/33)
+    const ivy=ramp((183+4*Math.sin(y*.085)-x)/53)
+    const garden=ramp((y-(352-.18*x)+12)/15)
+    const transition=ramp((y-221)/22)
+    const edge=Math.min(roof,ivy+(1-ivy)*ramp((195-y)/36))*(1-transition)+ivy*transition
+    right.data[4*(y*199+x)+3]*=Math.max(edge,garden)
+  }
+  c.putImageData(right,795,80)
   return plate
 }
 

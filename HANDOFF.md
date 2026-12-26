@@ -1,3 +1,7 @@
+## Homestead right gable | local review
+
+Feathered the replacement backdrop from the eave through ivy to the garden wall. Compared Edge dry and forced rain frames against 3324967. Changes confined to the right gable area. No deployment.
+
 ## Homestead follow-up | local visual review
 
 Against 825c604, soften lawn relief and add sparse tapered strokes at decode.
