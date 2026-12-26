@@ -57,6 +57,7 @@ export async function loadPaintings() {
   art.ancientSpring=springPainting(art)
   art.sunkenSanctuary=sanctuaryPainting(art)
   art.pondApproach=pondPainting(art)
+  art.shorelineApproach=shorelinePainting(art)
   art.tournament=tournamentPainting(art)
   homesteadMaterials(art)
   return art
@@ -204,6 +205,65 @@ function pondPainting(art){
   ])relief(c,art.pondRock,path,x,y,w,h,0,.48)
   relief(c,art.pondCascade,'M716 62L798 55 775 120 708 114Z',678,43,150,92,0,.50)
   relief(c,art.pondCascade,'M622 126L803 122 808 162 593 156Z',577,106,246,70,0,.44)
+  c.restore()
+  return plate
+}
+
+// Match the original 1672 x 941 shoreline survey. Keep the arch opening,
+// gulls, sun and starfish clear of the added relief.
+function shorelinePainting(art){
+  const source=art.shoreOriginal
+  const plate=document.createElement('canvas')
+  plate.width=source.width
+  plate.height=source.height
+  const c=plate.getContext('2d',{willReadFrequently:true})
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  c.fillStyle='#00f'
+  for(const path of [
+    'M51 241L141 255 167 273 121 262 97 271Z',
+    'M220 393L259 385 308 394 267 419 223 403Z',
+    'M283 437L371 452 431 475 495 501 370 510 358 479 361 457 291 456Z',
+    'M328 163L884 149 907 196 808 204 686 191 520 196 346 183Z',
+    'M320 272L477 239 598 274 724 280 881 270 867 305 757 329 571 316 442 290Z',
+    'M276 390L387 361 518 380 569 413 512 440 413 403 331 396Z'
+  ])c.fill(new Path2D(path))
+  c.restore()
+  finishBrushwork(source,plate,c,true)
+  c.save()
+  c.scale(plate.width/900,plate.height/507)
+  // Mix back the directional acrylic accents inside the cliffs and stones.
+  c.save()
+  c.clip(new Path2D('M0 0H136L164 91 103 112 0 101Z M158 29L288 48 488 97 515 149 313 158 275 110 224 144 175 109Z M78 122L211 126 281 198 124 219Z M0 224L100 271 36 316 168 355 217 394 148 406 96 453 163 501 0 507Z M139 238L205 219 291 263 220 275Z M567 437L609 413 734 440 774 480 859 470 914 510 656 505Z'))
+  c.globalAlpha=.75
+  c.drawImage(art.shorelineApproach,0,0,900,507)
+  c.restore()
+  relief(c,art.shoreCliff,'M163 37L374 74 449 128 322 143 277 106 227 141 186 111Z',154,35,292,119,.08,.54)
+  relief(c,art.shoreCliff,'M16 19L129 3 157 82 54 106Z',-18,9,183,117,-.09,.48)
+  for(const [x,y,w,h] of [[-48,301,266,142],[557,406,213,86],[137,207,158,76],[717,95,83,59]])
+    relief(c,art.pondRock,'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',x,y,w,h,0,.4)
+  // Pick up cloud pigment in the existing light, away from the sun.
+  for(const [tile,x,y,w,h,angle] of [
+    [art.shoreCloud,437,3,175,97,-.04],
+    [art.shoreBand,543,22,195,60,-.11],
+    [art.shoreBand,772,49,162,45,-.12]
+  ]){
+    c.save()
+    c.translate(x,y)
+    c.rotate(angle)
+    // Centre the pale sheet's luminance before applying its ridges.
+    // This preserves the horizon light and avoids a second cloud bank.
+    c.filter='grayscale(1) brightness(0.68) contrast(2.7)'
+    c.globalCompositeOperation='soft-light'
+    c.globalAlpha=.58
+    c.drawImage(tile,0,0,w,h)
+    c.restore()
+  }
+  // Restore the curling foam's silhouette and follow its break with
+  // the palette-knife crests. The live water marks still ride above it.
+  relief(c,art.shoreCrest,'M427 220L484 202 586 220 706 213 791 210 747 242 650 261 540 255 500 244Z',452,199,316,72,.016,.68)
+  relief(c,art.shoreFoam,'M537 226L620 210 753 220 733 243 658 265 552 251Z',514,207,253,73,-.014,.55)
+  relief(c,art.shoreCrest,'M207 186L346 182 442 197 327 213 241 202Z',220,176,219,47,.02,.45)
   c.restore()
   return plate
 }
