@@ -29,7 +29,7 @@ import {clothInterior,tapestryMotion} from './tapestry.mjs'
 import {fieldHare} from './hare-painter.mjs'
 import {coastMotion} from './coast-motion.mjs'
 import {plantingPainter} from './planting.mjs'
-import {woodlandPainter} from './woodland.mjs'
+import {woodlandPainter,seasonStep,leafTone,leafTones,seasonPaintings,tonePainting} from './woodland.mjs'
 import {meadowPainter} from './flowers.mjs'
 import {precipitation,poolRings} from './showers.mjs'
 import {paintLeaf} from './leaf.mjs'
@@ -44,7 +44,8 @@ import {owlActor} from '../art/grove/owl.mjs'
 import {pondActors} from '../art/grove/pool.mjs'
 
 const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors','turn','pool']
-export async function loadPaintings() {
+export async function loadPaintings(season=seasonStep(.29)) {
+  const tone=leafTone(season)
   const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   for(const name of groveFiles)files[name]??=name
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
@@ -53,7 +54,13 @@ export async function loadPaintings() {
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
     await image.decode()
     if(!image.naturalWidth) throw new Error(name)
-    return [id,id==='hollow'?groveBrushwork(image):id==='kingdom'?kingdomBrushwork(image):id==='yard'?yardBrushwork(image):image]
+    // The Coast's own seasonal states keep their season's tone; every other
+    // land painting takes the world's current one.
+    const own=['spring','autumn','winter'].includes(id)?leafTones[id]:seasonPaintings.includes(id)?tone:null
+    // Toning is heavy; give the picture on screen a turn between paintings.
+    if(own)await new Promise(resolve=>setTimeout(resolve))
+    const paint=own?tonePainting(image,own):image
+    return [id,id==='hollow'?groveBrushwork(paint):id==='kingdom'?kingdomBrushwork(paint):id==='yard'?yardBrushwork(paint):paint]
   }))
   const art=Object.fromEntries(entries)
   cleanPaintings(art)

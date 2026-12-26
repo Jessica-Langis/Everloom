@@ -1274,3 +1274,13 @@ retired systems and limitations. Sky module: `engine/sky.mjs`; tests:
 `engine/sky.test.mjs`. `index.html` was patched module by module from 59324c2,
 because a fresh `build.py` run re-encodes unrelated assets differently.
 Not pushed or deployed; awaiting owner visual review.
+
+## Shared season colour
+
+Branch `claude/shared-seasons`, from main at 34a9762. Local commit only.
+
+- `engine/woodland.mjs`: `seasonStep` (four quarter steps per turn), `leafTones`, `toneLeaves`. Leaf-like pixels move to the season's hue and saturation; rock, water, roofs and blossom are left alone.
+- `engine/renderer.mjs` tones each land painting as it loads; `engine/main.mjs` opens the world first and reloads the paintings behind the picture when the step changes.
+- Cost on the development PC: startup about 1.7 s longer. Not measured on a TV, and the in-session repaint was not watched live.
+- Limits: only the Coast has bare winter trees; elsewhere winter is pale leaves. Flowers stay in bloom all year. New seasonal artwork (10F.6) is still needed for both.
+- Tests: `season.test.mjs` with shoreline, sky, immersion, water, core, whole, homestead-art and panorama-life: 80 pass. Full suite not run.

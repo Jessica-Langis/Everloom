@@ -6,6 +6,7 @@ import {previewSession} from './settlements.mjs'
 import {director} from './director.mjs'
 import {views} from './destinations.mjs'
 import {navigation,composeTrip,observationLens} from './navigation.mjs'
+import {seasonStep} from './woodland.mjs'
 import {renderer,loadPaintings} from './renderer.mjs'
 import {createLighting,loadPreference,savePreference,LIGHTING_OPTIONS} from './lighting.mjs'
 
@@ -270,11 +271,13 @@ async function save(setting){
 }
 
 async function start(){
-  const art=await loadPaintings()
-  const travel=navigation()
-  let draw=composeTrip(canvas,renderer(canvas,art))
   try {db=await openHistory()} catch {db=null}
   await save()
+  // The paintings are toned for the world's season, so the world opens first.
+  let season=seasonStep(observe(progress(world,Date.now())).plants[0].phase),retoning=false
+  let art=await loadPaintings(season)
+  const travel=navigation()
+  let draw=composeTrip(canvas,renderer(canvas,art))
   enableControls()
   const listen=ambience(byId('sound'))
   loading.hidden=true
@@ -294,6 +297,15 @@ async function start(){
     if(current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
     const scene=observe(current)
     scene.borders=false
+    // A turned season repaints quietly behind the picture on screen.
+    const due=seasonStep(scene.plants[0].phase)
+    if(due!==season&&!retoning&&Number.isInteger(travel.current)){
+      retoning=true
+      loadPaintings(due).then(next=>{
+        art=next;season=due
+        draw=composeTrip(canvas,renderer(canvas,art))
+      }).catch(error=>console.error(error)).finally(()=>{retoning=false})
+    }
     const prior=observer.target
     observer.tick(dt,travel.current,scene)
     if(prior!==observer.target) refresh()

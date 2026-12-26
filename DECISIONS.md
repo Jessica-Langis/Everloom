@@ -445,3 +445,7 @@ Follow-up to the seasonal audit decisions above.
 ## 10H · Kingdom steeple (2026-12-23)
 
 Owner decision, closing 10F.5C item (b): lower the steeple. The painted tower keeps its place; its spire is halved and it sits 24 source px lower behind the front roofs (`reference/refinement/steeple.py`, original at 8ce4dd3). Its window light moved with it. No ID changed.
+
+## Shared season colour (owner request, 2026-12-26)
+
+"Give all land scenes the same season and leaf color." Every land painting, the two shorelines included, now takes its leaf and grass pigment from one season tone (`engine/woodland.mjs`, `leafTones`) driven by the authoritative plant phase. This supersedes "The Tapestry stays unchanged" for leaf colour. It recolours approved paintings at load; no artwork file changed. R6 (new seasonal artwork) stays deferred. The underwater views are unchanged.
