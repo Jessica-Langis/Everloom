@@ -9,7 +9,7 @@ import {travelSeconds} from './navigation.mjs'
 const ocean=views.find(v=>v.id==='sunkenSanctuary')
 test('Sanctuary atlas coverage, layer order and isolated coast passage',()=>{
   assert.deepEqual(views.filter(v=>v.water?.reef),[ocean])
-  assert.equal(artwork[ocean.art],'../art/sharp/sunkenSanctuary.webp')
+  assert.equal(artwork[ocean.art],'../art/acrylic/details/sunkenSanctuary.webp')
   assert.equal(artwork.reefAtlas,'../art/depths/reef.webp')
   const patches=ocean.water.reef
   assert.deepEqual(new Set(['bubble',...patches.map(p=>p[1])]),new Set(Object.keys(reefCells)))
