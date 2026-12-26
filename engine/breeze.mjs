@@ -17,7 +17,7 @@ export const stands={
   springShoreline:[[12,462,62,2],[64,468,42,5],[782,464,54,0]]
 }
 // Loose leaves in the air, by season.
-const drifting={spring:5,summer:4,autumn:18,winter:0}
+const drifting={spring:5,summer:4,autumn:10,winter:0}
 
 // A gust is a broad front crossing left to right, so neighbouring clumps lean
 // one after another instead of swaying as one.
@@ -29,6 +29,24 @@ export function gust(seconds,x,drive=1){
 export function lean(seconds,x,drive,i){
   const push=gust(seconds,x,drive)
   return .06+.17*push+(.012+.045*push)*Math.sin(seconds*(2.1+i%3*.3)+i*1.9)
+}
+
+// Keep the clock independent of weather. A change in wind can bend a
+// flight slightly, but cannot retroactively accelerate it or start a new one.
+export function leafFlight(seconds,i,drive){
+  const duration=12+skyHash(71,i)*6
+  const cycle=seconds/duration+skyHash(73,i)
+  const lap=Math.floor(cycle),u=cycle-lap
+  const origin=42+skyHash(79+i,lap)*680
+  const height=25+skyHash(103+i,lap)*132
+  const phase=skyHash(97,i)*Math.PI*2
+  const sway=Math.sin(phase+u*13)*9+Math.sin(phase+u*23)*2
+  const breeze=gust(seconds,origin,Math.min(1.6,Math.max(0,drive)))
+  const x=origin+u*(16+skyHash(83,i)*22)+sway+6*breeze
+  const y=height+u*(192+skyHash(107,i)*88)+3*Math.sin(phase+u*15)
+  // Fade before reseeding at a different branch.
+  const fade=Math.max(0,Math.min(1,(u-.04)/.13,(.94-u)/.18))
+  return {x,y,opacity:.82*fade*fade*(3-2*fade)}
 }
 
 export function breezePainter(atlas){
@@ -55,15 +73,14 @@ export function breezePainter(atlas){
     }
     const count=still?0:drifting[season]
     for(let i=0;i<count;i++){
-      const speed=34+skyHash(71,i)*46
-      const run=t*speed*(.8+.3*drive)+skyHash(73,i)*900
-      const x=run%900-50,lap=Math.floor(run/900)
-      const y=90+skyHash(79+i,lap)*330+Math.sin(t*1.4+i*2.3)*14+(x/800)*40*(skyHash(83,i)-.5)
+      const {x,y,opacity}=leafFlight(t,i,drive)
+      if(!opacity)continue
       const size=5+skyHash(89,i)*8
       c.save()
       c.translate(x,y-7)
-      c.rotate(t*(1.2+skyHash(97,i)*2)+i)
-      c.scale(1,.35+.65*Math.abs(Math.sin(t*2.2+i*1.7)))
+      c.globalAlpha*=opacity
+      c.rotate(t*(.55+skyHash(97,i)*.85)+i)
+      c.scale(1,.35+.65*Math.abs(Math.sin(t*1.35+i*1.7)))
       c.drawImage(atlas,(i%6)*192,192,192,192,-size*1.5,-size*2,size*3,size*3)
       c.restore()
     }
