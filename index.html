@@ -2245,8 +2245,14 @@ function environmentAt(scene){
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
   // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
   // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
-  const ecology=ecologyAt(seed,tw,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear,t)
-  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
+  // Season previews and save inspectors need no animal history. Capture values,
+  // not the mutable scene, and compute the same ecology once on first use.
+  const {environmentSeconds,architectureSeconds,roofWear,wallWear,gardenWear,laneWear}=scene
+  const readEcology=onSceneTimeline(()=>ecologyAt(seed,tw,environmentSeconds,architectureSeconds,roofWear,wallWear,gardenWear,laneWear,t))
+  let ecology
+  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,
+    get ecology(){return ecology??=readEcology()},
+    set ecology(value){ecology=value},
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.
     runoff:Math.max(fadeClimate(damp*history.soil*2),memory.sites[2].standing),
@@ -2284,6 +2290,15 @@ const identity={marks:[[0,0,1]],shift:0,lunar:0}
 let line=identity
 
 function setTimeline(next){line=next??identity}
+// A scene may be read after another world has installed its calendar.
+function onSceneTimeline(compute){
+  const snapshot=line
+  return ()=>{
+    const previous=line
+    try{line=snapshot;return compute()}
+    finally{line=previous}
+  }
+}
 function resetTimeline(){line=identity}
 // marks: [real seconds, calendar seconds, calendar seconds per real second],
 // one per speed change, oldest first, so the past keeps the speed it had.
@@ -17447,10 +17462,10 @@ const homesteadLayers={"homestead":{"box":[422,51,1416,627],"plate":"study/art/y
 // The other registrations remain available for historical comparisons.
 // `homesteadArt.active=false` restores the original plates, patches and history faces.
 const homesteadArt={active:true}
-// 10G.4B.1. Close-up Homestead only: skip painting people and their work props while the
-// foreground refinement is reviewed. Rendering only. The household, population, works and
-// history simulation, wildlife and environment keep running and keep their saved state.
-// Set `suspendInhabitants=false` to paint them again.
+// Residents are visible by default. Review suppression only affects painting.
+function showResidents(depth){
+  return depth!==2||!homesteadRefinement.suspendInhabitants
+}
 const homesteadRefinement={suspendInhabitants:false}
 const images={homestead:['hsHomestead','hsWearHomestead'],coast:['hsCoast','hsWearCoast'],
   tapestry:['hsTapestry','hsWearTapestry'],panorama:['hsPanorama','hsWearPanorama']}
@@ -18598,8 +18613,15 @@ async function loadPaintings(season=seasonStep(.29)) {
     const image=new Image()
     const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
-    await image.decode()
-    if(!image.naturalWidth) throw new Error(name)
+    try{
+      await image.decode()
+      if(!image.naturalWidth||!image.naturalHeight)throw new Error(name)
+    }catch(error){
+      // Only optional accents and the mounted/seated replacements have fallbacks.
+      if(!['bedBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt'].includes(id))throw error
+      console.warn('Optional artwork unavailable',id,error)
+      return [id,null]
+    }
     // The Coast's own seasonal states keep their season's tone; every other
     // land painting takes the world's current one.
     const own=['spring','autumn','winter'].includes(id)?leafTones[id]:seasonPaintings.includes(id)?tone:null
@@ -19101,7 +19123,7 @@ function seasonalBeds(art,season){
         [i%2?art.budFern:art.bedBloom,.69*spring,.68],
         [i%2?art.dryOak:art.oakMoss,.66*autumn,.42],
         [art.bedTwigs,.51*winter,.36]]){
-        if(!alpha)continue
+        if(!alpha||!tile)continue
         c.globalAlpha=alpha
         c.drawImage(tile,-w/2,-w*h,w,w*h)
       }
@@ -19658,7 +19680,7 @@ function renderer(canvas,art) {
     if((depth===1 || depth===2) && !scene.coastLayer){
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
-      if(!(depth===2&&homesteadRefinement.suspendInhabitants)){
+      if(showResidents(depth)){
         paintPeople(ctx,art,views[depth],scene)
         paintWorksites(ctx,art,views[depth],scene,views[depth].id==='coast'?coastFor(scene.plants[0].phase):null)
       }
@@ -20078,7 +20100,7 @@ async function start(){
   try {db=await openHistory()} catch {db=null}
   await save()
   // The paintings are toned for the world's season, so the world opens first.
-  let season=seasonStep(observe(progress(world,Date.now())).plants[0].phase),retoning=false
+  let season=seasonStep(observe(progress(world,Date.now())).plants[0].phase),retoning=false,retrySeasonAt=0
   let art=await loadPaintings(season)
   const travel=navigation()
   let draw=composeTrip(canvas,renderer(canvas,art))
@@ -20103,12 +20125,15 @@ async function start(){
     scene.borders=false
     // A turned season repaints quietly behind the picture on screen.
     const due=seasonStep(scene.plants[0].phase)
-    if(due!==season&&!retoning&&Number.isInteger(travel.current)){
+    if(due!==season&&!retoning&&performance.now()>=retrySeasonAt&&Number.isInteger(travel.current)){
       retoning=true
       loadPaintings(due).then(next=>{
-        art=next;season=due
-        draw=composeTrip(canvas,renderer(canvas,art))
-      }).catch(error=>console.error(error)).finally(()=>{retoning=false})
+        const nextDraw=composeTrip(canvas,renderer(canvas,next))
+        art=next;season=due;draw=nextDraw
+      }).catch(error=>{
+        retrySeasonAt=performance.now()+30000
+        console.error(error)
+      }).finally(()=>{retoning=false})
     }
     const prior=observer.target
     observer.tick(dt,travel.current,scene)

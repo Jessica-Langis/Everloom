@@ -1,6 +1,8 @@
 """Build a self-contained HTML file and optional hosted service worker."""
 from pathlib import Path
 import base64
+from io import BytesIO
+from PIL import Image
 import hashlib
 import json
 import subprocess
@@ -59,9 +61,17 @@ for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',roo
             data = encoded.read_bytes()
     if data[:4] != b'RIFF' or int.from_bytes(data[4:8],'little') != len(data)-8 or data[8:12] != b'WEBP':
         raise ValueError('Invalid WebP container: '+str(path))
-    images[sources.get(path,path.stem)] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
+    with Image.open(BytesIO(data)) as check:
+        if check.format!='WEBP' or min(check.size)<1 or (key=='listsArt' and check.size!=(1024,576)):
+            raise ValueError(f'Invalid painting {key}: {check.size}')
+        check.load()
+    images[key] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
 
 # Local modules use named exports and single-line imports only.
+required = set(artwork) | {p.stem for p in grove_files} | set(
+    'fox chickadee water doe buck forage spring autumn winter meadow coast fold yard hare atlas aged verge'.split())
+if missing := required - images.keys():
+    raise ValueError(f'Missing painting keys: {sorted(missing)}')
 parts = ['const embedded = '+json.dumps(images)]
 almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]

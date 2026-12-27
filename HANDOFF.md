@@ -1358,3 +1358,7 @@ Built once and rendered all ten active views at 1920x1080 in a temporary Chrome 
 
 ## Tournament, seasons and restoration
 Local branch codex/tournament-seasons-restoration from 4e1269c. Repack the seated crowd and galloping knights with art/tournament/pack_lists.py using the sibling art library. Updated character and animal finishes, seasonal ground accents, landmark materials and repair wear. Retained Chestnut's strip and existing routes and timings. Quick browser capture of ten views including staged joust completed. Full seasonal and restoration transitions await visual review. No deployment.
+
+## Session 1 / stability — codex/stability-assets
+Batch 1 from 3c1c96b. #1 residents visible, local suppression covered. #7/8 renderer replacement is atomic with a 30-second retry delay, optional bed and rider fallback, build validates keys and decoded WebP (Python Pillow required). #51 ecology reads capture the original calendar and inputs, memoized per observation. No save, clock or shoreline changes.
+25 focused tests passed plus delayed ecology regression. Three cold 400-day observations 45/45/44 ms, first ecology reads 104/104/105 ms extra. This is deferral, not a full frame speedup. Browser sampled ten views across spring, winter, spring and missing bloom. Failure retry reviewed in code only. No full suite or deployment.

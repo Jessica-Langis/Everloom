@@ -70,3 +70,14 @@ test('startup costs stay small for long histories and for the worst legacy shape
   while(owed(w)&&calls++<5000)w=settle(w)
   assert.equal(owed(w),false)
 })
+
+test('delayed ecology preserves the observed calendar and saved history',()=>{
+  const a=advance(createWorld(0,9),3*D),before=JSON.stringify(a)
+  const expected=observe(a).environment.ecology
+  const scene=observe(a)
+  const other=advance(createWorld(0,27),D)
+  observe(other).environment.ecology
+  assert.deepEqual(scene.environment.ecology,expected)
+  assert.equal(scene.environment.ecology,scene.environment.ecology)
+  assert.equal(JSON.stringify(a),before)
+})

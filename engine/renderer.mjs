@@ -13,7 +13,7 @@ import {paintNight,weatherSky} from './moonlight.mjs'
 import {shorePainter} from './shoreline.mjs'
 import {cleanPaintings,useSkyArt,paintClouds} from './sky.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
-import {homesteadArt,homesteadRefinement,paintCottage,seasonalVerge} from './homestead-art.mjs'
+import {homesteadArt,showResidents,paintCottage,seasonalVerge} from './homestead-art.mjs'
 import {groundPainter} from './ground.mjs'
 import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
@@ -67,8 +67,15 @@ export async function loadPaintings(season=seasonStep(.29)) {
     const image=new Image()
     const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
-    await image.decode()
-    if(!image.naturalWidth) throw new Error(name)
+    try{
+      await image.decode()
+      if(!image.naturalWidth||!image.naturalHeight)throw new Error(name)
+    }catch(error){
+      // Only optional accents and the mounted/seated replacements have fallbacks.
+      if(!['bedBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt'].includes(id))throw error
+      console.warn('Optional artwork unavailable',id,error)
+      return [id,null]
+    }
     // The Coast's own seasonal states keep their season's tone; every other
     // land painting takes the world's current one.
     const own=['spring','autumn','winter'].includes(id)?leafTones[id]:seasonPaintings.includes(id)?tone:null
@@ -570,7 +577,7 @@ function seasonalBeds(art,season){
         [i%2?art.budFern:art.bedBloom,.69*spring,.68],
         [i%2?art.dryOak:art.oakMoss,.66*autumn,.42],
         [art.bedTwigs,.51*winter,.36]]){
-        if(!alpha)continue
+        if(!alpha||!tile)continue
         c.globalAlpha=alpha
         c.drawImage(tile,-w/2,-w*h,w,w*h)
       }
@@ -1127,7 +1134,7 @@ export function renderer(canvas,art) {
     if((depth===1 || depth===2) && !scene.coastLayer){
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
-      if(!(depth===2&&homesteadRefinement.suspendInhabitants)){
+      if(showResidents(depth)){
         paintPeople(ctx,art,views[depth],scene)
         paintWorksites(ctx,art,views[depth],scene,views[depth].id==='coast'?coastFor(scene.plants[0].phase):null)
       }
