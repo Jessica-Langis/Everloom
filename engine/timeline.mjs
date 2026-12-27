@@ -19,6 +19,15 @@ const identity={marks:[[0,0,1]],shift:0,lunar:0}
 let line=identity
 
 export function setTimeline(next){line=next??identity}
+// A scene may be read after another world has installed its calendar.
+export function onSceneTimeline(compute){
+  const snapshot=line
+  return ()=>{
+    const previous=line
+    try{line=snapshot;return compute()}
+    finally{line=previous}
+  }
+}
 export function resetTimeline(){line=identity}
 // marks: [real seconds, calendar seconds, calendar seconds per real second],
 // one per speed change, oldest first, so the past keeps the speed it had.

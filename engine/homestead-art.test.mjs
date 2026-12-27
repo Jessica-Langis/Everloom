@@ -5,7 +5,7 @@ import {createWorld,advance,observe,restoreProsperity} from './world.mjs'
 import {interveneAll} from './structures.mjs'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 import {householdCells} from '../art/homestead/household-cells.mjs'
-import {seasonalVerge,homesteadArt,homesteadRefinement,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
+import {seasonalVerge,homesteadArt,homesteadRefinement,showResidents,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
 import {artwork} from './artwork.mjs'
 import {household,bodyAt} from './household.mjs'
 import {crews,propsOf,sitesFor,crewCap} from './works.mjs'
@@ -252,8 +252,13 @@ test('10G.4B.1 foreground verge is registered, present, and the study verge is k
   assert.ok(existsSync(new URL('../study/art/verge.png',import.meta.url)),'original verge kept')
 })
 
-test('10G.4B.1 inhabitant suspension defaults on and the simulation still places the household',()=>{
-  assert.equal(homesteadRefinement.suspendInhabitants,true)
+test('residents are visible by default and review suppression is local to the yard',()=>{
+  assert.equal(showResidents(2),true)
+  try{
+    homesteadRefinement.suspendInhabitants=true
+    assert.equal(showResidents(2),false)
+    assert.equal(showResidents(1),true)
+  }finally{homesteadRefinement.suspendInhabitants=false}
   // The simulation still places the household. The flag is read only by the renderer.
   let actors=[]
   for(let t=3000;t<3000+86400&&!actors.length;t+=600){
@@ -261,7 +266,6 @@ test('10G.4B.1 inhabitant suspension defaults on and the simulation still places
     actors=inhabitants(homestead,s)
   }
   assert.ok(actors.length>0,'household present in the simulation')
-  // Rendering is proven in the browser (reference/10G.4B.1/validate.py): same actors, no painted people.
 })
 
 test('10G.6 seasonal verge: each season selects its own painting, the summer verge is the fallback',()=>{

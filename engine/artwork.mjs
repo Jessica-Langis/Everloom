@@ -146,6 +146,8 @@ export const artwork={
   "railTimber": "../reference/10G.4B/library/architecture/acr.arc.timber-dark-knot.tile.webp",
   "listsArt": "../art/tournament/lists.webp",
   "budFern": "../reference/10G.4B/library/vegetation/acr.veg.fiddlehead-pair.webp",
+  "pinkBloom": "../reference/10G.4B/library/vegetation/acr.veg.primrose-pink.webp",
+  "violetBloom": "../reference/10G.4B/library/vegetation/acr.veg.primrose-violet.webp",
   "bedBloom": "../reference/10G.4B/library/vegetation/acr.veg.primrose-white.webp",
   "dryOak": "../reference/10G.6/library/floor/litter-oak-dry.webp",
   "oakMoss": "../reference/10G.6/library/floor/litter-on-moss.webp",

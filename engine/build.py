@@ -1,6 +1,8 @@
 """Build a self-contained HTML file and optional hosted service worker."""
 from pathlib import Path
 import base64
+from io import BytesIO
+from PIL import Image
 import hashlib
 import json
 import subprocess
@@ -27,11 +29,16 @@ sky = json.loads(subprocess.check_output([
     'node','--input-type=module','-e',
     "import {washes, washOffsets} from './sky.mjs'; console.log(JSON.stringify({washes,washOffsets}))"
 ], cwd=root))
+# Only the public entry retires borders. Source previews keep the entire registry.
+release = not {'--field','--almanac'}.intersection(sys.argv[2:])
+excluded = set('skyEastern hsCoast hsTapestry hsPanorama archAlgae anemone kelpLeaf kelpTip reefFan reefGrass groveFrame garland royalFrame'.split()) if release else set()
 images = {}
 for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     if path.stem in artwork and path not in sources:
         continue  # A registered painting replaces the original found by name (kept for rollback).
     key = sources.get(path,path.stem)
+    if key in excluded:
+        continue
     if key in sky['washes']:
         wash = root/artwork[sky['washes'][key]]
         x,y = sky['washOffsets'].get(key,(0,0))
@@ -59,9 +66,17 @@ for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',roo
             data = encoded.read_bytes()
     if data[:4] != b'RIFF' or int.from_bytes(data[4:8],'little') != len(data)-8 or data[8:12] != b'WEBP':
         raise ValueError('Invalid WebP container: '+str(path))
-    images[sources.get(path,path.stem)] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
+    with Image.open(BytesIO(data)) as check:
+        if check.format!='WEBP' or min(check.size)<1 or (key=='listsArt' and check.size!=(1024,768)):
+            raise ValueError(f'Invalid painting {key}: {check.size}')
+        check.load()
+    images[key] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
 
 # Local modules use named exports and single-line imports only.
+required = set(artwork) | {p.stem for p in grove_files} | set(
+    'fox chickadee water doe buck forage spring autumn winter meadow coast fold yard hare atlas aged verge'.split())
+if missing := required - excluded - images.keys():
+    raise ValueError(f'Missing painting keys: {sorted(missing)}')
 parts = ['const embedded = '+json.dumps(images)]
 almanac = '--almanac' in sys.argv[2:]
 field = '--field' in sys.argv[2:]

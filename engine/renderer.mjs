@@ -13,7 +13,7 @@ import {paintNight,weatherSky} from './moonlight.mjs'
 import {shorePainter} from './shoreline.mjs'
 import {cleanPaintings,useSkyArt,paintClouds} from './sky.mjs'
 import {hearthState,paintWindows,paintChimney} from './hearth.mjs'
-import {homesteadArt,homesteadRefinement,paintCottage,seasonalVerge} from './homestead-art.mjs'
+import {homesteadArt,showResidents,paintCottage,seasonalVerge} from './homestead-art.mjs'
 import {groundPainter} from './ground.mjs'
 import {tracePainter} from './traces.mjs'
 import {herdPainter} from '../art/doe/herd.mjs'
@@ -48,6 +48,10 @@ import {owlActor} from '../art/grove/owl.mjs'
 import {pondActors} from '../art/grove/pool.mjs'
 
 const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors','turn','pool']
+// Only these season-independent finished sprites are reused. A fixed set of
+// keys bounds the cache. Mutable land plates are always composed afresh.
+const finishSprites=['people','guards','civic','migrants','works','household','stable','smith','farm','creel','fishers','flock','chestnut','reefFish','octopus','shoreCrab']
+const finishedSprites=new Map()
 export async function loadPaintings(season=seasonStep(.29)) {
   const tone=leafTone(season)
   const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
@@ -55,6 +59,9 @@ export async function loadPaintings(season=seasonStep(.29)) {
   // painted roof patches with wear, and the combined reefAtlas.
   for(const key of ['skyEastern','hsCoast','hsTapestry','hsPanorama',
     'archAlgae','anemone','kelpLeaf','kelpTip','reefFan','reefGrass'])delete files[key]
+  if(typeof embedded!=='undefined'){
+    for(const key of ['groveFrame','garland','royalFrame'])if(!(key in embedded))delete files[key]
+  }
   for(const name of groveFiles)files[name]??=name
   const cold=winterness(season)
   let twigs
@@ -64,11 +71,19 @@ export async function loadPaintings(season=seasonStep(.29)) {
     await twigs.decode()
   }
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
+    if(typeof embedded!=='undefined' && finishedSprites.has(id))return [id,finishedSprites.get(id)]
     const image=new Image()
     const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
-    await image.decode()
-    if(!image.naturalWidth) throw new Error(name)
+    try{
+      await image.decode()
+      if(!image.naturalWidth||!image.naturalHeight)throw new Error(name)
+    }catch(error){
+      // Only optional accents and the mounted/seated replacements have fallbacks.
+      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt'].includes(id))throw error
+      console.warn('Optional artwork unavailable',id,error)
+      return [id,null]
+    }
     // The Coast's own seasonal states keep their season's tone; every other
     // land painting takes the world's current one.
     const own=['spring','autumn','winter'].includes(id)?leafTones[id]:seasonPaintings.includes(id)?tone:null
@@ -114,7 +129,10 @@ export async function loadPaintings(season=seasonStep(.29)) {
         for(let i=0;i<a.length-stride*12;i+=4){
           const petal=Math.min(1,Math.max(0,(src[i]-src[i+1]-12)/36,(src[i+2]-src[i+1]-7)/28))
           if(!petal)continue
-          const fall=key==='pondApproach'?.94:.65
+          // Feather the yard mask before it reaches masonry or the path.
+          const px=i/4%block.width,py=Math.floor(i/stride)
+          const edge=Math.min(px,block.width-1-px,py,block.height-12-py)
+          const fall=key==='pondApproach'?.94:.65*Math.min(1,edge/12)
           const value=(src[i+stride*11]+2*src[i+stride*11+1]+src[i+stride*11+2])*.25
           for(let k=0;k<3;k++)a[i+k]+=(value*[.93,.94,.92][k]-a[i+k])*cold*petal*fall
         }
@@ -125,8 +143,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
   homesteadMaterials(art)
   winterWood(art,cold)
   coastMaterials(art)
-  sceneFinishes(art)
-  sharedLandmarkPaint(art)
+  sceneFinishes(art,sharedLandmarkPaint(art))
   seasonalBeds(art,season)
   return art
 }
@@ -498,6 +515,7 @@ function seasonBanks(image,tone,outline){
 // Each survey has independent polygons but the same landmark identity.
 // Apply a single material choice per kind before motion and wear are sampled.
 function sharedLandmarkPaint(art){
+  const masks=new Map()
   const surfaces={wall:'hsStone',parapet:'hsStone',battlement:'hsStone',
     arch:'hsStone',rail:'railTimber',gate:'railTimber',roof:'hsShingles'}
   for(const [key,view,left] of [
@@ -521,11 +539,31 @@ function sharedLandmarkPaint(art){
         if((x+w)*scale<left||x*scale>left+c.canvas.width||w<4||h<3)continue
         const path='M'+points.map(p=>p.join(' ')).join('L')+'Z'
         const strength=far?.21:id.startsWith('keep.')?.32:.27
-        relief(c,art[tile],path,x-1,y-1,w+2,h+2,0,strength)
+        // Anchor courses in survey space, including both sides of the panorama seam.
+        const shape=new Path2D(path),texture=art[tile]
+        const pitch=far?54:view==='kingdom'?86:128
+        c.save()
+        c.clip(shape)
+        c.globalCompositeOperation='soft-light'
+        c.filter='grayscale(1)'
+        c.globalAlpha=strength
+        const pattern=c.createPattern(texture,'repeat')
+        pattern.setTransform(new DOMMatrix().scale(pitch/texture.width))
+        c.fillStyle=pattern
+        c.fillRect(x-1,y-1,w+2,h+2)
+        c.restore()
+        // Manual detail masks may extend beyond the surveyed surfaces.
+        const maskKey=key+'/'+tile
+        if(!masks.has(maskKey))masks.set(maskKey,[])
+        const outside=new Path2D()
+        outside.rect(0,0,c.canvas.width,c.canvas.height)
+        outside.addPath(shape,c.getTransform())
+        masks.get(maskKey).push(outside)
       }
     }
     c.restore()
   }
+  return masks
 }
 
 // Follow the same season keys as the tree and verge paintings. Keep additions
@@ -565,12 +603,18 @@ function seasonalBeds(art,season){
     beds.forEach(([x,y,w],i)=>{
       c.save()
       c.translate(x,y)
-      if(i%2)c.scale(-1,1)
+      // Stable site variations keep roots fixed through blended seasons.
+      const variant=(x*13+y*7+i*3)%17
+      const flowers=[art.bedBloom,art.pinkBloom,art.violetBloom]
+      const bloom=flowers[variant%3]??art.bedBloom
+      const fern=key==='hollow'?i!==2:i%2===1
+      c.scale(variant%2?-1:1,.86+variant*.014)
+      c.rotate((variant-8)*.012)
       for(const [tile,alpha,h] of [
-        [i%2?art.budFern:art.bedBloom,.69*spring,.68],
-        [i%2?art.dryOak:art.oakMoss,.66*autumn,.42],
-        [art.bedTwigs,.51*winter,.36]]){
-        if(!alpha)continue
+        [fern?art.budFern:bloom,.69*spring,.68],
+        [variant%3?art.dryOak:art.oakMoss,.66*autumn,.42],
+        [variant%4===0?art.dryOak:art.bedTwigs,.45*winter,.36]]){
+        if(!alpha||!tile)continue
         c.globalAlpha=alpha
         c.drawImage(tile,-w/2,-w*h,w,w*h)
       }
@@ -583,11 +627,12 @@ function seasonalBeds(art,season){
 // Add paint before movement and reflection caches sample these plates.
 // Outlines use a 400 x 225 survey unless a panorama crop is specified.
 // Monochrome soft light preserves the seasonal pigments underneath.
-function sceneFinishes(art){
+function sceneFinishes(art,masks){
   function surface(key,width=400,height=225){
     const image=art[key],ctx=image.getContext('2d')
     return (tile,path,x,y,w,h,amount,angle=0)=>{
       ctx.save()
+      for(const outside of masks.get(key+'/'+tile)??[])ctx.clip(outside,'evenodd')
       ctx.scale(image.width/width,image.height/height)
       relief(ctx,art[tile],path,x,y,w,h,angle,amount)
       ctx.restore()
@@ -617,8 +662,8 @@ function sceneFinishes(art){
   pool('hsStone','M20 78L27 68 55 65 83 76 69 83Z M290 77L303 60 327 55 336 68 316 77Z',14,49,331,42,.26)
   // Retain the arch silhouette and keep all open water clear.
   const reef=surface('sunkenSanctuary')
-  reef('hsStone','M292 55L310 47 342 49 355 66 351 97 339 95 337 66 322 59 304 66 303 108 291 112Z',287,43,77,74,.26)
-  reef('hsStone','M37 186L66 172 89 183 123 188 135 204 61 201Z',29,166,116,46,.22)
+  reef('hsStone','M292 55L310 47 342 49 355 66 351 97 339 95 337 66 322 59 304 66 303 108 291 112Z',287,43,77,74,.14)
+  reef('hsStone','M37 186L66 172 89 183 123 188 135 204 61 201Z',29,166,116,46,.12)
 
   // Each half has its own origin. The full-width views share normalized x.
   const west=surface('westernPaint'),east=surface('easternPaint',275)
@@ -634,7 +679,8 @@ function sceneFinishes(art){
 
   // Temper isolated high-contrast pixels on small costumes, coats and
   // marine strips. Do not sample across a transparent edge or change alpha.
-  for(const key of ['people','guards','civic','migrants','works','household','stable','smith','farm','creel','fishers','flock','chestnut','reefFish','octopus','shoreCrab']){
+  for(const key of finishSprites){
+    if(finishedSprites.get(key)===art[key])continue
     const src=art[key],sheet=document.createElement('canvas')
     sheet.width=sheet.naturalWidth=src.width
     sheet.height=sheet.naturalHeight=src.height
@@ -664,6 +710,7 @@ function sceneFinishes(art){
     }
     g.putImageData(frame,0,0)
     art[key]=sheet
+    if(typeof embedded!=='undefined')finishedSprites.set(key,sheet)
   }
 }
 
@@ -1127,7 +1174,7 @@ export function renderer(canvas,art) {
     if((depth===1 || depth===2) && !scene.coastLayer){
       ctx.save()
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
-      if(!(depth===2&&homesteadRefinement.suspendInhabitants)){
+      if(showResidents(depth)){
         paintPeople(ctx,art,views[depth],scene)
         paintWorksites(ctx,art,views[depth],scene,views[depth].id==='coast'?coastFor(scene.plants[0].phase):null)
       }

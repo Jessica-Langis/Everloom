@@ -76,13 +76,14 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
     g.save()
     g.globalAlpha=.83*opacity
     g.translate(x+lean,y-2.7*lift)
-    g.scale((index%4<2?1:-1)*h/64,h/64)
+    g.scale((skyHash(seedForPose,index+41)<.5?1:-1)*h/64,h/64)
     g.rotate(lean*.09+lift*.08)
     if(lists && index%4!==0){
       // Keep a quarter of the older seated silhouettes for age and costume variety.
       // Pose changes use the existing reaction envelope, never a new event.
       const group=jitter<.5?0:4
-      const pose=lift>.68?3:lift>.24?2:(index+row)%2
+      const resting=skyHash(seedForPose,index+73)<.5?0:1
+      const pose=lift>.63+.12*jitter?3:lift>.19+.1*jitter?2:resting
       g.drawImage(lists,(group+pose)*128,384,128,192,-17,-51,34,51)
     }else g.drawImage(atlas,sx,sy,w,sh,-pivot,-sh,w,sh)
     g.restore()

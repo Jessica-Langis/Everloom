@@ -7,10 +7,10 @@ import {homesteadLayers} from '../art/homestead/layers.mjs'
 // The other registrations remain available for historical comparisons.
 // `homesteadArt.active=false` restores the original plates, patches and history faces.
 export const homesteadArt={active:true}
-// 10G.4B.1. Close-up Homestead only: skip painting people and their work props while the
-// foreground refinement is reviewed. Rendering only. The household, population, works and
-// history simulation, wildlife and environment keep running and keep their saved state.
-// Set `suspendInhabitants=false` to paint them again.
+// Residents are visible by default. Review suppression only affects painting.
+export function showResidents(depth){
+  return depth!==2||!homesteadRefinement.suspendInhabitants
+}
 export const homesteadRefinement={suspendInhabitants:false}
 const images={homestead:['hsHomestead','hsWearHomestead'],coast:['hsCoast','hsWearCoast'],
   tapestry:['hsTapestry','hsWearTapestry'],panorama:['hsPanorama','hsWearPanorama']}

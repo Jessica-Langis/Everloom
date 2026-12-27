@@ -1358,3 +1358,21 @@ Built once and rendered all ten active views at 1920x1080 in a temporary Chrome 
 
 ## Tournament, seasons and restoration
 Local branch codex/tournament-seasons-restoration from 4e1269c. Repack the seated crowd and galloping knights with art/tournament/pack_lists.py using the sibling art library. Updated character and animal finishes, seasonal ground accents, landmark materials and repair wear. Retained Chestnut's strip and existing routes and timings. Quick browser capture of ten views including staged joust completed. Full seasonal and restoration transitions await visual review. No deployment.
+
+## Session 1 / stability — codex/stability-assets
+Batch 1 from 3c1c96b. #1 residents visible, local suppression covered. #7/8 renderer replacement is atomic with a 30-second retry delay, optional bed and rider fallback, build validates keys and decoded WebP (Python Pillow required). #51 ecology reads capture the original calendar and inputs, memoized per observation. No save, clock or shoreline changes.
+25 focused tests passed plus delayed ecology regression. Three cold 400-day observations 45/45/44 ms, first ecology reads 104/104/105 ms extra. This is deferral, not a full frame speedup. Browser sampled ten views across spring, winter, spring and missing bloom. Failure retry reviewed in code only. No full suite or deployment.
+
+## Session 1 / asset management — codex/stability-assets
+Batch 2 follows e7dc2d0. #4/41 bounded reuse of 16 finished sprite sheets, 13 unused public image strings omitted. #5 excluded, no shoreline work. #6/46–49 see ART_RELEASE.md and CSV for sources, reproduction and remaining per-cell limits. Tournament repack byte-identical. Standalone 62,894,571 to 61,502,142 bytes. Worker digest matched. All 30 sampled frame signatures matched Batch 1 in isolated Chrome across spring/winter/spring. Decode calls 153/154/153 to 150/135/134. Single run including ten draws per load, 11.36/12.89/9.79 s to 10.69/10.66/8.98 s. No sustained memory or device claim. Missing bloom fallback passed. Full suite and device checks deferred. No publication.
+
+## Session 2 / batch 3 — codex/visual-continuity
+From 3a15e9d. Shared gate timber and canopy exclusions for old and active repairs. Survey-space texture pitch and clean manual mask overlap on shared landmarks. No change to condition, clock, geometry, shoreline or save data. 35 targeted tests passed and standalone rebuilt. Full visual comparison follows in batch 5. Repeated and replacement repairs still need owner inspection.
+
+## Session 2 / batch 4 — codex/visual-continuity
+Added two grounded poses per team from the same knight source, preserved stride phases, adjusted team dye, pivot and lance clipping. Varied seated reactions and replaced population oval shadows with tapered contacts. No event, motion, population or save changes. Kept existing household props, horse coats and Coast stations pending evidence. 19 focused tests passed including stop/charge/turn selection. Standalone rebuilt. Final captures follow in batch 5.
+
+## Session 2 / batch 5 — codex/visual-continuity
+Varied seasonal accents, feathered dormant yard pigment masks and reduced submerged masonry relief. Close inspection found household sprites floating above the painted ground. Aligned only the render anchors for residents and household equipment. No route, schedule, save, shoreline or landscape layout changes. Existing wildlife, flock and fishing cycles retained pending motion review.
+
+Full Node run started before the last ground correction, 396/396 passed without skips. After correction 51/51 focused tests passed including the new grounding test. Rebuilt standalone and checked ten active views at days 4, 8, 17 and 24, five staged joust frames and household poses. Isolated Chrome confirmed keyboard Grove/Home, sound toggle and worker reload with the app server unavailable. Synthetic repairs and lighting captures were taken before the final foot adjustment. No hardware endurance, complete rare-event playback, audible fidelity or uninterrupted seasonal transition review. Not deployed.

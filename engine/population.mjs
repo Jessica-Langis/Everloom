@@ -5,7 +5,7 @@ import {hourSeconds} from "./timeline.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth,routePhase} from "./animation.mjs"
-import {sizeOf,bodyHeight} from "./scale.mjs"
+import {sizeOf,bodyHeight,yardFoot} from "./scale.mjs"
 import {village,everyday} from "./village.mjs"
 import {works,crews,labor,crewCap,propsOf,paintProps} from "./works.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
@@ -482,23 +482,38 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
       c.rect(313,250,32,20)
       c.clip()
     }
-    c.translate(a.x,a.y)
+    c.translate(a.x,site==='homestead'?yardFoot(a.x,a.y):a.y)
     if(a.adjust)c.rotate(a.adjust)
     const size=sizeOf(a.animation)
     c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)
-    c.fillStyle='rgba(58,39,22,.26)'
+    // Taper the contact under the feet, with a softer, longer cast under mounts.
+    const mounted=a.person.occupation==='knight'
+    const spread=mounted?34:cellWidth(cell)*.4
+    const shade=c.createLinearGradient(-spread,0,spread,0)
+    shade.addColorStop(0,'#37291c00')
+    shade.addColorStop(.32,'#37291c30')
+    shade.addColorStop(.58,'#35281d4a')
+    shade.addColorStop(1,'#37291c00')
+    c.fillStyle=shade
     c.beginPath()
-    c.ellipse(0,-1,cellWidth(cell)*.39,3,0,0,Math.PI*2)
+    c.moveTo(-spread,-1)
+    c.lineTo(-spread*.16,-2.2)
+    c.lineTo(spread,-.6)
+    c.lineTo(spread*.25,1.1)
+    c.lineTo(-spread,.45)
     c.fill()
     if(art.listsArt && a.person.occupation==='knight' && (a.animation==='red'||a.animation==='blue')){
-      // Preserve the registered pivot, four-phase cycle and rail occlusion.
-      // The new mounted sheet has no lance. Carry over the tip and shaft
-      // from the original team cell along its existing diagonal.
-      c.drawImage(art.listsArt,256*(a.frame%4),a.animation==='blue'?192:0,256,192,-pivot,-h,w,h)
+      // Ground the horse at both stops without changing the route or stride clock.
+      const team=a.animation==='blue'?1:0
+      const still=a.activity==='prepare'||a.activity==='turn'
+      const column=still?team*2+Number(a.activity==='turn'):a.frame%4
+      c.drawImage(art.listsArt,256*column,still?576:team*192,256,192,-35,-66,88,66)
+      // Use only the exposed shaft and tip from the original cell.
+
       c.save()
       c.beginPath()
-      c.moveTo(0,-h*.62);c.lineTo(w-pivot,-h*.87)
-      c.lineTo(w-pivot,-h*.75);c.lineTo(0,-h*.53)
+      c.moveTo(9,-h*.66);c.lineTo(w-pivot,-h*.88)
+      c.lineTo(w-pivot,-h*.77);c.lineTo(9,-h*.56)
       c.closePath();c.clip()
       c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
       c.restore()

@@ -7,6 +7,16 @@ export const proportion=Object.freeze({
 })
 export const sizeOf=animation=>proportion[animation]??1
 
+// Project the old household ground plane onto the replacement yard plate.
+// Only the paint anchor changes. Keep routes, strides, sorting and saved history.
+// The threshold sits above the grass line. The distant gate path is independent.
+export function yardFoot(x,y){
+  if(y<280||y>=376)return y
+  const doorway=Math.max(0,1-Math.max(0,Math.abs(x-510)-19)/38)
+  const rear=345-15*doorway
+  return rear+(y-298)*(376-rear)/78
+}
+
 // Plate units at the feet. Fit the gallery landing, list rails and horse
 // by the tents separately from the much steeper foreground paintings.
 export const tournamentAdult=y=>12+(y-261)*.24

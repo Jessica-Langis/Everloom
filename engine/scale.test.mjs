@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {bodyHeight,sizeOf,tournamentAdult} from './scale.mjs'
+import {bodyHeight,sizeOf,tournamentAdult,yardFoot} from './scale.mjs'
 import {population,routes} from './population.mjs'
 import {guardCells} from '../art/people/guard-cells.mjs'
 import {migrantCells} from '../art/people/migrant-cells.mjs'
@@ -40,4 +40,12 @@ test('new mounted, wagon and pack cells carry realistic ratios',()=>{
 })
 test('every routed inhabitant has a positive height',()=>{
   for(const p of population)for(const [,,h] of routes[p.id]??routes.bridge)assert.ok(h>0,p.id)
+})
+
+test('yard paint anchors follow the doorstep and flower bed without moving the gate path',()=>{
+  assert.equal(yardFoot(522,298),330)
+  assert.equal(yardFoot(440,298),345)
+  assert.equal(yardFoot(110,210),210)
+  assert.ok(yardFoot(520,318)>yardFoot(520,298))
+  assert.equal(yardFoot(440,376),376)
 })

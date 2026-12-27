@@ -2,7 +2,7 @@ import {yardDoe} from '../art/doe/visit.mjs'
 import {coastalWeather} from '../study/weather.js'
 import {rainfall} from './rainfall.mjs'
 import {synoptic} from './weather.mjs'
-import {toWorld} from './timeline.mjs'
+import {toWorld,onSceneTimeline} from './timeline.mjs'
 import {lightOffset} from './night.mjs'
 import {memoryAt,airTemperature} from './memory.mjs'
 import {ecologyAt} from './continuity.mjs'
@@ -141,8 +141,14 @@ export function environmentAt(scene){
     storm:air.storm,visibility:boundClimate(1-.5*air.fog-.3*inland.rain)}
   // Ecological continuity (Assignment 6B): tracks, trails, grazing, forage,
   // nesting, growth, decay and reclamation; see engine/ENVIRONMENT.md.
-  const ecology=ecologyAt(seed,tw,scene.environmentSeconds,scene.architectureSeconds,scene.roofWear,scene.wallWear,scene.gardenWear,scene.laneWear,t)
-  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,ecology,
+  // Season previews and save inspectors need no animal history. Capture values,
+  // not the mutable scene, and compute the same ecology once on first use.
+  const {environmentSeconds,architectureSeconds,roofWear,wallWear,gardenWear,laneWear}=scene
+  const readEcology=onSceneTimeline(()=>ecologyAt(seed,tw,environmentSeconds,architectureSeconds,roofWear,wallWear,gardenWear,laneWear,t))
+  let ecology
+  return {valley,sites,oak,thorn,history,hour,bright,seedheads,weather,memory,
+    get ecology(){return ecology??=readEcology()},
+    set ecology(value){ecology=value},
     track:recentCrossings(seed,t),
     // The existing Homestead hollow now holds standing water after rain.
     runoff:Math.max(fadeClimate(damp*history.soil*2),memory.sites[2].standing),

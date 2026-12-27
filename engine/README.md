@@ -1,6 +1,6 @@
 # Everloom · Living environments
 
-The woven coast opens first. The observer can linger when little changes. Tap the painting or press **M** for controls. Select a view, press **1–8** or use **← / →** to take over. **Home** returns to the tapestry. **4** selects Ancient Grove. **5** pans east from the western tapestry. **6** visits Forgotten Kingdom and **7** visits Castle & Tournament Grounds. **8** or **End** fits the whole panorama with its hem against the painting and soft edge colors outside. **Borders** toggles all frames and remembers the preference locally. **Observe** or **A** resumes autonomous viewing. **Escape** hides the controls. The world keeps moving in manual mode.
+The woven coast opens first. The observer can linger when little changes. Tap the painting or press **M** for controls. Select a view, press **1–8** or use **← / →** to take over. **Home** returns to the tapestry. **4** selects Ancient Grove. **5** pans east from the western tapestry. **6** visits Forgotten Kingdom and **7** visits Castle & Tournament Grounds. **8** or **End** fits the whole panorama with its hem against the painting and soft edge colors outside. The public build retires decorative frames. **Observe** or **A** resumes autonomous viewing. **Escape** hides the controls. The world keeps moving in manual mode.
 
 [Shared climate and living environment review](ENVIRONMENT.md) covers the current additions to the browser slice.
 
@@ -9,6 +9,8 @@ The woven coast opens first. The observer can linger when little changes. Tap th
 For the current candidate see [TV test procedure and JSON diagnostics](TV.md).
 
 ## Run and package
+
+The build uses Python with Pillow (verified with 12.3.0) to check embedded artwork. See [active artwork and packaging decisions](../ART_RELEASE.md).
 
 From the repository root, serve the source for development with `python3 -m http.server 3030 --bind 127.0.0.1` and visit the /engine/ path. For the portable version and hosted offline behavior, use Python 3 and FFmpeg with libwebp. Build to a dedicated output directory. Both output files are replaced on a rebuild.
 

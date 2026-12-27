@@ -273,7 +273,7 @@ async function start(){
   try {db=await openHistory()} catch {db=null}
   await save()
   // The paintings are toned for the world's season, so the world opens first.
-  let season=seasonStep(observe(progress(world,Date.now())).plants[0].phase),retoning=false
+  let season=seasonStep(observe(progress(world,Date.now())).plants[0].phase),retoning=false,retrySeasonAt=0
   let art=await loadPaintings(season)
   const travel=navigation()
   let draw=composeTrip(canvas,renderer(canvas,art))
@@ -298,12 +298,15 @@ async function start(){
     scene.borders=false
     // A turned season repaints quietly behind the picture on screen.
     const due=seasonStep(scene.plants[0].phase)
-    if(due!==season&&!retoning&&Number.isInteger(travel.current)){
+    if(due!==season&&!retoning&&performance.now()>=retrySeasonAt&&Number.isInteger(travel.current)){
       retoning=true
       loadPaintings(due).then(next=>{
-        art=next;season=due
-        draw=composeTrip(canvas,renderer(canvas,art))
-      }).catch(error=>console.error(error)).finally(()=>{retoning=false})
+        const nextDraw=composeTrip(canvas,renderer(canvas,next))
+        art=next;season=due;draw=nextDraw
+      }).catch(error=>{
+        retrySeasonAt=performance.now()+30000
+        console.error(error)
+      }).finally(()=>{retoning=false})
     }
     const prior=observer.target
     observer.tick(dt,travel.current,scene)
