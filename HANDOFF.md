@@ -1347,3 +1347,7 @@ Loose leaves no longer cross the whole screen or jump when the wind changes: eac
 
 ## Shorelines out of the rotation | claude/remove-shores
 The Ocean and Spring Shoreline scenes are no longer destinations: not visited automatically, not reachable by Previous/Next, arrows or the `-` and `=` keys. Ten scenes remain in their old positions. The painter, artwork and `shorelineViews()` stay in `engine/shoreline.mjs` for a later repaint. The Ancient Spring is now entered only from the Grove, so its first-visit pull in `director.mjs` was raised to keep it within fifteen minutes. 69 focused tests passed. The unused shoreline art is still embedded in `index.html`.
+
+## Coast material review
+Local branch codex/coast-materials from 04250da. Reused oak foliage, bark, breeze grass, fieldstone and moss shingle sheets at painting load on the four Coast plates. Rebuilt index.html and sw.js. Composition, source paintings and simulation code unchanged.
+Checked all four base plates and compared native 1920 x 1080 daylight renders at seed 0. The earlier 1600 x 900 Coast audit capture cropped the right and bottom. See review/Coast-materials-2026-12-27 in the parent project. 49 tests passed across core, season, seasonal-art, breeze, grass, refinement and structures. Full motion and endurance testing outstanding. Awaiting owner visual review. No deployment.

@@ -119,6 +119,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
   }
   homesteadMaterials(art)
   winterWood(art,cold)
+  coastMaterials(art)
   return art
 }
 
@@ -486,6 +487,94 @@ function seasonBanks(image,tone,outline){
   g.restore()
   c.drawImage(layer,0,0)
 }
+// Register in the 1920 x 1080 Coast survey. Keep the four source plates
+// intact on disk and finish each before seasonal blending and motion cuts.
+function coastMaterials(art){
+  const crowns=[
+    [754,334,108],[814,319,108],[889,351,112],[709,394,120],[642,433,104],
+    [771,411,103],[862,419,132],[950,416,96],[1004,467,119],[1110,493,103],
+    [631,538,95],[695,512,106],[666,603,110],[903,538,109],[1027,557,110],
+    [1063,206,93],[1146,144,97],[1217,92,104],[1282,164,108],[1385,95,112],
+    [1480,63,104],[1540,171,120],[1157,230,78],[1423,155,88],[1528,466,104],
+    [1576,546,97],[1094,289,78],[452,394,65],[324,451,64],
+    [1638,402,139],[1720,462,128],[1780,532,109],[1662,530,122],[1530,617,88],
+    [1726,90,117],[1819,58,135],[1899,135,115],[1628,110,98],[934,617,95]]
+  const map=document.createElement('canvas')
+  map.width=art.fold.width;map.height=art.fold.height
+  const c=map.getContext('2d',{willReadFrequently:true})
+  c.scale(map.width/1920,map.height/1080)
+  // Vary the transfer with distance. Preserve mortar gaps, the window,
+  // climbing ivy, weathered roof edges and the clear opening of the arch.
+  function courses(tile,path,x,y,w,h,angle,amount){
+    c.save()
+    c.clip(new Path2D(path))
+    c.translate(x,y);c.rotate(angle)
+    c.globalAlpha=amount
+    c.scale(w/tile.width,h/tile.height)
+    c.fillStyle=c.createPattern(tile,'repeat')
+    c.fillRect(0,0,tile.width*5,tile.height*10)
+    c.restore()
+  }
+  courses(art.hsShingles,'M980 722L1112 619 1345 574 1346 607 1370 631 1319 714 1254 718 1209 670 1117 720Z',949,633,104,42,-.105,.44)
+  courses(art.hsShingles,'M441 459L470 418 551 421 519 449 480 463Z',430,413,51,21,.02,.32)
+  courses(art.hsStone,'M988 730L1036 730 1036 780 986 778Z M1083 729H1111L1098 771H1083Z M1252 730L1325 720 1326 758 1240 768Z M1387 613L1410 592 1494 711 1380 746 1357 701Z',977,586,114,55,-.02,.48)
+  courses(art.hsStone,'M438 466H486V511L470 506 463 480 450 501 439 500Z M299 523Q383 483 477 525L457 550Q387 498 332 560Z',285,455,54,24,0,.39)
+  courses(art.hsStone,'M1349 540L1410 538 1408 579 1385 601 1351 599Z',1345,537,42,20,-.04,.34)
+  courses(art.hsBark,'M744 799Q796 647 776 599L729 565 737 556 795 584 824 538 789 467 809 472 845 521 853 572 914 526 927 541 861 602Q832 679 853 791Z',744,457,154,355,.025,.68)
+  courses(art.hsBark,'M1610 709L1619 589 1570 538 1618 567 1645 493 1657 534 1640 603 1670 688Z',1565,481,116,233,0,.52)
+  courses(art.hsStone,'M1418 851L1468 815 1553 798 1619 835 1548 867 1492 848Z M1191 467L1266 428 1347 416 1301 444Z',1183,404,132,58,-.12,.28)
+  // Stagger grass along the slope, below the cottage and the road.
+  c.save()
+  c.globalAlpha=.42
+  for(let row=0;row<8;row++)for(let i=0;i<35;i++){
+    const x=337+46*i+row*17+13*Math.sin(i*3+row*5),y=958-.112*x+row*39+17*Math.sin(i*7+row)
+    const size=76+20*Math.sin(3*i+row)
+    c.drawImage(art.breeze,(i+row)%4*192,0,192,192,x,y-size,size,size)
+  }
+  c.restore()
+  // Break up the open hillside with smaller, more distant grass.
+  c.save()
+  c.globalAlpha=.36
+  for(let i=0;i<42;i++){
+    const x=1180+i*17,y=471-i*3.7+38*Math.sin(i*1.7)
+    c.drawImage(art.breeze,i%4*192,0,192,192,x,y,46,38)
+  }
+  c.restore()
+  const bare=c.getImageData(0,0,map.width,map.height)
+  // Feather the atlas cell edges so neighboring sprays never print.
+  const stamp=document.createElement('canvas')
+  stamp.width=160;stamp.height=160
+  const brush=stamp.getContext('2d')
+  const falloff=brush.createRadialGradient(80,80,42,80,80,79)
+  falloff.addColorStop(0,'white');falloff.addColorStop(1,'transparent')
+  crowns.forEach(([x,y,w],i)=>{
+    const k=(i*7)%12
+    brush.globalCompositeOperation='copy'
+    brush.drawImage(art.oakFoliage,k%4*384+8,Math.floor(k/4)*256+10,368,232,0,0,160,160)
+    brush.globalCompositeOperation='destination-in'
+    brush.fillStyle=falloff
+    brush.fillRect(0,0,160,160)
+    c.drawImage(stamp,x-w*.72,y-w*.47,w*1.44,w*.94)
+  })
+  const leafy=c.getImageData(0,0,map.width,map.height)
+  // Luminance carries the relief. Keep each plate's own pigment and
+  // shadow direction, especially on frost, dull mortar and autumn leaves.
+  for(const name of ['fold','spring','autumn','winter']){
+    const g=art[name].getContext('2d')
+    const frame=g.getImageData(0,0,map.width,map.height),p=frame.data
+    const t=(name==='winter'?bare:leafy).data
+    for(let i=0;i<p.length;i+=4){
+      if(!t[i+3])continue
+      const light=(p[i]+2*p[i+1]+p[i+2])*.25
+      const ridge=(t[i]+2*t[i+1]+t[i+2])*.25
+      const weight=t[i+3]/255*(name==='winter'?.65:1)
+      const lift=weight*((ridge-113)*.53+(light-105)*.42)
+      for(let j=i;j<i+3;j++)p[j]+=lift+(p[j]-light)*weight*.24
+    }
+    g.putImageData(frame,0,0)
+  }
+}
+
 // Painterly Oak Foliage Sprite Sheet-1 (Art Library/New). Borrow only the
 // relief of the paint, never the sheet's colour or rectangular silhouette.
 // Work once, before any wind or reflection samples are cut.
