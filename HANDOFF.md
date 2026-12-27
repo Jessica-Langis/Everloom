@@ -1355,3 +1355,6 @@ Checked all four base plates and compared native 1920 x 1080 daylight renders at
 ## Active scene art first pass
 Local codex/active-scene-art from 39ff5ce. Enabled existing Homestead people and work props, placed six Coast plants, registered brick, road and timber tiles, adjusted surface relief and selected sprite interiors. Skipped decoding old distant cottage, eastern sky and standalone reef alternatives. Original assets retained. No changes to simulation or rotation.
 Built once and rendered all ten active views at 1920x1080 in a temporary Chrome harness. Both hidden destinations excluded. Conditional poses, repair states, motion and seasons left for owner review. No deployment.
+
+## Tournament, seasons and restoration
+Local branch codex/tournament-seasons-restoration from 4e1269c. Repack the seated crowd and galloping knights with art/tournament/pack_lists.py using the sibling art library. Updated character and animal finishes, seasonal ground accents, landmark materials and repair wear. Retained Chestnut's strip and existing routes and timings. Quick browser capture of ten views including staged joust completed. Full seasonal and restoration transitions await visual review. No deployment.

@@ -143,5 +143,11 @@ export const artwork={
   "fold": "../art/acrylic/survey/fold.webp",
   "brickStudy": "../reference/10G.4B/library/masonry/acr.mas.brick-wall-red-large.tile.webp",
   "roadStudy": "../reference/10G.4B/library/terrain/acr.ter.path-worn-ruts.tile.webp",
-  "railTimber": "../reference/10G.4B/library/architecture/acr.arc.timber-dark-knot.tile.webp"
+  "railTimber": "../reference/10G.4B/library/architecture/acr.arc.timber-dark-knot.tile.webp",
+  "listsArt": "../art/tournament/lists.webp",
+  "budFern": "../reference/10G.4B/library/vegetation/acr.veg.fiddlehead-pair.webp",
+  "bedBloom": "../reference/10G.4B/library/vegetation/acr.veg.primrose-white.webp",
+  "dryOak": "../reference/10G.6/library/floor/litter-oak-dry.webp",
+  "oakMoss": "../reference/10G.6/library/floor/litter-on-moss.webp",
+  "bedTwigs": "../reference/10G.6/library/floor/twigs-and-litter.webp"
 }

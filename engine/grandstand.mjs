@@ -54,7 +54,7 @@ function seating(seed){
   return seats
 }
 
-function paintBanks(g,atlas,seats,count,context,t){
+function paintBanks(g,atlas,seats,count,context,t,lists){
   g.clearRect(0,0,g.canvas.width,g.canvas.height)
   g.save()
   g.scale(2,2)
@@ -78,7 +78,13 @@ function paintBanks(g,atlas,seats,count,context,t){
     g.translate(x+lean,y-2.7*lift)
     g.scale((index%4<2?1:-1)*h/64,h/64)
     g.rotate(lean*.09+lift*.08)
-    g.drawImage(atlas,sx,sy,w,sh,-pivot,-sh,w,sh)
+    if(lists && index%4!==0){
+      // Keep a quarter of the older seated silhouettes for age and costume variety.
+      // Pose changes use the existing reaction envelope, never a new event.
+      const group=jitter<.5?0:4
+      const pose=lift>.68?3:lift>.24?2:(index+row)%2
+      g.drawImage(lists,(group+pose)*128,384,128,192,-17,-51,34,51)
+    }else g.drawImage(atlas,sx,sy,w,sh,-pivot,-sh,w,sh)
     g.restore()
   }
   // Cut the painted trestle rails and the canopy supports back through.
@@ -92,7 +98,7 @@ function paintBanks(g,atlas,seats,count,context,t){
   g.restore()
 }
 
-export function paintBanksAt(c,atlas,s,context){
+export function paintBanksAt(c,atlas,s,context,lists){
   const count=attendance(s,context)
   if(count<=0)return
   let group=cache.get(atlas)
@@ -103,12 +109,12 @@ export function paintBanksAt(c,atlas,s,context){
   }
   const tick=Math.floor(s.seconds*5)
   if(tick!==group.tick || Math.abs(group.count-count)>.5){
-    paintBanks(group.g,atlas,group.seats,count,context,tick/5)
+    paintBanks(group.g,atlas,group.seats,count,context,tick/5,lists)
     group.tick=tick
     group.count=count
   }
   c.save()
-  c.filter="blur(.48px) saturate(.82)"
+  c.filter="blur(.32px) saturate(.9)"
   c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
   c.restore()
 }
