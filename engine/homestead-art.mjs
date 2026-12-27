@@ -11,7 +11,7 @@ export const homesteadArt={active:true}
 // foreground refinement is reviewed. Rendering only. The household, population, works and
 // history simulation, wildlife and environment keep running and keep their saved state.
 // Set `suspendInhabitants=false` to paint them again.
-export const homesteadRefinement={suspendInhabitants:true}
+export const homesteadRefinement={suspendInhabitants:false}
 const images={homestead:['hsHomestead','hsWearHomestead'],coast:['hsCoast','hsWearCoast'],
   tapestry:['hsTapestry','hsWearTapestry'],panorama:['hsPanorama','hsWearPanorama']}
 export const homesteadViews=Object.keys(images)

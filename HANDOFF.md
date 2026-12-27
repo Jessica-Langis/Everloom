@@ -1351,3 +1351,7 @@ The Ocean and Spring Shoreline scenes are no longer destinations: not visited au
 ## Coast material review
 Local branch codex/coast-materials from 04250da. Reused oak foliage, bark, breeze grass, fieldstone and moss shingle sheets at painting load on the four Coast plates. Rebuilt index.html and sw.js. Composition, source paintings and simulation code unchanged.
 Checked all four base plates and compared native 1920 x 1080 daylight renders at seed 0. The earlier 1600 x 900 Coast audit capture cropped the right and bottom. See review/Coast-materials-2026-12-27 in the parent project. 49 tests passed across core, season, seasonal-art, breeze, grass, refinement and structures. Full motion and endurance testing outstanding. Awaiting owner visual review. No deployment.
+
+## Active scene art first pass
+Local codex/active-scene-art from 39ff5ce. Enabled existing Homestead people and work props, placed six Coast plants, registered brick, road and timber tiles, adjusted surface relief and selected sprite interiors. Skipped decoding old distant cottage, eastern sky and standalone reef alternatives. Original assets retained. No changes to simulation or rotation.
+Built once and rendered all ten active views at 1920x1080 in a temporary Chrome harness. Both hidden destinations excluded. Conditional poses, repair states, motion and seasons left for owner review. No deployment.

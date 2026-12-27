@@ -50,6 +50,10 @@ const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors',
 export async function loadPaintings(season=seasonStep(.29)) {
   const tone=leafTone(season)
   const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
+  // Keep the archive registrations for studies. The live views use skyPanorama,
+  // painted roof patches with wear, and the combined reefAtlas.
+  for(const key of ['skyEastern','hsCoast','hsTapestry','hsPanorama',
+    'archAlgae','anemone','kelpLeaf','kelpTip','reefFan','reefGrass'])delete files[key]
   for(const name of groveFiles)files[name]??=name
   const cold=winterness(season)
   let twigs
@@ -120,6 +124,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
   homesteadMaterials(art)
   winterWood(art,cold)
   coastMaterials(art)
+  sceneFinishes(art)
   return art
 }
 
@@ -467,7 +472,7 @@ function homesteadMaterials(art){
   c.save()
   c.scale(1672/800,941/450)
   relief(c,art.hsStone,'M547 221L603 211 666 206 711 207 791 192 797 231 719 248 608 259 553 255Z',540,218,267,65,-.102,.35)
-  relief(c,art.hsStone,'M555 49L589 49 589 86 557 83Z',545,36,68,58,0,.24)
+  relief(c,art.brickStudy,'M555 49L589 49 589 86 557 83Z',545,36,68,58,0,.24)
   c.restore()
 }
 
@@ -487,6 +492,82 @@ function seasonBanks(image,tone,outline){
   g.restore()
   c.drawImage(layer,0,0)
 }
+// Add paint before movement and reflection caches sample these plates.
+// Outlines use a 400 x 225 survey unless a panorama crop is specified.
+// Monochrome soft light preserves the seasonal pigments underneath.
+function sceneFinishes(art){
+  function surface(key,width=400,height=225){
+    const image=art[key],ctx=image.getContext('2d')
+    return (tile,path,x,y,w,h,amount,angle=0)=>{
+      ctx.save()
+      ctx.scale(image.width/width,image.height/height)
+      relief(ctx,art[tile],path,x,y,w,h,angle,amount)
+      ctx.restore()
+    }
+  }
+  const home=surface('hsHomestead')
+  home('hsStone','M148 91H162V111H147Z M226 88H254L248 105 226 110Z M281 74L291 54 317 96 298 92Z',143,49,180,68,.31)
+  home('railTimber','M207 96H223V132H207Z',224,94,41,19,.31,1.57)
+
+  const keep=surface('kingdom')
+  keep('hsStone','M290 48L314 34 318 53 347 44 356 58 289 75Z M322 26L339 23 338 42 322 46Z',284,19,80,59,.42)
+  keep('hsStone','M207 126L248 119 298 123 288 131 267 127 244 131 231 127 208 135Z',202,114,102,25,.36)
+  keep('hsShingles','M342 93L360 77 389 86 375 95Z',339,75,56,24,.34)
+  keep('hsStone','M254 89L279 71 295 70 286 87 269 94Z',250,67,48,30,.39)
+  const lists=surface('tournament')
+  lists('railTimber','M43 166L134 185 134 189 43 171Z M39 158L43 158 44 181 39 179Z',35,154,114,24,.56,.19)
+  lists('railTimber','M163 131H236V139H163Z',160,126,83,18,.35)
+  lists('hsStone','M195 176L253 161 268 160 257 173 202 191Z',188,168,89,32,.42,-.18)
+  lists('roadStudy','M237 222L266 196 293 177 309 171 289 192 277 223Z',232,167,88,63,.31)
+  lists('breeze','M54 158L134 166 145 173 135 179 53 163Z',49,149,96,42,.35)
+
+  const grove=surface('hollow')
+  grove('hsBark','M32 125L57 139 93 151 114 169 70 158 34 144Z',25,148,45,105,.45,-1.18)
+  grove('hsStone','M134 137L152 120 179 124 198 138 172 143Z M303 137L322 121 359 115 385 130 390 141 348 134Z',126,110,270,41,.31)
+  const pool=surface('ancientSpring')
+  pool('hsBark','M48 103L64 115 87 143 97 164 81 161 57 133Z',45,97,59,79,.38,-.13)
+  pool('hsStone','M20 78L27 68 55 65 83 76 69 83Z M290 77L303 60 327 55 336 68 316 77Z',14,49,331,42,.26)
+  // Retain the arch silhouette and keep all open water clear.
+  const reef=surface('sunkenSanctuary')
+  reef('hsStone','M292 55L310 47 342 49 355 66 351 97 339 95 337 66 322 59 304 66 303 108 291 112Z',287,43,77,74,.26)
+  reef('hsStone','M37 186L66 172 89 183 123 188 135 204 61 201Z',29,166,116,46,.22)
+
+  // Each half has its own origin. The full-width views share normalized x.
+  const west=surface('westernPaint'),east=surface('easternPaint',275)
+  west('hsShingles','M202 154L217 148 224 148 218 155Z M111 110L117 105 126 107 121 111Z',106,99,126,61,.33)
+  west('roadStudy','M130 128L138 133 153 154 151 158 137 138Z',126,126,33,37,.29)
+  east('hsStone','M87 78L105 65 126 66 149 79 123 78 111 74Z',84,61,69,25,.43)
+  east('hsShingles','M21 99L39 94 52 101 42 104Z M59 128L74 122 84 129 72 132Z',17,90,73,48,.29)
+  for(const [name,h] of [['whole',187],['panorama',133]]){
+    const wide=surface(name,400,h)
+    wide('hsStone','M287 49L302 40 317 43 325 51 306 47Z',284,36,46,20,.32)
+    wide('hsShingles','M121 94L130 90 135 94 129 96Z M65 67L71 63 77 65 74 68Z',61,59,81,42,.28)
+  }
+
+  // Temper isolated high-contrast pixels on small costumes, coats and
+  // marine strips. Do not sample across a transparent edge or change alpha.
+  for(const key of ['people','guards','civic','stable','smith','chestnut','reefFish','octopus','shoreCrab']){
+    const src=art[key],sheet=document.createElement('canvas')
+    sheet.width=sheet.naturalWidth=src.width
+    sheet.height=sheet.naturalHeight=src.height
+    const g=sheet.getContext('2d',{willReadFrequently:true})
+    g.drawImage(src,0,0)
+    const frame=g.getImageData(0,0,sheet.width,sheet.height),p=frame.data
+    const raw=p.slice(),row=sheet.width*4
+    for(let y=row;y<p.length-row;y+=row){
+      for(let i=y+4;i<y+row-4;i+=4){
+        if(raw[i+3]<240||raw[i-1]<240||raw[i+7]<240||raw[i-row+3]<240||raw[i+row+3]<240)continue
+        for(let j=i;j<i+3;j++){
+          const edge=(raw[j-4]+raw[j+4]+raw[j-row]+raw[j+row])*.25-raw[j]
+          p[j]+=Math.max(-9,Math.min(9,edge*.21))
+        }
+      }
+    }
+    g.putImageData(frame,0,0)
+    art[key]=sheet
+  }
+}
+
 // Register in the 1920 x 1080 Coast survey. Keep the four source plates
 // intact on disk and finish each before seasonal blending and motion cuts.
 function coastMaterials(art){
@@ -519,10 +600,11 @@ function coastMaterials(art){
   courses(art.hsShingles,'M441 459L470 418 551 421 519 449 480 463Z',430,413,51,21,.02,.32)
   courses(art.hsStone,'M988 730L1036 730 1036 780 986 778Z M1083 729H1111L1098 771H1083Z M1252 730L1325 720 1326 758 1240 768Z M1387 613L1410 592 1494 711 1380 746 1357 701Z',977,586,114,55,-.02,.48)
   courses(art.hsStone,'M438 466H486V511L470 506 463 480 450 501 439 500Z M299 523Q383 483 477 525L457 550Q387 498 332 560Z',285,455,54,24,0,.39)
-  courses(art.hsStone,'M1349 540L1410 538 1408 579 1385 601 1351 599Z',1345,537,42,20,-.04,.34)
+  courses(art.brickStudy,'M1349 540L1410 538 1408 579 1385 601 1351 599Z',1345,537,42,20,-.04,.34)
   courses(art.hsBark,'M744 799Q796 647 776 599L729 565 737 556 795 584 824 538 789 467 809 472 845 521 853 572 914 526 927 541 861 602Q832 679 853 791Z',744,457,154,355,.025,.68)
   courses(art.hsBark,'M1610 709L1619 589 1570 538 1618 567 1645 493 1657 534 1640 603 1670 688Z',1565,481,116,233,0,.52)
   courses(art.hsStone,'M1418 851L1468 815 1553 798 1619 835 1548 867 1492 848Z M1191 467L1266 428 1347 416 1301 444Z',1183,404,132,58,-.12,.28)
+  courses(art.roadStudy,'M456 682L475 653 542 613 577 591 562 610 487 661 478 681Z M508 692L586 729 667 755 633 759 561 730Z',440,585,73,39,.03,.29)
   // Stagger grass along the slope, below the cottage and the road.
   c.save()
   c.globalAlpha=.42
