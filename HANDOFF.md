@@ -1371,3 +1371,8 @@ From 3a15e9d. Shared gate timber and canopy exclusions for old and active repair
 
 ## Session 2 / batch 4 — codex/visual-continuity
 Added two grounded poses per team from the same knight source, preserved stride phases, adjusted team dye, pivot and lance clipping. Varied seated reactions and replaced population oval shadows with tapered contacts. No event, motion, population or save changes. Kept existing household props, horse coats and Coast stations pending evidence. 19 focused tests passed including stop/charge/turn selection. Standalone rebuilt. Final captures follow in batch 5.
+
+## Session 2 / batch 5 — codex/visual-continuity
+Varied seasonal accents, feathered dormant yard pigment masks and reduced submerged masonry relief. Close inspection found household sprites floating above the painted ground. Aligned only the render anchors for residents and household equipment. No route, schedule, save, shoreline or landscape layout changes. Existing wildlife, flock and fishing cycles retained pending motion review.
+
+Full Node run started before the last ground correction, 396/396 passed without skips. After correction 51/51 focused tests passed including the new grounding test. Rebuilt standalone and checked ten active views at days 4, 8, 17 and 24, five staged joust frames and household poses. Isolated Chrome confirmed keyboard Grove/Home, sound toggle and worker reload with the app server unavailable. Synthetic repairs and lighting captures were taken before the final foot adjustment. No hardware endurance, complete rare-event playback, audible fidelity or uninterrupted seasonal transition review. Not deployed.

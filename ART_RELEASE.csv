@@ -152,3 +152,5 @@ works,../art/people/works.webp,5f29bec45f62dc87032251ee0f657b45fa74f7fc451301045
 yard,../art/sharp/yard.webp,90d64d4bd641fa3ac9c7319b4a2fe15033380678deb7440004b6b3becd15abe5,1672x941,Included,Seen,Unclassified per cell
 listsArt input,Medieval Tournament Spectator Sprite Sheet-2.png,2cdec43f97c96f6fa66aa4677c0ca1cc3ab5877a2f8e5980b28efece573a7251,1774x887,Packed subset,Tournament,"Eight seated crops, mixed with older actors. See art/tournament/pack_lists.py and grandstand.mjs."
 listsArt input,Painterly Knight Horse Sprite Sheet-3.png,edbe93bf45a259ab604de6b3883b1d3c00bf3e40f54f960ab57b0343d92c8f3b,2172x724,Packed subset,Tournament,Four gallop and two grounded poses. Second team derives from colour remapping. Lance uses the old people sheet.
+pinkBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-pink.webp,3cdf1b69e308c11d2733f34710a0dbe04a34a4c5e3886ff0216b5676bed9cdfa,267x191,Included,New,Spring bed accents only
+violetBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-violet.webp,eacf761fb568695da9147330d28bfc232b9ff84916fbf0d83f45d3f8e36fbacc,273x199,Included,New,Spring bed accents only

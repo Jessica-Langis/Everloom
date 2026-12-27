@@ -5,7 +5,7 @@ import {hourSeconds} from "./timeline.mjs"
 import {meadow} from "./meadow.mjs"
 import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth,routePhase} from "./animation.mjs"
-import {sizeOf,bodyHeight} from "./scale.mjs"
+import {sizeOf,bodyHeight,yardFoot} from "./scale.mjs"
 import {village,everyday} from "./village.mjs"
 import {works,crews,labor,crewCap,propsOf,paintProps} from "./works.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
@@ -482,7 +482,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
       c.rect(313,250,32,20)
       c.clip()
     }
-    c.translate(a.x,a.y)
+    c.translate(a.x,site==='homestead'?yardFoot(a.x,a.y):a.y)
     if(a.adjust)c.rotate(a.adjust)
     const size=sizeOf(a.animation)
     c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)

@@ -80,7 +80,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
       if(!image.naturalWidth||!image.naturalHeight)throw new Error(name)
     }catch(error){
       // Only optional accents and the mounted/seated replacements have fallbacks.
-      if(!['bedBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt'].includes(id))throw error
+      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt'].includes(id))throw error
       console.warn('Optional artwork unavailable',id,error)
       return [id,null]
     }
@@ -129,7 +129,10 @@ export async function loadPaintings(season=seasonStep(.29)) {
         for(let i=0;i<a.length-stride*12;i+=4){
           const petal=Math.min(1,Math.max(0,(src[i]-src[i+1]-12)/36,(src[i+2]-src[i+1]-7)/28))
           if(!petal)continue
-          const fall=key==='pondApproach'?.94:.65
+          // Feather the yard mask before it reaches masonry or the path.
+          const px=i/4%block.width,py=Math.floor(i/stride)
+          const edge=Math.min(px,block.width-1-px,py,block.height-12-py)
+          const fall=key==='pondApproach'?.94:.65*Math.min(1,edge/12)
           const value=(src[i+stride*11]+2*src[i+stride*11+1]+src[i+stride*11+2])*.25
           for(let k=0;k<3;k++)a[i+k]+=(value*[.93,.94,.92][k]-a[i+k])*cold*petal*fall
         }
@@ -600,11 +603,17 @@ function seasonalBeds(art,season){
     beds.forEach(([x,y,w],i)=>{
       c.save()
       c.translate(x,y)
-      if(i%2)c.scale(-1,1)
+      // Stable site variations keep roots fixed through blended seasons.
+      const variant=(x*13+y*7+i*3)%17
+      const flowers=[art.bedBloom,art.pinkBloom,art.violetBloom]
+      const bloom=flowers[variant%3]??art.bedBloom
+      const fern=key==='hollow'?i!==2:i%2===1
+      c.scale(variant%2?-1:1,.86+variant*.014)
+      c.rotate((variant-8)*.012)
       for(const [tile,alpha,h] of [
-        [i%2?art.budFern:art.bedBloom,.69*spring,.68],
-        [i%2?art.dryOak:art.oakMoss,.66*autumn,.42],
-        [art.bedTwigs,.51*winter,.36]]){
+        [fern?art.budFern:bloom,.69*spring,.68],
+        [variant%3?art.dryOak:art.oakMoss,.66*autumn,.42],
+        [variant%4===0?art.dryOak:art.bedTwigs,.45*winter,.36]]){
         if(!alpha||!tile)continue
         c.globalAlpha=alpha
         c.drawImage(tile,-w/2,-w*h,w,w*h)
@@ -653,8 +662,8 @@ function sceneFinishes(art,masks){
   pool('hsStone','M20 78L27 68 55 65 83 76 69 83Z M290 77L303 60 327 55 336 68 316 77Z',14,49,331,42,.26)
   // Retain the arch silhouette and keep all open water clear.
   const reef=surface('sunkenSanctuary')
-  reef('hsStone','M292 55L310 47 342 49 355 66 351 97 339 95 337 66 322 59 304 66 303 108 291 112Z',287,43,77,74,.26)
-  reef('hsStone','M37 186L66 172 89 183 123 188 135 204 61 201Z',29,166,116,46,.22)
+  reef('hsStone','M292 55L310 47 342 49 355 66 351 97 339 95 337 66 322 59 304 66 303 108 291 112Z',287,43,77,74,.14)
+  reef('hsStone','M37 186L66 172 89 183 123 188 135 204 61 201Z',29,166,116,46,.12)
 
   // Each half has its own origin. The full-width views share normalized x.
   const west=surface('westernPaint'),east=surface('easternPaint',275)
