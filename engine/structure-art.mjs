@@ -142,7 +142,8 @@ export function composeOverlay(atlas,image,view,id,state){
     const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
     const small=kind==='window'||kind==='door'
     const boarded=state.boarded>.4
-    const weather=Math.max(state.weather,wear*.8)
+    const mend=work>0?work*work*(3-2*work):0
+    const weather=Math.max(state.weather,wear*.8)*(1-.78*mend)
     const touched=weather||hurt||work>=0||repaired||state.moss||state.scorch||state.collapse||
       (small||kind==='gate')&&(boarded||state.vacant)
     if(!touched)return
@@ -156,20 +157,22 @@ export function composeOverlay(atlas,image,view,id,state){
       fill('saturation','#808080',.42*weather)
       fill('multiply',kind==='roof'?'#a9a48d':'#bdb49a',.45*weather)
     }
-    if(state.vacant&&!small)fill('multiply','#c4c2bc',.45)
+    if(state.vacant&&!small)fill('multiply','#c4c2bc',.45*(1-mend))
     if(small){
       if(state.vacant||state.collapse)fill('multiply','#241b14',.62)
       if(hurt>.2||state.collapse>.5){
+        g.globalAlpha=1-mend
         if(kind==='window')cell(g,atlas,'windowBroken',x-1,y-1,w+2,h+2)
-        else fill('source-over','#1d150f',.85)
+        else fill('source-over','#1d150f',.85*(1-mend))
+        g.globalAlpha=1
       }
       if(boarded){
-        g.globalAlpha=.96
+        g.globalAlpha=.96*(1-mend)
         cell(g,atlas,kind==='door'?'doorBraced':'shutterBoarded',x,y,w,h)
         g.globalAlpha=1
       }
-      if(work>.6){
-        g.globalAlpha=.85
+      if(work>0){
+        g.globalAlpha=.9*mend
         cell(g,atlas,kind==='door'?'timberNew':'shutterShut',x,y,w,h)
         g.globalAlpha=1
       }
@@ -182,9 +185,9 @@ export function composeOverlay(atlas,image,view,id,state){
       const [px,py]=at(40+i)
       patch(kind==='roof'?'roofNew':kind==='rail'?'timberNew':'stoneRepaired',px,py,size*.2,size*.15,salt+i,.55)
     }
-    if(state.moss){
+    if(state.moss && mend<1){
       if(kind==='roof'){
-        g.globalAlpha=.72*state.moss
+        g.globalAlpha=.65*state.moss*(1-mend)
         cell(g,atlas,'roofMoss',x,y,w,h)
         g.globalAlpha=.6
         g.globalCompositeOperation='soft-light'
@@ -194,8 +197,10 @@ export function composeOverlay(atlas,image,view,id,state){
       }else if(kind!=='rail'&&kind!=='canopy'){
         for(let i=0;i<Math.ceil(state.moss*(1+w/26));i++){
           const [px]=at(i),tall=h*(.3+.45*skyHash(salt,i+9))
-          g.globalAlpha=.95
+          g.globalAlpha=(.35+.58*state.moss)*(1-mend)
+          if(state.winter)g.filter='saturate(.34) brightness(.87)'
           cell(g,atlas,'ivy',px-tall*.34,i%3===2?y-1:y+h-tall,tall*.68,tall)
+          g.filter='none'
           g.globalAlpha=1
         }
       }
@@ -203,10 +208,10 @@ export function composeOverlay(atlas,image,view,id,state){
     if(state.scorch&&kind!=='canopy'&&!id.includes('crossing')){
       for(let i=0;i<Math.ceil(state.scorch*2);i++){
         const [px,py]=at(20+i)
-        patch('scorch',px,py-size*.08,size*.17,size*.28,salt+20+i,.62*state.scorch,'multiply')
+        patch('scorch',px,py-size*.08,size*.17,size*.28,salt+20+i,.62*state.scorch*(1-mend),'multiply')
       }
     }
-    const wound=Math.max(hurt,state.collapse)
+    const wound=Math.max(hurt,state.collapse)*(1-mend)
     if(wound>.1){
       const count=Math.ceil(wound*(kind==='roof'?1.8:1.2))
       for(let i=0;i<count;i++){
@@ -229,18 +234,18 @@ export function composeOverlay(atlas,image,view,id,state){
     }
     if(kind==='gate'){
       if(boarded){
-        g.globalAlpha=.96
+        g.globalAlpha=.96*(1-mend)
         cell(g,atlas,'doorBraced',x,y,w,h)
         g.globalAlpha=1
       }
     }
     // Replacement work creeps across the damage as the order is worked.
-    if(work>=0){
-      const done=Math.floor(work*4)+1
+    if(work>0&&kind!=='canopy'){
+      const done=Math.ceil(work*4)
       for(let i=0;i<done;i++){
         const [px,py]=at(i+3)
         patch(kind==='roof'?'roofNew':kind==='rail'||kind==='gate'?'timberNew':'stoneRepaired',
-          px,py,size*(.12+.1*work),size*(.1+.08*work),salt+60+i,.92)
+          px,py,size*(.12+.1*work),size*(.1+.08*work),salt+60+i,.78*Math.min(1,4*work-i))
       }
     }
     g.restore()
@@ -281,7 +286,10 @@ export function composeOverlay(atlas,image,view,id,state){
       const name=clumps[Math.floor(skyHash(salt,i+31)*clumps.length)]
       const [,,cw,ch]=structureCells[name]
       const tall=Math.min(15,h*(.55+.5*skyHash(salt,i+7)))*(state.winter?.7:1)
+      g.save()
+      if(state.winter)g.filter='saturate(.32) brightness(.92)'
       cell(g,atlas,name,px-tall*cw/ch/2,py+2-tall,tall*cw/ch,tall)
+      g.restore()
     }
   }
   // Scaffolding stands only while an order is open; spoil lies where it fell.

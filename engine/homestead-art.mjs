@@ -50,9 +50,13 @@ export function layerAlphas(view,profile){
   const cells=homesteadLayers[view]?.cells??{}
   const out={}
   for(const [id,cell] of Object.entries(cells)){
+    const progress=clamp(profile.work[cell.part]??0)
     const cond=profile.condition[cell.part]-(profile.lapse??0)*(lapseLoss[cell.part]??0)*(1-(profile.work[cell.part]??0))
-    out[id]=cell.kind==='fresh'?profile.work[cell.part]>0?Math.pow(profile.work[cell.part],.7)*.92:0
-      :wearAlpha(cond,cell.on,cell.full)
+    // Reveal the sound painting as repairs advance instead of showing a
+    // complete hole behind a newly laid patch. Keep prior damage on untouched parts.
+    const mend=progress*progress*(3-2*progress)
+    out[id]=cell.kind==='fresh'?Math.pow(progress,.7)*.92
+      :wearAlpha(cond,cell.on,cell.full)*(1-mend)
   }
   return out
 }

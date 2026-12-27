@@ -443,7 +443,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   const context=populationContext(view,s)
   if(!context)return
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
-    paintBanksAt(c,art.people,s,context)
+    paintBanksAt(c,art.people,s,context,art.listsArt)
   for(const a of inhabitants(view,s,left,right,context)){
     const cell=cellsOf(a.animation)[a.frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(a.animation),guard=sheet!=='people'
     c.save()
@@ -490,7 +490,19 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
     c.beginPath()
     c.ellipse(0,-1,cellWidth(cell)*.39,3,0,0,Math.PI*2)
     c.fill()
-    if(a.gesture){
+    if(art.listsArt && a.person.occupation==='knight' && (a.animation==='red'||a.animation==='blue')){
+      // Preserve the registered pivot, four-phase cycle and rail occlusion.
+      // The new mounted sheet has no lance. Carry over the tip and shaft
+      // from the original team cell along its existing diagonal.
+      c.drawImage(art.listsArt,256*(a.frame%4),a.animation==='blue'?192:0,256,192,-pivot,-h,w,h)
+      c.save()
+      c.beginPath()
+      c.moveTo(0,-h*.62);c.lineTo(w-pivot,-h*.87)
+      c.lineTo(w-pivot,-h*.75);c.lineTo(0,-h*.53)
+      c.closePath();c.clip()
+      c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
+      c.restore()
+    }else if(a.gesture){
       // Move just the exposed hand or forearm about its elbow. Keep the
       // torso, costume and feet registered to the same atlas pose.
       const arm=Math.floor(w*(a.activity==='wave'?.76:.84))

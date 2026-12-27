@@ -1,3 +1,4 @@
+import {landmarks,plates} from './landmarks.mjs'
 import {paintStructures,covered} from './structure-art.mjs'
 import {paintHistory} from './historical-art.mjs'
 import {paintPeople} from './population.mjs'
@@ -125,6 +126,8 @@ export async function loadPaintings(season=seasonStep(.29)) {
   winterWood(art,cold)
   coastMaterials(art)
   sceneFinishes(art)
+  sharedLandmarkPaint(art)
+  seasonalBeds(art,season)
   return art
 }
 
@@ -492,6 +495,91 @@ function seasonBanks(image,tone,outline){
   g.restore()
   c.drawImage(layer,0,0)
 }
+// Each survey has independent polygons but the same landmark identity.
+// Apply a single material choice per kind before motion and wear are sampled.
+function sharedLandmarkPaint(art){
+  const surfaces={wall:'hsStone',parapet:'hsStone',battlement:'hsStone',
+    arch:'hsStone',rail:'railTimber',gate:'railTimber',roof:'hsShingles'}
+  for(const [key,view,left] of [
+    ['westernPaint','panorama',0],['easternPaint','panorama',art.westernPaint.width],
+    ['panorama','panorama',0],['whole','panorama',0],
+    ['kingdom','kingdom',0],['tournament','tournament',0],
+    ...['fold','spring','autumn','winter'].map(key=>[key,'coast',0])
+  ]){
+    const c=art[key].getContext('2d'),far=view==='panorama'
+    c.save()
+    c.translate(-left,0)
+    // The extra ground of whole is below the common 2172 x 724 survey.
+    const scale=(far?art.panorama.width:art[key].width)/plates[view][0]
+    c.scale(scale,scale)
+    for(const [id,parts] of Object.entries(landmarks[view])){
+      for(const {kind,points} of parts){
+        const tile=surfaces[kind]
+        if(!tile)continue
+        const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+        const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
+        if((x+w)*scale<left||x*scale>left+c.canvas.width||w<4||h<3)continue
+        const path='M'+points.map(p=>p.join(' ')).join('L')+'Z'
+        const strength=far?.21:id.startsWith('keep.')?.32:.27
+        relief(c,art[tile],path,x-1,y-1,w+2,h+2,0,strength)
+      }
+    }
+    c.restore()
+  }
+}
+
+// Follow the same season keys as the tree and verge paintings. Keep additions
+// low in established beds. No seasonal tint reaches costumes, water or stone.
+function seasonalBeds(art,season){
+  const [from,to,u]=season.split(':')
+  const weight=name=>(from===name?1-u:0)+(to===name?Number(u):0)
+  const spring=weight('spring'),autumn=weight('autumn'),winter=weight('winter')
+  if(!spring&&!autumn&&!winter)return
+  // Feather dry grass and the cold-season cast into the lawn. The pond,
+  // architecture, tree and walk-up remain outside the lawn mask.
+  const lawn=art.yard.getContext('2d')
+  lawn.save()
+  lawn.scale(art.yard.width/400,art.yard.height/225)
+  lawn.clip(new Path2D('M53 163L79 147 140 142 195 154 270 147 376 154 354 182 300 191 279 225H98L64 198Z'))
+  const wash=lawn.createLinearGradient(0,146,0,215)
+  wash.addColorStop(0,'transparent')
+  const mass=.25*winter+.18*autumn+.09*spring
+  const rgb=[0,1,2].map(i=>Math.round(([173,179,181][i]*.25*winter+
+    [177,119,54][i]*.18*autumn+[156,180,77][i]*.09*spring)/mass))
+  wash.addColorStop(.52,'rgb('+rgb.join(',')+')')
+  wash.addColorStop(1,'transparent')
+  lawn.globalAlpha=mass
+  lawn.fillStyle=wash
+  lawn.fillRect(0,146,400,69)
+  lawn.restore()
+  const sites={
+    yard:[[45,159,21],[77,148,13],[146,147,16],[248,144,15],[338,143,21]],
+    hollow:[[47,193,21],[91,185,23],[139,202,19],[202,210,24],[350,197,17]],
+    kingdom:[[33,179,13],[85,202,19],[137,196,12],[294,199,13],[374,183,13]],
+    tournament:[[26,193,15],[77,206,12],[155,191,17],[185,190,11],[299,205,15],[371,193,16]]
+  }
+  for(const [key,beds] of Object.entries(sites)){
+    const c=art[key].getContext('2d')
+    c.save()
+    c.scale(c.canvas.width/400,c.canvas.height/225)
+    beds.forEach(([x,y,w],i)=>{
+      c.save()
+      c.translate(x,y)
+      if(i%2)c.scale(-1,1)
+      for(const [tile,alpha,h] of [
+        [i%2?art.budFern:art.bedBloom,.69*spring,.68],
+        [i%2?art.dryOak:art.oakMoss,.66*autumn,.42],
+        [art.bedTwigs,.51*winter,.36]]){
+        if(!alpha)continue
+        c.globalAlpha=alpha
+        c.drawImage(tile,-w/2,-w*h,w,w*h)
+      }
+      c.restore()
+    })
+    c.restore()
+  }
+}
+
 // Add paint before movement and reflection caches sample these plates.
 // Outlines use a 400 x 225 survey unless a panorama crop is specified.
 // Monochrome soft light preserves the seasonal pigments underneath.
@@ -546,7 +634,7 @@ function sceneFinishes(art){
 
   // Temper isolated high-contrast pixels on small costumes, coats and
   // marine strips. Do not sample across a transparent edge or change alpha.
-  for(const key of ['people','guards','civic','stable','smith','chestnut','reefFish','octopus','shoreCrab']){
+  for(const key of ['people','guards','civic','migrants','works','household','stable','smith','farm','creel','fishers','flock','chestnut','reefFish','octopus','shoreCrab']){
     const src=art[key],sheet=document.createElement('canvas')
     sheet.width=sheet.naturalWidth=src.width
     sheet.height=sheet.naturalHeight=src.height
@@ -561,6 +649,17 @@ function sceneFinishes(art){
           const edge=(raw[j-4]+raw[j+4]+raw[j-row]+raw[j+row])*.25-raw[j]
           p[j]+=Math.max(-9,Math.min(9,edge*.21))
         }
+      }
+    }
+    if(key==='chestnut'){
+      // Warm the illuminated coat and quiet hard orange edges. Keep mane,
+      // dark legs and the original footfalls of all eight frames.
+      for(let i=0;i<p.length;i+=4){
+        if(!p[i+3])continue
+        const warm=Math.min(1,Math.max(0,(p[i]-p[i+2]-12)/48))
+        p[i+1]+=warm*7
+        p[i+2]+=warm*5
+        p[i]+=warm*(p[i]>150?4:-3)
       }
     }
     g.putImageData(frame,0,0)
