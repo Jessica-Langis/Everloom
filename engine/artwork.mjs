@@ -102,8 +102,7 @@ export const artwork={
   "surfApproach": "../art/acrylic/details/surfApproach.webp",
   "octopus": "../art/journeys/octopus.webp",
   "shoreCrab": "../art/journeys/shoreCrab.webp",
-  "speckle": "../art/journeys/speckle.webp"
-,
+  "speckle": "../art/journeys/speckle.webp",
   "yard": "../art/sharp/yard.webp",
   "verge": "../art/sharp/verge.webp",
   "vergeSpring": "../art/sharp/vergeSpring.webp",
@@ -141,5 +140,8 @@ export const artwork={
   "coast": "../art/sharp/coast.webp",
   "winter": "../art/acrylic/survey/winter.webp",
   "spring": "../art/acrylic/survey/spring.webp",
-  "fold": "../art/acrylic/survey/fold.webp"
+  "fold": "../art/acrylic/survey/fold.webp",
+  "brickStudy": "../reference/10G.4B/library/masonry/acr.mas.brick-wall-red-large.tile.webp",
+  "roadStudy": "../reference/10G.4B/library/terrain/acr.ter.path-worn-ruts.tile.webp",
+  "railTimber": "../reference/10G.4B/library/architecture/acr.arc.timber-dark-knot.tile.webp"
 }

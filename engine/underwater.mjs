@@ -644,7 +644,7 @@ export function aquaticPainter(c,art,water,view){
 export function springDestination(survey){
   const {surface,schools=[]}=survey
   return {
-    id:'ancientSpring',label:'Ancient Spring',art:'ancientSpring',parent:'grove',shore:'springShoreline',
+    id:'ancientSpring',label:'Ancient Spring',art:'ancientSpring',parent:'grove',
     territory:'coast',level:4,climate:3,scale:4.6,anchor:[400,225+(surface-225)*1.16],
     border:'springTrim',water:{entry:[580,306],...survey},dwell:33,appeal:.39,
     activity:waterInterest(schools)

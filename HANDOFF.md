@@ -1344,3 +1344,14 @@ Reviewed 60 release renders (12 views in all seasons and winter night). 25 focus
 
 ## Autumn leaf drift | codex/autumn-leaf-drift
 Loose leaves no longer cross the whole screen or jump when the wind changes: each falls near its own starting point and fades before reseeding, on a clock the weather cannot speed up. Autumn carries 10 instead of 18 (`engine/breeze.mjs`). World speed (1x to 32x) does not change leaf motion. Rebuilt with `engine/build.py`. 26 focused tests passed; live motion and TV not watched.
+
+## Shorelines out of the rotation | claude/remove-shores
+The Ocean and Spring Shoreline scenes are no longer destinations: not visited automatically, not reachable by Previous/Next, arrows or the `-` and `=` keys. Ten scenes remain in their old positions. The painter, artwork and `shorelineViews()` stay in `engine/shoreline.mjs` for a later repaint. The Ancient Spring is now entered only from the Grove, so its first-visit pull in `director.mjs` was raised to keep it within fifteen minutes. 69 focused tests passed. The unused shoreline art is still embedded in `index.html`.
+
+## Coast material review
+Local branch codex/coast-materials from 04250da. Reused oak foliage, bark, breeze grass, fieldstone and moss shingle sheets at painting load on the four Coast plates. Rebuilt index.html and sw.js. Composition, source paintings and simulation code unchanged.
+Checked all four base plates and compared native 1920 x 1080 daylight renders at seed 0. The earlier 1600 x 900 Coast audit capture cropped the right and bottom. See review/Coast-materials-2026-12-27 in the parent project. 49 tests passed across core, season, seasonal-art, breeze, grass, refinement and structures. Full motion and endurance testing outstanding. Awaiting owner visual review. No deployment.
+
+## Active scene art first pass
+Local codex/active-scene-art from 39ff5ce. Enabled existing Homestead people and work props, placed six Coast plants, registered brick, road and timber tiles, adjusted surface relief and selected sprite interiors. Skipped decoding old distant cottage, eastern sky and standalone reef alternatives. Original assets retained. No changes to simulation or rotation.
+Built once and rendered all ten active views at 1920x1080 in a temporary Chrome harness. Both hidden destinations excluded. Conditional poses, repair states, motion and seasons left for owner review. No deployment.

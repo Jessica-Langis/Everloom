@@ -7,7 +7,10 @@ import {plate} from '../study/layers.js'
 export const coastPlanting=[
   // Cattails and plumes rooted on the lower edges of the estuary islands.
   [1,72,455,40,.15],[2,150,456,30,.15],[0,34,592,46,.15],[2,170,592,32,.1],
-  [1,122,668,52,.15],[3,216,672,42,.1],[0,286,664,42,.15],[2,306,566,34,.1],[0,22,728,60,.15]
+  [1,122,668,52,.15],[3,216,672,42,.1],[0,286,664,42,.15],[2,306,566,34,.1],[0,22,728,60,.15],
+  // Low clusters on existing banks, clear of the road, ford and moving wheel.
+  [4,353,574,20,.76,true],[5,254,500,23,.8],[6,447,532,18,.78],
+  [7,580,617,21,.66,true],[8,411,713,26,.82],[9,769,701,27,.72,true]
 ]
 
 export function plantingPainter(atlas,plants=coastPlanting){
