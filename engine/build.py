@@ -29,11 +29,16 @@ sky = json.loads(subprocess.check_output([
     'node','--input-type=module','-e',
     "import {washes, washOffsets} from './sky.mjs'; console.log(JSON.stringify({washes,washOffsets}))"
 ], cwd=root))
+# Only the public entry retires borders. Source previews keep the entire registry.
+release = not {'--field','--almanac'}.intersection(sys.argv[2:])
+excluded = set('skyEastern hsCoast hsTapestry hsPanorama archAlgae anemone kelpLeaf kelpTip reefFan reefGrass groveFrame garland royalFrame'.split()) if release else set()
 images = {}
 for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     if path.stem in artwork and path not in sources:
         continue  # A registered painting replaces the original found by name (kept for rollback).
     key = sources.get(path,path.stem)
+    if key in excluded:
+        continue
     if key in sky['washes']:
         wash = root/artwork[sky['washes'][key]]
         x,y = sky['washOffsets'].get(key,(0,0))
@@ -70,7 +75,7 @@ for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',roo
 # Local modules use named exports and single-line imports only.
 required = set(artwork) | {p.stem for p in grove_files} | set(
     'fox chickadee water doe buck forage spring autumn winter meadow coast fold yard hare atlas aged verge'.split())
-if missing := required - images.keys():
+if missing := required - excluded - images.keys():
     raise ValueError(f'Missing painting keys: {sorted(missing)}')
 parts = ['const embedded = '+json.dumps(images)]
 almanac = '--almanac' in sys.argv[2:]

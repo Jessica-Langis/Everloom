@@ -48,6 +48,10 @@ import {owlActor} from '../art/grove/owl.mjs'
 import {pondActors} from '../art/grove/pool.mjs'
 
 const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors','turn','pool']
+// Only these season-independent finished sprites are reused. A fixed set of
+// keys bounds the cache. Mutable land plates are always composed afresh.
+const finishSprites=['people','guards','civic','migrants','works','household','stable','smith','farm','creel','fishers','flock','chestnut','reefFish','octopus','shoreCrab']
+const finishedSprites=new Map()
 export async function loadPaintings(season=seasonStep(.29)) {
   const tone=leafTone(season)
   const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
@@ -55,6 +59,9 @@ export async function loadPaintings(season=seasonStep(.29)) {
   // painted roof patches with wear, and the combined reefAtlas.
   for(const key of ['skyEastern','hsCoast','hsTapestry','hsPanorama',
     'archAlgae','anemone','kelpLeaf','kelpTip','reefFan','reefGrass'])delete files[key]
+  if(typeof embedded!=='undefined'){
+    for(const key of ['groveFrame','garland','royalFrame'])if(!(key in embedded))delete files[key]
+  }
   for(const name of groveFiles)files[name]??=name
   const cold=winterness(season)
   let twigs
@@ -64,6 +71,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
     await twigs.decode()
   }
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
+    if(typeof embedded!=='undefined' && finishedSprites.has(id))return [id,finishedSprites.get(id)]
     const image=new Image()
     const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
@@ -641,7 +649,8 @@ function sceneFinishes(art){
 
   // Temper isolated high-contrast pixels on small costumes, coats and
   // marine strips. Do not sample across a transparent edge or change alpha.
-  for(const key of ['people','guards','civic','migrants','works','household','stable','smith','farm','creel','fishers','flock','chestnut','reefFish','octopus','shoreCrab']){
+  for(const key of finishSprites){
+    if(finishedSprites.get(key)===art[key])continue
     const src=art[key],sheet=document.createElement('canvas')
     sheet.width=sheet.naturalWidth=src.width
     sheet.height=sheet.naturalHeight=src.height
@@ -671,6 +680,7 @@ function sceneFinishes(art){
     }
     g.putImageData(frame,0,0)
     art[key]=sheet
+    if(typeof embedded!=='undefined')finishedSprites.set(key,sheet)
   }
 }
 
