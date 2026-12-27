@@ -1,3 +1,4 @@
+import {repairMaterial} from './structure-art.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -94,4 +95,11 @@ test('both registered crossings expose the original span after restoration',()=>
       assert.ok(!stamped(restoreProsperity(w)))
     }
   }
+})
+
+test('repair materials follow the surface at every scale',()=>{
+  for(const k of ['rail','gate','door'])assert.equal(repairMaterial(k),'timberNew')
+  assert.equal(repairMaterial('canopy'),null)
+  assert.equal(repairMaterial('roof'),'roofNew')
+  assert.equal(repairMaterial('arch'),'stoneRepaired')
 })

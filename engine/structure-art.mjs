@@ -10,6 +10,12 @@ import {structureCells} from './structure-cells.mjs'
 import {occluders} from './placement.mjs'
 
 export const structureArt={active:true}
+// Completed repairs use the same substrate as work in progress.
+export function repairMaterial(kind){
+  if(kind==='canopy'||kind==='garden')return null
+  if(kind==='gate'||kind==='rail'||kind==='door')return 'timberNew'
+  return kind==='roof'?'roofNew':'stoneRepaired'
+}
 const steps=8
 const q=x=>Math.round((x??0)*steps)/steps
 
@@ -142,6 +148,7 @@ export function composeOverlay(atlas,image,view,id,state){
     const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
     const small=kind==='window'||kind==='door'
     const boarded=state.boarded>.4
+    const material=repairMaterial(kind)
     const mend=work>0?work*work*(3-2*work):0
     const weather=Math.max(state.weather,wear*.8)*(1-.78*mend)
     const touched=weather||hurt||work>=0||repaired||state.moss||state.scorch||state.collapse||
@@ -181,9 +188,9 @@ export function composeOverlay(atlas,image,view,id,state){
     }
     const at=i=>spot(points,salt,i)
     // Old mends stay: a later generation's stone and tile never quite match.
-    for(let i=0;i<Math.max(repaired,component==='roof'||kind==='wall'?Math.min(2,state.history):0);i++){
+    for(let i=0;material&&i<Math.max(repaired,component==='roof'||kind==='wall'?Math.min(2,state.history):0);i++){
       const [px,py]=at(40+i)
-      patch(kind==='roof'?'roofNew':kind==='rail'?'timberNew':'stoneRepaired',px,py,size*.2,size*.15,salt+i,.55)
+      patch(material,px,py,size*.2,size*.15,salt+i,.55)
     }
     if(state.moss && mend<1){
       if(kind==='roof'){
@@ -217,7 +224,7 @@ export function composeOverlay(atlas,image,view,id,state){
       for(let i=0;i<count;i++){
         const [px,py]=at(i+3),r=size*(.09+.11*wound)
         if(kind==='roof')patch(work>=0?'rafters':'roofHole',px,py,r*1.15,r*.85,salt+i,1)
-        else if(kind==='rail')patch('timberBroken',px,py,Math.max(r,w*.07),h,salt+i,1)
+        else if(material==='timberNew')patch('timberBroken',px,py,Math.max(r,w*.07),h,salt+i,1)
         else if(kind==='canopy'){
           // Sagging, holed cloth reads as a soft hollow, never a black patch.
           const hollow=g.createRadialGradient(px,py,0,px,py,r*.8)
@@ -240,11 +247,11 @@ export function composeOverlay(atlas,image,view,id,state){
       }
     }
     // Replacement work creeps across the damage as the order is worked.
-    if(work>0&&kind!=='canopy'){
+    if(work>0&&material){
       const done=Math.ceil(work*4)
       for(let i=0;i<done;i++){
         const [px,py]=at(i+3)
-        patch(kind==='roof'?'roofNew':kind==='rail'||kind==='gate'?'timberNew':'stoneRepaired',
+        patch(material,
           px,py,size*(.12+.1*work),size*(.1+.08*work),salt+60+i,.78*Math.min(1,4*work-i))
       }
     }

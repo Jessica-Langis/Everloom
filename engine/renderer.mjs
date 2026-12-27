@@ -140,8 +140,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
   homesteadMaterials(art)
   winterWood(art,cold)
   coastMaterials(art)
-  sceneFinishes(art)
-  sharedLandmarkPaint(art)
+  sceneFinishes(art,sharedLandmarkPaint(art))
   seasonalBeds(art,season)
   return art
 }
@@ -513,6 +512,7 @@ function seasonBanks(image,tone,outline){
 // Each survey has independent polygons but the same landmark identity.
 // Apply a single material choice per kind before motion and wear are sampled.
 function sharedLandmarkPaint(art){
+  const masks=new Map()
   const surfaces={wall:'hsStone',parapet:'hsStone',battlement:'hsStone',
     arch:'hsStone',rail:'railTimber',gate:'railTimber',roof:'hsShingles'}
   for(const [key,view,left] of [
@@ -536,11 +536,31 @@ function sharedLandmarkPaint(art){
         if((x+w)*scale<left||x*scale>left+c.canvas.width||w<4||h<3)continue
         const path='M'+points.map(p=>p.join(' ')).join('L')+'Z'
         const strength=far?.21:id.startsWith('keep.')?.32:.27
-        relief(c,art[tile],path,x-1,y-1,w+2,h+2,0,strength)
+        // Anchor courses in survey space, including both sides of the panorama seam.
+        const shape=new Path2D(path),texture=art[tile]
+        const pitch=far?54:view==='kingdom'?86:128
+        c.save()
+        c.clip(shape)
+        c.globalCompositeOperation='soft-light'
+        c.filter='grayscale(1)'
+        c.globalAlpha=strength
+        const pattern=c.createPattern(texture,'repeat')
+        pattern.setTransform(new DOMMatrix().scale(pitch/texture.width))
+        c.fillStyle=pattern
+        c.fillRect(x-1,y-1,w+2,h+2)
+        c.restore()
+        // Manual detail masks may extend beyond the surveyed surfaces.
+        const maskKey=key+'/'+tile
+        if(!masks.has(maskKey))masks.set(maskKey,[])
+        const outside=new Path2D()
+        outside.rect(0,0,c.canvas.width,c.canvas.height)
+        outside.addPath(shape,c.getTransform())
+        masks.get(maskKey).push(outside)
       }
     }
     c.restore()
   }
+  return masks
 }
 
 // Follow the same season keys as the tree and verge paintings. Keep additions
@@ -598,11 +618,12 @@ function seasonalBeds(art,season){
 // Add paint before movement and reflection caches sample these plates.
 // Outlines use a 400 x 225 survey unless a panorama crop is specified.
 // Monochrome soft light preserves the seasonal pigments underneath.
-function sceneFinishes(art){
+function sceneFinishes(art,masks){
   function surface(key,width=400,height=225){
     const image=art[key],ctx=image.getContext('2d')
     return (tile,path,x,y,w,h,amount,angle=0)=>{
       ctx.save()
+      for(const outside of masks.get(key+'/'+tile)??[])ctx.clip(outside,'evenodd')
       ctx.scale(image.width/width,image.height/height)
       relief(ctx,art[tile],path,x,y,w,h,angle,amount)
       ctx.restore()
