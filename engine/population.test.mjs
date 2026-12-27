@@ -84,16 +84,17 @@ for(const t of [0,25,45,109,210,570,1300,2116,2350,4300,5450]){
 for(const id of ['ancientSpring','sunkenSanctuary','grove']){
   assert.deepEqual(sample(id,slotted(2116),fair),[])
 }
-for(const t of [2115,2116,2117]){
-  const clips=[]
+for(const t of [2105,2115,2116,2117,2123]){
+  const clips=[],rows=[],listsArt={}
   const bank={save(){},restore(){},clearRect(){},scale(){},translate(){},rotate(){},drawImage(){},
     beginPath(){},moveTo(){},lineTo(){},stroke(){},fillRect(){},canvas:{}}
   globalThis.document={createElement:()=>({getContext:()=>bank})}
-  const fake={rect(){},rotate(){},save(){},restore(){},beginPath(){},scale(){},translate(){},ellipse(){},fill(){},
-    clip(mask){if(mask)clips.push(mask)},drawImage(){},globalAlpha:1}
+  const fake={moveTo(){},lineTo(){},closePath(){},createLinearGradient(){return {addColorStop(){}}},rect(){},rotate(){},save(){},restore(){},beginPath(){},scale(){},translate(){},ellipse(){},fill(){},
+    clip(mask){if(mask)clips.push(mask)},drawImage(src,x,y){if(src===listsArt)rows.push(y)},globalAlpha:1}
   globalThis.Path2D=class {moveTo(){} lineTo(){} closePath(){}}
   const {paintPeople}=await import('./population.mjs')
-  paintPeople(fake,{people:{}}, {id:'tournament'}, {...scene,...fair,seconds:slotted(t)})
+  paintPeople(fake,{people:{},listsArt}, {id:'tournament'}, {...scene,...fair,seconds:slotted(t)})
+  assert.deepEqual(rows.sort((a,b)=>a-b),t<2110||t>=2122?[576,576]:[0,192])
   assert.equal(clips.length,2)
   assert.equal(clips[0],clips[1])
   delete globalThis.Path2D

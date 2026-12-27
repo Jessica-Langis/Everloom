@@ -79,7 +79,7 @@ test('only seated-box spectators use its rectangular clip during a joust',()=>{
   const boxes=[]
   // Inspect the clip applied to each actor before its ground translation.
   const ctx=new Proxy({
-    save(){this.box=false},rect(){this.box=true},
+    createLinearGradient(){return {addColorStop(){}}},save(){this.box=false},rect(){this.box=true},
     translate(x,y){if(this.box)boxes.push(x)}
   },{get:(target,key)=>target[key]??(()=>{})})
   paintPeople(ctx,{}, {id:'tournament'},

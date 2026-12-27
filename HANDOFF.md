@@ -1368,3 +1368,6 @@ Batch 2 follows e7dc2d0. #4/41 bounded reuse of 16 finished sprite sheets, 13 un
 
 ## Session 2 / batch 3 — codex/visual-continuity
 From 3a15e9d. Shared gate timber and canopy exclusions for old and active repairs. Survey-space texture pitch and clean manual mask overlap on shared landmarks. No change to condition, clock, geometry, shoreline or save data. 35 targeted tests passed and standalone rebuilt. Full visual comparison follows in batch 5. Repeated and replacement repairs still need owner inspection.
+
+## Session 2 / batch 4 — codex/visual-continuity
+Added two grounded poses per team from the same knight source, preserved stride phases, adjusted team dye, pivot and lance clipping. Varied seated reactions and replaced population oval shadows with tapered contacts. No event, motion, population or save changes. Kept existing household props, horse coats and Coast stations pending evidence. 19 focused tests passed including stop/charge/turn selection. Standalone rebuilt. Final captures follow in batch 5.

@@ -61,7 +61,7 @@ kelpLeaf,../art/depths/matted/kelpLeaf.webp,b84b808b7c989caa4e4927d26aaecc0fd718
 kelpTip,../art/depths/matted/kelpTip.webp,1a9152a71d39b1045002ccf1a4d9b758dc148241c5b47dda64bb060f35398226,159x215,Study only,No trace,Skipped by loader
 kingdom,../art/acrylic/details/kingdom.webp,607b664ec0cd58c564b3c2a93c4eef113e9785f9f344a3d67ebcf3bb8b4fd0b6,1672x941,Included,Seen,Unclassified per cell
 lights,../art/medieval/lights.png,fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697,887x444,Included,Seen,Unclassified per cell
-listsArt,../art/tournament/lists.webp,d82675675228d629d232684a271256e997dfb4f6e158d944f0fed1b6faa9bbd4,1024x576,Included,Seen,Staged joust verified
+listsArt,../art/tournament/lists.webp,692c47de994eac1dc123e1120316f4d5be2e298822c5bc25462b751c529857cf,1024x768,Included,Seen,Staged joust verified
 longSwell,../reference/10G.4B/library/water/acr.wat.swell-long-a.webp,beac9f0a9c06e4c3918ea1ab8a29ea440cc87052e4526a2b8b573e7f782c54e1,686x181,Included,No trace,Unclassified per cell
 meadowRepair,../art/medieval/Meadow-repair.png,73bddc41cd035204440338a5cced19f21a851bbbb200d821a18df25deda1c3a4,1254x1254,Included,Seen,Unclassified per cell
 migrants,../art/people/migrants.webp,ff9b90ad5157e324220c3d65df67c0a91a9f80200481d1d2f2c704558477fb4d,512x410,Included,No trace,Unclassified per cell
@@ -151,4 +151,4 @@ winter,../art/acrylic/survey/winter.webp,36dc3699f7f140c50081e5a2dd7ca9b03c1321b
 works,../art/people/works.webp,5f29bec45f62dc87032251ee0f657b45fa74f7fc4513010458c78d8b512359c9,512x964,Included,No trace,Unclassified per cell
 yard,../art/sharp/yard.webp,90d64d4bd641fa3ac9c7319b4a2fe15033380678deb7440004b6b3becd15abe5,1672x941,Included,Seen,Unclassified per cell
 listsArt input,Medieval Tournament Spectator Sprite Sheet-2.png,2cdec43f97c96f6fa66aa4677c0ca1cc3ab5877a2f8e5980b28efece573a7251,1774x887,Packed subset,Tournament,"Eight seated crops, mixed with older actors. See art/tournament/pack_lists.py and grandstand.mjs."
-listsArt input,Painterly Knight Horse Sprite Sheet-3.png,edbe93bf45a259ab604de6b3883b1d3c00bf3e40f54f960ab57b0343d92c8f3b,2172x724,Packed subset,Tournament,Four mounted poses. Second team derives from colour remapping. Lance uses the old people sheet.
+listsArt input,Painterly Knight Horse Sprite Sheet-3.png,edbe93bf45a259ab604de6b3883b1d3c00bf3e40f54f960ab57b0343d92c8f3b,2172x724,Packed subset,Tournament,Four gallop and two grounded poses. Second team derives from colour remapping. Lance uses the old people sheet.

@@ -67,7 +67,7 @@ for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',roo
     if data[:4] != b'RIFF' or int.from_bytes(data[4:8],'little') != len(data)-8 or data[8:12] != b'WEBP':
         raise ValueError('Invalid WebP container: '+str(path))
     with Image.open(BytesIO(data)) as check:
-        if check.format!='WEBP' or min(check.size)<1 or (key=='listsArt' and check.size!=(1024,576)):
+        if check.format!='WEBP' or min(check.size)<1 or (key=='listsArt' and check.size!=(1024,768)):
             raise ValueError(f'Invalid painting {key}: {check.size}')
         check.load()
     images[key] = 'data:image/webp;base64,'+base64.b64encode(data).decode()
