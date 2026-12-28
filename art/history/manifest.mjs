@@ -27,6 +27,7 @@ for(const [view,rows] of Object.entries(historySites)){
   for(const {id,part,key,district,rule} of rows){
     if(id)assert.ok(registry[id]?.anchors[view]&&(!part||registry[id].parts[part]),id)
     const where=(id??district)+'.'+(part??rule)+'@'+view
+    if(key==='shoots')for(const crop of ['ripeGrain','cutRows'])register(crop,where)
     if(key==='mason')for(let i=0;i<7;i++)register('mason'+i,where)
     else register(key,where)
   }
@@ -36,6 +37,8 @@ for(const id of ['fold.mill','valley.mill']){
     for(const state of visualStates.slice(1))register(material('beam',state),id+'.wheel@'+view)
   }
 }
+register('produceCrates','market@kingdom')
+register('produceCrates','quay@coast')
 const rows=['asset\tstate\tmaterial\tstatus\tcomponent or site @ perspective\tmask\tpivot\txywh\tsource xyxy\tsheet\tsha256']
 for(const [key,c] of Object.entries(cells)){
   assert.deepEqual(c.cell,historyCells[key])

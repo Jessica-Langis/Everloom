@@ -1,3 +1,4 @@
+import {historyCells} from '../art/history/cells.mjs'
 import {bodyHeight,yardFoot} from './scale.mjs'
 import {routine} from './routines.mjs'
 import {drawCell,cellsOf} from './animation.mjs'
@@ -177,7 +178,13 @@ export function paintProps(c,art,list,left,right){
     const cell=(p.atlas==='household'?householdCells:worksCells)[p.cell][0]
     c.ellipse(0,-1,cell[2]*cell[5]*.42,2.6,0,0,Math.PI*2)
     c.fill()
-    drawCell(c,p.atlas==='household'?art.household:art.works,cell)
+    if(p.produce&&art.historyArt){
+      const alpha=c.globalAlpha
+      c.globalAlpha=alpha*(1-p.produce)
+      drawCell(c,art.works,cell)
+      c.globalAlpha=alpha*p.produce
+      c.drawImage(art.historyArt,...historyCells.produceCrates,-31,-44,62,44)
+    }else drawCell(c,p.atlas==='household'?art.household:art.works,cell)
     c.restore()
   }
 }

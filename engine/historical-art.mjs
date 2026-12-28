@@ -258,7 +258,18 @@ function paintGround(c,atlas,view,s,left,right){
       c.fill()
     }
     const pose=key==='mason'?'mason'+trowel[Math.floor(s.seconds*4)%trowel.length]:key
-    c.drawImage(atlas,...historyCells[pose],x-w/2,y-h,w,h)
+    if(row.rule==='crop'&&s.plants?.[0]?.seedheads!=null){
+      const alpha=c.globalAlpha
+      const {seedheads,phase}=s.plants[0]
+      // Use the meadow's existing ripening pulse and its receding side.
+      const ripe=Math.min(1,seedheads)
+      const cut=phase>.61?Math.min(1,(phase-.61)/.12,(1-phase)/.12)*(1-ripe):0
+      for(const [cell,share] of [['shoots',1-ripe-cut],['ripeGrain',ripe],['cutRows',cut]]){
+        if(share<=0)continue
+        c.globalAlpha=alpha*share
+        c.drawImage(atlas,...historyCells[cell],x-w/2,y-h,w,h)
+      }
+    }else c.drawImage(atlas,...historyCells[pose],x-w/2,y-h,w,h)
     c.restore()
   }
 }

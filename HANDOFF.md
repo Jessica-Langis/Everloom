@@ -1419,3 +1419,6 @@ Departure art only. Retained return-family cells, pack traffic and all original 
 
 ## Archive actors 3 - codex/archived-actors
 Four source poses in the existing flute slot for Renaissance celebrations only. Retained seating and existing fabrics because duplicate spectators and opaque heraldry add no clean replacement. Focused checks passed (animation population events). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Archive actors 4 - codex/archive-seasons
+Harvest appearance follows the seasonal seedhead pulse on recultivated fields. Filled crates use existing supply and market windows. Repack with art/history/archive_harvest.py. Focused checks passed (community-art historical-art). Standalone rebuilt. Full regression and long-term visual review deferred.

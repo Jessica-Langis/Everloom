@@ -1804,5 +1804,71 @@
       80,
       57
     ]
+  },
+  "ripeGrain": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      795,
+      440,
+      942,
+      511
+    ],
+    "material": "earth",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      90,
+      956,
+      72,
+      32
+    ]
+  },
+  "cutRows": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      1190,
+      444,
+      1333,
+      511
+    ],
+    "material": "earth",
+    "state": "restored",
+    "mask": "face",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      168,
+      956,
+      72,
+      32
+    ]
+  },
+  "produceCrates": {
+    "sheet": "Agricultural Reclamation Spritesheet.png",
+    "source": [
+      1355,
+      222,
+      1489,
+      317
+    ],
+    "material": "timber",
+    "state": "restored",
+    "mask": "piece",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "cell": [
+      246,
+      956,
+      76,
+      54
+    ]
   }
 }

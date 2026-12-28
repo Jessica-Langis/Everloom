@@ -497,6 +497,12 @@ export function communityGoods(context,scene){
     add('p_basket',456,304,34,surplus*harvest)
     add('p_logs',594,316,32,stores*health.maintenance)
   }
+  // Keep the same crate anchor and only unpack produce while trading.
+  if(trade&&(district==='coast'&&life.era!=='return'||
+             district==='kingdom'&&event.market==='active')){
+    const crate=goods.find(p=>p.cell==='crates'&&(p.x===188||p.x===174))
+    if(crate)crate.produce=surplus
+  }
   return goods
 }
 

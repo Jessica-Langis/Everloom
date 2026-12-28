@@ -54,3 +54,12 @@ test('reconstruction cargo replaces trade on occupied sites only',()=>{
     assert.deepEqual(communityGoods({...context,policy:{occupied:false}},{...scene,events}),[])
   }
 })
+
+test('produce appears only during market sales, at the same crate anchor',()=>{
+  const crate=market=>communityGoods({...base,district:'kingdom',event:{market}},scene)[0]
+  assert.ok(crate('active').produce>0)
+  for(const stage of ['preparation','conclusion']){
+    assert.equal(crate(stage).produce,undefined)
+    assert.equal(crate(stage).x,crate('active').x)
+  }
+})
