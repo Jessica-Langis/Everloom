@@ -543,7 +543,9 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt)
   for(const a of inhabitants(view,s,left,right,context)){
-    const cell=cellsOf(a.animation)[a.frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(a.animation),guard=sheet!=='people'
+    // Appearance only. The original actor still sets the route, phase and scale.
+    const pose=a.activity==='depart'&&a.animation==='kinFamily'?'leavingFamily':a.animation
+    const cell=cellsOf(pose)[a.frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(pose),guard=sheet!=='people'
     c.save()
     c.globalAlpha*=a.opacity
     if(a.activity==='depart')c.filter='saturate(.72) contrast(1.08)'

@@ -14,7 +14,7 @@ atlas = here / 'civic.webp'
 prefix = 'export const civicCells='
 cells = json.loads(table.read_text().removeprefix(prefix))
 base = Image.open(atlas).convert('RGBA').crop((0, 0, 512, 224))
-sheet = Image.new('RGBA', (512, 308))
+sheet = Image.new('RGBA', (512, 377))
 sheet.paste(base)
 
 def source(raw, digest):
@@ -47,6 +47,12 @@ row('raidRide', history, 226, 79, [
     (11, 144, 160, 294, 84), (160, 144, 325, 294, 234),
     (325, 144, 488, 294, 405), (488, 144, 647, 294, 559),
     (647, 144, 815, 294, 725)])
+
+# Carrying a child, four continuous steps. The following hand-holding
+# sequence stops and kneels, so it is not part of this travelling cycle.
+row('leavingFamily', history, 310, 64, [
+    (506, 297, 589, 438, 551), (589, 297, 678, 438, 633),
+    (678, 297, 762, 438, 718), (762, 297, 847, 438, 809)])
 
 sheet.save(atlas, lossless=True, method=6)
 table.write_bytes((prefix + json.dumps(cells, separators=(',', ':')) + '\n').encode())

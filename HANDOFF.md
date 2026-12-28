@@ -1413,3 +1413,6 @@ Deferred sheets, no generation: opposing forces, displaced and returning familie
 
 ## Archive actors 1 - codex/archived-actors
 Replaced tinted guard artwork only on the existing incursion. Source checksums and pivots in art/people/archive_actors.py. Focused checks passed (animation guards). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Archive actors 2 - codex/archived-actors
+Departure art only. Retained return-family cells, pack traffic and all original movement. Focused checks passed (migration population calibration). Standalone rebuilt. Full regression and long-term visual review deferred.
