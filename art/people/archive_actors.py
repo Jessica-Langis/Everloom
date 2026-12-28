@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import Image
 from hashlib import sha256
 from io import BytesIO
+from zipfile import ZipFile
 import sys, json
 
 here = Path(__file__).parent
@@ -14,7 +15,7 @@ atlas = here / 'civic.webp'
 prefix = 'export const civicCells='
 cells = json.loads(table.read_text().removeprefix(prefix))
 base = Image.open(atlas).convert('RGBA').crop((0, 0, 512, 224))
-sheet = Image.new('RGBA', (512, 377))
+sheet = Image.new('RGBA', (512, 446))
 sheet.paste(base)
 
 def source(raw, digest):
@@ -53,6 +54,14 @@ row('raidRide', history, 226, 79, [
 row('leavingFamily', history, 310, 64, [
     (506, 297, 589, 438, 551), (589, 297, 678, 438, 633),
     (678, 297, 762, 438, 718), (762, 297, 847, 438, 809)])
+
+# One musician slot, matching the four existing flute poses.
+with ZipFile(library / 'Medieval Festival Character Sprite Sheet - Copy.zip') as archive:
+    festival = source(archive.read('Medieval Festival Animation Sprite Sheet-2.png'),
+                      '22e3d862ac86236fa61036a5c435c831e878b73d76e1fdddbef9c945ae39f4eb')
+row('festivalLute', festival, 379, 64, [
+    (14, 8, 124, 184, 61), (124, 8, 228, 184, 166),
+    (228, 8, 331, 184, 269), (331, 8, 440, 184, 375)])
 
 sheet.save(atlas, lossless=True, method=6)
 table.write_bytes((prefix + json.dumps(cells, separators=(',', ':')) + '\n').encode())

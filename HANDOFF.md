@@ -1416,3 +1416,6 @@ Replaced tinted guard artwork only on the existing incursion. Source checksums a
 
 ## Archive actors 2 - codex/archived-actors
 Departure art only. Retained return-family cells, pack traffic and all original movement. Focused checks passed (migration population calibration). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Archive actors 3 - codex/archived-actors
+Four source poses in the existing flute slot for Renaissance celebrations only. Retained seating and existing fabrics because duplicate spectators and opaque heraldry add no clean replacement. Focused checks passed (animation population events). Standalone rebuilt. Full regression and long-term visual review deferred.

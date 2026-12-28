@@ -55,3 +55,14 @@ test('stride integrates changing depth continuously in both directions',()=>{
     assert.ok(Math.abs(routePhase(path,d,8)+routePhase(path,d,8,1.25,true)-full)<1e-10)
   }
 })
+
+test('archive actors match the source clocks and stay inside the civic plate',()=>{
+  for(const [name,original] of [['raidRide','mountedWalk'],['leavingFamily','kinFamily'],['festivalLute','flute']]){
+    assert.equal(atlasOf(name),'civic')
+    assert.equal(cellsOf(name).length,cellsOf(original).length)
+    for(const [x,y,w,h,pivot] of cellsOf(name)){
+      assert.ok(x>=0&&y>=224&&x+w<=512&&y+h<=446)
+      assert.ok(pivot>0&&pivot<w)
+    }
+  }
+})

@@ -544,7 +544,9 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
     paintBanksAt(c,art.people,s,context,art.listsArt)
   for(const a of inhabitants(view,s,left,right,context)){
     // Appearance only. The original actor still sets the route, phase and scale.
-    const pose=a.activity==='depart'&&a.animation==='kinFamily'?'leavingFamily':a.animation
+    const lute=a.animation==='flute'&&context.event.kind==='celebration'&&context.life?.era==='renaissance'
+    const pose=lute?'festivalLute':
+      a.activity==='depart'&&a.animation==='kinFamily'?'leavingFamily':a.animation
     const cell=cellsOf(pose)[a.frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(pose),guard=sheet!=='people'
     c.save()
     c.globalAlpha*=a.opacity
