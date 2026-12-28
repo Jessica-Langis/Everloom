@@ -1007,7 +1007,7 @@ function groveBirdLight(c,scene,x,y){
 function songbirdPainter(sheet,visitor=yardBird,lighting){
   function drawLining(c,lining){
       for(let i=0;i<19;i++){
-        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
+        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.93
         if(!c.globalAlpha)break
         const x=37+8*Math.sin(i*14)**2,y=132-i*.21
         c.strokeStyle=['#987344','#59442b','#ac9158','#736128'][i%4]
@@ -1022,7 +1022,7 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
     const a=visitor.sample(scene.seed,scene.seconds)
     const nest=visitor===yardBird?scene.environment?.ecology?.nesting?.homestead:null
     // Retain some old lining in reused hollows even between broods.
-    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.18:0,
+    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.28:0,
       nest?.lining??oakNest(scene.seed,scene.seconds).lining)+(nest?.stage==='fledged'?.09:0))
     if(visitor===yardBird){
       const lining=nestLining()
@@ -1084,7 +1084,7 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
     // Keep the existing launch and feeding schedule. Fledglings carry
     // softer plumage through the same lighting applied to their parents.
     c.save()
-    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.74) brightness(1.08)'
+    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.64) brightness(1.12)'
     c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
     c.restore()
     if(a.load){
@@ -5016,7 +5016,9 @@ function groveActors(image,turn,seed,t,acorn,nest){
     // never invent a chick or schedule an extra visit.
     if(nest?.occupancy){
       c.save()
-      c.globalAlpha=.48+.28*nest.activity
+      // Once feeding starts the existing lining is more exposed.
+      const feeding=nest.stage==='feed'?Math.min(1,(nest.progress-.6)*5):0
+      c.globalAlpha=.5+.28*nest.activity+.14*feeding
       c.lineWidth=1.35
       const count=nest.stage==='build'?Math.ceil(nest.progress*48):12
       for(let i=0;i<count;i++){
@@ -5030,7 +5032,7 @@ function groveActors(image,turn,seed,t,acorn,nest){
     c.translate(425,257-19*bird.lift)
     c.globalAlpha=.85*bird.lift
     const titTraits=resident(seed,'hollow','tit',731)
-    c.filter='saturate('+(.87+.26*titTraits.preference)+')'
+    c.filter='saturate('+(.79+.42*titTraits.preference)+')'
     stamp(c,image,bird.frame,.115*titTraits.scale)
   }
   if(s)actors.squirrel=c=>{
@@ -5059,7 +5061,7 @@ function groveActors(image,turn,seed,t,acorn,nest){
     c.rotate((s.pitch||0)+nod)
     // One coat per resident, independent of the visit, weather and camera.
     c.save()
-    c.filter='saturate('+(.86+.28*preference)+') brightness('+(.95+.1*preference)+')'
+    c.filter='saturate('+(.79+.42*preference)+') brightness('+(.93+.14*preference)+')'
     if(s.frame===9){
       const size=s.limb?60:69
       c.globalAlpha=.91
@@ -6009,7 +6011,11 @@ function aquaticSchool(art,profile){
       if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
-      c.globalAlpha=(.6+.36*distance-conceal)*(profile.haze??1)
+      // Give marine visitors a clearer silhouette without changing depth,
+      // occlusion, haze or the animation clock. Leave schooling fish alone.
+      const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
+      const opacity=.6+.36*distance
+      c.globalAlpha=(opacity+(visitor?.24*(1-opacity):0)-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0

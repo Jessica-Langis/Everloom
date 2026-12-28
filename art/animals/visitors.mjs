@@ -179,7 +179,9 @@ export function groveActors(image,turn,seed,t,acorn,nest){
     // never invent a chick or schedule an extra visit.
     if(nest?.occupancy){
       c.save()
-      c.globalAlpha=.48+.28*nest.activity
+      // Once feeding starts the existing lining is more exposed.
+      const feeding=nest.stage==='feed'?Math.min(1,(nest.progress-.6)*5):0
+      c.globalAlpha=.5+.28*nest.activity+.14*feeding
       c.lineWidth=1.35
       const count=nest.stage==='build'?Math.ceil(nest.progress*48):12
       for(let i=0;i<count;i++){
@@ -193,7 +195,7 @@ export function groveActors(image,turn,seed,t,acorn,nest){
     c.translate(425,257-19*bird.lift)
     c.globalAlpha=.85*bird.lift
     const titTraits=resident(seed,'hollow','tit',731)
-    c.filter='saturate('+(.87+.26*titTraits.preference)+')'
+    c.filter='saturate('+(.79+.42*titTraits.preference)+')'
     stamp(c,image,bird.frame,.115*titTraits.scale)
   }
   if(s)actors.squirrel=c=>{
@@ -222,7 +224,7 @@ export function groveActors(image,turn,seed,t,acorn,nest){
     c.rotate((s.pitch||0)+nod)
     // One coat per resident, independent of the visit, weather and camera.
     c.save()
-    c.filter='saturate('+(.86+.28*preference)+') brightness('+(.95+.1*preference)+')'
+    c.filter='saturate('+(.79+.42*preference)+') brightness('+(.93+.14*preference)+')'
     if(s.frame===9){
       const size=s.limb?60:69
       c.globalAlpha=.91

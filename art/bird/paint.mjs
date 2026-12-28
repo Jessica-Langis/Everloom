@@ -24,7 +24,7 @@ export function groveBirdLight(c,scene,x,y){
 export function songbirdPainter(sheet,visitor=yardBird,lighting){
   function drawLining(c,lining){
       for(let i=0;i<19;i++){
-        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
+        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.93
         if(!c.globalAlpha)break
         const x=37+8*Math.sin(i*14)**2,y=132-i*.21
         c.strokeStyle=['#987344','#59442b','#ac9158','#736128'][i%4]
@@ -39,7 +39,7 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
     const a=visitor.sample(scene.seed,scene.seconds)
     const nest=visitor===yardBird?scene.environment?.ecology?.nesting?.homestead:null
     // Retain some old lining in reused hollows even between broods.
-    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.18:0,
+    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.28:0,
       nest?.lining??oakNest(scene.seed,scene.seconds).lining)+(nest?.stage==='fledged'?.09:0))
     if(visitor===yardBird){
       const lining=nestLining()
@@ -101,7 +101,7 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
     // Keep the existing launch and feeding schedule. Fledglings carry
     // softer plumage through the same lighting applied to their parents.
     c.save()
-    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.74) brightness(1.08)'
+    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.64) brightness(1.12)'
     c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
     c.restore()
     if(a.load){

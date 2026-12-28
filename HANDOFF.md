@@ -1399,3 +1399,6 @@ Strengthened painted grazing, bedding, seasonal grass, brook foam and Spring ref
 
 ## Discoverability 2 - codex/discoverability
 Existing cargo staged at market, quay, yard and the shared East produce route. No change to trade or population schedules. Focused checks passed (community-art population). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 3 - codex/discoverability
+Reused nest lining, resident palettes and visitor frames. Grove nesting remains provisional. No new encounters or animation changes. Focused checks passed (sea-motion wildlife-clip field-animals). Standalone rebuilt. Full regression and long-term visual review deferred.
