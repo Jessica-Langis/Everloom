@@ -1386,3 +1386,6 @@ Connected existing habitat expression, forage, storm and trail recovery to cache
 ## Living world 3 — codex/living-world
 Bounded recent bedding marks use existing visits, use shares, trend and rain decay. Reused hollow lining, provisional Grove tit nest lining, resident tints and fledgling plumage use existing visits only. Grove foam and Ancient Spring wet edge/refraction respond to memory levels. Existing downstream runoff and melt routing retained. Naturalist weights incoming Sanctuary encounters. No shore destinations, bank geometry, save schema, animal or event schedule changes.
 51 focused tests passed, then 7 resident/encounter tests after final tint changes (overlap). Chrome rendered ten views and high/low water fixtures. Observer menu, Naturalist persistence, keyboard, sound toggle and offline reload checked before final tint adjustments. No full suite, long-duration or complete breeding-cycle check. No publication.
+
+## Living world 4 — codex/community-history
+Local provisions and packing stages at existing settlement sites, food-dependent recultivation, security supplies and celebration reactions. Reused existing props and seats without changing actor counts or clocks. First-generation crop overlay was rejected by existing historical coverage and removed. All 31 targeted checks pass and standalone rebuilt. Browser review follows batch 5.

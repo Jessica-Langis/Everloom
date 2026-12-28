@@ -236,7 +236,9 @@ function strength(row,s){
   if(rule==='growth')return Math.min(1,taken*1.5)*(.52+.48*summer)
   if(rule==='crop'){
     const u=s.settlements?.village
-    return u?.generation>1?life.farming*u.progress*summer*.82:0
+    if(!u?.health)return 0
+    const planted=u.generation>1?u.progress:0
+    return life.farming*planted*summer*(.45+.45*u.health.food)
   }
   return 0
 }

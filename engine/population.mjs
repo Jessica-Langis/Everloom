@@ -436,12 +436,51 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
   return actors.sort((a,b)=>a.y-b.y)
 }
 
+// Still provisions use the same local clock, trade policy and settlement as
+// their owners. They never enter the roster, route planner or world save.
+export function communityGoods(context,scene){
+  const {district,policy,life,event,night,stress}=context
+  if(!life||!policy.occupied||night||stress>=.65||life.residents<=.05)return []
+  const owner={kingdom:'village',coast:'shore',homestead:'fold'}[district]
+  const health=scene.settlements?.[owner]?.health
+  if(!health)return []
+  const goods=[]
+  const add=(cell,x,y,h,opacity)=>{
+    if(opacity>.02)goods.push({cell,x,y,h,opacity:Math.min(.94,opacity),
+      atlas:cell.startsWith('p_')?'household':'works'})
+  }
+  const stores=life.residents*(.55*health.food+.45*health.prosperity)
+  const trade=policy.trade?life.trade*life.residents:0
+  const harvest=scene.plants?.[0]?.seedheads??0
+  if(district==='kingdom'){
+    if(trade&&event.market){
+      // The merchant arrives with crates and packs the display away first.
+      add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
+      if(event.market!=='preparation')add('barrel',188,225,7,trade)
+      if(event.market==='active')add('p_basket',183,226,12,stores*trade)
+    }
+    if(life.unrest>.15||policy.era==='raid'){
+      add('crates',98,249,7,Math.max(life.unrest,1-health.security))
+    }
+  }else if(district==='coast'&&trade){
+    add('barrel',181,262,12,trade)
+    add('crates',188,262,9,trade*health.prosperity)
+  }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
+    add('p_basket',468,302,40,stores)
+    add('p_basket',456,304,34,stores*harvest)
+    add('p_logs',594,316,32,stores*health.maintenance)
+  }
+  return goods
+}
+
 export function paintPeople(c,art,view,s,left,right,ground,width){
   // Construction equipment stays overnight, so it is not gated by the daylight context.
   const site=humanDistrict(view),sitePolicy=site&&civilization(site,s.eras?.[site])
   if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
   const context=populationContext(view,s)
   if(!context)return
+  if(art.works&&art.household)
+    paintProps(c,art,communityGoods(context,s),left??0,right??1e5)
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt)
   for(const a of inhabitants(view,s,left,right,context)){
