@@ -80,7 +80,7 @@ export async function loadPaintings(season=seasonStep(.29)) {
       if(!image.naturalWidth||!image.naturalHeight)throw new Error(name)
     }catch(error){
       // Only optional accents and the mounted/seated replacements have fallbacks.
-      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt','galleryTrim'].includes(id))throw error
+      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt','galleryTrim','juvenileChickadee'].includes(id))throw error
       console.warn('Optional artwork unavailable',id,error)
       return [id,null]
     }
@@ -997,7 +997,7 @@ export function renderer(canvas,art) {
       c.restore()
     }:null)
   })
-  const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
+  const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee,undefined,undefined,art.juvenileChickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
     traceVerge:(c,scene)=>traces(c,scene,'homestead','verge'),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
   state.paintCottage=(c,view,scene)=>paintCottage(c,art,view,scene)
   state.paintSky=(c,scene)=>paintClouds(c,'yard',scene)

@@ -1431,3 +1431,7 @@ Optional future art: measured Renaissance canopy trim and true juvenile plumage.
 ## Renaissance grandstand - codex/renaissance-canopy
 Packed seven fittings from Everloom Art Library/New/Everloom-Renaissance-Trim.png using art/tournament/pack_trim.py. Draw only during Renaissance celebrations on the intact Tournament gallery. No scheduling, save, scene layout or shoreline changes. Unused sheet pieces remain in the library.
 23 focused tests passed. Rebuilt standalone and compared isolated Chrome frames at the same celebration (seed 0, second 27480, staged Renaissance). All 13 draws occurred and differences were confined to the eave. No full suite or natural long-run review.
+
+## Juvenile chickadee - codex/juvenile-chickadee
+Packed the 12 supplied poses with art/bird/pack_juvenile.py. Only Homestead fledglings use the new cells, with painted toes, brief pre-flight crouch and rail landing. Existing adult-based fallback retained. No route, timing, save or shoreline changes.
+Nine focused tests passed. Isolated browser check of seed 0 from second 950433 sampled 367 frames at 30 Hz, all 12 cells seen. Inspected 12 Homestead snapshots. Standalone rebuilt. Full regression not run.

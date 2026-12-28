@@ -1,4 +1,5 @@
 export const artwork={
+  "juvenileChickadee": "../art/bird/juvenile.webp",
   "historyArt": "../art/history/history.webp",
   "structure": "../art/structure/materials.webp",
   "people": "../art/people/people.webp",
