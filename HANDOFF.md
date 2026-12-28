@@ -1438,3 +1438,6 @@ Nine focused tests passed. Isolated browser check of seed 0 from second 950433 s
 
 ## Marine cohorts 1 - codex/marine-cohorts
 Added a read-only seasonal growth helper. No scene uses it yet. Captured baseline for 18,698 scheduled Sanctuary visits. Focused checks passed (marine-age). No new artwork, save data or shoreline edits. Full regression deferred.
+
+## Marine cohorts 2 - codex/marine-cohorts
+Reused all adult swim and glide frames. A seasonal subset of pairs has a smaller trailing calf closer to the adult. No new visits. Focused checks passed (marine-age refinement encounters). No new artwork, save data or shoreline edits. Full regression deferred.

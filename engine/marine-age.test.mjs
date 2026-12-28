@@ -18,3 +18,19 @@ test('age follows calendar marks at entry and survives later speed changes',()=>
     assert.equal(cohortGrowth(0,year*.1875,spring),.5)
   }finally{setTimeline(null)}
 })
+
+import {marineMemberScale} from './marine-age.mjs'
+import {sunkenSanctuary} from './sanctuary.mjs'
+const schools=sunkenSanctuary().water.schools
+const dolphin=schools.find(s=>s.alternates?.[0].sheet==='dolphin')
+test('one calf follows an unchanged adult in either direction, never on a solo visit',()=>{
+  const profile=dolphin.alternates[0].cohort
+  for(const reverse of [true,false]){
+    const size=(i,n=2,g=0)=>marineMemberScale(profile,g,i,n,reverse)
+    assert.equal(size(0,1),1)
+    assert.equal(size(reverse?0:1),1)
+    assert.equal(size(reverse?1:0),.62)
+    assert.equal(size(reverse?1:0,2,1),1)
+  }
+  assert.ok(dolphin.alternates.slice(2).every(p=>!p.cohort))
+})

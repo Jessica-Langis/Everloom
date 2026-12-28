@@ -5924,6 +5924,26 @@ const reefCells={
  "bubble": [344,1331,35,35,5,0]
 }
 
+// Visual age of a seasonal cohort, not an extra excursion or a saved animal.
+// Sample at entry so a change in speed or season cannot resize a passing animal.
+// The profile salt is independent of the planner's random sequence.
+function cohortGrowth(seed,start,profile){
+  if(!profile||!Number.isFinite(start))return 1
+  const {phase}=meadowAt(seed,toWorld(start))
+  const age=(phase-profile.birth+1)%1
+  if(age>=profile.span||skyHash(seed^profile.salt,Math.floor(start))>=profile.share)return 1
+  const t=age/profile.span
+  return t*t*(3-2*t)
+}
+
+// Only the trailing dolphin changes. Keep the lead adult's position, and
+// ease the young animal back to the original separation as it grows.
+function marineMemberScale(profile,growth,index,count,reverse){
+  if(!profile||growth===1)return 1
+  if(profile.pair&&(count!==2||index!==(reverse?1:0)))return 1
+  return profile.smallest+(1-profile.smallest)*growth
+}
+
 // A lane ends outside the viewport or well behind a surveyed foreground
 // mask. All members share an excursion, with their own spacing and tail beat.
 function aquaticVisit({salt,interval=140,chance=.8,group=1,night=.32,passage=interval}){
@@ -5989,6 +6009,8 @@ function aquaticSchool(art,profile){
     const {elapsed,phase,depth,u}=visit
     const reverse=profile.upstream?true:visit.reverse
     const count=Math.min(visit.count,profile.limit??12)
+    const cohort=profile.cohort
+    const growth=cohort&&(!cohort.pair||count===2)?cohortGrowth(s.seed,visit.start,cohort):1
     // Creep between two rests. Anchor both feet and the animation clock
     // through each pause, instead of sliding a cycling sprite along a rock.
     const progress=profile.bed?
@@ -6004,8 +6026,10 @@ function aquaticSchool(art,profile){
     for(let i=0;i<count;i++){
       const angle=i*2.4+phase
       const loose=.78+.36*Math.cos(wave*.58+angle)+.28*Math.sin(wave*.26)
+      const relative=marineMemberScale(cohort,growth,i,count,reverse)
       const spacing=profile.glide?1.12:loose
-      const x=centre+(profile.bed?0:window*(size*spacing*(count===1?0:i%4-(Math.min(count,4)-1)/2)+current*3))
+      let x=centre+(profile.bed?0:window*(size*spacing*(count===1?0:i%4-(Math.min(count,4)-1)/2)+current*3))
+      if(cohort?.pair&&relative<1)x+=dir*window*size*.46*(1-relative)
       const z=profile.bed?depth:depth+.11*Math.sin(wave*.64+angle)+.07*Math.sin(angle+wave*1.3)
       const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
       const forage=visit.linger && !profile.glide?size*.24*window**6:0
@@ -6020,7 +6044,7 @@ function aquaticSchool(art,profile){
       }
       // A flipper stroke changes pitch, not shell size or opacity.
       const distance=sheet==='turtle'?depth:z
-      const scale=size/frames[0][2]*(.65+.32*distance+.08*Math.sin(angle))
+      const scale=size/frames[0][2]*(.65+.32*distance+.08*Math.sin(angle))*relative
       if(profile.bed){
         const p=Math.max(0,Math.min(2.999,3*(x-x0)/span)),j=Math.floor(p)
         y=profile.bed[j]+(profile.bed[j+1]-profile.bed[j])*(p-j)-scale*(frames[0][3]/2-1)
@@ -6805,7 +6829,8 @@ function sunkenSanctuary(){
   // clipped outside them, so they pass behind the stonework instead of over it.
   const stones='M591 117L596 102L626 97L668 85L690 90L730 107L732 122L704 127V196H674V144L662 127L650 125L637 135L630 154V233H596V125ZM478 153L496 146L516 140L525 144L521 155V233H503V160L498 163V233H484V162L478 163Z'
   const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[-69,74,869,122],openWater:distant,behind:stones,glide:true,haze:.69}
-  const dolphin={...swimStrip('dolphin',256,176,12,130),limit:2,size:72,lane:[-72,94,872,168],openWater:distant,behind:stones,glide:true,haze:.94,crisp:true,
+  const dolphin={...swimStrip('dolphin',256,176,12,130),cohort:{salt:0x73ab,birth:.12,span:.57,share:.42,smallest:.62,pair:true},
+    limit:2,size:72,lane:[-72,94,872,168],openWater:distant,behind:stones,glide:true,haze:.94,crisp:true,
     // One rise and dive over the middle of a passage. The painted glide poses
     // (cells 12 and 13) cover the steep parts; their own painted pitch is noted.
     arc:{height:30,rise:[3072,-.38],dive:[3328,.34]}}

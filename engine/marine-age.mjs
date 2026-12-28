@@ -13,3 +13,11 @@ export function cohortGrowth(seed,start,profile){
   const t=age/profile.span
   return t*t*(3-2*t)
 }
+
+// Only the trailing dolphin changes. Keep the lead adult's position, and
+// ease the young animal back to the original separation as it grows.
+export function marineMemberScale(profile,growth,index,count,reverse){
+  if(!profile||growth===1)return 1
+  if(profile.pair&&(count!==2||index!==(reverse?1:0)))return 1
+  return profile.smallest+(1-profile.smallest)*growth
+}
