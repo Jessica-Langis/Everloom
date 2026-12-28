@@ -5,7 +5,7 @@ import {createWorld,advance,observe,restoreProsperity} from './world.mjs'
 import {interveneAll} from './structures.mjs'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 import {householdCells} from '../art/homestead/household-cells.mjs'
-import {seasonalVerge,homesteadArt,homesteadRefinement,showResidents,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
+import {abandonmentAlpha,seasonalVerge,homesteadArt,homesteadRefinement,showResidents,homesteadViews,wearAlpha,cottageProfile,layerAlphas,workProgress} from './homestead-art.mjs'
 import {artwork} from './artwork.mjs'
 import {household,bodyAt} from './household.mjs'
 import {crews,propsOf,sitesFor,crewCap} from './works.mjs'
@@ -286,4 +286,21 @@ test('an empty, reclaimed house shows more loss than the same house lived in',()
   assert.ok(!(a.roofOpen1>.01)&&b.roofOpen1>.9,'holes appear only once the house is given up')
   for(const id in a)if(!id.includes('Fresh'))assert.ok(b[id]>=a[id],id)
   assert.equal(layerAlphas('homestead',{...empty,work:{...empty.work,roof:1}}).roofOpen1,0,'finished work closes them')
+})
+
+test('abandonment overlays respect occupancy, independent repairs and permanent remnants',()=>{
+  const s=era(all(sceneOf(),.07),'abandonment',0)
+  const b=s.buildings['fold.cottage']
+  b.occupied=false
+  const before=JSON.stringify(s)
+  const p=cottageProfile(s)
+  assert.equal(abandonmentAlpha(p,'roof'),1)
+  assert.equal(abandonmentAlpha({...p,occupied:true},'roof'),0)
+  assert.equal(abandonmentAlpha({...p,remnant:true},'roof'),0)
+  assert.equal(abandonmentAlpha({...p,abandoned:false},'roof'),0)
+  const mending={...p,work:{...p.work,roof:1}}
+  assert.equal(abandonmentAlpha(mending,'roof'),0)
+  assert.equal(abandonmentAlpha(mending,'windows'),1)
+  assert.equal(JSON.stringify(s),before)
+  assert.equal(abandonmentAlpha(cottageProfile(era(s,'prosperity',1)),'roof'),0)
 })

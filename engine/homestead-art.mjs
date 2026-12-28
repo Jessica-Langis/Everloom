@@ -40,7 +40,8 @@ export function cottageProfile(s){
   // component conditions and repairs are untouched.
   const read=structureCondition(s,'fold.cottage')
   const lapse=read&&!read.remnant?clamp(read.reclaim/.2):0
-  return {condition,work,lapse,remnant:!!cottage.remnant,occupied:!!cottage.occupied}
+  const abandoned=read?.era==='abandonment'||read?.era==='rediscovery'
+  return {condition,work,lapse,abandoned,remnant:!!cottage.remnant,occupied:!!cottage.occupied}
 }
 // Displayed loss beyond the recorded condition while a house stands empty. New
 // work on a part holds its share back as it progresses.
@@ -151,6 +152,56 @@ export function paintCottage(c,art,view,s,profile){
 const hidden={coast:/^(door|footing|overgrowth|shores|win1)/,
   panorama:/^(door|footing|overgrowth|shores|wallMoss)/,tapestry:/^(door|footing|overgrowth|shores|wallMoss)/}
 const foreground={coast:'M760 420H1420V622L1340 622 1250 644 1180 662 1100 672 1000 684 840 690 760 692Z'}
+// Regions in the same registered crops as the original wear layers.
+const ruinRegions={
+  homestead:{key:'hsAbandoned',roof:'M0 0H994V151H765L690 294 0 325Z',
+    windows:'M222 320H347V435H222Z M710 312H848V438H710Z',door:'M419 324H523V530H419Z'},
+  coast:{key:'coastAbandoned',roof:'M0 0H682V87H417L382 169 0 191Z',
+    windows:'M116 184H201V251H116Z'}
+}
+
+export function abandonmentAlpha(profile,part){
+  if(!profile.abandoned||profile.occupied||profile.remnant)return 0
+  const damage=1-profile.condition[part]
+  return smooth((damage+profile.lapse*lapseLoss[part]-.3)/.58)*(1-smooth(profile.work[part]))
+}
+
+function paintAbandoned(c,art,view,profile,layers,alpha){
+  const region=ruinRegions[view]
+  if(!region||!art[region.key]||!profile.abandoned||profile.occupied||profile.remnant)return
+  const image=art[region.key]
+  const [x,y]=layers.box
+  c.save()
+  c.translate(x,y)
+  const parts=region.door?['roof','masonry','windows','door']:['roof','masonry','windows']
+  const amounts=parts.map(part=>abandonmentAlpha(profile,part))
+  // Avoid seams and extra draws when all surfaces have the same wear.
+  if(amounts.every(v=>v===amounts[0])){
+    c.globalAlpha=alpha*amounts[0]
+    if(amounts[0]>.01)c.drawImage(image,0,0)
+    c.restore()
+    return
+  }
+  const openings=region.windows+(region.door??'')
+  for(const [i,part] of parts.entries()){
+    const amount=amounts[i]
+    if(amount<=.01)continue
+    c.save()
+    if(part==='masonry'){
+      const wall=new Path2D(region.roof)
+      wall.rect(0,0,image.width,image.height)
+      c.clip(wall,'evenodd')
+      const holes=new Path2D(openings)
+      holes.rect(0,0,image.width,image.height)
+      c.clip(holes,'evenodd')
+    }else c.clip(new Path2D(region[part]))
+    c.globalAlpha=alpha*amount
+    c.drawImage(image,0,0)
+    c.restore()
+  }
+  c.restore()
+}
+
 function paintWear(c,art,view,profile){
   const wear=art[images[view]?.[1]],layers=homesteadLayers[view]
   if(!profile||!wear||!layers)return
@@ -166,6 +217,7 @@ function paintWear(c,art,view,profile){
     c.globalAlpha=was*a
     c.drawImage(wear,x,y,w,h,cell.at[0],cell.at[1],w,h)
   }
+  paintAbandoned(c,art,view,profile,layers,was)
   c.restore()
 }
 

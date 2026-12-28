@@ -1,4 +1,6 @@
 export const artwork={
+  "hsAbandoned": "../art/homestead/abandoned-homestead.webp",
+  "coastAbandoned": "../art/homestead/abandoned-coast.webp",
   "archRepair": "../art/structure/arch-repair.webp",
   "tradeDetails": "../art/worksites/trade-details.webp",
   "juvenileChickadee": "../art/bird/juvenile.webp",

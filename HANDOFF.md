@@ -1488,3 +1488,6 @@ Refreshed from main f08dde6. Used a masked generated insert for kingdom.banner5 
 
 ## Audit follow-up 6B - codex/marine-cohorts
 Refreshed the four panorama references and registered scanline masks against the eastern overlay. Use local seasonal hill and canopy pixels behind the existing animated cloth. No generated panorama artwork, schedule, shoreline or save changes. 39 focused tests passed including persistence. Chrome staged 20 panorama cloth states and reviewed removed cloth and bridge. All 159 registrations and service worker digest matched. Full regression and extended playback not run. Local only.
+
+## Batch 6C - codex/marine-cohorts
+Added masked optional Homestead and Coast overlays from the registered worn cottage renders. Visible only during abandonment or rediscovery for unoccupied, non-remnant cottages. Component condition and repairs control opacity. No simulation, persistence or shoreline changes. Built from d982b7b (remote main was still f08dde6). 27 focused checks and 161 release records verified. Standalone digest matched. Chrome staged both extremes in each view. Prosperous captures matched the prior images pixel for pixel. Full lifecycle playback not tested. Local commit.
