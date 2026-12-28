@@ -95,10 +95,37 @@ test('groom brushes on the original four beats with a still and legacy fallback'
       if(!actor)continue
       const [sheet,cell]=stationAppearance(actor,scene,artwork)
       assert.equal(sheet,'tradeDetails')
-      assert.deepEqual(stationAppearance(actor,scene,{}),['stable',cell%2])
+      assert.deepEqual(stationAppearance(actor,scene,{}),['stable',actor.frame])
+      if(cell===3)assert.equal(actor.frame,1)
       poses.add(cell)
     }
     break
   }
   assert.deepEqual([...poses].sort(),[0,1,2,3])
+})
+
+test('worksite playback keeps still poses and lowers each sack once per trip',()=>{
+  for(const [id,view,expected] of [['hay','kingdom',[0,1,2,3]],['miller','coast',[4,5,6]]]){
+    const scene={...world,eras:{[view]:'prosperity'}}
+    const actor=still=>worksiteActors({id:view},scene,still).find(a=>a.id===id)
+    const cells=new Set()
+    let drops=0,last
+    for(let i=0;i<1200;i++){
+      scene.seconds=i/10
+      const a=actor(false)
+      if(!a){last=undefined;continue}
+      const [sheet,cell]=stationAppearance(a,scene,artwork)
+      assert.deepEqual(stationAppearance(a,scene,{}),[a.sheet,a.frame])
+      if(sheet==='workActions'){
+        cells.add(cell)
+        if(cell===4&&last!==4)drops++
+        if(id==='miller')assert.ok(a.y>=233&&a.y<237&&a.flip)
+      }
+      last=sheet==='workActions'?cell:undefined
+    }
+    assert.deepEqual([...cells].sort(),expected)
+    if(id==='miller')assert.equal(drops,2)
+    const held=actor(true)
+    assert.deepEqual(stationAppearance(held,scene,artwork),id==='hay'?['workActions',0]:['mill',held.frame])
+  }
 })

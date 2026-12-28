@@ -110,7 +110,10 @@ export function worksiteActors(view,s,still=false){
       const leg=legs.findLast(l=>l.from<=d),f=(d-leg.from)/leg.d
       opacity*=still?1:Math.min(1,u*1.5,(go-u)*1.5)
       // Eight poses make two steps, about one and a half body heights of ground.
-      out.push({...q,x:leg.a[0]+(leg.b[0]-leg.a[0])*f,y:leg.a[1]+(leg.b[1]-leg.a[1])*f,
+      // Lower the sack during the last stride, without stopping or extending the fade.
+      const delivery=q.id==='miller'&&!still&&go-u<=1.15
+        ? {action:go-u>.78?4:go-u>.43?5:6} : {}
+      out.push({...q,...delivery,x:leg.a[0]+(leg.b[0]-leg.a[0])*f,y:leg.a[1]+(leg.b[1]-leg.a[1])*f,
         flip:leg.b[0]<leg.a[0],frame:frames[Math.floor(d/(q.h*.19))%frames.length],opacity})
       continue
     }
@@ -122,9 +125,10 @@ export function worksiteActors(view,s,still=false){
       step++
     }
     const actor={...q,frame,opacity}
-    // Keep the original two-frame fallback and use the four existing
-    // grooming beats for the extracted poses. Still mode holds beat zero.
-    if(q.id==='groom')actor.brush=step%q.cycle.length
+    // Return the brush through the middle poses on the last beat.
+    // Subdivide feeding beats without changing the legacy frame or clock.
+    if(q.id==='groom')actor.brush=step===3 ? (u<.6?3:u<.9?2:1) : step
+    if(q.id==='hay')actor.action=step*2+Number(u>=q.cycle[step][1]/2)
     out.push(actor)
   }
   // Nobody stands inside a cart, a rubble heap or one another.
@@ -241,6 +245,7 @@ function lit(atlas,cell,colour){
 }
 // Select after reservation so the original footprint and itinerary stay fixed.
 export function stationAppearance(a,s,art){
+  if(art?.workActions&&a.action!==undefined)return ['workActions',a.action]
   if(art?.tradeDetails){
     if(a.id==='groom'&&a.brush!==undefined)return ['tradeDetails',a.brush]
     if(a.sheet==='props'&&a.when===milling&&(a.frame===11||a.frame===12))
