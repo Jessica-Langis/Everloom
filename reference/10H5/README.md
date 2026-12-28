@@ -1,4 +1,11 @@
-# Artwork still missing after 10H.5
+# Artwork review after 10H.5
+
+Batches 6A and 6B completed the first two entries below. The bridge uses
+the registered insert in art/structure. The panorama uses local hill and
+foliage samples on the live eastern overlay, so the four repairs receive
+the season of the actual artwork. Their masks and donor coordinates come
+from panoramaRepairs in engine/banners.mjs. No generation was used for them.
+The original frames, poles and building state rules remain in place.
 
 Regenerate the crops and masks with `python3 reference/10H5/packages.py`. In a
 mask, white is the only area to paint; everything else must stay as it is.

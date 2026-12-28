@@ -4,20 +4,43 @@
 import {plate} from '../study/layers.js'
 import {structureCells,bareBanners} from './structure-cells.mjs'
 
+// Native panorama coordinates, donor offset and half-open spans by scanline.
+// Each donor is on the same seasonal plate. Exclude finials and support posts.
+export const panoramaRepairs={
+  "panorama.flag1": [1604,154,0,-6,[[0,7],[0,9],[0,9],[0,9],[0,9]]],
+  "panorama.flag2": [1720,147,0,-6,[[0,6],[0,11],[0,11],[0,11],[0,10]]],
+  "panorama.flag3": [1792,273,0,-7,[[0,3],[0,12],[0,13],[0,13],[0,13],[0,8]]],
+  "panorama.banner0": [1757,279,-12,0,[[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[0,9],[1,8],[2,7],[3,6],[4,5]]]
+}
+
+function recoverCloth(east,spec,offset){
+  const [x,y,dx,dy,rows]=spec
+  const g=plate(Math.max(...rows.map(r=>r[1])),rows.length)
+  rows.forEach(([l,r],i)=>g.drawImage(east,x-offset+dx+l,y+dy+i,r-l,1,l,i,r-l,1))
+  return g.canvas
+}
+
 // `cloth` is the baked wind tile: twelve poses of w x h, hung at (x, y).
 // reference/10H4/banners.py prepares the background behind each banner; its
 // alpha is also the exact outline of the cloth.
-export function bannerArt({tile,x,y,w,h,outline},image,state,hanging,materials,key){
+export function bannerArt({tile,x,y,w,h,outline},image,state,hanging,materials,key,east){
   const bare=bareBanners[key]
   if(!bare)return null
-  const [px,py,clean]=bare
-  // Without a clean background the cloth stays whole and only fades.
-  if(!clean&&['torn','severe','furled','absent'].includes(state))state='faded'
+  const patch=east&&panoramaRepairs[key]
+  const [px,py]=patch||bare
+  const clean=bare[2]
+  const repair=patch?recoverCloth(east,patch,image.width-east.width):
+    key==='kingdom.banner5'?materials.archRepair:null
+  // Retain the historical fade if an optional repair could not be decoded.
+  if(!clean&&!repair&&['torn','severe','furled','absent'].includes(state))state='faded'
   const cell=structureCells['bare.'+key]
-  const back=clean?{cell,left:x-px,top:y-py}:null
+  const back=repair?{image:repair,cell:[0,0,repair.width,repair.height],left:x-px,top:y-py}:
+    clean?{cell,left:x-px,top:y-py}:null
   if(state==='absent')return {back,frames:null}
-  const cloth=plate(w,h)
-  cloth.drawImage(materials,...cell,px-x,py-y,cell[2],cell[3])
+  // The East overlay's printed cloth can sit several pixels above the
+  // moving pennant. Only the wind tile outline should clip its live poses.
+  const cloth=patch&&outline?null:plate(w,h)
+  if(cloth)cloth.drawImage(materials,...cell,px-x,py-y,cell[2],cell[3])
   const frames=plate(w*12,h)
   const torn=state==='torn'?'tornMask':state==='severe'?'raggedMask':null
   for(let i=0;i<12;i++){
@@ -40,7 +63,7 @@ export function bannerArt({tile,x,y,w,h,outline},image,state,hanging,materials,k
     // The tile also carries sky and grass around the cloth; keep only the cloth.
     if(state!=='furled'){
       g.globalCompositeOperation='destination-in'
-      g.drawImage(cloth.canvas,0,0)
+      if(cloth)g.drawImage(cloth.canvas,0,0)
       // The mask can take in blue hills; the surveyed outline bounds it.
       if(outline){
         g.beginPath()

@@ -1482,3 +1482,12 @@ Extracted four grooming poses and mill sacks and barrel with art/worksites/pack_
 ## Audit follow-up 5E - codex/marine-cohorts
 Origin main 70f9be2 matched the 5D tree. Chronicle reports civilization days, recorded generations, permanent ruins and abandonment totals. Reused existing panorama harvest cargo, celebration garlands, Grove nest lining, Spring pad response and juvenile ray and reef fish contrast. No new routes, schedules, save fields, artwork or shoreline changes.
 422/422 non-shoreline tests passed and 158 registered sources verified. Standalone digest matched. Chrome sampled ten active views, two water levels and staged Chronicle history without mutating the world. Recovery, keyboard navigation, audio toggle and offline reload passed. Long visual review pending. Local only.
+
+## Audit follow-up 6A - codex/marine-cohorts
+Refreshed from main f08dde6. Used a masked generated insert for kingdom.banner5 with an optional fallback. See reference/10H5/kingdom-arch-banner for registration and prompt. Nine tests and 159 artwork registrations passed, standalone rebuilt, Chrome staged the bridge and sampled eight settlement eras. No schedule, save or shoreline edits. Local only.
+
+## Audit follow-up 6B - codex/marine-cohorts
+Refreshed the four panorama references and registered scanline masks against the eastern overlay. Use local seasonal hill and canopy pixels behind the existing animated cloth. No generated panorama artwork, schedule, shoreline or save changes. 39 focused tests passed including persistence. Chrome staged 20 panorama cloth states and reviewed removed cloth and bridge. All 159 registrations and service worker digest matched. Full regression and extended playback not run. Local only.
+
+## Batch 6C - codex/marine-cohorts
+Added masked optional Homestead and Coast overlays from the registered worn cottage renders. Visible only during abandonment or rediscovery for unoccupied, non-remnant cottages. Component condition and repairs control opacity. No simulation, persistence or shoreline changes. Built from d982b7b (remote main was still f08dde6). 27 focused checks and 161 release records verified. Standalone digest matched. Chrome staged both extremes in each view. Prosperous captures matched the prior images pixel for pixel. Full lifecycle playback not tested. Local commit.
