@@ -34,3 +34,17 @@ test('one calf follows an unchanged adult in either direction, never on a solo v
   }
   assert.ok(dolphin.alternates.slice(2).every(p=>!p.cohort))
 })
+
+test('both reef lanes mix sizes while turtle and ray travel alone',()=>{
+  assert.deepEqual(schools.filter(p=>p.cohort).map(p=>p.sheet),['reefFish','reefFish','turtle','ray'])
+  for(const p of schools.filter(p=>p.cohort)){
+    const school=p.sheet==='reefFish'
+    const scale=i=>marineMemberScale(p.cohort,0,i,school?4:1,false)
+    assert.equal(scale(0),school?1:p.cohort.smallest)
+    if(school)assert.deepEqual([1,2,3].map(scale),[.69,1,.69])
+    const visits=Array.from({length:800},(_,i)=>p.life.plan(0,5000+i)).flat().filter(a=>!a.hidden)
+    const stages=visits.map(v=>cohortGrowth(0,v.start,p.cohort))
+    assert.ok(stages.some(n=>n===1)&&stages.some(n=>n<1))
+    if(!school)assert.ok(visits.every(v=>v.count===1))
+  }
+})

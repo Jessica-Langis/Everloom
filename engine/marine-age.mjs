@@ -19,5 +19,7 @@ export function cohortGrowth(seed,start,profile){
 export function marineMemberScale(profile,growth,index,count,reverse){
   if(!profile||growth===1)return 1
   if(profile.pair&&(count!==2||index!==(reverse?1:0)))return 1
+  // Mixed reef schools retain adult silhouettes. Solitary reef fish stay adult.
+  if(profile.school&&index%2===0)return 1
   return profile.smallest+(1-profile.smallest)*growth
 }
