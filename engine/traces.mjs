@@ -321,7 +321,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
       const step=Math.max(1.1,width*.32)
       const count=Math.min(260,Math.floor(total/step))
       // Homestead's own worn lane already marks the doe's line.
-      const wear=t.intensity*(1-.32*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
+      const wear=t.intensity*(1-.5*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
       for(let i=0;i<count;i++){
         const h=traceHash(i*7+total*13)
         const [x,y,a]=polyAt(line,(i+h)*step)
@@ -362,15 +362,15 @@ function beddingPass(c,routes,ecology,id,map,ppm,cover){
     const use=ecology.resting.find(r=>r.place===mark.place)?.use??0
     const trend=ecology.regulars.find(r=>r.id===mark.id)?.trend??1
     const [x,y]=map(mark.at[id])
-    const size=Math.max(1,ppm(x,y)*(mark.species==='hare'?.19:.52))
-    const weight=mark.freshness*(.38+.42*use+.08*trend)*(1-.8*cover)
+    const size=Math.max(1.45,ppm(x,y)*(mark.species==='hare'?.19:.52))
+    const weight=mark.freshness*(.42+.5*use+.08*trend)*(1-.8*cover)
     dab(c,'#62542e',x,y,size,size*.26,.48*weight)
     dab(c,'#c8ad72',x-size*.15,y-size*.07,size*.82,size*.17,.42*weight)
   }
 }
 function grazePass(c,grazing,foraging,id,map,ppm){
   for(const g of grazing){
-    const crop=(1-g.density)*(1+.3*(1-(g.available??1)))
+    const crop=(1-g.density)*(1+.52*(1-(g.available??1)))
     if(crop<.04)continue
     const [x,y]=map(g.at[id])
     const r=Math.max(3,2.2*ppm(x,y))

@@ -444,7 +444,7 @@ export function aquaticPainter(c,art,water,view){
     const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
     // Keep the painted banks and swim masks fixed. The wet edge and
     // refraction band respond to stored groundwater and meltwater.
-    const edge=surface-(current?3*(s.environment?.memory?.water?.spring??0):0)
+    const edge=surface-(current?4*(s.environment?.memory?.water?.spring??0):0)
     const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()

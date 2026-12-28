@@ -4531,7 +4531,7 @@ function brook(c,t,level){
     for(let j=0;j<2;j++){
       const u=fract(phase+j*.5),v=u*.73
       glint(c,x+dx*v+j*1.5,y+dy*v+j*.36,dx*.26,dy*.26,
-        (drop?1.42:1)*(1+.32*level),(.7+.19*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
+        (drop?1.42:1)*(1+.32*level),(.7+.26*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
     }
   }
 }
@@ -6337,7 +6337,7 @@ function aquaticPainter(c,art,water,view){
     const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
     // Keep the painted banks and swim masks fixed. The wet edge and
     // refraction band respond to stored groundwater and meltwater.
-    const edge=surface-(current?3*(s.environment?.memory?.water?.spring??0):0)
+    const edge=surface-(current?4*(s.environment?.memory?.water?.spring??0):0)
     const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()
@@ -9775,9 +9775,9 @@ function paintGrass(view,bands){
     const habitat=env?.ecology?.habitats?.[scene?.inland?'valley':['tapestry','coast','homestead','grove'][view]]
     const flora=habitat?.expression
     c.globalAlpha*=[.51,.48,.55,.55][view]
-    if(flora)c.globalAlpha*=.78+.13*flora.groundCover+.09*flora.growth
+    if(flora)c.globalAlpha*=.68+.18*flora.groundCover+.14*flora.growth
     paths.forEach((p,i)=>{
-      if(i===4 && env)c.globalAlpha*=.69+.19*env.seedheads+.12*(habitat?.forage?.seeds??env.seedheads)
+      if(i===4 && env)c.globalAlpha*=.58+.23*env.seedheads+.19*(habitat?.forage?.seeds??env.seedheads)
       c.fillStyle=colors[i]
       c.fill(p)
     })
@@ -13702,7 +13702,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
       const step=Math.max(1.1,width*.32)
       const count=Math.min(260,Math.floor(total/step))
       // Homestead's own worn lane already marks the doe's line.
-      const wear=t.intensity*(1-.32*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
+      const wear=t.intensity*(1-.5*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
       for(let i=0;i<count;i++){
         const h=traceHash(i*7+total*13)
         const [x,y,a]=polyAt(line,(i+h)*step)
@@ -13743,15 +13743,15 @@ function beddingPass(c,routes,ecology,id,map,ppm,cover){
     const use=ecology.resting.find(r=>r.place===mark.place)?.use??0
     const trend=ecology.regulars.find(r=>r.id===mark.id)?.trend??1
     const [x,y]=map(mark.at[id])
-    const size=Math.max(1,ppm(x,y)*(mark.species==='hare'?.19:.52))
-    const weight=mark.freshness*(.38+.42*use+.08*trend)*(1-.8*cover)
+    const size=Math.max(1.45,ppm(x,y)*(mark.species==='hare'?.19:.52))
+    const weight=mark.freshness*(.42+.5*use+.08*trend)*(1-.8*cover)
     dab(c,'#62542e',x,y,size,size*.26,.48*weight)
     dab(c,'#c8ad72',x-size*.15,y-size*.07,size*.82,size*.17,.42*weight)
   }
 }
 function grazePass(c,grazing,foraging,id,map,ppm){
   for(const g of grazing){
-    const crop=(1-g.density)*(1+.3*(1-(g.available??1)))
+    const crop=(1-g.density)*(1+.52*(1-(g.available??1)))
     if(crop<.04)continue
     const [x,y]=map(g.at[id])
     const r=Math.max(3,2.2*ppm(x,y))
