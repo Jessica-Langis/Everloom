@@ -85,12 +85,17 @@ function enableControls(){
       line.textContent=u.name+' (generation '+u.generation+') '+u.headline
       if(u.remnants)line.textContent+=' ('+u.remnants+' surviving '+(u.remnants===1?'remnant':'remnants')+')'
       places.append(line)
+      if(u.notes.length){
+        const detail=document.createElement('small')
+        detail.textContent=u.notes.join(' ')
+        places.append(detail)
+      }
     }
     const authority=history.realms.western.authority
     const record=history.units[authority]
     // The settlements share one history. Report realm totals once, even
     // when older entries have rotated out of the short chronicle.
-    const totals=[['raids','Raids'],['repelled','Defences held'],['collapses','Falls'],
+    const totals=[['raids','Raids'],['repelled','Defences held'],['collapses','Falls'],['abandonments','Abandonments'],
       ['rediscoveries','Rediscoveries'],['resettlements','Resettlements'],['renaissances','Renaissances']]
       .filter(([key])=>record.tally[key])
       .map(([key,label])=>label+' '+record.tally[key])
@@ -101,7 +106,7 @@ function enableControls(){
     }
     for(const entry of record.chronicle.slice().reverse()){
       const line=document.createElement('li')
-      line.textContent=entry.era+' - '+entry.cause+(entry.generation?' (generation '+entry.generation+')':'')
+      line.textContent='Day '+(Math.floor(entry.at/864e5)+1)+' · '+entry.era+' - '+entry.cause+(entry.generation?' (generation '+entry.generation+')':'')
       entries.append(line)
     }
     clearTimeout(hideTimer)

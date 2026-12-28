@@ -133,11 +133,12 @@ export function aquaticSchool(art,profile){
       if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
-      // Give marine visitors a clearer silhouette without changing depth,
-      // occlusion, haze or the animation clock. Leave schooling fish alone.
+      // Give small cohort members a little contrast, tapering to the
+      // unchanged adult rendering as they grow. Preserve haze and masks.
       const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
       const opacity=.6+.36*distance
-      c.globalAlpha=(opacity+(visitor?.24*(1-opacity):0)-conceal)*(profile.haze??1)
+      const lift=visitor ? .24 : (sheet==='ray'||sheet==='reefFish') ? .52*(1-relative) : 0
+      c.globalAlpha=(opacity+lift*(1-opacity)-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
@@ -524,7 +525,7 @@ export function aquaticPainter(c,art,water,view){
     }
     for(const [sheet,x,y,w,h] of pads){
       c.save()
-      c.translate(x+w/2+flow*1.5,y+h/2+1.13*Math.sin(t*.83+x))
+      c.translate(x+w/2+flow*1.5,y+h/2+(edge-surface)*.5+1.13*Math.sin(t*.83+x))
       c.rotate(.019*Math.sin(t*1.07+x+flow))
       c.drawImage(art[sheet],-w/2,-h/2,w,h)
       c.restore()

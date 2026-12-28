@@ -182,7 +182,8 @@ export function groveActors(image,turn,seed,t,acorn,nest){
       // Once feeding starts the existing lining is more exposed.
       const feeding=nest.stage==='feed'?Math.min(1,(nest.progress-.6)*5):0
       c.globalAlpha=.5+.28*nest.activity+.14*feeding
-      c.lineWidth=1.35
+      // Keep the lining inside the existing hollow as it fills out.
+      c.lineWidth=nest.stage==='build'?1.1+.25*Math.min(1,nest.progress*4):1.35+.35*feeding
       const count=nest.stage==='build'?Math.ceil(nest.progress*48):12
       for(let i=0;i<count;i++){
         const x=414+i*1.5,y=232-i%4

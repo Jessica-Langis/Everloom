@@ -587,11 +587,29 @@ export function headline(u){
 }
 
 // Compact chronicle for Observe: current era, generation and latest event.
+const remnantNames={
+  'fold.cottage':'cottage','fold.garden':'garden','fold.lane':'lane','fold.mill':'mill',
+  'fold.crossing':'Fold crossing','valley.mill':'valley mill','valley.windmill':'windmill',
+  'valley.crossing':'valley crossing','village.crossing':'village crossing',
+  'keep.tower':'tower','keep.turret':'turret','keep.curtain':'curtain wall',
+  'keep.gate':'gate','keep.garden':'castle garden','lists.gallery':'gallery',
+  'lists.rail':'tournament rail','lists.approach':'approach road','lists.fence':'fence',
+  'village.one':'first house','village.two':'second house','village.bank':'riverbank'
+}
 export function chronicle(state,id){
   const u=state?.units[id]
   if(!u)return null
   const last=u.chronicle.at(-1)
-  return {name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at,
+  // Local records may predate the retained annals. Never infer missing dates.
+  const arrival=u.annals.findLast(a=>a[0]==='generation'&&a[2]===u.generation)
+  const notes=[]
+  if(arrival)notes.push('Generation '+u.generation+' began on day '+(arrival[1]+1)+'.')
+  for(const key of u.ruins){
+    const loss=u.annals.findLast(a=>a[0]==='loss'&&a[3]===key)
+    const label=remnantNames[key]??'structure'
+    notes.push('The '+label+' fell into ruin'+(loss?' on day '+(loss[1]+1):'')+'.')
+  }
+  return {notes,name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at,
     headline:headline(u),remnants:u.ruins.length}
 }
 

@@ -482,8 +482,9 @@ export function communityGoods(context,scene){
     const supply=milestone?['stoneCart','timberStack','tileStack'][milestone-1]:'crates'
     add(supply,coast?181:918,coast?262:213,coast?10:5,milestone?.9:life.residents)
   }else if(district==='panorama'&&trade){
-    // Shared coordinates for East and the wide view, clear of the produce route.
+    // The same harvest crate in every panorama crop. No extra cargo slots.
     add('crates',918,213,5,trade*filled(.32))
+    if(goods.length&&surplus>0&&harvest>0)goods[0].produce=surplus*Math.min(1,harvest)
     add('barrel',922,213,5,trade*surplus)
   }else if(district==='coast'&&trade){
     add('barrel',181,262,12,trade)

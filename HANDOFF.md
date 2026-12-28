@@ -1478,3 +1478,7 @@ Existing unrest post, return supplies and restoration carrier get alternative fr
 
 ## Audit follow-up 5D - codex/marine-cohorts
 Extracted four grooming poses and mill sacks and barrel with art/worksites/pack_trades.py from the two existing library references. Preserved original sprites as fallbacks, carrier walk, timing, positions and saves. No new tasks for loading or leading. Shorelines excluded. 13 focused tests passed, 158 registrations verified, standalone digest matched. Chrome sampled all six cells during Coast and Kingdom checks. Long playback not assessed. Remote main still at 771537f when checked, so based on 7038e7c to retain 5A-C. Local commit only.
+
+## Audit follow-up 5E - codex/marine-cohorts
+Origin main 70f9be2 matched the 5D tree. Chronicle reports civilization days, recorded generations, permanent ruins and abandonment totals. Reused existing panorama harvest cargo, celebration garlands, Grove nest lining, Spring pad response and juvenile ray and reef fish contrast. No new routes, schedules, save fields, artwork or shoreline changes.
+422/422 non-shoreline tests passed and 158 registered sources verified. Standalone digest matched. Chrome sampled ten active views, two water levels and staged Chronicle history without mutating the world. Recovery, keyboard navigation, audio toggle and offline reload passed. Long visual review pending. Local only.
