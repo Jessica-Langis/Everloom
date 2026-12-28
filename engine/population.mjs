@@ -547,7 +547,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   if(art.works&&art.household)
     paintProps(c,art,communityGoods(context,s),left??0,right??1e5)
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
-    paintBanksAt(c,art.people,s,context,art.listsArt)
+    paintBanksAt(c,art.people,s,context,art.listsArt,art.galleryTrim)
   for(const a of inhabitants(view,s,left,right,context)){
     // Appearance only. The original actor still sets the route, phase and scale.
     const lute=a.animation==='flute'&&context.event.kind==='celebration'&&context.life?.era==='renaissance'

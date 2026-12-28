@@ -30,3 +30,25 @@ test('a reef forage dip changes pitch without changing frames or the visit',()=>
   assert.deepEqual(samples[0].images,samples[1].images)
   assert.ok(samples[1].angles.length>samples[0].angles.length)
 })
+
+test('fledgling art follows both existing flights and leaves adult poses alone',()=>{
+  const adult={},young={}
+  function draw(kind,remaining,extra={}){
+    const pose=Object.freeze({kind,young:true,x:48,y:130,u:.5,elapsed:.3,
+      end:1+remaining,frame:0,scale:.88,airborne:kind==='fly',to:[212,227],...extra})
+    const {c,images}=capture()
+    songbirdPainter(adult,{sample:()=>pose},undefined,young)(c,{seed:0,seconds:1})
+    const [x,y,w,h]=images[0]
+    if(w===144)return 'adult'
+    assert.deepEqual([w,h],[160,160])
+    return (x+4*y)/160
+  }
+  assert.equal(draw('emerge',1),0)
+  assert.equal(draw('look',1,{frame:1}),1)
+  assert.equal(draw('look',.1,{frame:1}),2)
+  assert.equal(draw('fly',.08,{frame:4}),11)
+  assert.equal(draw('fly',.08,{frame:4,to:[830,112]}),10)
+  assert.equal(draw('perch',2),3)
+  assert.equal(draw('perch',.05),2)
+  assert.equal(draw('perch',.05,{young:false}),'adult')
+})

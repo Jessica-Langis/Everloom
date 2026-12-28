@@ -21,7 +21,10 @@ export function groveBirdLight(c,scene,x,y){
   const warmth=.06+.09*day+.08*sun
   c.filter='saturate('+(.69+.14*day+.09*sun)+') sepia('+warmth+') contrast('+(.88+.08*site.visibility)+') brightness('+brightness+')'
 }
-export function songbirdPainter(sheet,visitor=yardBird,lighting){
+// Existing wing phases mapped to the packed sheet. The first flight ends
+// on the rail; the second exits the scene and never brakes for a perch.
+const juvenileCells=[0,1,2,7,10,9,8,6,4,null,null,3,5]
+export function songbirdPainter(sheet,visitor=yardBird,lighting,juvenile){
   function drawLining(c,lining){
       for(let i=0;i<19;i++){
         c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.93
@@ -57,6 +60,7 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
     // Keep the surveyed toes, beak and silhouette from the same cell.
     const frame=a.young&&a.kind==='perch'?11:a.frame
     const [x,y,belly,beak,height]=birdCells[frame]
+    const youngPose=a.young&&juvenile?juvenileCells[frame]:null
     c.save()
     if(a.kind==='enter'||a.kind==='emerge'){
       // Occlusion stays registered to the same bark during the whole hop.
@@ -82,7 +86,7 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
       c.strokeStyle='#392a20'
       c.lineCap='round'
       c.lineWidth=3
-      for(const d of [-11,9]){
+      if(youngPose==null)for(const d of [-11,9]){
         c.beginPath()
         c.moveTo(d-6,belly-y-6)
         c.lineTo(d,0)
@@ -104,8 +108,20 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
     // Keep the existing launch and feeding schedule. Fledglings carry
     // softer plumage through the same lighting applied to their parents.
     c.save()
-    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.64) brightness(1.12)'
-    c.drawImage(sheet,144*frame,0,144,110,-x,-y,144,110)
+    if(youngPose!=null){
+      const flight=a.kind==='fly'
+      const remaining=a.end-t
+      const landing=flight&&a.to[0]<800&&remaining<.16
+      const crouch=(a.kind==='look'||a.kind==='perch')&&remaining<.12
+      const cell=landing?11:crouch?2:youngPose
+      // Shift from the feet to the breast over lift-off and back on contact.
+      const rise=flight?Math.max(0,1-a.elapsed/.18)*28:0
+      const settle=landing?Math.max(0,1-remaining/.16)*34:0
+      c.drawImage(juvenile,cell%4*160,Math.floor(cell/4)*160,160,160,-92,-98-rise-settle,160,160)
+    }else{
+      if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.64) brightness(1.12)'
+      c.drawImage(sheet,144*frame,0,144,110,-x,-y,144,110)
+    }
     c.restore()
     if(a.load){
       c.translate(beak-x-2,height-y)

@@ -103,7 +103,39 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
   g.restore()
 }
 
-export function paintBanksAt(c,atlas,s,context,lists){
+// Trim follows the painted eave in native plate coordinates. Never bridge
+// across the change in perspective at the left corner of the gallery.
+const trimPosts=[[730,516],[790,510],[862,512],[909,514],[950,515],[1010,517]]
+export function paintGalleryTrim(c,trim,s,context){
+  const {event,life,policy}=context
+  if(!trim||life?.era!=='renaissance'||!policy.festivals||event.kind!=='celebration'||!usableGallery(s))return
+  const parts=s.buildings?.['lists.gallery']?.components
+  if(!parts||[parts.canopy,parts.trim].some(p=>!p||p.work||p.condition<=.4))return
+  const fade=clamp(Math.min(event.elapsed,event.duration-event.elapsed)/3)
+  if(!(fade>0))return
+  c.save()
+  c.scale(800/1672,450/941)
+  c.globalAlpha*=fade
+  for(let i=0;i<trimPosts.length-1;i++){
+    const [x,y]=trimPosts[i],[end,level]=trimPosts[i+1]
+    const w=end-x
+    c.save()
+    c.translate(x,y)
+    c.transform(1,(level-y)/w,0,1,0,0)
+    if(i>0)c.drawImage(trim,i===2||i===3?266:2,2,256,46,0,0,w,12)
+    if(i===0||i===1||i===4)c.drawImage(trim,i===0?266:2,52,256,72,-3,6,w+6,17)
+    c.restore()
+  }
+  for(const [i,[x,y]] of trimPosts.entries()){
+    const shield=i===2
+    const w=shield?12:8
+    c.drawImage(trim,shield?46:i===0||i===3?90:2,128,38,52,x-w/2,y+3,w,w*52/38)
+  }
+  c.restore()
+}
+
+export function paintBanksAt(c,atlas,s,context,lists,trim){
+  paintGalleryTrim(c,trim,s,context)
   const count=attendance(s,context)
   if(count<=0)return
   let group=cache.get(atlas)
