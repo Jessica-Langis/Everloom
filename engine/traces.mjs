@@ -321,7 +321,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
       const step=Math.max(1.1,width*.32)
       const count=Math.min(260,Math.floor(total/step))
       // Homestead's own worn lane already marks the doe's line.
-      const wear=t.intensity*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
+      const wear=t.intensity*(1-.32*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
       for(let i=0;i<count;i++){
         const h=traceHash(i*7+total*13)
         const [x,y,a]=polyAt(line,(i+h)*step)
@@ -357,7 +357,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
 
 function grazePass(c,grazing,foraging,id,map,ppm){
   for(const g of grazing){
-    const crop=1-g.density
+    const crop=(1-g.density)*(1+.3*(1-(g.available??1)))
     if(crop<.04)continue
     const [x,y]=map(g.at[id])
     const r=Math.max(3,2.2*ppm(x,y))
@@ -576,7 +576,7 @@ function puddleMotion(c,x,y,w,h,fill,t,rain,alpha){
 function litterPass(c,s,eco,memory,ppm){
   const d=eco?.habitat?.decomposition
   if(!d||!s.litter)return
-  const litter=memory.site.litter,debris=memory.site.debris
+  const litter=memory.site.litter,debris=memory.site.debris*(1-.25*(memory.site.recovery??0))
   const stage=d.litterStage,wood=d.woodStage
   // Fresh leaves are russet; decomposing litter darkens and breaks up.
   const leafTones=stage<.5?['#9a5a2a','#86512a','#a87a3e']:['#5e4026','#4f3a22','#6d5638']

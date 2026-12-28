@@ -79,6 +79,7 @@ export function livingPainter(view,source,botany,ground){
   return (c,scene,width,height)=>{
     const env=scene.environment
     if(!env)return
+    const habitat=env.ecology?.habitats?.[env.sites[view].id??['tapestry','coast','homestead','grove'][view]]
     const tones=[env.oak.bud,env.oak.gold,env.oak.bare].map(v=>Math.round(v*72))
     const season=tones.join('/')
     if(key!==season){
@@ -129,7 +130,8 @@ export function livingPainter(view,source,botany,ground){
         c.ellipse(dx+size*Math.cos(angle),dy+size*Math.sin(angle),size*(1+life.leaf*.4),size*.48,angle,0,Math.PI*2)
         c.fill()
         const fruit=j%3===0
-        const amount=fruit?life.fruit:Math.max(life.gold,life.bud,life.flower)
+        const crop=hedge?habitat?.forage?.berries:habitat?.forage?.acornsOnTree
+        const amount=fruit?Math.min(1,life.fruit*.76+.36*(crop??life.fruit*.67)):Math.max(life.gold,life.bud,life.flower)
         if(amount>.005){
           c.globalAlpha=alpha*.87*amount
           c.fillStyle=fruit?(hedge?'#973b20':'#9b602a'):

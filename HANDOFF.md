@@ -1379,3 +1379,6 @@ Full Node run started before the last ground correction, 396/396 passed without 
 
 ## Living world 1 — codex/living-world
 Observer style preference is device-only. Contemplative remains default. Active Kingdom processions now use performer visibility gates independently of gallery seats. Existing markets and Historian milestones gain small scoring weights. No calendar, manual navigation, save or shoreline changes. 18 focused tests passed. Browser check follows batch 3.
+
+## Living world 2 — codex/living-world
+Connected existing habitat expression, forage, storm and trail recovery to cached ground pockets, moss, ferns, shrubs, fungi, weathered ivy, berries, acorns, seed heads, debris and grazed areas. No new art or simulation changes. 18 focused tests passed. Browser check follows batch 3.

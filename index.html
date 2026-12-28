@@ -9720,9 +9720,12 @@ function paintGrass(view,bands){
     }
     c.save()
     c.scale(width/600,height/337.5)
+    const habitat=env?.ecology?.habitats?.[scene?.inland?'valley':['tapestry','coast','homestead','grove'][view]]
+    const flora=habitat?.expression
     c.globalAlpha*=[.51,.48,.55,.55][view]
+    if(flora)c.globalAlpha*=.78+.13*flora.groundCover+.09*flora.growth
     paths.forEach((p,i)=>{
-      if(i===4 && env)c.globalAlpha*=.69+.31*env.seedheads
+      if(i===4 && env)c.globalAlpha*=.69+.19*env.seedheads+.12*(habitat?.forage?.seeds??env.seedheads)
       c.fillStyle=colors[i]
       c.fill(p)
     })
@@ -11001,11 +11004,13 @@ function wornLane(c,wear,seed){
   c.restore()
 }
 
-function regeneration(c,art,palette,s,grove,seed,season,durable){
+function regeneration(c,art,palette,s,grove,seed,season,durable,flora){
   // Multi-year development deepens what each pocket already grows.
   const dev=durable?.development[grove?'grove':'homestead']
   const moss=Math.min(1,s.moss*(1+.6*(dev?.moss??0)))
   const fern=s.fern*(1+.3*(dev?.fern??0)),fungi=s.fungi*(1+.4*(dev?.fungi??0))
+  const bronze=flora?.fernBronze??0
+  const leaf=flora?.shrubLeaf??1
   const pockets=grove?
     [[166,485,37],[268,530,46],[383,485,57],[625,271,25],[485,562,45]]:
     [[83,309,29],[313,285,16],[513,289,35],[610,287,23],[720,280,19]]
@@ -11015,17 +11020,20 @@ function regeneration(c,art,palette,s,grove,seed,season,durable){
       const px=x+size*(r(j)+r(j+173)-1)*1.6
       const py=y+size*(r(j+87)-.64)*.5
       const w=size*(.08+r(j+242)*.32)
-      groundStamp(c,palette.moss,px,py,w,w*.5,r(j+303)*.6-.3,moss*.68)
+      groundStamp(c,palette.moss,px,py,w,w*.5,r(j+303)*.6-.3,moss*.68*(.72+.38*(flora?.moss??.74)))
     }
     if(i!==1 && i!==3){
+      c.save()
+      if(bronze>.05)c.filter='sepia('+(.55*bronze)+') saturate('+(1-.24*bronze)+')'
       for(let j=0;j<7;j++){
         const length=size*(.66+r(j+42)*.98)*settleOver(fern*1.46-j*.068)
-        groundPlant(c,art.botany,0,x+(j-3)*1.5,y,length*(1-.36*season.winter),
+        groundPlant(c,art.botany,0,x+(j-3)*1.5,y,length*(1-.36*season.winter)*(.78+.31*(flora?.fern??.71)),
           (j<3?1:-1)*(.12+r(84+j)*.47)+.22*Math.sin(i*2),.94,j<3)
       }
+      c.restore()
     }
     if(i%2){
-      const scale=size*s.saplings
+      const scale=size*s.saplings*(.86+.29*(flora?.seedlings??.48))
       groundPlant(c,art.botany,2,x+6,y,scale*1.29,r(41)*.5-.25,.91-.38*season.winter)
       groundPlant(c,art.botany,2,x-4,y+1,scale*.74,-.43,.83-.38*season.winter,true)
     }
@@ -11037,12 +11045,12 @@ function regeneration(c,art,palette,s,grove,seed,season,durable){
     const r=n=>groundNoise(seed^0x51ed,slot.pocket*13+n)
     const size=slot.radius*slot.size*1.5
     groundPlant(c,art.botany,2,slot.x+(r(1)-.5)*slot.radius*.8,slot.y+2,size,r(2)*.4-.2,
-      .9-.38*season.winter,r(3)>.5)
+      (.9-.38*season.winter)*(.72+.28*leaf),r(3)>.5)
   }
   const shelves=grove?[[147,396,42],[172,412,32],[392,432,26]]:[[39,259,26],[58,282,18]]
   for(const [x,y,size] of shelves){
-    groundPlant(c,art.botany,3,x,y,size*fungi,.08,.93)
-    groundPlant(c,art.botany,3,x-4,y-5,size*fungi*.58,-.11,.91,true)
+    groundPlant(c,art.botany,3,x,y,size*fungi*(.8+.52*(flora?.fungi??.38)),.08,.93)
+    groundPlant(c,art.botany,3,x-4,y-5,size*fungi*.58*(.8+.52*(flora?.fungi??.38)),-.11,.91,true)
   }
 }
 
@@ -11101,7 +11109,7 @@ function groundPainter(view,art){
           else wornLane(g,s.wear,seed)
         }
         groundFall(g,art,palette,s,grove,seed)
-        regeneration(g,art,palette,s,grove,seed,season,durable)
+        regeneration(g,art,palette,s,grove,seed,season,durable,scene.environment?.ecology?.habitats?.[grove?'grove':'homestead']?.expression)
       }
     }
     c.save()
@@ -11196,6 +11204,7 @@ function livingPainter(view,source,botany,ground){
   return (c,scene,width,height)=>{
     const env=scene.environment
     if(!env)return
+    const habitat=env.ecology?.habitats?.[env.sites[view].id??['tapestry','coast','homestead','grove'][view]]
     const tones=[env.oak.bud,env.oak.gold,env.oak.bare].map(v=>Math.round(v*72))
     const season=tones.join('/')
     if(key!==season){
@@ -11246,7 +11255,8 @@ function livingPainter(view,source,botany,ground){
         c.ellipse(dx+size*Math.cos(angle),dy+size*Math.sin(angle),size*(1+life.leaf*.4),size*.48,angle,0,Math.PI*2)
         c.fill()
         const fruit=j%3===0
-        const amount=fruit?life.fruit:Math.max(life.gold,life.bud,life.flower)
+        const crop=hedge?habitat?.forage?.berries:habitat?.forage?.acornsOnTree
+        const amount=fruit?Math.min(1,life.fruit*.76+.36*(crop??life.fruit*.67)):Math.max(life.gold,life.bud,life.flower)
         if(amount>.005){
           c.globalAlpha=alpha*.87*amount
           c.fillStyle=fruit?(hedge?'#973b20':'#9b602a'):
@@ -13630,7 +13640,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
       const step=Math.max(1.1,width*.32)
       const count=Math.min(260,Math.floor(total/step))
       // Homestead's own worn lane already marks the doe's line.
-      const wear=t.intensity*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
+      const wear=t.intensity*(1-.32*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
       for(let i=0;i<count;i++){
         const h=traceHash(i*7+total*13)
         const [x,y,a]=polyAt(line,(i+h)*step)
@@ -13666,7 +13676,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
 
 function grazePass(c,grazing,foraging,id,map,ppm){
   for(const g of grazing){
-    const crop=1-g.density
+    const crop=(1-g.density)*(1+.3*(1-(g.available??1)))
     if(crop<.04)continue
     const [x,y]=map(g.at[id])
     const r=Math.max(3,2.2*ppm(x,y))
@@ -13885,7 +13895,7 @@ function puddleMotion(c,x,y,w,h,fill,t,rain,alpha){
 function litterPass(c,s,eco,memory,ppm){
   const d=eco?.habitat?.decomposition
   if(!d||!s.litter)return
-  const litter=memory.site.litter,debris=memory.site.debris
+  const litter=memory.site.litter,debris=memory.site.debris*(1-.25*(memory.site.recovery??0))
   const stage=d.litterStage,wood=d.woodStage
   // Fresh leaves are russet; decomposing litter darkens and breaks up.
   const leafTones=stage<.5?['#9a5a2a','#86512a','#a87a3e']:['#5e4026','#4f3a22','#6d5638']
@@ -14520,7 +14530,15 @@ function overlayState(s,id){
     wild:q(garden.wild),neglect:q(garden.neglect),soil:q(garden.soil),winter:garden.winter>.5}
   const sound=!state.weather&&!state.moss&&!state.boarded&&!state.scorch&&!state.collapse&&!state.history&&
     !state.wild&&!state.neglect&&!state.soil&&!c.vacant&&!Object.values(parts).some(([w,h,k])=>w||h||k>=0)
-  return sound?null:state
+  if(sound)return null
+  if(state.moss){
+    const flora=s.environment?.ecology?.habitats?.[id.startsWith('fold.')?'homestead':'valley']?.expression
+    if(flora){
+      state.ivyFlush=q(flora.ivyFlush)
+      state.ivyTint=q(flora.ivyTint)
+    }
+  }
+  return state
 }
 
 const area=points=>Math.abs(points.reduce((a,[x,y],i)=>{
@@ -14692,8 +14710,9 @@ function composeOverlay(atlas,image,view,id,state){
       }else if(kind!=='rail'&&kind!=='canopy'){
         for(let i=0;i<Math.ceil(state.moss*(1+w/26));i++){
           const [px]=at(i),tall=h*(.3+.45*skyHash(salt,i+9))
-          g.globalAlpha=(.35+.58*state.moss)*(1-mend)
+          g.globalAlpha=Math.min(1,(.35+.58*state.moss)*(1-mend)*(.92+.24*(state.ivyFlush??0)))
           if(state.winter)g.filter='saturate(.34) brightness(.87)'
+          else if(state.ivyTint)g.filter='sepia('+state.ivyTint*.65+')'
           cell(g,atlas,'ivy',px-tall*.34,i%3===2?y-1:y+h-tall,tall*.68,tall)
           g.filter='none'
           g.globalAlpha=1

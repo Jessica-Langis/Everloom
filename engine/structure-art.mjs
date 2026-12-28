@@ -32,7 +32,15 @@ export function overlayState(s,id){
     wild:q(garden.wild),neglect:q(garden.neglect),soil:q(garden.soil),winter:garden.winter>.5}
   const sound=!state.weather&&!state.moss&&!state.boarded&&!state.scorch&&!state.collapse&&!state.history&&
     !state.wild&&!state.neglect&&!state.soil&&!c.vacant&&!Object.values(parts).some(([w,h,k])=>w||h||k>=0)
-  return sound?null:state
+  if(sound)return null
+  if(state.moss){
+    const flora=s.environment?.ecology?.habitats?.[id.startsWith('fold.')?'homestead':'valley']?.expression
+    if(flora){
+      state.ivyFlush=q(flora.ivyFlush)
+      state.ivyTint=q(flora.ivyTint)
+    }
+  }
+  return state
 }
 
 const area=points=>Math.abs(points.reduce((a,[x,y],i)=>{
@@ -204,8 +212,9 @@ export function composeOverlay(atlas,image,view,id,state){
       }else if(kind!=='rail'&&kind!=='canopy'){
         for(let i=0;i<Math.ceil(state.moss*(1+w/26));i++){
           const [px]=at(i),tall=h*(.3+.45*skyHash(salt,i+9))
-          g.globalAlpha=(.35+.58*state.moss)*(1-mend)
+          g.globalAlpha=Math.min(1,(.35+.58*state.moss)*(1-mend)*(.92+.24*(state.ivyFlush??0)))
           if(state.winter)g.filter='saturate(.34) brightness(.87)'
+          else if(state.ivyTint)g.filter='sepia('+state.ivyTint*.65+')'
           cell(g,atlas,'ivy',px-tall*.34,i%3===2?y-1:y+h-tall,tall*.68,tall)
           g.filter='none'
           g.globalAlpha=1
