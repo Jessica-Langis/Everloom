@@ -1466,3 +1466,15 @@ Pinned the hammering stance, bench and shadow to one existing cell. Raised the K
 ## Audit follow-up 4 - codex/marine-cohorts
 Rebuild the renderer under the frame retry guard after context restoration. Reuse only the four immutable verge sources during seasonal swaps. Documented roles or source selections for 118 entries and added a registry consistency check. No storage, simulation or encounter changes. Automatic review blocked remote publication. All four checkpoints remain local.
 Validation: 414/414 engine tests passed excluding shoreline.test.mjs. 157 artwork records matched. HTML digest matched sw.js. Isolated Chrome recovered after synthetic context loss and a failed restoration, navigated Grove and Home, toggled audio and reloaded offline. A synthetic 400-day world serialized identically after all ten active views. Observation 61 ms, through first draw 1015 ms including readback under load with art ready. Two more seasonal swaps reused all four sources. Real device performance, prolonged memory use, full pose visibility, original archive reconciliation, actual interrupted storage writes, service worker rollback and visual acceptance remain unverified. No deployment.
+
+## Audit follow-up 5A - codex/marine-cohorts
+Reused matching gardener poses, a beam carry and rebuild gate in existing slots. Household schedules and save state unchanged. Bench remains fixed. Deferred laundry and unrelated chores. Focused appearance, Homestead and works checks plus build passed. Full playback pending.
+
+## Audit follow-up 5B - codex/marine-cohorts
+Kept creel route and eight movement steps, rendering a four-pose basket alternative on alternate days. Fixed lookout stance by seed rather than walking in place. Weathered cart in overgrown slot. Ten checks passed and rebuilt. Full playback pending.
+
+## Audit follow-up 5C - codex/marine-cohorts
+Existing unrest post, return supplies and restoration carrier get alternative frames. Kept mounted and messenger walks moving, and retained masonry courses to preserve wall geometry. No scheduling, save or shoreline edits. 54 focused tests passed, staged station checks, standalone syntax and worker digest verified. Full playback pending. Local commits only.
+
+## Audit follow-up 5D - codex/marine-cohorts
+Extracted four grooming poses and mill sacks and barrel with art/worksites/pack_trades.py from the two existing library references. Preserved original sprites as fallbacks, carrier walk, timing, positions and saves. No new tasks for loading or leading. Shorelines excluded. 13 focused tests passed, 158 registrations verified, standalone digest matched. Chrome sampled all six cells during Coast and Kingdom checks. Long playback not assessed. Remote main still at 771537f when checked, so based on 7038e7c to retain 5A-C. Local commit only.

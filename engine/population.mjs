@@ -537,6 +537,25 @@ function paintIncursion(c,art,s){
   c.restore()
 }
 
+// Choose one painted variant per working day. The scheduled actor owns
+// the action, direction, travel clock and ground contact throughout.
+export function workAppearance(a,s){
+  if(a.animation==='hsPlantKneel'){
+    const day=civilDay(s.seconds)+s.seed
+    const pose=['hsPlantKneel','hsWater','hsPlantKneel','hsRake'][day&3]
+    return [pose,frameAt(a.phase,frameCount(pose))]
+  }
+  if(a.person.id==='cottage-carrier'&&a.animation==='timberWalk'&&((civilDay(s.seconds)+s.seed)&1))
+    return ['hsBeamWalk',Math.floor(a.frame*frameCount('hsBeamWalk')/frameCount(a.animation))]
+  const era=s.eras?.kingdom
+  if(era==='unrest'&&a.person.id==='post-a'&&a.animation==='guardStand')
+    return ['guardStand',1]
+  // Both strips carry three ground-anchored poses. Keep the same stride.
+  if(era==='restoration'&&a.person.id==='house-b-carrier'&&a.animation==='sackWalk')
+    return ['rubbleBarrow',a.frame]
+  return [a.animation,a.frame]
+}
+
 export function paintPeople(c,art,view,s,left,right,ground,width){
   // Construction equipment stays overnight, so it is not gated by the daylight context.
   const site=humanDistrict(view),sitePolicy=site&&civilization(site,s.eras?.[site])
@@ -551,9 +570,10 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   for(const a of inhabitants(view,s,left,right,context)){
     // Appearance only. The original actor still sets the route, phase and scale.
     const lute=a.animation==='flute'&&context.event.kind==='celebration'&&context.life?.era==='renaissance'
+    const [workPose,frame]=workAppearance(a,s)
     const pose=lute?'festivalLute':
-      a.activity==='depart'&&a.animation==='kinFamily'?'leavingFamily':a.animation
-    const cell=cellsOf(pose)[a.frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(pose),guard=sheet!=='people'
+      a.activity==='depart'&&a.animation==='kinFamily'?'leavingFamily':workPose
+    const cell=cellsOf(pose)[frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(pose),guard=sheet!=='people'
     c.save()
     c.globalAlpha*=a.opacity
     if(a.activity==='depart')c.filter='saturate(.72) contrast(1.08)'
