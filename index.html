@@ -16307,7 +16307,7 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
 function communityGoods(context,scene){
   const {district,policy,life,event,night,stress}=context
   if(!life||!policy.occupied||night||stress>=.65||life.residents<=.05)return []
-  const owner={kingdom:'village',coast:'shore',homestead:'fold'}[district]
+  const owner={panorama:'village',kingdom:'village',coast:'shore',homestead:'fold'}[district]
   const health=scene.settlements?.[owner]?.health
   if(!health)return []
   const goods=[]
@@ -16317,6 +16317,10 @@ function communityGoods(context,scene){
   }
   const stores=life.residents*(.55*health.food+.45*health.prosperity)
   const trade=policy.trade?life.trade*life.residents:0
+  // Stock fills existing sites in stages. Fade each extra load in over
+  // a range so small changes in food supply never pop a whole prop in.
+  const filled=limit=>Math.max(0,Math.min(1,(stores-limit)/.18))
+  const surplus=filled(.68)
   const harvest=scene.plants?.[0]?.seedheads??0
   if(district==='kingdom'){
     const milestone=scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
@@ -16328,18 +16332,23 @@ function communityGoods(context,scene){
     if(trade&&event.market){
       // The merchant arrives with crates and packs the display away first.
       add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
-      if(event.market!=='preparation')add('barrel',188,225,7,trade)
-      if(event.market==='active')add('p_basket',183,226,12,stores*trade)
+      if(event.market!=='preparation')add('barrel',188,225,7,trade*filled(.26))
+      if(event.market==='active')add('p_basket',183,226,12,trade*filled(.56))
     }
     if(life.unrest>.15||policy.era==='raid'){
       add('crates',98,249,7,Math.max(life.unrest,1-health.security))
     }
+  }else if(district==='panorama'&&trade){
+    // Shared coordinates for East and the wide view, clear of the produce route.
+    add('crates',918,213,5,trade*filled(.32))
+    add('barrel',922,213,5,trade*surplus)
   }else if(district==='coast'&&trade){
     add('barrel',181,262,12,trade)
-    add('crates',188,262,9,trade*health.prosperity)
+    add('crates',188,262,9,trade*filled(.32))
+    add('barrel',175,262,10,trade*surplus)
   }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
-    add('p_basket',468,302,40,stores)
-    add('p_basket',456,304,34,stores*harvest)
+    add('p_basket',468,302,40,filled(.18))
+    add('p_basket',456,304,34,surplus*harvest)
     add('p_logs',594,316,32,stores*health.maintenance)
   }
   return goods

@@ -1396,3 +1396,6 @@ Existing mounted patrol art, warm tinted for one late raid crossing when conditi
 
 ## Discoverability 1 - codex/discoverability
 Strengthened painted grazing, bedding, seasonal grass, brook foam and Spring refraction without moving banks. Focused checks passed (visible-history whitewater). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 2 - codex/discoverability
+Existing cargo staged at market, quay, yard and the shared East produce route. No change to trade or population schedules. Focused checks passed (community-art population). Standalone rebuilt. Full regression and long-term visual review deferred.

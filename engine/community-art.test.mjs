@@ -33,3 +33,14 @@ test('only active rebuilding milestones stage their corresponding materials',()=
   assert.deepEqual([1,2,3].flatMap(n=>display('restoration','active',n)),['stoneCart','timberStack','tileStack'])
   assert.deepEqual(display('prosperity','active',1,'raid repelled'),['barrel'])
 })
+
+test('stock levels change visible loads without scheduling new activity',()=>{
+  for(const district of ['kingdom','panorama','coast','homestead']){
+    const count=value=>{
+      const unit={health:{...health,food:value,prosperity:value}}
+      return communityGoods({...base,district,event:{market:'active'}},
+        {settlements:{village:unit,shore:unit,fold:unit},plants:[{seedheads:1}]}).length
+    }
+    assert.ok(count(.15)<count(.5)&&count(.5)<count(.9),district)
+  }
+})
