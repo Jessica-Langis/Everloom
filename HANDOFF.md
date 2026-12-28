@@ -1435,3 +1435,6 @@ Packed seven fittings from Everloom Art Library/New/Everloom-Renaissance-Trim.pn
 ## Juvenile chickadee - codex/juvenile-chickadee
 Packed the 12 supplied poses with art/bird/pack_juvenile.py. Only Homestead fledglings use the new cells, with painted toes, brief pre-flight crouch and rail landing. Existing adult-based fallback retained. No route, timing, save or shoreline changes.
 Nine focused tests passed. Isolated browser check of seed 0 from second 950433 sampled 367 frames at 30 Hz, all 12 cells seen. Inspected 12 Homestead snapshots. Standalone rebuilt. Full regression not run.
+
+## Marine cohorts 1 - codex/marine-cohorts
+Added a read-only seasonal growth helper. No scene uses it yet. Captured baseline for 18,698 scheduled Sanctuary visits. Focused checks passed (marine-age). No new artwork, save data or shoreline edits. Full regression deferred.
