@@ -850,7 +850,7 @@ function clothTile(image,[anchor,amplitude,sections],hanging,sheet,rooted){
   // A faded or torn cloth replaces the painted one, so it covers it completely.
   paint.worn=(c,t,front,worldX,art,materials)=>{
     const back=art.back
-    if(back)c.drawImage(materials,...back.cell,x-back.left,y-back.top,back.cell[2],back.cell[3])
+    if(back)c.drawImage(back.image??materials,...back.cell,x-back.left,y-back.top,back.cell[2],back.cell[3])
     if(!art.frames)return
     const pose=(phase+t*(hanging?1.85:4.4)+.45*front.gust(worldX))*6/Math.PI
     const i=Math.floor(pose),alpha=c.globalAlpha

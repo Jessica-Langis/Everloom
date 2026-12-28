@@ -1,4 +1,5 @@
 export const artwork={
+  "archRepair": "../art/structure/arch-repair.webp",
   "tradeDetails": "../art/worksites/trade-details.webp",
   "juvenileChickadee": "../art/bird/juvenile.webp",
   "historyArt": "../art/history/history.webp",

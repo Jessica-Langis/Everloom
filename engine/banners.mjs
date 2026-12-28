@@ -11,10 +11,12 @@ export function bannerArt({tile,x,y,w,h,outline},image,state,hanging,materials,k
   const bare=bareBanners[key]
   if(!bare)return null
   const [px,py,clean]=bare
-  // Without a clean background the cloth stays whole and only fades.
-  if(!clean&&['torn','severe','furled','absent'].includes(state))state='faded'
+  const repair=key==='kingdom.banner5'?materials.archRepair:null
+  // Retain the historical fade if an optional repair could not be decoded.
+  if(!clean&&!repair&&['torn','severe','furled','absent'].includes(state))state='faded'
   const cell=structureCells['bare.'+key]
-  const back=clean?{cell,left:x-px,top:y-py}:null
+  const back=repair?{image:repair,cell:[0,0,repair.width,repair.height],left:x-px,top:y-py}:
+    clean?{cell,left:x-px,top:y-py}:null
   if(state==='absent')return {back,frames:null}
   const cloth=plate(w,h)
   cloth.drawImage(materials,...cell,px-x,py-y,cell[2],cell[3])

@@ -6,7 +6,10 @@ import re
 from PIL import Image, ImageDraw
 
 OUT = 'reference/10H5'
-ACRYLIC = {'kingdom': 'art/acrylic/kingdom.webp', 'panorama': 'art/acrylic/panorama.webp'}
+# Use the active plates, not the earlier acrylic studies.
+with open('engine/artwork.mjs', encoding='utf8') as registry:
+    sources = json.loads(registry.read().split('=', 1)[1])
+ACRYLIC = {key: os.path.join('engine', sources[key]) for key in ('kingdom', 'panorama')}
 
 
 def save(folder, name, image):
@@ -14,11 +17,12 @@ def save(folder, name, image):
     image.save(f'{OUT}/{folder}/{name}.png', optimize=True)
 
 
-def banners():
+def banners(only=None):
     meta = json.load(open('reference/10H4/bare/bare.json'))
     for folder, key, margin in [('kingdom-arch-banner', 'kingdom.banner5', 60)] + [
             ('panorama-small-cloths', f'panorama.{n}', 24) for n in ('flag1', 'flag2', 'flag3', 'banner0')]:
         view, part = key.split('.')
+        if only and view != only: continue
         x, y = meta[key][:2]
         cloth = Image.open(f'reference/10H4/bare/{view}-{part}.png').getchannel('A')
         box = (x - margin, y - margin, x + cloth.width + margin, y + cloth.height + margin)

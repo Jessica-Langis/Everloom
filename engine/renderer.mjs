@@ -84,7 +84,7 @@ export async function loadPaintings(season=seasonStep(.29),previous=null) {
       if(!image.naturalWidth||!image.naturalHeight)throw new Error(name)
     }catch(error){
       // Only optional accents and the mounted/seated replacements have fallbacks.
-      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt','galleryTrim','juvenileChickadee','dolphinCalf','juvenileTurtle','tradeDetails'].includes(id))throw error
+      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt','galleryTrim','juvenileChickadee','dolphinCalf','juvenileTurtle','tradeDetails','archRepair'].includes(id))throw error
       console.warn('Optional artwork unavailable',id,error)
       return [id,null]
     }
@@ -98,6 +98,8 @@ export async function loadPaintings(season=seasonStep(.29),previous=null) {
     return [id,id==='hollow'?groveBrushwork(paint):id==='kingdom'?kingdomBrushwork(paint):id==='yard'?yardBrushwork(paint):paint]
   }))
   const art=Object.fromEntries(entries)
+  // Keep the original material atlas intact for older builds and fallback.
+  if(art.archRepair)art.structure.archRepair=art.archRepair
   if(typeof embedded==='undefined')cleanPaintings(art)
   // Match the sunlit hill exposure to the panorama, below the skyline.
   for(const name of ['fold','spring','autumn','winter']){

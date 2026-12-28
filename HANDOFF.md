@@ -1482,3 +1482,6 @@ Extracted four grooming poses and mill sacks and barrel with art/worksites/pack_
 ## Audit follow-up 5E - codex/marine-cohorts
 Origin main 70f9be2 matched the 5D tree. Chronicle reports civilization days, recorded generations, permanent ruins and abandonment totals. Reused existing panorama harvest cargo, celebration garlands, Grove nest lining, Spring pad response and juvenile ray and reef fish contrast. No new routes, schedules, save fields, artwork or shoreline changes.
 422/422 non-shoreline tests passed and 158 registered sources verified. Standalone digest matched. Chrome sampled ten active views, two water levels and staged Chronicle history without mutating the world. Recovery, keyboard navigation, audio toggle and offline reload passed. Long visual review pending. Local only.
+
+## Audit follow-up 6A - codex/marine-cohorts
+Refreshed from main f08dde6. Used a masked generated insert for kingdom.banner5 with an optional fallback. See reference/10H5/kingdom-arch-banner for registration and prompt. Nine tests and 159 artwork registrations passed, standalone rebuilt, Chrome staged the bridge and sampled eight settlement eras. No schedule, save or shoreline edits. Local only.
