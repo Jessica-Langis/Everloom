@@ -116,6 +116,11 @@ export function paintGalleryTrim(c,trim,s,context){
   c.save()
   c.scale(800/1672,450/941)
   c.globalAlpha*=fade
+  // The cloth is in place throughout. Let the garlands come into full
+  // colour as the existing celebration opens, then soften at its close.
+  const garlandAlpha=c.globalAlpha
+  const fullness=event.stage==='preparation'?clamp(event.elapsed/10):
+    event.stage==='conclusion'?clamp((event.duration-event.elapsed)/12):1
   for(let i=0;i<trimPosts.length-1;i++){
     const [x,y]=trimPosts[i],[end,level]=trimPosts[i+1]
     const w=end-x
@@ -123,7 +128,10 @@ export function paintGalleryTrim(c,trim,s,context){
     c.translate(x,y)
     c.transform(1,(level-y)/w,0,1,0,0)
     if(i>0)c.drawImage(trim,i===2||i===3?266:2,2,256,46,0,0,w,12)
-    if(i===0||i===1||i===4)c.drawImage(trim,i===0?266:2,52,256,72,-3,6,w+6,17)
+    if(i===0||i===1||i===4){
+      c.globalAlpha=garlandAlpha*(.55+.45*fullness)
+      c.drawImage(trim,i===0?266:2,52,256,72,-3,6,w+6,17)
+    }
     c.restore()
   }
   for(const [i,[x,y]] of trimPosts.entries()){

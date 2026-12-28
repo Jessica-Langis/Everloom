@@ -5045,7 +5045,8 @@ function groveActors(image,turn,seed,t,acorn,nest){
       // Once feeding starts the existing lining is more exposed.
       const feeding=nest.stage==='feed'?Math.min(1,(nest.progress-.6)*5):0
       c.globalAlpha=.5+.28*nest.activity+.14*feeding
-      c.lineWidth=1.35
+      // Keep the lining inside the existing hollow as it fills out.
+      c.lineWidth=nest.stage==='build'?1.1+.25*Math.min(1,nest.progress*4):1.35+.35*feeding
       const count=nest.stage==='build'?Math.ceil(nest.progress*48):12
       for(let i=0;i<count;i++){
         const x=414+i*1.5,y=232-i%4
@@ -6075,11 +6076,12 @@ function aquaticSchool(art,profile){
       if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
-      // Give marine visitors a clearer silhouette without changing depth,
-      // occlusion, haze or the animation clock. Leave schooling fish alone.
+      // Give small cohort members a little contrast, tapering to the
+      // unchanged adult rendering as they grow. Preserve haze and masks.
       const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
       const opacity=.6+.36*distance
-      c.globalAlpha=(opacity+(visitor?.24*(1-opacity):0)-conceal)*(profile.haze??1)
+      const lift=visitor ? .24 : (sheet==='ray'||sheet==='reefFish') ? .52*(1-relative) : 0
+      c.globalAlpha=(opacity+lift*(1-opacity)-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
@@ -6466,7 +6468,7 @@ function aquaticPainter(c,art,water,view){
     }
     for(const [sheet,x,y,w,h] of pads){
       c.save()
-      c.translate(x+w/2+flow*1.5,y+h/2+1.13*Math.sin(t*.83+x))
+      c.translate(x+w/2+flow*1.5,y+h/2+(edge-surface)*.5+1.13*Math.sin(t*.83+x))
       c.rotate(.019*Math.sin(t*1.07+x+flow))
       c.drawImage(art[sheet],-w/2,-h/2,w,h)
       c.restore()
@@ -15964,6 +15966,11 @@ function paintGalleryTrim(c,trim,s,context){
   c.save()
   c.scale(800/1672,450/941)
   c.globalAlpha*=fade
+  // The cloth is in place throughout. Let the garlands come into full
+  // colour as the existing celebration opens, then soften at its close.
+  const garlandAlpha=c.globalAlpha
+  const fullness=event.stage==='preparation'?clamp(event.elapsed/10):
+    event.stage==='conclusion'?clamp((event.duration-event.elapsed)/12):1
   for(let i=0;i<trimPosts.length-1;i++){
     const [x,y]=trimPosts[i],[end,level]=trimPosts[i+1]
     const w=end-x
@@ -15971,7 +15978,10 @@ function paintGalleryTrim(c,trim,s,context){
     c.translate(x,y)
     c.transform(1,(level-y)/w,0,1,0,0)
     if(i>0)c.drawImage(trim,i===2||i===3?266:2,2,256,46,0,0,w,12)
-    if(i===0||i===1||i===4)c.drawImage(trim,i===0?266:2,52,256,72,-3,6,w+6,17)
+    if(i===0||i===1||i===4){
+      c.globalAlpha=garlandAlpha*(.55+.45*fullness)
+      c.drawImage(trim,i===0?266:2,52,256,72,-3,6,w+6,17)
+    }
     c.restore()
   }
   for(const [i,[x,y]] of trimPosts.entries()){
@@ -16477,8 +16487,9 @@ function communityGoods(context,scene){
     const supply=milestone?['stoneCart','timberStack','tileStack'][milestone-1]:'crates'
     add(supply,coast?181:918,coast?262:213,coast?10:5,milestone?.9:life.residents)
   }else if(district==='panorama'&&trade){
-    // Shared coordinates for East and the wide view, clear of the produce route.
+    // The same harvest crate in every panorama crop. No extra cargo slots.
     add('crates',918,213,5,trade*filled(.32))
+    if(goods.length&&surplus>0&&harvest>0)goods[0].produce=surplus*Math.min(1,harvest)
     add('barrel',922,213,5,trade*surplus)
   }else if(district==='coast'&&trade){
     add('barrel',181,262,12,trade)
@@ -17862,11 +17873,29 @@ function headline(u){
 }
 
 // Compact chronicle for Observe: current era, generation and latest event.
+const remnantNames={
+  'fold.cottage':'cottage','fold.garden':'garden','fold.lane':'lane','fold.mill':'mill',
+  'fold.crossing':'Fold crossing','valley.mill':'valley mill','valley.windmill':'windmill',
+  'valley.crossing':'valley crossing','village.crossing':'village crossing',
+  'keep.tower':'tower','keep.turret':'turret','keep.curtain':'curtain wall',
+  'keep.gate':'gate','keep.garden':'castle garden','lists.gallery':'gallery',
+  'lists.rail':'tournament rail','lists.approach':'approach road','lists.fence':'fence',
+  'village.one':'first house','village.two':'second house','village.bank':'riverbank'
+}
 function chronicle(state,id){
   const u=state?.units[id]
   if(!u)return null
   const last=u.chronicle.at(-1)
-  return {name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at,
+  // Local records may predate the retained annals. Never infer missing dates.
+  const arrival=u.annals.findLast(a=>a[0]==='generation'&&a[2]===u.generation)
+  const notes=[]
+  if(arrival)notes.push('Generation '+u.generation+' began on day '+(arrival[1]+1)+'.')
+  for(const key of u.ruins){
+    const loss=u.annals.findLast(a=>a[0]==='loss'&&a[3]===key)
+    const label=remnantNames[key]??'structure'
+    notes.push('The '+label+' fell into ruin'+(loss?' on day '+(loss[1]+1):'')+'.')
+  }
+  return {notes,name:settlements[id].name,era:u.era,generation:u.generation,cycles:u.cycles,cause:last.cause,since:last.at,
     headline:headline(u),remnants:u.ruins.length}
 }
 
@@ -20416,12 +20445,17 @@ function enableControls(){
       line.textContent=u.name+' (generation '+u.generation+') '+u.headline
       if(u.remnants)line.textContent+=' ('+u.remnants+' surviving '+(u.remnants===1?'remnant':'remnants')+')'
       places.append(line)
+      if(u.notes.length){
+        const detail=document.createElement('small')
+        detail.textContent=u.notes.join(' ')
+        places.append(detail)
+      }
     }
     const authority=history.realms.western.authority
     const record=history.units[authority]
     // The settlements share one history. Report realm totals once, even
     // when older entries have rotated out of the short chronicle.
-    const totals=[['raids','Raids'],['repelled','Defences held'],['collapses','Falls'],
+    const totals=[['raids','Raids'],['repelled','Defences held'],['collapses','Falls'],['abandonments','Abandonments'],
       ['rediscoveries','Rediscoveries'],['resettlements','Resettlements'],['renaissances','Renaissances']]
       .filter(([key])=>record.tally[key])
       .map(([key,label])=>label+' '+record.tally[key])
@@ -20432,7 +20466,7 @@ function enableControls(){
     }
     for(const entry of record.chronicle.slice().reverse()){
       const line=document.createElement('li')
-      line.textContent=entry.era+' - '+entry.cause+(entry.generation?' (generation '+entry.generation+')':'')
+      line.textContent='Day '+(Math.floor(entry.at/864e5)+1)+' Â· '+entry.era+' - '+entry.cause+(entry.generation?' (generation '+entry.generation+')':'')
       entries.append(line)
     }
     clearTimeout(hideTimer)

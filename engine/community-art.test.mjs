@@ -63,3 +63,13 @@ test('produce appears only during market sales, at the same crate anchor',()=>{
     assert.equal(crate(stage).x,crate('active').x)
   }
 })
+
+test('panorama harvest uses the same cargo footprint and respects trade',()=>{
+  const ctx={...base,district:'panorama',event:{}}
+  const full=communityGoods(ctx,scene)
+  const empty=communityGoods(ctx,{...scene,plants:[{seedheads:0}]})
+  assert.ok(full[0].produce>0)
+  assert.equal(empty[0].produce,undefined)
+  assert.deepEqual(full.map(({produce,...p})=>p),empty)
+  assert.deepEqual(communityGoods({...ctx,policy:{...base.policy,trade:false}},scene),[])
+})
