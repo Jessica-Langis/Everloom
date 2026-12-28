@@ -70,7 +70,9 @@ export function aquaticSchool(art,profile){
     poses:arc?[arc.rise,arc.dive].map(([x])=>wildlifeClip(image,[[x,0,256,176,x+128,88,1000]])):null
   })
   const normal=strips(art[sheet])
-  const calf=sheet==='dolphin'&&profile.cohort?.pair&&art.dolphinCalf?strips(art.dolphinCalf):null
+  const youngArt=sheet==='dolphin'&&profile.cohort?.pair?art.dolphinCalf:
+    sheet==='turtle'&&profile.cohort?art.juvenileTurtle:null
+  const young=youngArt?strips(youngArt):null
   const water=profile.openWater?new Path2D(profile.openWater):null
   const hidden=profile.behind?new Path2D('M-300 -50H1100V500H-300Z'+profile.behind):null
   return (c,s,current,visit=life.sample(s.seed,s.seconds))=>{
@@ -96,8 +98,8 @@ export function aquaticSchool(art,profile){
       const angle=i*2.4+phase
       const loose=.78+.36*Math.cos(wave*.58+angle)+.28*Math.sin(wave*.26)
       const relative=marineMemberScale(cohort,growth,i,count,reverse)
-      const juvenile=calf&&relative<1
-      const {clip,poses}=juvenile?calf:normal
+      const juvenile=young&&relative<1
+      const {clip,poses}=juvenile?young:normal
       const spacing=profile.glide?1.12:loose
       let x=centre+(profile.bed?0:window*(size*spacing*(count===1?0:i%4-(Math.min(count,4)-1)/2)+current*3))
       if(cohort?.pair&&relative<1)x+=dir*window*size*.46*(1-relative)

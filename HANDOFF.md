@@ -1449,3 +1449,7 @@ Both Sanctuary reef lanes now mix sizes in eligible schools. Turtles and rays re
 ## Dolphin calf - codex/marine-cohorts
 Packed the 14 library frames using art/depths/pack_calf.py. Only eligible trailing juveniles use the calf strip. The existing path peaks below the adult glide threshold, so the calf uses a lower artwork blend threshold. No movement, encounter, save or shoreline changes.
 18 focused tests passed. Chrome sampled 900 times in seed 0 block 1192, all 14 calf cells drawn. Checked three Sanctuary frames. Same schedule digest over 18,698 visits across three seeds. Standalone rebuilt. Full regression deferred.
+
+## Juvenile sea turtle - codex/marine-cohorts
+Packed eight existing library frames with art/depths/pack_juvenile_turtle.py. Sanctuary juveniles keep their existing size, path and stroke clock. Adult strip remains the fallback. No changes to schedules, saves or shorelines.
+18 focused checks passed. Browser sampled 600 points each for adult and juvenile crossings, all eight poses per age. The before/after schedule digest matched across 18,698 visits. Standalone rebuilt. Full suite deferred.
