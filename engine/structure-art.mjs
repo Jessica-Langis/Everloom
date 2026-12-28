@@ -16,7 +16,7 @@ export function repairMaterial(kind){
   if(kind==='gate'||kind==='rail'||kind==='door')return 'timberNew'
   return kind==='roof'?'roofNew':'stoneRepaired'
 }
-const steps=8
+const steps=16
 const q=x=>Math.round((x??0)*steps)/steps
 
 // Everything an overlay depends on. A structure in good repair has no overlay.

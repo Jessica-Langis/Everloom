@@ -1456,3 +1456,6 @@ Packed eight existing library frames with art/depths/pack_juvenile_turtle.py. Sa
 
 ## Audit follow-up 1 - codex/marine-cohorts
 Shared the seasonal verge selection and corrected adult pose selection without changing routes. Refreshed six asset records. Marine tests 5/5 and standalone build passed. Remaining cell classification and snow review outstanding.
+
+## Audit follow-up 2 - codex/marine-cohorts
+Halved the increment for woodland and condition paint. Preserved routes, visits and coat choices. 43 focused tests passed and rebuilt. Chrome sampled Chestnut stops, Grove visits, high and low brook, Coast flock and casting cells. Retain those sheets. Full scene motion, travel and carrier handoffs need eyes on playback.

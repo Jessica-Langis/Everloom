@@ -18,11 +18,11 @@ export const seasonPaintings=['panorama','westernPaint','easternPaint','whole','
   'pondApproach','pondOriginal',
   'meadowRepair','waderBank',
   'breeze','coastPlanting','botany','groveBotany']
-// The season as a short key that changes only in quarter steps of a turn, so
+// The season as a short key that changes in eighths of each transition, so
 // paintings are retoned a few times a season and never every frame.
 export function seasonStep(phase=0){
   const {from,to,mix}=coastalSeason(Math.round(phase*2800)/100)
-  const step=Math.round(mix*4)/4
+  const step=Math.round(mix*8)/8
   return step===0?from+':'+from+':0':step===1?to+':'+to+':0':from+':'+to+':'+step
 }
 export function leafTone(key){

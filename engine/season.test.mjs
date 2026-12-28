@@ -7,7 +7,13 @@ const pixels=colour=>new Uint8ClampedArray(Array.from({length:70},()=>[...colour
 
 test('the season changes in a few steps and names every season',()=>{
   const keys=new Set(Array.from({length:2800},(_,i)=>seasonStep(i/2800)))
-  assert.equal(keys.size,16)
+  assert.equal(keys.size,32)
+  let previous=leafTone(seasonStep(0))
+  for(let i=1;i<=2800;i++){
+    const tone=leafTone(seasonStep(i/2800))
+    assert.ok(Math.abs(tone[0]-previous[0])<=Math.max(1,(74-33)/8))
+    previous=tone
+  }
   for(const key of keys) assert.ok(leafTone(key).every(Number.isFinite),key)
   assert.deepEqual(leafTone(seasonStep(.6071)),leafTones.autumn)
 })
