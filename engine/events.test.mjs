@@ -120,7 +120,7 @@ test('fairs and jousts are calendar events that follow the authoritative calenda
   for(let t=0;t<21600*8;t+=15){
     const e=communityEvents({...s,seconds:t,plants:[{phase:.3}]})
     for(const x of e){found.add(x.type);if(x.state==='anticipated'){anticipated++;assert.ok(x.eta<=60)}else active++
-      assert.ok(x.tier===3&&x.views.includes('tournament')&&x.left>=0)}
+      assert.ok(x.tier===3&&x.views.includes(x.type==='procession'?'kingdom':'tournament')&&x.left>=0)}
   }
   assert.ok(found.has('joust')&&anticipated>0&&active>0,[...found].join())
   // No festival while the realm is in unrest-to-fall conditions (festivals policy off)
@@ -143,4 +143,11 @@ test('a development that has begun in view is watched before the camera leaves (
     if(ids[cam.target]!==place&&moved===null)moved=t
   }
   assert.ok(moved===null||moved>=coverageNeed[first.tier]-6,'left a raid after '+moved+' s (needs '+coverageNeed[first.tier]+')')
+})
+
+test('processions guide the observer to the bridge only when visible',()=>{
+  const life={festivals:1,residents:1}
+  const s={seconds:22951,seed:0,plants:[{phase:.3}],life:{kingdom:life,tournament:life}}
+  assert.deepEqual(communityEvents(s).map(e=>[e.type,e.views]),[['procession',['kingdom']]])
+  assert.deepEqual(communityEvents({...s,rain:1}),[])
 })

@@ -1,4 +1,4 @@
-import {calendar} from './population.mjs'
+import {calendar,populationContext} from './population.mjs'
 import {skyHash} from './night.mjs'
 // 10G.3 · historical events for the Director.
 //
@@ -111,6 +111,14 @@ export function communityEvents(s){
   const life=s?.life?.tournament
   if(!life||!s.seconds&&s.seconds!==0)return []
   const cal=calendar(s,s.plants?.[0]?.phase??.3)
+  // The procession crosses the Kingdom bridge, not the seated gallery.
+  // Consult the same weather and cancellation gates as the performers.
+  if(cal.kind==='procession'&&s.life?.kingdom&&
+     populationContext({id:'kingdom'},s)?.event.kind==='procession'){
+    const start=s.seconds-cal.elapsed,end=start+cal.duration
+    return [{id:'procession:'+cal.day,type:'procession',tier:3,state:'active',
+      location:'village',views:['kingdom'],lead:0,eta:0,left:end-s.seconds,start,end}]
+  }
   const a=cal.audience
   if(!a||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
   const length=a.kind==='joust'?52:120
