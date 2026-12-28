@@ -151,3 +151,10 @@ test('processions guide the observer to the bridge only when visible',()=>{
   assert.deepEqual(communityEvents(s).map(e=>[e.type,e.views]),[['procession',['kingdom']]])
   assert.deepEqual(communityEvents({...s,rain:1}),[])
 })
+
+test('camera favors reachable events without dropping a local event',()=>{
+  const list=[{views:['kingdom'],tier:1,state:'active',id:'raid',left:3}]
+  assert.equal(eventPull(list,'kingdom',3).score,0)
+  assert.ok(eventPull(list,'kingdom',2).score>0)
+  assert.ok(eventPull(list,'kingdom').score>0)
+})

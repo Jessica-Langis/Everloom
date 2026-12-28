@@ -1402,3 +1402,20 @@ Existing cargo staged at market, quay, yard and the shared East produce route. N
 
 ## Discoverability 3 - codex/discoverability
 Reused nest lining, resident palettes and visitor frames. Grove nesting remains provisional. No new encounters or animation changes. Focused checks passed (sea-motion wildlife-clip field-animals). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 4 - codex/discoverability
+Reused existing cargo anchors, migrant poses and seats. Stronger guard supplies on anticipated raids. Retained existing damage, recovery, generation repairs and abandonment. Focused checks passed (community-art migration guards population). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 5 - codex/discovery-history
+Automatic scoring accounts for event expiry during travel, fresh milestones for Historian, unseen active events for Curious and incoming encounters for Naturalist. Chronicle shows generations, surviving remnants and recorded realm totals. No changes to manual navigation, simulation, save format or shoreline scenes.
+Final validation for 4 and 5 passed 405/405 tests. Isolated browser checked ten active views, preferences, Chronicle, navigation, audio toggle and offline reload. Staged five historical states across five views and compared a scheduled Tournament celebration with Renaissance reactions. Natural long-term transitions remain for owner review.
+Deferred sheets, no generation: opposing forces, displaced and returning families, festivals and Renaissance, agricultural stages, wildlife lifecycles, trade and scarcity, marine lifecycles.
+
+## Archive actors 1 - codex/archived-actors
+Replaced tinted guard artwork only on the existing incursion. Source checksums and pivots in art/people/archive_actors.py. Focused checks passed (animation guards). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Archive actors 2 - codex/archived-actors
+Departure art only. Retained return-family cells, pack traffic and all original movement. Focused checks passed (migration population calibration). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Archive actors 3 - codex/archived-actors
+Four source poses in the existing flute slot for Renaissance celebrations only. Retained seating and existing fabrics because duplicate spectators and opaque heraldry add no clean replacement. Focused checks passed (animation population events). Standalone rebuilt. Full regression and long-term visual review deferred.

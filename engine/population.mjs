@@ -456,11 +456,13 @@ export function communityGoods(context,scene){
   const filled=limit=>Math.max(0,Math.min(1,(stores-limit)/.18))
   const surplus=filled(.68)
   const harvest=scene.plants?.[0]?.seedheads??0
+  const milestone=life.era==='restoration'&&scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
+  const returning=life.era==='return'
+  const threatened=life.era==='unrest'&&scene.events?.some(e=>e.type==='raid'&&e.state==='anticipated')
   if(district==='kingdom'){
-    const milestone=scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
-    if(life.era==='restoration'&&milestone)
+    if(milestone)
       add(['stoneCart','timberStack','tileStack'][milestone-1],163,229,7,.9)
-    if(life.era==='return')add('crates',163,229,6,life.residents)
+    if(returning)add('crates',163,229,6,life.residents)
     if(scene.settlements.village.chronicle?.at(-1)?.cause==='raid repelled')
       add('barrel',105,249,7,.78)
     if(trade&&event.market){
@@ -469,9 +471,16 @@ export function communityGoods(context,scene){
       if(event.market!=='preparation')add('barrel',188,225,7,trade*filled(.26))
       if(event.market==='active')add('p_basket',183,226,12,trade*filled(.56))
     }
-    if(life.unrest>.15||policy.era==='raid'){
-      add('crates',98,249,7,Math.max(life.unrest,1-health.security))
+    if(threatened)add('barrel',105,249,7,.85)
+    if(threatened||life.unrest>.15||policy.era==='raid'){
+      add('crates',98,249,7,Math.max(life.unrest,1-health.security,threatened||policy.era==='raid'?.85:0))
     }
+  }else if((district==='panorama'||district==='coast')&&(returning||milestone||life.era==='fall')){
+    // Replace ordinary cargo in place. Departing households leave fewer
+    // bundles as occupancy falls. New settlers bring building supplies.
+    const coast=district==='coast'
+    const supply=milestone?['stoneCart','timberStack','tileStack'][milestone-1]:'crates'
+    add(supply,coast?181:918,coast?262:213,coast?10:5,milestone?.9:life.residents)
   }else if(district==='panorama'&&trade){
     // Shared coordinates for East and the wide view, clear of the produce route.
     add('crates',918,213,5,trade*filled(.32))
@@ -481,7 +490,10 @@ export function communityGoods(context,scene){
     add('crates',188,262,9,trade*filled(.32))
     add('barrel',175,262,10,trade*surplus)
   }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
-    add('p_basket',468,302,40,filled(.18))
+    if(milestone||returning){
+      const supply=milestone?['p_stoneMoundB','p_timberStack','p_tileStack'][milestone-1]:'p_barrels'
+      add(supply,468,302,40,milestone?.9:life.residents)
+    }else add('p_basket',468,302,40,filled(.18))
     add('p_basket',456,304,34,surplus*harvest)
     add('p_logs',594,316,32,stores*health.maintenance)
   }
@@ -502,10 +514,9 @@ function clipSpan(c){
 function paintIncursion(c,art,s){
   const raid=s.events?.find(e=>e.type==='raid'&&e.state==='active')
   if(!raid||raid.left>35)return
-  const path=routeData(routes.bridge,'kingdom'),frames=cellsOf('mountedWalk')
+  const path=routeData(routes.bridge,'kingdom'),frames=cellsOf('raidRide')
   c.save()
   clipSpan(c)
-  c.filter='sepia(.85) saturate(2) brightness(.72)'
   for(const delay of [0,22]){
     const d=(35-raid.left)*6-delay
     if(d<=0||d>=path.at(-1).length)continue
@@ -514,7 +525,7 @@ function paintIncursion(c,art,s){
     c.globalAlpha*=Math.min(1,d/18,(path.at(-1).length-d)/18)
     c.translate(x,y)
     c.scale(h/64,h/64)
-    drawCell(c,art.guards,frames[Math.floor(routePhase(path,d,frames.length,1.7))%frames.length])
+    drawCell(c,art.civic,frames[Math.floor(routePhase(path,d,frames.length,1.7))%frames.length])
     c.restore()
   }
   c.restore()
@@ -526,15 +537,21 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
   const context=populationContext(view,s)
   if(!context)return
-  if(site==='kingdom'&&art.guards&&context.policy.era==='raid')paintIncursion(c,art,s)
+  if(site==='kingdom'&&art.civic&&context.policy.era==='raid')paintIncursion(c,art,s)
   if(art.works&&art.household)
     paintProps(c,art,communityGoods(context,s),left??0,right??1e5)
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt)
   for(const a of inhabitants(view,s,left,right,context)){
-    const cell=cellsOf(a.animation)[a.frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(a.animation),guard=sheet!=='people'
+    // Appearance only. The original actor still sets the route, phase and scale.
+    const lute=a.animation==='flute'&&context.event.kind==='celebration'&&context.life?.era==='renaissance'
+    const pose=lute?'festivalLute':
+      a.activity==='depart'&&a.animation==='kinFamily'?'leavingFamily':a.animation
+    const cell=cellsOf(pose)[a.frame],[x,y,w,h,pivot]=cell,sheet=atlasOf(pose),guard=sheet!=='people'
     c.save()
     c.globalAlpha*=a.opacity
+    if(a.activity==='depart')c.filter='saturate(.72) contrast(1.08)'
+    if(a.activity==='arrive')c.filter='saturate(1.14) brightness(1.06)'
     // Keep the cottage wall, bridge parapet and willows in front.
     if(a.person.id==='gate-walk'||a.person.id.startsWith('party-')){
       c.beginPath()
