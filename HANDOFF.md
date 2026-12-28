@@ -1469,3 +1469,6 @@ Validation: 414/414 engine tests passed excluding shoreline.test.mjs. 157 artwor
 
 ## Audit follow-up 5A - codex/marine-cohorts
 Reused matching gardener poses, a beam carry and rebuild gate in existing slots. Household schedules and save state unchanged. Bench remains fixed. Deferred laundry and unrelated chores. Focused appearance, Homestead and works checks plus build passed. Full playback pending.
+
+## Audit follow-up 5B - codex/marine-cohorts
+Kept creel route and eight movement steps, rendering a four-pose basket alternative on alternate days. Fixed lookout stance by seed rather than walking in place. Weathered cart in overgrown slot. Ten checks passed and rebuilt. Full playback pending.

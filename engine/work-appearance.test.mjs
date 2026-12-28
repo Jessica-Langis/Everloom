@@ -18,3 +18,16 @@ test('garden and timber variants stay inside their original work slots',()=>{
   assert.deepEqual(variants('cottage-carrier','timberWalk'),['hsBeamWalk','timberWalk'])
   assert.deepEqual(variants('cottage-carpenter','hhHammerBench'),['hhHammerBench'])
 })
+
+import {stations,stationAppearance} from './worksites.mjs'
+test('Coast carrier uses complete cycles and sheep hold a single stance',()=>{
+  const frames=seed=>Array.from({length:8},(_,frame)=>
+    stationAppearance({id:'creel',frame,sheet:'creel'},{seed,seconds:0}))
+  const days=[frames(0),frames(1)]
+  assert.deepEqual(days.find(d=>d[0][0]==='fishers').map(r=>r[1]),[8,8,9,9,10,10,11,11])
+  assert.deepEqual(days.find(d=>d[0][0]==='creel').map(r=>r[1]),[0,1,2,3,4,5,6,7])
+  const sheep={sheet:'flock',frame:10}
+  for(const seed of [1,3,5,7])assert.deepEqual(stationAppearance(sheep,{seed,seconds:0}),stationAppearance(sheep,{seed,seconds:99999}))
+  const carts=stations.filter(a=>a.sheet==='props'&&a.cycle[0][0]===0)
+  assert.deepEqual(carts.map(a=>stationAppearance({...a,frame:0},{})[1]).sort(),[0,4])
+})
