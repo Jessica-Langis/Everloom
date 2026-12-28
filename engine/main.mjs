@@ -2,7 +2,7 @@ import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint,readCopy} from './history.mjs'
 import {advance,progress,createWorld,observe,worldSpeeds,setSpeed,owed,settle} from './world.mjs'
-import {previewSession} from './settlements.mjs'
+import {previewSession,chronicle} from './settlements.mjs'
 import {director,observerStyles} from './director.mjs'
 import {views} from './destinations.mjs'
 import {navigation,composeTrip,observationLens} from './navigation.mjs'
@@ -73,6 +73,30 @@ function manual(i){
 
 function enableControls(){
   byId('settings').onclick=()=>{settings(byId('preferences').hidden);scheduleHide()}
+  const book=byId('chronicle')
+  byId('open-chronicle').onclick=()=>{
+    const history=world.clocks.civilization.history
+    const places=byId('chronicle-places'),entries=byId('chronicle-entries')
+    places.replaceChildren()
+    entries.replaceChildren()
+    for(const id of Object.keys(history.units)){
+      const u=chronicle(history,id)
+      const line=document.createElement('p')
+      line.textContent=u.name+' (generation '+u.generation+') '+u.headline
+      places.append(line)
+    }
+    const authority=history.realms.western.authority
+    for(const entry of history.units[authority].chronicle.slice().reverse()){
+      const line=document.createElement('li')
+      line.textContent=entry.era+' - '+entry.cause
+      entries.append(line)
+    }
+    clearTimeout(hideTimer)
+    book.showModal()
+    book.scrollTop=0
+  }
+  byId('close-chronicle').onclick=()=>book.close()
+  book.onclose=scheduleHide
   const dialog=byId('prosperity'),cancel=byId('cancel-prosperity')
   const confirm=byId('confirm-prosperity'),error=byId('restore-error')
   byId('restore-prosperity').onclick=()=>{

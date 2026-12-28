@@ -21,3 +21,15 @@ test('provisions are local, weather gated and read-only',()=>{
   }
   assert.deepEqual(scene,original)
 })
+test('only active rebuilding milestones stage their corresponding materials',()=>{
+  const display=(era,state,milestone,cause)=>{
+    const context={...base,district:'kingdom',event:{},life:{...base.life,era}}
+    const village={health,chronicle:[{cause}]}
+    const events=[{type:'reconstruction',state,milestone}]
+    return communityGoods(context,{settlements:{village},events}).map(p=>p.cell)
+  }
+  assert.deepEqual(display('return','anticipated',1),['crates'])
+  assert.deepEqual(display('restoration','anticipated',1),[])
+  assert.deepEqual([1,2,3].flatMap(n=>display('restoration','active',n)),['stoneCart','timberStack','tileStack'])
+  assert.deepEqual(display('prosperity','active',1,'raid repelled'),['barrel'])
+})

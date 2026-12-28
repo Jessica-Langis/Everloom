@@ -68,7 +68,7 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
     const festival=event.kind==='celebration'&&event.stage==='active'
     const react=event.kind==='joust' && since>0 && since<3+jitter && index%3!==1
     const lift=react?Math.sin(Math.PI*since/(3+jitter)):
-      festival&&index%3===1?Math.max(0,Math.sin(t*.87+jitter*5))*.76:0
+      festival&&(index%3===1||context.life?.era==='renaissance'&&index%3===2)?Math.max(0,Math.sin(t*.87+jitter*5))*.76:0
     const lean=Math.sin(t*(.47+jitter*.35)+index)*.3
     const h=23+row*1.4+jitter*1.4
     const type=jitter<.24?'bench':jitter<.61?'sit':'rest'

@@ -453,6 +453,12 @@ export function communityGoods(context,scene){
   const trade=policy.trade?life.trade*life.residents:0
   const harvest=scene.plants?.[0]?.seedheads??0
   if(district==='kingdom'){
+    const milestone=scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
+    if(life.era==='restoration'&&milestone)
+      add(['stoneCart','timberStack','tileStack'][milestone-1],163,229,7,.9)
+    if(life.era==='return')add('crates',163,229,6,life.residents)
+    if(scene.settlements.village.chronicle?.at(-1)?.cause==='raid repelled')
+      add('barrel',105,249,7,.78)
     if(trade&&event.market){
       // The merchant arrives with crates and packs the display away first.
       add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
@@ -473,12 +479,45 @@ export function communityGoods(context,scene){
   return goods
 }
 
+function clipSpan(c){
+  c.beginPath()
+  c.moveTo(431,210)
+  c.lineTo(584,210)
+  c.lineTo(584,246)
+  c.lineTo(511,242)
+  c.lineTo(431,248)
+  c.clip()
+}
+
+// One crossing as the active raid culminates. No new actors in the simulation.
+function paintIncursion(c,art,s){
+  const raid=s.events?.find(e=>e.type==='raid'&&e.state==='active')
+  if(!raid||raid.left>35)return
+  const path=routeData(routes.bridge,'kingdom'),frames=cellsOf('mountedWalk')
+  c.save()
+  clipSpan(c)
+  c.filter='sepia(.85) saturate(2) brightness(.72)'
+  for(const delay of [0,22]){
+    const d=(35-raid.left)*6-delay
+    if(d<=0||d>=path.at(-1).length)continue
+    const {x,y,h}=along(path,d)
+    c.save()
+    c.globalAlpha*=Math.min(1,d/18,(path.at(-1).length-d)/18)
+    c.translate(x,y)
+    c.scale(h/64,h/64)
+    drawCell(c,art.guards,frames[Math.floor(routePhase(path,d,frames.length,1.7))%frames.length])
+    c.restore()
+  }
+  c.restore()
+}
+
 export function paintPeople(c,art,view,s,left,right,ground,width){
   // Construction equipment stays overnight, so it is not gated by the daylight context.
   const site=humanDistrict(view),sitePolicy=site&&civilization(site,s.eras?.[site])
   if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
   const context=populationContext(view,s)
   if(!context)return
+  if(site==='kingdom'&&art.guards&&context.policy.era==='raid')paintIncursion(c,art,s)
   if(art.works&&art.household)
     paintProps(c,art,communityGoods(context,s),left??0,right??1e5)
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
@@ -504,13 +543,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
       c.clip()
     }
     if(a.person.id==='bridge'||a.person.id==='traveller-bridge'||a.person.id.startsWith('span-')||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
-      c.beginPath()
-      c.moveTo(431,210)
-      c.lineTo(584,210)
-      c.lineTo(584,246)
-      c.lineTo(511,242)
-      c.lineTo(431,248)
-      c.clip()
+      clipSpan(c)
     }
     if(a.person.occupation==='knight'){
       arenaRail??=railOpening()
