@@ -80,6 +80,7 @@ export const artwork={
   "sanctuaryOriginal": "../art/depths/ruins.webp",
   "sunkenSanctuary": "../art/acrylic/details/sunkenSanctuary.webp",
   "reefAtlas": "../art/depths/reef.webp",
+  "juvenileTurtle": "../art/depths/juvenile-turtle.webp",
   "turtle": "../art/depths/turtle.webp",
   "caustic": "../art/depths/caustic.webp",
   "villageAir": "../art/journeys/villageAir.webp",
