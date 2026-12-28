@@ -1459,3 +1459,6 @@ Shared the seasonal verge selection and corrected adult pose selection without c
 
 ## Audit follow-up 2 - codex/marine-cohorts
 Halved the increment for woodland and condition paint. Preserved routes, visits and coat choices. 43 focused tests passed and rebuilt. Chrome sampled Chestnut stops, Grove visits, high and low brook, Coast flock and casting cells. Retain those sheets. Full scene motion, travel and carrier handoffs need eyes on playback.
+
+## Audit follow-up 3 - codex/marine-cohorts
+Pinned the hammering stance, bench and shadow to one existing cell. Raised the Kingdom bank bird from .45 to .51 scale without moving the perch or changing the rail bird. Focused people, works, continuity and scale checks passed. Chrome drew ten active views and four staged bench poses. Verify bird identity and full motion at display size. No alternate paintings selected.

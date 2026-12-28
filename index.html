@@ -5821,7 +5821,7 @@ function bankPainter(art){
     const a=bankVisit.sample(s.seed,s.seconds)
     if(!a)return
     const {x,y,walking,back,elapsed,species}=a
-    const scale={deer:.41,fox:.124,hare:.31,bird:.45}[species]
+    const scale={deer:.41,fox:.124,hare:.31,bird:.51}[species]
     c.save()
     c.translate(x,y)
     c.scale(back?-scale:scale,scale)
@@ -16586,7 +16586,8 @@ function paintPeople(c,art,view,s,left,right,ground,width){
     c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)
     // Taper the contact under the feet, with a softer, longer cast under mounts.
     const mounted=a.person.occupation==='knight'
-    const spread=mounted?34:cellWidth(cell)*.4
+    const bench=pose==='hhHammerBench'?cellsOf(pose)[1]:null
+    const spread=mounted?34:cellWidth(bench??cell)*.4
     const shade=c.createLinearGradient(-spread,0,spread,0)
     shade.addColorStop(0,'#37291c00')
     shade.addColorStop(.32,'#37291c30')
@@ -16625,6 +16626,20 @@ function paintPeople(c,art,view,s,left,right,ground,width){
       c.translate(arm-pivot,sleeve-h)
       c.rotate(a.gesture)
       c.drawImage(art.people,x+arm,y,w-arm,sleeve,0,-sleeve,w-arm,sleeve)
+    }else if(bench){
+      // The four baked-in benches drift. Keep one stance, exposing only
+      // the sleeves, hands and tool above the tabletop in atlas pixels.
+      const k=bench[5]
+      c.scale(k,k)
+      const action=new Path2D('M-14 -79 L5 -86 L19 -92 L29 -118 H70 V-64 H-14 Z')
+      const fixed=new Path2D(action)
+      fixed.rect(-60,-140,140,142)
+      c.save()
+      c.clip(fixed,'evenodd')
+      drawCell(c,art[sheet],bench.slice(0,5))
+      c.restore()
+      c.clip(action)
+      drawCell(c,art[sheet],cell.slice(0,5))
     }else if(guard)drawCell(c,art[sheet],cell)
     else c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
     c.restore()
