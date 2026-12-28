@@ -1472,3 +1472,6 @@ Reused matching gardener poses, a beam carry and rebuild gate in existing slots.
 
 ## Audit follow-up 5B - codex/marine-cohorts
 Kept creel route and eight movement steps, rendering a four-pose basket alternative on alternate days. Fixed lookout stance by seed rather than walking in place. Weathered cart in overgrown slot. Ten checks passed and rebuilt. Full playback pending.
+
+## Audit follow-up 5C - codex/marine-cohorts
+Existing unrest post, return supplies and restoration carrier get alternative frames. Kept mounted and messenger walks moving, and retained masonry courses to preserve wall geometry. No scheduling, save or shoreline edits. 54 focused tests passed, staged station checks, standalone syntax and worker digest verified. Full playback pending. Local commits only.

@@ -540,13 +540,19 @@ function paintIncursion(c,art,s){
 // Choose one painted variant per working day. The scheduled actor owns
 // the action, direction, travel clock and ground contact throughout.
 export function workAppearance(a,s){
-  const day=civilDay(s.seconds)+s.seed
   if(a.animation==='hsPlantKneel'){
+    const day=civilDay(s.seconds)+s.seed
     const pose=['hsPlantKneel','hsWater','hsPlantKneel','hsRake'][day&3]
     return [pose,frameAt(a.phase,frameCount(pose))]
   }
-  if(a.person.id==='cottage-carrier'&&a.animation==='timberWalk'&&(day&1))
+  if(a.person.id==='cottage-carrier'&&a.animation==='timberWalk'&&((civilDay(s.seconds)+s.seed)&1))
     return ['hsBeamWalk',Math.floor(a.frame*frameCount('hsBeamWalk')/frameCount(a.animation))]
+  const era=s.eras?.kingdom
+  if(era==='unrest'&&a.person.id==='post-a'&&a.animation==='guardStand')
+    return ['guardStand',1]
+  // Both strips carry three ground-anchored poses. Keep the same stride.
+  if(era==='restoration'&&a.person.id==='house-b-carrier'&&a.animation==='sackWalk')
+    return ['rubbleBarrow',a.frame]
   return [a.animation,a.frame]
 }
 

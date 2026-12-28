@@ -31,3 +31,21 @@ test('Coast carrier uses complete cycles and sheep hold a single stance',()=>{
   const carts=stations.filter(a=>a.sheet==='props'&&a.cycle[0][0]===0)
   assert.deepEqual(carts.map(a=>stationAppearance({...a,frame:0},{})[1]).sort(),[0,4])
 })
+
+test('Kingdom variants follow local events and preserve original carrier frames',()=>{
+  const state=kingdom=>({eras:{kingdom},seconds:0,seed:0})
+  const guard={person:{id:'post-a'},animation:'guardStand',frame:0}
+  assert.deepEqual(workAppearance(guard,state('unrest')),['guardStand',1])
+  assert.deepEqual(workAppearance(guard,state('prosperity')),['guardStand',0])
+  for(let frame=0;frame<cellsOf('sackWalk').length;frame++){
+    const carrier={person:{id:'house-b-carrier'},animation:'sackWalk',frame}
+    assert.ok(cellsOf('rubbleBarrow')[frame])
+    assert.deepEqual(workAppearance(carrier,state('restoration')),['rubbleBarrow',frame])
+    assert.deepEqual(workAppearance(carrier,state('return')),['sackWalk',frame])
+  }
+  for(const [frame,load] of [[7,13],[8,11]]){
+    const prop={sheet:'propsKingdom',frame}
+    assert.equal(stationAppearance(prop,state('return'))[1],load)
+    assert.equal(stationAppearance(prop,state('restoration'))[1],frame)
+  }
+})

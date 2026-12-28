@@ -244,6 +244,12 @@ export function stationAppearance(a,s){
     return ['flock',3+((s.seed>>>1)%4)]
   if(a.sheet==='props'&&a.frame===0&&a.when===overgrown)
     return ['props',4]
+  // Returning households bring a laden cart and stores. Restoration
+  // resumes the original construction supplies at these same anchors.
+  if(a.sheet==='propsKingdom'&&s.eras?.kingdom==='return'){
+    if(a.frame===7)return [a.sheet,13]
+    if(a.frame===8)return [a.sheet,11]
+  }
   return [a.sheet,a.frame]
 }
 
