@@ -514,10 +514,9 @@ function clipSpan(c){
 function paintIncursion(c,art,s){
   const raid=s.events?.find(e=>e.type==='raid'&&e.state==='active')
   if(!raid||raid.left>35)return
-  const path=routeData(routes.bridge,'kingdom'),frames=cellsOf('mountedWalk')
+  const path=routeData(routes.bridge,'kingdom'),frames=cellsOf('raidRide')
   c.save()
   clipSpan(c)
-  c.filter='sepia(.85) saturate(2) brightness(.72)'
   for(const delay of [0,22]){
     const d=(35-raid.left)*6-delay
     if(d<=0||d>=path.at(-1).length)continue
@@ -526,7 +525,7 @@ function paintIncursion(c,art,s){
     c.globalAlpha*=Math.min(1,d/18,(path.at(-1).length-d)/18)
     c.translate(x,y)
     c.scale(h/64,h/64)
-    drawCell(c,art.guards,frames[Math.floor(routePhase(path,d,frames.length,1.7))%frames.length])
+    drawCell(c,art.civic,frames[Math.floor(routePhase(path,d,frames.length,1.7))%frames.length])
     c.restore()
   }
   c.restore()
@@ -538,7 +537,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
   const context=populationContext(view,s)
   if(!context)return
-  if(site==='kingdom'&&art.guards&&context.policy.era==='raid')paintIncursion(c,art,s)
+  if(site==='kingdom'&&art.civic&&context.policy.era==='raid')paintIncursion(c,art,s)
   if(art.works&&art.household)
     paintProps(c,art,communityGoods(context,s),left??0,right??1e5)
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
