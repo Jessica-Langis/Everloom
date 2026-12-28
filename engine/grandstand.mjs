@@ -66,9 +66,10 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
     if(!opacity)continue
     const since=event.elapsed-16-jitter*1.8
     const festival=event.kind==='celebration'&&event.stage==='active'
+    const revival=festival&&context.life?.era==='renaissance'
     const react=event.kind==='joust' && since>0 && since<3+jitter && index%3!==1
     const lift=react?Math.sin(Math.PI*since/(3+jitter)):
-      festival&&(index%3===1||context.life?.era==='renaissance'&&index%3===2)?Math.max(0,Math.sin(t*.87+jitter*5))*.76:0
+      festival&&(index%3===1||revival&&index%3===2)?Math.max(0,Math.sin(t*.87+jitter*5))*(revival?.98:.76):0
     const lean=Math.sin(t*(.47+jitter*.35)+index)*.3
     const h=23+row*1.4+jitter*1.4
     const type=jitter<.24?'bench':jitter<.61?'sit':'rest'
@@ -77,7 +78,7 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
     const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
     g.save()
     // Keep the same seats and attendance. Thin crowds recede slightly.
-    g.globalAlpha=(.73+.15*Math.min(1,count/capacity)+(festival?.06:0))*opacity
+    g.globalAlpha=(.73+.15*Math.min(1,count/capacity)+(revival?.11:festival?.06:0))*opacity
     g.translate(x+lean,y-2.7*lift)
     g.scale((skyHash(seedForPose,index+41)<.5?1:-1)*h/64,h/64)
     g.rotate(lean*.09+lift*.08)

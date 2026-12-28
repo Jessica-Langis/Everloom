@@ -1402,3 +1402,6 @@ Existing cargo staged at market, quay, yard and the shared East produce route. N
 
 ## Discoverability 3 - codex/discoverability
 Reused nest lining, resident palettes and visitor frames. Grove nesting remains provisional. No new encounters or animation changes. Focused checks passed (sea-motion wildlife-clip field-animals). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 4 - codex/discoverability
+Reused existing cargo anchors, migrant poses and seats. Stronger guard supplies on anticipated raids. Retained existing damage, recovery, generation repairs and abandonment. Focused checks passed (community-art migration guards population). Standalone rebuilt. Full regression and long-term visual review deferred.

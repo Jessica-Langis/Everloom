@@ -44,3 +44,13 @@ test('stock levels change visible loads without scheduling new activity',()=>{
     assert.ok(count(.15)<count(.5)&&count(.5)<count(.9),district)
   }
 })
+
+test('reconstruction cargo replaces trade on occupied sites only',()=>{
+  const events=[{type:'reconstruction',state:'active',milestone:2}]
+  for(const district of ['panorama','coast','homestead']){
+    const context={...base,district,life:{...base.life,era:'restoration'}}
+    const goods=communityGoods(context,{...scene,events})
+    assert.match(goods[0].cell,/timberStack/)
+    assert.deepEqual(communityGoods({...context,policy:{occupied:false}},{...scene,events}),[])
+  }
+})
