@@ -1419,3 +1419,11 @@ Departure art only. Retained return-family cells, pack traffic and all original 
 
 ## Archive actors 3 - codex/archived-actors
 Four source poses in the existing flute slot for Renaissance celebrations only. Retained seating and existing fabrics because duplicate spectators and opaque heraldry add no clean replacement. Focused checks passed (animation population events). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Archive actors 4 - codex/archive-seasons
+Harvest appearance follows the seasonal seedhead pulse on recultivated fields. Filled crates use existing supply and market windows. Repack with art/history/archive_harvest.py. Focused checks passed (community-art historical-art). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Archive actors 5 - codex/archive-seasons
+Reused the compact chickadee cell for the perched fledgling and tipped existing reef fish during scheduled forage dips only. No new visits, age states, routes, save changes or shoreline edits.
+Batches 4 and 5 validated with 412 engine and bird tests. All ten active views rendered in isolated Chrome. Confirmed market crates and fledgling perch plus staged ripe and cut fields. Checked Chronicle, observer preference, navigation, sound toggle and offline reload. Compared visible pixels in 77 original history cells against 328e797. Long-run aesthetic review deferred.
+Optional future art: measured Renaissance canopy trim and true juvenile plumage. Marine juvenile art should wait for lifecycle state. No mandatory generation.

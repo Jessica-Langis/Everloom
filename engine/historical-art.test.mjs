@@ -174,7 +174,12 @@ test('10B state selection maps each state to one registered cell or to none',()=
 })
 test('10B leaves 9F cell rectangles, the atlas bounds and protected parts untouched',()=>{
   const json=JSON.parse(readFileSync(new URL('../art/history/cells.json',import.meta.url)))
-  const legacy=Object.fromEntries(Object.entries(historyCells).filter(([k])=>!json[k].evolution))
+  const harvest=['ripeGrain','cutRows','produceCrates']
+  for(const key of harvest){
+    assert.equal(json[key].sheet,'Agricultural Reclamation Spritesheet.png')
+    assert.deepEqual(json[key].cell,historyCells[key])
+  }
+  const legacy=Object.fromEntries(Object.entries(historyCells).filter(([k])=>!json[k].evolution&&!harvest.includes(k)))
   assert.equal(Object.keys(legacy).length,61)
   assert.equal(createHash('sha256').update(JSON.stringify(legacy)).digest('hex'),
     '5de71d1adaf0cd13e32bb65adb582cd40712d07e190ed764bf4909c3d8adc373')

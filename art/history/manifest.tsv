@@ -76,3 +76,6 @@ tilled	restored	earth	integrated	kingdom.tilled@kingdom kingdom.tilled@panorama	
 plough	neglected	timber	integrated	kingdom.leftBehind@kingdom	piece	0.5,1	458,880,91,52	s05.024 248,608,430,711	art/evolution/10C.webp	be650997e92fee984af0ce80ae39cf0d817c330f51560f14a214bb845e5a5739
 foundationLow	inherited	stone	integrated	valley.mill.remnant@kingdom	piece	0.5,1	555,880,157,70	s06.019 8,612,322,752	art/evolution/10C.webp	be650997e92fee984af0ce80ae39cf0d817c330f51560f14a214bb845e5a5739
 ivyMound	inherited	earth	integrated	valley.mill.remnantGrowth@kingdom	piece	0.5,1	3,956,80,57	s05.039 559,739,720,853	art/evolution/10C.webp	be650997e92fee984af0ce80ae39cf0d817c330f51560f14a214bb845e5a5739
+ripeGrain	restored	earth	integrated	kingdom.crop@kingdom kingdom.crop@panorama	face	0.5,1	90,956,72,32	795,440,942,511	Agricultural Reclamation Spritesheet.png	8d1e18ac271a8fb4a654a806054fee5f72768d02c5301036a049b6b2adbb2e7d
+cutRows	restored	earth	integrated	kingdom.crop@kingdom kingdom.crop@panorama	face	0.5,1	168,956,72,32	1190,444,1333,511	Agricultural Reclamation Spritesheet.png	8d1e18ac271a8fb4a654a806054fee5f72768d02c5301036a049b6b2adbb2e7d
+produceCrates	restored	timber	integrated	market@kingdom quay@coast	piece	0.5,1	246,956,76,54	1355,222,1489,317	Agricultural Reclamation Spritesheet.png	8d1e18ac271a8fb4a654a806054fee5f72768d02c5301036a049b6b2adbb2e7d
