@@ -115,12 +115,17 @@ export function worksiteActors(view,s,still=false){
       continue
     }
     const total=q.cycle.reduce((n,[,d])=>n+d,0)
-    let u=t%(total+q.rest),frame=q.cycle[0][0]
+    let u=t%(total+q.rest),frame=q.cycle[0][0],step=0
     for(const [f,d] of q.cycle){
       if(u<d){frame=f;break}
       u-=d
+      step++
     }
-    out.push({...q,frame,opacity})
+    const actor={...q,frame,opacity}
+    // Keep the original two-frame fallback and use the four existing
+    // grooming beats for the extracted poses. Still mode holds beat zero.
+    if(q.id==='groom')actor.brush=step%q.cycle.length
+    out.push(actor)
   }
   // Nobody stands inside a cart, a rubble heap or one another.
   return reserve(out).sort((a,b)=>a.y-b.y)
@@ -235,7 +240,12 @@ function lit(atlas,cell,colour){
   return figure.canvas
 }
 // Select after reservation so the original footprint and itinerary stay fixed.
-export function stationAppearance(a,s){
+export function stationAppearance(a,s,art){
+  if(art?.tradeDetails){
+    if(a.id==='groom'&&a.brush!==undefined)return ['tradeDetails',a.brush]
+    if(a.sheet==='props'&&a.when===milling&&(a.frame===11||a.frame===12))
+      return ['tradeDetails',a.frame===11?4:5]
+  }
   if(a.id==='creel'&&((civilDay(s.seconds)+s.seed)&1))
     return ['fishers',8+Math.floor(a.frame/2)]
   // The flock has no walking route. Use one planted stance per world
@@ -259,7 +269,7 @@ export function paintWorksites(c,art,view,s,ground){
   // nearly leave at night, when there is no sun to throw them.
   const sun=1-.85*(s.sky?.shade??0),low=s.sky?.amber??0
   for(const a of worksiteActors(view,s,still)){
-    const [sheet,index]=stationAppearance(a,s)
+    const [sheet,index]=stationAppearance(a,s,art)
     const k=a.h/80,atlas=art[sheet],dark=stationShadow(atlas),cell=index*128
     const draw=(image,skew,flat)=>{
       c.save()

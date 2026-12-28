@@ -1475,3 +1475,6 @@ Kept creel route and eight movement steps, rendering a four-pose basket alternat
 
 ## Audit follow-up 5C - codex/marine-cohorts
 Existing unrest post, return supplies and restoration carrier get alternative frames. Kept mounted and messenger walks moving, and retained masonry courses to preserve wall geometry. No scheduling, save or shoreline edits. 54 focused tests passed, staged station checks, standalone syntax and worker digest verified. Full playback pending. Local commits only.
+
+## Audit follow-up 5D - codex/marine-cohorts
+Extracted four grooming poses and mill sacks and barrel with art/worksites/pack_trades.py from the two existing library references. Preserved original sprites as fallbacks, carrier walk, timing, positions and saves. No new tasks for loading or leading. Shorelines excluded. 13 focused tests passed, 158 registrations verified, standalone digest matched. Chrome sampled all six cells during Coast and Kingdom checks. Long playback not assessed. Remote main still at 771537f when checked, so based on 7038e7c to retain 5A-C. Local commit only.

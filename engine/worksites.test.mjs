@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {stations,worksiteActors,forgeLight} from './worksites.mjs'
+import {stations,worksiteActors,forgeLight,stationAppearance} from './worksites.mjs'
 import {artwork} from './artwork.mjs'
 import {createWorld,observe} from './world.mjs'
 
@@ -70,4 +70,35 @@ test('the forge lights only an occupied village after dark',()=>{
   assert.equal(forgeLight(view,{...world,sky:{shade:0}}),null)
   assert.equal(forgeLight(view,{...world,eras:{kingdom:'abandonment'}}),null)
   assert.ok(forgeLight(view,{...world,lightHour:2}).working===0)
+})
+
+test('mill cargo uses only the existing trade slots and keeps its fallback',()=>{
+  const scene={...world,seconds:14400,eras:{coast:'prosperity'}}
+  const cargo=worksiteActors({id:'coast'},scene).filter(a=>a.sheet==='props')
+  assert.deepEqual(cargo.map(a=>stationAppearance(a,scene,artwork)),[['tradeDetails',4],['tradeDetails',5]])
+  assert.deepEqual(cargo.map(a=>stationAppearance(a,scene,{})),[['props',11],['props',12]])
+  const closed={...scene,eras:{coast:'raid'}}
+  assert.ok(worksiteActors({id:'coast'},closed).every(a=>stationAppearance(a,closed,artwork)[0]!=='tradeDetails'))
+})
+
+test('groom brushes on the original four beats with a still and legacy fallback',()=>{
+  const view={id:'kingdom'},poses=new Set()
+  for(let seconds=0;seconds<86400;seconds+=60){
+    const scene={...world,seconds,eras:{kingdom:'prosperity'}}
+    const groom=still=>worksiteActors(view,scene,still).find(a=>a.id==='groom')
+    const a=groom(false)
+    if(!a)continue
+    assert.deepEqual(stationAppearance(groom(true),scene,artwork),['tradeDetails',0])
+    for(let i=0;i<50;i++){
+      scene.seconds=seconds+i/10
+      const actor=groom(false)
+      if(!actor)continue
+      const [sheet,cell]=stationAppearance(actor,scene,artwork)
+      assert.equal(sheet,'tradeDetails')
+      assert.deepEqual(stationAppearance(actor,scene,{}),['stable',cell%2])
+      poses.add(cell)
+    }
+    break
+  }
+  assert.deepEqual([...poses].sort(),[0,1,2,3])
 })
