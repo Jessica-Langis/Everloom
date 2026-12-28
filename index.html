@@ -3515,14 +3515,16 @@ function paintHorses(c,art,s,near){
     // Drive the foot cycle by distance, including acceleration and braking.
     // A short sub-frame correction keeps the loaded foot over its print.
     let phase=walked/stride*cells.length+(follower?2.35:0)
-    if(!moving){
+    // Bay and chestnut have only a walk strip. Hold the nearest planted
+    // pose at the stop instead of jumping to cell zero and back.
+    if(!moving&&light){
       if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
-      else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))
-      else phase=light?3+1.35*(1-Math.cos(beat*.88)):0
+      else if(gait==='graze')phase=lower*(3.7+1.9*Math.sin(beat*.65))
+      else phase=3+1.35*(1-Math.cos(beat*.88))
     }
     const index=Math.round(phase)
     const [left,top,w,h]=cells[index%cells.length]
-    const width=moving?span:w*scale
+    const width=moving||!light?span:w*scale
     const stature=light?(gait==='trot'?106:109):coat==='bay'?171:190
     const height=moving?scale*stature:h*scale*(1+.006*Math.sin(beat*2))
     const image=art[coat]
@@ -5819,7 +5821,7 @@ function bankPainter(art){
     const a=bankVisit.sample(s.seed,s.seconds)
     if(!a)return
     const {x,y,walking,back,elapsed,species}=a
-    const scale={deer:.41,fox:.124,hare:.31,bird:.45}[species]
+    const scale={deer:.41,fox:.124,hare:.31,bird:.51}[species]
     c.save()
     c.translate(x,y)
     c.scale(back?-scale:scale,scale)
@@ -6052,9 +6054,8 @@ function aquaticSchool(art,profile){
         const v=Math.max(0,Math.min(1,(progress-.2)/.6))
         y-=arc.height*Math.sin(Math.PI*v)**2
         heading=Math.atan(-arc.height*Math.PI*Math.sin(2*Math.PI*v)/(.6*span))
-        // The Sanctuary arc peaks at .165 radians. Blend the calf's glides
-        // only near the steepest segments, preserving the adult pose timing.
-        gliding=Math.max(0,Math.min(1,(Math.abs(heading)-(juvenile?.115:.2))/(juvenile?.04:.06)))
+        // The Sanctuary arc peaks at .165 radians. Blend both ages near the peak.
+        gliding=Math.max(0,Math.min(1,(Math.abs(heading)-.115)/.04))
       }
       // A flipper stroke changes pitch, not shell size or opacity.
       const distance=sheet==='turtle'?depth:z
@@ -8223,11 +8224,11 @@ const seasonPaintings=['panorama','westernPaint','easternPaint','whole','fold','
   'pondApproach','pondOriginal',
   'meadowRepair','waderBank',
   'breeze','coastPlanting','botany','groveBotany']
-// The season as a short key that changes only in quarter steps of a turn, so
+// The season as a short key that changes in eighths of each transition, so
 // paintings are retoned a few times a season and never every frame.
 function seasonStep(phase=0){
   const {from,to,mix}=coastalSeason(Math.round(phase*2800)/100)
-  const step=Math.round(mix*4)/4
+  const step=Math.round(mix*8)/8
   return step===0?from+':'+from+':0':step===1?to+':'+to+':0':from+':'+to+':'+step
 }
 function leafTone(key){
@@ -13615,8 +13616,7 @@ function* buildSurvey(name,art){
     v.beginPath()
     v.rect(0,295,800,155)
     v.clip()
-    v.drawImage(art.verge,-6,162,812,293)
-    verge=v.canvas
+    verge=v
   }
   for(const [outline] of traceWaters[name]??[]){
     const v=outline.match(/-?\d+(\.\d+)?/g).map(Number),xs=v.filter((_,i)=>i%2===0),ys=v.filter((_,i)=>i%2)
@@ -13739,13 +13739,7 @@ function* compose(m,key){
   m.key=key
   m.any=any
   m.out.putImageData(m.data,0,0)
-  if(m.verge){
-    const v=m.vergeLayer
-    v.globalCompositeOperation='copy'
-    v.drawImage(m.out.canvas,0,0)
-    v.globalCompositeOperation='destination-in'
-    v.drawImage(m.verge,0,0)
-  }
+  m.maskSource=null
 }
 
 function polyLength(line){
@@ -14221,7 +14215,7 @@ function tracePainter(art){
     entry.ready=true
   }
   // c is in the painting's units; view is the destination object.
-  return (c,scene,viewId,pass='ground')=>{
+  return (c,scene,viewId,pass='ground',source=art.verge)=>{
     const v=traceViews[viewId]
     const env=scene.environment
     if(!v||!env?.memory||!env?.ecology)return
@@ -14234,7 +14228,21 @@ function tracePainter(art){
     const site=memory.site
     const entry=surface(v.survey,s)
     if(pass==='verge'){
-      if(entry.ready&&m.vergeLayer&&m.any)c.drawImage(m.vergeLayer.canvas,0,0,s.W,s.H)
+      if(!entry.ready||!m.vergeLayer||!m.any)return
+      // A crossfade reuses one canvas. Track its seasonal day as well as identity.
+      const day=source.getContext?Math.round(((scene.plants[0].phase%1)+1)%1*2800):0
+      if(source!==m.maskSource||day!==m.maskDay){
+        m.verge.clearRect(0,295,800,155)
+        m.verge.drawImage(source,-6,162,812,293)
+        const v=m.vergeLayer
+        v.globalCompositeOperation='copy'
+        v.drawImage(m.out.canvas,0,0)
+        v.globalCompositeOperation='destination-in'
+        v.drawImage(m.verge.canvas,0,0)
+        m.maskSource=source
+        m.maskDay=day
+      }
+      c.drawImage(m.vergeLayer.canvas,0,0,s.W,s.H)
       return
     }
     const levels=m.waters.map(water=>memoryFor(env.memory,views.find(x=>x.id===water.read))?.water??0)
@@ -14671,7 +14679,7 @@ function repairMaterial(kind){
   if(kind==='gate'||kind==='rail'||kind==='door')return 'timberNew'
   return kind==='roof'?'roofNew':'stoneRepaired'
 }
-const steps=8
+const steps=16
 const q=x=>Math.round((x??0)*steps)/steps
 
 // Everything an overlay depends on. A structure in good repair has no overlay.
@@ -16578,7 +16586,8 @@ function paintPeople(c,art,view,s,left,right,ground,width){
     c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)
     // Taper the contact under the feet, with a softer, longer cast under mounts.
     const mounted=a.person.occupation==='knight'
-    const spread=mounted?34:cellWidth(cell)*.4
+    const bench=pose==='hhHammerBench'?cellsOf(pose)[1]:null
+    const spread=mounted?34:cellWidth(bench??cell)*.4
     const shade=c.createLinearGradient(-spread,0,spread,0)
     shade.addColorStop(0,'#37291c00')
     shade.addColorStop(.32,'#37291c30')
@@ -16617,6 +16626,20 @@ function paintPeople(c,art,view,s,left,right,ground,width){
       c.translate(arm-pivot,sleeve-h)
       c.rotate(a.gesture)
       c.drawImage(art.people,x+arm,y,w-arm,sleeve,0,-sleeve,w-arm,sleeve)
+    }else if(bench){
+      // The four baked-in benches drift. Keep one stance, exposing only
+      // the sleeves, hands and tool above the tabletop in atlas pixels.
+      const k=bench[5]
+      c.scale(k,k)
+      const action=new Path2D('M-14 -79 L5 -86 L19 -92 L29 -118 H70 V-64 H-14 Z')
+      const fixed=new Path2D(action)
+      fixed.rect(-60,-140,140,142)
+      c.save()
+      c.clip(fixed,'evenodd')
+      drawCell(c,art[sheet],bench.slice(0,5))
+      c.restore()
+      c.clip(action)
+      drawCell(c,art[sheet],cell.slice(0,5))
     }else if(guard)drawCell(c,art[sheet],cell)
     else c.drawImage(art.people,x,y,w,h,-pivot,-h,w,h)
     c.restore()
@@ -18984,7 +19007,7 @@ const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors',
 // keys bounds the cache. Mutable land plates are always composed afresh.
 const finishSprites=['people','guards','civic','migrants','works','household','stable','smith','farm','creel','fishers','flock','chestnut','reefFish','octopus','shoreCrab']
 const finishedSprites=new Map()
-async function loadPaintings(season=seasonStep(.29)) {
+async function loadPaintings(season=seasonStep(.29),previous=null) {
   const tone=leafTone(season)
   const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   // Keep the archive registrations for studies. The live views use skyPanorama,
@@ -19004,6 +19027,10 @@ async function loadPaintings(season=seasonStep(.29)) {
   }
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     if(typeof embedded!=='undefined' && finishedSprites.has(id))return [id,finishedSprites.get(id)]
+    // Immutable verge plates are blended onto a separate canvas. Reuse
+    // the four decoded sources during a seasonal swap, never a toned plate.
+    if(typeof embedded!=='undefined'&&previous?.[id]&&
+      ['verge','vergeSpring','vergeAutumn','vergeWinter'].includes(id))return [id,previous[id]]
     const image=new Image()
     const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
@@ -19930,7 +19957,7 @@ function renderer(canvas,art) {
     }:null)
   })
   const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee,undefined,undefined,art.juvenileChickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
-    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge'),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
+    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge',vergeFor(scene.plants[0].phase)),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
   state.paintCottage=(c,view,scene)=>paintCottage(c,art,view,scene)
   state.paintSky=(c,scene)=>paintClouds(c,'yard',scene)
   const {paint,assets}=createPainter(ctx,state,art)
@@ -20583,7 +20610,7 @@ async function start(){
   const listen=ambience(byId('sound'))
   loading.hidden=true
   const diagnostics=installDiagnostics(canvas,views)
-  let previous,frame,failures=0
+  let previous,frame,failures=0,needsRenderer=false
   function paint(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
@@ -20602,7 +20629,7 @@ async function start(){
     const due=seasonStep(scene.plants[0].phase)
     if(due!==season&&!retoning&&performance.now()>=retrySeasonAt&&Number.isInteger(travel.current)){
       retoning=true
-      loadPaintings(due).then(next=>{
+      loadPaintings(due,art).then(next=>{
         const nextDraw=composeTrip(canvas,renderer(canvas,next))
         art=next;season=due;draw=nextDraw
       }).catch(error=>{
@@ -20631,26 +20658,39 @@ async function start(){
   // leave canvas state half-saved, so the painters are rebuilt before retrying.
   function tick(ms){
     try{
-      paint(ms)
-      if(failures){failures=0;loading.hidden=true}
+      // Restoration can fail under memory pressure. Keep the retry inside
+      // the frame guard, and never resume with the lost renderer.
+      if(needsRenderer&&failures%60===0){
+        draw=composeTrip(canvas,renderer(canvas,art))
+        needsRenderer=false
+      }
+      if(!needsRenderer){
+        paint(ms)
+        if(failures){failures=0;loading.hidden=true}
+      }
     }catch(error){
       if(!failures)console.error(error)
-      if(failures%60===0){
+      if(!needsRenderer&&failures%60===0){
         try{
           canvas.width=canvas.width
           draw=composeTrip(canvas,renderer(canvas,art))
-        }catch(rebuild){console.error(rebuild)}
+        }catch(rebuild){console.error(rebuild);needsRenderer=true}
       }
-      if(++failures===180){
-        loading.querySelector('span').textContent='The picture has stopped. Reload to try again.'
-        loading.hidden=false
-      }
+      if(!needsRenderer)failures++
+    }
+    if(needsRenderer)failures++
+    if(failures===180){
+      loading.querySelector('span').textContent='The picture has stopped. Reload to try again.'
+      loading.hidden=false
     }
     frame=requestAnimationFrame(tick)
   }
   canvas.addEventListener('contextlost',event=>{event.preventDefault();cancelAnimationFrame(frame)})
   canvas.addEventListener('contextrestored',()=>{
-    draw=composeTrip(canvas,renderer(canvas,art))
+    cancelAnimationFrame(frame)
+    previous=undefined
+    failures=0
+    needsRenderer=true
     frame=requestAnimationFrame(tick)
   })
   document.addEventListener('visibilitychange',()=>{

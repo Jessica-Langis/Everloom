@@ -52,7 +52,7 @@ const groveFiles=['acorn','frog','dragonfly','owl','hollow','botany','visitors',
 // keys bounds the cache. Mutable land plates are always composed afresh.
 const finishSprites=['people','guards','civic','migrants','works','household','stable','smith','farm','creel','fishers','flock','chestnut','reefFish','octopus','shoreCrab']
 const finishedSprites=new Map()
-export async function loadPaintings(season=seasonStep(.29)) {
+export async function loadPaintings(season=seasonStep(.29),previous=null) {
   const tone=leafTone(season)
   const files={...artwork,fox:'fox',chickadee:'chickadee',water:'water',doe:'doe',buck:'buck',forage:'forage',spring:'spring',autumn:'autumn',winter:'winter',flowers:'meadow',coast:'coast',fold:'fold',yard:'yard',sheet:'hare',atlas:'atlas',aged:'aged',verge:'verge'}
   // Keep the archive registrations for studies. The live views use skyPanorama,
@@ -72,6 +72,10 @@ export async function loadPaintings(season=seasonStep(.29)) {
   }
   const entries=await Promise.all(Object.entries(files).map(async ([id,name])=>{
     if(typeof embedded!=='undefined' && finishedSprites.has(id))return [id,finishedSprites.get(id)]
+    // Immutable verge plates are blended onto a separate canvas. Reuse
+    // the four decoded sources during a seasonal swap, never a toned plate.
+    if(typeof embedded!=='undefined'&&previous?.[id]&&
+      ['verge','vergeSpring','vergeAutumn','vergeWinter'].includes(id))return [id,previous[id]]
     const image=new Image()
     const path=artwork[id]??(name==='fox'?'../art/fox/fox.png':name==='chickadee'?'../art/bird/chickadee.png':name==='water'?'../art/water/water.png':['doe','buck'].includes(name)?'../art/doe/'+name+'.png':groveFiles.includes(name)?'../art/grove/'+name+'.png':['spring','autumn','winter'].includes(name)?'./'+name+'.webp':['meadow','forage'].includes(name)?'./'+name+'.png':name==='fold'?'../gallery/fold.png':'../study/art/'+name+'.png')
     image.src=typeof embedded==='undefined'?new URL(path,import.meta.url):embedded[artwork[id]?id:name]
@@ -998,7 +1002,7 @@ export function renderer(canvas,art) {
     }:null)
   })
   const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee,undefined,undefined,art.juvenileChickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
-    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge'),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
+    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge',vergeFor(scene.plants[0].phase)),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
   state.paintCottage=(c,view,scene)=>paintCottage(c,art,view,scene)
   state.paintSky=(c,scene)=>paintClouds(c,'yard',scene)
   const {paint,assets}=createPainter(ctx,state,art)

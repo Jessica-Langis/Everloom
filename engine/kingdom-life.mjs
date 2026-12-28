@@ -133,7 +133,7 @@ function bankPainter(art){
     const a=bankVisit.sample(s.seed,s.seconds)
     if(!a)return
     const {x,y,walking,back,elapsed,species}=a
-    const scale={deer:.41,fox:.124,hare:.31,bird:.45}[species]
+    const scale={deer:.41,fox:.124,hare:.31,bird:.51}[species]
     c.save()
     c.translate(x,y)
     c.scale(back?-scale:scale,scale)

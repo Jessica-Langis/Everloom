@@ -330,7 +330,7 @@ async function start(){
   const listen=ambience(byId('sound'))
   loading.hidden=true
   const diagnostics=installDiagnostics(canvas,views)
-  let previous,frame,failures=0
+  let previous,frame,failures=0,needsRenderer=false
   function paint(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
@@ -349,7 +349,7 @@ async function start(){
     const due=seasonStep(scene.plants[0].phase)
     if(due!==season&&!retoning&&performance.now()>=retrySeasonAt&&Number.isInteger(travel.current)){
       retoning=true
-      loadPaintings(due).then(next=>{
+      loadPaintings(due,art).then(next=>{
         const nextDraw=composeTrip(canvas,renderer(canvas,next))
         art=next;season=due;draw=nextDraw
       }).catch(error=>{
@@ -378,26 +378,39 @@ async function start(){
   // leave canvas state half-saved, so the painters are rebuilt before retrying.
   function tick(ms){
     try{
-      paint(ms)
-      if(failures){failures=0;loading.hidden=true}
+      // Restoration can fail under memory pressure. Keep the retry inside
+      // the frame guard, and never resume with the lost renderer.
+      if(needsRenderer&&failures%60===0){
+        draw=composeTrip(canvas,renderer(canvas,art))
+        needsRenderer=false
+      }
+      if(!needsRenderer){
+        paint(ms)
+        if(failures){failures=0;loading.hidden=true}
+      }
     }catch(error){
       if(!failures)console.error(error)
-      if(failures%60===0){
+      if(!needsRenderer&&failures%60===0){
         try{
           canvas.width=canvas.width
           draw=composeTrip(canvas,renderer(canvas,art))
-        }catch(rebuild){console.error(rebuild)}
+        }catch(rebuild){console.error(rebuild);needsRenderer=true}
       }
-      if(++failures===180){
-        loading.querySelector('span').textContent='The picture has stopped. Reload to try again.'
-        loading.hidden=false
-      }
+      if(!needsRenderer)failures++
+    }
+    if(needsRenderer)failures++
+    if(failures===180){
+      loading.querySelector('span').textContent='The picture has stopped. Reload to try again.'
+      loading.hidden=false
     }
     frame=requestAnimationFrame(tick)
   }
   canvas.addEventListener('contextlost',event=>{event.preventDefault();cancelAnimationFrame(frame)})
   canvas.addEventListener('contextrestored',()=>{
-    draw=composeTrip(canvas,renderer(canvas,art))
+    cancelAnimationFrame(frame)
+    previous=undefined
+    failures=0
+    needsRenderer=true
     frame=requestAnimationFrame(tick)
   })
   document.addEventListener('visibilitychange',()=>{

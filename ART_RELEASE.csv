@@ -1,156 +1,160 @@
 Key,Source,Source SHA256,Pixel size,Standalone status,Prior 3c1c96b trace,Visibility or decision
-acorn,../art/grass/acorn.png,3f7e8c05c9e72b8bd44422ae7f8504f09508c2aefd3ff5707732a5c4e767271e,56x50,Included,Seen,Unclassified per cell
-ancientSpring,../art/acrylic/details/ancientSpring.webp,57cc0d6b8aa62ae94aa3842de987edb0bebd2ac0ce46a4be94e77c9a6dfd0fda,1674x939,Included,Seen,Unclassified per cell
+acorn,../art/grass/acorn.png,3f7e8c05c9e72b8bd44422ae7f8504f09508c2aefd3ff5707732a5c4e767271e,56x50,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+ancientSpring,../art/acrylic/details/ancientSpring.webp,57cc0d6b8aa62ae94aa3842de987edb0bebd2ac0ce46a4be94e77c9a6dfd0fda,1674x939,Included,Seen,Registered scene plate or composite layer. No animation cells
 anemone,../art/depths/matted/anemone.webp,0ceaf7746649e4f1342fcb6352e602d818d489128819957172e98efca4be5516,119x98,Study only,No trace,Skipped by loader
 archAlgae,../art/depths/matted/archAlgae.webp,4600ef149929e7a40b8acec57fa95c1c4c3f9ffca7709c066d204a5dbaefa0c1,67x75,Study only,No trace,Skipped by loader
-autumn,../art/acrylic/survey/autumn.webp,100966f2120a3cf67e6ab8482a73a1f10223ae2a8c799bfc3ddab826c227eea0,1672x941,Included,Seen,Unclassified per cell
-bay,../art/grove/Bay Horse Animation Sprite Sheet-3.png,66c5f3abda4621065b8e3b5126fc0b279402c3bd7fed4dae3a2d4f91c7426a28,2172x724,Included,Seen,Unclassified per cell
-bedBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-white.webp,5bf2fc85dcaa0aadb9629e9f6dc9ba42714e51974bd653d3d7b13a5f2e04ea7f,278x210,Included,Seen,Unclassified per cell
-bedTwigs,../reference/10G.6/library/floor/twigs-and-litter.webp,11b6e8f660279921039f8dab0c542c0bf6e2675a168cae676d56295a0d0ef828,379x436,Included,Seen,Unclassified per cell
-botany,../art/grass/botany.png,0afda52cc2af3bd045faba197071fbd3699c7e42759c58ccd2821d1221cc6156,1254x1254,Included,Seen,Unclassified per cell
-breeze,../art/wind/breeze.webp,805bb7475979e8842b22d4ffa766bf455a60f6f8f876fb4d8ded301dd609d76f,1536x384,Included,Seen,Unclassified per cell
-brickStudy,../reference/10G.4B/library/masonry/acr.mas.brick-wall-red-large.tile.webp,8eaba5a7aaec8a591d82f06cee73ad27ae83e6bc544aa3a5585c5f878099223b,794x428,Included,Seen,Unclassified per cell
-budFern,../reference/10G.4B/library/vegetation/acr.veg.fiddlehead-pair.webp,0245287bf35abb94c31343c2ea05e9d47c3090c6b212eb33c2898f0b22afac7a,129x155,Included,Seen,Unclassified per cell
-buttercup,../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png,59a16982b73123b5385ad33e6610006d05f6ffefe9564b18c36b5dbd009005f1,2172x724,Included,Seen,Unclassified per cell
+autumn,../art/acrylic/survey/autumn.webp,100966f2120a3cf67e6ab8482a73a1f10223ae2a8c799bfc3ddab826c227eea0,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+bay,../art/grove/Bay Horse Animation Sprite Sheet-3.png,66c5f3abda4621065b8e3b5126fc0b279402c3bd7fed4dae3a2d4f91c7426a28,2172x724,Included,Seen,Horse walk row 0 cells 0-7. See horseCells in horses.mjs for variable crops
+bedBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-white.webp,5bf2fc85dcaa0aadb9629e9f6dc9ba42714e51974bd653d3d7b13a5f2e04ea7f,278x210,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+bedTwigs,../reference/10G.6/library/floor/twigs-and-litter.webp,11b6e8f660279921039f8dab0c542c0bf6e2675a168cae676d56295a0d0ef828,379x436,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+botany,../art/grass/botany.png,0afda52cc2af3bd045faba197071fbd3699c7e42759c58ccd2821d1221cc6156,1254x1254,Included,Seen,Plant atlas. Individual crop review pending
+breeze,../art/wind/breeze.webp,805bb7475979e8842b22d4ffa766bf455a60f6f8f876fb4d8ded301dd609d76f,1536x384,Included,Seen,Wind sheet. Renderer samples 192px tiles including first four top-row cells. Other crops need review
+brickStudy,../reference/10G.4B/library/masonry/acr.mas.brick-wall-red-large.tile.webp,8eaba5a7aaec8a591d82f06cee73ad27ae83e6bc544aa3a5585c5f878099223b,794x428,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+budFern,../reference/10G.4B/library/vegetation/acr.veg.fiddlehead-pair.webp,0245287bf35abb94c31343c2ea05e9d47c3090c6b212eb33c2898f0b22afac7a,129x155,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+buttercup,../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png,59a16982b73123b5385ad33e6610006d05f6ffefe9564b18c36b5dbd009005f1,2172x724,Included,Seen,Kingdom flowers 6 by 2 grid
 caustic,../art/depths/caustic.webp,9a2955a971231753532f58d64a309c9103c7ebc53fe14a727e8f9843a1e2dace,48x66,Included,Seen,Unclassified per cell
-chestnut,../art/grove/Chestnut Horse Pixel Walk Cycle-1.png,bc9801e8126e340061334e1597b882ac0e247657d05dd63fd48035a9b1d62689,2172x724,Included,No trace,Unclassified per cell
-civic,../art/people/civic.webp,cf8d20ffe5f32bbc4b7f4df7b353bd83abcbf3d8d0a76a1447811d198c4d8baf,512x224,Included,Seen,Unclassified per cell
-clouds,../art/atmosphere/clouds.webp,c55a8aeadb7bf536feb5b2071d8c7517c5853c43ae71d17e99c83b22cde13636,2048x1030,Included,Seen,Unclassified per cell
-coast,../art/sharp/coast.webp,f72990d1e80c5da86fc9e6c46b9d7436c980341191a517a596901ef17dbccc37,1672x941,Included,No trace,Unclassified per cell
-coastPlanting,../art/sharp/coastPlanting.webp,0f3e7ec0dc6f854377fb9b887d0f36b0f09afc20ce54f24d2c4105475e9167c6,1920x160,Included,Seen,Unclassified per cell
-creel,../art/figures/creel.webp,c6e4e35b3fc31e971c56207af9b3b29746556565aafef8c8ea1430635c0680ad,1024x104,Included,Seen,Unclassified per cell
-dace,../art/depths/dace.webp,d01f2d144c78015316bfcbda4d9c22cc567db373f79beb06796ad7726d4d6cd7,1344x56,Included,Seen,Unclassified per cell
-details,../art/details/details.webp,64d770571692651daeb8b4703d70d876561fbc32b4ccbd3f906a89386d6c302d,512x256,Included,Seen,Unclassified per cell
-dolphin,../art/depths/dolphin.webp,5a75a8a78b69baa011609ea27c86a2abce43e11ee840d05027954cd5fcdd87f6,3584x176,Included,No trace,Unclassified per cell
-dragonfly,../art/animals/dragonfly.png,471db936d39795d51cc7d2d8b675fb88911cbf6b2d076aede98a00733f6ab819,120x144,Included,Seen,Unclassified per cell
-drapes,../art/medieval/folds.png,63f8310d9e4120967c595e0624cd3d68141b2a3398aa59ac5816200c8493304e,887x41,Included,No trace,Unclassified per cell
-dryOak,../reference/10G.6/library/floor/litter-oak-dry.webp,5b38201099978b766e95c930d5867fec46bef0eb929fc12be98d5bba3d86de2b,394x448,Included,Seen,Unclassified per cell
-easternPaint,../art/acrylic/survey/easternPaint.webp,ea293ae42b6f8b23ed830bad0916ad24aec6202417cfccc6ae48153b2123a1d5,884x724,Included,Seen,Unclassified per cell
+chestnut,../art/grove/Chestnut Horse Pixel Walk Cycle-1.png,bc9801e8126e340061334e1597b882ac0e247657d05dd63fd48035a9b1d62689,2172x724,Included,No trace,Horse walk row 0 cells 0-7. See horseCells in horses.mjs for variable crops
+civic,../art/people/civic.webp,b144ff9bf87f933e564afb9e274d8bad813106493e9ef2b4ada385e9078e5754,512x446,Included,Seen,Named pose groups and ground pivots via animation.mjs cellsOf. Check individual poses in context
+clouds,../art/atmosphere/clouds.webp,c55a8aeadb7bf536feb5b2071d8c7517c5853c43ae71d17e99c83b22cde13636,2048x1030,Included,Seen,Atmosphere source. Sky and cloud regions in kingdom.mjs
+coast,../art/sharp/coast.webp,f72990d1e80c5da86fc9e6c46b9d7436c980341191a517a596901ef17dbccc37,1672x941,Included,No trace,Registered scene plate or composite layer. No animation cells
+coastPlanting,../art/sharp/coastPlanting.webp,0f3e7ec0dc6f854377fb9b887d0f36b0f09afc20ce54f24d2c4105475e9167c6,1920x160,Included,Seen,Coast rooted plants. 192 by 160 cells selected by planting.mjs
+creel,../art/figures/creel.webp,c6e4e35b3fc31e971c56207af9b3b29746556565aafef8c8ea1430635c0680ad,1024x104,Included,Seen,worksites.mjs station cells 0-7. Other uses not assessed
+dace,../art/depths/dace.webp,d01f2d144c78015316bfcbda4d9c22cc567db373f79beb06796ad7726d4d6cd7,1344x56,Included,Seen,Ancient Spring swim strip 0-11
+details,../art/details/details.webp,64d770571692651daeb8b4703d70d876561fbc32b4ccbd3f906a89386d6c302d,512x256,Included,Seen,Shared wildlife poses. See panorama-wildlife.mjs for selection and source rectangles. Additional uses need review
+dolphin,../art/depths/dolphin.webp,5a75a8a78b69baa011609ea27c86a2abce43e11ee840d05027954cd5fcdd87f6,3584x176,Included,No trace,Sanctuary cells 0-11 swimming and 12-13 rising and diving
+dragonfly,../art/animals/dragonfly.png,471db936d39795d51cc7d2d8b675fb88911cbf6b2d076aede98a00733f6ab819,120x144,Included,Seen,Body at y0 and wing strips at y80 and 112 in art/animals/dragonfly.mjs
+drapes,../art/medieval/folds.png,63f8310d9e4120967c595e0624cd3d68141b2a3398aa59ac5816200c8493304e,887x41,Included,No trace,Eight curtain folds in kingdom.mjs flagStrip
+dryOak,../reference/10G.6/library/floor/litter-oak-dry.webp,5b38201099978b766e95c930d5867fec46bef0eb929fc12be98d5bba3d86de2b,394x448,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+easternPaint,../art/acrylic/survey/easternPaint.webp,ea293ae42b6f8b23ed830bad0916ad24aec6202417cfccc6ae48153b2123a1d5,884x724,Included,Seen,Registered scene plate or composite layer. No animation cells
 fallCurtain,../reference/10G.4B/library/water/acr.wat.cascade-moss-rocks-a.webp,1fa74bb902c99e38cf26596437016ad54109cfba3008705fa0ac70d3fc9b3772,477x214,Included,No trace,Unclassified per cell
-farm,../art/worksites/farm.webp,1844f241cab921e35f045b07e5b231407b94d083e9d2df59510a6f8aeec40907,1152x104,Included,Seen,Unclassified per cell
-fieldAnimals,../art/field/field.webp,2510c5edcfde83a7877b04fb17577fdb88ac3844c12ff74c2a04a2dab6678742,1440x1120,Included,Seen,Unclassified per cell
-fishers,../art/figures/fishers.webp,564213f8fbc352eca49e7e65126e66686e6c0c20e571bfd60df97a513d632dd0,1920x104,Included,Seen,Unclassified per cell
-flight,../art/flight/flight.webp,afe7f0adff0def8b1379227c83ccb16a5285bd8526d64b1e70662f5407fa249a,384x288,Included,Seen,Unclassified per cell
-flock,../art/figures/flock.webp,1c8725cd1bc3c77781a14b51ee0efdbac8062c8fc7ae992f6638f189dadf27dc,1536x104,Included,Seen,Unclassified per cell
+farm,../art/worksites/farm.webp,1844f241cab921e35f045b07e5b231407b94d083e9d2df59510a6f8aeec40907,1152x104,Included,Seen,worksites.mjs station cells 0-8. Other uses not assessed
+fieldAnimals,../art/field/field.webp,2510c5edcfde83a7877b04fb17577fdb88ac3844c12ff74c2a04a2dab6678742,1440x1120,Included,Seen,Fox and hare poses via field-animals.mjs. Individual crops need review
+fishers,../art/figures/fishers.webp,564213f8fbc352eca49e7e65126e66686e6c0c20e571bfd60df97a513d632dd0,1920x104,Included,Seen,worksites.mjs station cells 0-7 and 12-14. Other uses not assessed
+flight,../art/flight/flight.webp,afe7f0adff0def8b1379227c83ccb16a5285bd8526d64b1e70662f5407fa249a,384x288,Included,Seen,Shared wildlife poses. See panorama-wildlife.mjs for selection and source rectangles. Additional uses need review
+flock,../art/figures/flock.webp,1c8725cd1bc3c77781a14b51ee0efdbac8062c8fc7ae992f6638f189dadf27dc,1536x104,Included,Seen,worksites.mjs station cells 0-2 and 7-11. Other uses not assessed
 foamBrush,../reference/10G.4B/library/water/acr.wat.foam-crest-a.webp,99428ee4ba8bcf0e6bda29464173d52331520a11e18e98e0474e67e7b953211b,414x112,Included,No trace,Unclassified per cell
 foamLine,../reference/10G.4B/library/water/acr.wat.surf-breaking-line.webp,954da43914d8c291b73edf198b0cb2ac74d97cc718d350d2c4b2cc5e1d44f79c,596x152,Included,No trace,Unclassified per cell
-fold,../art/acrylic/survey/fold.webp,a5956401274553bc94793a36cd1778a0af04460ba69bc7088f7eac5a25c22306,1672x941,Included,Seen,Unclassified per cell
-forge,../art/worksites/forge.webp,fcea6395789d1a31222bdad818270f9d498075030c9fe0f6e6e5d7db49d8d21d,384x104,Included,Seen,Unclassified per cell
-frog,../art/animals/frog.png,ee60f254f0d15f52d20ac28e870bf910ca9a4c429ce4d2de0267c9b57b2d5027,1760x120,Included,Seen,Unclassified per cell
+fold,../art/acrylic/survey/fold.webp,a5956401274553bc94793a36cd1778a0af04460ba69bc7088f7eac5a25c22306,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+forge,../art/worksites/forge.webp,fcea6395789d1a31222bdad818270f9d498075030c9fe0f6e6e5d7db49d8d21d,384x104,Included,Seen,worksites.mjs station cells 0-2. Other uses not assessed
+frog,../art/animals/frog.png,ee60f254f0d15f52d20ac28e870bf910ca9a4c429ce4d2de0267c9b57b2d5027,1760x120,Included,Seen,Ten 176 by 120 slots. Selection via art/animals/frog.mjs
 garland,../art/grove/Embroidered Botanical Garland Frame-2.png,b9d3a747f0fb7042523afbaf006b7b23eec8b0248f56035d6994541cc836126f,1671x941,Study only,No trace,Retired border
-groveBotany,../art/grove/botany_impasto.png,e1c852bbac19d3787442c9b76e8112dfbe963e62e7775dafb01d786df159ab8e,1254x1881,Included,Seen,Unclassified per cell
+groveBotany,../art/grove/botany_impasto.png,e1c852bbac19d3787442c9b76e8112dfbe963e62e7775dafb01d786df159ab8e,1254x1881,Included,Seen,Grove plant pivots and leaf cutouts in renderer.mjs. Check crop edges
 groveFrame,../art/grove/Ancient Grove Embroidered Tapestry Frame-3.png,35507b0c19503933e62f720ad9b9c4d9916a8938210c0f1c56a97fdb2b8a45f6,1671x941,Study only,No trace,Retired border
-guards,../art/people/guards.webp,0488d210dfbeb93e3f142b41d8169fdfd4e323f18717d9a1bb87ea3181b03132,512x359,Included,Seen,Unclassified per cell
-historyArt,../art/history/history.webp,ef94a0a3f0296ea4d3a7fef18913719c848e217fdfede9fb4163f0da0371dda0,768x1016,Included,Seen,Unclassified per cell
-hollow,../art/acrylic/details/hollow.webp,b49de5f62d30e584a6b731ad49e00cfd541df8441f3f3b8650bc0400b9f8d33b,1671x941,Included,Seen,Unclassified per cell
-household,../art/homestead/household.webp,e2303a1d333363f425a2f36bb4b4923b0dc2dc85c88f6359d78372107f8d0115,2560x1345,Included,Seen,Unclassified per cell
-hsBark,../reference/10G.4B/library/trees/acr.tre.bark-oak-rust.tile.webp,d03152fa4e0d1c6e39f9cfe827770803a6a758cbd95c1cdc63009ee9bea1eb9f,152x508,Included,Seen,Unclassified per cell
+guards,../art/people/guards.webp,0488d210dfbeb93e3f142b41d8169fdfd4e323f18717d9a1bb87ea3181b03132,512x359,Included,Seen,Named pose groups and ground pivots via animation.mjs cellsOf. Check individual poses in context
+historyArt,../art/history/history.webp,45756ac4ddbd0c9b82f9549559dd2da4184ce7206efcfe8c54d94fa1c10ccbc7,768x1016,Included,Seen,Condition and era layers. See structure-cells.mjs and art/history/cells.mjs for region tables
+hollow,../art/acrylic/details/hollow.webp,b49de5f62d30e584a6b731ad49e00cfd541df8441f3f3b8650bc0400b9f8d33b,1671x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+household,../art/homestead/household.webp,e2303a1d333363f425a2f36bb4b4923b0dc2dc85c88f6359d78372107f8d0115,2560x1345,Included,Seen,Named pose groups and ground pivots via animation.mjs cellsOf. Check individual poses in context
+hsBark,../reference/10G.4B/library/trees/acr.tre.bark-oak-rust.tile.webp,d03152fa4e0d1c6e39f9cfe827770803a6a758cbd95c1cdc63009ee9bea1eb9f,152x508,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
 hsCoast,../art/sharp/hsCoast.webp,9aa5c3b8e6be52c96609ae74353e18bf712581af426284c56e95e7716bf3731e,682x364,Study only,No trace,Skipped by loader
-hsHomestead,../art/homestead/acrylic/paint.png,a74359d1dff8438ece4ddb1b01993e7aeb370173c814a5cfe15785c312f1ebd7,1672x941,Included,Seen,Unclassified per cell
-hsLeft,../art/sharp/hsHomestead.webp,a399d10b4eb9911c13b654446bd4c25c4c91b9cdf6ed5e307cd326e1fbe5445a,994x576,Included,Seen,Unclassified per cell
+hsHomestead,../art/homestead/acrylic/paint.png,a74359d1dff8438ece4ddb1b01993e7aeb370173c814a5cfe15785c312f1ebd7,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+hsLeft,../art/sharp/hsHomestead.webp,a399d10b4eb9911c13b654446bd4c25c4c91b9cdf6ed5e307cd326e1fbe5445a,994x576,Included,Seen,Registered scene plate or composite layer. No animation cells
 hsPanorama,../art/sharp/hsPanorama.webp,c9a312ce0209d55857fc04f6065526fca2a0a6fe7b816e87b29934b2627ed119,158x109,Study only,No trace,Skipped by loader
-hsShingles,../reference/10G.4B/library/architecture/acr.arc.roof-shingle-moss.tile.webp,c0ce3c9aeaebae9dd0d78660aee8fcf81ebbe510dd4bb432e080a91e33550988,232x97,Included,Seen,Unclassified per cell
-hsStone,../reference/10G.4B/library/masonry/acr.mas.fieldstone-wall-large.tile.webp,51980a7d5854473dcb5869a0a6492a8f1c4b7f15bdecec24f55b270e6caf33ea,281x125,Included,Seen,Unclassified per cell
+hsShingles,../reference/10G.4B/library/architecture/acr.arc.roof-shingle-moss.tile.webp,c0ce3c9aeaebae9dd0d78660aee8fcf81ebbe510dd4bb432e080a91e33550988,232x97,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+hsStone,../reference/10G.4B/library/masonry/acr.mas.fieldstone-wall-large.tile.webp,51980a7d5854473dcb5869a0a6492a8f1c4b7f15bdecec24f55b270e6caf33ea,281x125,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
 hsTapestry,../art/sharp/hsTapestry.webp,8102fd2d29ad037712e0c118ed51189414d64dc762a763250e20ab24882ae5f8,196x135,Study only,No trace,Skipped by loader
-hsWearCoast,../art/homestead/wear-coast.webp,5d378611bd72a0044db81024aca1794041455f4be10983c09f4b3f780e4811bd,2048x633,Included,Seen,Unclassified per cell
-hsWearHomestead,../art/homestead/wear-homestead.webp,dd29ed1e4710eac9e594edf46483ee8c11f81c5c5e274ff8f1880af4626d06c6,2048x1799,Included,Seen,Unclassified per cell
-hsWearPanorama,../art/homestead/wear-panorama.webp,487d02d98bab339902551efe7ec6d018d39fd3e44e525dbe72ac82a43f1848e0,2048x70,Included,Seen,Unclassified per cell
-hsWearTapestry,../art/homestead/wear-tapestry.webp,9ce45deb172b9d49dac21e1f509547d5eb711189065b397924786fea58f46e6b,2048x119,Included,No trace,Unclassified per cell
-jelly,../art/depths/jelly.webp,c5c312ab0f32838657b720d4f0433a2cf4051a4400d946969836f2e3eac9fdb0,900x100,Included,Seen,Unclassified per cell
+hsWearCoast,../art/homestead/wear-coast.webp,5d378611bd72a0044db81024aca1794041455f4be10983c09f4b3f780e4811bd,2048x633,Included,Seen,Cottage condition overlays. See homestead-art.mjs for registered regions
+hsWearHomestead,../art/homestead/wear-homestead.webp,dd29ed1e4710eac9e594edf46483ee8c11f81c5c5e274ff8f1880af4626d06c6,2048x1799,Included,Seen,Cottage condition overlays. See homestead-art.mjs for registered regions
+hsWearPanorama,../art/homestead/wear-panorama.webp,487d02d98bab339902551efe7ec6d018d39fd3e44e525dbe72ac82a43f1848e0,2048x70,Included,Seen,Cottage condition overlays. See homestead-art.mjs for registered regions
+hsWearTapestry,../art/homestead/wear-tapestry.webp,9ce45deb172b9d49dac21e1f509547d5eb711189065b397924786fea58f46e6b,2048x119,Included,No trace,Cottage condition overlays. See homestead-art.mjs for registered regions
+jelly,../art/depths/jelly.webp,c5c312ab0f32838657b720d4f0433a2cf4051a4400d946969836f2e3eac9fdb0,900x100,Included,Seen,Sanctuary swim strip 0-9
 kelpLeaf,../art/depths/matted/kelpLeaf.webp,b84b808b7c989caa4e4927d26aaecc0fd71830c2359fac79fa444d9a30674780,163x138,Study only,No trace,Skipped by loader
 kelpTip,../art/depths/matted/kelpTip.webp,1a9152a71d39b1045002ccf1a4d9b758dc148241c5b47dda64bb060f35398226,159x215,Study only,No trace,Skipped by loader
-kingdom,../art/acrylic/details/kingdom.webp,607b664ec0cd58c564b3c2a93c4eef113e9785f9f344a3d67ebcf3bb8b4fd0b6,1672x941,Included,Seen,Unclassified per cell
-lights,../art/medieval/lights.png,fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697,887x444,Included,Seen,Unclassified per cell
+kingdom,../art/acrylic/details/kingdom.webp,607b664ec0cd58c564b3c2a93c4eef113e9785f9f344a3d67ebcf3bb8b4fd0b6,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+lights,../art/medieval/lights.png,fc29055256c765cae71783798aa771841b892cb327eee414f3ff6dfe1d0f1697,887x444,Included,Seen,Two rows of eight flame frames in valley-motion.mjs
 listsArt,../art/tournament/lists.webp,692c47de994eac1dc123e1120316f4d5be2e298822c5bc25462b751c529857cf,1024x768,Included,Seen,Staged joust verified
 longSwell,../reference/10G.4B/library/water/acr.wat.swell-long-a.webp,beac9f0a9c06e4c3918ea1ab8a29ea440cc87052e4526a2b8b573e7f782c54e1,686x181,Included,No trace,Unclassified per cell
-meadowRepair,../art/medieval/Meadow-repair.png,73bddc41cd035204440338a5cced19f21a851bbbb200d821a18df25deda1c3a4,1254x1254,Included,Seen,Unclassified per cell
-migrants,../art/people/migrants.webp,ff9b90ad5157e324220c3d65df67c0a91a9f80200481d1d2f2c704558477fb4d,512x410,Included,No trace,Unclassified per cell
-mill,../art/worksites/mill.webp,16f44a24273d2c4bcddd80d9cf8cc443cec97c6387c19ab316893ba6d053c53a,1024x104,Included,Seen,Unclassified per cell
-oakFoliage,../art/atmosphere/oak-foliage.png,0509c112685a3c07109d82c6abd1adc1badd01b2749f1a21a1cb33a9bd114077,1536x1024,Included,No trace,Unclassified per cell
-oakMoss,../reference/10G.6/library/floor/litter-on-moss.webp,9a6546818878335acfcd6b05e68baf7b985aff75178fa7ed4c7e8631f0cba4f1,393x463,Included,Seen,Unclassified per cell
-oakWinter,../reference/10G.6/source/Impasto Oak Branches and Leaves Asset Sheet.png,7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37,1536x1024,Included,Seen,Unclassified per cell
-octopus,../art/journeys/octopus.webp,1144672e58a370981c83b0dd7dde2a5d5bb5f37f32cf208470ee937b20fc72ca,560x57,Included,Seen,Unclassified per cell
-owl,../art/animals/owl.png,0b1844de0392d5b2713d9e1e0ed0211f49066e72b26e638bca07bef573d7b76c,2800x128,Included,No trace,Unclassified per cell
-palomino,../art/grove/Palomino Horse Animation Sprite Sheet-2.png,f9e9e32b7a76a27c1b008d6c640a0b1fe41b5b016c6641be392bd573d6ce31ef,1536x1024,Included,Seen,Unclassified per cell
-panorama,../art/sharp/panorama.webp,a97094e595fd22e1aee52f93ee114159ab402165664825577ba00aa84fc334b0,2172x724,Included,Seen,Unclassified per cell
-people,../art/people/people.webp,00391d11a8c14278c19e92ab9a3b32b6a9564a329640bfb65cf33b5968777c54,1024x720,Included,Seen,Unclassified per cell
-pink,../art/grass/Animated Pink Wildflower Sprite Sheet-1.png,5cc409a46a280410234ec984107e7d01fa1b444be4be10bf6487385c688e9408,1774x887,Included,Seen,Unclassified per cell
-plume,../art/medieval/plume.png,7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a,150x143,Included,Seen,Unclassified per cell
+meadowRepair,../art/medieval/Meadow-repair.png,73bddc41cd035204440338a5cced19f21a851bbbb200d821a18df25deda1c3a4,1254x1254,Included,Seen,Meadow restoration patch in kingdom.mjs
+migrants,../art/people/migrants.webp,ff9b90ad5157e324220c3d65df67c0a91a9f80200481d1d2f2c704558477fb4d,512x410,Included,No trace,Named pose groups and ground pivots via animation.mjs cellsOf. Check individual poses in context
+mill,../art/worksites/mill.webp,16f44a24273d2c4bcddd80d9cf8cc443cec97c6387c19ab316893ba6d053c53a,1024x104,Included,Seen,worksites.mjs station cells 0-7. Other uses not assessed
+oakFoliage,../art/atmosphere/oak-foliage.png,0509c112685a3c07109d82c6abd1adc1badd01b2749f1a21a1cb33a9bd114077,1536x1024,Included,No trace,Crown material. 384 by 256 source grid in renderer.mjs
+oakMoss,../reference/10G.6/library/floor/litter-on-moss.webp,9a6546818878335acfcd6b05e68baf7b985aff75178fa7ed4c7e8631f0cba4f1,393x463,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+oakWinter,../reference/10G.6/source/Impasto Oak Branches and Leaves Asset Sheet.png,7b9955c47fb790738f1b898c61f7cbb5b444b1c80f941ee528802562d5a1ec37,1536x1024,Included,Seen,Dormant branch crop 0 682 389 318 in woodland.mjs
+octopus,../art/journeys/octopus.webp,1144672e58a370981c83b0dd7dde2a5d5bb5f37f32cf208470ee937b20fc72ca,560x57,Included,Seen,Sanctuary swim strip 0-4
+owl,../art/animals/owl.png,0b1844de0392d5b2713d9e1e0ed0211f49066e72b26e638bca07bef573d7b76c,2800x128,Included,No trace,Fourteen 200 by 128 slots. Selection via art/grove/owl.mjs
+palomino,../art/grove/Palomino Horse Animation Sprite Sheet-2.png,f9e9e32b7a76a27c1b008d6c640a0b1fe41b5b016c6641be392bd573d6ce31ef,1536x1024,Included,Seen,Horse pose rows 0-3 and 5 by gait. See horses.mjs
+panorama,../art/sharp/panorama.webp,a97094e595fd22e1aee52f93ee114159ab402165664825577ba00aa84fc334b0,2172x724,Included,Seen,Registered scene plate or composite layer. No animation cells
+people,../art/people/people.webp,00391d11a8c14278c19e92ab9a3b32b6a9564a329640bfb65cf33b5968777c54,1024x720,Included,Seen,Named pose groups and ground pivots via animation.mjs cellsOf. Check individual poses in context
+pink,../art/grass/Animated Pink Wildflower Sprite Sheet-1.png,5cc409a46a280410234ec984107e7d01fa1b444be4be10bf6487385c688e9408,1774x887,Included,Seen,Kingdom flowers 4 by 3 grid
+plume,../art/medieval/plume.png,7d3db081486a0f16b500ff19718707c1ca680735bbb8da1ac982cbe44e759f4a,150x143,Included,Seen,Chimney effects via valley-motion.mjs
 pondApproach,../art/style/pondApproach.webp,fa94c805873fe6791b575be034c73a1620fc99fc4ea7b3c75bcba0fb1465e2b0,1672x941,Included,No trace,Unclassified per cell
 pondCascade,../reference/10G.4B/library/water/acr.wat.stream-cascade-wide.webp,cc4e1aa3726d68b1d75d7301cfd169617a2877d835790ba0decdc858100168fb,600x166,Included,No trace,Unclassified per cell
 pondOriginal,../art/style/pondOriginal.webp,9f2855e5aee87ab3ddf64daf0091ba2ebcd5a0cfd12e450cfc41cdf810e98d25,1672x941,Included,No trace,Unclassified per cell
 pondRock,../reference/10G.4B/library/masonry/acr.mas.boulder-moss.webp,04bcdd0be67f179208db75635c40969ec37880117a134afec2d0be62639feed2,310x175,Included,No trace,Unclassified per cell
-props,../art/worksites/props.webp,b061c84d46c7e605195dea925011c64f5205b7457f9dd4ac63ced4f195f5fa92,1792x104,Included,Seen,Unclassified per cell
-propsKingdom,../art/worksites/propsKingdom.webp,695ca5207aa3f767a66043b773dc665acc0eec67abd15b30b540db79d9553ba2,1792x104,Included,Seen,Unclassified per cell
-railTimber,../reference/10G.4B/library/architecture/acr.arc.timber-dark-knot.tile.webp,016c6109a85b78ad4742eaa03506fca0b7f9190454a42a6d72b0c30bdae60b26,282x90,Included,Seen,Unclassified per cell
-ray,../art/depths/ray.webp,329ff7881de5444ca3174971c0c919bc04ef375a6423c2eb5f79f6234cf470f4,1408x74,Included,No trace,Unclassified per cell
-reefAtlas,../art/depths/reef.webp,15f8348aa74cd120e991c844b0e7464b35e7c7da1fb3d1ade3365c78f4ad373c,1536x1482,Included,Seen,Unclassified per cell
+props,../art/worksites/props.webp,b061c84d46c7e605195dea925011c64f5205b7457f9dd4ac63ced4f195f5fa92,1792x104,Included,Seen,worksites.mjs station cells 0-3 and 5 and 7-9 and 11-12. Other uses not assessed
+propsKingdom,../art/worksites/propsKingdom.webp,695ca5207aa3f767a66043b773dc665acc0eec67abd15b30b540db79d9553ba2,1792x104,Included,Seen,worksites.mjs station cells 0-10. Other uses not assessed
+railTimber,../reference/10G.4B/library/architecture/acr.arc.timber-dark-knot.tile.webp,016c6109a85b78ad4742eaa03506fca0b7f9190454a42a6d72b0c30bdae60b26,282x90,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+ray,../art/depths/ray.webp,329ff7881de5444ca3174971c0c919bc04ef375a6423c2eb5f79f6234cf470f4,1408x74,Included,No trace,Sanctuary swim strip 0-7
+reefAtlas,../art/depths/reef.webp,15f8348aa74cd120e991c844b0e7464b35e7c7da1fb3d1ade3365c78f4ad373c,1536x1482,Included,Seen,Reef patches and marine source regions via underwater.mjs. Check individual occlusion
 reefFan,../art/depths/matted/reefFan.webp,5027019f477b13c467c45376a93cdd29700cbaeb1b1627ab5f54dc1f3970c60a,189x135,Study only,No trace,Skipped by loader
-reefFish,../art/depths/reefFish.webp,c953b5cef740060a249e3156ee7df7e7829207da92bdcf4d23762ebf2cb04957,512x49,Included,Seen,Unclassified per cell
+reefFish,../art/depths/reefFish.webp,c953b5cef740060a249e3156ee7df7e7829207da92bdcf4d23762ebf2cb04957,512x49,Included,Seen,Sanctuary swim strip 0-7
 reefGrass,../art/depths/matted/reefGrass.webp,865e2c1381f96bb5730eb06a6d3a9d93f1681465acbdbec1e5f075cd22022deb,167x161,Study only,No trace,Skipped by loader
-reefTrim,../art/depths/reefTrim.webp,7a81f27595c39accd26cbc033aae29eeccff4894a93c9204cb308267b53ca9a9,1674x939,Included,No trace,Unclassified per cell
+reefTrim,../art/depths/reefTrim.webp,7a81f27595c39accd26cbc033aae29eeccff4894a93c9204cb308267b53ca9a9,1674x939,Included,No trace,Sanctuary border option. Borders off in active loop
 reflectedLight,../reference/10G.4B/library/water/acr.wat.pool-reflection-layers.webp,0fe498f638518c793ba0cf252725fbe3a41755db6e6bd3fe20efe1f65dab2e05,329x146,Included,No trace,Unclassified per cell
 ripplePaint,../reference/10G.4B/library/water/acr.wat.ripple-rings-a.webp,ff21dba4308e03adb70e9df368851def7af2e35b6d5863f99a02929eee191da5,276x90,Included,No trace,Unclassified per cell
-roadStudy,../reference/10G.4B/library/terrain/acr.ter.path-worn-ruts.tile.webp,dbba3c1ef453ebfdedc532f264af8512ac5734ab823cf48391680a598cefb0ed,284x130,Included,Seen,Unclassified per cell
+roadStudy,../reference/10G.4B/library/terrain/acr.ter.path-worn-ruts.tile.webp,dbba3c1ef453ebfdedc532f264af8512ac5734ab823cf48391680a598cefb0ed,284x130,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
 royalFrame,../art/medieval/Ornate Medieval Tapestry Frame-1.png,4fcffd937b827302aead79a76f1cdaac8ffd254270d9707c6604ba4ddb5cec26,1671x941,Study only,No trace,Retired border
-sanctuaryOriginal,../art/depths/ruins.webp,eec0ce28e60709a8b4b8f5e0d3598a73f59c7afc659e56a328e1e91f82a50867,1683x935,Included,Seen,Unclassified per cell
-seahorse,../art/depths/seahorse.webp,f381d3e181524e7cf02c167385d3a03534c3e687ddf3417f3d072ef6fe6c7632,352x62,Included,Seen,Unclassified per cell
-shoal,../art/depths/shoal.webp,7d49ed966c196daad4e34c5eff615bb12ba40af79128a1662c436e54b1e72795,576x28,Included,Seen,Unclassified per cell
+sanctuaryOriginal,../art/depths/ruins.webp,eec0ce28e60709a8b4b8f5e0d3598a73f59c7afc659e56a328e1e91f82a50867,1683x935,Included,Seen,Registered scene plate or composite layer. No animation cells
+seahorse,../art/depths/seahorse.webp,f381d3e181524e7cf02c167385d3a03534c3e687ddf3417f3d072ef6fe6c7632,352x62,Included,Seen,Sanctuary swim strip 0-7
+shoal,../art/depths/shoal.webp,7d49ed966c196daad4e34c5eff615bb12ba40af79128a1662c436e54b1e72795,576x28,Included,Seen,Sanctuary swim strip 0-7
 shoreCliff,../reference/10G.4B/library/masonry/acr.mas.rock-face-moss.webp,0eb7b68e524c9593edf28cb37edf2bf902b54fa1f5dcaa8edbc3c7dffd92e715,311x172,Included,No trace,Unclassified per cell
-shoreCrab,../art/journeys/shoreCrab.webp,8cf6fe51df5a2527ee5377d21c2898f27e1ff982fd840e8c8d91e0dbe9e50579,390x51,Included,Seen,Unclassified per cell
+shoreCrab,../art/journeys/shoreCrab.webp,8cf6fe51df5a2527ee5377d21c2898f27e1ff982fd840e8c8d91e0dbe9e50579,390x51,Included,Seen,Sanctuary swim strip 0-4
 shoreCrest,../reference/10G.4B/library/water/acr.wat.surf-crest-a.webp,3da8dd0fe3ff4f16131e59d8db37e1154d262b78eb26addcda423d4facf7c48a,567x144,Included,No trace,Unclassified per cell
 shoreFoam,../reference/10G.4B/library/water/acr.wat.surf-crest-c.webp,28070787462615c6c57f254de9adb6eeab1f72adf710ad6aa78612e7c12891a5,572x137,Included,No trace,Unclassified per cell
 shoreOriginal,../art/style/shoreOriginal.webp,12b97053d929bbd1edcc8b09e1dac902dd65fc73e9389afc935e55dfea8598c3,1672x941,Included,No trace,Unclassified per cell
 shorelineApproach,../art/style/shorelineApproach.webp,21dc7ab647b224fa9df1cae8843ad90affda9a02b9a952a485308e9f71b3fed0,1672x941,Included,No trace,Unclassified per cell
-skyAutumn,../art/atmosphere/sky-autumn.webp,9792371a5081bacd28db97e65ca027f3cc69531b2478b016b07014da71adaf75,1672x200,Included,No trace,Unclassified per cell
-skyCoast,../art/atmosphere/sky-coast.webp,42fdfb2118685de3bada62a4ffa41ede1525bcbe098b4d24af4320dd03812d1d,1672x300,Included,No trace,Unclassified per cell
+skyAutumn,../art/atmosphere/sky-autumn.webp,9792371a5081bacd28db97e65ca027f3cc69531b2478b016b07014da71adaf75,1672x200,Included,No trace,Sky layer. Review horizon registration rather than pose cells
+skyCoast,../art/atmosphere/sky-coast.webp,42fdfb2118685de3bada62a4ffa41ede1525bcbe098b4d24af4320dd03812d1d,1672x300,Included,No trace,Sky layer. Review horizon registration rather than pose cells
 skyEastern,../art/atmosphere/sky-eastern.webp,99f22537d10a83610b83ba3999933769b63531bba46f4126fb918b2066f2a6d3,884x200,Study only,No trace,Skipped by loader
-skyFold,../art/atmosphere/sky-fold.webp,4f0ea1761e0bd651d69bceaaca4549feebfd69c85c4eff3b727bcce1f7b156ae,1672x200,Included,Seen,Unclassified per cell
-skyKingdom,../art/atmosphere/sky-kingdom.webp,ed278a58725d5d12d506c01e1c7b851f365c9358dc6480b520a48b4c2283f87c,1672x230,Included,Seen,Unclassified per cell
-skyPanorama,../art/atmosphere/sky-panorama.webp,19727e9dd4521b9618c247226a71c3fd71c14b710019a18dcec509a04b2b7127,2172x200,Included,Seen,Unclassified per cell
+skyFold,../art/atmosphere/sky-fold.webp,4f0ea1761e0bd651d69bceaaca4549feebfd69c85c4eff3b727bcce1f7b156ae,1672x200,Included,Seen,Sky layer. Review horizon registration rather than pose cells
+skyKingdom,../art/atmosphere/sky-kingdom.webp,ed278a58725d5d12d506c01e1c7b851f365c9358dc6480b520a48b4c2283f87c,1672x230,Included,Seen,Sky layer. Review horizon registration rather than pose cells
+skyPanorama,../art/atmosphere/sky-panorama.webp,19727e9dd4521b9618c247226a71c3fd71c14b710019a18dcec509a04b2b7127,2172x200,Included,Seen,Sky layer. Review horizon registration rather than pose cells
 skyShore,../art/atmosphere/sky-shore.webp,7ff18671fe750b299780387bc99acfd291e13c4f8c2a70f662386e9cf39fabb0,1672x280,Included,No trace,Unclassified per cell
-skySpring,../art/atmosphere/sky-spring.webp,d331c2fffe7378b93c87563a4d231a66bc3f0e77533ec92480c2226318dc0b68,1672x200,Included,No trace,Unclassified per cell
-skyTournament,../art/atmosphere/sky-tournament.webp,4e5891a549997e07fcc2ec501aca200bb276ec9baf8d4b941af310a015ed8d3a,1672x260,Included,Seen,Unclassified per cell
-skyWhole,../art/atmosphere/sky-whole.webp,356cdb4eee431acc1fee5117156d5f355f56f5cdd5789f60e87232d62fce9844,2172x200,Included,No trace,Unclassified per cell
-skyWinter,../art/atmosphere/sky-winter.webp,bdf5a9f8147e1386fb2184c74bbbbffc8bca6d2f78ce33a3c82d7a66c8accb87,1672x200,Included,No trace,Unclassified per cell
-skyYard,../art/atmosphere/sky-yard.webp,1ed4bf16ea2374c4209fa59190c913f5156a888f8d2b77c6acb741fc983af9a1,1672x340,Included,Seen,Unclassified per cell
-smith,../art/worksites/smith.webp,4f2dc444b8e5034ab736e2e83576c08ea9c0cd822718cbd4a279e7b4ec34c2f4,896x104,Included,Seen,Unclassified per cell
-speckle,../art/journeys/speckle.webp,ad85472498d8ce321a24e22a8ab14417dbfb4ba47d8c3e8664dc5fae5aeda00e,540x46,Included,Seen,Unclassified per cell
+skySpring,../art/atmosphere/sky-spring.webp,d331c2fffe7378b93c87563a4d231a66bc3f0e77533ec92480c2226318dc0b68,1672x200,Included,No trace,Sky layer. Review horizon registration rather than pose cells
+skyTournament,../art/atmosphere/sky-tournament.webp,4e5891a549997e07fcc2ec501aca200bb276ec9baf8d4b941af310a015ed8d3a,1672x260,Included,Seen,Sky layer. Review horizon registration rather than pose cells
+skyWhole,../art/atmosphere/sky-whole.webp,356cdb4eee431acc1fee5117156d5f355f56f5cdd5789f60e87232d62fce9844,2172x200,Included,No trace,Sky layer. Review horizon registration rather than pose cells
+skyWinter,../art/atmosphere/sky-winter.webp,bdf5a9f8147e1386fb2184c74bbbbffc8bca6d2f78ce33a3c82d7a66c8accb87,1672x200,Included,No trace,Sky layer. Review horizon registration rather than pose cells
+skyYard,../art/atmosphere/sky-yard.webp,1ed4bf16ea2374c4209fa59190c913f5156a888f8d2b77c6acb741fc983af9a1,1672x340,Included,Seen,Sky layer. Review horizon registration rather than pose cells
+smith,../art/worksites/smith.webp,4f2dc444b8e5034ab736e2e83576c08ea9c0cd822718cbd4a279e7b4ec34c2f4,896x104,Included,Seen,worksites.mjs station cells 0-6. Other uses not assessed
+speckle,../art/journeys/speckle.webp,ad85472498d8ce321a24e22a8ab14417dbfb4ba47d8c3e8664dc5fae5aeda00e,540x46,Included,Seen,Sanctuary swim strip 0-4
 splash,../reference/10G.4B/library/water/acr.wat.splash-small.webp,4295a20f83e049016fe48e82180b618be9560e13153242b3e0a925cc85092d06,279x153,Included,No trace,Unclassified per cell
-spring,../art/acrylic/survey/spring.webp,03be5743796ac8db7224f9a0963a78a7649c47d04be45d745a4818493a900967,1672x941,Included,Seen,Unclassified per cell
-springLilies,../art/depths/springLilies.webp,888072fa7e72a48e4c7f5ea78b96956d9bb0fa5f936ccc1f1ae46f14b4f08ff9,182x44,Included,Seen,Unclassified per cell
-springLily,../art/depths/springLily.webp,2aeda838287e6ad2f15b4fe20e4d2e3fe19f988499ab8b011011bb781a94bf8e,172x44,Included,Seen,Unclassified per cell
-springOriginal,../art/depths/ancientSpring.webp,3c5ac8d0c1a6c7c5c2a2272939298cde41e2ce2982c8c3cdd69455fc1c507427,1674x939,Included,Seen,Unclassified per cell
-springPads,../art/depths/springPads.webp,866d4e1067f6179ecd62595e7f29971fecd375ef788eec051af81878433f1fa2,222x48,Included,Seen,Unclassified per cell
-springReeds,../art/depths/springReeds.webp,f325a67b4f70476fb8fff75613c4fcfdbfebd9354c9912333fe05e44bb444170,165x175,Included,Seen,Unclassified per cell
-springRushes,../art/depths/springRushes.webp,7f9558bffd96cf8f2dba185a36195a679f21fa04c8611f34e1be63ae42cee848,173x202,Included,Seen,Unclassified per cell
-springTrim,../art/depths/springTrim.webp,6b13c252bcc73cc938f766a5d1bcbb346bb8a123e383e4bfef0a83d71b3e0dd5,1674x939,Included,No trace,Unclassified per cell
-stable,../art/worksites/stable.webp,343ca624cb84be545083268f21eb187d0cb16fbd511cb9f64ee52e2bdcc84d03,512x104,Included,Seen,Unclassified per cell
-standards,../art/medieval/Forgotten Kingdom Flag Animation Sheets.png,11fd1895fece13c2ba79ef6af2435d7d5f0b639436c2e49e5c729b65d14a8662,1774x887,Included,No trace,Unclassified per cell
-structure,../art/structure/materials.webp,34fe8236ffb4d3883bcd2321d5c05ddf78713a710ec506b778c36ab6219625aa,768x420,Included,Seen,Unclassified per cell
-sunkenSanctuary,../art/acrylic/details/sunkenSanctuary.webp,d19b4c1f8c35776d0442c19e2dcaab4870622ac5be6a9ad0205a51b6b829d966,1683x935,Included,Seen,Unclassified per cell
+spring,../art/acrylic/survey/spring.webp,03be5743796ac8db7224f9a0963a78a7649c47d04be45d745a4818493a900967,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+springLilies,../art/depths/springLilies.webp,888072fa7e72a48e4c7f5ea78b96956d9bb0fa5f936ccc1f1ae46f14b4f08ff9,182x44,Included,Seen,Ancient Spring pad placement via spring-survey.mjs
+springLily,../art/depths/springLily.webp,2aeda838287e6ad2f15b4fe20e4d2e3fe19f988499ab8b011011bb781a94bf8e,172x44,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+springOriginal,../art/depths/ancientSpring.webp,3c5ac8d0c1a6c7c5c2a2272939298cde41e2ce2982c8c3cdd69455fc1c507427,1674x939,Included,Seen,Registered scene plate or composite layer. No animation cells
+springPads,../art/depths/springPads.webp,866d4e1067f6179ecd62595e7f29971fecd375ef788eec051af81878433f1fa2,222x48,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+springReeds,../art/depths/springReeds.webp,f325a67b4f70476fb8fff75613c4fcfdbfebd9354c9912333fe05e44bb444170,165x175,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+springRushes,../art/depths/springRushes.webp,7f9558bffd96cf8f2dba185a36195a679f21fa04c8611f34e1be63ae42cee848,173x202,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+springTrim,../art/depths/springTrim.webp,6b13c252bcc73cc938f766a5d1bcbb346bb8a123e383e4bfef0a83d71b3e0dd5,1674x939,Included,No trace,Ancient Spring border option. Borders off in active loop
+stable,../art/worksites/stable.webp,343ca624cb84be545083268f21eb187d0cb16fbd511cb9f64ee52e2bdcc84d03,512x104,Included,Seen,worksites.mjs station cells 0-3. Other uses not assessed
+standards,../art/medieval/Forgotten Kingdom Flag Animation Sheets.png,11fd1895fece13c2ba79ef6af2435d7d5f0b639436c2e49e5c729b65d14a8662,1774x887,Included,No trace,Red blue and lion flag strips in kingdom.mjs
+structure,../art/structure/materials.webp,34fe8236ffb4d3883bcd2321d5c05ddf78713a710ec506b778c36ab6219625aa,768x420,Included,Seen,Condition and era layers. See structure-cells.mjs and art/history/cells.mjs for region tables
+sunkenSanctuary,../art/acrylic/details/sunkenSanctuary.webp,d19b4c1f8c35776d0442c19e2dcaab4870622ac5be6a9ad0205a51b6b829d966,1683x935,Included,Seen,Registered scene plate or composite layer. No animation cells
 surfApproach,../art/acrylic/details/surfApproach.webp,114880614caa79415de63b133cd6a3cdabf3773fe4e8ecec45f14afc72562d7b,1675x939,Included,No trace,Unclassified per cell
-tournament,../art/acrylic/details/tournament.webp,d46265d12b2a3b2ba8b24279db1b32b14e5a1111605cec5a4c4653d43803edfb,1672x941,Included,Seen,Unclassified per cell
-tournamentOriginal,../art/medieval/Sunlit Medieval Tournament Valley.png,d351af12287a57bb1be0d1f9cd686e2a2d4cff189d03023e1ad1f09b5b28f526,1672x941,Included,Seen,Unclassified per cell
-turtle,../art/depths/turtle.webp,114bcfaff9d998f8c60180993d06ada79d0e9e067614e2af4fe09fa3ad051dc2,1408x100,Included,Seen,Unclassified per cell
-verge,../art/sharp/verge.webp,8011ffa0c5dac0c12e72810c67186407e0bf87ad9c19cfb7c91832d72231b962,1672x941,Included,Seen,Unclassified per cell
-vergeAutumn,../art/sharp/vergeAutumn.webp,999d263c4f7005df9cc2a850c2e2dd9dbb6366234cf7b3ba0d46b8ae48f4036e,1672x941,Included,Seen,Unclassified per cell
-vergeSpring,../art/sharp/vergeSpring.webp,9ea7e3cde72ab4213cfa9986fe395b557afe6d2fb24b6a6234909183f93a1f62,1672x941,Included,Seen,Unclassified per cell
-vergeWinter,../art/sharp/vergeWinter.webp,a9a1c87a5ec3d0bc1716a8ad218baafc3472ce4ad65b90ad695414cffb046b5d,1672x941,Included,Seen,Unclassified per cell
-villageAir,../art/journeys/villageAir.webp,86ebf151579c6a3b9e90618dfce84be3abc9620b41742a1e36cee51218e6fe76,278x82,Included,Seen,Unclassified per cell
-visiting,../art/details/visiting.webp,bfeb92c73acbde200ea67089e57ea492ecde0f0d807f0635b1d755023aee9c46,512x576,Included,Seen,Unclassified per cell
-visitors,../art/animals/visitors.png,897a0014f9f8a71b5e8f2d065bcd9431ca532bd64364de9d8ee3aae5e6e9f9d1,1672x941,Included,No trace,Unclassified per cell
-wader,../art/figures/heron.webp,564d67b45b4a69f8d36fd838b5e2a90720ca9bd2fd51dcef3c8b60ab32c8a503,1800x160,Included,Seen,Unclassified per cell
-waderBank,../art/journeys/waderBank.webp,e7576235f9311328b978efcc6bf317658f72b5716f5c9d7a15eff4c759920473,88x94,Included,Seen,Unclassified per cell
-westernPaint,../art/acrylic/western.webp,dabbf59b9052500bb1ee20e48f5faf56c4d2b9c838c678d2b638ffe56823e8d0,1288x724,Included,Seen,Unclassified per cell
-wheelFace,../art/medieval/wheel-face.webp,b3064c2dbc3515fc64024020475401265adca0e7b69b72fdc7020fc55df61543,256x256,Included,Seen,Unclassified per cell
-wheelWood,../art/medieval/wheel-wood.webp,34077e19bd5cc9294904f0943124df88ba25507386415ed6a75af49578a30110,282x90,Included,Seen,Unclassified per cell
-whole,../art/acrylic/survey/whole.webp,88a7f23949a70ed9093e159fd12f7894e9894e846f6cadf04ff273edfe3b5477,2172x1014,Included,Seen,Unclassified per cell
-wholeSeasons,../art/sharp/wholeSeasons.webp,96a3a4e7d3336a39f5782c1a62aa3142f0976e3e9cf6ba54463800ed30c38f28,1086x1521,Included,Seen,Unclassified per cell
-winter,../art/acrylic/survey/winter.webp,36dc3699f7f140c50081e5a2dd7ca9b03c1321b268d693aa3a2434cbdfc2c6b8,1672x941,Included,Seen,Unclassified per cell
-works,../art/people/works.webp,5f29bec45f62dc87032251ee0f657b45fa74f7fc4513010458c78d8b512359c9,512x964,Included,No trace,Unclassified per cell
-yard,../art/sharp/yard.webp,90d64d4bd641fa3ac9c7319b4a2fe15033380678deb7440004b6b3becd15abe5,1672x941,Included,Seen,Unclassified per cell
+tournament,../art/acrylic/details/tournament.webp,d46265d12b2a3b2ba8b24279db1b32b14e5a1111605cec5a4c4653d43803edfb,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+tournamentOriginal,../art/medieval/Sunlit Medieval Tournament Valley.png,d351af12287a57bb1be0d1f9cd686e2a2d4cff189d03023e1ad1f09b5b28f526,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+turtle,../art/depths/turtle.webp,114bcfaff9d998f8c60180993d06ada79d0e9e067614e2af4fe09fa3ad051dc2,1408x100,Included,Seen,Sanctuary swim strip 0-7
+verge,../art/sharp/verge.webp,8011ffa0c5dac0c12e72810c67186407e0bf87ad9c19cfb7c91832d72231b962,1672x941,Included,Seen,Homestead seasonal foreground and trace mask. Whole image
+vergeAutumn,../art/sharp/vergeAutumn.webp,999d263c4f7005df9cc2a850c2e2dd9dbb6366234cf7b3ba0d46b8ae48f4036e,1672x941,Included,Seen,Homestead seasonal foreground and trace mask. Whole image
+vergeSpring,../art/sharp/vergeSpring.webp,9ea7e3cde72ab4213cfa9986fe395b557afe6d2fb24b6a6234909183f93a1f62,1672x941,Included,Seen,Homestead seasonal foreground and trace mask. Whole image
+vergeWinter,../art/sharp/vergeWinter.webp,a9a1c87a5ec3d0bc1716a8ad218baafc3472ce4ad65b90ad695414cffb046b5d,1672x941,Included,Seen,Homestead seasonal foreground and trace mask. Whole image
+villageAir,../art/journeys/villageAir.webp,86ebf151579c6a3b9e90618dfce84be3abc9620b41742a1e36cee51218e6fe76,278x82,Included,Seen,Single overlay at 214 316 in kingdom.mjs
+visiting,../art/details/visiting.webp,bfeb92c73acbde200ea67089e57ea492ecde0f0d807f0635b1d755023aee9c46,512x576,Included,Seen,Shared wildlife poses. See panorama-wildlife.mjs for selection and source rectangles. Additional uses need review
+visitors,../art/animals/visitors.png,897a0014f9f8a71b5e8f2d065bcd9431ca532bd64364de9d8ee3aae5e6e9f9d1,1672x941,Included,No trace,Grove squirrel and tit source regions via art/animals/visitors.mjs
+wader,../art/figures/heron.webp,564d67b45b4a69f8d36fd838b5e2a90720ca9bd2fd51dcef3c8b60ab32c8a503,1800x160,Included,Seen,Shared wildlife poses. See panorama-wildlife.mjs for selection and source rectangles. Additional uses need review
+waderBank,../art/journeys/waderBank.webp,e7576235f9311328b978efcc6bf317658f72b5716f5c9d7a15eff4c759920473,88x94,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+westernPaint,../art/acrylic/western.webp,dabbf59b9052500bb1ee20e48f5faf56c4d2b9c838c678d2b638ffe56823e8d0,1288x724,Included,Seen,Registered scene plate or composite layer. No animation cells
+wheelFace,../art/medieval/wheel-face.webp,b3064c2dbc3515fc64024020475401265adca0e7b69b72fdc7020fc55df61543,256x256,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+wheelWood,../art/medieval/wheel-wood.webp,34077e19bd5cc9294904f0943124df88ba25507386415ed6a75af49578a30110,282x90,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
+whole,../art/acrylic/survey/whole.webp,88a7f23949a70ed9093e159fd12f7894e9894e846f6cadf04ff273edfe3b5477,2172x1014,Included,Seen,Registered scene plate or composite layer. No animation cells
+wholeSeasons,../art/sharp/wholeSeasons.webp,96a3a4e7d3336a39f5782c1a62aa3142f0976e3e9cf6ba54463800ed30c38f28,1086x1521,Included,Seen,Three stacked seasonal masks in kingdom.mjs
+winter,../art/acrylic/survey/winter.webp,36dc3699f7f140c50081e5a2dd7ca9b03c1321b268d693aa3a2434cbdfc2c6b8,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
+works,../art/people/works.webp,5f29bec45f62dc87032251ee0f657b45fa74f7fc4513010458c78d8b512359c9,512x964,Included,No trace,Named pose groups and ground pivots via animation.mjs cellsOf. Check individual poses in context
+yard,../art/sharp/yard.webp,90d64d4bd641fa3ac9c7319b4a2fe15033380678deb7440004b6b3becd15abe5,1672x941,Included,Seen,Registered scene plate or composite layer. No animation cells
 listsArt input,Medieval Tournament Spectator Sprite Sheet-2.png,2cdec43f97c96f6fa66aa4677c0ca1cc3ab5877a2f8e5980b28efece573a7251,1774x887,Packed subset,Tournament,"Eight seated crops, mixed with older actors. See art/tournament/pack_lists.py and grandstand.mjs."
 listsArt input,Painterly Knight Horse Sprite Sheet-3.png,edbe93bf45a259ab604de6b3883b1d3c00bf3e40f54f960ab57b0343d92c8f3b,2172x724,Packed subset,Tournament,Four gallop and two grounded poses. Second team derives from colour remapping. Lance uses the old people sheet.
 pinkBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-pink.webp,3cdf1b69e308c11d2733f34710a0dbe04a34a4c5e3886ff0216b5676bed9cdfa,267x191,Included,New,Spring bed accents only
 violetBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-violet.webp,eacf761fb568695da9147330d28bfc232b9ff84916fbf0d83f45d3f8e36fbacc,273x199,Included,New,Spring bed accents only
+galleryTrim,../art/tournament/trim.webp,a4991eb392728e3dcfc186c4c78785b8fb555018551a08a939fadb4a852c0a49,528x184,Included,Not in prior build,Tournament ceremonial trim
+juvenileChickadee,../art/bird/juvenile.webp,bab5b2f3b9b14959f5015a1a84a4b1c5b27f7ee36771d8d76d89f4781d427909,640x480,Included,Not in prior build,Grove juvenile bird
+dolphinCalf,../art/depths/dolphin-calf.webp,c39dcffd7fc2e9b3b2d44ce348ce4219e347130ae1e34f431d66178390e64f4d,3584x176,Included,Not in prior build,Sanctuary trailing calf - 12 swim and two glides
+juvenileTurtle,../art/depths/juvenile-turtle.webp,f59f7211cac5290de005a5b53a4312c4398a162ef03cd0d5ddb7e4ddaa9a3486,1408x100,Included,Not in prior build,Sanctuary juvenile turtle - eight swim poses

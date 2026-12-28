@@ -1453,3 +1453,16 @@ Packed the 14 library frames using art/depths/pack_calf.py. Only eligible traili
 ## Juvenile sea turtle - codex/marine-cohorts
 Packed eight existing library frames with art/depths/pack_juvenile_turtle.py. Sanctuary juveniles keep their existing size, path and stroke clock. Adult strip remains the fallback. No changes to schedules, saves or shorelines.
 18 focused checks passed. Browser sampled 600 points each for adult and juvenile crossings, all eight poses per age. The before/after schedule digest matched across 18,698 visits. Standalone rebuilt. Full suite deferred.
+
+## Audit follow-up 1 - codex/marine-cohorts
+Shared the seasonal verge selection and corrected adult pose selection without changing routes. Refreshed six asset records. Marine tests 5/5 and standalone build passed. Remaining cell classification and snow review outstanding.
+
+## Audit follow-up 2 - codex/marine-cohorts
+Halved the increment for woodland and condition paint. Preserved routes, visits and coat choices. 43 focused tests passed and rebuilt. Chrome sampled Chestnut stops, Grove visits, high and low brook, Coast flock and casting cells. Retain those sheets. Full scene motion, travel and carrier handoffs need eyes on playback.
+
+## Audit follow-up 3 - codex/marine-cohorts
+Pinned the hammering stance, bench and shadow to one existing cell. Raised the Kingdom bank bird from .45 to .51 scale without moving the perch or changing the rail bird. Focused people, works, continuity and scale checks passed. Chrome drew ten active views and four staged bench poses. Verify bird identity and full motion at display size. No alternate paintings selected.
+
+## Audit follow-up 4 - codex/marine-cohorts
+Rebuild the renderer under the frame retry guard after context restoration. Reuse only the four immutable verge sources during seasonal swaps. Documented roles or source selections for 118 entries and added a registry consistency check. No storage, simulation or encounter changes. Automatic review blocked remote publication. All four checkpoints remain local.
+Validation: 414/414 engine tests passed excluding shoreline.test.mjs. 157 artwork records matched. HTML digest matched sw.js. Isolated Chrome recovered after synthetic context loss and a failed restoration, navigated Grove and Home, toggled audio and reloaded offline. A synthetic 400-day world serialized identically after all ten active views. Observation 61 ms, through first draw 1015 ms including readback under load with art ready. Two more seasonal swaps reused all four sources. Real device performance, prolonged memory use, full pose visibility, original archive reconciliation, actual interrupted storage writes, service worker rollback and visual acceptance remain unverified. No deployment.

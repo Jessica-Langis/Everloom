@@ -155,14 +155,16 @@ export function paintHorses(c,art,s,near){
     // Drive the foot cycle by distance, including acceleration and braking.
     // A short sub-frame correction keeps the loaded foot over its print.
     let phase=walked/stride*cells.length+(follower?2.35:0)
-    if(!moving){
+    // Bay and chestnut have only a walk strip. Hold the nearest planted
+    // pose at the stop instead of jumping to cell zero and back.
+    if(!moving&&light){
       if(gait==='rest')phase=Math.min(1,elapsed/3.6,remaining/3.6)*5
-      else if(gait==='graze' && light)phase=lower*(3.7+1.9*Math.sin(beat*.65))
-      else phase=light?3+1.35*(1-Math.cos(beat*.88)):0
+      else if(gait==='graze')phase=lower*(3.7+1.9*Math.sin(beat*.65))
+      else phase=3+1.35*(1-Math.cos(beat*.88))
     }
     const index=Math.round(phase)
     const [left,top,w,h]=cells[index%cells.length]
-    const width=moving?span:w*scale
+    const width=moving||!light?span:w*scale
     const stature=light?(gait==='trot'?106:109):coat==='bay'?171:190
     const height=moving?scale*stature:h*scale*(1+.006*Math.sin(beat*2))
     const image=art[coat]
