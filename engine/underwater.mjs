@@ -1,4 +1,5 @@
 import {shelterWeather} from './shelter.mjs'
+import {cohortGrowth,marineMemberScale} from './marine-age.mjs'
 import {reefCells} from './reef.mjs'
 import {paintClouds} from './sky.mjs'
 import {rampCoast} from './heron.mjs'
@@ -73,6 +74,8 @@ export function aquaticSchool(art,profile){
     const {elapsed,phase,depth,u}=visit
     const reverse=profile.upstream?true:visit.reverse
     const count=Math.min(visit.count,profile.limit??12)
+    const cohort=profile.cohort
+    const growth=cohort&&(!cohort.pair||count===2)?cohortGrowth(s.seed,visit.start,cohort):1
     // Creep between two rests. Anchor both feet and the animation clock
     // through each pause, instead of sliding a cycling sprite along a rock.
     const progress=profile.bed?
@@ -88,8 +91,10 @@ export function aquaticSchool(art,profile){
     for(let i=0;i<count;i++){
       const angle=i*2.4+phase
       const loose=.78+.36*Math.cos(wave*.58+angle)+.28*Math.sin(wave*.26)
+      const relative=marineMemberScale(cohort,growth,i,count,reverse)
       const spacing=profile.glide?1.12:loose
-      const x=centre+(profile.bed?0:window*(size*spacing*(count===1?0:i%4-(Math.min(count,4)-1)/2)+current*3))
+      let x=centre+(profile.bed?0:window*(size*spacing*(count===1?0:i%4-(Math.min(count,4)-1)/2)+current*3))
+      if(cohort?.pair&&relative<1)x+=dir*window*size*.46*(1-relative)
       const z=profile.bed?depth:depth+.11*Math.sin(wave*.64+angle)+.07*Math.sin(angle+wave*1.3)
       const pulse=profile.sheet==='jelly'?5*Math.sin(elapsed*3+angle):0
       const forage=visit.linger && !profile.glide?size*.24*window**6:0
@@ -104,7 +109,7 @@ export function aquaticSchool(art,profile){
       }
       // A flipper stroke changes pitch, not shell size or opacity.
       const distance=sheet==='turtle'?depth:z
-      const scale=size/frames[0][2]*(.65+.32*distance+.08*Math.sin(angle))
+      const scale=size/frames[0][2]*(.65+.32*distance+.08*Math.sin(angle))*relative
       if(profile.bed){
         const p=Math.max(0,Math.min(2.999,3*(x-x0)/span)),j=Math.floor(p)
         y=profile.bed[j]+(profile.bed[j+1]-profile.bed[j])*(p-j)-scale*(frames[0][3]/2-1)

@@ -14,11 +14,14 @@ export function sunkenSanctuary(){
   // clipped outside them, so they pass behind the stonework instead of over it.
   const stones='M591 117L596 102L626 97L668 85L690 90L730 107L732 122L704 127V196H674V144L662 127L650 125L637 135L630 154V233H596V125ZM478 153L496 146L516 140L525 144L521 155V233H503V160L498 163V233H484V162L478 163Z'
   const shark={...boardStrip(5,6,194,56,19),limit:1,size:69,lane:[-69,74,869,122],openWater:distant,behind:stones,glide:true,haze:.69}
-  const dolphin={...swimStrip('dolphin',256,176,12,130),limit:2,size:72,lane:[-72,94,872,168],openWater:distant,behind:stones,glide:true,haze:.94,crisp:true,
+  const dolphin={...swimStrip('dolphin',256,176,12,130),cohort:{salt:0x73ab,birth:.12,span:.57,share:.42,smallest:.62,pair:true},
+    limit:2,size:72,lane:[-72,94,872,168],openWater:distant,behind:stones,glide:true,haze:.94,crisp:true,
     // One rise and dive over the middle of a passage. The painted glide poses
     // (cells 12 and 13) cover the steep parts; their own painted pitch is noted.
     arc:{height:30,rise:[3072,-.38],dive:[3328,.34]}}
   const whale={...boardStrip(6,7,395,56,22),limit:1,size:122,lane:[-122,70,922,103],openWater:distant,behind:stones,glide:true,haze:.51}
+  // Both reef lanes share a growth season, with independent visit choices.
+  const reefCohort={birth:.23,span:.38,share:.48,smallest:.69,school:true}
   const schools=[
     visit(swimStrip('shoal',72,28,8,107),7183,86,.99,18,[-32,92,832,192],ruins,11),
     // A twelve-pose swim cycle (reference/artwork-library). One rare slot shared
@@ -31,10 +34,14 @@ export function sunkenSanctuary(){
     {...visit(swimStrip('shoreCrab',78,51,5,137),7318,131,.74,14,[400,376,603,376],
       'M427 336H549L565 371L554 389H442Z',1,.89),sideways:true,bed:[376,388,375,366]},
 
-    visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[-35,180,835,249],reef,5),
-    visit(swimStrip('reefFish',64,49,8,164),7185,121,.9,15,[-24,205,824,261],reef,4),
-    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[-12,118,812,164],null),behind:stones,glide:true},
-    visit(swimStrip('ray',176,74,8,208),7245,212,.53,71,[-71,147,871,240],channel),
+    {...visit(swimStrip('reefFish',64,49,8,132),7184,105,.95,23,[-35,180,835,249],reef,5),
+      cohort:{...reefCohort,salt:7184}},
+    {...visit(swimStrip('reefFish',64,49,8,164),7185,121,.9,15,[-24,205,824,261],reef,4),
+      cohort:{...reefCohort,salt:7185}},
+    {...visit(swimStrip('turtle',176,100,8,280),7200,251,.65,85,[-12,118,812,164],null),behind:stones,glide:true,
+      cohort:{birth:.34,span:.55,share:.23,smallest:.66,salt:7200}},
+    {...visit(swimStrip('ray',176,74,8,208),7245,212,.53,71,[-71,147,871,240],channel),
+      cohort:{birth:.18,span:.48,share:.21,smallest:.72,salt:7245}},
     visit(swimStrip('jelly',90,100,10,203),7249,188,.66,24,[-32,128,832,237],channel,3,1),
     visit(swimStrip('seahorse',44,62,8,194),7251,144,.68,11,[524,299,678,327],
       'M548 308L589 283L624 299L641 332L611 354L557 343Z')

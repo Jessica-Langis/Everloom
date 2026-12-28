@@ -1435,3 +1435,13 @@ Packed seven fittings from Everloom Art Library/New/Everloom-Renaissance-Trim.pn
 ## Juvenile chickadee - codex/juvenile-chickadee
 Packed the 12 supplied poses with art/bird/pack_juvenile.py. Only Homestead fledglings use the new cells, with painted toes, brief pre-flight crouch and rail landing. Existing adult-based fallback retained. No route, timing, save or shoreline changes.
 Nine focused tests passed. Isolated browser check of seed 0 from second 950433 sampled 367 frames at 30 Hz, all 12 cells seen. Inspected 12 Homestead snapshots. Standalone rebuilt. Full regression not run.
+
+## Marine cohorts 1 - codex/marine-cohorts
+Added a read-only seasonal growth helper. No scene uses it yet. Captured baseline for 18,698 scheduled Sanctuary visits. Focused checks passed (marine-age). No new artwork, save data or shoreline edits. Full regression deferred.
+
+## Marine cohorts 2 - codex/marine-cohorts
+Reused all adult swim and glide frames. A seasonal subset of pairs has a smaller trailing calf closer to the adult. No new visits. Focused checks passed (marine-age refinement encounters). No new artwork, save data or shoreline edits. Full regression deferred.
+
+## Marine cohorts 3 - codex/marine-cohorts
+Both Sanctuary reef lanes now mix sizes in eligible schools. Turtles and rays remain solo. Seasonal age is a visual approximation derived at visit start. No new art, persistent individual identities, scheduler, camera or shoreline changes.
+22 focused checks passed. Matched the baseline digest of 18,698 planned visits across seeds 0, 1 and 17 (1,000 blocks per school per seed). Isolated Chrome rendered sampled Sanctuary visits including dolphin pair, both reef lanes, turtle and ray. No full suite or long-term playback run.
