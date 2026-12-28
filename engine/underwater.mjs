@@ -64,9 +64,13 @@ export function aquaticSchool(art,profile){
     c.restore()
   }
   const {sheet,frames,size,lane:[x0,y0,x1,y1],life}=profile
-  const clip=wildlifeClip(art[sheet],frames)
   const arc=profile.arc
-  const poses=arc?[arc.rise,arc.dive].map(([x])=>wildlifeClip(art[sheet],[[x,0,256,176,x+128,88,1000]])):null
+  const strips=image=>({
+    clip:wildlifeClip(image,frames),
+    poses:arc?[arc.rise,arc.dive].map(([x])=>wildlifeClip(image,[[x,0,256,176,x+128,88,1000]])):null
+  })
+  const normal=strips(art[sheet])
+  const calf=sheet==='dolphin'&&profile.cohort?.pair&&art.dolphinCalf?strips(art.dolphinCalf):null
   const water=profile.openWater?new Path2D(profile.openWater):null
   const hidden=profile.behind?new Path2D('M-300 -50H1100V500H-300Z'+profile.behind):null
   return (c,s,current,visit=life.sample(s.seed,s.seconds))=>{
@@ -92,6 +96,8 @@ export function aquaticSchool(art,profile){
       const angle=i*2.4+phase
       const loose=.78+.36*Math.cos(wave*.58+angle)+.28*Math.sin(wave*.26)
       const relative=marineMemberScale(cohort,growth,i,count,reverse)
+      const juvenile=calf&&relative<1
+      const {clip,poses}=juvenile?calf:normal
       const spacing=profile.glide?1.12:loose
       let x=centre+(profile.bed?0:window*(size*spacing*(count===1?0:i%4-(Math.min(count,4)-1)/2)+current*3))
       if(cohort?.pair&&relative<1)x+=dir*window*size*.46*(1-relative)
@@ -105,7 +111,9 @@ export function aquaticSchool(art,profile){
         const v=Math.max(0,Math.min(1,(progress-.2)/.6))
         y-=arc.height*Math.sin(Math.PI*v)**2
         heading=Math.atan(-arc.height*Math.PI*Math.sin(2*Math.PI*v)/(.6*span))
-        gliding=Math.max(0,Math.min(1,(Math.abs(heading)-.2)/.06))
+        // The Sanctuary arc peaks at .165 radians. Blend the calf's glides
+        // only near the steepest segments, preserving the adult pose timing.
+        gliding=Math.max(0,Math.min(1,(Math.abs(heading)-(juvenile?.115:.2))/(juvenile?.04:.06)))
       }
       // A flipper stroke changes pitch, not shell size or opacity.
       const distance=sheet==='turtle'?depth:z
@@ -163,7 +171,7 @@ export function aquaticSchool(art,profile){
         const up=heading<0,[,painted]=up?arc.rise:arc.dive,alpha=c.globalAlpha
         if(gliding<1){c.globalAlpha=alpha*(1-gliding);clip.draw(c,time,0,0,scale)}
         c.globalAlpha=alpha*gliding
-        c.rotate(-painted)
+        c.rotate(juvenile?(up?.53:-.34):-painted)
         poses[up?0:1].draw(c,0,0,0,scale)
       }else clip.draw(c,time,0,0,scale)
       if(profile.flash){
