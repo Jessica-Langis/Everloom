@@ -53,7 +53,10 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
       c.restore()
     }
     if(!a)return
-    const [x,y,belly,beak,height]=birdCells[a.frame]
+    // A compact resting pose for the young bird after its first flight.
+    // Keep the surveyed toes, beak and silhouette from the same cell.
+    const frame=a.young&&a.kind==='perch'?11:a.frame
+    const [x,y,belly,beak,height]=birdCells[frame]
     c.save()
     if(a.kind==='enter'||a.kind==='emerge'){
       // Occlusion stays registered to the same bark during the whole hop.
@@ -102,7 +105,7 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
     // softer plumage through the same lighting applied to their parents.
     c.save()
     if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.64) brightness(1.12)'
-    c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
+    c.drawImage(sheet,144*frame,0,144,110,-x,-y,144,110)
     c.restore()
     if(a.load){
       c.translate(beak-x-2,height-y)

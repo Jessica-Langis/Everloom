@@ -1036,7 +1036,10 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
       c.restore()
     }
     if(!a)return
-    const [x,y,belly,beak,height]=birdCells[a.frame]
+    // A compact resting pose for the young bird after its first flight.
+    // Keep the surveyed toes, beak and silhouette from the same cell.
+    const frame=a.young&&a.kind==='perch'?11:a.frame
+    const [x,y,belly,beak,height]=birdCells[frame]
     c.save()
     if(a.kind==='enter'||a.kind==='emerge'){
       // Occlusion stays registered to the same bark during the whole hop.
@@ -1085,7 +1088,7 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
     // softer plumage through the same lighting applied to their parents.
     c.save()
     if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.64) brightness(1.12)'
-    c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
+    c.drawImage(sheet,144*frame,0,144,110,-x,-y,144,110)
     c.restore()
     if(a.load){
       c.translate(beak-x-2,height-y)
@@ -6008,6 +6011,9 @@ function aquaticSchool(art,profile){
       c.save()
       c.translate(x,y)
       c.scale(profile.sideways?1:dir,1)
+      // Tip the painted reef fish toward the bottom only during an existing
+      // forage dip. Local axes already mirror the pose on a return crossing.
+      if(sheet==='reefFish'&&forage>0)c.rotate(forage/size*(.65+.25*Math.cos(wave+angle)))
       if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0

@@ -113,6 +113,9 @@ export function aquaticSchool(art,profile){
       c.save()
       c.translate(x,y)
       c.scale(profile.sideways?1:dir,1)
+      // Tip the painted reef fish toward the bottom only during an existing
+      // forage dip. Local axes already mirror the pose on a return crossing.
+      if(sheet==='reefFish'&&forage>0)c.rotate(forage/size*(.65+.25*Math.cos(wave+angle)))
       if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
