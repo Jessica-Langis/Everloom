@@ -113,9 +113,8 @@ export function aquaticSchool(art,profile){
         const v=Math.max(0,Math.min(1,(progress-.2)/.6))
         y-=arc.height*Math.sin(Math.PI*v)**2
         heading=Math.atan(-arc.height*Math.PI*Math.sin(2*Math.PI*v)/(.6*span))
-        // The Sanctuary arc peaks at .165 radians. Blend the calf's glides
-        // only near the steepest segments, preserving the adult pose timing.
-        gliding=Math.max(0,Math.min(1,(Math.abs(heading)-(juvenile?.115:.2))/(juvenile?.04:.06)))
+        // The Sanctuary arc peaks at .165 radians. Blend both ages near the peak.
+        gliding=Math.max(0,Math.min(1,(Math.abs(heading)-.115)/.04))
       }
       // A flipper stroke changes pitch, not shell size or opacity.
       const distance=sheet==='turtle'?depth:z

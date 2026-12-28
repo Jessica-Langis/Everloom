@@ -61,6 +61,8 @@ test('only the trailing juvenile gets calf strokes and glides, with adult fallba
     paint(c,{seed:0},0,{...visit,start,count,reverse,u,elapsed:u*(visit.end-visit.start)})
     return calls
   }
+  assert.deepEqual(render(.35,false,1),[[false,12]])
+  assert.deepEqual(render(.65,true,1),[[false,13]])
   assert.deepEqual(render(.35)[0],[true,12])
   assert.deepEqual(render(.65,true)[1],[true,13])
   assert.deepEqual(render(.5).map(x=>x[0]),[true,false])

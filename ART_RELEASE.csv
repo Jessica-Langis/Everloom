@@ -14,7 +14,7 @@ budFern,../reference/10G.4B/library/vegetation/acr.veg.fiddlehead-pair.webp,0245
 buttercup,../art/grass/Animated Buttercup Wildflower Sprite Sheet-2.png,59a16982b73123b5385ad33e6610006d05f6ffefe9564b18c36b5dbd009005f1,2172x724,Included,Seen,Unclassified per cell
 caustic,../art/depths/caustic.webp,9a2955a971231753532f58d64a309c9103c7ebc53fe14a727e8f9843a1e2dace,48x66,Included,Seen,Unclassified per cell
 chestnut,../art/grove/Chestnut Horse Pixel Walk Cycle-1.png,bc9801e8126e340061334e1597b882ac0e247657d05dd63fd48035a9b1d62689,2172x724,Included,No trace,Unclassified per cell
-civic,../art/people/civic.webp,cf8d20ffe5f32bbc4b7f4df7b353bd83abcbf3d8d0a76a1447811d198c4d8baf,512x224,Included,Seen,Unclassified per cell
+civic,../art/people/civic.webp,b144ff9bf87f933e564afb9e274d8bad813106493e9ef2b4ada385e9078e5754,512x446,Included,Seen,Unclassified per cell
 clouds,../art/atmosphere/clouds.webp,c55a8aeadb7bf536feb5b2071d8c7517c5853c43ae71d17e99c83b22cde13636,2048x1030,Included,Seen,Unclassified per cell
 coast,../art/sharp/coast.webp,f72990d1e80c5da86fc9e6c46b9d7436c980341191a517a596901ef17dbccc37,1672x941,Included,No trace,Unclassified per cell
 coastPlanting,../art/sharp/coastPlanting.webp,0f3e7ec0dc6f854377fb9b887d0f36b0f09afc20ce54f24d2c4105475e9167c6,1920x160,Included,Seen,Unclassified per cell
@@ -41,7 +41,7 @@ garland,../art/grove/Embroidered Botanical Garland Frame-2.png,b9d3a747f0fb70425
 groveBotany,../art/grove/botany_impasto.png,e1c852bbac19d3787442c9b76e8112dfbe963e62e7775dafb01d786df159ab8e,1254x1881,Included,Seen,Unclassified per cell
 groveFrame,../art/grove/Ancient Grove Embroidered Tapestry Frame-3.png,35507b0c19503933e62f720ad9b9c4d9916a8938210c0f1c56a97fdb2b8a45f6,1671x941,Study only,No trace,Retired border
 guards,../art/people/guards.webp,0488d210dfbeb93e3f142b41d8169fdfd4e323f18717d9a1bb87ea3181b03132,512x359,Included,Seen,Unclassified per cell
-historyArt,../art/history/history.webp,ef94a0a3f0296ea4d3a7fef18913719c848e217fdfede9fb4163f0da0371dda0,768x1016,Included,Seen,Unclassified per cell
+historyArt,../art/history/history.webp,45756ac4ddbd0c9b82f9549559dd2da4184ce7206efcfe8c54d94fa1c10ccbc7,768x1016,Included,Seen,Unclassified per cell
 hollow,../art/acrylic/details/hollow.webp,b49de5f62d30e584a6b731ad49e00cfd541df8441f3f3b8650bc0400b9f8d33b,1671x941,Included,Seen,Unclassified per cell
 household,../art/homestead/household.webp,e2303a1d333363f425a2f36bb4b4923b0dc2dc85c88f6359d78372107f8d0115,2560x1345,Included,Seen,Unclassified per cell
 hsBark,../reference/10G.4B/library/trees/acr.tre.bark-oak-rust.tile.webp,d03152fa4e0d1c6e39f9cfe827770803a6a758cbd95c1cdc63009ee9bea1eb9f,152x508,Included,Seen,Unclassified per cell
@@ -154,3 +154,7 @@ listsArt input,Medieval Tournament Spectator Sprite Sheet-2.png,2cdec43f97c96f6f
 listsArt input,Painterly Knight Horse Sprite Sheet-3.png,edbe93bf45a259ab604de6b3883b1d3c00bf3e40f54f960ab57b0343d92c8f3b,2172x724,Packed subset,Tournament,Four gallop and two grounded poses. Second team derives from colour remapping. Lance uses the old people sheet.
 pinkBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-pink.webp,3cdf1b69e308c11d2733f34710a0dbe04a34a4c5e3886ff0216b5676bed9cdfa,267x191,Included,New,Spring bed accents only
 violetBloom,../reference/10G.4B/library/vegetation/acr.veg.primrose-violet.webp,eacf761fb568695da9147330d28bfc232b9ff84916fbf0d83f45d3f8e36fbacc,273x199,Included,New,Spring bed accents only
+galleryTrim,../art/tournament/trim.webp,a4991eb392728e3dcfc186c4c78785b8fb555018551a08a939fadb4a852c0a49,528x184,Included,Not in prior build,Tournament ceremonial trim
+juvenileChickadee,../art/bird/juvenile.webp,bab5b2f3b9b14959f5015a1a84a4b1c5b27f7ee36771d8d76d89f4781d427909,640x480,Included,Not in prior build,Grove juvenile bird
+dolphinCalf,../art/depths/dolphin-calf.webp,c39dcffd7fc2e9b3b2d44ce348ce4219e347130ae1e34f431d66178390e64f4d,3584x176,Included,Not in prior build,Sanctuary trailing calf - 12 swim and two glides
+juvenileTurtle,../art/depths/juvenile-turtle.webp,f59f7211cac5290de005a5b53a4312c4398a162ef03cd0d5ddb7e4ddaa9a3486,1408x100,Included,Not in prior build,Sanctuary juvenile turtle - eight swim poses

@@ -998,7 +998,7 @@ export function renderer(canvas,art) {
     }:null)
   })
   const state={paintRabbits:yardRabbits(art.fieldAnimals),paintFox:foxPainter(art.fieldAnimals,gateStamp),paintBird:songbirdPainter(art.chickadee,undefined,undefined,art.juvenileChickadee),canopy:living[2],yardGrass:grass[2],paintWater,paintDoe:doePainter(art.doe,art.buck),fieldHare:fieldHare(art.forage),weather:true,rig:true,windDrive,paintMeadow:meadowPainter(art.flowers),paintLeaf,poolRings,
-    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge'),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
+    traceVerge:(c,scene)=>traces(c,scene,'homestead','verge',vergeFor(scene.plants[0].phase)),vergeFor:scene=>vergeFor(scene.plants[0].phase)}
   state.paintCottage=(c,view,scene)=>paintCottage(c,art,view,scene)
   state.paintSky=(c,scene)=>paintClouds(c,'yard',scene)
   const {paint,assets}=createPainter(ctx,state,art)

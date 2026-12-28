@@ -1453,3 +1453,6 @@ Packed the 14 library frames using art/depths/pack_calf.py. Only eligible traili
 ## Juvenile sea turtle - codex/marine-cohorts
 Packed eight existing library frames with art/depths/pack_juvenile_turtle.py. Sanctuary juveniles keep their existing size, path and stroke clock. Adult strip remains the fallback. No changes to schedules, saves or shorelines.
 18 focused checks passed. Browser sampled 600 points each for adult and juvenile crossings, all eight poses per age. The before/after schedule digest matched across 18,698 visits. Standalone rebuilt. Full suite deferred.
+
+## Audit follow-up 1 - codex/marine-cohorts
+Shared the seasonal verge selection and corrected adult pose selection without changing routes. Refreshed six asset records. Marine tests 5/5 and standalone build passed. Remaining cell classification and snow review outstanding.

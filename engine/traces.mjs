@@ -153,8 +153,7 @@ function* buildSurvey(name,art){
     v.beginPath()
     v.rect(0,295,800,155)
     v.clip()
-    v.drawImage(art.verge,-6,162,812,293)
-    verge=v.canvas
+    verge=v
   }
   for(const [outline] of traceWaters[name]??[]){
     const v=outline.match(/-?\d+(\.\d+)?/g).map(Number),xs=v.filter((_,i)=>i%2===0),ys=v.filter((_,i)=>i%2)
@@ -277,13 +276,7 @@ function* compose(m,key){
   m.key=key
   m.any=any
   m.out.putImageData(m.data,0,0)
-  if(m.verge){
-    const v=m.vergeLayer
-    v.globalCompositeOperation='copy'
-    v.drawImage(m.out.canvas,0,0)
-    v.globalCompositeOperation='destination-in'
-    v.drawImage(m.verge,0,0)
-  }
+  m.maskSource=null
 }
 
 function polyLength(line){
@@ -759,7 +752,7 @@ export function tracePainter(art){
     entry.ready=true
   }
   // c is in the painting's units; view is the destination object.
-  return (c,scene,viewId,pass='ground')=>{
+  return (c,scene,viewId,pass='ground',source=art.verge)=>{
     const v=traceViews[viewId]
     const env=scene.environment
     if(!v||!env?.memory||!env?.ecology)return
@@ -772,7 +765,21 @@ export function tracePainter(art){
     const site=memory.site
     const entry=surface(v.survey,s)
     if(pass==='verge'){
-      if(entry.ready&&m.vergeLayer&&m.any)c.drawImage(m.vergeLayer.canvas,0,0,s.W,s.H)
+      if(!entry.ready||!m.vergeLayer||!m.any)return
+      // A crossfade reuses one canvas. Track its seasonal day as well as identity.
+      const day=source.getContext?Math.round(((scene.plants[0].phase%1)+1)%1*2800):0
+      if(source!==m.maskSource||day!==m.maskDay){
+        m.verge.clearRect(0,295,800,155)
+        m.verge.drawImage(source,-6,162,812,293)
+        const v=m.vergeLayer
+        v.globalCompositeOperation='copy'
+        v.drawImage(m.out.canvas,0,0)
+        v.globalCompositeOperation='destination-in'
+        v.drawImage(m.verge.canvas,0,0)
+        m.maskSource=source
+        m.maskDay=day
+      }
+      c.drawImage(m.vergeLayer.canvas,0,0,s.W,s.H)
       return
     }
     const levels=m.waters.map(water=>memoryFor(env.memory,views.find(x=>x.id===water.read))?.water??0)
