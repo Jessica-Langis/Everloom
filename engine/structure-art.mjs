@@ -20,6 +20,8 @@ const steps=8
 const q=x=>Math.round((x??0)*steps)/steps
 
 // Everything an overlay depends on. A structure in good repair has no overlay.
+import {ownerOf} from './settlements.mjs'
+
 export function overlayState(s,id){
   const c=structureCondition(s,id)
   if(!c)return null
@@ -27,7 +29,8 @@ export function overlayState(s,id){
   const parts=Object.fromEntries(Object.entries(c.parts).map(([name,p])=>
     [name,[q(p.wear),q(p.hurt),p.work===null?-1:q(p.work),Math.min(3,p.repaired)]]))
   const building=!['unrest','raid','fall','abandonment','rediscovery'].includes(c.era)
-  const state={building,weather:q(c.weather),moss:q(c.moss),boarded:q(c.boarded),scorch:q(c.scorch),
+  const generation=s.settlements?.[ownerOf(id)]?.generation??1
+  const state={generation,building,weather:q(c.weather),moss:q(c.moss),boarded:q(c.boarded),scorch:q(c.scorch),
     collapse:q(c.collapse),vacant:c.vacant,history:c.history,parts,
     wild:q(garden.wild),neglect:q(garden.neglect),soil:q(garden.soil),winter:garden.winter>.5}
   const sound=!state.weather&&!state.moss&&!state.boarded&&!state.scorch&&!state.collapse&&!state.history&&
@@ -197,7 +200,7 @@ export function composeOverlay(atlas,image,view,id,state){
     const at=i=>spot(points,salt,i)
     // Old mends stay: a later generation's stone and tile never quite match.
     for(let i=0;material&&i<Math.max(repaired,component==='roof'||kind==='wall'?Math.min(2,state.history):0);i++){
-      const [px,py]=at(40+i)
+      const [px,py]=at(40+i+5*((state.generation??1)-1))
       patch(material,px,py,size*.2,size*.15,salt+i,.55)
     }
     if(state.moss && mend<1){

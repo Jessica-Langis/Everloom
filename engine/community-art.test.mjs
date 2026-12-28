@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {communityGoods} from './population.mjs'
+const health={food:.8,prosperity:.75,maintenance:.8,security:.6}
+const scene={settlements:{village:{health},fold:{health},shore:{health}},plants:[{seedheads:1}]}
+const base={policy:{occupied:true,trade:true,maintenance:true},life:{residents:1,trade:1,farming:1,unrest:0},stress:0}
+test('market uses the existing preparation, sale and packing stages',()=>{
+  const cells=market=>communityGoods({...base,district:'kingdom',event:{market}},scene).map(p=>p.cell)
+  assert.deepEqual(cells(null),[])
+  assert.deepEqual(cells('preparation'),['crates'])
+  assert.deepEqual(cells('active'),['crates','barrel','p_basket'])
+  assert.deepEqual(cells('conclusion'),['crates','barrel'])
+})
+test('provisions are local, weather gated and read-only',()=>{
+  const original=structuredClone(scene)
+  for(const district of ['coast','homestead']){
+    const context={...base,district}
+    assert.ok(communityGoods(context,scene).length)
+    for(const change of [{night:true},{stress:1},{policy:{occupied:false}}])
+      assert.deepEqual(communityGoods({...context,...change},scene),[])
+  }
+  assert.deepEqual(scene,original)
+})
+test('only active rebuilding milestones stage their corresponding materials',()=>{
+  const display=(era,state,milestone,cause)=>{
+    const context={...base,district:'kingdom',event:{},life:{...base.life,era}}
+    const village={health,chronicle:[{cause}]}
+    const events=[{type:'reconstruction',state,milestone}]
+    return communityGoods(context,{settlements:{village},events}).map(p=>p.cell)
+  }
+  assert.deepEqual(display('return','anticipated',1),['crates'])
+  assert.deepEqual(display('restoration','anticipated',1),[])
+  assert.deepEqual([1,2,3].flatMap(n=>display('restoration','active',n)),['stoneCart','timberStack','tileStack'])
+  assert.deepEqual(display('prosperity','active',1,'raid repelled'),['barrel'])
+})

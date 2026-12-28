@@ -436,12 +436,90 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
   return actors.sort((a,b)=>a.y-b.y)
 }
 
+// Still provisions use the same local clock, trade policy and settlement as
+// their owners. They never enter the roster, route planner or world save.
+export function communityGoods(context,scene){
+  const {district,policy,life,event,night,stress}=context
+  if(!life||!policy.occupied||night||stress>=.65||life.residents<=.05)return []
+  const owner={kingdom:'village',coast:'shore',homestead:'fold'}[district]
+  const health=scene.settlements?.[owner]?.health
+  if(!health)return []
+  const goods=[]
+  const add=(cell,x,y,h,opacity)=>{
+    if(opacity>.02)goods.push({cell,x,y,h,opacity:Math.min(.94,opacity),
+      atlas:cell.startsWith('p_')?'household':'works'})
+  }
+  const stores=life.residents*(.55*health.food+.45*health.prosperity)
+  const trade=policy.trade?life.trade*life.residents:0
+  const harvest=scene.plants?.[0]?.seedheads??0
+  if(district==='kingdom'){
+    const milestone=scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
+    if(life.era==='restoration'&&milestone)
+      add(['stoneCart','timberStack','tileStack'][milestone-1],163,229,7,.9)
+    if(life.era==='return')add('crates',163,229,6,life.residents)
+    if(scene.settlements.village.chronicle?.at(-1)?.cause==='raid repelled')
+      add('barrel',105,249,7,.78)
+    if(trade&&event.market){
+      // The merchant arrives with crates and packs the display away first.
+      add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
+      if(event.market!=='preparation')add('barrel',188,225,7,trade)
+      if(event.market==='active')add('p_basket',183,226,12,stores*trade)
+    }
+    if(life.unrest>.15||policy.era==='raid'){
+      add('crates',98,249,7,Math.max(life.unrest,1-health.security))
+    }
+  }else if(district==='coast'&&trade){
+    add('barrel',181,262,12,trade)
+    add('crates',188,262,9,trade*health.prosperity)
+  }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
+    add('p_basket',468,302,40,stores)
+    add('p_basket',456,304,34,stores*harvest)
+    add('p_logs',594,316,32,stores*health.maintenance)
+  }
+  return goods
+}
+
+function clipSpan(c){
+  c.beginPath()
+  c.moveTo(431,210)
+  c.lineTo(584,210)
+  c.lineTo(584,246)
+  c.lineTo(511,242)
+  c.lineTo(431,248)
+  c.clip()
+}
+
+// One crossing as the active raid culminates. No new actors in the simulation.
+function paintIncursion(c,art,s){
+  const raid=s.events?.find(e=>e.type==='raid'&&e.state==='active')
+  if(!raid||raid.left>35)return
+  const path=routeData(routes.bridge,'kingdom'),frames=cellsOf('mountedWalk')
+  c.save()
+  clipSpan(c)
+  c.filter='sepia(.85) saturate(2) brightness(.72)'
+  for(const delay of [0,22]){
+    const d=(35-raid.left)*6-delay
+    if(d<=0||d>=path.at(-1).length)continue
+    const {x,y,h}=along(path,d)
+    c.save()
+    c.globalAlpha*=Math.min(1,d/18,(path.at(-1).length-d)/18)
+    c.translate(x,y)
+    c.scale(h/64,h/64)
+    drawCell(c,art.guards,frames[Math.floor(routePhase(path,d,frames.length,1.7))%frames.length])
+    c.restore()
+  }
+  c.restore()
+}
+
 export function paintPeople(c,art,view,s,left,right,ground,width){
   // Construction equipment stays overnight, so it is not gated by the daylight context.
   const site=humanDistrict(view),sitePolicy=site&&civilization(site,s.eras?.[site])
   if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
   const context=populationContext(view,s)
   if(!context)return
+  if(site==='kingdom'&&art.guards&&context.policy.era==='raid')paintIncursion(c,art,s)
+  if(art.works&&art.household)
+    paintProps(c,art,communityGoods(context,s),left??0,right??1e5)
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt)
   for(const a of inhabitants(view,s,left,right,context)){
@@ -465,13 +543,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
       c.clip()
     }
     if(a.person.id==='bridge'||a.person.id==='traveller-bridge'||a.person.id.startsWith('span-')||a.person.id==='patrol-road'||a.person.id==='messenger-road'||a.person.id==='herald-parade'||a.activity==='procession'){
-      c.beginPath()
-      c.moveTo(431,210)
-      c.lineTo(584,210)
-      c.lineTo(584,246)
-      c.lineTo(511,242)
-      c.lineTo(431,248)
-      c.clip()
+      clipSpan(c)
     }
     if(a.person.occupation==='knight'){
       arenaRail??=railOpening()

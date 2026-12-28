@@ -1386,3 +1386,10 @@ Connected existing habitat expression, forage, storm and trail recovery to cache
 ## Living world 3 — codex/living-world
 Bounded recent bedding marks use existing visits, use shares, trend and rain decay. Reused hollow lining, provisional Grove tit nest lining, resident tints and fledgling plumage use existing visits only. Grove foam and Ancient Spring wet edge/refraction respond to memory levels. Existing downstream runoff and melt routing retained. Naturalist weights incoming Sanctuary encounters. No shore destinations, bank geometry, save schema, animal or event schedule changes.
 51 focused tests passed, then 7 resident/encounter tests after final tint changes (overlap). Chrome rendered ten views and high/low water fixtures. Observer menu, Naturalist persistence, keyboard, sound toggle and offline reload checked before final tint adjustments. No full suite, long-duration or complete breeding-cycle check. No publication.
+
+## Living world 4 — codex/community-history
+Local provisions and packing stages at existing settlement sites, food-dependent recultivation, security supplies and celebration reactions. Reused existing props and seats without changing actor counts or clocks. First-generation crop overlay was rejected by existing historical coverage and removed. All 31 targeted checks pass and standalone rebuilt. Browser review follows batch 5.
+
+## Living world 5 - codex/community-history
+Existing mounted patrol art, warm tinted for one late raid crossing when conditions allow. Recovery supplies, generation-specific repair placement and stronger Renaissance festival reactions. Retained existing exodus, return and damage systems. Settings Chronicle reads the current settlements and saved realm entries only. No save or simulation changes.
+401 full suite checks passed plus separate 3-test community run including new milestone coverage. Fixed missing source template controls and rebuilt. Isolated Chrome passed ten active views, staged raid and reconstruction, Chronicle, navigation, preferences, sound and offline reload. No publication. Visual review of natural transitions remains with owner.
