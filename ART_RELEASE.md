@@ -20,3 +20,9 @@ The packer records crop rectangles and alpha thresholds. Four 256 by 192 mounted
 The final seasonal pass uses white, pink and violet primrose crops, fiddleheads, litter and twigs at fixed sites. See ART_RELEASE.csv for the additional source hashes. Flower masking is feathered in the yard. A render-only projection places household feet and equipment on the current doorstep and grass. Legacy routes, calendar and saved geometry remain unchanged.
 
 Water inventory clarification for finding 38. The historical still-only statement does not cover all active water art. The Grove water pack selects 16 light-column, 11 calm-surface, 12 creek-step and 12 pour cells from sheet 50. The shared ocean pack selects 16 ridge, 16 breaker and 12 wash cells from sheet 31. Sheet 391 contributes selected living detail. A packed cell does not guarantee a visible encounter. No hidden destination changes.
+
+### Release check after the marine art updates
+
+Run `python engine/art_release_test.py` from the repository root. It compares the named registrations with the inventory, verifies each source hash and decoded dimensions, and leaves the external listsArt input records to the packer. This check uses the build's Pillow dependency. It does not read a save or require the external art library.
+
+The visibility column identifies the source role, known pose ranges or the code that selects them. Ranges are zero based. A named range is evidence of selection logic only. Source crop quality, licensing, archive duplicates and visibility in every state require separate review. The historical trace column is unchanged. Hidden approach records remain outside this review.
