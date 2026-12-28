@@ -1007,7 +1007,7 @@ function groveBirdLight(c,scene,x,y){
 function songbirdPainter(sheet,visitor=yardBird,lighting){
   function drawLining(c,lining){
       for(let i=0;i<19;i++){
-        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.82
+        c.globalAlpha=Math.max(0,Math.min(1,lining*19-i))*.93
         if(!c.globalAlpha)break
         const x=37+8*Math.sin(i*14)**2,y=132-i*.21
         c.strokeStyle=['#987344','#59442b','#ac9158','#736128'][i%4]
@@ -1022,7 +1022,7 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
     const a=visitor.sample(scene.seed,scene.seconds)
     const nest=visitor===yardBird?scene.environment?.ecology?.nesting?.homestead:null
     // Retain some old lining in reused hollows even between broods.
-    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.18:0,
+    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.28:0,
       nest?.lining??oakNest(scene.seed,scene.seconds).lining)+(nest?.stage==='fledged'?.09:0))
     if(visitor===yardBird){
       const lining=nestLining()
@@ -1084,7 +1084,7 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
     // Keep the existing launch and feeding schedule. Fledglings carry
     // softer plumage through the same lighting applied to their parents.
     c.save()
-    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.74) brightness(1.08)'
+    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.64) brightness(1.12)'
     c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
     c.restore()
     if(a.load){
@@ -4531,7 +4531,7 @@ function brook(c,t,level){
     for(let j=0;j<2;j++){
       const u=fract(phase+j*.5),v=u*.73
       glint(c,x+dx*v+j*1.5,y+dy*v+j*.36,dx*.26,dy*.26,
-        (drop?1.42:1)*(1+.32*level),(.7+.19*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
+        (drop?1.42:1)*(1+.32*level),(.7+.26*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
     }
   }
 }
@@ -5016,7 +5016,9 @@ function groveActors(image,turn,seed,t,acorn,nest){
     // never invent a chick or schedule an extra visit.
     if(nest?.occupancy){
       c.save()
-      c.globalAlpha=.48+.28*nest.activity
+      // Once feeding starts the existing lining is more exposed.
+      const feeding=nest.stage==='feed'?Math.min(1,(nest.progress-.6)*5):0
+      c.globalAlpha=.5+.28*nest.activity+.14*feeding
       c.lineWidth=1.35
       const count=nest.stage==='build'?Math.ceil(nest.progress*48):12
       for(let i=0;i<count;i++){
@@ -5030,7 +5032,7 @@ function groveActors(image,turn,seed,t,acorn,nest){
     c.translate(425,257-19*bird.lift)
     c.globalAlpha=.85*bird.lift
     const titTraits=resident(seed,'hollow','tit',731)
-    c.filter='saturate('+(.87+.26*titTraits.preference)+')'
+    c.filter='saturate('+(.79+.42*titTraits.preference)+')'
     stamp(c,image,bird.frame,.115*titTraits.scale)
   }
   if(s)actors.squirrel=c=>{
@@ -5059,7 +5061,7 @@ function groveActors(image,turn,seed,t,acorn,nest){
     c.rotate((s.pitch||0)+nod)
     // One coat per resident, independent of the visit, weather and camera.
     c.save()
-    c.filter='saturate('+(.86+.28*preference)+') brightness('+(.95+.1*preference)+')'
+    c.filter='saturate('+(.79+.42*preference)+') brightness('+(.93+.14*preference)+')'
     if(s.frame===9){
       const size=s.limb?60:69
       c.globalAlpha=.91
@@ -6009,7 +6011,11 @@ function aquaticSchool(art,profile){
       if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
-      c.globalAlpha=(.6+.36*distance-conceal)*(profile.haze??1)
+      // Give marine visitors a clearer silhouette without changing depth,
+      // occlusion, haze or the animation clock. Leave schooling fish alone.
+      const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
+      const opacity=.6+.36*distance
+      c.globalAlpha=(opacity+(visitor?.24*(1-opacity):0)-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
@@ -6337,7 +6343,7 @@ function aquaticPainter(c,art,water,view){
     const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
     // Keep the painted banks and swim masks fixed. The wet edge and
     // refraction band respond to stored groundwater and meltwater.
-    const edge=surface-(current?3*(s.environment?.memory?.water?.spring??0):0)
+    const edge=surface-(current?4*(s.environment?.memory?.water?.spring??0):0)
     const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()
@@ -9775,9 +9781,9 @@ function paintGrass(view,bands){
     const habitat=env?.ecology?.habitats?.[scene?.inland?'valley':['tapestry','coast','homestead','grove'][view]]
     const flora=habitat?.expression
     c.globalAlpha*=[.51,.48,.55,.55][view]
-    if(flora)c.globalAlpha*=.78+.13*flora.groundCover+.09*flora.growth
+    if(flora)c.globalAlpha*=.68+.18*flora.groundCover+.14*flora.growth
     paths.forEach((p,i)=>{
-      if(i===4 && env)c.globalAlpha*=.69+.19*env.seedheads+.12*(habitat?.forage?.seeds??env.seedheads)
+      if(i===4 && env)c.globalAlpha*=.58+.23*env.seedheads+.19*(habitat?.forage?.seeds??env.seedheads)
       c.fillStyle=colors[i]
       c.fill(p)
     })
@@ -13702,7 +13708,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
       const step=Math.max(1.1,width*.32)
       const count=Math.min(260,Math.floor(total/step))
       // Homestead's own worn lane already marks the doe's line.
-      const wear=t.intensity*(1-.32*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
+      const wear=t.intensity*(1-.5*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
       for(let i=0;i<count;i++){
         const h=traceHash(i*7+total*13)
         const [x,y,a]=polyAt(line,(i+h)*step)
@@ -13743,15 +13749,15 @@ function beddingPass(c,routes,ecology,id,map,ppm,cover){
     const use=ecology.resting.find(r=>r.place===mark.place)?.use??0
     const trend=ecology.regulars.find(r=>r.id===mark.id)?.trend??1
     const [x,y]=map(mark.at[id])
-    const size=Math.max(1,ppm(x,y)*(mark.species==='hare'?.19:.52))
-    const weight=mark.freshness*(.38+.42*use+.08*trend)*(1-.8*cover)
+    const size=Math.max(1.45,ppm(x,y)*(mark.species==='hare'?.19:.52))
+    const weight=mark.freshness*(.42+.5*use+.08*trend)*(1-.8*cover)
     dab(c,'#62542e',x,y,size,size*.26,.48*weight)
     dab(c,'#c8ad72',x-size*.15,y-size*.07,size*.82,size*.17,.42*weight)
   }
 }
 function grazePass(c,grazing,foraging,id,map,ppm){
   for(const g of grazing){
-    const crop=(1-g.density)*(1+.3*(1-(g.available??1)))
+    const crop=(1-g.density)*(1+.52*(1-(g.available??1)))
     if(crop<.04)continue
     const [x,y]=map(g.at[id])
     const r=Math.max(3,2.2*ppm(x,y))
@@ -16307,7 +16313,7 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
 function communityGoods(context,scene){
   const {district,policy,life,event,night,stress}=context
   if(!life||!policy.occupied||night||stress>=.65||life.residents<=.05)return []
-  const owner={kingdom:'village',coast:'shore',homestead:'fold'}[district]
+  const owner={panorama:'village',kingdom:'village',coast:'shore',homestead:'fold'}[district]
   const health=scene.settlements?.[owner]?.health
   if(!health)return []
   const goods=[]
@@ -16317,6 +16323,10 @@ function communityGoods(context,scene){
   }
   const stores=life.residents*(.55*health.food+.45*health.prosperity)
   const trade=policy.trade?life.trade*life.residents:0
+  // Stock fills existing sites in stages. Fade each extra load in over
+  // a range so small changes in food supply never pop a whole prop in.
+  const filled=limit=>Math.max(0,Math.min(1,(stores-limit)/.18))
+  const surplus=filled(.68)
   const harvest=scene.plants?.[0]?.seedheads??0
   if(district==='kingdom'){
     const milestone=scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
@@ -16328,18 +16338,23 @@ function communityGoods(context,scene){
     if(trade&&event.market){
       // The merchant arrives with crates and packs the display away first.
       add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
-      if(event.market!=='preparation')add('barrel',188,225,7,trade)
-      if(event.market==='active')add('p_basket',183,226,12,stores*trade)
+      if(event.market!=='preparation')add('barrel',188,225,7,trade*filled(.26))
+      if(event.market==='active')add('p_basket',183,226,12,trade*filled(.56))
     }
     if(life.unrest>.15||policy.era==='raid'){
       add('crates',98,249,7,Math.max(life.unrest,1-health.security))
     }
+  }else if(district==='panorama'&&trade){
+    // Shared coordinates for East and the wide view, clear of the produce route.
+    add('crates',918,213,5,trade*filled(.32))
+    add('barrel',922,213,5,trade*surplus)
   }else if(district==='coast'&&trade){
     add('barrel',181,262,12,trade)
-    add('crates',188,262,9,trade*health.prosperity)
+    add('crates',188,262,9,trade*filled(.32))
+    add('barrel',175,262,10,trade*surplus)
   }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
-    add('p_basket',468,302,40,stores)
-    add('p_basket',456,304,34,stores*harvest)
+    add('p_basket',468,302,40,filled(.18))
+    add('p_basket',456,304,34,surplus*harvest)
     add('p_logs',594,316,32,stores*health.maintenance)
   }
   return goods

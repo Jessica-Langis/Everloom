@@ -1393,3 +1393,12 @@ Local provisions and packing stages at existing settlement sites, food-dependent
 ## Living world 5 - codex/community-history
 Existing mounted patrol art, warm tinted for one late raid crossing when conditions allow. Recovery supplies, generation-specific repair placement and stronger Renaissance festival reactions. Retained existing exodus, return and damage systems. Settings Chronicle reads the current settlements and saved realm entries only. No save or simulation changes.
 401 full suite checks passed plus separate 3-test community run including new milestone coverage. Fixed missing source template controls and rebuilt. Isolated Chrome passed ten active views, staged raid and reconstruction, Chronicle, navigation, preferences, sound and offline reload. No publication. Visual review of natural transitions remains with owner.
+
+## Discoverability 1 - codex/discoverability
+Strengthened painted grazing, bedding, seasonal grass, brook foam and Spring refraction without moving banks. Focused checks passed (visible-history whitewater). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 2 - codex/discoverability
+Existing cargo staged at market, quay, yard and the shared East produce route. No change to trade or population schedules. Focused checks passed (community-art population). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 3 - codex/discoverability
+Reused nest lining, resident palettes and visitor frames. Grove nesting remains provisional. No new encounters or animation changes. Focused checks passed (sea-motion wildlife-clip field-animals). Standalone rebuilt. Full regression and long-term visual review deferred.

@@ -30,7 +30,7 @@ function brook(c,t,level){
     for(let j=0;j<2;j++){
       const u=fract(phase+j*.5),v=u*.73
       glint(c,x+dx*v+j*1.5,y+dy*v+j*.36,dx*.26,dy*.26,
-        (drop?1.42:1)*(1+.32*level),(.7+.19*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
+        (drop?1.42:1)*(1+.32*level),(.7+.26*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
     }
   }
 }

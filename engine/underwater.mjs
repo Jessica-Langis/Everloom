@@ -116,7 +116,11 @@ export function aquaticSchool(art,profile){
       if(heading)c.rotate(heading)
       if(!profile.bed)c.rotate((profile.glide?.035:.11)*Math.cos(wave*.64+angle)+.055*Math.sin(wave*1.7))
       const conceal=sheet==='octopus'?.22*Math.max(0,Math.cos(u*17+1))**4:0
-      c.globalAlpha=(.6+.36*distance-conceal)*(profile.haze??1)
+      // Give marine visitors a clearer silhouette without changing depth,
+      // occlusion, haze or the animation clock. Leave schooling fish alone.
+      const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
+      const opacity=.6+.36*distance
+      c.globalAlpha=(opacity+(visitor?.24*(1-opacity):0)-conceal)*(profile.haze??1)
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
@@ -444,7 +448,7 @@ export function aquaticPainter(c,art,water,view){
     const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
     // Keep the painted banks and swim masks fixed. The wet edge and
     // refraction band respond to stored groundwater and meltwater.
-    const edge=surface-(current?3*(s.environment?.memory?.water?.spring??0):0)
+    const edge=surface-(current?4*(s.environment?.memory?.water?.spring??0):0)
     const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()
