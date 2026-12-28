@@ -1382,3 +1382,7 @@ Observer style preference is device-only. Contemplative remains default. Active 
 
 ## Living world 2 — codex/living-world
 Connected existing habitat expression, forage, storm and trail recovery to cached ground pockets, moss, ferns, shrubs, fungi, weathered ivy, berries, acorns, seed heads, debris and grazed areas. No new art or simulation changes. 18 focused tests passed. Browser check follows batch 3.
+
+## Living world 3 — codex/living-world
+Bounded recent bedding marks use existing visits, use shares, trend and rain decay. Reused hollow lining, provisional Grove tit nest lining, resident tints and fledgling plumage use existing visits only. Grove foam and Ancient Spring wet edge/refraction respond to memory levels. Existing downstream runoff and melt routing retained. Naturalist weights incoming Sanctuary encounters. No shore destinations, bank geometry, save schema, animal or event schedule changes.
+51 focused tests passed, then 7 resident/encounter tests after final tint changes (overlap). Chrome rendered ten views and high/low water fixtures. Observer menu, Naturalist persistence, keyboard, sound toggle and offline reload checked before final tint adjustments. No full suite, long-duration or complete breeding-cycle check. No publication.

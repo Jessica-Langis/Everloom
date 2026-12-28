@@ -268,12 +268,13 @@ function ecoCandidates(seed,t,p,birth){
   const blocks=ecoLives.map(({life})=>Math.floor(t/life.interval))
   const key=blocks.join(',')+'/'+ecoLives.map(({life})=>Math.floor(back/life.interval)).join(',')+'/'+Math.floor(back6)
   if(ecoTrackCache?.key===key && ecoTrackCache.record===p.record)return ecoTrackCache
-  const byKey=new Map(),filled=new Map(),feeding=[]
+  const byKey=new Map(),filled=new Map(),feeding=[],bedding=[]
   ecoLives.forEach(({life},n)=>{
     const first=Math.max(0,Math.floor(back/life.interval))
     for(let b=blocks[n];b>=first;b--){
       if((b+1)*life.interval<birth)break
       for(const e of ecoBlockEvents(n,seed,b)){
+        if(e.kind==='rest'&&e.start>=birth&&e.end>=back6-life.interval)bedding.push(e)
         if((e.kind==='graze'||e.kind==='dig') && e.start>=birth && e.end>=back6-life.interval)feeding.push(e)
         if(e.kind!=='pass' || e.start<birth || e.end<back)continue
         // Each life scans newest first; nine passes per lane are enough.
@@ -298,7 +299,7 @@ function ecoCandidates(seed,t,p,birth){
     list.push(...group.slice(0,9))
   }
   ecoPrune(ecoBlocks,ecoLives.length*900)
-  ecoTrackCache={key,record:p.record,list,feeding,paths:new WeakMap()}
+  ecoTrackCache={key,record:p.record,list,feeding,bedding,paths:new WeakMap()}
   return ecoTrackCache
 }
 function ecoTracks(seed,t,p,birth){
@@ -340,10 +341,10 @@ function ecoTracks(seed,t,p,birth){
   return out
 }
 // Fresh foraging marks in the last six hours: graze stops and hare digs.
-function ecoForaging(seed,t,p,birth){
+function ecoForaging(seed,t,p,birth,source='feeding'){
   const out=[]
   {
-    for(const e of ecoCandidates(seed,t,p,birth).feeding){
+    for(const e of ecoCandidates(seed,t,p,birth)[source]){
       if(e.start>t || toWorld(t)-toWorld(e.end)>6*ecoHour)continue
       const habitat=ecoRouteHabitat[e.route]
       // Fresh marks follow the real stop; they weather in world time.
@@ -359,7 +360,15 @@ function ecoForaging(seed,t,p,birth){
       out.push({kind:e.kind,species:e.species,id:e.id,route:e.route,place:e.place,age,freshness,at})
     }
   }
-  return out.sort((a,b)=>b.freshness-a.freshness).slice(0,12)
+  out.sort((a,b)=>b.freshness-a.freshness)
+  if(source==='feeding')return out.slice(0,12)
+  // Keep the freshest impression per resting site before limiting the list.
+  const places=new Set()
+  return out.filter(m=>{
+    if(places.has(m.place))return false
+    places.add(m.place)
+    return true
+  }).slice(0,12)
 }
 
 // ---------- Seasonal: trails, grazing, forage, habitat use ----------
@@ -730,7 +739,7 @@ export function ecologyAt(seed,t,natural=t,built=t,roof=1,wall=1,garden=1,lane=1
   const value={version:continuityVersion,habitats,
     tracks:ecoTracks(seed,now,p,birth),foraging:ecoForaging(seed,now,p,birth),
     trails:seasonal.trails,grazing:seasonal.grazing,regulars:seasonal.regulars,resting:seasonal.resting,
-    nesting,reclamation:durable.reclamation}
+    bedding:ecoForaging(seed,now,p,birth,'bedding'),nesting,reclamation:durable.reclamation}
   ecoResult={t,stamp,value}
   return value
 }
@@ -761,6 +770,7 @@ export function ecologyFor(ecology,view){
     trails:ecology.trails.filter(x=>visible(x)&&x.paths[view.id]),
     grazing:ecology.grazing.filter(x=>visible(x)&&x.at[view.id]),
     foraging:ecology.foraging.filter(x=>visible(x)&&x.at[view.id]),
+    bedding:(ecology.bedding??[]).filter(x=>visible(x)&&x.at[view.id]),
     nest:v.nest?ecology.nesting[v.nest]:null,
     reclamation:v.homestead?ecology.reclamation:null}
 }

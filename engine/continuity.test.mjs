@@ -310,3 +310,15 @@ test('reconstruction cost and caches stay bounded over years',()=>{
   assert.ok(Object.values(e.tracks).flat().length<=6*8)
   assert.ok(e.foraging.length<=12 && e.regulars.length<=16 && e.trails.length<40)
 })
+
+test('rest impressions stay bounded, local and outside saved history',()=>{
+  const w=advance(createWorld(0,0),4*864e5),before=JSON.stringify(w)
+  const eco=observe(w).environment.ecology
+  assert.ok(eco.bedding.length>0&&eco.bedding.length<=12)
+  assert.equal(new Set(eco.bedding.map(m=>m.place)).size,eco.bedding.length)
+  for(const v of views)for(const mark of ecologyFor(eco,v)?.bedding??[]){
+    assert.ok(mark.at[v.id].every(Number.isFinite))
+    assert.ok(mark.age>=0&&mark.freshness>0&&mark.freshness<=1)
+  }
+  assert.equal(JSON.stringify(w),before)
+})

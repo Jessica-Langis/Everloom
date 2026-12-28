@@ -135,3 +135,5 @@ The Homestead hare has registered field poses and timed grooming. The Coast hero
 The Homestead doe uses the separate owner-supplied sheet in [art/doe](../art/doe/README.md). Its world-time visits do not change the Grove deer, the director or the save format.
 
 Test the standalone wildlife-clip.mjs with `node --test engine/wildlife-clip.test.mjs`. Each frame supplies [cropX, cropY, width, height, anchorX, anchorY, durationMs]. Anchors are absolute sheet coordinates, following visitors.mjs. Pass a decoded image and frame list once. Call draw with context, excursion elapsed seconds multiplied by 1000, ground X and Y, and uniform scale. The caller owns paths, cover and timing. Playback ends at the final boundary without looping. The packaging list includes the clip, the doe modules and the packed atlas. Review the new placement at native resolution before artistic sign-off.
+
+Settings → Observe selects Contemplative (default), Balanced, Curious, Naturalist or Historian for automatic viewing. The choice stays on this device. Selecting a style leaves manual navigation in place until you resume Observe.

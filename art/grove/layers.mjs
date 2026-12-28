@@ -50,7 +50,7 @@ export function grovePainter(c,base,atlas,paintWater,grass){
     if(environment){
       const {t,weather,seed,only}=environment
       if(!only)canopy?.(c,scene,base.width,base.height)
-      water(c,t,Math.min(1,weather.gust(566)),only)
+      water(c,t,Math.min(1,weather.gust(566)),only,scene?.environment?.memory?.water?.brook??0)
       understory(c,atlas,t,weather,only,scene?.environment?.oak)
       if(!only)grass?.(c,t,base.width,base.height,scene)
       if(!only||only==='fall')shedding(c,t,seed,scene?.environment,atlas)

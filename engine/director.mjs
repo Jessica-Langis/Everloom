@@ -176,7 +176,10 @@ export function director(destinations=views){
           view.shore===here.id||here.shore===view.id||
           (view.landmark&&view.landmark===here.landmark))?.03:0
         const lead=travelSeconds(here,view)
-        const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        const encounter=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        // Respect the normal parent-view and revisit gates. Only a real
+        // incoming visitor can earn extra attention under Naturalist.
+        const opportunity=style==='Naturalist'&&view.id==='sunkenSanctuary'?encounter*1.4:encounter
         // A soft time budget includes both panorama stops. Only count
         // settled automatic observation, never travel or manual inspection.
         const deficit=(watched*panoramaShare-wideTime)/Math.max(120,watched)

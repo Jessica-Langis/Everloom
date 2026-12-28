@@ -1009,8 +1009,12 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
   }
   return (c,scene)=>{
     const a=visitor.sample(scene.seed,scene.seconds)
+    const nest=visitor===yardBird?scene.environment?.ecology?.nesting?.homestead:null
+    // Retain some old lining in reused hollows even between broods.
+    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.18:0,
+      nest?.lining??oakNest(scene.seed,scene.seconds).lining)+(nest?.stage==='fledged'?.09:0))
     if(visitor===yardBird){
-      const {lining}=oakNest(scene.seed,scene.seconds)
+      const lining=nestLining()
       c.save()
       const shade=c.createRadialGradient(43,122,2,43,122,9)
       shade.addColorStop(0,'#120e09e8')
@@ -1066,7 +1070,12 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
       const nod=a.kind==='preen'?.09*Math.sin(16*t):.024*Math.sin(t*4)
       c.rotate(nod*Math.sin(Math.PI*a.u))
     }
+    // Keep the existing launch and feeding schedule. Fledglings carry
+    // softer plumage through the same lighting applied to their parents.
+    c.save()
+    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.74) brightness(1.08)'
     c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
+    c.restore()
     if(a.load){
       c.translate(beak-x-2,height-y)
       if(a.food){
@@ -1088,7 +1097,7 @@ function songbirdPainter(sheet,visitor=yardBird,lighting){
     c.restore()
     if(visitor===yardBird && (a.kind==='enter'||a.kind==='emerge')){
       c.save()
-      drawLining(c,oakNest(scene.seed,scene.seconds).lining)
+      drawLining(c,nestLining())
       c.restore()
     }
   }
@@ -4502,7 +4511,7 @@ function glint(c,x,y,dx,dy,width,alpha,color){
   c.stroke()
 }
 
-function brook(c,t){
+function brook(c,t,level){
   c.lineCap='round'
   for(let i=0;i<channels.length;i++){
     const [x,y,X,Y]=channels[i],dx=X-x,dy=Y-y
@@ -4511,7 +4520,7 @@ function brook(c,t){
     for(let j=0;j<2;j++){
       const u=fract(phase+j*.5),v=u*.73
       glint(c,x+dx*v+j*1.5,y+dy*v+j*.36,dx*.26,dy*.26,
-        drop?1.42:1,.7*pulse(u),j?'#fff4d5':'#e9f1e7')
+        (drop?1.42:1)*(1+.32*level),(.7+.19*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
     }
   }
 }
@@ -4596,12 +4605,17 @@ function inletWaves(c,t){
 function woodlandWater(base,paintWater,atlas){
   const pair=[[LEAF.floatA,1230,715,64,.34],[LEAF.floatB,1330,718,72,.34]]
   const poolShape=new Path2D('M665 600L870 594L1100 604L1310 606L1470 612L1560 632L1671 652V740L1560 754L1490 766L1380 760L1290 764L1200 772L1130 748L1100 738L1030 738L1000 752L950 745L920 727L800 703L670 683Z')
-  return (c,t,wind,only)=>{
+  return (c,t,wind,only,level=0)=>{
     c.save()
     if(!only||only==='brook'){
       c.save()
       paintWater?.(c,t,'creek')
-      brook(c,t)
+      // Keep the upper lip and stone channels fixed. Only the foam at the
+      // foot of the fall follows the pool level.
+      c.translate(0,466)
+      c.scale(1,1-level*5/136)
+      c.translate(0,-466)
+      brook(c,t,level)
       for(let i=0;i<3;i++){
         const u=fract(t/(3.7+i*.52)+i*.36)
         rings(c,1215+22*Math.sin(i*2+t*.22),606+u*6,u,64+i*9)
@@ -4753,7 +4767,7 @@ function grovePainter(c,base,atlas,paintWater,grass){
     if(environment){
       const {t,weather,seed,only}=environment
       if(!only)canopy?.(c,scene,base.width,base.height)
-      water(c,t,Math.min(1,weather.gust(566)),only)
+      water(c,t,Math.min(1,weather.gust(566)),only,scene?.environment?.memory?.water?.brook??0)
       understory(c,atlas,t,weather,only,scene?.environment?.oak)
       if(!only)grass?.(c,t,base.width,base.height,scene)
       if(!only||only==='fall')shedding(c,t,seed,scene?.environment,atlas)
@@ -4984,12 +4998,29 @@ const limbEdge=x=>118-.12*(x-510)
 // Native survey from the dark cavity up onto the sunlit root.
 const rootEdge=x=>x<330 ? 634 : x<413 ? 634-(x-330)*.52 :
   x<470 ? 590.84+(x-413)*.32 : 609.08+(x-470)*.35
-function groveActors(image,turn,seed,t,acorn){
+function groveActors(image,turn,seed,t,acorn,nest){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
-  if(bird)actors.nest=c=>{
+  if(bird||nest?.occupancy)actors.nest=c=>{
+    // The stage is an estimate. Show lining inside the existing hollow,
+    // never invent a chick or schedule an extra visit.
+    if(nest?.occupancy){
+      c.save()
+      c.globalAlpha=.48+.28*nest.activity
+      c.lineWidth=1.35
+      const count=nest.stage==='build'?Math.ceil(nest.progress*48):12
+      for(let i=0;i<count;i++){
+        const x=414+i*1.5,y=232-i%4
+        c.strokeStyle=['#a58043','#715832','#d1b177'][i%3]
+        c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+5,y+2,x+9,y-2);c.stroke()
+      }
+      c.restore()
+    }
+    if(!bird)return
     c.translate(425,257-19*bird.lift)
     c.globalAlpha=.85*bird.lift
-    stamp(c,image,bird.frame,.115*resident(seed,'hollow','tit',731).scale)
+    const titTraits=resident(seed,'hollow','tit',731)
+    c.filter='saturate('+(.87+.26*titTraits.preference)+')'
+    stamp(c,image,bird.frame,.115*titTraits.scale)
   }
   if(s)actors.squirrel=c=>{
     const d=s.distance
@@ -5004,7 +5035,7 @@ function groveActors(image,turn,seed,t,acorn){
       c.globalAlpha*=ease(Math.max(0,Math.min(1,(x-282)/52)))
     }
     const sign=(s.returning || s.travel===-1?-1:1)*(s.limb?-1:1)
-    const sizeFactor=resident(seed,'oak','red',971).scale
+    const {scale:sizeFactor,preference}=resident(seed,'oak','red',971)
     c.scale(sign*sizeFactor,sizeFactor)
     c.fillStyle='rgba(29,17,6,'+(.46/(1+s.lift*.18))+')'
     c.beginPath()
@@ -5015,11 +5046,15 @@ function groveActors(image,turn,seed,t,acorn){
     // Dip from the haunches for a bite or two short raking strokes.
     const nod=s.bury?.062*pulse:s.frame===3?.022*pulse:s.frame===5?.028*Math.sin(t*5):0
     c.rotate((s.pitch||0)+nod)
+    // One coat per resident, independent of the visit, weather and camera.
+    c.save()
+    c.filter='saturate('+(.86+.28*preference)+') brightness('+(.95+.1*preference)+')'
     if(s.frame===9){
       const size=s.limb?60:69
       c.globalAlpha=.91
       c.drawImage(turn,-size*.5,-size*.83,size,size)
     }else settle(c,image,s,t,seed)
+    c.restore()
     if((s.gather || s.store || s.bury) && acorn){
       // Muzzle and forepaw contacts relative to each painted ground anchor.
       const reach=ease(Math.min(1,s.elapsed/.095))
@@ -6289,6 +6324,9 @@ function aquaticPainter(c,art,water,view){
   }
   return s=>{
     const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
+    // Keep the painted banks and swim masks fixed. The wet edge and
+    // refraction band respond to stored groundwater and meltwater.
+    const edge=surface-(current?3*(s.environment?.memory?.water?.spring??0):0)
     const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()
@@ -6305,7 +6343,7 @@ function aquaticPainter(c,art,water,view){
     if(!marine){
       c.save()
       c.globalAlpha=.34
-      c.drawImage(bed,0,(surface-6)*bed.height/450,bed.width,4*bed.height/450,0,surface-2,800,4)
+      c.drawImage(bed,0,(surface-6)*bed.height/450,bed.width,4*bed.height/450,0,edge-2,800,4)
       c.restore()
     }
     // 10F.3B.4. Seen from below, the water just under the surface refracts the bed:
@@ -6315,8 +6353,8 @@ function aquaticPainter(c,art,water,view){
     {
       const sx=bed.width/800,sy=bed.height/450,ripple=.55+.45*Math.min(1.2,site?.wind??s.wind??.3)
       const reach=44
-      for(let y=surface;y<surface+reach;y+=2){
-        const depth=(y-surface)/reach,fade=(1-depth)**1.6
+      for(let y=edge;y<edge+reach;y+=2){
+        const depth=(y-edge)/reach,fade=(1-depth)**1.6
         const dx=fade*ripple*(1.5*Math.sin(y*.19+t*1.7)+.9*Math.sin(y*.071-t*1.1+1.3)+.5*flow)
         c.drawImage(bed,0,y*sy,bed.width,2*sy,dx,y,800,2)
       }
@@ -6407,7 +6445,7 @@ function aquaticPainter(c,art,water,view){
         c.lineWidth=1.6
         c.beginPath()
         for(let x=0;x<=800;x+=8){
-          const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
+          const y=edge+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
           x?c.lineTo(x,y):c.moveTo(x,y)
         }
         c.stroke()
@@ -8036,7 +8074,10 @@ function director(destinations=views){
           view.shore===here.id||here.shore===view.id||
           (view.landmark&&view.landmark===here.landmark))?.03:0
         const lead=travelSeconds(here,view)
-        const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        const encounter=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        // Respect the normal parent-view and revisit gates. Only a real
+        // incoming visitor can earn extra attention under Naturalist.
+        const opportunity=style==='Naturalist'&&view.id==='sunkenSanctuary'?encounter*1.4:encounter
         // A soft time budget includes both panorama stops. Only count
         // settled automatic observation, never travel or manual inspection.
         const deficit=(watched*panoramaShare-wideTime)/Math.max(120,watched)
@@ -10300,12 +10341,13 @@ function ecoCandidates(seed,t,p,birth){
   const blocks=ecoLives.map(({life})=>Math.floor(t/life.interval))
   const key=blocks.join(',')+'/'+ecoLives.map(({life})=>Math.floor(back/life.interval)).join(',')+'/'+Math.floor(back6)
   if(ecoTrackCache?.key===key && ecoTrackCache.record===p.record)return ecoTrackCache
-  const byKey=new Map(),filled=new Map(),feeding=[]
+  const byKey=new Map(),filled=new Map(),feeding=[],bedding=[]
   ecoLives.forEach(({life},n)=>{
     const first=Math.max(0,Math.floor(back/life.interval))
     for(let b=blocks[n];b>=first;b--){
       if((b+1)*life.interval<birth)break
       for(const e of ecoBlockEvents(n,seed,b)){
+        if(e.kind==='rest'&&e.start>=birth&&e.end>=back6-life.interval)bedding.push(e)
         if((e.kind==='graze'||e.kind==='dig') && e.start>=birth && e.end>=back6-life.interval)feeding.push(e)
         if(e.kind!=='pass' || e.start<birth || e.end<back)continue
         // Each life scans newest first; nine passes per lane are enough.
@@ -10330,7 +10372,7 @@ function ecoCandidates(seed,t,p,birth){
     list.push(...group.slice(0,9))
   }
   ecoPrune(ecoBlocks,ecoLives.length*900)
-  ecoTrackCache={key,record:p.record,list,feeding,paths:new WeakMap()}
+  ecoTrackCache={key,record:p.record,list,feeding,bedding,paths:new WeakMap()}
   return ecoTrackCache
 }
 function ecoTracks(seed,t,p,birth){
@@ -10372,10 +10414,10 @@ function ecoTracks(seed,t,p,birth){
   return out
 }
 // Fresh foraging marks in the last six hours: graze stops and hare digs.
-function ecoForaging(seed,t,p,birth){
+function ecoForaging(seed,t,p,birth,source='feeding'){
   const out=[]
   {
-    for(const e of ecoCandidates(seed,t,p,birth).feeding){
+    for(const e of ecoCandidates(seed,t,p,birth)[source]){
       if(e.start>t || toWorld(t)-toWorld(e.end)>6*ecoHour)continue
       const habitat=ecoRouteHabitat[e.route]
       // Fresh marks follow the real stop; they weather in world time.
@@ -10391,7 +10433,15 @@ function ecoForaging(seed,t,p,birth){
       out.push({kind:e.kind,species:e.species,id:e.id,route:e.route,place:e.place,age,freshness,at})
     }
   }
-  return out.sort((a,b)=>b.freshness-a.freshness).slice(0,12)
+  out.sort((a,b)=>b.freshness-a.freshness)
+  if(source==='feeding')return out.slice(0,12)
+  // Keep the freshest impression per resting site before limiting the list.
+  const places=new Set()
+  return out.filter(m=>{
+    if(places.has(m.place))return false
+    places.add(m.place)
+    return true
+  }).slice(0,12)
 }
 
 // ---------- Seasonal: trails, grazing, forage, habitat use ----------
@@ -10762,7 +10812,7 @@ function ecologyAt(seed,t,natural=t,built=t,roof=1,wall=1,garden=1,lane=1,now=t)
   const value={version:continuityVersion,habitats,
     tracks:ecoTracks(seed,now,p,birth),foraging:ecoForaging(seed,now,p,birth),
     trails:seasonal.trails,grazing:seasonal.grazing,regulars:seasonal.regulars,resting:seasonal.resting,
-    nesting,reclamation:durable.reclamation}
+    bedding:ecoForaging(seed,now,p,birth,'bedding'),nesting,reclamation:durable.reclamation}
   ecoResult={t,stamp,value}
   return value
 }
@@ -10793,6 +10843,7 @@ function ecologyFor(ecology,view){
     trails:ecology.trails.filter(x=>visible(x)&&x.paths[view.id]),
     grazing:ecology.grazing.filter(x=>visible(x)&&x.at[view.id]),
     foraging:ecology.foraging.filter(x=>visible(x)&&x.at[view.id]),
+    bedding:(ecology.bedding??[]).filter(x=>visible(x)&&x.at[view.id]),
     nest:v.nest?ecology.nesting[v.nest]:null,
     reclamation:v.homestead?ecology.reclamation:null}
 }
@@ -13323,7 +13374,7 @@ function panoramaWater(image,K=2){
   }
 }
 
-// Assignment 6C Â· visible history. Draws the 6A memory and 6B ecology that
+// Assignment 6C Ã‚Â· visible history. Draws the 6A memory and 6B ecology that
 // views already receive through memoryFor() and ecologyFor(). Nothing here
 // computes weather, wear or growth: every amount is read from those objects.
 //
@@ -13674,6 +13725,19 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
   }
 }
 
+// Flatten grass only where a real animal rested. Share the same rain decay
+// as recent grazing, with a little more definition at habitual resting sites.
+function beddingPass(c,routes,ecology,id,map,ppm,cover){
+  for(const mark of routes.bedding){
+    const use=ecology.resting.find(r=>r.place===mark.place)?.use??0
+    const trend=ecology.regulars.find(r=>r.id===mark.id)?.trend??1
+    const [x,y]=map(mark.at[id])
+    const size=Math.max(1,ppm(x,y)*(mark.species==='hare'?.19:.52))
+    const weight=mark.freshness*(.38+.42*use+.08*trend)*(1-.8*cover)
+    dab(c,'#62542e',x,y,size,size*.26,.48*weight)
+    dab(c,'#c8ad72',x-size*.15,y-size*.07,size*.82,size*.17,.42*weight)
+  }
+}
 function grazePass(c,grazing,foraging,id,map,ppm){
   for(const g of grazing){
     const crop=(1-g.density)*(1+.3*(1-(g.available??1)))
@@ -14027,7 +14091,7 @@ function tracePainter(art){
     return entry
   }
   function* rebuild(entry,m,job){
-    const {key,site,levels,eco,routes,id,map,viewId,cottage,memory}=job
+    const {key,site,levels,eco,routes,id,map,viewId,cottage,memory,ecology}=job
     yield* compose(m,composeKey(site)+'/'+job.fade)
     const s=m.s,g=entry.g
     g.setTransform(1,0,0,1,0,0)
@@ -14054,6 +14118,7 @@ function tracePainter(art){
     acornPass(g,s,eco,art)
     if(routes){
       trailPass(g,routes.trails,id,map,s.ppm,site.snowCover,viewId==='homestead')
+      beddingPass(g,routes,ecology,id,map,s.ppm,site.snowCover)
       grazePass(g,routes.grazing,routes.foraging,id,map,s.ppm)
     }
     g.globalAlpha=1
@@ -14091,7 +14156,7 @@ function tracePainter(art){
       ...levels.map(l=>Math.round(l*30)),Math.floor(scene.seconds/60)].join('/')
     if(entry.key!==key&&!entry.busy){
       entry.busy=true
-      waterSteps(rebuild(entry,m,{key,fade,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory}),()=>{entry.busy=false})
+      waterSteps(rebuild(entry,m,{key,fade,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory,ecology:env.ecology}),()=>{entry.busy=false})
     }
     if(!entry.ready)return
     const alpha=c.globalAlpha
@@ -19768,7 +19833,7 @@ function renderer(canvas,art) {
         growth:climate?.history ? .84+.16*climate.history.sapling:1,
         decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{
         owl:owlActor(art.owl,seed,t,scene),
-        ...groveActors(art.visitors,art.turn,seed,t,art.acorn),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
+        ...groveActors(art.visitors,art.turn,seed,t,art.acorn,climate?.ecology?.nesting?.grove),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
       }})
       ctx.restore()
       ctx.save()

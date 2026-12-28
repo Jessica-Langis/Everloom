@@ -1154,7 +1154,7 @@ export function renderer(canvas,art) {
         growth:climate?.history ? .84+.16*climate.history.sapling:1,
         decay:climate?.history ? .86+.14*climate.history.decay:1,actors:{
         owl:owlActor(art.owl,seed,t,scene),
-        ...groveActors(art.visitors,art.turn,seed,t,art.acorn),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
+        ...groveActors(art.visitors,art.turn,seed,t,art.acorn,climate?.ecology?.nesting?.grove),...pondActors(art.pool,seed,t,art.frog,art.dragonfly)
       }})
       ctx.restore()
       ctx.save()
