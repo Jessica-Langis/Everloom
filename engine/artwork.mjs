@@ -144,6 +144,7 @@ export const artwork={
   "brickStudy": "../reference/10G.4B/library/masonry/acr.mas.brick-wall-red-large.tile.webp",
   "roadStudy": "../reference/10G.4B/library/terrain/acr.ter.path-worn-ruts.tile.webp",
   "railTimber": "../reference/10G.4B/library/architecture/acr.arc.timber-dark-knot.tile.webp",
+  "galleryTrim": "../art/tournament/trim.webp",
   "listsArt": "../art/tournament/lists.webp",
   "budFern": "../reference/10G.4B/library/vegetation/acr.veg.fiddlehead-pair.webp",
   "pinkBloom": "../reference/10G.4B/library/vegetation/acr.veg.primrose-pink.webp",

@@ -1427,3 +1427,7 @@ Harvest appearance follows the seasonal seedhead pulse on recultivated fields. F
 Reused the compact chickadee cell for the perched fledgling and tipped existing reef fish during scheduled forage dips only. No new visits, age states, routes, save changes or shoreline edits.
 Batches 4 and 5 validated with 412 engine and bird tests. All ten active views rendered in isolated Chrome. Confirmed market crates and fledgling perch plus staged ripe and cut fields. Checked Chronicle, observer preference, navigation, sound toggle and offline reload. Compared visible pixels in 77 original history cells against 328e797. Long-run aesthetic review deferred.
 Optional future art: measured Renaissance canopy trim and true juvenile plumage. Marine juvenile art should wait for lifecycle state. No mandatory generation.
+
+## Renaissance grandstand - codex/renaissance-canopy
+Packed seven fittings from Everloom Art Library/New/Everloom-Renaissance-Trim.png using art/tournament/pack_trim.py. Draw only during Renaissance celebrations on the intact Tournament gallery. No scheduling, save, scene layout or shoreline changes. Unused sheet pieces remain in the library.
+23 focused tests passed. Rebuilt standalone and compared isolated Chrome frames at the same celebration (seed 0, second 27480, staged Renaissance). All 13 draws occurred and differences were confined to the eave. No full suite or natural long-run review.
