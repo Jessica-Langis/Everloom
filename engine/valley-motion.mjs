@@ -160,7 +160,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.restore()
   }
   hearthSmoke(c,image,place,s,front,width,offset,span,plumeImage)
-  valleyTiles(c,image,place,s,front,width,folds,offset,span,materials)
+  valleyTiles(c,image,place,s,front,width,folds,offset,span,materials,eastern)
   if(place==='panorama' && offset+span>1288 && valleyActivity(s,'valley.windmill')>0)turnSails(c,image,t,front)
   // An idle mill holds the wheel still at its resting angle. The Fold's wheel is
   // the shore's; the valley mill belongs to the village.
@@ -911,7 +911,7 @@ const pavilionCloth={
     [536,1161,1181,38],[536,1229,1246,39],[548,1296,1307,24],[548,1339,1351,24]]
 }
 const valleyTileCache=new WeakMap()
-function valleyTiles(c,image,place,s,front,width,folds,offset,span,materials){
+function valleyTiles(c,image,place,s,front,width,folds,offset,span,materials,eastern){
   const t=s.seconds
   const scale=width/image.width
   if(place==='panorama' && offset+span<1530*scale)return
@@ -947,7 +947,7 @@ function valleyTiles(c,image,place,s,front,width,folds,offset,span,materials){
     if(state==='intact'||state==='renewed')tile.paint(c,clock,front,tile.left)
     else{
       const art=tile.worn[state]!==undefined?tile.worn[state]
-        :tile.worn[state]=bannerArt(tile.paint.cloth,image,state,tile.hanging,materials,tile.key)
+        :tile.worn[state]=bannerArt(tile.paint.cloth,image,state,tile.hanging,materials,tile.key,eastern)
       if(art)tile.paint.worn(c,clock,front,tile.left,art,materials)
       else tile.paint(c,clock,front,tile.left)
     }

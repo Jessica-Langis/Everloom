@@ -1485,3 +1485,6 @@ Origin main 70f9be2 matched the 5D tree. Chronicle reports civilization days, re
 
 ## Audit follow-up 6A - codex/marine-cohorts
 Refreshed from main f08dde6. Used a masked generated insert for kingdom.banner5 with an optional fallback. See reference/10H5/kingdom-arch-banner for registration and prompt. Nine tests and 159 artwork registrations passed, standalone rebuilt, Chrome staged the bridge and sampled eight settlement eras. No schedule, save or shoreline edits. Local only.
+
+## Audit follow-up 6B - codex/marine-cohorts
+Refreshed the four panorama references and registered scanline masks against the eastern overlay. Use local seasonal hill and canopy pixels behind the existing animated cloth. No generated panorama artwork, schedule, shoreline or save changes. 39 focused tests passed including persistence. Chrome staged 20 panorama cloth states and reviewed removed cloth and bridge. All 159 registrations and service worker digest matched. Full regression and extended playback not run. Local only.

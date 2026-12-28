@@ -26,9 +26,23 @@ def banners(only=None):
         x, y = meta[key][:2]
         cloth = Image.open(f'reference/10H4/bare/{view}-{part}.png').getchannel('A')
         box = (x - margin, y - margin, x + cloth.width + margin, y + cloth.height + margin)
-        crop = Image.open(ACRYLIC[view]).convert('RGB').crop(box)
-        mask = Image.new('L', crop.size, 0)
-        mask.paste(cloth.point(lambda a: 255 if a > 40 else 0), (margin, margin))
+        if view == 'panorama':
+            # Match the east overlay and actual cloth spans, preserving the
+            # original crop coordinates so review links remain stable.
+            with open('engine/banners.mjs') as f:
+                spec = json.loads(re.search(r'const panoramaRepairs=(\{.*?\n\})', f.read(), re.S).group(1))
+            px, py, _, _, rows = spec[key]
+            east = Image.open(os.path.join('engine', sources['easternPaint']))
+            split = Image.open(ACRYLIC[view]).width - east.width
+            crop = east.convert('RGB').crop((box[0]-split, box[1], box[2]-split, box[3]))
+            mask = Image.new('L', crop.size, 0)
+            for i, (left, right) in enumerate(rows):
+                u, v = px-box[0], py-box[1]+i
+                mask.paste(255, (u+left, v, u+right, v+1))
+        else:
+            crop = Image.open(ACRYLIC[view]).convert('RGB').crop(box)
+            mask = Image.new('L', crop.size, 0)
+            mask.paste(cloth.point(lambda a: 255 if a > 40 else 0), (margin, margin))
         save(folder, f'{part}-reference-{box[0]}-{box[1]}', crop)
         save(folder, f'{part}-mask', mask)
 
