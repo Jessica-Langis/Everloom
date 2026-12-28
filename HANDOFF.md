@@ -1445,3 +1445,7 @@ Reused all adult swim and glide frames. A seasonal subset of pairs has a smaller
 ## Marine cohorts 3 - codex/marine-cohorts
 Both Sanctuary reef lanes now mix sizes in eligible schools. Turtles and rays remain solo. Seasonal age is a visual approximation derived at visit start. No new art, persistent individual identities, scheduler, camera or shoreline changes.
 22 focused checks passed. Matched the baseline digest of 18,698 planned visits across seeds 0, 1 and 17 (1,000 blocks per school per seed). Isolated Chrome rendered sampled Sanctuary visits including dolphin pair, both reef lanes, turtle and ray. No full suite or long-term playback run.
+
+## Dolphin calf - codex/marine-cohorts
+Packed the 14 library frames using art/depths/pack_calf.py. Only eligible trailing juveniles use the calf strip. The existing path peaks below the adult glide threshold, so the calf uses a lower artwork blend threshold. No movement, encounter, save or shoreline changes.
+18 focused tests passed. Chrome sampled 900 times in seed 0 block 1192, all 14 calf cells drawn. Checked three Sanctuary frames. Same schedule digest over 18,698 visits across three seeds. Standalone rebuilt. Full regression deferred.

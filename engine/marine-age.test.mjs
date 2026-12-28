@@ -48,3 +48,24 @@ test('both reef lanes mix sizes while turtle and ray travel alone',()=>{
     if(!school)assert.ok(visits.every(v=>v.count===1))
   }
 })
+
+import {aquaticSchool} from './underwater.mjs'
+test('only the trailing juvenile gets calf strokes and glides, with adult fallback',()=>{
+  const profile={...dolphin.alternates[0],openWater:null,behind:null}
+  const adult={width:3584,height:176},calf={...adult}
+  const visit=dolphin.life.plan(0,1192)[1]
+  const render=(u,reverse=false,count=2,image=calf,start=visit.start)=>{
+    const calls=[]
+    const c=new Proxy({drawImage:(sheet,x)=>calls.push([sheet===calf,x/256])},{get:(o,k)=>o[k]??(()=>{})})
+    const paint=aquaticSchool({dolphin:adult,dolphinCalf:image},profile)
+    paint(c,{seed:0},0,{...visit,start,count,reverse,u,elapsed:u*(visit.end-visit.start)})
+    return calls
+  }
+  assert.deepEqual(render(.35)[0],[true,12])
+  assert.deepEqual(render(.65,true)[1],[true,13])
+  assert.deepEqual(render(.5).map(x=>x[0]),[true,false])
+  assert.deepEqual(render(.5,true).map(x=>x[0]),[false,true])
+  assert.deepEqual(render(.5,false,1).map(x=>x[0]),[false])
+  assert.deepEqual(render(.5,false,2,null).map(x=>x[0]),[false,false])
+  assert.deepEqual(render(.5,false,2,calf,0).map(x=>x[0]),[false,false])
+})
