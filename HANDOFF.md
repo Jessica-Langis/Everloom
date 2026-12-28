@@ -1376,3 +1376,13 @@ Added two grounded poses per team from the same knight source, preserved stride 
 Varied seasonal accents, feathered dormant yard pigment masks and reduced submerged masonry relief. Close inspection found household sprites floating above the painted ground. Aligned only the render anchors for residents and household equipment. No route, schedule, save, shoreline or landscape layout changes. Existing wildlife, flock and fishing cycles retained pending motion review.
 
 Full Node run started before the last ground correction, 396/396 passed without skips. After correction 51/51 focused tests passed including the new grounding test. Rebuilt standalone and checked ten active views at days 4, 8, 17 and 24, five staged joust frames and household poses. Isolated Chrome confirmed keyboard Grove/Home, sound toggle and worker reload with the app server unavailable. Synthetic repairs and lighting captures were taken before the final foot adjustment. No hardware endurance, complete rare-event playback, audible fidelity or uninterrupted seasonal transition review. Not deployed.
+
+## Living world 1 — codex/living-world
+Observer style preference is device-only. Contemplative remains default. Active Kingdom processions now use performer visibility gates independently of gallery seats. Existing markets and Historian milestones gain small scoring weights. No calendar, manual navigation, save or shoreline changes. 18 focused tests passed. Browser check follows batch 3.
+
+## Living world 2 — codex/living-world
+Connected existing habitat expression, forage, storm and trail recovery to cached ground pockets, moss, ferns, shrubs, fungi, weathered ivy, berries, acorns, seed heads, debris and grazed areas. No new art or simulation changes. 18 focused tests passed. Browser check follows batch 3.
+
+## Living world 3 — codex/living-world
+Bounded recent bedding marks use existing visits, use shares, trend and rain decay. Reused hollow lining, provisional Grove tit nest lining, resident tints and fledgling plumage use existing visits only. Grove foam and Ancient Spring wet edge/refraction respond to memory levels. Existing downstream runoff and melt routing retained. Naturalist weights incoming Sanctuary encounters. No shore destinations, bank geometry, save schema, animal or event schedule changes.
+51 focused tests passed, then 7 resident/encounter tests after final tint changes (overlap). Chrome rendered ten views and high/low water fixtures. Observer menu, Naturalist persistence, keyboard, sound toggle and offline reload checked before final tint adjustments. No full suite, long-duration or complete breeding-cycle check. No publication.

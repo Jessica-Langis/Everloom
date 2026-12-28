@@ -209,11 +209,13 @@ function wornLane(c,wear,seed){
   c.restore()
 }
 
-function regeneration(c,art,palette,s,grove,seed,season,durable){
+function regeneration(c,art,palette,s,grove,seed,season,durable,flora){
   // Multi-year development deepens what each pocket already grows.
   const dev=durable?.development[grove?'grove':'homestead']
   const moss=Math.min(1,s.moss*(1+.6*(dev?.moss??0)))
   const fern=s.fern*(1+.3*(dev?.fern??0)),fungi=s.fungi*(1+.4*(dev?.fungi??0))
+  const bronze=flora?.fernBronze??0
+  const leaf=flora?.shrubLeaf??1
   const pockets=grove?
     [[166,485,37],[268,530,46],[383,485,57],[625,271,25],[485,562,45]]:
     [[83,309,29],[313,285,16],[513,289,35],[610,287,23],[720,280,19]]
@@ -223,17 +225,20 @@ function regeneration(c,art,palette,s,grove,seed,season,durable){
       const px=x+size*(r(j)+r(j+173)-1)*1.6
       const py=y+size*(r(j+87)-.64)*.5
       const w=size*(.08+r(j+242)*.32)
-      groundStamp(c,palette.moss,px,py,w,w*.5,r(j+303)*.6-.3,moss*.68)
+      groundStamp(c,palette.moss,px,py,w,w*.5,r(j+303)*.6-.3,moss*.68*(.72+.38*(flora?.moss??.74)))
     }
     if(i!==1 && i!==3){
+      c.save()
+      if(bronze>.05)c.filter='sepia('+(.55*bronze)+') saturate('+(1-.24*bronze)+')'
       for(let j=0;j<7;j++){
         const length=size*(.66+r(j+42)*.98)*settleOver(fern*1.46-j*.068)
-        groundPlant(c,art.botany,0,x+(j-3)*1.5,y,length*(1-.36*season.winter),
+        groundPlant(c,art.botany,0,x+(j-3)*1.5,y,length*(1-.36*season.winter)*(.78+.31*(flora?.fern??.71)),
           (j<3?1:-1)*(.12+r(84+j)*.47)+.22*Math.sin(i*2),.94,j<3)
       }
+      c.restore()
     }
     if(i%2){
-      const scale=size*s.saplings
+      const scale=size*s.saplings*(.86+.29*(flora?.seedlings??.48))
       groundPlant(c,art.botany,2,x+6,y,scale*1.29,r(41)*.5-.25,.91-.38*season.winter)
       groundPlant(c,art.botany,2,x-4,y+1,scale*.74,-.43,.83-.38*season.winter,true)
     }
@@ -245,12 +250,12 @@ function regeneration(c,art,palette,s,grove,seed,season,durable){
     const r=n=>groundNoise(seed^0x51ed,slot.pocket*13+n)
     const size=slot.radius*slot.size*1.5
     groundPlant(c,art.botany,2,slot.x+(r(1)-.5)*slot.radius*.8,slot.y+2,size,r(2)*.4-.2,
-      .9-.38*season.winter,r(3)>.5)
+      (.9-.38*season.winter)*(.72+.28*leaf),r(3)>.5)
   }
   const shelves=grove?[[147,396,42],[172,412,32],[392,432,26]]:[[39,259,26],[58,282,18]]
   for(const [x,y,size] of shelves){
-    groundPlant(c,art.botany,3,x,y,size*fungi,.08,.93)
-    groundPlant(c,art.botany,3,x-4,y-5,size*fungi*.58,-.11,.91,true)
+    groundPlant(c,art.botany,3,x,y,size*fungi*(.8+.52*(flora?.fungi??.38)),.08,.93)
+    groundPlant(c,art.botany,3,x-4,y-5,size*fungi*.58*(.8+.52*(flora?.fungi??.38)),-.11,.91,true)
   }
 }
 
@@ -309,7 +314,7 @@ export function groundPainter(view,art){
           else wornLane(g,s.wear,seed)
         }
         groundFall(g,art,palette,s,grove,seed)
-        regeneration(g,art,palette,s,grove,seed,season,durable)
+        regeneration(g,art,palette,s,grove,seed,season,durable,scene.environment?.ecology?.habitats?.[grove?'grove':'homestead']?.expression)
       }
     }
     c.save()

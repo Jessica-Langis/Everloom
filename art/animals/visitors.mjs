@@ -172,12 +172,29 @@ export const limbEdge=x=>118-.12*(x-510)
 // Native survey from the dark cavity up onto the sunlit root.
 export const rootEdge=x=>x<330 ? 634 : x<413 ? 634-(x-330)*.52 :
   x<470 ? 590.84+(x-413)*.32 : 609.08+(x-470)*.35
-export function groveActors(image,turn,seed,t,acorn){
+export function groveActors(image,turn,seed,t,acorn,nest){
   const bird=tit.sample(seed,t),s=red.sample(seed,t),actors={}
-  if(bird)actors.nest=c=>{
+  if(bird||nest?.occupancy)actors.nest=c=>{
+    // The stage is an estimate. Show lining inside the existing hollow,
+    // never invent a chick or schedule an extra visit.
+    if(nest?.occupancy){
+      c.save()
+      c.globalAlpha=.48+.28*nest.activity
+      c.lineWidth=1.35
+      const count=nest.stage==='build'?Math.ceil(nest.progress*48):12
+      for(let i=0;i<count;i++){
+        const x=414+i*1.5,y=232-i%4
+        c.strokeStyle=['#a58043','#715832','#d1b177'][i%3]
+        c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+5,y+2,x+9,y-2);c.stroke()
+      }
+      c.restore()
+    }
+    if(!bird)return
     c.translate(425,257-19*bird.lift)
     c.globalAlpha=.85*bird.lift
-    stamp(c,image,bird.frame,.115*resident(seed,'hollow','tit',731).scale)
+    const titTraits=resident(seed,'hollow','tit',731)
+    c.filter='saturate('+(.87+.26*titTraits.preference)+')'
+    stamp(c,image,bird.frame,.115*titTraits.scale)
   }
   if(s)actors.squirrel=c=>{
     const d=s.distance
@@ -192,7 +209,7 @@ export function groveActors(image,turn,seed,t,acorn){
       c.globalAlpha*=ease(Math.max(0,Math.min(1,(x-282)/52)))
     }
     const sign=(s.returning || s.travel===-1?-1:1)*(s.limb?-1:1)
-    const sizeFactor=resident(seed,'oak','red',971).scale
+    const {scale:sizeFactor,preference}=resident(seed,'oak','red',971)
     c.scale(sign*sizeFactor,sizeFactor)
     c.fillStyle='rgba(29,17,6,'+(.46/(1+s.lift*.18))+')'
     c.beginPath()
@@ -203,11 +220,15 @@ export function groveActors(image,turn,seed,t,acorn){
     // Dip from the haunches for a bite or two short raking strokes.
     const nod=s.bury?.062*pulse:s.frame===3?.022*pulse:s.frame===5?.028*Math.sin(t*5):0
     c.rotate((s.pitch||0)+nod)
+    // One coat per resident, independent of the visit, weather and camera.
+    c.save()
+    c.filter='saturate('+(.86+.28*preference)+') brightness('+(.95+.1*preference)+')'
     if(s.frame===9){
       const size=s.limb?60:69
       c.globalAlpha=.91
       c.drawImage(turn,-size*.5,-size*.83,size,size)
     }else settle(c,image,s,t,seed)
+    c.restore()
     if((s.gather || s.store || s.bury) && acorn){
       // Muzzle and forepaw contacts relative to each painted ground anchor.
       const reach=ease(Math.min(1,s.elapsed/.095))

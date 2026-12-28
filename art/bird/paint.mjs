@@ -37,8 +37,12 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
   }
   return (c,scene)=>{
     const a=visitor.sample(scene.seed,scene.seconds)
+    const nest=visitor===yardBird?scene.environment?.ecology?.nesting?.homestead:null
+    // Retain some old lining in reused hollows even between broods.
+    const nestLining=()=>Math.min(1,Math.max(nest?.reuse?.18:0,
+      nest?.lining??oakNest(scene.seed,scene.seconds).lining)+(nest?.stage==='fledged'?.09:0))
     if(visitor===yardBird){
-      const {lining}=oakNest(scene.seed,scene.seconds)
+      const lining=nestLining()
       c.save()
       const shade=c.createRadialGradient(43,122,2,43,122,9)
       shade.addColorStop(0,'#120e09e8')
@@ -94,7 +98,12 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
       const nod=a.kind==='preen'?.09*Math.sin(16*t):.024*Math.sin(t*4)
       c.rotate(nod*Math.sin(Math.PI*a.u))
     }
+    // Keep the existing launch and feeding schedule. Fledglings carry
+    // softer plumage through the same lighting applied to their parents.
+    c.save()
+    if(a.young)c.filter=(c.filter==='none'?'':c.filter+' ')+'saturate(.74) brightness(1.08)'
     c.drawImage(sheet,144*a.frame,0,144,110,-x,-y,144,110)
+    c.restore()
     if(a.load){
       c.translate(beak-x-2,height-y)
       if(a.food){
@@ -116,7 +125,7 @@ export function songbirdPainter(sheet,visitor=yardBird,lighting){
     c.restore()
     if(visitor===yardBird && (a.kind==='enter'||a.kind==='emerge')){
       c.save()
-      drawLining(c,oakNest(scene.seed,scene.seconds).lining)
+      drawLining(c,nestLining())
       c.restore()
     }
   }

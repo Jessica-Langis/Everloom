@@ -105,9 +105,12 @@ export function paintGrass(view,bands){
     }
     c.save()
     c.scale(width/600,height/337.5)
+    const habitat=env?.ecology?.habitats?.[scene?.inland?'valley':['tapestry','coast','homestead','grove'][view]]
+    const flora=habitat?.expression
     c.globalAlpha*=[.51,.48,.55,.55][view]
+    if(flora)c.globalAlpha*=.78+.13*flora.groundCover+.09*flora.growth
     paths.forEach((p,i)=>{
-      if(i===4 && env)c.globalAlpha*=.69+.31*env.seedheads
+      if(i===4 && env)c.globalAlpha*=.69+.19*env.seedheads+.12*(habitat?.forage?.seeds??env.seedheads)
       c.fillStyle=colors[i]
       c.fill(p)
     })

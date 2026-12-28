@@ -4,7 +4,7 @@ import {ecologyFor} from './continuity.mjs'
 import {views} from './destinations.mjs'
 import {panoramaRegions,waterSteps} from './panorama-water.mjs'
 
-// Assignment 6C · visible history. Draws the 6A memory and 6B ecology that
+// Assignment 6C Â· visible history. Draws the 6A memory and 6B ecology that
 // views already receive through memoryFor() and ecologyFor(). Nothing here
 // computes weather, wear or growth: every amount is read from those objects.
 //
@@ -321,7 +321,7 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
       const step=Math.max(1.1,width*.32)
       const count=Math.min(260,Math.floor(total/step))
       // Homestead's own worn lane already marks the doe's line.
-      const wear=t.intensity*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
+      const wear=t.intensity*(1-.32*(t.recovery??0))*(homestead&&t.route==='homestead.doe'?.55:1)*(1-.8*cover)
       for(let i=0;i<count;i++){
         const h=traceHash(i*7+total*13)
         const [x,y,a]=polyAt(line,(i+h)*step)
@@ -355,9 +355,22 @@ function trailPass(c,trails,id,map,ppm,cover,homestead){
   }
 }
 
+// Flatten grass only where a real animal rested. Share the same rain decay
+// as recent grazing, with a little more definition at habitual resting sites.
+function beddingPass(c,routes,ecology,id,map,ppm,cover){
+  for(const mark of routes.bedding){
+    const use=ecology.resting.find(r=>r.place===mark.place)?.use??0
+    const trend=ecology.regulars.find(r=>r.id===mark.id)?.trend??1
+    const [x,y]=map(mark.at[id])
+    const size=Math.max(1,ppm(x,y)*(mark.species==='hare'?.19:.52))
+    const weight=mark.freshness*(.38+.42*use+.08*trend)*(1-.8*cover)
+    dab(c,'#62542e',x,y,size,size*.26,.48*weight)
+    dab(c,'#c8ad72',x-size*.15,y-size*.07,size*.82,size*.17,.42*weight)
+  }
+}
 function grazePass(c,grazing,foraging,id,map,ppm){
   for(const g of grazing){
-    const crop=1-g.density
+    const crop=(1-g.density)*(1+.3*(1-(g.available??1)))
     if(crop<.04)continue
     const [x,y]=map(g.at[id])
     const r=Math.max(3,2.2*ppm(x,y))
@@ -576,7 +589,7 @@ function puddleMotion(c,x,y,w,h,fill,t,rain,alpha){
 function litterPass(c,s,eco,memory,ppm){
   const d=eco?.habitat?.decomposition
   if(!d||!s.litter)return
-  const litter=memory.site.litter,debris=memory.site.debris
+  const litter=memory.site.litter,debris=memory.site.debris*(1-.25*(memory.site.recovery??0))
   const stage=d.litterStage,wood=d.woodStage
   // Fresh leaves are russet; decomposing litter darkens and breaks up.
   const leafTones=stage<.5?['#9a5a2a','#86512a','#a87a3e']:['#5e4026','#4f3a22','#6d5638']
@@ -708,7 +721,7 @@ export function tracePainter(art){
     return entry
   }
   function* rebuild(entry,m,job){
-    const {key,site,levels,eco,routes,id,map,viewId,cottage,memory}=job
+    const {key,site,levels,eco,routes,id,map,viewId,cottage,memory,ecology}=job
     yield* compose(m,composeKey(site)+'/'+job.fade)
     const s=m.s,g=entry.g
     g.setTransform(1,0,0,1,0,0)
@@ -735,6 +748,7 @@ export function tracePainter(art){
     acornPass(g,s,eco,art)
     if(routes){
       trailPass(g,routes.trails,id,map,s.ppm,site.snowCover,viewId==='homestead')
+      beddingPass(g,routes,ecology,id,map,s.ppm,site.snowCover)
       grazePass(g,routes.grazing,routes.foraging,id,map,s.ppm)
     }
     g.globalAlpha=1
@@ -772,7 +786,7 @@ export function tracePainter(art){
       ...levels.map(l=>Math.round(l*30)),Math.floor(scene.seconds/60)].join('/')
     if(entry.key!==key&&!entry.busy){
       entry.busy=true
-      waterSteps(rebuild(entry,m,{key,fade,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory}),()=>{entry.busy=false})
+      waterSteps(rebuild(entry,m,{key,fade,site,levels,eco,routes,id,map,viewId,cottage:v.cottage,memory,ecology:env.ecology}),()=>{entry.busy=false})
     }
     if(!entry.ready)return
     const alpha=c.globalAlpha

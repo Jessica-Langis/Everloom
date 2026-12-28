@@ -3,7 +3,7 @@ import {ambience} from "./sound.mjs"
 import {openHistory,checkpoint,readCopy} from './history.mjs'
 import {advance,progress,createWorld,observe,worldSpeeds,setSpeed,owed,settle} from './world.mjs'
 import {previewSession} from './settlements.mjs'
-import {director} from './director.mjs'
+import {director,observerStyles} from './director.mjs'
 import {views} from './destinations.mjs'
 import {navigation,composeTrip,observationLens} from './navigation.mjs'
 import {seasonStep} from './woodland.mjs'
@@ -17,6 +17,8 @@ const byId=id=>document.getElementById(id)
 const observer=director()
 // Visual lighting preference: local to this device, never part of a world save.
 const prefs=(()=>{try{return localStorage}catch{return null}})()
+const styleKey='everloom.observerStyle'
+try{observer.style=prefs?.getItem(styleKey)}catch{}
 const lighting=createLighting(loadPreference(prefs))
 let world,db,storage='',offline='',hideTimer
 
@@ -149,6 +151,16 @@ function enableControls(){
       const speed=Number(control.value)
       if(db)await save({speed})
       if(!db)world=setSpeed(world,Date.now(),speed)
+      reveal()
+    }
+  }
+  {
+    const mode=byId('observer-style')
+    for(const name of Object.keys(observerStyles))mode.add(new Option(name,name))
+    mode.value=observer.style
+    mode.onchange=()=>{
+      observer.style=mode.value
+      try{prefs?.setItem(styleKey,observer.style)}catch{}
       reveal()
     }
   }

@@ -21,7 +21,7 @@ function glint(c,x,y,dx,dy,width,alpha,color){
   c.stroke()
 }
 
-function brook(c,t){
+function brook(c,t,level){
   c.lineCap='round'
   for(let i=0;i<channels.length;i++){
     const [x,y,X,Y]=channels[i],dx=X-x,dy=Y-y
@@ -30,7 +30,7 @@ function brook(c,t){
     for(let j=0;j<2;j++){
       const u=fract(phase+j*.5),v=u*.73
       glint(c,x+dx*v+j*1.5,y+dy*v+j*.36,dx*.26,dy*.26,
-        drop?1.42:1,.7*pulse(u),j?'#fff4d5':'#e9f1e7')
+        (drop?1.42:1)*(1+.32*level),(.7+.19*level)*pulse(u),j?'#fff4d5':'#e9f1e7')
     }
   }
 }
@@ -115,12 +115,17 @@ function inletWaves(c,t){
 export function woodlandWater(base,paintWater,atlas){
   const pair=[[LEAF.floatA,1230,715,64,.34],[LEAF.floatB,1330,718,72,.34]]
   const poolShape=new Path2D('M665 600L870 594L1100 604L1310 606L1470 612L1560 632L1671 652V740L1560 754L1490 766L1380 760L1290 764L1200 772L1130 748L1100 738L1030 738L1000 752L950 745L920 727L800 703L670 683Z')
-  return (c,t,wind,only)=>{
+  return (c,t,wind,only,level=0)=>{
     c.save()
     if(!only||only==='brook'){
       c.save()
       paintWater?.(c,t,'creek')
-      brook(c,t)
+      // Keep the upper lip and stone channels fixed. Only the foam at the
+      // foot of the fall follows the pool level.
+      c.translate(0,466)
+      c.scale(1,1-level*5/136)
+      c.translate(0,-466)
+      brook(c,t,level)
       for(let i=0;i<3;i++){
         const u=fract(t/(3.7+i*.52)+i*.36)
         rings(c,1215+22*Math.sin(i*2+t*.22),606+u*6,u,64+i*9)

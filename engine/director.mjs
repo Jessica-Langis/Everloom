@@ -7,10 +7,11 @@ import {views} from './destinations.mjs'
 import {phenomenonInterest} from './phenomena.mjs'
 import {chooseFraming} from './framing.mjs'
 import {skyHash} from './night.mjs'
+import {populationContext} from './population.mjs'
 import {eventPull,coverageNeed} from './events.mjs'
 
 // Patience, discovery, encounter, scenery and historic detail.
-const observerStyles={
+export const observerStyles={
   Contemplative:[1.55,1,.92,1.25,1],
   Balanced:[1.25,1,1,1,1],
   Curious:[1.1,1.45,1.16,.9,1],
@@ -175,7 +176,10 @@ export function director(destinations=views){
           view.shore===here.id||here.shore===view.id||
           (view.landmark&&view.landmark===here.landmark))?.03:0
         const lead=travelSeconds(here,view)
-        const opportunity=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        const encounter=local && i!==target?encounterAt(view.id,scene.seed,now+lead).bonus:0
+        // Respect the normal parent-view and revisit gates. Only a real
+        // incoming visitor can earn extra attention under Naturalist.
+        const opportunity=style==='Naturalist'&&view.id==='sunkenSanctuary'?encounter*1.4:encounter
         // A soft time budget includes both panorama stops. Only count
         // settled automatic observation, never travel or manual inspection.
         const deficit=(watched*panoramaShare-wideTime)/Math.max(120,watched)
@@ -189,8 +193,13 @@ export function director(destinations=views){
         const approaching=inland?(scene.environment?.valley?.approach??0):0
         const follow=inland && here.id==='tapestry' && railCrossing(scene.seed,now)?.13:0
         const history_=eventPull(events,view.id,i===target?0:lead,covered).score
+        // Markets are ordinary commerce. Give them a modest opportunity
+        // without interrupting a stay or competing with a major development.
+        const market=live&&view.id==='kingdom'&&scene.life?.kingdom?.trade>0&&
+          populationContext(view,scene)?.event.market
+        const commerce=market?(market==='active'?.09:.04)*history:0
         const attend=i===target&&history_>0?.25*history_:0
-        const score=history_+attend+.1*approaching*scenery+follow*interest+returnToLand+event*scenery+opportunity*interest+admire+wander+heritage+
+        const score=history_*(style==='Historian'?1.15:1)+commerce+attend+.1*approaching*scenery+follow*interest+returnToLand+event*scenery+opportunity*interest+admire+wander+heritage+
           (view.appeal??.5)+(view.activity?.(scene,lead)??0)+discovery*novelty+
           story+linger-revisit-repeated+variation+fair+related
         if(score>high){best=i;high=score}

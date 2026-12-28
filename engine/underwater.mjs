@@ -442,6 +442,9 @@ export function aquaticPainter(c,art,water,view){
   }
   return s=>{
     const t=s.seconds,k=s.sky,site=s.environment?.sites[view.climate]
+    // Keep the painted banks and swim masks fixed. The wet edge and
+    // refraction band respond to stored groundwater and meltwater.
+    const edge=surface-(current?3*(s.environment?.memory?.water?.spring??0):0)
     const light=(1-k.shade)**2*(1-.48*(site?.rain??s.rain))
     const flow=.58*Math.sin(.22*t)+.29*Math.sin(.41*t+2)+.13*(site?.wind??s.wind)
     c.save()
@@ -458,7 +461,7 @@ export function aquaticPainter(c,art,water,view){
     if(!marine){
       c.save()
       c.globalAlpha=.34
-      c.drawImage(bed,0,(surface-6)*bed.height/450,bed.width,4*bed.height/450,0,surface-2,800,4)
+      c.drawImage(bed,0,(surface-6)*bed.height/450,bed.width,4*bed.height/450,0,edge-2,800,4)
       c.restore()
     }
     // 10F.3B.4. Seen from below, the water just under the surface refracts the bed:
@@ -468,8 +471,8 @@ export function aquaticPainter(c,art,water,view){
     {
       const sx=bed.width/800,sy=bed.height/450,ripple=.55+.45*Math.min(1.2,site?.wind??s.wind??.3)
       const reach=44
-      for(let y=surface;y<surface+reach;y+=2){
-        const depth=(y-surface)/reach,fade=(1-depth)**1.6
+      for(let y=edge;y<edge+reach;y+=2){
+        const depth=(y-edge)/reach,fade=(1-depth)**1.6
         const dx=fade*ripple*(1.5*Math.sin(y*.19+t*1.7)+.9*Math.sin(y*.071-t*1.1+1.3)+.5*flow)
         c.drawImage(bed,0,y*sy,bed.width,2*sy,dx,y,800,2)
       }
@@ -560,7 +563,7 @@ export function aquaticPainter(c,art,water,view){
         c.lineWidth=1.6
         c.beginPath()
         for(let x=0;x<=800;x+=8){
-          const y=surface+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
+          const y=edge+1.2+1.1*Math.sin(x*.027+t*1.3)+.6*Math.sin(x*.081-t*1.9)
           x?c.lineTo(x,y):c.moveTo(x,y)
         }
         c.stroke()
