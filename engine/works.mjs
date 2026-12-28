@@ -161,7 +161,7 @@ export function propsOf(s,district,policy,life){
     for(const p of site.props){
       if(p.rebuild&&!a.rebuild)continue
       const fade=Math.min(1,Math.max(0,(a.progress-p.from)/.04),Math.max(0,(p.to-a.progress)/.06))
-      if(fade>0)out.push({...p,h:bodyHeight(district,p.y,p.h),opacity:fade,site:site.id})
+      if(fade>0)out.push({...p,cell:p.cell==='p_gateB'&&a.rebuild?'p_gateA':p.cell,h:bodyHeight(district,p.y,p.h),opacity:fade,site:site.id})
     }
   }
   return out.sort((a,b)=>a.y-b.y)
