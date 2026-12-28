@@ -86,7 +86,8 @@ export function eventPull(events,viewId,travel=0,covered={}){
   let best=0,id
   for(const e of events??[]){
     const at=e.views.indexOf(viewId)
-    if(at<0)continue
+    // A distant camera cannot catch a scene after its window closes.
+    if(at<0||travel>0&&e.left<=travel)continue
     let factor
     if(e.state==='active')factor=1
     else if(e.state==='anticipated')factor=e.eta-travel<=e.lead?.9:0

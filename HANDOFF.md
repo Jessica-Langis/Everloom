@@ -1405,3 +1405,8 @@ Reused nest lining, resident palettes and visitor frames. Grove nesting remains 
 
 ## Discoverability 4 - codex/discoverability
 Reused existing cargo anchors, migrant poses and seats. Stronger guard supplies on anticipated raids. Retained existing damage, recovery, generation repairs and abandonment. Focused checks passed (community-art migration guards population). Standalone rebuilt. Full regression and long-term visual review deferred.
+
+## Discoverability 5 - codex/discovery-history
+Automatic scoring accounts for event expiry during travel, fresh milestones for Historian, unseen active events for Curious and incoming encounters for Naturalist. Chronicle shows generations, surviving remnants and recorded realm totals. No changes to manual navigation, simulation, save format or shoreline scenes.
+Final validation for 4 and 5 passed 405/405 tests. Isolated browser checked ten active views, preferences, Chronicle, navigation, audio toggle and offline reload. Staged five historical states across five views and compared a scheduled Tournament celebration with Renaissance reactions. Natural long-term transitions remain for owner review.
+Deferred sheets, no generation: opposing forces, displaced and returning families, festivals and Renaissance, agricultural stages, wildlife lifecycles, trade and scarcity, marine lifecycles.
