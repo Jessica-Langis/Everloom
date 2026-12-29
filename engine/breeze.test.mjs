@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {stands,gust,lean,leafFlight} from './breeze.mjs'
+import {stands,gust,lean,leafFlight,breezePainter} from './breeze.mjs'
 
 test('every land scene has grass in the same wind',()=>{
   for(const id of ['tapestry','coast','homestead','grove','east','overview','kingdom','tournament','oceanShoreline','springShoreline'])
@@ -32,4 +32,23 @@ test('loose leaves descend locally and reset only while invisible',()=>{
       previous=leaf
     }
   }
+})
+
+test('panorama grass follows the camera in both directions without a landing jump',()=>{
+  const breeze=breezePainter({})
+  function sample(id,offset,span=800){
+    const layers=[],stack=[]
+    const c={globalAlpha:1,save(){stack.push(this.globalAlpha)},restore(){this.globalAlpha=stack.pop()},
+      setTransform(a,b,d,e,x){layers.push([x+0])},
+      translate(x){layers.at(-1).push([x,this.globalAlpha])},
+      transform(){},drawImage(){},rotate(){},scale(){}}
+    breeze(c,{seconds:10},id,'winter',800,450,offset,span)
+    return layers
+  }
+  const mid=sample('tapestry',275)
+  assert.deepEqual(mid,sample('east',275))
+  assert.deepEqual(mid.map(layer=>layer[0]),[-275,275])
+  assert.deepEqual(sample('east',0),sample('tapestry'))
+  assert.deepEqual(sample('tapestry',550),sample('east'))
+  assert.deepEqual(sample('east',0,1350),sample('overview'))
 })

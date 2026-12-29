@@ -9120,14 +9120,27 @@ function leafFlight(seconds,i,drive){
 
 function breezePainter(atlas){
   const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
-  return (c,scene,id,season,width,height)=>{
+  // The two close views share a panorama. Follow its camera, blending the
+  // overlapping stands by position so either direction gives the same frame.
+  return (c,scene,id,season,width,height,offset,span=800)=>{
+    if(offset==null || !['tapestry','east','overview'].includes(id))
+      return paint(c,scene,id,season,width,height,0,1)
+    const zoom=800/span, whole=Math.min(1,Math.max(0,(span-800)/550))
+    const east=Math.min(1-whole,Math.max(0,offset/550))
+    paint(c,scene,'tapestry',season,width,height,-offset*zoom,1-whole-east)
+    paint(c,scene,'east',season,width,height,(550-offset)*zoom,east)
+    paint(c,scene,'overview',season,width,height,0,whole)
+  }
+  function paint(c,scene,id,season,width,height,shift,weight){
+    if(weight<=0)return
     const clumps=stands[id]
     if(!clumps)return
     const t=still?0:scene.seconds
     const drive=windDrive(scene.environment?.weather)
     const dim=1-.76*Math.max(0,Math.min(1,scene.sky?.shade??0))
     c.save()
-    c.setTransform(width/800,0,0,height/450,0,0)
+    c.setTransform(width/800,0,0,height/450,width*shift/800,0)
+    c.globalAlpha*=weight
     // Night turns the grass dim and blue-green, like the painting behind it.
     if(dim<.99)c.filter=`brightness(${dim.toFixed(2)}) saturate(${(.35+dim*.65).toFixed(2)}) hue-rotate(${Math.round((1-dim)*70)}deg)`
     for(let i=0;i<clumps.length;i++){
@@ -20246,7 +20259,7 @@ function renderer(canvas,art) {
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       localMotes(ctx,scene,views[depth]?.id)
       ctx.restore()
-      breeze(ctx,scene,views[depth]?.id,shoreSeason(scene.plants?.[0]?.phase),canvas.width,canvas.height)
+      breeze(ctx,scene,views[depth]?.id,shoreSeason(scene.plants?.[0]?.phase),canvas.width,canvas.height,offset,span)
     }
     const lens=scene.lens
     if(lens?.view===depth && lens.zoom>.00001){

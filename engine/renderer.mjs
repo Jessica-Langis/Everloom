@@ -1127,7 +1127,7 @@ export function renderer(canvas,art) {
       ctx.setTransform(canvas.width/800,0,0,canvas.height/450,0,0)
       localMotes(ctx,scene,views[depth]?.id)
       ctx.restore()
-      breeze(ctx,scene,views[depth]?.id,shoreSeason(scene.plants?.[0]?.phase),canvas.width,canvas.height)
+      breeze(ctx,scene,views[depth]?.id,shoreSeason(scene.plants?.[0]?.phase),canvas.width,canvas.height,offset,span)
     }
     const lens=scene.lens
     if(lens?.view===depth && lens.zoom>.00001){
