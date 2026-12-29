@@ -44,7 +44,7 @@ dialog button{padding:.65rem .85rem;min-height:44px}
 dialog button:disabled{opacity:.6;cursor:default}
 #restore-error,#load-error{color:#f6ca9b}
 </style>
-<main id="loading"><h1>Everloom</h1><span>Opening Everloomâ€¦</span></main>
+<main id="loading"><h1>Everloom</h1><span></span></main>
 <canvas width="1920" height="1080" aria-label="Everloom. Tap to reveal controls or use arrow keys to explore."></canvas>
 <nav hidden aria-label="Explore">
 <button id="previous">Previous</button>
@@ -21102,7 +21102,7 @@ async function save(setting){
   if(result.world){
     world=result.world
     byId('speed').value=world.speed
-    storage=result.status==='recovered'?'Recovered from backup':'Saved on this device'
+    storage=result.status==='recovered'?'Recovered from backup':''
   }else{
     storage=(result.blocked==='newer'?'Newer save protected':result.blocked?'Damaged saves protected':'Saving failed, retrying')+' Â· Session only'
     if(!world){
@@ -21223,7 +21223,6 @@ async function start(){
       const url=new URL('./sw.js',location.href).href
       const installed=await navigator.serviceWorker.getRegistration()
       if(installed?.active?.scriptURL===url){
-        offline='Offline copy ready'
         if(navigator.onLine) installed.update().catch(()=>{})
       } else {
         const registration=await navigator.serviceWorker.register('./sw.js')
@@ -21237,7 +21236,6 @@ async function start(){
           check()
         })
         await navigator.serviceWorker.ready
-        offline='Offline copy ready'
       }
     } catch {offline='Offline installation unavailable'}
   }

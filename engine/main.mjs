@@ -303,7 +303,7 @@ async function save(setting){
   if(result.world){
     world=result.world
     byId('speed').value=world.speed
-    storage=result.status==='recovered'?'Recovered from backup':'Saved on this device'
+    storage=result.status==='recovered'?'Recovered from backup':''
   }else{
     storage=(result.blocked==='newer'?'Newer save protected':result.blocked?'Damaged saves protected':'Saving failed, retrying')+' · Session only'
     if(!world){
@@ -424,7 +424,6 @@ async function start(){
       const url=new URL('./sw.js',location.href).href
       const installed=await navigator.serviceWorker.getRegistration()
       if(installed?.active?.scriptURL===url){
-        offline='Offline copy ready'
         if(navigator.onLine) installed.update().catch(()=>{})
       } else {
         const registration=await navigator.serviceWorker.register('./sw.js')
@@ -438,7 +437,6 @@ async function start(){
           check()
         })
         await navigator.serviceWorker.ready
-        offline='Offline copy ready'
       }
     } catch {offline='Offline installation unavailable'}
   }

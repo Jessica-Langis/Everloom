@@ -19,7 +19,7 @@ python3 engine/build.py /tmp/everloom/site
 python3 -m http.server 3031 --bind 127.0.0.1 --directory /tmp/everloom
 ```
 
-Visit /site/ for the built version. Serve both files together on localhost or HTTPS. Wait for **Offline copy ready** before disconnecting. The worker checks the whole HTML against its SHA-256 before caching. A failed installation leaves the prior worker in place. Close old tabs before reopening to use a waiting update. Cache names include the scope and digest. Only navigation to the directory and its index is intercepted. No deployment is required for local testing.
+Visit /site/ for the built version. Serve both files together on localhost or HTTPS. Before disconnecting, confirm the service worker is active in browser developer tools. The worker checks the whole HTML against its SHA-256 before caching. A failed installation leaves the prior worker in place. Close old tabs before reopening to use a waiting update. Cache names include the scope and digest. Only navigation to the directory and its index is intercepted. No deployment is required for local testing.
 
 For a portable copy, rename the built index.html to Everloom.html. Art, code and styles are inside it. A hosted origin is preferable for durable saves. Browsers handle storage on local files differently. If storage fails, the controls indicate **Session only**. A portable file and a hosted site need not share a world.
 
