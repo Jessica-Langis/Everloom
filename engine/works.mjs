@@ -166,19 +166,36 @@ export function propsOf(s,district,policy,life){
   }
   return out.sort((a,b)=>a.y-b.y)
 }
-export function paintProps(c,art,list,left,right){
+export function paintProps(c,art,list,left,right,yard=false){
   for(const p of list){
     if(p.x+p.h*3<left||p.x-p.h*3>right)continue
     c.save()
     c.globalAlpha*=p.opacity
+    if(yard&&p.cell==='p_scaffoldA'){
+      // Leave the painted lavender tips in front of the lower uprights.
+      c.clip(new Path2D('M260 155H370V276L350 273 348 267 345 274 340 269 337 275 334 265 330 273 325 270 320 277 313 273 306 278 299 274 295 277 289 270 285 275 280 272 260 281Z'))
+    }
     c.translate(p.x,p.y)
     c.scale(p.h/64,p.h/64)
     if(p.widthScale)c.transform(p.widthScale,0,p.lean??0,1,0,0)
     c.fillStyle='rgba(58,39,22,.22)'
     c.beginPath()
     const cell=(p.atlas==='household'?householdCells:worksCells)[p.cell][0]
-    c.ellipse(0,-1,cell[2]*cell[5]*.42,2.6,0,0,Math.PI*2)
-    c.fill()
+    if(yard){
+      // Keep the shadow on the ground, independent of any rail lean.
+      c.save()
+      if(p.lean)c.transform(1,0,-p.lean/p.widthScale,1,0,0)
+      c.scale(cell[2]*cell[5]*.54,4)
+      const shade=c.createRadialGradient(0,0,0,0,0,1)
+      shade.addColorStop(0,'rgba(48,31,15,.46)')
+      shade.addColorStop(1,'rgba(48,31,15,0)')
+      c.fillStyle=shade
+      c.fillRect(-1,-1,2,2)
+      c.restore()
+    }else{
+      c.ellipse(0,-1,cell[2]*cell[5]*.42,2.6,0,0,Math.PI*2)
+      c.fill()
+    }
     if(p.produce&&art.historyArt){
       const alpha=c.globalAlpha
       c.globalAlpha=alpha*(1-p.produce)
