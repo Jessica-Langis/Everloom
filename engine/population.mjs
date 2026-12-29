@@ -589,10 +589,10 @@ function yardLayer(item){
 // The yard already paints the gate and its wear. Do not stamp a second
 // gate over it. Use the same foot ordering with or without a day crew.
 function yardLayers(items){
-  const ladder=items.some(p=>p.cell==='p_ladderA')
   const layers=items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB').map(yardLayer)
   // Leave the doorway and ladder feet clear, even with two harvest baskets.
-  if(ladder)for(const p of layers){
+  // Keep the same ground anchors when the repair crew leaves.
+  for(const p of layers){
     if(p.cell==='p_basket')p.x=p.x===468?398:380
   }
   return layers.sort((a,b)=>a.y-b.y)

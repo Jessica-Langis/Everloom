@@ -1494,3 +1494,9 @@ Added masked optional Homestead and Coast overlays from the registered worn cott
 
 ## P0 safety fixes | claude/p0-safety
 From the 2026-12-28 audit. A device clock set back no longer freezes the world (`progress` takes the new time as the present, rewinding nothing). A failed save is retried by `keeper` in `history.mjs`, carries the world watched meanwhile, and shows "Everloom is not saving" after two failures. Saves now open across content changes: `adoptStructures` and `adoptHistory` fill new buildings, parts and settlements and set removed ones aside in `retired`. The `founding` lists are frozen: do not add new content to them. Damage to founding content is still rejected. New tests are in `engine/safety.test.mjs`. No save version change.
+
+## 9A | codex/marine-cohorts
+Stable yard baskets and shorter keep dissolve at unchanged travel duration. Nine targeted tests passed. Headless playback covered Coast to Homestead and Eastern Castle through Kingdom to Tournament. Hardware pacing untested. Vacancy review follows.
+
+## 9B | codex/marine-cohorts
+Adjusted vacant structure masks in panorama and Kingdom plus vacant Tournament cloth. Occupied comparisons unchanged. All 22 targeted tests and worker hash check passed. Reviewed staged reconstruction, vacancy, celebration, joust, winter and weather frames and three forward trips in headless Chrome. Overview remains subtle at fit size. Device pacing and organic long-term progression untested.

@@ -7636,7 +7636,9 @@ function composeTrip(canvas,draw,destinations=views){
     const registered=cottage||(aligned&&a.landmark==='keep'&&b.landmark==='keep')
     const fade=dive?journeyEase((blend-.32)/.56)
       :grove?journeyEase((blend-.39)/.34)
-      :registered?journeyEase((blend-.39)/.34)
+      :cottage?journeyEase((blend-.39)/.34)
+      // The two keep skylines separate during a long overlap. Keep its midpoint.
+      :registered?journeyEase((blend-.44)/.24)
       :aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
@@ -14948,8 +14950,11 @@ function composeOverlay(atlas,image,view,id,state){
       fill('multiply',kind==='roof'?'#a9a48d':'#bdb49a',.45*weather)
     }
     if(state.vacant&&!small){
-      fill('multiply','#b5b2a5',.55*(1-mend))
-      if(kind==='canopy'||kind==='roof')fill('saturation','#888888',.42*(1-mend))
+      // Keep distant vacant buildings legible at panorama scale.
+      const distant=(view==='panorama'||view==='kingdom')&&
+        ['roof','canopy','wall','battlement'].includes(kind)
+      fill('multiply',distant?'#898980':'#b5b2a5',.55*(1-mend))
+      if(kind==='canopy'||kind==='roof')fill('saturation','#888888',(distant?.78:.42)*(1-mend))
     }
     if(small){
       if(state.vacant||state.collapse)fill('multiply','#241b14',.62)
@@ -15153,8 +15158,12 @@ function paintStructures(c,atlas,image,view,s,left=0,span=800){
       c.save()
       const cloth=new Path2D('M0 526L88 466 88 535 0 544Z M113 506L191 431Q236 491 327 524L324 544 114 547Z M1138 535L1201 490 1262 534 1259 578 1139 578Z M1278 546L1323 512 1348 532 1348 575 1275 579Z')
       c.globalCompositeOperation='saturation'
-      c.globalAlpha=.64*(1-(gallery.parts.canopy?.work??0))
+      const vacancy=1-(gallery.parts.canopy?.work??0)
+      c.globalAlpha=.82*vacancy
       c.fillStyle='#888'
+      c.fill(cloth)
+      c.globalCompositeOperation='multiply'
+      c.globalAlpha=.28*vacancy
       c.fill(cloth)
       c.restore()
     }
@@ -16768,10 +16777,10 @@ function yardLayer(item){
 // The yard already paints the gate and its wear. Do not stamp a second
 // gate over it. Use the same foot ordering with or without a day crew.
 function yardLayers(items){
-  const ladder=items.some(p=>p.cell==='p_ladderA')
   const layers=items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB').map(yardLayer)
   // Leave the doorway and ladder feet clear, even with two harvest baskets.
-  if(ladder)for(const p of layers){
+  // Keep the same ground anchors when the repair crew leaves.
+  for(const p of layers){
     if(p.cell==='p_basket')p.x=p.x===468?398:380
   }
   return layers.sort((a,b)=>a.y-b.y)
