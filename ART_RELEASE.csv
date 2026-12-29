@@ -158,6 +158,7 @@ galleryTrim,../art/tournament/trim.webp,a4991eb392728e3dcfc186c4c78785b8fb555018
 juvenileChickadee,../art/bird/juvenile.webp,bab5b2f3b9b14959f5015a1a84a4b1c5b27f7ee36771d8d76d89f4781d427909,640x480,Included,Not in prior build,Grove juvenile bird
 dolphinCalf,../art/depths/dolphin-calf.webp,c39dcffd7fc2e9b3b2d44ce348ce4219e347130ae1e34f431d66178390e64f4d,3584x176,Included,Not in prior build,Sanctuary trailing calf - 12 swim and two glides
 juvenileTurtle,../art/depths/juvenile-turtle.webp,f59f7211cac5290de005a5b53a4312c4398a162ef03cd0d5ddb7e4ddaa9a3486,1408x100,Included,Not in prior build,Sanctuary juvenile turtle - eight swim poses
+yardTools,../art/homestead/yard-tools.webp,45ad9ebf3cbf11a0f438c08204f8bf8cb4366afef0df4d41da2dc89dffc0f56d,248x256,Included,Not in prior build,Homestead repair ladder and scaffold via works.mjs
 workActions,../art/worksites/work-actions.webp,146d1f99c9787a3c2bccc4bb6e9ba7e681b7c758d7f88af85923fb21627eacd0,896x104,Included,Not in prior build,Kingdom feeding 0-3 and Coast sack lowering 4-6 via worksites.mjs
 tradeDetails,../art/worksites/trade-details.webp,6a1e76eeb8b17cc8d844c42ec4c8767f8cac012bd99374bfee1dd4a0bb130116,768x104,Included,Not in prior build,Kingdom grooming 0-3 and Coast mill cargo 4-5 via worksites.mjs
 archRepair,../art/structure/arch-repair.webp,2b86eb4f53e9670cbd752c1c086ca57613307c3e5d7f34cf6fbbea351b99dce2,39x66,Included,Not in prior build,Masked bridge pier beneath kingdom.banner5 only

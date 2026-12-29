@@ -202,6 +202,13 @@ export function paintProps(c,art,list,left,right,yard=false){
       drawCell(c,art.works,cell)
       c.globalAlpha=alpha*p.produce
       c.drawImage(art.historyArt,...historyCells.produceCrates,-31,-44,62,44)
+    }else if(yard&&art.yardTools&&p.cell==='p_ladderA'){
+      // Keep the original foot and eave contacts. The new rails lean less
+      // in the source, so compensate about the foot after the shadow pass.
+      c.transform(1,0,-.13,1,0,0)
+      c.drawImage(art.yardTools,1,1,81,210,-30,-118,92,118)
+    }else if(yard&&art.yardTools&&p.cell==='p_scaffoldA'){
+      c.drawImage(art.yardTools,88,1,159,254,-59,-92,110,92)
     }else drawCell(c,p.atlas==='household'?art.household:art.works,cell)
     c.restore()
   }
