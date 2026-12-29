@@ -34,7 +34,7 @@ def store(page, key, value=None):
 
 def ready(page):
     page.wait_for_selector('canvas[data-view=tapestry]',timeout=15000)
-    page.wait_for_function("document.querySelector('output').textContent.includes('Offline copy ready')",timeout=8000)
+    page.wait_for_function("async () => (await navigator.serviceWorker.ready).active?.state === 'activated'",timeout=8000)
 
 
 def exercise(browser, url, site):

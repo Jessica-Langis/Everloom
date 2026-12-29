@@ -43,7 +43,7 @@ def run(browser,url,duration):
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('crash',lambda _:errors.append('renderer crashed'))
     page.goto(url)
-    page.wait_for_function("document.querySelector('output').textContent.includes('Offline copy ready')")
+    page.wait_for_function("async () => (await navigator.serviceWorker.ready).active?.state === 'activated'")
     # A deliberate hold is healthy while frames keep arriving.
     page.evaluate("""()=>{
       window.lastFrame=performance.now()
