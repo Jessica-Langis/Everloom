@@ -3486,7 +3486,7 @@ function horseDetailSize(coat,span,turn){
   return span*(turn?height*64/51:1.17)
 }
 let pastureMasks
-function paintHorses(c,art,s,near){
+function paintHorses(c,art,s,near,event){
   const a=meadowHorses.sample(s.seed,s.seconds)
   if(!a)return
   // Keep the live pavilion in front, including its moving curtains.
@@ -3515,7 +3515,14 @@ function paintHorses(c,art,s,near){
     const span=(near?42:12)*(follower?.92:1)
     const scale=span/(light?171:250)
     c.save()
-    c.translate(x,y-(follower?(near?3:1):0))
+    // Let the pasture read below the lists. Ease back to the surveyed
+    // lane at the pavilion and barrel, keeping the original hoof clock.
+    const apron=near?Math.max(0,Math.min(1,(x-214)/100,(542-x)/90)):0
+    c.translate(x,y+7*apron-(follower?(near?3:1):0))
+    if(apron&&event?.kind==='joust'){
+      const focus=apron*Math.min(1,event.elapsed/4,(event.duration-event.elapsed)/4)
+      c.filter='saturate('+(1-.34*focus)+') contrast('+(1-.22*focus)+')'
+    }
     c.scale(a.reverse?-1:1,1)
     c.fillStyle='#3f260a66'
     c.beginPath()
@@ -16656,7 +16663,7 @@ function yardLayer(item){
   // Keep supplies off the opening.
   const anchor={
     p_barrels:[345,304,43],p_stoneMoundB:[182,281,49],
-    p_scaffoldA:[315,282,66],p_ladderA:[472,294,68],
+    p_scaffoldA:[323,282,66],p_ladderA:[472,294,68],
     p_wheelbarrow:[292,328,55],p_sawhorse:[590,328,53],
     p_logs:[666,298,57],p_tileStack:[554,302,52],p_timberStack:[607,303,54]
   }[item.cell]
@@ -16670,8 +16677,13 @@ function yardLayer(item){
 // The yard already paints the gate and its wear. Do not stamp a second
 // gate over it. Use the same foot ordering with or without a day crew.
 function yardLayers(items){
-  return items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB')
-    .map(yardLayer).sort((a,b)=>a.y-b.y)
+  const ladder=items.some(p=>p.cell==='p_ladderA')
+  const layers=items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB').map(yardLayer)
+  // Leave the doorway and ladder feet clear, even with two harvest baskets.
+  if(ladder)for(const p of layers){
+    if(p.cell==='p_basket')p.x=p.x===468?398:380
+  }
+  return layers.sort((a,b)=>a.y-b.y)
 }
 
 function paintPeople(c,art,view,s,left,right,ground,width){
@@ -16981,11 +16993,13 @@ function stationShadow(atlas){
 
 // Blades of the painting itself, standing just in front of the feet.
 function tuckFeet(c,ground,a,width){
+  const field=a.id==='hoer'||a.id==='planter'
   const sx=ground.width/800,sy=ground.height/450,reach=a.h*width
   c.save()
   c.beginPath()
   for(let i=0,x=a.x-reach;x<a.x+reach;i++){
-    const w=a.h*(.05+.04*skyHash(31,i)),tall=a.h*(.03+.11*skyHash(37,i)*skyHash(41,i+3))
+    const w=a.h*(.05+.04*skyHash(31,i))*(field?.64:1)
+    const tall=a.h*((field?.065:.03)+.11*skyHash(37,i)*skyHash(41,i+3))
     c.moveTo(x,a.y+a.h*.05)
     c.lineTo(x+w*(.2+skyHash(43,i)),a.y-tall)
     c.lineTo(x+w,a.y+a.h*.05)
@@ -16993,6 +17007,7 @@ function tuckFeet(c,ground,a,width){
     x+=w*.9
   }
   c.clip()
+  if(field)c.globalAlpha*=.72
   const x=a.x-reach,y=a.y-a.h*.16,w=reach*2,h=a.h*.22
   c.drawImage(ground,x*sx,y*sy,w*sx,h*sy,x,y,w,h)
   c.restore()
@@ -19187,7 +19202,8 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
-      paintHorses(c,art,s,near)
+      const event=near?populationContext(views[v],s)?.event:null
+      paintHorses(c,art,s,near,event)
       if(near){
         // Only detached foreground flowers move against the rooted meadow.
         verge(c,t,800,450,s)
