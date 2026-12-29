@@ -176,8 +176,11 @@ export function composeOverlay(atlas,image,view,id,state){
       fill('multiply',kind==='roof'?'#a9a48d':'#bdb49a',.45*weather)
     }
     if(state.vacant&&!small){
-      fill('multiply','#b5b2a5',.55*(1-mend))
-      if(kind==='canopy'||kind==='roof')fill('saturation','#888888',.42*(1-mend))
+      // Keep distant vacant buildings legible at panorama scale.
+      const distant=(view==='panorama'||view==='kingdom')&&
+        ['roof','canopy','wall','battlement'].includes(kind)
+      fill('multiply',distant?'#898980':'#b5b2a5',.55*(1-mend))
+      if(kind==='canopy'||kind==='roof')fill('saturation','#888888',(distant?.78:.42)*(1-mend))
     }
     if(small){
       if(state.vacant||state.collapse)fill('multiply','#241b14',.62)
@@ -381,8 +384,12 @@ export function paintStructures(c,atlas,image,view,s,left=0,span=800){
       c.save()
       const cloth=new Path2D('M0 526L88 466 88 535 0 544Z M113 506L191 431Q236 491 327 524L324 544 114 547Z M1138 535L1201 490 1262 534 1259 578 1139 578Z M1278 546L1323 512 1348 532 1348 575 1275 579Z')
       c.globalCompositeOperation='saturation'
-      c.globalAlpha=.64*(1-(gallery.parts.canopy?.work??0))
+      const vacancy=1-(gallery.parts.canopy?.work??0)
+      c.globalAlpha=.82*vacancy
       c.fillStyle='#888'
+      c.fill(cloth)
+      c.globalCompositeOperation='multiply'
+      c.globalAlpha=.28*vacancy
       c.fill(cloth)
       c.restore()
     }

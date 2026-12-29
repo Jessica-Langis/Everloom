@@ -1497,3 +1497,6 @@ From the 2026-12-28 audit. A device clock set back no longer freezes the world (
 
 ## 9A | codex/marine-cohorts
 Stable yard baskets and shorter keep dissolve at unchanged travel duration. Nine targeted tests passed. Headless playback covered Coast to Homestead and Eastern Castle through Kingdom to Tournament. Hardware pacing untested. Vacancy review follows.
+
+## 9B | codex/marine-cohorts
+Adjusted vacant structure masks in panorama and Kingdom plus vacant Tournament cloth. Occupied comparisons unchanged. All 22 targeted tests and worker hash check passed. Reviewed staged reconstruction, vacancy, celebration, joust, winter and weather frames and three forward trips in headless Chrome. Overview remains subtle at fit size. Device pacing and organic long-term progression untested.
