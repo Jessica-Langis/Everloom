@@ -173,6 +173,7 @@ export function paintProps(c,art,list,left,right){
     c.globalAlpha*=p.opacity
     c.translate(p.x,p.y)
     c.scale(p.h/64,p.h/64)
+    if(p.widthScale)c.transform(p.widthScale,0,p.lean??0,1,0,0)
     c.fillStyle='rgba(58,39,22,.22)'
     c.beginPath()
     const cell=(p.atlas==='household'?householdCells:worksCells)[p.cell][0]
