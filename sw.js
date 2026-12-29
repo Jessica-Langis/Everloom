@@ -1,4 +1,4 @@
-const digest='1edfd65ea17856b0d96c9be5d7c4a391216bd0c2680d24e7725269bdca3ea6b2'
+const digest='aee4f6f61baf048d0c3b0e98a5eb31a47494685793729d36ee41ae35c87c706f'
 const prefix='everloom:'+self.registration.scope+':'
 const version=prefix+digest
 const page=new URL('index.html',self.registration.scope).href

@@ -1503,3 +1503,6 @@ Adjusted vacant structure masks in panorama and Kingdom plus vacant Tournament c
 
 ## 10A | codex/marine-cohorts
 Reduced calf haze during growth and added soft contact shadows for Sanctuary crab and octopus. Seven water and marine tests passed. Compared staged daylight encounters in Chrome. Natural encounter timing unmodified and not remeasured.
+
+## 10B | codex/marine-cohorts
+Cooled vacant keep and village faces on the shared panorama only. Compared staged vacant and occupied views, including Kingdom and Tournament controls. Overview remains subtle at full fit. 28 targeted tests passed and worker digest matched. No transition changes. No long-run simulation test.

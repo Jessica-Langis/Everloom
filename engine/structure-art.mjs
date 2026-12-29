@@ -179,7 +179,12 @@ export function composeOverlay(atlas,image,view,id,state){
       // Keep distant vacant buildings legible at panorama scale.
       const distant=(view==='panorama'||view==='kingdom')&&
         ['roof','canopy','wall','battlement'].includes(kind)
-      fill('multiply',distant?'#898980':'#b5b2a5',.55*(1-mend))
+      // Eastern Castle and Overview share these small skyline masks.
+      // Cool vacant stone and roofs together, fading out as repairs progress.
+      if(distant&&view==='panorama'&&(id.startsWith('keep.')||id.startsWith('village.'))){
+        fill('saturation','#888888',.62*(1-mend))
+        fill('multiply','#595f60',.72*(1-mend))
+      }else fill('multiply',distant?'#898980':'#b5b2a5',.55*(1-mend))
       if(kind==='canopy'||kind==='roof')fill('saturation','#888888',(distant?.78:.42)*(1-mend))
     }
     if(small){
