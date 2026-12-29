@@ -202,7 +202,7 @@ export function framePainter(c,art){
   }
   return (v,s,opacity=1,span=views[v]?.span)=>{
     const name=views[v]?.border
-    if(!name||s.borders===false||opacity<=0)return
+    if(!name||s.borders===false||opacity<=0||(name!=='hem'&&!art[name]))return
     const clean=masks[name]??=mask(name)
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)

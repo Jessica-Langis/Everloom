@@ -78,7 +78,7 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
     const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
     g.save()
     // Keep the same seats and attendance. Thin crowds recede slightly.
-    g.globalAlpha=(.73+.15*Math.min(1,count/capacity)+(revival?.11:festival?.06:0))*opacity
+    g.globalAlpha=Math.min(1,.81+.16*Math.min(1,count/capacity)+(revival?.11:festival?.06:0))*opacity
     g.translate(x+lean,y-2.7*lift)
     g.scale((skyHash(seedForPose,index+41)<.5?1:-1)*h/64,h/64)
     g.rotate(lean*.09+lift*.08)
@@ -159,7 +159,7 @@ export function paintBanksAt(c,atlas,s,context,lists,trim){
     group.count=count
   }
   c.save()
-  c.filter="blur(.32px) saturate(.9)"
+  c.filter="brightness(1.12) contrast(1.11) saturate(1.04)"
   c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
   c.restore()
 }

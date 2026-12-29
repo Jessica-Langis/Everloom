@@ -66,7 +66,7 @@ export function paintNight(c,v,s,place,offset=0){
   const map=valleyLight[place]??nightSurveys[v],t=s.seconds
   const {moon,shade,night,amber,clear,arc}=k
   const sin=Math.sin,pi=Math.PI,r=i=>skyHash(s.seed,i)
-  const warmth=amber*(.58+.42*clear)
+  const warmth=amber*(.58+.42*clear)*(v===3?.64:1)
   const xMoon=(map.disc?.[0]??515)+arc*(v===2?4:9)
   c.save()
   if(!place)c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
@@ -104,9 +104,9 @@ export function paintNight(c,v,s,place,offset=0){
   if(moon){
     c.globalCompositeOperation='color-dodge'
     for(const [x,y,w,h] of map.pools)
-      glow(x,y,w,h,'#a3b4d8',.34*moon,-.10)
+      glow(x,y,w,h,'#a3b4d8',(place==='panorama'?.24:.34)*moon,-.10)
     for(const [x,y,w,h,angle] of map.banks??silverBanks[v])
-      glow(x,y,w*1.15,h*1.48,'#c3c8db',.42*moon,angle)
+      glow(x,y,w*1.15,h*1.48,'#c3c8db',(place==='panorama'?.29:.42)*moon,angle)
   }
   nightWash(c,shade,map.horizon,true,offset,place==='panorama'?1350:800)
   const sun=map.sun??[98,85,219,488][v]

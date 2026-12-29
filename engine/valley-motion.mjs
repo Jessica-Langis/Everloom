@@ -316,14 +316,14 @@ export function valleyLights(c,art,place,s){
     if(!(lit>.01))continue
     const flicker=.82+.07*Math.sin(t*.47+y)+.035*Math.sin(5.2*t+x)+.02*Math.cos(8.7*t+y)
     const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker*lit
-    valleyGlow(c,x,y,8*size,10*size,'#ff7922',a*.51)
+    valleyGlow(c,x,y,7*size,8*size,'#ff7922',a*.45)
     valleyGlow(c,x,y,1.55*size,2.6*size,'#ffbc50',a)
   }
   for(const [x,y,h] of reflections){
     for(let j=0;j<12;j++){
       const u=j/12,phase=t*1.7+x+j*4
       valleyGlow(c,x+(1.3+s.wind*1.7)*Math.sin(phase)+u*2*Math.sin(t*.9+y),y+u*h,2+u*5,.68,'#ffae52',
-        k*glowAll*(.29+.16*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
+        k*glowAll*(.24+.13*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
     }
   }
   for(const [x,y,r,id] of lampPools[place]){
@@ -353,7 +353,7 @@ export function valleyLights(c,art,place,s){
         c.restore()
       }
       c.globalCompositeOperation='lighter'
-      valleyGlow(c,x,y,19,20,'#fc7018',glow*.57)
+      valleyGlow(c,x,y,14,15,'#fc7018',glow*.43)
       valleyGlow(c,x,y,4,6,'#ffbd4a',glow*.74)
       valleyGlow(c,x,y+18,15,4,'#f99038',glow*.22)
     }

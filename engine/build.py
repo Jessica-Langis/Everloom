@@ -31,7 +31,7 @@ sky = json.loads(subprocess.check_output([
 ], cwd=root))
 # Only the public entry retires borders. Source previews keep the entire registry.
 release = not {'--field','--almanac'}.intersection(sys.argv[2:])
-excluded = set('skyEastern hsCoast hsTapestry hsPanorama archAlgae anemone kelpLeaf kelpTip reefFan reefGrass groveFrame garland royalFrame'.split()) if release else set()
+excluded = set('skyEastern hsCoast hsTapestry hsPanorama archAlgae anemone kelpLeaf kelpTip reefFan reefGrass groveFrame garland royalFrame springTrim reefTrim'.split()) if release else set()
 images = {}
 for path in [root.parent/'art/water/water.png',root.parent/'art/doe/doe.png',root.parent/'art/doe/buck.png',root.parent/'art/fox/fox.png',root.parent/'art/bird/chickadee.png',*sources,*grove_files,*sorted((study/'art').glob('*.png')), root.parent/'gallery/fold.png', root/'meadow.png',root/'forage.png', *sorted(root.glob('*.webp'))]:
     if path.stem in artwork and path not in sources:

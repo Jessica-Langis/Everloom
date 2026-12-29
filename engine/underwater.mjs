@@ -137,8 +137,9 @@ export function aquaticSchool(art,profile){
       // unchanged adult rendering as they grow. Preserve haze and masks.
       const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
       const opacity=.6+.36*distance
-      const lift=visitor ? .24 : (sheet==='ray'||sheet==='reefFish') ? .52*(1-relative) : 0
-      c.globalAlpha=(opacity+lift*(1-opacity)-conceal)*(profile.haze??1)
+      const lift=sheet==='dolphin'&&juvenile?.66*(1-relative)/.38:
+        sheet==='dace'||sheet==='shoreCrab'?.32:sheet==='octopus'?.42:visitor ? .24 : (sheet==='ray'||sheet==='reefFish') ? .52*(1-relative) : 0
+      c.globalAlpha=Math.min(1,(opacity+lift*(1-opacity)-conceal)*(profile.haze??1))
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
@@ -527,6 +528,7 @@ export function aquaticPainter(c,art,water,view){
       c.save()
       c.translate(x+w/2+flow*1.5,y+h/2+(edge-surface)*.5+1.13*Math.sin(t*.83+x))
       c.rotate(.019*Math.sin(t*1.07+x+flow))
+      if(art.springCold&&sheet!=='springPads')c.globalAlpha*=1-.68*art.springCold
       c.drawImage(art[sheet],-w/2,-h/2,w,h)
       c.restore()
     }

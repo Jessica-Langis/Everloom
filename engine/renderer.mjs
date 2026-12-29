@@ -60,7 +60,7 @@ export async function loadPaintings(season=seasonStep(.29),previous=null) {
   for(const key of ['skyEastern','hsCoast','hsTapestry','hsPanorama',
     'archAlgae','anemone','kelpLeaf','kelpTip','reefFan','reefGrass'])delete files[key]
   if(typeof embedded!=='undefined'){
-    for(const key of ['groveFrame','garland','royalFrame'])if(!(key in embedded))delete files[key]
+    for(const key of ['groveFrame','garland','royalFrame','springTrim','reefTrim'])if(!(key in embedded))delete files[key]
   }
   for(const name of groveFiles)files[name]??=name
   const cold=winterness(season)
@@ -147,6 +147,18 @@ export async function loadPaintings(season=seasonStep(.29),previous=null) {
     }
   }
   homesteadMaterials(art)
+  // The replacement facade covers the yard beds. Put dormant stems on
+  // the final composite, keeping the window, barrel and doorstep clear.
+  if(cold&&art.bedTwigs){
+    const bed=art.hsHomestead.getContext('2d')
+    bed.save()
+    bed.scale(bed.canvas.width/800,bed.canvas.height/450)
+    bed.globalAlpha=.64*cold
+    for(const [x,y,w] of [[286,278,51],[340,281,30],[451,281,39],[493,284,49]])
+      bed.drawImage(art.bedTwigs,x,y-w*.55,w,w*.55)
+    bed.restore()
+  }
+  art.springCold=cold
   winterWood(art,cold)
   coastMaterials(art)
   sceneFinishes(art,sharedLandmarkPaint(art))

@@ -43,7 +43,15 @@ export function crownAtlas(source,sites,life,surveyWidth=600,surveyHeight=337.5)
   atlas.height=128
   const g=atlas.getContext('2d',{willReadFrequently:true})
   const sx=source.width/surveyWidth,sy=source.height/surveyHeight
-  sites.forEach(([x,y,r],i)=>g.drawImage(source,(x-r)*sx,(y-r)*sy,2*r*sx,2*r*sy,i*128,0,128,128))
+  // Both panorama halves share survey indices. Leave the far half blank
+  // and preserve registration of crowns crossing the edge of a plate.
+  sites.forEach(([x,y,r],i)=>{
+    const l=Math.max(0,x-r),t=Math.max(0,y-r)
+    const w=Math.min(surveyWidth,x+r)-l,h=Math.min(surveyHeight,y+r)-t
+    if(w<=0||h<=0)return
+    const k=64/r
+    g.drawImage(source,l*sx,t*sy,w*sx,h*sy,i*128+(l-x+r)*k,(t-y+r)*k,w*k,h*k)
+  })
   const pixels=g.getImageData(0,0,atlas.width,128),a=pixels.data
   for(let p=0;p<a.length;p+=4){
     const x=((p/4)%128-64)/64,y=(Math.floor(p/4/atlas.width)-64)/64
