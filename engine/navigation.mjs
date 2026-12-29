@@ -88,7 +88,9 @@ export function composeTrip(canvas,draw,destinations=views){
     const registered=cottage||(aligned&&a.landmark==='keep'&&b.landmark==='keep')
     const fade=dive?journeyEase((blend-.32)/.56)
       :grove?journeyEase((blend-.39)/.34)
-      :registered?journeyEase((blend-.39)/.34)
+      :cottage?journeyEase((blend-.39)/.34)
+      // The two keep skylines separate during a long overlap. Keep its midpoint.
+      :registered?journeyEase((blend-.44)/.24)
       :aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
