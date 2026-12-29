@@ -1,5 +1,5 @@
 import {historyCells} from '../art/history/cells.mjs'
-import {bodyHeight,yardFoot} from './scale.mjs'
+import {bodyHeight} from './scale.mjs'
 import {routine} from './routines.mjs'
 import {drawCell,cellsOf} from './animation.mjs'
 import {worksCells} from '../art/people/works-cells.mjs'
@@ -171,7 +171,7 @@ export function paintProps(c,art,list,left,right){
     if(p.x+p.h*3<left||p.x-p.h*3>right)continue
     c.save()
     c.globalAlpha*=p.opacity
-    c.translate(p.x,p.atlas==='household'?yardFoot(p.x,p.y):p.y)
+    c.translate(p.x,p.y)
     c.scale(p.h/64,p.h/64)
     c.fillStyle='rgba(58,39,22,.22)'
     c.beginPath()

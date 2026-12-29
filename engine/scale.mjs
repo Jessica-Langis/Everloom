@@ -12,9 +12,11 @@ export const sizeOf=animation=>proportion[animation]??1
 // The threshold sits above the grass line. The distant gate path is independent.
 export function yardFoot(x,y){
   if(y<280||y>=376)return y
-  const doorway=Math.max(0,1-Math.max(0,Math.abs(x-510)-19)/38)
-  const rear=345-15*doorway
-  return rear+(y-298)*(376-rear)/78
+  // The step ends at y=286, the flower beds at y=292. Hold the
+  // back row just in front of them and fan the lawn out towards the viewer.
+  const doorway=Math.max(0,1-Math.max(0,Math.abs(x-428)-18)/36)
+  const rear=299-10*doorway
+  return y<298 ? rear-(298-y)*.45 : rear+(y-298)*(376-rear)/78
 }
 
 // Plate units at the feet. Fit the gallery landing, list rails and horse

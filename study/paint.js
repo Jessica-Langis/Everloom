@@ -48,7 +48,7 @@ export function createPainter(ctx,state,{yard,coast,atlas,sheet,verge,aged}) {
   }
 
   function paint(t,depth,shade) {
-    ctx.setTransform(2.4,0,0,2.4,0,0)
+    ctx.setTransform(ctx.canvas.width/800,0,0,ctx.canvas.height/450,0,0)
     const front=state.weather ? coastalWeather(t) : null
     // Weather-adjusted wind (Assignment 6C); 1 without an environment.
     const drive=state.windDrive?.(state.conditions?.environment?.weather) ?? 1
