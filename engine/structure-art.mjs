@@ -162,8 +162,8 @@ export function composeOverlay(atlas,image,view,id,state){
     const material=repairMaterial(kind)
     const mend=work>0?work*work*(3-2*work):0
     const weather=Math.max(state.weather,wear*.8)*(1-.78*mend)
-    const touched=weather||hurt||work>=0||repaired||state.moss||state.scorch||state.collapse||
-      (small||kind==='gate')&&(boarded||state.vacant)
+    const touched=weather||hurt||work>=0||repaired||state.moss||state.scorch||state.collapse||state.vacant||
+      (small||kind==='gate')&&boarded
     if(!touched)return
     if(kind==='wall')alone()
     g.save()
@@ -175,7 +175,10 @@ export function composeOverlay(atlas,image,view,id,state){
       fill('saturation','#808080',.42*weather)
       fill('multiply',kind==='roof'?'#a9a48d':'#bdb49a',.45*weather)
     }
-    if(state.vacant&&!small)fill('multiply','#c4c2bc',.45*(1-mend))
+    if(state.vacant&&!small){
+      fill('multiply','#b5b2a5',.55*(1-mend))
+      if(kind==='canopy'||kind==='roof')fill('saturation','#888888',.42*(1-mend))
+    }
     if(small){
       if(state.vacant||state.collapse)fill('multiply','#241b14',.62)
       if(hurt>.2||state.collapse>.5){
@@ -227,7 +230,7 @@ export function composeOverlay(atlas,image,view,id,state){
     if(state.scorch&&kind!=='canopy'&&!id.includes('crossing')){
       for(let i=0;i<Math.ceil(state.scorch*2);i++){
         const [px,py]=at(20+i)
-        patch('scorch',px,py-size*.08,size*.17,size*.28,salt+20+i,.62*state.scorch*(1-mend),'multiply')
+        patch('scorch',px,py-size*.08,size*.21,size*.32,salt+20+i,.72*state.scorch*(1-mend),'multiply')
       }
     }
     const wound=Math.max(hurt,state.collapse)*(1-mend)
@@ -264,7 +267,7 @@ export function composeOverlay(atlas,image,view,id,state){
       for(let i=0;i<done;i++){
         const [px,py]=at(i+3)
         patch(material,
-          px,py,size*(.12+.1*work),size*(.1+.08*work),salt+60+i,.78*Math.min(1,4*work-i))
+          px,py,size*(.15+.1*work),size*(.12+.08*work),salt+60+i,.88*Math.min(1,4*work-i))
       }
     }
     g.restore()
@@ -370,6 +373,20 @@ export function paintStructures(c,atlas,image,view,s,left=0,span=800){
   const sx=view==='panorama'?450/ph:800/pw,sy=450/ph
   c.save()
   c.scale(sx,sy)
+  // Quiet the painted pavilion cloth while the gallery stands vacant.
+  // Keep the rail, sky and visitors out of the wash.
+  if(view==='tournament'){
+    const gallery=structureCondition(s,'lists.gallery')
+    if(gallery?.vacant){
+      c.save()
+      const cloth=new Path2D('M0 526L88 466 88 535 0 544Z M113 506L191 431Q236 491 327 524L324 544 114 547Z M1138 535L1201 490 1262 534 1259 578 1139 578Z M1278 546L1323 512 1348 532 1348 575 1275 579Z')
+      c.globalCompositeOperation='saturation'
+      c.globalAlpha=.64*(1-(gallery.parts.canopy?.work??0))
+      c.fillStyle='#888'
+      c.fill(cloth)
+      c.restore()
+    }
+  }
   for(const id in landmarks[view]){
     const art=structureOverlay(atlas,image,view,id,s)
     if(!art||(art.x+art.w)*sx<left||art.x*sx>left+span)continue

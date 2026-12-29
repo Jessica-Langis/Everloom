@@ -5,7 +5,7 @@ Use ART_RELEASE.csv for the named engine/artwork.mjs registry. Paths are relativ
 ## Current decisions superseding earlier studies
 
 - Homestead residents and work props are enabled. Review suppression remains local. All ten Coast plant cells have sites. Brick, worn road and timber are masked relief. Four near views use seasonal botanical and litter accents.
-- The public release omits three retired frames and ten registrations already skipped by loadPaintings. Keep originals for studies and rollback. Leave hidden destinations and their dependencies alone.
+- The public release omits five inactive frames and ten registrations already skipped by loadPaintings. Keep originals for studies and rollback. Leave hidden destinations and their dependencies alone.
 - Source classification from the reconciled 305-sheet register is 20 in use, 111 partial, 92 alternatives, 64 references, 12 holds and six disabled. Retain held and alternate sheets outside active selection until a scene comparison shows a benefit. Never infer removal from an absent trace. Preserve archives and alternate trees. Use the committed repository as the release source.
 - The sixteen finished actor and animal canvases are shared read-only between standalone seasonal loads. Do not paint seasonal effects into them. Mutable scene canvases are rebuilt. The cache has no save or network dependency.
 

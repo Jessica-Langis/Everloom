@@ -60,7 +60,7 @@ export async function loadPaintings(season=seasonStep(.29),previous=null) {
   for(const key of ['skyEastern','hsCoast','hsTapestry','hsPanorama',
     'archAlgae','anemone','kelpLeaf','kelpTip','reefFan','reefGrass'])delete files[key]
   if(typeof embedded!=='undefined'){
-    for(const key of ['groveFrame','garland','royalFrame'])if(!(key in embedded))delete files[key]
+    for(const key of ['groveFrame','garland','royalFrame','springTrim','reefTrim'])if(!(key in embedded))delete files[key]
   }
   for(const name of groveFiles)files[name]??=name
   const cold=winterness(season)

@@ -88,7 +88,7 @@ reefAtlas,../art/depths/reef.webp,15f8348aa74cd120e991c844b0e7464b35e7c7da1fb3d1
 reefFan,../art/depths/matted/reefFan.webp,5027019f477b13c467c45376a93cdd29700cbaeb1b1627ab5f54dc1f3970c60a,189x135,Study only,No trace,Skipped by loader
 reefFish,../art/depths/reefFish.webp,c953b5cef740060a249e3156ee7df7e7829207da92bdcf4d23762ebf2cb04957,512x49,Included,Seen,Sanctuary swim strip 0-7
 reefGrass,../art/depths/matted/reefGrass.webp,865e2c1381f96bb5730eb06a6d3a9d93f1681465acbdbec1e5f075cd22022deb,167x161,Study only,No trace,Skipped by loader
-reefTrim,../art/depths/reefTrim.webp,7a81f27595c39accd26cbc033aae29eeccff4894a93c9204cb308267b53ca9a9,1674x939,Included,No trace,Sanctuary border option. Borders off in active loop
+reefTrim,../art/depths/reefTrim.webp,7a81f27595c39accd26cbc033aae29eeccff4894a93c9204cb308267b53ca9a9,1674x939,Study only,No trace,Sanctuary border retained in source and study builds. Omitted from public bundle
 reflectedLight,../reference/10G.4B/library/water/acr.wat.pool-reflection-layers.webp,0fe498f638518c793ba0cf252725fbe3a41755db6e6bd3fe20efe1f65dab2e05,329x146,Included,No trace,Unclassified per cell
 ripplePaint,../reference/10G.4B/library/water/acr.wat.ripple-rings-a.webp,ff21dba4308e03adb70e9df368851def7af2e35b6d5863f99a02929eee191da5,276x90,Included,No trace,Unclassified per cell
 roadStudy,../reference/10G.4B/library/terrain/acr.ter.path-worn-ruts.tile.webp,dbba3c1ef453ebfdedc532f264af8512ac5734ab823cf48391680a598cefb0ed,284x130,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
@@ -124,7 +124,7 @@ springOriginal,../art/depths/ancientSpring.webp,3c5ac8d0c1a6c7c5c2a2272939298cde
 springPads,../art/depths/springPads.webp,866d4e1067f6179ecd62595e7f29971fecd375ef788eec051af81878433f1fa2,222x48,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
 springReeds,../art/depths/springReeds.webp,f325a67b4f70476fb8fff75613c4fcfdbfebd9354c9912333fe05e44bb444170,165x175,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
 springRushes,../art/depths/springRushes.webp,7f9558bffd96cf8f2dba185a36195a679f21fa04c8611f34e1be63ae42cee848,173x202,Included,Seen,Material or isolated accent. Review placement and crop rather than frame timing
-springTrim,../art/depths/springTrim.webp,6b13c252bcc73cc938f766a5d1bcbb346bb8a123e383e4bfef0a83d71b3e0dd5,1674x939,Included,No trace,Ancient Spring border option. Borders off in active loop
+springTrim,../art/depths/springTrim.webp,6b13c252bcc73cc938f766a5d1bcbb346bb8a123e383e4bfef0a83d71b3e0dd5,1674x939,Study only,No trace,Ancient Spring border retained in source and study builds. Omitted from public bundle
 stable,../art/worksites/stable.webp,343ca624cb84be545083268f21eb187d0cb16fbd511cb9f64ee52e2bdcc84d03,512x104,Included,Seen,worksites.mjs station cells 0-3. Other uses not assessed
 standards,../art/medieval/Forgotten Kingdom Flag Animation Sheets.png,11fd1895fece13c2ba79ef6af2435d7d5f0b639436c2e49e5c729b65d14a8662,1774x887,Included,No trace,Red blue and lion flag strips in kingdom.mjs
 structure,../art/structure/materials.webp,34fe8236ffb4d3883bcd2321d5c05ddf78713a710ec506b778c36ab6219625aa,768x420,Included,Seen,Condition and era layers. See structure-cells.mjs and art/history/cells.mjs for region tables

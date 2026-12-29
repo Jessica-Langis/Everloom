@@ -214,7 +214,16 @@ function paintWear(c,art,view,profile){
     const a=alphas[id]
     if(!(a>.01)||hidden[view]?.test(id))continue
     const [x,y,w,h]=cell.rect
+    // Reinforce existing roof openings at panorama scale only.
+    const distant=view==='panorama'&&profile.abandoned&&!profile.occupied&&id.startsWith('roofOpen')
     c.globalAlpha=was*a
+    if(distant){
+      c.save()
+      c.globalCompositeOperation='multiply'
+      c.drawImage(wear,x,y,w,h,cell.at[0],cell.at[1],w,h)
+      c.restore()
+      continue
+    }
     c.drawImage(wear,x,y,w,h,cell.at[0],cell.at[1],w,h)
   }
   paintAbandoned(c,art,view,profile,layers,was)
