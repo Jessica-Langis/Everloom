@@ -1,6 +1,6 @@
 import {installDiagnostics} from './diagnostics.mjs'
 import {ambience} from "./sound.mjs"
-import {openHistory,checkpoint,readCopy} from './history.mjs'
+import {openHistory,checkpoint,readCopy,keeper} from './history.mjs'
 import {advance,progress,createWorld,observe,worldSpeeds,setSpeed,owed,settle} from './world.mjs'
 import {previewSession,chronicle} from './settlements.mjs'
 import {director,observerStyles} from './director.mjs'
@@ -20,7 +20,8 @@ const prefs=(()=>{try{return localStorage}catch{return null}})()
 const styleKey='everloom.observerStyle'
 try{observer.style=prefs?.getItem(styleKey)}catch{}
 const lighting=createLighting(loadPreference(prefs))
-let world,db,storage='',offline='',hideTimer
+let world,storage='',offline='',hideTimer
+const store=keeper(openHistory)
 
 let capturePending=false
 const lensFor=observationLens()
@@ -130,8 +131,8 @@ function enableControls(){
     cancel.disabled=confirm.disabled=true
     error.hidden=true
     try{
-      if(!db)throw Error('Storage unavailable')
-      const result=await checkpoint(db,Date.now(),null,{kind:'prosperity'})
+      if(!store.db)throw Error('Storage unavailable')
+      const result=await checkpoint(store.db,Date.now(),null,{kind:'prosperity'})
       // Commit to the live renderer only after IndexedDB has committed.
       world=result.world
       byId('speed').value=world.speed
@@ -155,7 +156,7 @@ function enableControls(){
     copy=undefined
     refusal.hidden=true
     try{
-      if(!db)throw Error('Storage is unavailable, so a copy cannot be kept.')
+      if(!store.db)throw Error('Storage is unavailable, so a copy cannot be kept.')
       const text=await chosen.text()
       readCopy(text,Date.now())
       copy=text
@@ -172,7 +173,7 @@ function enableControls(){
   accept.onclick=async()=>{
     accept.disabled=true
     try{
-      await checkpoint(db,Date.now(),null,{kind:'load',text:copy})
+      await checkpoint(store.db,Date.now(),null,{kind:'load',text:copy})
       location.reload()
     }catch{
       refusal.textContent='The copy could not be loaded. Your world is unchanged.'
@@ -191,8 +192,8 @@ function enableControls(){
     control.value=world.speed
     control.onchange=async()=>{
       const speed=Number(control.value)
-      if(db)await save({speed})
-      if(!db)world=setSpeed(world,Date.now(),speed)
+      await save({speed})
+      if(!store.db)world=setSpeed(world,Date.now(),speed)
       reveal()
     }
   }
@@ -298,33 +299,24 @@ function enableControls(){
 }
 
 async function save(setting){
-  try {
-    const result=await checkpoint(db,Date.now(),setting)
-    if(!result.world){
-      storage=result.status==='newer'?'Newer save protected':'Damaged saves protected'
-      db.close()
-      db=null
-    } else {
-      world=result.world
-      byId('speed').value=world.speed
-      if(result.status==='recovered') storage='Recovered from backup'
-      else if(!storage) storage='Saved on this device'
+  const result=await store.save(setting,()=>world)
+  if(result.world){
+    world=result.world
+    byId('speed').value=world.speed
+    storage=result.status==='recovered'?'Recovered from backup':'Saved on this device'
+  }else{
+    storage=(result.blocked==='newer'?'Newer save protected':result.blocked?'Damaged saves protected':'Saving failed, retrying')+' · Session only'
+    if(!world){
+      world=createWorld(Date.now(),crypto.getRandomValues(new Uint32Array(1))[0])
+      reveal()
     }
-  } catch {
-    db?.close()
-    db=null
-    storage='Storage unavailable'
   }
-  if(!db){
-    storage+=' · Session only'
-    if(!world) world=createWorld(Date.now(),crypto.getRandomValues(new Uint32Array(1))[0])
-    reveal()
-  }
+  // Said on screen, not only in the menu. One missed save is not worth a notice.
+  byId('caption').textContent=result.blocked||result.failures>1?'Everloom is not saving':''
   refresh()
 }
 
 async function start(){
-  try {db=await openHistory()} catch {db=null}
   await save()
   // The paintings are toned for the world's season, so the world opens first.
   let season=seasonStep(observe(progress(world,Date.now())).plants[0].phase),retoning=false,retrySeasonAt=0
@@ -347,7 +339,8 @@ async function start(){
       return
     }
     // Retain hourly results between checkpoints, even in session-only mode.
-    if(current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
+    // A clock set back is kept at once too, or every frame would rebase again.
+    if(current.through<world.through||current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
     const scene=observe(current)
     scene.borders=false
     // A turned season repaints quietly behind the picture on screen.
@@ -420,9 +413,9 @@ async function start(){
   })
   document.addEventListener('visibilitychange',()=>{
     previous=undefined
-    if(db) save()
+    save()
   })
-  setInterval(()=>{if(db && !document.hidden) save()},30000)
+  setInterval(()=>{if(!document.hidden) save()},30000)
   frame=requestAnimationFrame(tick)
   reveal()
   if(location.protocol==='file:') offline='Self-contained file'

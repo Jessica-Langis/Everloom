@@ -263,6 +263,63 @@ export function visualState(c,b,generation=1){
   return {state,provenance:provenance(c,b),inherited,permanent:!!b?.remnant}
 }
 
+// The buildings and parts every save has always had. One of these missing means
+// damage. Anything added to the registry later is new content and is filled in.
+const founding={'fold.cottage':'roof chimney masonry timber windows door foundation','fold.garden':'wall gate',
+  'fold.lane':'surface verge','fold.mill':'roof masonry timber wheel','fold.crossing':'arch parapet foundation deck',
+  'valley.mill':'roof chimney masonry timber windows door foundation shutters wheel','valley.windmill':'masonry sails shaft',
+  'valley.crossing':'arch parapet foundation deck','village.crossing':'arch parapet foundation deck',
+  'keep.tower':'masonry foundation battlements windows banner','keep.turret':'roof masonry windows',
+  'keep.curtain':'masonry foundation battlements','keep.gate':'arch doors','keep.garden':'terrace beds',
+  'lists.gallery':'posts benches canopy trim','lists.rail':'posts rails','lists.approach':'surface verge','lists.fence':'posts rails',
+  'village.one':'roof chimney masonry timber windows door foundation shutters',
+  'village.two':'roof chimney masonry timber windows door foundation shutters',
+  'village.bank':'roof chimney masonry timber windows door foundation shutters'}
+// Fit a saved history to the current registry before it is validated. New
+// content starts sound at the saved hour; content no longer registered is set
+// aside in `retired`, never discarded, and returns if it is registered again.
+export function adoptStructures(s,seed,retired){
+  if(s?.version!==1||!s.buildings||!Number.isSafeInteger(s.hour)||s.hour<0)return s
+  const next=structuredClone(s),all=next.buildings,shelf=retired.buildings??={},loose=retired.parts??={}
+  const fresh=initialBuildings(true)
+  let changed=false
+  for(const id of Object.keys(all))if(!Object.hasOwn(registry,id)){
+    shelf[id]=all[id]
+    delete all[id]
+    changed=true
+  }
+  for(const [id,{parts}] of Object.entries(registry)){
+    const had=founding[id]?.split(' ')??[]
+    if(!all[id]){
+      if(shelf[id])all[id]=shelf[id]
+      else if(had.length)continue
+      else all[id]={occupied:fresh[id].occupied,resources:fresh[id].resources,components:{}}
+      delete shelf[id]
+      changed=true
+    }
+    const b=all[id]
+    if(!b.components)continue
+    for(const name of Object.keys(b.components))if(!Object.hasOwn(parts,name)){
+      loose[id+'/'+name]=b.components[name]
+      delete b.components[name]
+      changed=true
+    }
+    for(const name of Object.keys(parts)){
+      if(b.components[name])continue
+      const kept=loose[id+'/'+name]
+      if(!kept&&had.includes(name))continue
+      const c=b.components[name]=kept??fresh[id].components[name]
+      if(!kept){
+        c.exposure={...climate(seed,next.hour),use:0,vacant:0}
+        rebase(c,b,next.hour,seed,id+name)
+      }
+      delete loose[id+'/'+name]
+      changed=true
+    }
+  }
+  return changed?next:s
+}
+
 export function validStructures(s,hour){
   const positive=n=>Number.isFinite(n)&&n>=0
   const unit=n=>positive(n)&&n<=1
