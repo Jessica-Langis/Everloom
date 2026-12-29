@@ -137,9 +137,23 @@ export function aquaticSchool(art,profile){
       // unchanged adult rendering as they grow. Preserve haze and masks.
       const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
       const opacity=.6+.36*distance
-      const lift=sheet==='dolphin'&&juvenile?.66*(1-relative)/.38:
+      const calf=sheet==='dolphin'&&juvenile?(1-relative)/(1-cohort.smallest):0
+      const lift=calf ? .9*calf :
         sheet==='dace'||sheet==='shoreCrab'?.32:sheet==='octopus'?.42:visitor ? .24 : (sheet==='ray'||sheet==='reefFish') ? .52*(1-relative) : 0
-      c.globalAlpha=Math.min(1,(opacity+lift*(1-opacity)-conceal)*(profile.haze??1))
+      const haze=profile.haze??1
+      c.globalAlpha=Math.min(1,(opacity+lift*(1-opacity)-conceal)*(haze+(1-haze)*calf))
+      // Keep contact inside the existing shelter clip and fade with concealment.
+      if(profile.bed&&(sheet==='octopus'||sheet==='shoreCrab')){
+        c.save()
+        c.translate(0,scale*(frames[0][3]/2-2))
+        c.scale(scale*frames[0][2]*.46,scale*frames[0][3]*.14)
+        const shade=c.createRadialGradient(0,0,0,0,0,1)
+        shade.addColorStop(0,'rgba(2,16,21,.54)')
+        shade.addColorStop(1,'rgba(2,16,21,0)')
+        c.fillStyle=shade
+        c.fillRect(-1,-1,2,2)
+        c.restore()
+      }
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
