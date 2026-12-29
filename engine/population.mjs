@@ -563,19 +563,34 @@ function yardLayer(item){
   const y=yardFoot(item.x,item.y)
   if(item.person){
     if(item.y<280)return item
+    // Approach the garden wall just right of the gate. Blend the last
+    // steps into the kneeling pose without retiming the route.
+    if(item.person.id==='garden-mason'){
+      const reach=Math.min(1,Math.max(0,(350-item.x)/58))
+      return {...item,x:item.x-6*reach,y:y-22*reach,h:item.h*.88,left:true}
+    }
     // A standing adult is slightly shorter than the 75-unit door at the step.
     return {...item,y,h:item.h*(.92+.001*(y-298))}
   }
-  // The replacement gate is centred at 244. Keep supplies off the opening.
+  // Keep supplies off the opening.
   const anchor={
-    p_gateA:[244,282,48],p_gateB:[244,282,48],
-    p_barrels:[306,301,49],p_stoneMoundB:[178,294,53],
-    p_scaffoldA:[357,295,70],p_ladderA:[468,295,68],
-    p_wheelbarrow:[361,321,58],p_sawhorse:[519,318,62],
-    p_logs:[620,297,60],p_tileStack:[551,300,56],p_timberStack:[586,315,59]
+    p_barrels:[345,304,43],p_stoneMoundB:[182,281,49],
+    p_scaffoldA:[315,282,66],p_ladderA:[472,294,68],
+    p_wheelbarrow:[292,328,55],p_sawhorse:[590,328,53],
+    p_logs:[666,298,57],p_tileStack:[554,302,52],p_timberStack:[607,303,54]
   }[item.cell]
   const [x,ground,h]=anchor??[item.x,y,item.cell==='p_basket'?59:item.h]
+  // Narrow the rails independently of height so they still reach the eaves.
+  if(item.cell==='p_ladderA')return {...item,x,y:ground,h,widthScale:.46,lean:-.22}
+  if(item.cell==='p_scaffoldA')return {...item,x,y:ground,h,widthScale:.58}
   return {...item,x,y:ground,h}
+}
+
+// The yard already paints the gate and its wear. Do not stamp a second
+// gate over it. Use the same foot ordering with or without a day crew.
+function yardLayers(items){
+  return items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB')
+    .map(yardLayer).sort((a,b)=>a.y-b.y)
 }
 
 export function paintPeople(c,art,view,s,left,right,ground,width){
@@ -584,7 +599,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   const props=sitePolicy&&s.buildings&&art.works?propsOf(s,site,sitePolicy,s.life?.[site]):[]
   const context=populationContext(view,s)
   const yard=site==='homestead'
-  if(!yard||!context)paintProps(c,art,yard?props.map(yardLayer):props,left??0,right??1e5)
+  if(!yard||!context)paintProps(c,art,yard?yardLayers(props):props,left??0,right??1e5,yard)
   if(!context)return
   if(site==='kingdom'&&art.civic&&context.policy.era==='raid')paintIncursion(c,art,s)
   const goods=art.works&&art.household?communityGoods(context,s):[]
@@ -592,10 +607,10 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt,art.galleryTrim)
   const actors=inhabitants(view,s,left,right,context)
-  const layers=yard?[...props,...goods,...actors].map(yardLayer).sort((a,b)=>a.y-b.y):actors
+  const layers=yard?yardLayers([...props,...goods,...actors]):actors
   for(const a of layers){
     if(!a.person){
-      paintProps(c,art,[a],left??0,right??1e5)
+      paintProps(c,art,[a],left??0,right??1e5,true)
       continue
     }
     // Appearance only. The original actor still sets the route, phase and scale.

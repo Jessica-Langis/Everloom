@@ -84,7 +84,7 @@ export async function loadPaintings(season=seasonStep(.29),previous=null) {
       if(!image.naturalWidth||!image.naturalHeight)throw new Error(name)
     }catch(error){
       // Only optional accents and the mounted/seated replacements have fallbacks.
-      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt','galleryTrim','juvenileChickadee','dolphinCalf','juvenileTurtle','workActions','tradeDetails','archRepair','hsAbandoned','coastAbandoned'].includes(id))throw error
+      if(!['bedBloom','pinkBloom','violetBloom','budFern','dryOak','oakMoss','bedTwigs','listsArt','galleryTrim','juvenileChickadee','dolphinCalf','juvenileTurtle','yardTools','workActions','tradeDetails','archRepair','hsAbandoned','coastAbandoned'].includes(id))throw error
       console.warn('Optional artwork unavailable',id,error)
       return [id,null]
     }
