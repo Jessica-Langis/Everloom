@@ -1500,3 +1500,6 @@ Stable yard baskets and shorter keep dissolve at unchanged travel duration. Nine
 
 ## 9B | codex/marine-cohorts
 Adjusted vacant structure masks in panorama and Kingdom plus vacant Tournament cloth. Occupied comparisons unchanged. All 22 targeted tests and worker hash check passed. Reviewed staged reconstruction, vacancy, celebration, joust, winter and weather frames and three forward trips in headless Chrome. Overview remains subtle at fit size. Device pacing and organic long-term progression untested.
+
+## 10A | codex/marine-cohorts
+Reduced calf haze during growth and added soft contact shadows for Sanctuary crab and octopus. Seven water and marine tests passed. Compared staged daylight encounters in Chrome. Natural encounter timing unmodified and not remeasured.
