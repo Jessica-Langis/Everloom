@@ -557,18 +557,47 @@ export function workAppearance(a,s){
   return [a.animation,a.frame]
 }
 
+// Project only the close yard for painting. Keep survey coordinates intact
+// for route reservations, crew schedules, and every other district.
+function yardLayer(item){
+  const y=yardFoot(item.x,item.y)
+  if(item.person){
+    if(item.y<280)return item
+    // A standing adult is slightly shorter than the 75-unit door at the step.
+    return {...item,y,h:item.h*(.92+.001*(y-298))}
+  }
+  // The replacement gate is centred at 244. Keep supplies off the opening.
+  const anchor={
+    p_gateA:[244,282,48],p_gateB:[244,282,48],
+    p_barrels:[306,301,49],p_stoneMoundB:[178,294,53],
+    p_scaffoldA:[357,295,70],p_ladderA:[468,295,68],
+    p_wheelbarrow:[361,321,58],p_sawhorse:[519,318,62],
+    p_logs:[620,297,60],p_tileStack:[551,300,56],p_timberStack:[586,315,59]
+  }[item.cell]
+  const [x,ground,h]=anchor??[item.x,y,item.cell==='p_basket'?59:item.h]
+  return {...item,x,y:ground,h}
+}
+
 export function paintPeople(c,art,view,s,left,right,ground,width){
   // Construction equipment stays overnight, so it is not gated by the daylight context.
   const site=humanDistrict(view),sitePolicy=site&&civilization(site,s.eras?.[site])
-  if(sitePolicy&&s.buildings&&art.works)paintProps(c,art,propsOf(s,site,sitePolicy,s.life?.[site]),left??0,right??1e5)
+  const props=sitePolicy&&s.buildings&&art.works?propsOf(s,site,sitePolicy,s.life?.[site]):[]
   const context=populationContext(view,s)
+  const yard=site==='homestead'
+  if(!yard||!context)paintProps(c,art,yard?props.map(yardLayer):props,left??0,right??1e5)
   if(!context)return
   if(site==='kingdom'&&art.civic&&context.policy.era==='raid')paintIncursion(c,art,s)
-  if(art.works&&art.household)
-    paintProps(c,art,communityGoods(context,s),left??0,right??1e5)
+  const goods=art.works&&art.household?communityGoods(context,s):[]
+  if(!yard)paintProps(c,art,goods,left??0,right??1e5)
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt,art.galleryTrim)
-  for(const a of inhabitants(view,s,left,right,context)){
+  const actors=inhabitants(view,s,left,right,context)
+  const layers=yard?[...props,...goods,...actors].map(yardLayer).sort((a,b)=>a.y-b.y):actors
+  for(const a of layers){
+    if(!a.person){
+      paintProps(c,art,[a],left??0,right??1e5)
+      continue
+    }
     // Appearance only. The original actor still sets the route, phase and scale.
     const lute=a.animation==='flute'&&context.event.kind==='celebration'&&context.life?.era==='renaissance'
     const [workPose,frame]=workAppearance(a,s)
@@ -607,7 +636,7 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
       c.rect(313,250,32,20)
       c.clip()
     }
-    c.translate(a.x,site==='homestead'?yardFoot(a.x,a.y):a.y)
+    c.translate(a.x,a.y)
     if(a.adjust)c.rotate(a.adjust)
     const size=sizeOf(a.animation)
     c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)

@@ -43,8 +43,8 @@ test('every routed inhabitant has a positive height',()=>{
 })
 
 test('yard paint anchors follow the doorstep and flower bed without moving the gate path',()=>{
-  assert.equal(yardFoot(522,298),330)
-  assert.equal(yardFoot(440,298),345)
+  assert.equal(yardFoot(428,298),289)
+  assert.equal(yardFoot(500,298),299)
   assert.equal(yardFoot(110,210),210)
   assert.ok(yardFoot(520,318)>yardFoot(520,298))
   assert.equal(yardFoot(440,376),376)

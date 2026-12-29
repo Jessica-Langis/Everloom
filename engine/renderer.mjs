@@ -1086,7 +1086,7 @@ export function renderer(canvas,art) {
     const move=Math.min(1,2*mix)
     const scale=1+move*(views[index].zoom-1)
     if(index===1 && mix>0) paint(t,0,(scene.environment?.sites[2].rain??scene.rain)*.42)
-    ctx.setTransform(2.4,0,0,2.4,0,0)
+    ctx.setTransform(ctx.canvas.width/800,0,0,ctx.canvas.height/450,0,0)
     ctx.save()
     ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
     ctx.scale(scale,scale)
