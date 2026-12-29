@@ -6157,8 +6157,9 @@ function aquaticSchool(art,profile){
       // unchanged adult rendering as they grow. Preserve haze and masks.
       const visitor=sheet==='turtle'||sheet==='octopus'||(sheet==='visiting'&&count===1)
       const opacity=.6+.36*distance
-      const lift=visitor ? .24 : (sheet==='ray'||sheet==='reefFish') ? .52*(1-relative) : 0
-      c.globalAlpha=(opacity+lift*(1-opacity)-conceal)*(profile.haze??1)
+      const lift=sheet==='dolphin'&&juvenile?.66*(1-relative)/.38:
+        sheet==='dace'||sheet==='shoreCrab'?.32:sheet==='octopus'?.42:visitor ? .24 : (sheet==='ray'||sheet==='reefFish') ? .52*(1-relative) : 0
+      c.globalAlpha=Math.min(1,(opacity+lift*(1-opacity)-conceal)*(profile.haze??1))
       const ms=elapsed*1000*(.78+.14*Math.sin(angle))+120*(1+Math.sin(wave))+i*157
       // Return through the intermediate flipper poses before the next stroke.
       const stroke=sheet==='turtle'?(ms/frames[0][6])%14:0
@@ -6547,6 +6548,7 @@ function aquaticPainter(c,art,water,view){
       c.save()
       c.translate(x+w/2+flow*1.5,y+h/2+(edge-surface)*.5+1.13*Math.sin(t*.83+x))
       c.rotate(.019*Math.sin(t*1.07+x+flow))
+      if(art.springCold&&sheet!=='springPads')c.globalAlpha*=1-.68*art.springCold
       c.drawImage(art[sheet],-w/2,-h/2,w,h)
       c.restore()
     }
@@ -8306,7 +8308,7 @@ function coastalSeason(day){
 const leafTones={spring:[74,.64,1.04,.8],fold:[62,.6,1,.8],autumn:[33,.7,.98,.45],winter:[37,.32,.97,.5]}
 const seasonPaintings=['panorama','westernPaint','easternPaint','whole','fold','coast','yard',
   'hsHomestead','hsLeft','hollow','kingdom','tournament','tournamentOriginal',
-  'pondApproach','pondOriginal',
+  'pondApproach','pondOriginal','springLilies','springLily','springPads','springRushes','springReeds',
   'meadowRepair','waderBank',
   'breeze','coastPlanting','botany','groveBotany']
 // The season as a short key that changes in eighths of each transition, so
@@ -11963,7 +11965,7 @@ function paintNight(c,v,s,place,offset=0){
   const map=valleyLight[place]??nightSurveys[v],t=s.seconds
   const {moon,shade,night,amber,clear,arc}=k
   const sin=Math.sin,pi=Math.PI,r=i=>skyHash(s.seed,i)
-  const warmth=amber*(.58+.42*clear)
+  const warmth=amber*(.58+.42*clear)*(v===3?.64:1)
   const xMoon=(map.disc?.[0]??515)+arc*(v===2?4:9)
   c.save()
   if(!place)c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
@@ -12001,9 +12003,9 @@ function paintNight(c,v,s,place,offset=0){
   if(moon){
     c.globalCompositeOperation='color-dodge'
     for(const [x,y,w,h] of map.pools)
-      glow(x,y,w,h,'#a3b4d8',.34*moon,-.10)
+      glow(x,y,w,h,'#a3b4d8',(place==='panorama'?.24:.34)*moon,-.10)
     for(const [x,y,w,h,angle] of map.banks??silverBanks[v])
-      glow(x,y,w*1.15,h*1.48,'#c3c8db',.42*moon,angle)
+      glow(x,y,w*1.15,h*1.48,'#c3c8db',(place==='panorama'?.29:.42)*moon,angle)
   }
   nightWash(c,shade,map.horizon,true,offset,place==='panorama'?1350:800)
   const sun=map.sun??[98,85,219,488][v]
@@ -12578,14 +12580,14 @@ function valleyLights(c,art,place,s){
     if(!(lit>.01))continue
     const flicker=.82+.07*Math.sin(t*.47+y)+.035*Math.sin(5.2*t+x)+.02*Math.cos(8.7*t+y)
     const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker*lit
-    valleyGlow(c,x,y,8*size,10*size,'#ff7922',a*.51)
+    valleyGlow(c,x,y,7*size,8*size,'#ff7922',a*.45)
     valleyGlow(c,x,y,1.55*size,2.6*size,'#ffbc50',a)
   }
   for(const [x,y,h] of reflections){
     for(let j=0;j<12;j++){
       const u=j/12,phase=t*1.7+x+j*4
       valleyGlow(c,x+(1.3+s.wind*1.7)*Math.sin(phase)+u*2*Math.sin(t*.9+y),y+u*h,2+u*5,.68,'#ffae52',
-        k*glowAll*(.29+.16*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
+        k*glowAll*(.24+.13*Math.cos(phase))*(1-u)*(1-.36*s.rain+.14*s.damp))
     }
   }
   for(const [x,y,r,id] of lampPools[place]){
@@ -12615,7 +12617,7 @@ function valleyLights(c,art,place,s){
         c.restore()
       }
       c.globalCompositeOperation='lighter'
-      valleyGlow(c,x,y,19,20,'#fc7018',glow*.57)
+      valleyGlow(c,x,y,14,15,'#fc7018',glow*.43)
       valleyGlow(c,x,y,4,6,'#ffbd4a',glow*.74)
       valleyGlow(c,x,y+18,15,4,'#f99038',glow*.22)
     }
@@ -16075,7 +16077,7 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
     const [sx,sy,w,sh,pivot]=peopleCells[type][frame]
     g.save()
     // Keep the same seats and attendance. Thin crowds recede slightly.
-    g.globalAlpha=(.73+.15*Math.min(1,count/capacity)+(revival?.11:festival?.06:0))*opacity
+    g.globalAlpha=Math.min(1,.81+.16*Math.min(1,count/capacity)+(revival?.11:festival?.06:0))*opacity
     g.translate(x+lean,y-2.7*lift)
     g.scale((skyHash(seedForPose,index+41)<.5?1:-1)*h/64,h/64)
     g.rotate(lean*.09+lift*.08)
@@ -16156,7 +16158,7 @@ function paintBanksAt(c,atlas,s,context,lists,trim){
     group.count=count
   }
   c.save()
-  c.filter="blur(.32px) saturate(.9)"
+  c.filter="brightness(1.12) contrast(1.11) saturate(1.04)"
   c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
   c.restore()
 }
@@ -17137,12 +17139,12 @@ function groundLight(ground,a){
   }
   return seen.get(key)
 }
-function lit(atlas,cell,colour){
+function lit(atlas,cell,colour,blend){
   figure??=plate(128,104)
   figure.globalCompositeOperation='copy'
   figure.drawImage(atlas,cell,0,128,104,0,0,128,104)
   figure.globalCompositeOperation='source-atop'
-  figure.globalAlpha=.26
+  figure.globalAlpha=blend
   figure.fillStyle=colour
   figure.fillRect(0,0,128,104)
   figure.globalAlpha=1
@@ -17198,7 +17200,8 @@ function paintWorksites(c,art,view,s,ground){
     }
     c.globalAlpha=alpha*a.opacity
     if(ground){
-      const blended=lit(atlas,cell,groundLight(ground,a))
+      const detail=a.sheet==='flock'||a.id==='groom'||a.id==='hay'||a.id==='smith'
+      const blended=lit(atlas,cell,groundLight(ground,a),detail?.14:.26)
       c.save()
       c.translate(a.x,a.y)
       c.scale(a.flip?-k:k,k)
@@ -19542,6 +19545,18 @@ async function loadPaintings(season=seasonStep(.29),previous=null) {
     }
   }
   homesteadMaterials(art)
+  // The replacement facade covers the yard beds. Put dormant stems on
+  // the final composite, keeping the window, barrel and doorstep clear.
+  if(cold&&art.bedTwigs){
+    const bed=art.hsHomestead.getContext('2d')
+    bed.save()
+    bed.scale(bed.canvas.width/800,bed.canvas.height/450)
+    bed.globalAlpha=.64*cold
+    for(const [x,y,w] of [[286,278,51],[340,281,30],[451,281,39],[493,284,49]])
+      bed.drawImage(art.bedTwigs,x,y-w*.55,w,w*.55)
+    bed.restore()
+  }
+  art.springCold=cold
   winterWood(art,cold)
   coastMaterials(art)
   sceneFinishes(art,sharedLandmarkPaint(art))

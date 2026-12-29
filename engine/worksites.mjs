@@ -235,12 +235,12 @@ function groundLight(ground,a){
   }
   return seen.get(key)
 }
-function lit(atlas,cell,colour){
+function lit(atlas,cell,colour,blend){
   figure??=plate(128,104)
   figure.globalCompositeOperation='copy'
   figure.drawImage(atlas,cell,0,128,104,0,0,128,104)
   figure.globalCompositeOperation='source-atop'
-  figure.globalAlpha=.26
+  figure.globalAlpha=blend
   figure.fillStyle=colour
   figure.fillRect(0,0,128,104)
   figure.globalAlpha=1
@@ -296,7 +296,8 @@ export function paintWorksites(c,art,view,s,ground){
     }
     c.globalAlpha=alpha*a.opacity
     if(ground){
-      const blended=lit(atlas,cell,groundLight(ground,a))
+      const detail=a.sheet==='flock'||a.id==='groom'||a.id==='hay'||a.id==='smith'
+      const blended=lit(atlas,cell,groundLight(ground,a),detail?.14:.26)
       c.save()
       c.translate(a.x,a.y)
       c.scale(a.flip?-k:k,k)

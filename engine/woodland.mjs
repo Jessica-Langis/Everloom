@@ -15,7 +15,7 @@ export function coastalSeason(day){
 export const leafTones={spring:[74,.64,1.04,.8],fold:[62,.6,1,.8],autumn:[33,.7,.98,.45],winter:[37,.32,.97,.5]}
 export const seasonPaintings=['panorama','westernPaint','easternPaint','whole','fold','coast','yard',
   'hsHomestead','hsLeft','hollow','kingdom','tournament','tournamentOriginal',
-  'pondApproach','pondOriginal',
+  'pondApproach','pondOriginal','springLilies','springLily','springPads','springRushes','springReeds',
   'meadowRepair','waderBank',
   'breeze','coastPlanting','botany','groveBotany']
 // The season as a short key that changes in eighths of each transition, so
