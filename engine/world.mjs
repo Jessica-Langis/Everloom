@@ -1,6 +1,6 @@
-import {structuralHistory,validStructures,restoreBuildings} from './structures.mjs'
+import {structuralHistory,validStructures,restoreBuildings,adoptStructures} from './structures.mjs'
 import {historicalEvents,communityEvents} from './events.mjs'
-import {catchUp,restoreSettlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,recordLosses,settlementEras,settlementLife} from './settlements.mjs'
+import {catchUp,restoreSettlements,createSettlements,stepSettlements,validSettlements,adoptHistory,reconcile,completeHistory,recordLosses,settlementEras,settlementLife} from './settlements.mjs'
 import {nightSky} from './night.mjs'
 import {environmentAt} from './environment.mjs'
 import {seasonFor} from './meadow.mjs'
@@ -23,6 +23,7 @@ const validTime = value => Number.isSafeInteger(value) && value >= 0 && value <=
 // than ACTIVE_GAP is treated as time away and never replayed as history.
 export const worldSpeeds=speeds
 export const ACTIVE_GAP=300000
+const CLOCK_JITTER=2000
 const domains=['calendar','environment','architecture','civilization']
 const rateOf=speed=>speed/defaultSpeed
 export const WORLD_VERSION=3
@@ -105,6 +106,10 @@ export function advance(world, now, trace) {
 // calendar and environment follow it, civilization and architecture do not.
 export function progress(world, now, trace) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
+  // The device clock moved back. Take the new time as the present, so the world
+  // carries on from where it is instead of standing still until the clock
+  // catches up. Nothing is rewound or replayed. Tiny jitter is simply ignored.
+  if (world.through - now > CLOCK_JITTER) return {...world, through: Math.max(now, world.age)}
   if (now <= world.through) return world
   return advanceBy(world, now, trace, catchUp, now-world.through<=ACTIVE_GAP)
 }
@@ -219,6 +224,21 @@ export function observe(world) {
   return scene
 }
 
+// A save written before content was added or removed still opens.
+function fitted(data){
+  const civ=data.clocks?.civilization
+  if(!civ)return data
+  const retired=structuredClone(data.retired??{})
+  const structures=adoptStructures(data.structures,data.seed,retired)
+  const history=civ.history&&adoptHistory(civ.history,data.seed,retired)
+  if(structures===data.structures&&history===civ.history)return data
+  const next={...data,structures,clocks:{...data.clocks,civilization:history?{...civ,history}:civ}}
+  for(const key of Object.keys(retired))if(!Object.keys(retired[key]).length)delete retired[key]
+  if(Object.keys(retired).length)next.retired=retired
+  else delete next.retired
+  return next
+}
+
 export function recover(primary, backup) {
   if (primary === null && backup === null) return {status:'empty'}
   for (const [status, raw] of [['current',primary],['recovered',backup]]) {
@@ -232,6 +252,7 @@ export function recover(primary, backup) {
     try {
       if(!Number.isInteger(data.seed)||data.seed<0||data.seed>0xffffffff)continue
       if(data.version===1)return {status,world:migrate(data)}
+      data=fitted(data)
       const old=data.version===2
       const legacyRates=[0,.25,1,5,30]
       if(!domains.slice(old?1:0).every(key=>{

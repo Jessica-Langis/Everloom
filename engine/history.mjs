@@ -30,7 +30,37 @@ export function openHistory() {
   })
 }
 
-export function checkpoint(db,now,setting,intervention) {
+// Keeps saving after a failure: the store is reopened on the next attempt and the
+// world watched meanwhile is carried into it. Attempts run one at a time. A
+// newer or damaged save is protected and never retried over.
+export function keeper(open,write=checkpoint,clock=Date.now){
+  let db=null,failures=0,blocked,queue=Promise.resolve()
+  async function attempt(setting,live){
+    if(blocked)return {blocked}
+    try{
+      db??=await open()
+      const result=await write(db,clock(),setting,undefined,failures?live?.():undefined)
+      if(!result.world){
+        blocked=result.status
+        db.close()
+        db=null
+        return {blocked}
+      }
+      failures=0
+      return result
+    }catch{
+      try{db?.close()}catch{}
+      db=null
+      return {failures:++failures}
+    }
+  }
+  return {
+    get db(){return db},
+    save:(setting,live)=>queue=queue.then(()=>attempt(setting,live))
+  }
+}
+
+export function checkpoint(db,now,setting,intervention,live) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('history','readwrite')
     const history=tx.objectStore('history')
@@ -54,11 +84,16 @@ export function checkpoint(db,now,setting,intervention) {
         result={status:'current',world:loaded}
         return
       }
+      // `live` is the world that ran on screen while saving was failing.
+      if(live&&result.status==='empty')result={status:'current',world:live}
       if(result.status==='empty'){
         result.world=createWorld(now,crypto.getRandomValues(new Uint32Array(1))[0])
       }
       if(!result.world) return
       const previous=JSON.stringify(result.world)
+      // Carry it forward only where it is the same world and further along.
+      if(live&&live.seed===result.world.seed&&
+        live.clocks.civilization.elapsed>result.world.clocks.civilization.elapsed)result.world=live
       result.world=setting?setSpeed(result.world,now,setting.speed):progress(result.world,now)
       // Owed history is resolved before the save, so a stored world is never
       // behind its own clock and no stale structure is ever shown after a load.

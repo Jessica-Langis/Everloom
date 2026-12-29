@@ -70,6 +70,7 @@ dialog button:disabled{opacity:.6;cursor:default}
 </div>
 <output></output>
 </nav>
+<p id="caption" role="status"></p>
 <dialog id="chronicle" aria-labelledby="chronicle-title">
 <h2 id="chronicle-title">Chronicle</h2>
 <div id="chronicle-places"></div>
@@ -2850,6 +2851,7 @@ const validTime = value => Number.isSafeInteger(value) && value >= 0 && value <=
 // than ACTIVE_GAP is treated as time away and never replayed as history.
 const worldSpeeds=speeds
 const ACTIVE_GAP=300000
+const CLOCK_JITTER=2000
 const domains=['calendar','environment','architecture','civilization']
 const rateOf=speed=>speed/defaultSpeed
 const WORLD_VERSION=3
@@ -2932,6 +2934,10 @@ function advance(world, now, trace) {
 // calendar and environment follow it, civilization and architecture do not.
 function progress(world, now, trace) {
   if (!validTime(now)) throw new RangeError('Invalid clock')
+  // The device clock moved back. Take the new time as the present, so the world
+  // carries on from where it is instead of standing still until the clock
+  // catches up. Nothing is rewound or replayed. Tiny jitter is simply ignored.
+  if (world.through - now > CLOCK_JITTER) return {...world, through: Math.max(now, world.age)}
   if (now <= world.through) return world
   return advanceBy(world, now, trace, catchUp, now-world.through<=ACTIVE_GAP)
 }
@@ -3046,6 +3052,21 @@ function observe(world) {
   return scene
 }
 
+// A save written before content was added or removed still opens.
+function fitted(data){
+  const civ=data.clocks?.civilization
+  if(!civ)return data
+  const retired=structuredClone(data.retired??{})
+  const structures=adoptStructures(data.structures,data.seed,retired)
+  const history=civ.history&&adoptHistory(civ.history,data.seed,retired)
+  if(structures===data.structures&&history===civ.history)return data
+  const next={...data,structures,clocks:{...data.clocks,civilization:history?{...civ,history}:civ}}
+  for(const key of Object.keys(retired))if(!Object.keys(retired[key]).length)delete retired[key]
+  if(Object.keys(retired).length)next.retired=retired
+  else delete next.retired
+  return next
+}
+
 function recover(primary, backup) {
   if (primary === null && backup === null) return {status:'empty'}
   for (const [status, raw] of [['current',primary],['recovered',backup]]) {
@@ -3059,6 +3080,7 @@ function recover(primary, backup) {
     try {
       if(!Number.isInteger(data.seed)||data.seed<0||data.seed>0xffffffff)continue
       if(data.version===1)return {status,world:migrate(data)}
+      data=fitted(data)
       const old=data.version===2
       const legacyRates=[0,.25,1,5,30]
       if(!domains.slice(old?1:0).every(key=>{
@@ -3106,7 +3128,37 @@ function openHistory() {
   })
 }
 
-function checkpoint(db,now,setting,intervention) {
+// Keeps saving after a failure: the store is reopened on the next attempt and the
+// world watched meanwhile is carried into it. Attempts run one at a time. A
+// newer or damaged save is protected and never retried over.
+function keeper(open,write=checkpoint,clock=Date.now){
+  let db=null,failures=0,blocked,queue=Promise.resolve()
+  async function attempt(setting,live){
+    if(blocked)return {blocked}
+    try{
+      db??=await open()
+      const result=await write(db,clock(),setting,undefined,failures?live?.():undefined)
+      if(!result.world){
+        blocked=result.status
+        db.close()
+        db=null
+        return {blocked}
+      }
+      failures=0
+      return result
+    }catch{
+      try{db?.close()}catch{}
+      db=null
+      return {failures:++failures}
+    }
+  }
+  return {
+    get db(){return db},
+    save:(setting,live)=>queue=queue.then(()=>attempt(setting,live))
+  }
+}
+
+function checkpoint(db,now,setting,intervention,live) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('history','readwrite')
     const history=tx.objectStore('history')
@@ -3130,11 +3182,16 @@ function checkpoint(db,now,setting,intervention) {
         result={status:'current',world:loaded}
         return
       }
+      // `live` is the world that ran on screen while saving was failing.
+      if(live&&result.status==='empty')result={status:'current',world:live}
       if(result.status==='empty'){
         result.world=createWorld(now,crypto.getRandomValues(new Uint32Array(1))[0])
       }
       if(!result.world) return
       const previous=JSON.stringify(result.world)
+      // Carry it forward only where it is the same world and further along.
+      if(live&&live.seed===result.world.seed&&
+        live.clocks.civilization.elapsed>result.world.clocks.civilization.elapsed)result.world=live
       result.world=setting?setSpeed(result.world,now,setting.speed):progress(result.world,now)
       // Owed history is resolved before the save, so a stored world is never
       // behind its own clock and no stale structure is ever shown after a load.
@@ -17116,7 +17173,7 @@ function paintWorksites(c,art,view,s,ground){
     occlude(c,ground,view.id,a)
   }
 }
-const {restoreBuildings,structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates}=(()=>{
+const {adoptStructures,restoreBuildings,structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates}=(()=>{
 
 // Anchors are in native pixels unless the view has its own logical survey.
 // One panorama anchor also covers both crops, subject to their clip bounds.
@@ -17377,6 +17434,63 @@ function visualState(c,b,generation=1){
   return {state,provenance:provenance(c,b),inherited,permanent:!!b?.remnant}
 }
 
+// The buildings and parts every save has always had. One of these missing means
+// damage. Anything added to the registry later is new content and is filled in.
+const founding={'fold.cottage':'roof chimney masonry timber windows door foundation','fold.garden':'wall gate',
+  'fold.lane':'surface verge','fold.mill':'roof masonry timber wheel','fold.crossing':'arch parapet foundation deck',
+  'valley.mill':'roof chimney masonry timber windows door foundation shutters wheel','valley.windmill':'masonry sails shaft',
+  'valley.crossing':'arch parapet foundation deck','village.crossing':'arch parapet foundation deck',
+  'keep.tower':'masonry foundation battlements windows banner','keep.turret':'roof masonry windows',
+  'keep.curtain':'masonry foundation battlements','keep.gate':'arch doors','keep.garden':'terrace beds',
+  'lists.gallery':'posts benches canopy trim','lists.rail':'posts rails','lists.approach':'surface verge','lists.fence':'posts rails',
+  'village.one':'roof chimney masonry timber windows door foundation shutters',
+  'village.two':'roof chimney masonry timber windows door foundation shutters',
+  'village.bank':'roof chimney masonry timber windows door foundation shutters'}
+// Fit a saved history to the current registry before it is validated. New
+// content starts sound at the saved hour; content no longer registered is set
+// aside in `retired`, never discarded, and returns if it is registered again.
+function adoptStructures(s,seed,retired){
+  if(s?.version!==1||!s.buildings||!Number.isSafeInteger(s.hour)||s.hour<0)return s
+  const next=structuredClone(s),all=next.buildings,shelf=retired.buildings??={},loose=retired.parts??={}
+  const fresh=initialBuildings(true)
+  let changed=false
+  for(const id of Object.keys(all))if(!Object.hasOwn(registry,id)){
+    shelf[id]=all[id]
+    delete all[id]
+    changed=true
+  }
+  for(const [id,{parts}] of Object.entries(registry)){
+    const had=founding[id]?.split(' ')??[]
+    if(!all[id]){
+      if(shelf[id])all[id]=shelf[id]
+      else if(had.length)continue
+      else all[id]={occupied:fresh[id].occupied,resources:fresh[id].resources,components:{}}
+      delete shelf[id]
+      changed=true
+    }
+    const b=all[id]
+    if(!b.components)continue
+    for(const name of Object.keys(b.components))if(!Object.hasOwn(parts,name)){
+      loose[id+'/'+name]=b.components[name]
+      delete b.components[name]
+      changed=true
+    }
+    for(const name of Object.keys(parts)){
+      if(b.components[name])continue
+      const kept=loose[id+'/'+name]
+      if(!kept&&had.includes(name))continue
+      const c=b.components[name]=kept??fresh[id].components[name]
+      if(!kept){
+        c.exposure={...climate(seed,next.hour),use:0,vacant:0}
+        rebase(c,b,next.hour,seed,id+name)
+      }
+      delete loose[id+'/'+name]
+      changed=true
+    }
+  }
+  return changed?next:s
+}
+
 function validStructures(s,hour){
   const positive=n=>Number.isFinite(n)&&n>=0
   const unit=n=>positive(n)&&n<=1
@@ -17401,8 +17515,8 @@ function validStructures(s,hour){
   }
   return true
 }
-return {restoreBuildings,structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates}})()
-const {restoreSettlements,ownerOf,catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife}=(()=>{
+return {adoptStructures,restoreBuildings,structuralHistory,validStructures,structuresFor,intervene,interveneAll,stage,registry,provenance,visualState,visualStates}})()
+const {adoptHistory,restoreSettlements,ownerOf,catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife}=(()=>{
 
 // Assignment 9B Â· settlement histories on the civilization clock.
 // Each settlement has a lightweight health model, a seeded lifecycle and a
@@ -17825,6 +17939,45 @@ function stepSettlements(seed,state,target,cap=MAX_STEPS){
   return {state:s,log,steps:n}
 }
 
+// The settlements every history has always had; see adoptStructures.
+const foundingUnits=['fold','shore','village','keep']
+function adoptHistory(s,seed,retired){
+  if(!s?.units||!Number.isFinite(s.cursor)||s.cursor<0)return s
+  const next=structuredClone(s),shelf=retired.units??={}
+  let changed=false
+  for(const id of Object.keys(next.units))if(!Object.hasOwn(settlements,id)){
+    shelf[id]=next.units[id]
+    delete next.units[id]
+    for(const r of Object.values(next.realms??{}))if(r.members)r.members=r.members.filter(m=>m!==id)
+    changed=true
+  }
+  const fresh=createSettlements(seed,next.cursor)
+  for(const id of Object.keys(settlements)){
+    if(next.units[id]||foundingUnits.includes(id)&&!shelf[id])continue
+    const u=next.units[id]=shelf[id]??fresh.units[id]
+    delete shelf[id]
+    changed=true
+    const k=realmOf(id),r=next.realms?.[k]
+    if(!r)continue
+    if(!r.members.includes(id))r.members=[...r.members,id]
+    const lead=next.units[r.authority]
+    if(lead&&lead!==u){
+      u.era=lead.era
+      u.since=lead.since
+      u.until=lead.until
+    }
+  }
+  // A ruin record for a building that is no longer registered is set aside too.
+  for(const [id,u] of Object.entries(next.units)){
+    const gone=u.ruins?.filter(key=>!members[id].includes(key))??[]
+    if(!gone.length)continue
+    u.ruins=u.ruins.filter(key=>members[id].includes(key))
+    ;(retired.ruins??={})[id]=[...new Set([...(retired.ruins[id]??[]),...gone])]
+    changed=true
+  }
+  return changed?next:s
+}
+
 function validSettlements(s,seed){
   const finite=n=>Number.isFinite(n)&&n>=0
   if(![1,2].includes(s?.version)||!finite(s.cursor)||!finite(s.skipped)||(s.pending!==undefined&&!(Array.isArray(s.pending)&&s.pending.length<=64&&s.pending.every(p=>Array.isArray(p)&&finite(p[0])&&finite(p[1]))))||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false
@@ -18046,7 +18199,7 @@ function previewHistory(world,days,advanceWorld){
   session.step()
   return session.result()
 }
-return {restoreSettlements,ownerOf,catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife}})()
+return {adoptHistory,restoreSettlements,ownerOf,catchUp,settlements,createSettlements,stepSettlements,validSettlements,reconcile,completeHistory,settlementEras,settlementFor,previewHistory,previewSession,chronicle,headline,recordLosses,lifecycle,lifeOf,settlementLife}})()
 const historyCells={"roofWeathered": [3, 3, 93, 58], "roofNeglected": [102, 3, 107, 62], "roofDamaged": [215, 3, 107, 62], "roofRuined": [328, 3, 84, 67], "roofRebuilding": [418, 3, 110, 68], "roofRestored": [534, 3, 95, 65], "roofInherited": [635, 3, 98, 63], "wallWeathered": [3, 77, 172, 62], "wallNeglected": [181, 77, 172, 65], "wallDamaged": [359, 77, 172, 66], "wallRuined": [537, 77, 172, 66], "wallRebuilding": [3, 149, 170, 70], "wallRestored": [179, 149, 169, 65], "wallInherited": [354, 149, 172, 61], "beamWeathered": [532, 149, 172, 20], "beamNeglected": [3, 225, 172, 22], "beamDamaged": [181, 225, 168, 23], "beamRuined": [355, 225, 172, 63], "beamRebuilding": [533, 225, 172, 26], "beamRestored": [3, 294, 172, 21], "beamInherited": [181, 294, 172, 22], "rehung": [359, 294, 97, 115], "oldDoor": [462, 294, 102, 114], "brokenPane": [570, 294, 72, 42], "ivyPane": [648, 294, 72, 43], "boarded": [3, 415, 72, 42], "brokenDoor": [81, 415, 94, 123], "barred": [181, 415, 151, 120], "chimney": [338, 415, 107, 108], "portcullis": [451, 415, 68, 72], "gateBreach": [525, 415, 72, 68], "gateMoss": [603, 415, 72, 69], "lichen": [681, 415, 69, 89], "breach": [3, 544, 55, 65], "foliage": [64, 544, 115, 107], "rut": [185, 544, 72, 21], "paving": [263, 544, 72, 20], "track": [341, 544, 72, 22], "verge": [419, 544, 72, 24], "turf": [497, 544, 72, 25], "worn": [575, 544, 72, 26], "gravel": [653, 544, 72, 24], "fallow": [3, 657, 72, 27], "shoots": [81, 657, 72, 32], "bush": [159, 657, 72, 62], "sapling": [237, 657, 45, 72], "cart": [288, 657, 72, 47], "scout": [366, 657, 47, 72], "scaffold": [419, 657, 72, 49], "stone": [497, 657, 72, 70], "timber": [575, 657, 72, 59], "wagon": [653, 657, 72, 42], "rubble": [3, 735, 72, 50], "fallen": [81, 735, 72, 68], "mason0": [159, 735, 72, 69], "mason1": [237, 735, 72, 69], "mason2": [315, 735, 72, 69], "mason3": [393, 735, 72, 69], "mason4": [471, 735, 72, 69], "mason5": [549, 735, 72, 69], "mason6": [627, 735, 72, 69], "doorNeglected": [3, 810, 41, 64], "flueWeathered": [50, 810, 36, 37], "flueNeglected": [92, 810, 37, 36], "flueRestored": [135, 810, 39, 38], "roofGap": [180, 810, 78, 35], "roofRafters": [264, 810, 80, 40], "roofRepair": [350, 810, 101, 35], "keepWeathered": [457, 810, 58, 36], "keepRestored": [521, 810, 44, 32], "keepInherited": [571, 810, 52, 36], "laneOvergrown": [3, 880, 124, 62], "fallowOvergrown": [133, 880, 151, 66], "tilled": [290, 880, 162, 52], "plough": [458, 880, 91, 52], "foundationLow": [555, 880, 157, 70], "ivyMound": [3, 956, 80, 57], "ripeGrain": [90, 956, 72, 32], "cutRows": [168, 956, 72, 32], "produceCrates": [246, 956, 76, 54]}
 // Generated by pack.py. Rectangles are native pixels of the named plate.
 const homesteadLayers={"homestead":{"box":[422,51,1416,627],"plate":"study/art/yard.png","cells":{"roofTone":{"rect":[0,0,558,209],"at":[591,158],"part":"roof","on":0.92,"full":0.55},"roofMoss":{"rect":[560,0,558,209],"at":[591,158],"part":"roof","on":0.84,"full":0.45},"roofOpen1":{"rect":[1120,0,558,209],"at":[591,158],"part":"roof","on":0.66,"full":0.5},"roofOpen2":{"rect":[0,211,558,209],"at":[591,158],"part":"roof","on":0.52,"full":0.36},"roofOpen3":{"rect":[560,211,558,209],"at":[591,158],"part":"roof","on":0.38,"full":0.18},"roofFresh":{"rect":[1120,211,558,209],"at":[591,158],"part":"roof","on":-1,"full":-1,"kind":"fresh"},"wallStainF":{"rect":[0,422,534,232],"at":[588,340],"part":"masonry","on":0.9,"full":0.55},"wallStainG":{"rect":[536,422,255,329],"at":[1113,158],"part":"masonry","on":0.9,"full":0.55},"wallMossF":{"rect":[793,422,534,232],"at":[588,340],"part":"masonry","on":0.8,"full":0.4},"wallMossG":{"rect":[1329,422,255,329],"at":[1113,158],"part":"masonry","on":0.8,"full":0.4},"wallCracksF":{"rect":[0,753,534,232],"at":[588,340],"part":"masonry","on":0.62,"full":0.4},"wallCracksG":{"rect":[536,753,255,329],"at":[1113,158],"part":"masonry","on":0.62,"full":0.4},"wallBreachF":{"rect":[793,753,534,232],"at":[588,340],"part":"masonry","on":0.46,"full":0.26},"wallBreachG":{"rect":[1329,753,255,329],"at":[1113,158],"part":"masonry","on":0.46,"full":0.26},"wallFreshF":{"rect":[0,1084,534,232],"at":[588,340],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"wallFreshG":{"rect":[536,1084,255,329],"at":[1113,158],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"footing":{"rect":[793,1084,804,98],"at":[564,489],"part":"masonry","on":0.84,"full":0.5},"overgrowth":{"rect":[0,1415,904,194],"at":[517,425],"part":"masonry","on":0.66,"full":0.36},"shores":{"rect":[906,1415,147,197],"at":[1267,372],"part":"masonry","on":0.56,"full":0.4},"win0Shutter":{"rect":[1055,1415,46,100],"at":[649,381],"part":"windows","on":0.64,"full":0.44,"slot":0},"win1Shutter":{"rect":[1103,1415,51,111],"at":[1134,376],"part":"windows","on":0.64,"full":0.44,"slot":1},"chimneyMoss":{"rect":[1156,1415,102,90],"at":[1140,92],"part":"chimney","on":0.88,"full":0.5},"chimneyCracks":{"rect":[1260,1415,102,90],"at":[1140,92],"part":"chimney","on":0.6,"full":0.35},"win0Weathered":{"rect":[1364,1415,86,105],"at":[679,375],"part":"windows","on":0.7,"full":0.5,"slot":0},"win1Weathered":{"rect":[1452,1415,97,117],"at":[1168,369],"part":"windows","on":0.7,"full":0.5,"slot":1},"win0Cracked":{"rect":[1551,1415,86,105],"at":[679,375],"part":"windows","on":0.5,"full":0.34,"slot":0},"win1Cracked":{"rect":[1639,1415,97,117],"at":[1168,369],"part":"windows","on":0.5,"full":0.34,"slot":1},"win0Broken":{"rect":[1738,1415,86,105],"at":[679,375],"part":"windows","on":0.36,"full":0.2,"slot":0},"win1Broken":{"rect":[1826,1415,97,117],"at":[1168,369],"part":"windows","on":0.36,"full":0.2,"slot":1},"doorWeathered":{"rect":[1925,1415,95,183],"at":[849,381],"part":"door","on":0.72,"full":0.55},"doorDamaged":{"rect":[0,1614,95,183],"at":[849,381],"part":"door","on":0.5,"full":0.34},"doorBroken":{"rect":[97,1614,95,183],"at":[849,381],"part":"door","on":0.34,"full":0.16},"gateTone":{"rect":[194,1614,102,124],"at":[468,452],"part":"gate","on":0.86,"full":0.5},"gateMoss":{"rect":[298,1614,102,124],"at":[468,452],"part":"gate","on":0.74,"full":0.35},"gateRot":{"rect":[402,1614,102,124],"at":[468,452],"part":"gate","on":0.5,"full":0.25}}},"coast":{"box":[770,444,1452,808],"plate":"gallery/fold.png","cells":{"roofTone":{"rect":[0,0,322,121],"at":[852,506],"part":"roof","on":0.92,"full":0.55},"roofMoss":{"rect":[324,0,322,121],"at":[852,506],"part":"roof","on":0.84,"full":0.45},"roofOpen1":{"rect":[648,0,322,121],"at":[852,506],"part":"roof","on":0.66,"full":0.5},"roofOpen2":{"rect":[972,0,322,121],"at":[852,506],"part":"roof","on":0.52,"full":0.36},"roofOpen3":{"rect":[1296,0,322,121],"at":[852,506],"part":"roof","on":0.38,"full":0.18},"roofFresh":{"rect":[1620,0,322,121],"at":[852,506],"part":"roof","on":-1,"full":-1,"kind":"fresh"},"wallStainF":{"rect":[0,123,304,134],"at":[844,621],"part":"masonry","on":0.9,"full":0.55},"wallStainG":{"rect":[306,123,148,203],"at":[1143,506],"part":"masonry","on":0.9,"full":0.55},"wallMossF":{"rect":[456,123,304,134],"at":[844,621],"part":"masonry","on":0.8,"full":0.4},"wallMossG":{"rect":[762,123,148,203],"at":[1143,506],"part":"masonry","on":0.8,"full":0.4},"wallCracksF":{"rect":[912,123,304,134],"at":[844,621],"part":"masonry","on":0.62,"full":0.4},"wallCracksG":{"rect":[1218,123,148,203],"at":[1143,506],"part":"masonry","on":0.62,"full":0.4},"wallBreachF":{"rect":[1368,123,304,134],"at":[844,621],"part":"masonry","on":0.46,"full":0.26},"wallBreachG":{"rect":[1674,123,148,203],"at":[1143,506],"part":"masonry","on":0.46,"full":0.26},"wallFreshF":{"rect":[0,328,304,134],"at":[844,621],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"wallFreshG":{"rect":[306,328,148,203],"at":[1143,506],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"footing":{"rect":[456,328,459,80],"at":[832,699],"part":"masonry","on":0.84,"full":0.5},"overgrowth":{"rect":[917,328,516,141],"at":[805,659],"part":"masonry","on":0.66,"full":0.36},"shores":{"rect":[1435,328,96,125],"at":[1225,644],"part":"masonry","on":0.56,"full":0.4},"win0Shutter":{"rect":[1533,328,35,66],"at":[887,632],"part":"windows","on":0.64,"full":0.44,"slot":0},"win1Shutter":{"rect":[1570,328,37,67],"at":[1164,640],"part":"windows","on":0.64,"full":0.44,"slot":1},"chimneyMoss":{"rect":[1609,328,69,75],"at":[1168,449],"part":"chimney","on":0.88,"full":0.5},"chimneyCracks":{"rect":[1680,328,69,75],"at":[1168,449],"part":"chimney","on":0.6,"full":0.35},"win0Weathered":{"rect":[1751,328,61,70],"at":[908,629],"part":"windows","on":0.7,"full":0.5,"slot":0},"win1Weathered":{"rect":[1814,328,67,72],"at":[1186,636],"part":"windows","on":0.7,"full":0.5,"slot":1},"win0Cracked":{"rect":[1883,328,61,70],"at":[908,629],"part":"windows","on":0.5,"full":0.34,"slot":0},"win1Cracked":{"rect":[1946,328,67,72],"at":[1186,636],"part":"windows","on":0.5,"full":0.34,"slot":1},"win0Broken":{"rect":[0,533,61,70],"at":[908,629],"part":"windows","on":0.36,"full":0.2,"slot":0},"win1Broken":{"rect":[63,533,67,72],"at":[1186,636],"part":"windows","on":0.36,"full":0.2,"slot":1},"doorWeathered":{"rect":[132,533,63,98],"at":[984,645],"part":"door","on":0.72,"full":0.55},"doorDamaged":{"rect":[197,533,63,98],"at":[984,645],"part":"door","on":0.5,"full":0.34},"doorBroken":{"rect":[262,533,63,98],"at":[984,645],"part":"door","on":0.34,"full":0.16}}},"tapestry":{"box":[830,558,1026,693],"plate":"study/art/coast.png","cells":{"roofTone":{"rect":[0,0,116,46],"at":[851,583],"part":"roof","on":0.92,"full":0.55},"roofMoss":{"rect":[118,0,116,46],"at":[851,583],"part":"roof","on":0.84,"full":0.45},"roofOpen1":{"rect":[236,0,116,46],"at":[851,583],"part":"roof","on":0.66,"full":0.5},"roofOpen2":{"rect":[354,0,116,46],"at":[851,583],"part":"roof","on":0.52,"full":0.36},"roofOpen3":{"rect":[472,0,116,46],"at":[851,583],"part":"roof","on":0.38,"full":0.18},"roofFresh":{"rect":[590,0,116,46],"at":[851,583],"part":"roof","on":-1,"full":-1,"kind":"fresh"},"wallStainF":{"rect":[708,0,98,48],"at":[851,624],"part":"masonry","on":0.9,"full":0.55},"wallStainG":{"rect":[808,0,62,79],"at":[945,584],"part":"masonry","on":0.9,"full":0.55},"wallMossF":{"rect":[872,0,98,48],"at":[851,624],"part":"masonry","on":0.8,"full":0.4},"wallMossG":{"rect":[972,0,62,79],"at":[945,584],"part":"masonry","on":0.8,"full":0.4},"wallCracksF":{"rect":[1036,0,98,48],"at":[851,624],"part":"masonry","on":0.62,"full":0.4},"wallCracksG":{"rect":[1136,0,62,79],"at":[945,584],"part":"masonry","on":0.62,"full":0.4},"wallBreachF":{"rect":[1200,0,98,48],"at":[851,624],"part":"masonry","on":0.46,"full":0.26},"wallBreachG":{"rect":[1300,0,62,79],"at":[945,584],"part":"masonry","on":0.46,"full":0.26},"wallFreshF":{"rect":[1364,0,98,48],"at":[851,624],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"wallFreshG":{"rect":[1464,0,62,79],"at":[945,584],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"footing":{"rect":[1528,0,159,22],"at":[848,653],"part":"masonry","on":0.84,"full":0.5},"overgrowth":{"rect":[1689,0,177,41],"at":[840,640],"part":"masonry","on":0.66,"full":0.36},"shores":{"rect":[1868,0,32,42],"at":[984,630],"part":"masonry","on":0.56,"full":0.4},"win0Shutter":{"rect":[1902,0,12,22],"at":[861,627],"part":"windows","on":0.64,"full":0.44,"slot":0},"win1Shutter":{"rect":[1916,0,17,32],"at":[882,625],"part":"windows","on":0.64,"full":0.44,"slot":1},"win2Shutter":{"rect":[1935,0,16,29],"at":[946,627],"part":"windows","on":0.64,"full":0.44,"slot":2},"chimneyMoss":{"rect":[1953,0,25,25],"at":[954,565],"part":"chimney","on":0.88,"full":0.5},"chimneyCracks":{"rect":[1980,0,25,25],"at":[954,565],"part":"chimney","on":0.6,"full":0.35},"win0Weathered":{"rect":[2007,0,19,23],"at":[866,626],"part":"windows","on":0.7,"full":0.5,"slot":0},"win1Weathered":{"rect":[0,81,29,34],"at":[891,623],"part":"windows","on":0.7,"full":0.5,"slot":1},"win2Weathered":{"rect":[31,81,27,31],"at":[954,625],"part":"windows","on":0.7,"full":0.5,"slot":2},"win0Cracked":{"rect":[60,81,19,23],"at":[866,626],"part":"windows","on":0.5,"full":0.34,"slot":0},"win1Cracked":{"rect":[81,81,29,34],"at":[891,623],"part":"windows","on":0.5,"full":0.34,"slot":1},"win2Cracked":{"rect":[112,81,27,31],"at":[954,625],"part":"windows","on":0.5,"full":0.34,"slot":2},"win0Broken":{"rect":[141,81,19,23],"at":[866,626],"part":"windows","on":0.36,"full":0.2,"slot":0},"win1Broken":{"rect":[162,81,29,34],"at":[891,623],"part":"windows","on":0.36,"full":0.2,"slot":1},"win2Broken":{"rect":[193,81,27,31],"at":[954,625],"part":"windows","on":0.36,"full":0.2,"slot":2},"doorWeathered":{"rect":[222,81,19,36],"at":[914,637],"part":"door","on":0.72,"full":0.55},"doorDamaged":{"rect":[243,81,19,36],"at":[914,637],"part":"door","on":0.5,"full":0.34},"doorBroken":{"rect":[264,81,19,36],"at":[914,637],"part":"door","on":0.34,"full":0.16}}},"panorama":{"box":[614,450,772,559],"plate":"art/Painterly Coastal Castle Valley.png","cells":{"roofTone":{"rect":[0,0,92,38],"at":[632,470],"part":"roof","on":0.92,"full":0.55},"roofMoss":{"rect":[94,0,92,38],"at":[632,470],"part":"roof","on":0.84,"full":0.45},"roofOpen1":{"rect":[188,0,92,38],"at":[632,470],"part":"roof","on":0.66,"full":0.5},"roofOpen2":{"rect":[282,0,92,38],"at":[632,470],"part":"roof","on":0.52,"full":0.36},"roofOpen3":{"rect":[376,0,92,38],"at":[632,470],"part":"roof","on":0.38,"full":0.18},"roofFresh":{"rect":[470,0,92,38],"at":[632,470],"part":"roof","on":-1,"full":-1,"kind":"fresh"},"wallStainF":{"rect":[564,0,87,41],"at":[632,503],"part":"masonry","on":0.9,"full":0.55},"wallStainG":{"rect":[653,0,44,68],"at":[715,471],"part":"masonry","on":0.9,"full":0.55},"wallMossF":{"rect":[699,0,87,41],"at":[632,503],"part":"masonry","on":0.8,"full":0.4},"wallMossG":{"rect":[788,0,44,68],"at":[715,471],"part":"masonry","on":0.8,"full":0.4},"wallCracksF":{"rect":[834,0,87,41],"at":[632,503],"part":"masonry","on":0.62,"full":0.4},"wallCracksG":{"rect":[923,0,44,68],"at":[715,471],"part":"masonry","on":0.62,"full":0.4},"wallBreachF":{"rect":[969,0,87,41],"at":[632,503],"part":"masonry","on":0.46,"full":0.26},"wallBreachG":{"rect":[1058,0,44,68],"at":[715,471],"part":"masonry","on":0.46,"full":0.26},"wallFreshF":{"rect":[1104,0,87,41],"at":[632,503],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"wallFreshG":{"rect":[1193,0,44,68],"at":[715,471],"part":"masonry","on":-1,"full":-1,"kind":"fresh"},"footing":{"rect":[1239,0,132,20],"at":[627,527],"part":"masonry","on":0.84,"full":0.5},"overgrowth":{"rect":[1373,0,148,35],"at":[620,517],"part":"masonry","on":0.66,"full":0.36},"shores":{"rect":[1523,0,28,36],"at":[739,508],"part":"masonry","on":0.56,"full":0.4},"win0Shutter":{"rect":[1553,0,12,18],"at":[638,506],"part":"windows","on":0.64,"full":0.44,"slot":0},"win1Shutter":{"rect":[1567,0,14,25],"at":[658,505],"part":"windows","on":0.64,"full":0.44,"slot":1},"win2Shutter":{"rect":[1583,0,14,25],"at":[708,505],"part":"windows","on":0.64,"full":0.44,"slot":2},"chimneyMoss":{"rect":[1599,0,21,22],"at":[713,455],"part":"chimney","on":0.88,"full":0.5},"chimneyCracks":{"rect":[1622,0,21,22],"at":[713,455],"part":"chimney","on":0.6,"full":0.35},"win0Weathered":{"rect":[1645,0,18,19],"at":[643,505],"part":"windows","on":0.7,"full":0.5,"slot":0},"win1Weathered":{"rect":[1665,0,22,26],"at":[665,504],"part":"windows","on":0.7,"full":0.5,"slot":1},"win2Weathered":{"rect":[1689,0,21,26],"at":[715,504],"part":"windows","on":0.7,"full":0.5,"slot":2},"win0Cracked":{"rect":[1712,0,18,19],"at":[643,505],"part":"windows","on":0.5,"full":0.34,"slot":0},"win1Cracked":{"rect":[1732,0,22,26],"at":[665,504],"part":"windows","on":0.5,"full":0.34,"slot":1},"win2Cracked":{"rect":[1756,0,21,26],"at":[715,504],"part":"windows","on":0.5,"full":0.34,"slot":2},"win0Broken":{"rect":[1779,0,18,19],"at":[643,505],"part":"windows","on":0.36,"full":0.2,"slot":0},"win1Broken":{"rect":[1799,0,22,26],"at":[665,504],"part":"windows","on":0.36,"full":0.2,"slot":1},"win2Broken":{"rect":[1823,0,21,26],"at":[715,504],"part":"windows","on":0.36,"full":0.2,"slot":2},"doorWeathered":{"rect":[1846,0,17,32],"at":[681,512],"part":"door","on":0.72,"full":0.55},"doorDamaged":{"rect":[1865,0,17,32],"at":[681,512],"part":"door","on":0.5,"full":0.34},"doorBroken":{"rect":[1884,0,17,32],"at":[681,512],"part":"door","on":0.34,"full":0.16}}}}
@@ -20551,7 +20704,8 @@ const prefs=(()=>{try{return localStorage}catch{return null}})()
 const styleKey='everloom.observerStyle'
 try{observer.style=prefs?.getItem(styleKey)}catch{}
 const lighting=createLighting(loadPreference(prefs))
-let world,db,storage='',offline='',hideTimer
+let world,storage='',offline='',hideTimer
+const store=keeper(openHistory)
 
 let capturePending=false
 const lensFor=observationLens()
@@ -20661,8 +20815,8 @@ function enableControls(){
     cancel.disabled=confirm.disabled=true
     error.hidden=true
     try{
-      if(!db)throw Error('Storage unavailable')
-      const result=await checkpoint(db,Date.now(),null,{kind:'prosperity'})
+      if(!store.db)throw Error('Storage unavailable')
+      const result=await checkpoint(store.db,Date.now(),null,{kind:'prosperity'})
       // Commit to the live renderer only after IndexedDB has committed.
       world=result.world
       byId('speed').value=world.speed
@@ -20686,7 +20840,7 @@ function enableControls(){
     copy=undefined
     refusal.hidden=true
     try{
-      if(!db)throw Error('Storage is unavailable, so a copy cannot be kept.')
+      if(!store.db)throw Error('Storage is unavailable, so a copy cannot be kept.')
       const text=await chosen.text()
       readCopy(text,Date.now())
       copy=text
@@ -20703,7 +20857,7 @@ function enableControls(){
   accept.onclick=async()=>{
     accept.disabled=true
     try{
-      await checkpoint(db,Date.now(),null,{kind:'load',text:copy})
+      await checkpoint(store.db,Date.now(),null,{kind:'load',text:copy})
       location.reload()
     }catch{
       refusal.textContent='The copy could not be loaded. Your world is unchanged.'
@@ -20722,8 +20876,8 @@ function enableControls(){
     control.value=world.speed
     control.onchange=async()=>{
       const speed=Number(control.value)
-      if(db)await save({speed})
-      if(!db)world=setSpeed(world,Date.now(),speed)
+      await save({speed})
+      if(!store.db)world=setSpeed(world,Date.now(),speed)
       reveal()
     }
   }
@@ -20829,33 +20983,24 @@ function enableControls(){
 }
 
 async function save(setting){
-  try {
-    const result=await checkpoint(db,Date.now(),setting)
-    if(!result.world){
-      storage=result.status==='newer'?'Newer save protected':'Damaged saves protected'
-      db.close()
-      db=null
-    } else {
-      world=result.world
-      byId('speed').value=world.speed
-      if(result.status==='recovered') storage='Recovered from backup'
-      else if(!storage) storage='Saved on this device'
+  const result=await store.save(setting,()=>world)
+  if(result.world){
+    world=result.world
+    byId('speed').value=world.speed
+    storage=result.status==='recovered'?'Recovered from backup':'Saved on this device'
+  }else{
+    storage=(result.blocked==='newer'?'Newer save protected':result.blocked?'Damaged saves protected':'Saving failed, retrying')+' Â· Session only'
+    if(!world){
+      world=createWorld(Date.now(),crypto.getRandomValues(new Uint32Array(1))[0])
+      reveal()
     }
-  } catch {
-    db?.close()
-    db=null
-    storage='Storage unavailable'
   }
-  if(!db){
-    storage+=' Â· Session only'
-    if(!world) world=createWorld(Date.now(),crypto.getRandomValues(new Uint32Array(1))[0])
-    reveal()
-  }
+  // Said on screen, not only in the menu. One missed save is not worth a notice.
+  byId('caption').textContent=result.blocked||result.failures>1?'Everloom is not saving':''
   refresh()
 }
 
 async function start(){
-  try {db=await openHistory()} catch {db=null}
   await save()
   // The paintings are toned for the world's season, so the world opens first.
   let season=seasonStep(observe(progress(world,Date.now())).plants[0].phase),retoning=false,retrySeasonAt=0
@@ -20878,7 +21023,8 @@ async function start(){
       return
     }
     // Retain hourly results between checkpoints, even in session-only mode.
-    if(current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
+    // A clock set back is kept at once too, or every frame would rebase again.
+    if(current.through<world.through||current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
     const scene=observe(current)
     scene.borders=false
     // A turned season repaints quietly behind the picture on screen.
@@ -20951,9 +21097,9 @@ async function start(){
   })
   document.addEventListener('visibilitychange',()=>{
     previous=undefined
-    if(db) save()
+    save()
   })
-  setInterval(()=>{if(db && !document.hidden) save()},30000)
+  setInterval(()=>{if(!document.hidden) save()},30000)
   frame=requestAnimationFrame(tick)
   reveal()
   if(location.protocol==='file:') offline='Self-contained file'

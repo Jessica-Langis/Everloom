@@ -422,6 +422,45 @@ export function stepSettlements(seed,state,target,cap=MAX_STEPS){
   return {state:s,log,steps:n}
 }
 
+// The settlements every history has always had; see adoptStructures.
+const foundingUnits=['fold','shore','village','keep']
+export function adoptHistory(s,seed,retired){
+  if(!s?.units||!Number.isFinite(s.cursor)||s.cursor<0)return s
+  const next=structuredClone(s),shelf=retired.units??={}
+  let changed=false
+  for(const id of Object.keys(next.units))if(!Object.hasOwn(settlements,id)){
+    shelf[id]=next.units[id]
+    delete next.units[id]
+    for(const r of Object.values(next.realms??{}))if(r.members)r.members=r.members.filter(m=>m!==id)
+    changed=true
+  }
+  const fresh=createSettlements(seed,next.cursor)
+  for(const id of Object.keys(settlements)){
+    if(next.units[id]||foundingUnits.includes(id)&&!shelf[id])continue
+    const u=next.units[id]=shelf[id]??fresh.units[id]
+    delete shelf[id]
+    changed=true
+    const k=realmOf(id),r=next.realms?.[k]
+    if(!r)continue
+    if(!r.members.includes(id))r.members=[...r.members,id]
+    const lead=next.units[r.authority]
+    if(lead&&lead!==u){
+      u.era=lead.era
+      u.since=lead.since
+      u.until=lead.until
+    }
+  }
+  // A ruin record for a building that is no longer registered is set aside too.
+  for(const [id,u] of Object.entries(next.units)){
+    const gone=u.ruins?.filter(key=>!members[id].includes(key))??[]
+    if(!gone.length)continue
+    u.ruins=u.ruins.filter(key=>members[id].includes(key))
+    ;(retired.ruins??={})[id]=[...new Set([...(retired.ruins[id]??[]),...gone])]
+    changed=true
+  }
+  return changed?next:s
+}
+
 export function validSettlements(s,seed){
   const finite=n=>Number.isFinite(n)&&n>=0
   if(![1,2].includes(s?.version)||!finite(s.cursor)||!finite(s.skipped)||(s.pending!==undefined&&!(Array.isArray(s.pending)&&s.pending.length<=64&&s.pending.every(p=>Array.isArray(p)&&finite(p[0])&&finite(p[1]))))||!s.units||Object.keys(s.units).length!==Object.keys(settlements).length)return false

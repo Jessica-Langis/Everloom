@@ -1491,3 +1491,6 @@ Refreshed the four panorama references and registered scanline masks against the
 
 ## Batch 6C - codex/marine-cohorts
 Added masked optional Homestead and Coast overlays from the registered worn cottage renders. Visible only during abandonment or rediscovery for unoccupied, non-remnant cottages. Component condition and repairs control opacity. No simulation, persistence or shoreline changes. Built from d982b7b (remote main was still f08dde6). 27 focused checks and 161 release records verified. Standalone digest matched. Chrome staged both extremes in each view. Prosperous captures matched the prior images pixel for pixel. Full lifecycle playback not tested. Local commit.
+
+## P0 safety fixes | claude/p0-safety
+From the 2026-12-28 audit. A device clock set back no longer freezes the world (`progress` takes the new time as the present, rewinding nothing). A failed save is retried by `keeper` in `history.mjs`, carries the world watched meanwhile, and shows "Everloom is not saving" after two failures. Saves now open across content changes: `adoptStructures` and `adoptHistory` fill new buildings, parts and settlements and set removed ones aside in `retired`. The `founding` lists are frozen: do not add new content to them. Damage to founding content is still rejected. New tests are in `engine/safety.test.mjs`. No save version change.
