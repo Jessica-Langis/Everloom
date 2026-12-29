@@ -575,7 +575,7 @@ function yardLayer(item){
   // Keep supplies off the opening.
   const anchor={
     p_barrels:[345,304,43],p_stoneMoundB:[182,281,49],
-    p_scaffoldA:[315,282,66],p_ladderA:[472,294,68],
+    p_scaffoldA:[323,282,66],p_ladderA:[472,294,68],
     p_wheelbarrow:[292,328,55],p_sawhorse:[590,328,53],
     p_logs:[666,298,57],p_tileStack:[554,302,52],p_timberStack:[607,303,54]
   }[item.cell]
@@ -589,8 +589,13 @@ function yardLayer(item){
 // The yard already paints the gate and its wear. Do not stamp a second
 // gate over it. Use the same foot ordering with or without a day crew.
 function yardLayers(items){
-  return items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB')
-    .map(yardLayer).sort((a,b)=>a.y-b.y)
+  const ladder=items.some(p=>p.cell==='p_ladderA')
+  const layers=items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB').map(yardLayer)
+  // Leave the doorway and ladder feet clear, even with two harvest baskets.
+  if(ladder)for(const p of layers){
+    if(p.cell==='p_basket')p.x=p.x===468?398:380
+  }
+  return layers.sort((a,b)=>a.y-b.y)
 }
 
 export function paintPeople(c,art,view,s,left,right,ground,width){
@@ -607,6 +612,13 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt,art.galleryTrim)
   const actors=inhabitants(view,s,left,right,context)
+  // The climbing sprite contains only the rails within reach. Supply the
+  // rest while climbing, including upkeep and both ends of a repair fade.
+  if(yard&&actors.some(a=>a.animation==='hsLadderUp')){
+    const ladder=props.find(p=>p.cell==='p_ladderA')
+    if(ladder)ladder.opacity=1
+    else props.push({atlas:'household',cell:'p_ladderA',opacity:1})
+  }
   const layers=yard?yardLayers([...props,...goods,...actors]):actors
   for(const a of layers){
     if(!a.person){

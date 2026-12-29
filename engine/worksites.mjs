@@ -155,11 +155,13 @@ function stationShadow(atlas){
 
 // Blades of the painting itself, standing just in front of the feet.
 function tuckFeet(c,ground,a,width){
+  const field=a.id==='hoer'||a.id==='planter'
   const sx=ground.width/800,sy=ground.height/450,reach=a.h*width
   c.save()
   c.beginPath()
   for(let i=0,x=a.x-reach;x<a.x+reach;i++){
-    const w=a.h*(.05+.04*skyHash(31,i)),tall=a.h*(.03+.11*skyHash(37,i)*skyHash(41,i+3))
+    const w=a.h*(.05+.04*skyHash(31,i))*(field?.64:1)
+    const tall=a.h*((field?.065:.03)+.11*skyHash(37,i)*skyHash(41,i+3))
     c.moveTo(x,a.y+a.h*.05)
     c.lineTo(x+w*(.2+skyHash(43,i)),a.y-tall)
     c.lineTo(x+w,a.y+a.h*.05)
@@ -167,6 +169,7 @@ function tuckFeet(c,ground,a,width){
     x+=w*.9
   }
   c.clip()
+  if(field)c.globalAlpha*=.72
   const x=a.x-reach,y=a.y-a.h*.16,w=reach*2,h=a.h*.22
   c.drawImage(ground,x*sx,y*sy,w*sx,h*sy,x,y,w,h)
   c.restore()

@@ -870,6 +870,11 @@ const lip=[48,130],inside=[41,149]
 // Coordinates on the existing 800 x 450 yard survey. One route per
 // crossing, passing in front of the cottage from the old oak.
 const rail=[[212,227.4],[227,227.5],[242,227.7]]
+const gateRail=[[219,214],[234,222],[249,222]]
+function gateContact(point){
+  const i=rail.indexOf(point)
+  return i<0?point:gateRail[i]
+}
 const stones=[[606,227],[626,225],[645,223]]
 
 function songbirdRoute(home,species,salt,perches,calendar){
@@ -959,8 +964,11 @@ function songbirdRoute(home,species,salt,perches,calendar){
       const ramp=z=>z<.3?z*z/.51:(z-.15)/.85
       const q=flying?(arrival?1-ramp(1-u):ramp(u)):u
       const lift=4*a.arc*q*(1-q)
-      const x=a.from[0]+(a.to[0]-a.from[0])*q
-      const y=a.from[1]+(a.to[1]-a.from[1])*q-lift
+      // Project the original route onto the replacement gate only when
+      // posing. Keep the original landing schedule and flight distances.
+      const from=gateContact(a.from),to=gateContact(a.to)
+      const x=from[0]+(to[0]-from[0])*q
+      const y=from[1]+(to[1]-from[1])*q-lift
       const elapsed=u*(a.end-a.start)
       const contact=arrival?a.end-a.start-elapsed:elapsed
       let frame=0
@@ -3535,7 +3543,7 @@ function horseDetailSize(coat,span,turn){
   return span*(turn?height*64/51:1.17)
 }
 let pastureMasks
-function paintHorses(c,art,s,near){
+function paintHorses(c,art,s,near,event){
   const a=meadowHorses.sample(s.seed,s.seconds)
   if(!a)return
   // Keep the live pavilion in front, including its moving curtains.
@@ -3564,7 +3572,14 @@ function paintHorses(c,art,s,near){
     const span=(near?42:12)*(follower?.92:1)
     const scale=span/(light?171:250)
     c.save()
-    c.translate(x,y-(follower?(near?3:1):0))
+    // Let the pasture read below the lists. Ease back to the surveyed
+    // lane at the pavilion and barrel, keeping the original hoof clock.
+    const apron=near?Math.max(0,Math.min(1,(x-214)/100,(542-x)/90)):0
+    c.translate(x,y+7*apron-(follower?(near?3:1):0))
+    if(apron&&event?.kind==='joust'){
+      const focus=apron*Math.min(1,event.elapsed/4,(event.duration-event.elapsed)/4)
+      c.filter='saturate('+(1-.34*focus)+') contrast('+(1-.22*focus)+')'
+    }
     c.scale(a.reverse?-1:1,1)
     c.fillStyle='#3f260a66'
     c.beginPath()
@@ -6639,7 +6654,7 @@ function aquaticPainter(c,art,water,view){
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     shelterWeather(c,{seconds:t,wind:site?.wind??s.wind,damp:site?.damp??s.damp,
-      rain:Math.max(site?.rain??0,.75*(s.rain??0))},{floor:Math.max(12,line),pools:[[40,line-3,720,7]]})
+      rain:Math.max(site?.rain??0,.75*(s.rain??0))},{submerged:marine,floor:Math.max(12,line),pools:[[40,line-3,720,7]]})
     c.restore()
   }
   function particles(s,t,k,flow,light,first,end){
@@ -7613,8 +7628,13 @@ function composeTrip(canvas,draw,destinations=views){
     const a=destinations[wide],b=destinations[near]
     const grove=aligned && groveRoute(a,b)
     const dive=aligned && b.water
+    // Register matching landmarks before the two distinct paintings overlap.
+    // Keep travel duration, interruption handling and settled cameras intact.
+    const cottage=aligned&&a.id==='coast'&&b.id==='homestead'
+    const registered=cottage||(aligned&&a.landmark==='keep'&&b.landmark==='keep')
     const fade=dive?journeyEase((blend-.32)/.56)
       :grove?journeyEase((blend-.39)/.34)
+      :registered?journeyEase((blend-.39)/.34)
       :aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
@@ -7655,9 +7675,9 @@ function composeTrip(canvas,draw,destinations=views){
       ctx.translate(-400*drift,-225*drift)
       ctx.scale(1+drift,1+drift)
     }else if(aligned){
-      const [x,y]=b.water?.entry??a.anchor,[nx,ny]=b.anchor
-      // Register the keep before the two different roof profiles overlap.
-      const move=1-(1-blend)**(a.landmark==='keep'?4:2.6)
+      // Use chimney caps in the two local surveys, rather than the roof centres.
+      const [x,y]=cottage?[575,219]:a.anchor,[nx,ny]=cottage?[570,45]:b.anchor
+      const move=1-(1-blend)**(registered?5:2.6)
       const scale=1+(b.scale/a.scale-1)*move
       ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
       ctx.scale(scale,scale)
@@ -9185,11 +9205,13 @@ function breezePainter(atlas){
       return paint(c,scene,id,season,width,height,0,1)
     const zoom=800/span, whole=Math.min(1,Math.max(0,(span-800)/550))
     const east=Math.min(1-whole,Math.max(0,offset/550))
-    paint(c,scene,'tapestry',season,width,height,-offset*zoom,1-whole-east)
-    paint(c,scene,'east',season,width,height,(550-offset)*zoom,east)
-    paint(c,scene,'overview',season,width,height,0,whole)
+    paint(c,scene,'tapestry',season,width,height,-offset*zoom,1-whole-east,zoom)
+    paint(c,scene,'east',season,width,height,(550-offset)*zoom,east,zoom)
+    // Resolve overview clumps in the full 1350-unit survey. Scale around
+    // the bottom edge so the root line stays below the frame while zooming.
+    paint(c,scene,'overview',season,width,height,-offset*zoom,whole,1350/span)
   }
-  function paint(c,scene,id,season,width,height,shift,weight){
+  function paint(c,scene,id,season,width,height,shift,weight,scale=1){
     if(weight<=0)return
     const clumps=stands[id]
     if(!clumps)return
@@ -9197,7 +9219,7 @@ function breezePainter(atlas){
     const drive=windDrive(scene.environment?.weather)
     const dim=1-.76*Math.max(0,Math.min(1,scene.sky?.shade??0))
     c.save()
-    c.setTransform(width/800,0,0,height/450,width*shift/800,0)
+    c.setTransform(width*scale/800,0,0,height*scale/450,width*shift/800,height*(1-scale))
     c.globalAlpha*=weight
     // Night turns the grass dim and blue-green, like the painting behind it.
     if(dim<.99)c.filter=`brightness(${dim.toFixed(2)}) saturate(${(.35+dim*.65).toFixed(2)}) hue-rotate(${Math.round((1-dim)*70)}deg)`
@@ -9230,7 +9252,7 @@ function breezePainter(atlas){
 // Weather where the wide sky is out of sight: the Grove and the springs. Dim
 // cool light, falling drops, rings on the water and a low mist, in 800x450
 // survey units.
-function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[]}={}){
+function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[],submerged=false}={}){
   rain=Math.min(1,rain);damp=Math.min(1,damp)
   if(rain<.02&&damp<.08)return
   const part=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
@@ -9251,7 +9273,7 @@ function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[]
   // Under leaves the drops are fewer and heavier; after rain the boughs drip.
   c.strokeStyle='#dcebf0'
   c.lineWidth=1.15
-  const count=Math.round(rain>.02?30+130*rain:14*damp)
+  const count=submerged?0:Math.round(rain>.02?30+130*rain:14*damp)
   for(let i=0;i<count;i++){
     const u=(t*(rain>.02?1.1+part(i+1)*.5:.35+part(i+1)*.25)+part(i+2))%1
     const x=part(i+3)*800+u*26*wind,y=u*floor,len=rain>.02?9+8*part(i+4):4
@@ -16705,7 +16727,7 @@ function yardLayer(item){
   // Keep supplies off the opening.
   const anchor={
     p_barrels:[345,304,43],p_stoneMoundB:[182,281,49],
-    p_scaffoldA:[315,282,66],p_ladderA:[472,294,68],
+    p_scaffoldA:[323,282,66],p_ladderA:[472,294,68],
     p_wheelbarrow:[292,328,55],p_sawhorse:[590,328,53],
     p_logs:[666,298,57],p_tileStack:[554,302,52],p_timberStack:[607,303,54]
   }[item.cell]
@@ -16719,8 +16741,13 @@ function yardLayer(item){
 // The yard already paints the gate and its wear. Do not stamp a second
 // gate over it. Use the same foot ordering with or without a day crew.
 function yardLayers(items){
-  return items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB')
-    .map(yardLayer).sort((a,b)=>a.y-b.y)
+  const ladder=items.some(p=>p.cell==='p_ladderA')
+  const layers=items.filter(p=>p.cell!=='p_gateA'&&p.cell!=='p_gateB').map(yardLayer)
+  // Leave the doorway and ladder feet clear, even with two harvest baskets.
+  if(ladder)for(const p of layers){
+    if(p.cell==='p_basket')p.x=p.x===468?398:380
+  }
+  return layers.sort((a,b)=>a.y-b.y)
 }
 
 function paintPeople(c,art,view,s,left,right,ground,width){
@@ -16737,6 +16764,13 @@ function paintPeople(c,art,view,s,left,right,ground,width){
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt,art.galleryTrim)
   const actors=inhabitants(view,s,left,right,context)
+  // The climbing sprite contains only the rails within reach. Supply the
+  // rest while climbing, including upkeep and both ends of a repair fade.
+  if(yard&&actors.some(a=>a.animation==='hsLadderUp')){
+    const ladder=props.find(p=>p.cell==='p_ladderA')
+    if(ladder)ladder.opacity=1
+    else props.push({atlas:'household',cell:'p_ladderA',opacity:1})
+  }
   const layers=yard?yardLayers([...props,...goods,...actors]):actors
   for(const a of layers){
     if(!a.person){
@@ -17023,11 +17057,13 @@ function stationShadow(atlas){
 
 // Blades of the painting itself, standing just in front of the feet.
 function tuckFeet(c,ground,a,width){
+  const field=a.id==='hoer'||a.id==='planter'
   const sx=ground.width/800,sy=ground.height/450,reach=a.h*width
   c.save()
   c.beginPath()
   for(let i=0,x=a.x-reach;x<a.x+reach;i++){
-    const w=a.h*(.05+.04*skyHash(31,i)),tall=a.h*(.03+.11*skyHash(37,i)*skyHash(41,i+3))
+    const w=a.h*(.05+.04*skyHash(31,i))*(field?.64:1)
+    const tall=a.h*((field?.065:.03)+.11*skyHash(37,i)*skyHash(41,i+3))
     c.moveTo(x,a.y+a.h*.05)
     c.lineTo(x+w*(.2+skyHash(43,i)),a.y-tall)
     c.lineTo(x+w,a.y+a.h*.05)
@@ -17035,6 +17071,7 @@ function tuckFeet(c,ground,a,width){
     x+=w*.9
   }
   c.clip()
+  if(field)c.globalAlpha*=.72
   const x=a.x-reach,y=a.y-a.h*.16,w=reach*2,h=a.h*.22
   c.drawImage(ground,x*sx,y*sy,w*sx,h*sy,x,y,w,h)
   c.restore()
@@ -19325,7 +19362,8 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
-      paintHorses(c,art,s,near)
+      const event=near?populationContext(views[v],s)?.event:null
+      paintHorses(c,art,s,near,event)
       if(near){
         // Only detached foreground flowers move against the rooted meadow.
         verge(c,t,800,450,s)

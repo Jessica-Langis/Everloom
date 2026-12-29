@@ -50,5 +50,8 @@ test('panorama grass follows the camera in both directions without a landing jum
   assert.deepEqual(mid.map(layer=>layer[0]),[-275,275])
   assert.deepEqual(sample('east',0),sample('tapestry'))
   assert.deepEqual(sample('tapestry',550),sample('east'))
+  const zoom=sample('east',275,1075)
+  assert.deepEqual(zoom,sample('overview',275,1075))
+  assert.equal(zoom.at(-1)[0],-275*(800/1075))
   assert.deepEqual(sample('east',0,1350),sample('overview'))
 })

@@ -1,7 +1,7 @@
 // Weather where the wide sky is out of sight: the Grove and the springs. Dim
 // cool light, falling drops, rings on the water and a low mist, in 800x450
 // survey units.
-export function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[]}={}){
+export function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[],submerged=false}={}){
   rain=Math.min(1,rain);damp=Math.min(1,damp)
   if(rain<.02&&damp<.08)return
   const part=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
@@ -22,7 +22,7 @@ export function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,p
   // Under leaves the drops are fewer and heavier; after rain the boughs drip.
   c.strokeStyle='#dcebf0'
   c.lineWidth=1.15
-  const count=Math.round(rain>.02?30+130*rain:14*damp)
+  const count=submerged?0:Math.round(rain>.02?30+130*rain:14*damp)
   for(let i=0;i<count;i++){
     const u=(t*(rain>.02?1.1+part(i+1)*.5:.35+part(i+1)*.25)+part(i+2))%1
     const x=part(i+3)*800+u*26*wind,y=u*floor,len=rain>.02?9+8*part(i+4):4

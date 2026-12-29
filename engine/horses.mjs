@@ -112,7 +112,7 @@ export function horseDetailSize(coat,span,turn){
   return span*(turn?height*64/51:1.17)
 }
 let pastureMasks
-export function paintHorses(c,art,s,near){
+export function paintHorses(c,art,s,near,event){
   const a=meadowHorses.sample(s.seed,s.seconds)
   if(!a)return
   // Keep the live pavilion in front, including its moving curtains.
@@ -141,7 +141,14 @@ export function paintHorses(c,art,s,near){
     const span=(near?42:12)*(follower?.92:1)
     const scale=span/(light?171:250)
     c.save()
-    c.translate(x,y-(follower?(near?3:1):0))
+    // Let the pasture read below the lists. Ease back to the surveyed
+    // lane at the pavilion and barrel, keeping the original hoof clock.
+    const apron=near?Math.max(0,Math.min(1,(x-214)/100,(542-x)/90)):0
+    c.translate(x,y+7*apron-(follower?(near?3:1):0))
+    if(apron&&event?.kind==='joust'){
+      const focus=apron*Math.min(1,event.elapsed/4,(event.duration-event.elapsed)/4)
+      c.filter='saturate('+(1-.34*focus)+') contrast('+(1-.22*focus)+')'
+    }
     c.scale(a.reverse?-1:1,1)
     c.fillStyle='#3f260a66'
     c.beginPath()

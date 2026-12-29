@@ -58,11 +58,13 @@ export function breezePainter(atlas){
       return paint(c,scene,id,season,width,height,0,1)
     const zoom=800/span, whole=Math.min(1,Math.max(0,(span-800)/550))
     const east=Math.min(1-whole,Math.max(0,offset/550))
-    paint(c,scene,'tapestry',season,width,height,-offset*zoom,1-whole-east)
-    paint(c,scene,'east',season,width,height,(550-offset)*zoom,east)
-    paint(c,scene,'overview',season,width,height,0,whole)
+    paint(c,scene,'tapestry',season,width,height,-offset*zoom,1-whole-east,zoom)
+    paint(c,scene,'east',season,width,height,(550-offset)*zoom,east,zoom)
+    // Resolve overview clumps in the full 1350-unit survey. Scale around
+    // the bottom edge so the root line stays below the frame while zooming.
+    paint(c,scene,'overview',season,width,height,-offset*zoom,whole,1350/span)
   }
-  function paint(c,scene,id,season,width,height,shift,weight){
+  function paint(c,scene,id,season,width,height,shift,weight,scale=1){
     if(weight<=0)return
     const clumps=stands[id]
     if(!clumps)return
@@ -70,7 +72,7 @@ export function breezePainter(atlas){
     const drive=windDrive(scene.environment?.weather)
     const dim=1-.76*Math.max(0,Math.min(1,scene.sky?.shade??0))
     c.save()
-    c.setTransform(width/800,0,0,height/450,width*shift/800,0)
+    c.setTransform(width*scale/800,0,0,height*scale/450,width*shift/800,height*(1-scale))
     c.globalAlpha*=weight
     // Night turns the grass dim and blue-green, like the painting behind it.
     if(dim<.99)c.filter=`brightness(${dim.toFixed(2)}) saturate(${(.35+dim*.65).toFixed(2)}) hue-rotate(${Math.round((1-dim)*70)}deg)`

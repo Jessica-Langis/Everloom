@@ -634,7 +634,7 @@ export function aquaticPainter(c,art,water,view){
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     shelterWeather(c,{seconds:t,wind:site?.wind??s.wind,damp:site?.damp??s.damp,
-      rain:Math.max(site?.rain??0,.75*(s.rain??0))},{floor:Math.max(12,line),pools:[[40,line-3,720,7]]})
+      rain:Math.max(site?.rain??0,.75*(s.rain??0))},{submerged:marine,floor:Math.max(12,line),pools:[[40,line-3,720,7]]})
     c.restore()
   }
   function particles(s,t,k,flow,light,first,end){

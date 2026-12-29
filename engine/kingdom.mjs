@@ -1,7 +1,7 @@
 import {paintStructures,covered} from './structure-art.mjs'
 import {paintHistory} from './historical-art.mjs'
 import {shipPainter} from './sea-motion.mjs'
-import {paintPeople} from './population.mjs'
+import {paintPeople,populationContext} from './population.mjs'
 import {paintWorksites,paintForgeLight} from './worksites.mjs'
 import {waterWeather} from './water.mjs'
 import {panoramaWater} from './panorama-water.mjs'
@@ -414,7 +414,8 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
-      paintHorses(c,art,s,near)
+      const event=near?populationContext(views[v],s)?.event:null
+      paintHorses(c,art,s,near,event)
       if(near){
         // Only detached foreground flowers move against the rooted meadow.
         verge(c,t,800,450,s)

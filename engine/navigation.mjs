@@ -82,8 +82,13 @@ export function composeTrip(canvas,draw,destinations=views){
     const a=destinations[wide],b=destinations[near]
     const grove=aligned && groveRoute(a,b)
     const dive=aligned && b.water
+    // Register matching landmarks before the two distinct paintings overlap.
+    // Keep travel duration, interruption handling and settled cameras intact.
+    const cottage=aligned&&a.id==='coast'&&b.id==='homestead'
+    const registered=cottage||(aligned&&a.landmark==='keep'&&b.landmark==='keep')
     const fade=dive?journeyEase((blend-.32)/.56)
       :grove?journeyEase((blend-.39)/.34)
+      :registered?journeyEase((blend-.39)/.34)
       :aligned?journeyEase((blend-.16)/.74):blend
     if(aligned && fade===1)return draw(near,scene)
     if(!buffer){
@@ -124,9 +129,9 @@ export function composeTrip(canvas,draw,destinations=views){
       ctx.translate(-400*drift,-225*drift)
       ctx.scale(1+drift,1+drift)
     }else if(aligned){
-      const [x,y]=b.water?.entry??a.anchor,[nx,ny]=b.anchor
-      // Register the keep before the two different roof profiles overlap.
-      const move=1-(1-blend)**(a.landmark==='keep'?4:2.6)
+      // Use chimney caps in the two local surveys, rather than the roof centres.
+      const [x,y]=cottage?[575,219]:a.anchor,[nx,ny]=cottage?[570,45]:b.anchor
+      const move=1-(1-blend)**(registered?5:2.6)
       const scale=1+(b.scale/a.scale-1)*move
       ctx.translate(x+(nx-x)*move,y+(ny-y)*move)
       ctx.scale(scale,scale)
