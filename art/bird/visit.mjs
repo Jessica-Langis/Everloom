@@ -9,6 +9,11 @@ const lip=[48,130],inside=[41,149]
 // Coordinates on the existing 800 x 450 yard survey. One route per
 // crossing, passing in front of the cottage from the old oak.
 const rail=[[212,227.4],[227,227.5],[242,227.7]]
+const gateRail=[[219,214],[234,222],[249,222]]
+function gateContact(point){
+  const i=rail.indexOf(point)
+  return i<0?point:gateRail[i]
+}
 const stones=[[606,227],[626,225],[645,223]]
 
 export function songbirdRoute(home,species,salt,perches,calendar){
@@ -98,8 +103,11 @@ export function songbirdRoute(home,species,salt,perches,calendar){
       const ramp=z=>z<.3?z*z/.51:(z-.15)/.85
       const q=flying?(arrival?1-ramp(1-u):ramp(u)):u
       const lift=4*a.arc*q*(1-q)
-      const x=a.from[0]+(a.to[0]-a.from[0])*q
-      const y=a.from[1]+(a.to[1]-a.from[1])*q-lift
+      // Project the original route onto the replacement gate only when
+      // posing. Keep the original landing schedule and flight distances.
+      const from=gateContact(a.from),to=gateContact(a.to)
+      const x=from[0]+(to[0]-from[0])*q
+      const y=from[1]+(to[1]-from[1])*q-lift
       const elapsed=u*(a.end-a.start)
       const contact=arrival?a.end-a.start-elapsed:elapsed
       let frame=0

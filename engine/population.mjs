@@ -607,6 +607,13 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt,art.galleryTrim)
   const actors=inhabitants(view,s,left,right,context)
+  // The climbing sprite contains only the rails within reach. Supply the
+  // rest while climbing, including upkeep and both ends of a repair fade.
+  if(yard&&actors.some(a=>a.animation==='hsLadderUp')){
+    const ladder=props.find(p=>p.cell==='p_ladderA')
+    if(ladder)ladder.opacity=1
+    else props.push({atlas:'household',cell:'p_ladderA',opacity:1})
+  }
   const layers=yard?yardLayers([...props,...goods,...actors]):actors
   for(const a of layers){
     if(!a.person){

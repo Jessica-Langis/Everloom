@@ -869,6 +869,11 @@ const lip=[48,130],inside=[41,149]
 // Coordinates on the existing 800 x 450 yard survey. One route per
 // crossing, passing in front of the cottage from the old oak.
 const rail=[[212,227.4],[227,227.5],[242,227.7]]
+const gateRail=[[219,214],[234,222],[249,222]]
+function gateContact(point){
+  const i=rail.indexOf(point)
+  return i<0?point:gateRail[i]
+}
 const stones=[[606,227],[626,225],[645,223]]
 
 function songbirdRoute(home,species,salt,perches,calendar){
@@ -958,8 +963,11 @@ function songbirdRoute(home,species,salt,perches,calendar){
       const ramp=z=>z<.3?z*z/.51:(z-.15)/.85
       const q=flying?(arrival?1-ramp(1-u):ramp(u)):u
       const lift=4*a.arc*q*(1-q)
-      const x=a.from[0]+(a.to[0]-a.from[0])*q
-      const y=a.from[1]+(a.to[1]-a.from[1])*q-lift
+      // Project the original route onto the replacement gate only when
+      // posing. Keep the original landing schedule and flight distances.
+      const from=gateContact(a.from),to=gateContact(a.to)
+      const x=from[0]+(to[0]-from[0])*q
+      const y=from[1]+(to[1]-from[1])*q-lift
       const elapsed=u*(a.end-a.start)
       const contact=arrival?a.end-a.start-elapsed:elapsed
       let frame=0
@@ -6582,7 +6590,7 @@ function aquaticPainter(c,art,water,view){
     c.save()
     c.setTransform(c.canvas.width/800,0,0,c.canvas.height/450,0,0)
     shelterWeather(c,{seconds:t,wind:site?.wind??s.wind,damp:site?.damp??s.damp,
-      rain:Math.max(site?.rain??0,.75*(s.rain??0))},{floor:Math.max(12,line),pools:[[40,line-3,720,7]]})
+      rain:Math.max(site?.rain??0,.75*(s.rain??0))},{submerged:marine,floor:Math.max(12,line),pools:[[40,line-3,720,7]]})
     c.restore()
   }
   function particles(s,t,k,flow,light,first,end){
@@ -9173,7 +9181,7 @@ function breezePainter(atlas){
 // Weather where the wide sky is out of sight: the Grove and the springs. Dim
 // cool light, falling drops, rings on the water and a low mist, in 800x450
 // survey units.
-function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[]}={}){
+function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[],submerged=false}={}){
   rain=Math.min(1,rain);damp=Math.min(1,damp)
   if(rain<.02&&damp<.08)return
   const part=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
@@ -9194,7 +9202,7 @@ function shelterWeather(c,{seconds:t=0,rain=0,damp=0,wind=0},{floor=450,pools=[]
   // Under leaves the drops are fewer and heavier; after rain the boughs drip.
   c.strokeStyle='#dcebf0'
   c.lineWidth=1.15
-  const count=Math.round(rain>.02?30+130*rain:14*damp)
+  const count=submerged?0:Math.round(rain>.02?30+130*rain:14*damp)
   for(let i=0;i<count;i++){
     const u=(t*(rain>.02?1.1+part(i+1)*.5:.35+part(i+1)*.25)+part(i+2))%1
     const x=part(i+3)*800+u*26*wind,y=u*floor,len=rain>.02?9+8*part(i+4):4
@@ -16680,6 +16688,13 @@ function paintPeople(c,art,view,s,left,right,ground,width){
   if(context.district==='tournament' && (left??0)<490 && (right??800)>345)
     paintBanksAt(c,art.people,s,context,art.listsArt,art.galleryTrim)
   const actors=inhabitants(view,s,left,right,context)
+  // The climbing sprite contains only the rails within reach. Supply the
+  // rest while climbing, including upkeep and both ends of a repair fade.
+  if(yard&&actors.some(a=>a.animation==='hsLadderUp')){
+    const ladder=props.find(p=>p.cell==='p_ladderA')
+    if(ladder)ladder.opacity=1
+    else props.push({atlas:'household',cell:'p_ladderA',opacity:1})
+  }
   const layers=yard?yardLayers([...props,...goods,...actors]):actors
   for(const a of layers){
     if(!a.person){
