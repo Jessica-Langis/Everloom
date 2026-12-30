@@ -7968,7 +7968,7 @@ function chooseFraming(id,{scene,encounter=0,style='Contemplative',history=[],vi
   }
   return best
 }
-// 10G.3 Â· historical events for the Director.
+// 10G.3 Ã‚Â· historical events for the Director.
 //
 // A pure, read-only view of the shared realm's history. Nothing here advances
 // the world or keeps state: events are derived from the saved history (the
@@ -8088,14 +8088,17 @@ function communityEvents(s){
     return [{id:'procession:'+cal.day,type:'procession',tier:3,state:'active',
       location:'village',views:['kingdom'],lead:0,eta:0,left:end-s.seconds,start,end}]
   }
-  const a=cal.audience
-  if(!a||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
-  const length=a.kind==='joust'?52:120
+  // Only book a visible performance. The gallery may still shelter a
+  // departing crowd when the weather has cancelled the show.
+  const context=populationContext({id:'tournament'},s)
+  const a=context?.event.audience
+  if(!a||context.stress>=.46||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
+  const length=a.length
   const type=festive[a.kind]??'fair'
   const before=Math.max(0,-a.age),left=Math.max(0,length+95-Math.max(0,a.age))
   const state=a.age<0?'anticipated':'active'
   if(state==='anticipated'&&before>60)return []
-  return [{id:`${type}:${cal.day}:${a.kind}`,type,tier:3,state,location:'keep',
+  return [{id:`${type}:${cal.day}:${a.kind}:${a.booking}`,type,tier:3,state,location:'keep',
     views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
 }
 
@@ -12464,7 +12467,8 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,a
     c.save()
     c.scale(800/image.width,450/image.height)
     spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10,atlas,s,'valley.mill',wood))
-    if(village>0)spectatorMotion(c,image,t)
+    const crowd=populationContext({id:'tournament'},s)
+    if(crowd&&attendance(s,crowd)>0)spectatorMotion(c,image,t)
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -16060,7 +16064,7 @@ function everyday(entry,s,hour,stress,life,policy,event){
   if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)
 }
-const {paintBanksAt,usableGallery}=(()=>{
+const {paintBanksAt,usableGallery,attendance}=(()=>{
 
 // Native 1672 x 941 tournament plate. Each bank slopes and widens toward
 // the front. Leave the centre stair and the canopy uprights clear.
@@ -16223,7 +16227,7 @@ function paintBanksAt(c,atlas,s,context,lists,trim){
   c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
   c.restore()
 }
-return {paintBanksAt,usableGallery}})()
+return {paintBanksAt,usableGallery,attendance}})()
 const {paintPeople,populationContext,inhabitants,civilization,eras,policies,humanDistrict,calendar}=(()=>{
 // A route belongs to one world district. Camera aliases never own residents.
 // Unknown places, freshwater sanctuaries and all marine views fail closed.
@@ -16462,15 +16466,18 @@ function calendar(s,phase){
   const elapsed=t-9.5*H-H*slot
   const program=['procession','music','joust','dance','joust','celebration','music']
   const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
-  const duration=kind==='joust'?52:120
+  // At 32x the next slot already replaces an act at 112.5 s. Finish
+  // its visual fade inside that slot without moving any start times.
+  const durationOf=act=>Math.min(H,act==='joust'?52:120)
+  const duration=durationOf(kind)
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
-  const next=elapsed>H-110
+  const next=elapsed>H-110&&!(kind&&elapsed<duration)
   const booking=slot+Number(next)
   const scheduled=fair?program[booking]:null
   const age=next?elapsed-H:elapsed
-  const length=scheduled==='joust'?52:120
+  const length=durationOf(scheduled)
   const audience=scheduled && scheduled!=='procession' && age<length+95?
-    {kind:scheduled,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
+    {kind:scheduled,booking,length,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
       fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
   return {day,audience,market:market?stage(t-8.5*H,6*H):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}

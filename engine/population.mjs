@@ -247,15 +247,18 @@ export function calendar(s,phase){
   const elapsed=t-9.5*H-H*slot
   const program=['procession','music','joust','dance','joust','celebration','music']
   const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
-  const duration=kind==='joust'?52:120
+  // At 32x the next slot already replaces an act at 112.5 s. Finish
+  // its visual fade inside that slot without moving any start times.
+  const durationOf=act=>Math.min(H,act==='joust'?52:120)
+  const duration=durationOf(kind)
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
-  const next=elapsed>H-110
+  const next=elapsed>H-110&&!(kind&&elapsed<duration)
   const booking=slot+Number(next)
   const scheduled=fair?program[booking]:null
   const age=next?elapsed-H:elapsed
-  const length=scheduled==='joust'?52:120
+  const length=durationOf(scheduled)
   const audience=scheduled && scheduled!=='procession' && age<length+95?
-    {kind:scheduled,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
+    {kind:scheduled,booking,length,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
       fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
   return {day,audience,market:market?stage(t-8.5*H,6*H):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}

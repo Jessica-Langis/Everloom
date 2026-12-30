@@ -1515,3 +1515,6 @@ Local orders deplete stock without duplicate milestone piles. Roof work selects 
 
 ## 11C | codex/marine-cohorts
 Reused the forge and stable sheets. 13 tests passed and sampled active and night playback in Chrome. Smoke and banked light remain separate from strikes. No schedule changes.
+
+## 11D | codex/marine-cohorts
+Live acts own bookings. Distinct slots identify repeated jousts. Camera respects weather and spectators follow attendance. At 32x longer acts finish their visual fades within the existing slot. Fixed packaged attendance export. 91 combined tests passed. Chrome sampled 4x and 32x plus rain, rendered all ten active views and build digest verified. Device pacing untested.
