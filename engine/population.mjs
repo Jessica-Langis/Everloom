@@ -491,7 +491,10 @@ export function communityGoods(context,scene){
     add('crates',188,262,9,trade*filled(.32))
     add('barrel',175,262,10,trade*surplus)
   }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
-    if(milestone||returning){
+    // Local orders already provide their own piles. Never stamp a second
+    // realm milestone over them, or refill a finished yard on a later visit.
+    const local=scene.buildings?.['fold.cottage']||scene.buildings?.['fold.garden']
+    if((milestone&&!local)||returning){
       const supply=milestone?['p_stoneMoundB','p_timberStack','p_tileStack'][milestone-1]:'p_barrels'
       add(supply,468,302,40,milestone?.9:life.residents)
     }else add('p_basket',468,302,40,filled(.18))
@@ -546,7 +549,8 @@ export function workAppearance(a,s){
     const pose=['hsPlantKneel','hsWater','hsPlantKneel','hsRake'][day&3]
     return [pose,frameAt(a.phase,frameCount(pose))]
   }
-  if(a.person.id==='cottage-carrier'&&a.animation==='timberWalk'&&((civilDay(s.seconds)+s.seed)&1))
+  if(a.person.id==='cottage-carrier'&&a.animation==='timberWalk'&&
+    (s.buildings?.['fold.cottage']?.components?.roof?.work||((civilDay(s.seconds)+s.seed)&1)))
     return ['hsBeamWalk',Math.floor(a.frame*frameCount('hsBeamWalk')/frameCount(a.animation))]
   const era=s.eras?.kingdom
   if(era==='unrest'&&a.person.id==='post-a'&&a.animation==='guardStand')

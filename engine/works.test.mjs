@@ -124,3 +124,11 @@ test('masonry courses rise with progress, and workers stay on their surveyed gro
   assert.ok(Math.max(...lo)<Math.min(...hi))
   for(const x of runScene(scene('restoration',{'valley.crossing':{occupied:true,resources:.8,components:{arch:order()}}}),{days:3,step:15}).filter(x=>x.person.id.startsWith('span-')))assert.ok(x.x>=430&&x.x<=520&&x.y>=245&&x.y<=252)
 })
+
+test('yard stock depletes with its own order and clears on completion',()=>{
+  const b={'fold.cottage':{occupied:true,components:{roof:order('rebuild')}}}
+  const stock=hour=>propsOf(scene('restoration',b,hour),'homestead',civilization('homestead','restoration'),life('restoration')).find(p=>p.cell==='p_timberStack')
+  assert.ok(stock(20).used<stock(70).used)
+  assert.deepEqual(stock(70),stock(70))
+  assert.equal(stock(100),undefined)
+})

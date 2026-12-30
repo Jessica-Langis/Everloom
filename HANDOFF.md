@@ -1509,3 +1509,6 @@ Cooled vacant keep and village faces on the shared panorama only. Compared stage
 
 ## 11A | codex/marine-cohorts
 Coast miller settles beside the barrel. Existing unloading cell supplies the sack during the same visit and rest cycle. No new state. 15 targeted tests passed and matched six-second Chrome sequences reviewed. The sack is small at full scale. Follow-up across scenes should compare independently timed props and actors, plus lighting overrides versus schedules. No other routes changed.
+
+## 11B | codex/marine-cohorts
+Local orders deplete stock without duplicate milestone piles. Roof work selects beam art. 24 tests passed and 8 staged yard frames reviewed. No timeline or save changes.
