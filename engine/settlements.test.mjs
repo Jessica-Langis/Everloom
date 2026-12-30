@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {advance,progress,setSpeed,createWorld,observe,recover} from './world.mjs'
 import {registry,intervene,provenance,visualState,visualStates,stage} from './structures.mjs'
-import {settlements,realms,members,settlementFor,previewHistory,previewSession,createSettlements,stepSettlements,chronicle,headline,catchUp,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
+import {reconcile,settlements,realms,members,settlementFor,previewHistory,previewSession,createSettlements,stepSettlements,chronicle,headline,catchUp,lifecycle,lifeOf,settlementLife} from './settlements.mjs'
 import {eras,policies,civilization,occupiedEras} from './population.mjs'
 import {views} from './destinations.mjs'
 
@@ -551,4 +551,19 @@ test('catch-up work per advance is bounded',()=>{
   const started=Date.now()
   advance(createWorld(0,8),1e13)
   assert.ok(Date.now()-started<1000)
+})
+
+test('returning settlers start shelter before the ordinary slot and retain active orders',()=>{
+  const w=createWorld(0,7)
+  for(const [id,key] of [['fold','fold.cottage'],['village','village.one']]){
+    const b=w.structures.buildings[key]
+    b.components.roof.condition=.25
+    const entry={kind:'works',id,previous:0,progress:0,occupancy:1,resources:1,settling:true,gen:2}
+    const ordered=reconcile(w,entry)
+    const roof=ordered.structures.buildings[key].components.roof
+    assert.equal(roof.work.hours,12)
+    assert.equal(roof.condition,.25)
+    assert.equal(reconcile(ordered,entry).structures.buildings[key].components.roof.generation,roof.generation)
+    assert.equal(b.components.roof.work,null)
+  }
 })

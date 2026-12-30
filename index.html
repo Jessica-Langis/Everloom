@@ -18241,12 +18241,23 @@ function reconcile(world,entry){
     const ordered=new Map()
     const list2=items[entry.id].filter(([key])=>!remnant.has(key))
     const lo=Math.round(entry.previous*list2.length),hi=Math.round(entry.progress*list2.length)
-    for(const [key,part] of list2.slice(lo,Math.max(lo,hi))){
+    // Bring damaged shelter forward without changing the saved queue cursor.
+    // Existing orders keep their remaining hours. A later ordinary slot skips
+    // completed work through the same deficit check.
+    const shelter=entry.occupancy>0&&(entry.settling||entry.progress>=.95)
+    const priorityHomes=new Set(keys.slice(0,Math.max(1,Math.round(entry.occupancy*keys.length))))
+    const due=list2.filter(([key,part],i)=>{
+      if(i>=lo&&i<hi)return true
+      if(!shelter||klass[key]!==0||!priorityHomes.has(key)||tier(part)!==0)return false
+      return all[key].components[part].condition<.8
+    })
+    for(const [key,part] of due){
       const c=all[key].components[part],deficit=1-c.condition,t=tier(part)
       if(deficit<=.05||c.work)continue
       const amount=Math.min(1,deficit*[1,.8,.6][t])
       ordered.set(key+'.'+part,amount)
-      list.push([key,{kind:c.condition<.3&&t===0?'rebuild':'repair',part,amount,hours:[168,336,504][t],generation:entry.gen}])
+      const hours=[klass[key]===0?12:48,336,504][t]
+      list.push([key,{kind:c.condition<.3&&t===0?'rebuild':'repair',part,amount,hours,generation:entry.gen}])
     }
     // Shelter counts as habitable once its essential parts are sound or
     // under repair, so settlers can camp in a building they are mending.

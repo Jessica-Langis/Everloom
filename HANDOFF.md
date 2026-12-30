@@ -1530,3 +1530,6 @@ Audited Kingdom and Fold in seed 7. Only the cottage had excess starting wear. U
 
 ## 12B | codex/marine-cohorts
 Settlers can arrive and work without showing ordinary household routines. Guards and through traffic retained. Physical thresholds use roof .65, masonry .55, foundation .45, door .4. 30 checks passed.
+
+## 12C | codex/marine-cohorts
+New essential home orders take 12 architecture hours, other essential jobs 48. Active orders and queue cursors preserved. Early order and bounded long absence tests passed. Replayed seed 7 through renaissance.
