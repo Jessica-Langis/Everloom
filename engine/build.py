@@ -96,7 +96,7 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
             parts.append('return {'+exports+'}})()')
     # Keep private route names (habitats, clock, etc.) local to 7A.
     exports = {
-        'grandstand.mjs':'paintBanksAt,usableGallery',
+        'grandstand.mjs':'paintBanksAt,usableGallery,attendance',
         'landmarks.mjs':'plates,landmarks,bannerOwners,wallBanners,bounds',
         'placement.mjs':'occluders,inWater,reserve,occlude',
         'condition.mjs':'structureCondition,bannerState,gardenState,turnOf',

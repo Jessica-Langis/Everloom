@@ -1506,3 +1506,15 @@ Reduced calf haze during growth and added soft contact shadows for Sanctuary cra
 
 ## 10B | codex/marine-cohorts
 Cooled vacant keep and village faces on the shared panorama only. Compared staged vacant and occupied views, including Kingdom and Tournament controls. Overview remains subtle at full fit. 28 targeted tests passed and worker digest matched. No transition changes. No long-run simulation test.
+
+## 11A | codex/marine-cohorts
+Coast miller settles beside the barrel. Existing unloading cell supplies the sack during the same visit and rest cycle. No new state. 15 targeted tests passed and matched six-second Chrome sequences reviewed. The sack is small at full scale. Follow-up across scenes should compare independently timed props and actors, plus lighting overrides versus schedules. No other routes changed.
+
+## 11B | codex/marine-cohorts
+Local orders deplete stock without duplicate milestone piles. Roof work selects beam art. 24 tests passed and 8 staged yard frames reviewed. No timeline or save changes.
+
+## 11C | codex/marine-cohorts
+Reused the forge and stable sheets. 13 tests passed and sampled active and night playback in Chrome. Smoke and banked light remain separate from strikes. No schedule changes.
+
+## 11D | codex/marine-cohorts
+Live acts own bookings. Distinct slots identify repeated jousts. Camera respects weather and spectators follow attendance. At 32x longer acts finish their visual fades within the existing slot. Fixed packaged attendance export. 91 combined tests passed. Chrome sampled 4x and 32x plus rain, rendered all ten active views and build digest verified. Device pacing untested.

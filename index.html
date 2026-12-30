@@ -7968,7 +7968,7 @@ function chooseFraming(id,{scene,encounter=0,style='Contemplative',history=[],vi
   }
   return best
 }
-// 10G.3 Â· historical events for the Director.
+// 10G.3 Ã‚Â· historical events for the Director.
 //
 // A pure, read-only view of the shared realm's history. Nothing here advances
 // the world or keeps state: events are derived from the saved history (the
@@ -8088,14 +8088,17 @@ function communityEvents(s){
     return [{id:'procession:'+cal.day,type:'procession',tier:3,state:'active',
       location:'village',views:['kingdom'],lead:0,eta:0,left:end-s.seconds,start,end}]
   }
-  const a=cal.audience
-  if(!a||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
-  const length=a.kind==='joust'?52:120
+  // Only book a visible performance. The gallery may still shelter a
+  // departing crowd when the weather has cancelled the show.
+  const context=populationContext({id:'tournament'},s)
+  const a=context?.event.audience
+  if(!a||context.stress>=.46||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
+  const length=a.length
   const type=festive[a.kind]??'fair'
   const before=Math.max(0,-a.age),left=Math.max(0,length+95-Math.max(0,a.age))
   const state=a.age<0?'anticipated':'active'
   if(state==='anticipated'&&before>60)return []
-  return [{id:`${type}:${cal.day}:${a.kind}`,type,tier:3,state,location:'keep',
+  return [{id:`${type}:${cal.day}:${a.kind}:${a.booking}`,type,tier:3,state,location:'keep',
     views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
 }
 
@@ -12464,7 +12467,8 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,a
     c.save()
     c.scale(800/image.width,450/image.height)
     spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10,atlas,s,'valley.mill',wood))
-    if(village>0)spectatorMotion(c,image,t)
+    const crowd=populationContext({id:'tournament'},s)
+    if(crowd&&attendance(s,crowd)>0)spectatorMotion(c,image,t)
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()
@@ -15926,7 +15930,10 @@ function propsOf(s,district,policy,life){
     for(const p of site.props){
       if(p.rebuild&&!a.rebuild)continue
       const fade=Math.min(1,Math.max(0,(a.progress-p.from)/.04),Math.max(0,(p.to-a.progress)/.06))
-      if(fade>0)out.push({...p,cell:p.cell==='p_gateB'&&a.rebuild?'p_gateA':p.cell,h:bodyHeight(district,p.y,p.h),opacity:fade,site:site.id})
+      // Consume local stock at the rate of the repair that owns it.
+      const pile=district==='homestead'&&['p_tileStack','p_timberStack','p_stoneMoundB'].includes(p.cell)
+      const used=pile ? .7*Math.max(0,(a.progress-p.from)/(p.to-p.from)) : 0
+      if(fade>0)out.push({...p,used,cell:p.cell==='p_gateB'&&a.rebuild?'p_gateA':p.cell,h:bodyHeight(district,p.y,p.h),opacity:fade,site:site.id})
     }
   }
   return out.sort((a,b)=>a.y-b.y)
@@ -15961,7 +15968,12 @@ function paintProps(c,art,list,left,right,yard=false){
       c.ellipse(0,-1,cell[2]*cell[5]*.42,2.6,0,0,Math.PI*2)
       c.fill()
     }
-    if(p.produce&&art.historyArt){
+    if(yard&&p.used){
+      // Lower the painted top behind the ground line without stretching it.
+      const [x,y,w,h,pivot,k=1]=cell
+      const visible=h*(1-p.used)
+      c.drawImage(art.household,x,y,w,visible,-pivot*k,-visible*k,w*k,visible*k)
+    }else if(p.produce&&art.historyArt){
       const alpha=c.globalAlpha
       c.globalAlpha=alpha*(1-p.produce)
       drawCell(c,art.works,cell)
@@ -16052,7 +16064,7 @@ function everyday(entry,s,hour,stress,life,policy,event){
   if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)
 }
-const {paintBanksAt,usableGallery}=(()=>{
+const {paintBanksAt,usableGallery,attendance}=(()=>{
 
 // Native 1672 x 941 tournament plate. Each bank slopes and widens toward
 // the front. Leave the centre stair and the canopy uprights clear.
@@ -16215,7 +16227,7 @@ function paintBanksAt(c,atlas,s,context,lists,trim){
   c.drawImage(group.g.canvas,724*800/1672,521*450/941,292*800/1672,72*450/941)
   c.restore()
 }
-return {paintBanksAt,usableGallery}})()
+return {paintBanksAt,usableGallery,attendance}})()
 const {paintPeople,populationContext,inhabitants,civilization,eras,policies,humanDistrict,calendar}=(()=>{
 // A route belongs to one world district. Camera aliases never own residents.
 // Unknown places, freshwater sanctuaries and all marine views fail closed.
@@ -16454,15 +16466,18 @@ function calendar(s,phase){
   const elapsed=t-9.5*H-H*slot
   const program=['procession','music','joust','dance','joust','celebration','music']
   const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
-  const duration=kind==='joust'?52:120
+  // At 32x the next slot already replaces an act at 112.5 s. Finish
+  // its visual fade inside that slot without moving any start times.
+  const durationOf=act=>Math.min(H,act==='joust'?52:120)
+  const duration=durationOf(kind)
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
-  const next=elapsed>H-110
+  const next=elapsed>H-110&&!(kind&&elapsed<duration)
   const booking=slot+Number(next)
   const scheduled=fair?program[booking]:null
   const age=next?elapsed-H:elapsed
-  const length=scheduled==='joust'?52:120
+  const length=durationOf(scheduled)
   const audience=scheduled && scheduled!=='procession' && age<length+95?
-    {kind:scheduled,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
+    {kind:scheduled,booking,length,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
       fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
   return {day,audience,market:market?stage(t-8.5*H,6*H):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}
@@ -16698,7 +16713,10 @@ function communityGoods(context,scene){
     add('crates',188,262,9,trade*filled(.32))
     add('barrel',175,262,10,trade*surplus)
   }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
-    if(milestone||returning){
+    // Local orders already provide their own piles. Never stamp a second
+    // realm milestone over them, or refill a finished yard on a later visit.
+    const local=scene.buildings?.['fold.cottage']||scene.buildings?.['fold.garden']
+    if((milestone&&!local)||returning){
       const supply=milestone?['p_stoneMoundB','p_timberStack','p_tileStack'][milestone-1]:'p_barrels'
       add(supply,468,302,40,milestone?.9:life.residents)
     }else add('p_basket',468,302,40,filled(.18))
@@ -16753,7 +16771,8 @@ function workAppearance(a,s){
     const pose=['hsPlantKneel','hsWater','hsPlantKneel','hsRake'][day&3]
     return [pose,frameAt(a.phase,frameCount(pose))]
   }
-  if(a.person.id==='cottage-carrier'&&a.animation==='timberWalk'&&((civilDay(s.seconds)+s.seed)&1))
+  if(a.person.id==='cottage-carrier'&&a.animation==='timberWalk'&&
+    (s.buildings?.['fold.cottage']?.components?.roof?.work||((civilDay(s.seconds)+s.seed)&1)))
     return ['hsBeamWalk',Math.floor(a.frame*frameCount('hsBeamWalk')/frameCount(a.animation))]
   const era=s.eras?.kingdom
   if(era==='unrest'&&a.person.id==='post-a'&&a.animation==='guardStand')
@@ -17021,9 +17040,11 @@ for(const [view,when,list] of [
   stations.push({id:view+'-prop-'+stations.length,view,sheet:view==='kingdom'?'propsKingdom':'props',x,y,h,rest:0,prop:true,when,cycle:[[cell,60]]})
 
 // Days a station is worked. Weather and darkness send everyone in.
-function worksiteActors(view,s,still=false){
+const millDrop={x:236,y:230.5}
+function worksiteActors(view,s,still=false,deliveryArt=false){
   const context=populationContext(view,s)
   const out=[]
+  let sack
   // Buildings stay through night and storm; only the people go in.
   const district=humanDistrict(view),standing=district&&civilization(district,s.eras?.[district])
   for(const q of stations){
@@ -17062,15 +17083,24 @@ function worksiteActors(view,s,still=false){
         return {from,d,a:path[i],b:path[i+1]}
       })
       const go=length/q.speed,u=t%(go+q.rest)
+      // Same visit clock and eligibility as the carrier. Leave the painted
+      // load in place through the rest, clearing it before the next trip.
+      const delivering=deliveryArt&&!still&&q.id==='miller'
+      if(delivering&&u>go-2/3){
+        const amount=Math.min(1,1+(u-go)*1.5,(go+q.rest-u)/4)
+        sack={...millDrop,id:'delivered-grain',sheet:'workActions',frame:6,prop:true,
+          flip:true,h:q.h,opacity:opacity*amount}
+      }
       if(u>=go&&!still)continue
       const d=still?length/2:u*q.speed
       const leg=legs.findLast(l=>l.from<=d),f=(d-leg.from)/leg.d
       opacity*=still?1:Math.min(1,u*1.5,(go-u)*1.5)
       // Eight poses make two steps, about one and a half body heights of ground.
-      // Lower the sack during the last stride, without stopping or extending the fade.
+      // Plant the feet for the lowering poses. Apply after route reservation.
+      const approach=delivering?Math.min(1,Math.max(0,(3.6-go+u)/(3.6-1.15))):0
       const delivery=q.id==='miller'&&!still&&go-u<=1.15
         ? {action:go-u>.78?4:go-u>.43?5:6} : {}
-      out.push({...q,...delivery,x:leg.a[0]+(leg.b[0]-leg.a[0])*f,y:leg.a[1]+(leg.b[1]-leg.a[1])*f,
+      out.push({...q,...delivery,approach,x:leg.a[0]+(leg.b[0]-leg.a[0])*f,y:leg.a[1]+(leg.b[1]-leg.a[1])*f,
         flip:leg.b[0]<leg.a[0],frame:frames[Math.floor(d/(q.h*.19))%frames.length],opacity})
       continue
     }
@@ -17082,14 +17112,29 @@ function worksiteActors(view,s,still=false){
       step++
     }
     const actor={...q,frame,opacity}
-    // Return the brush through the middle poses on the last beat.
-    // Subdivide feeding beats without changing the legacy frame or clock.
-    if(q.id==='groom')actor.brush=step===3 ? (u<.6?3:u<.9?2:1) : step
-    if(q.id==='hay')actor.action=step*2+Number(u>=q.cycle[step][1]/2)
+    // Frame 3 is the raised hammer. Strike only on its return to the anvil.
+    if(q.id==='smith'&&!still&&q.cycle[step-1]?.[0]===3&&frame===0&&u<.32)
+      actor.strike=u/.32
+    // Follow each station's own beat out and back without a last-frame snap.
+    if(q.id==='groom')actor.brush=step===3 ? (u<.4?3:u<.8?2:1) : step
+    if(q.id==='hay'){
+      const phase=u/q.cycle[step][1]
+      actor.action=step===0 ? Number(phase>=.5) : [2,3,2,1][Math.floor(phase*4)]
+    }
     out.push(actor)
   }
   // Nobody stands inside a cart, a rubble heap or one another.
-  return reserve(out).sort((a,b)=>a.y-b.y)
+  const actors=reserve(out)
+  for(const a of actors)if(a.approach){
+    a.x+=(millDrop.x-a.x)*a.approach
+    a.y+=(millDrop.y-a.y)*a.approach
+    a.flip=true
+  }
+  const smith=actors.find(a=>a.id==='smith')
+  const forge=actors.find(a=>a.id==='forge')
+  if(forge&&smith?.strike!==undefined)forge.frame=smith.strike<.5?2:1
+  if(sack)actors.push(sack)
+  return actors.sort((a,b)=>a.y-b.y)
 }
 
 // One flat stationShadow per atlas, made once.
@@ -17133,7 +17178,7 @@ function tuckFeet(c,ground,a,width){
 }
 
 // 10H.4G. The smithy fire after dark: a small warm pool on the hearth, masonry
-// and ground, sparks while the evening's work goes on, banked embers later.
+// and ground, banked embers after work. Strike sparks belong to the smith.
 // The forge only stands in an occupied village, so an empty one stays dark.
 function forgeLight(view,s){
   const forge=worksiteActors(view,s,true).find(a=>a.id==='forge')
@@ -17148,7 +17193,7 @@ function paintForgeLight(c,view,s,state=forgeLight(view,s)){
   const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
   const t=still?0:s.seconds
   const flick=.86+.09*Math.sin(t*5.3)+.05*Math.sin(t*11.7+1.9)
-  const {x,y,h,working,strength}=state
+  const {x,y,h,strength}=state
   c.save()
   c.globalCompositeOperation='lighter'
   for(const [dx,dy,rx,ry,color,alpha] of [[0,-.45,1.9,1.1,'#d5641a',.26],[0,-.42,.75,.55,'#ff9d35',.5],
@@ -17164,14 +17209,20 @@ function paintForgeLight(c,view,s,state=forgeLight(view,s)){
     c.fillRect(-1,-1,2,2)
     c.restore()
   }
-  if(working>.05&&!still){
-    c.fillStyle='#ffc46a'
-    for(let i=0;i<5;i++){
-      const u=(t*(.9+.13*i)+i*.37)%1
-      if(u>.6)continue
-      c.globalAlpha=strength*working*(1-u/.6)
-      c.fillRect(x+(skyHash(i,Math.floor(t*(.9+.13*i)+i*.37))-.5)*h*.9*u*2,y-h*(.45+u*.8-u*u*.6),.55,.55)
-    }
+  c.restore()
+}
+
+// Attach sparks to the visible smith, never to the independently lit hearth.
+function strikeSparks(c,a){
+  const u=a.strike
+  c.save()
+  c.globalCompositeOperation='lighter'
+  c.fillStyle='#ffbc58'
+  c.globalAlpha*=a.opacity*(1-u)
+  for(let i=0;i<5;i++){
+    const x=a.x+a.h*(.41+(i-2)*.19*u)
+    const y=a.y-a.h*(.31+u*(.95-.12*(i%3)-.64*u))
+    c.fillRect(x,y,.55,.55)
   }
   c.restore()
 }
@@ -17233,15 +17284,21 @@ function paintWorksites(c,art,view,s,ground){
   // Both paintings are lit from the upper left. Shadows lengthen at dusk and
   // nearly leave at night, when there is no sun to throw them.
   const sun=1-.85*(s.sky?.shade??0),low=s.sky?.amber??0
-  for(const a of worksiteActors(view,s,still)){
+  for(const a of worksiteActors(view,s,still,!!art.workActions)){
     const [sheet,index]=stationAppearance(a,s,art)
     const k=a.h/80,atlas=art[sheet],dark=stationShadow(atlas),cell=index*128
+    // Only the sack from the last unloading cell, excluding hands and knees.
+    const deposited=a.id==='delivered-grain'
+    const stamp=(image,x)=>{
+      if(deposited)c.drawImage(image,x+78,74,35,22,14,-26,35,22)
+      else c.drawImage(image,x,0,128,104,-64,-100,128,104)
+    }
     const draw=(image,skew,flat)=>{
       c.save()
       c.translate(a.x,a.y)
       c.transform(1,0,skew,flat,0,0)
       c.scale(a.flip?-k:k,k)
-      c.drawImage(image,cell,0,128,104,-64,-100,128,104)
+      stamp(image,cell)
       c.restore()
     }
     const alpha=c.globalAlpha
@@ -17258,10 +17315,11 @@ function paintWorksites(c,art,view,s,ground){
       c.save()
       c.translate(a.x,a.y)
       c.scale(a.flip?-k:k,k)
-      c.drawImage(blended,-64,-100,128,104)
+      stamp(blended,0)
       c.restore()
     }else draw(atlas,0,1)
     c.globalAlpha=alpha
+    if(a.strike!==undefined)strikeSparks(c,a)
     if(ground&&a.opacity>.9)tuckFeet(c,ground,a,a.wide??.5)
     occlude(c,ground,view.id,a)
   }

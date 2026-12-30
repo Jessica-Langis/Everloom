@@ -129,3 +129,52 @@ test('worksite playback keeps still poses and lowers each sack once per trip',()
     assert.deepEqual(stationAppearance(held,scene,artwork),id==='hay'?['workActions',0]:['mill',held.frame])
   }
 })
+
+test('Coast sack stays at the mill after release without changing visits',()=>{
+  const view={id:'coast'}
+  const at=(seconds,patch={},still=false,art=true)=>
+    worksiteActors(view,{...world,seconds,...patch},still,art)
+  const sack=list=>list.find(a=>a.id==='delivered-grain')
+  const carrier=list=>list.find(a=>a.id==='miller')
+  let drop
+  for(let i=0;i<600;i++){
+    const t=100+i/10
+    const actors=at(t),legacy=at(t,{},false,false)
+    assert.equal(carrier(actors)?.opacity,carrier(legacy)?.opacity)
+    if(carrier(actors)?.action===6){
+      drop=t
+      const load=sack(actors),worker=carrier(actors)
+      assert.deepEqual([load.x,load.y],[worker.x,worker.y])
+    }
+  }
+  assert.ok(drop)
+  const rest=drop+2
+  assert.ok(!carrier(at(rest)))
+  assert.equal(sack(at(rest)).opacity,1)
+  assert.deepEqual(sack(at(rest)),sack(at(rest+20)))
+  assert.ok(!sack(at(rest+37)))
+  assert.ok(!sack(at(rest,{},true)))
+  assert.ok(!sack(at(rest,{},false,false)))
+  assert.ok(!sack(at(rest,{buildings:{'fold.mill':{occupied:false}}})))
+  assert.ok(!sack(at(rest,{eras:{coast:'raid'}})))
+})
+
+test('strike effects follow hammer contact and disappear with the worker',()=>{
+  const actors=(seconds,still=false)=>worksiteActors({id:'kingdom'},{...world,seconds},still)
+  let strikes=0,feeding=[]
+  for(let n=0;n<300;n++){
+    const t=132+n/20,rows=actors(t)
+    const smith=rows.find(a=>a.id==='smith')
+    if(smith?.strike!==undefined){
+      assert.equal(smith.frame,0)
+      assert.equal(rows.find(a=>a.id==='forge').frame,smith.strike<.5?2:1)
+      assert.ok(actors(t,true).every(a=>a.strike===undefined))
+      strikes++
+    }
+    const feed=rows.find(a=>a.id==='hay')?.action
+    if(feed!==undefined&&feed!==feeding.at(-1))feeding.push(feed)
+  }
+  assert.ok(strikes>0)
+  assert.ok(feeding.join('').includes('0123210'))
+  assert.ok(actors(11500).every(a=>a.strike===undefined))
+})

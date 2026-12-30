@@ -5,7 +5,8 @@ import {structureArt} from './structure-art.mjs'
 import {shoreWheel} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
-import {civilization} from './population.mjs'
+import {civilization,populationContext} from './population.mjs'
+import {attendance} from './grandstand.mjs'
 import {ownerOf} from './settlements.mjs'
 import {windowLit,litShare} from './hearth.mjs'
 import {mistBrush,crownAtlas} from './canopy.mjs'
@@ -176,7 +177,8 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     c.save()
     c.scale(800/image.width,450/image.height)
     spin(c,village,angle,a=>smallWheel(c,image,a,360,471,16,21,-10,atlas,s,'valley.mill',wood))
-    if(village>0)spectatorMotion(c,image,t)
+    const crowd=populationContext({id:'tournament'},s)
+    if(crowd&&attendance(s,crowd)>0)spectatorMotion(c,image,t)
     valleyBoughs(c,image,t,front,tournamentSprays)
     valleySeasons(c,tournamentSprays,s,front)
     c.restore()

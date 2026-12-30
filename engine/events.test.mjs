@@ -158,3 +158,24 @@ test('camera favors reachable events without dropping a local event',()=>{
   assert.ok(eventPull(list,'kingdom',2).score>0)
   assert.ok(eventPull(list,'kingdom').score>0)
 })
+
+import {populationContext} from './population.mjs'
+test('the live joust owns its audience and camera booking at every world speed',()=>{
+  for(const speed of [1,4,8,16,32]){
+    const w=setSpeed(createWorld(0,7),0,speed)
+    const at=t=>observe(progress(w,Math.round(t*1000)))
+    const first=at((46350-7)*4/speed+20)
+    const show=populationContext({id:'tournament'},first)?.event
+    assert.equal(show?.kind,'joust')
+    assert.equal(show.audience?.kind,show.kind)
+    const cue=communityEvents(first)[0]
+    assert.equal(cue?.type,'joust')
+    assert.equal(cue.state,'active')
+    const storm={...first,environment:{...first.environment,valley:{...first.environment.valley,rain:1}}}
+    assert.deepEqual(communityEvents(storm),[])
+    const second=at((48150-7)*4/speed+20)
+    const later=communityEvents(second)[0]
+    assert.equal(later?.type,'joust')
+    assert.notEqual(later.id,cue.id)
+  }
+})

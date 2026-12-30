@@ -1,6 +1,6 @@
 import {calendar,populationContext} from './population.mjs'
 import {skyHash} from './night.mjs'
-// 10G.3 · historical events for the Director.
+// 10G.3 Â· historical events for the Director.
 //
 // A pure, read-only view of the shared realm's history. Nothing here advances
 // the world or keeps state: events are derived from the saved history (the
@@ -120,13 +120,16 @@ export function communityEvents(s){
     return [{id:'procession:'+cal.day,type:'procession',tier:3,state:'active',
       location:'village',views:['kingdom'],lead:0,eta:0,left:end-s.seconds,start,end}]
   }
-  const a=cal.audience
-  if(!a||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
-  const length=a.kind==='joust'?52:120
+  // Only book a visible performance. The gallery may still shelter a
+  // departing crowd when the weather has cancelled the show.
+  const context=populationContext({id:'tournament'},s)
+  const a=context?.event.audience
+  if(!a||context.stress>=.46||!(life.festivals>0)||skyHash(s.seed,cal.day*7+3)>=life.festivals)return []
+  const length=a.length
   const type=festive[a.kind]??'fair'
   const before=Math.max(0,-a.age),left=Math.max(0,length+95-Math.max(0,a.age))
   const state=a.age<0?'anticipated':'active'
   if(state==='anticipated'&&before>60)return []
-  return [{id:`${type}:${cal.day}:${a.kind}`,type,tier:3,state,location:'keep',
+  return [{id:`${type}:${cal.day}:${a.kind}:${a.booking}`,type,tier:3,state,location:'keep',
     views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
 }
