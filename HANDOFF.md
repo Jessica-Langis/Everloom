@@ -1524,3 +1524,6 @@ Coast and panorama share the Coast wheel clock and rest phase. Trade checks use 
 
 ## 11F | codex/marine-cohorts
 Eastern pan weather follows camera position. Both pasture views share joust emphasis on unchanged tracks. Fair and joust viewing credit requires the live act in Tournament. 58 checks passed, packaged build digest verified, all ten views rendered, sampled rainy pan and paired horse playback. No long-duration director test.
+
+## 12A | codex/marine-cohorts
+Audited Kingdom and Fold in seed 7. Only the cottage had excess starting wear. Unoccupied legacy saves retain seeded loss. Six structure checks passed including split save replay. Existing orders and history kept.

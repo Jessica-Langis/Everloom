@@ -101,3 +101,14 @@ test('one world speed drives every clock, closed time pauses the built world, an
   assert.deepEqual(closed.structures,advance(start,D).structures)
   assert.ok(observe(closed).environment.ecology.reclamation.progress>=0)
 })
+
+test('maintained cottage resists legacy roof loss without rewriting vacant history',()=>{
+  const w=createWorld(0,7)
+  const aged=advance(w,163*H)
+  assert.ok(parts(aged).roof.condition>.95)
+  assert.ok(parts(aged).masonry.condition>.95)
+  assert.deepEqual(load(aged),aged)
+  assert.deepEqual(advance(load(advance(w,91*H)),163*H),aged)
+  const old=load({version:1,age:240*H,through:240*H,seed:7})
+  assert.ok(parts(old).roof.condition<=.4)
+})

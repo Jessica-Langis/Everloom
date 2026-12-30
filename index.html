@@ -17455,14 +17455,15 @@ function structuralHistory(seed,hour,previous,established=false){
       const salt=sensitivity(seed,id+part)
       const gross=dose(c,exposure,hour,b,salt)-(base?.dose??0)
       const raw=gross*(b.occupied?1:2.6)
-      const upkeep=care*(raw*.91+elapsed/120000)
       const work=c.work?c.work.amount*Math.min(1,elapsed/c.work.hours):0
-      // The two legacy masks must still arrive at the same seeded hours.
+      // A legacy ruin still reaches both seeded milestones. A household
+      // with upkeep can counter the additional loss, as on village roofs.
       let milestone=0
       if(id==='fold.cottage'&&!base){
         if(part==='roof')milestone=.6*Math.min(1,hour/(168+seed%72))
         if(part==='masonry')milestone=.2*Math.min(1,hour/(24+seed%24))
       }
+      const upkeep=care*(raw*.91+elapsed/120000+Math.max(0,milestone-raw))
       const loss=1-(base?.condition??1)+Math.max(raw,milestone)-upkeep-(work+(base?.restored??0))
       c.condition=1-Math.min(registry[id].limit,Math.max(0,loss))
       c.exposure={...exposure,use:(base?.use??0)+(b.occupied?elapsed:0),vacant:(base?.vacant??0)+(b.occupied?0:elapsed)}
