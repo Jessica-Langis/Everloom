@@ -32,6 +32,13 @@ function beautyOf(scene,view){
 }
 
 // Read-only attention policy. No world events are scheduled by the observer.
+// Distant views establish the venue but only the lists show the act.
+export function countsAsCoverage(event,view){
+  if(event.type==='joust'||event.type==='fair')
+    return view==='tournament'&&event.performing===true
+  return event.views.includes(view)&&(event.state==='active'||event.eta<=event.lead)
+}
+
 export function director(destinations=views){
   const memory=destinations.map(()=>({seen:null,evidence:undefined,settled:0,visits:0,framings:[]}))
   const ready=i=>Boolean(destinations[i]) && destinations[i].ready!==false
@@ -114,7 +121,7 @@ export function director(destinations=views){
       const events=live&&automatic?scene.events??[]:[]
       for(const e of events){
         const here_=e.views.includes(here.id)
-        if(here_&&(e.state==='active'||e.eta<=e.lead))covered[e.id]=(covered[e.id]??0)+dt
+        if(countsAsCoverage(e,here.id))covered[e.id]=(covered[e.id]??0)+dt
         // A major development reaches a stay in progress once, so it is met before it begins.
         if(e.tier===1&&!here_&&!reacted.has(e.id)&&(e.state==='active'||e.eta<=e.lead+10)&&(covered[e.id]??0)<coverageNeed[1]){
           reacted.add(e.id)

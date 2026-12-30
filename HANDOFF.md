@@ -1518,3 +1518,9 @@ Reused the forge and stable sheets. 13 tests passed and sampled active and night
 
 ## 11D | codex/marine-cohorts
 Live acts own bookings. Distinct slots identify repeated jousts. Camera respects weather and spectators follow attendance. At 32x longer acts finish their visual fades within the existing slot. Fixed packaged attendance export. 91 combined tests passed. Chrome sampled 4x and 32x plus rain, rendered all ten active views and build digest verified. Device pacing untested.
+
+## 11E | codex/marine-cohorts
+Coast and panorama share the Coast wheel clock and rest phase. Trade checks use mill activity and existing wheel safety threshold. 18 targeted tests passed. Reviewed matched mill frames including idle and handoff. No save or visit clock changes.
+
+## 11F | codex/marine-cohorts
+Eastern pan weather follows camera position. Both pasture views share joust emphasis on unchanged tracks. Fair and joust viewing credit requires the live act in Tournament. 58 checks passed, packaged build digest verified, all ten views rendered, sampled rainy pan and paired horse playback. No long-duration director test.

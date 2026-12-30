@@ -1,3 +1,4 @@
+import {shoreWheel} from './hearth.mjs'
 import {hourOfDay,civilDay} from './night.mjs'
 import {populationContext,humanDistrict,civilization} from './population.mjs'
 import {skyHash} from './night.mjs'
@@ -47,7 +48,9 @@ const wrecked=p=>p.era==='raid'||p.era==='fall'
 const overgrown=p=>p.era==='abandonment'||p.era==='rediscovery'||p.era==='return'
 const mending=p=>p.era==='return'||p.era==='restoration'
 const building=p=>p.construction
-const milling=p=>p.occupied&&p.trade
+// Stored trade props and deliveries share the original wheel safety threshold.
+const milling=(p,s)=>p.occupied&&p.trade&&shoreWheel(s)>.001&&
+  (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
 for(const [view,when,list] of [
   ['coast',milling,[[11,221,226,8],[12,229,228,8]]],
   ['coast',war,[[5,252,268,15]]],
@@ -72,7 +75,7 @@ export function worksiteActors(view,s,still=false,deliveryArt=false){
   // Buildings stay through night and storm; only the people go in.
   const district=humanDistrict(view),standing=district&&civilization(district,s.eras?.[district])
   for(const q of stations){
-    if(q.view!==view.id||!q.prop||!standing||!(q.when?q.when(standing):standing.occupied))continue
+    if(q.view!==view.id||!q.prop||!standing||!(q.when?q.when(standing,s):standing.occupied))continue
     let u=still?0:s.seconds%q.cycle.reduce((n,[,d])=>n+d,0),frame=q.cycle[0][0]
     for(const [f,d] of q.cycle){
       if(u<d){frame=f;break}
@@ -87,10 +90,7 @@ export function worksiteActors(view,s,still=false,deliveryArt=false){
   for(const q of stations){
     if(q.view!==view.id||q.prop||!policy.occupied)continue
     if(q.seasons!==undefined&&!(q.seasons&(1<<Math.floor(phase*4))))continue
-    if(q.trade){
-      const mill=s.buildings?.[q.trade]
-      if(!policy.trade||mill&&(mill.occupied===false||(mill.components.wheel?.condition??1)<=.3))continue
-    }
+    if(q.trade&&!milling(policy,s))continue
     const salt=[...q.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0)|0,7)
     // Prosperity fills the sites; decline empties them one at a time.
     const share=life?Math.min(life.residents,life.farming??1):1

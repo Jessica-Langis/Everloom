@@ -179,3 +179,28 @@ test('the live joust owns its audience and camera booking at every world speed',
     assert.notEqual(later.id,cue.id)
   }
 })
+
+import {countsAsCoverage} from './director.mjs'
+import {panoramaWeather} from './kingdom.mjs'
+test('only the live lists count as watching the joust',()=>{
+  const w=createWorld(0,7)
+  const cue=t=>communityEvents(observe(progress(w,t*1000)))[0]
+  const live=cue(46363)
+  assert.equal(live.type,'joust')
+  assert.ok(countsAsCoverage(live,'tournament'))
+  for(const id of ['overview','east','kingdom'])assert.ok(!countsAsCoverage(live,id))
+  for(const t of [46330,46403])assert.ok(!countsAsCoverage(cue(t),'tournament'))
+  assert.ok(countsAsCoverage({type:'raid',views:['east'],state:'active'},'east'))
+})
+
+test('panorama rain and snow follow the camera between regional endpoints',()=>{
+  const west={rain:.5,snow:.2,wind:.25,mist:.5,damp:.5}
+  const valley={rain:1,snow:0,wind:.75,mist:.1,damp:.9}
+  const env={sites:[west],valley}
+  assert.equal(panoramaWeather(env,0),west)
+  assert.equal(panoramaWeather(env,550),valley)
+  const halfway=panoramaWeather(env,275)
+  assert.equal(halfway.rain,.75)
+  assert.equal(halfway.snow,.1)
+  assert.equal(west.rain,.5)
+})

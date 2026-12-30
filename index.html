@@ -3560,7 +3560,8 @@ function paintHorses(c,art,s,near,event){
     const d=a.distance-(follower?.08:0)
     if(d<0)return
     const site=paddocks[Number(near)]
-    const {x,y}=hoofPoint(site,a.reverse?1-d:d)
+    const alongTrack=a.reverse?1-d:d
+    const {x,y}=hoofPoint(site,alongTrack)
     const {coat,elapsed}=a
     const light=coat==='palomino',moving=a.from!==a.to
     const remaining=a.end-s.seconds
@@ -3574,8 +3575,11 @@ function paintHorses(c,art,s,near,event){
     c.save()
     // Let the pasture read below the lists. Ease back to the surveyed
     // lane at the pavilion and barrel, keeping the original hoof clock.
-    const apron=near?Math.max(0,Math.min(1,(x-214)/100,(542-x)/90)):0
-    c.translate(x,y+7*apron-(follower?(near?3:1):0))
+    // Use the same pasture segment for joust contrast at both scales.
+    // Only the close painting needs the existing seven-unit clearance.
+    const railX=near?x:hoofPoint(paddocks[1],alongTrack).x
+    const apron=Math.max(0,Math.min(1,(railX-214)/100,(542-railX)/90))
+    c.translate(x,y+(near?7*apron:0)-(follower?(near?3:1):0))
     if(apron&&event?.kind==='joust'){
       const focus=apron*Math.min(1,event.elapsed/4,(event.duration-event.elapsed)/4)
       c.filter='saturate('+(1-.34*focus)+') contrast('+(1-.22*focus)+')'
@@ -8099,6 +8103,7 @@ function communityEvents(s){
   const state=a.age<0?'anticipated':'active'
   if(state==='anticipated'&&before>60)return []
   return [{id:`${type}:${cal.day}:${a.kind}:${a.booking}`,type,tier:3,state,location:'keep',
+    performing:context.event.kind===a.kind,
     views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
 }
 
@@ -8124,6 +8129,13 @@ function beautyOf(scene,view){
 }
 
 // Read-only attention policy. No world events are scheduled by the observer.
+// Distant views establish the venue but only the lists show the act.
+function countsAsCoverage(event,view){
+  if(event.type==='joust'||event.type==='fair')
+    return view==='tournament'&&event.performing===true
+  return event.views.includes(view)&&(event.state==='active'||event.eta<=event.lead)
+}
+
 function director(destinations=views){
   const memory=destinations.map(()=>({seen:null,evidence:undefined,settled:0,visits:0,framings:[]}))
   const ready=i=>Boolean(destinations[i]) && destinations[i].ready!==false
@@ -8206,7 +8218,7 @@ function director(destinations=views){
       const events=live&&automatic?scene.events??[]:[]
       for(const e of events){
         const here_=e.views.includes(here.id)
-        if(here_&&(e.state==='active'||e.eta<=e.lead))covered[e.id]=(covered[e.id]??0)+dt
+        if(countsAsCoverage(e,here.id))covered[e.id]=(covered[e.id]??0)+dt
         // A major development reaches a stay in progress once, so it is met before it begins.
         if(e.tier===1&&!here_&&!reacted.has(e.id)&&(e.state==='active'||e.eta<=e.lead+10)&&(covered[e.id]??0)<coverageNeed[1]){
           reacted.add(e.id)
@@ -8891,18 +8903,11 @@ function coastMotion(source,paintWater,atlas,wood,face){
   const wheelFace=new Path2D()
   wheelFace.ellipse(460,435,17.8,29,0,0,tauCoast)
   const paddles=path('M424 447 Q422 414 447 405 Q432 422 437 453Z')
-  let millShare=1,millScene
-  function mill(c,t){
-    if(millShare<.999)millFace(c,0)
-    if(millShare>.001){
-      c.save()
-      if(millShare<.999)c.globalAlpha*=millShare
-      millFace(c,t)
-      c.restore()
-    }
+  let millScene
+  function mill(c){
+    westernRotation(c,millScene,angle=>millFace(c,angle))
   }
-  function millFace(c,t){
-    const angle=t*.34+.17*sin(t*.27)
+  function millFace(c,angle){
     c.save()
     c.clip(path("M430 390 H485 V460 L430 450Z"))
     c.clip(wheelFace)
@@ -9046,7 +9051,6 @@ function coastMotion(source,paintWater,atlas,wood,face){
   }
   return (c,t,base,only,season=0,scene={seconds:t})=>{
     millScene=scene
-    millShare=shoreWheel(scene)
     c.save()
     c.scale(800/1672,450/941)
     c.lineCap='round'
@@ -12413,7 +12417,7 @@ function spectatorMotion(c,image,t){
   }
 }
 
-function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials,wheelFace,western,eastern){
+function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials,wheelFace,western,eastern,weatherSite){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
@@ -12460,7 +12464,7 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,a
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood,fold&&[fold,460,435,17.8,29],wheelFace))
+    westernRotation(c,s,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood,fold&&[fold,460,435,17.8,29],wheelFace))
     c.restore()
   }
   if(place==='tournament'){
@@ -12481,7 +12485,7 @@ function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,a
     valleySeasons(c,leafGroups,s,front)
     c.restore()
   }
-  const mist=(place==="panorama"?s.environment?.sites[0]:s.environment?.valley)?.mist??0
+  const mist=weatherSite?.mist??0
   if(mist>.01){
     c.save()
     for(let i=0;i<3;i++){
@@ -17023,7 +17027,9 @@ const wrecked=p=>p.era==='raid'||p.era==='fall'
 const overgrown=p=>p.era==='abandonment'||p.era==='rediscovery'||p.era==='return'
 const mending=p=>p.era==='return'||p.era==='restoration'
 const building=p=>p.construction
-const milling=p=>p.occupied&&p.trade
+// Stored trade props and deliveries share the original wheel safety threshold.
+const milling=(p,s)=>p.occupied&&p.trade&&shoreWheel(s)>.001&&
+  (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
 for(const [view,when,list] of [
   ['coast',milling,[[11,221,226,8],[12,229,228,8]]],
   ['coast',war,[[5,252,268,15]]],
@@ -17048,7 +17054,7 @@ function worksiteActors(view,s,still=false,deliveryArt=false){
   // Buildings stay through night and storm; only the people go in.
   const district=humanDistrict(view),standing=district&&civilization(district,s.eras?.[district])
   for(const q of stations){
-    if(q.view!==view.id||!q.prop||!standing||!(q.when?q.when(standing):standing.occupied))continue
+    if(q.view!==view.id||!q.prop||!standing||!(q.when?q.when(standing,s):standing.occupied))continue
     let u=still?0:s.seconds%q.cycle.reduce((n,[,d])=>n+d,0),frame=q.cycle[0][0]
     for(const [f,d] of q.cycle){
       if(u<d){frame=f;break}
@@ -17063,10 +17069,7 @@ function worksiteActors(view,s,still=false,deliveryArt=false){
   for(const q of stations){
     if(q.view!==view.id||q.prop||!policy.occupied)continue
     if(q.seasons!==undefined&&!(q.seasons&(1<<Math.floor(phase*4))))continue
-    if(q.trade){
-      const mill=s.buildings?.[q.trade]
-      if(!policy.trade||mill&&(mill.occupied===false||(mill.components.wheel?.condition??1)<=.3))continue
-    }
+    if(q.trade&&!milling(policy,s))continue
     const salt=[...q.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0)|0,7)
     // Prosperity fills the sites; decline empties them one at a time.
     const share=life?Math.min(life.residents,life.farming??1):1
@@ -18943,6 +18946,17 @@ function shoreWheel(s){
   return (s.life?.coast?.mill??1)*hSmooth(((b?.components?.wheel?.condition??1)-.2)/.35)
 }
 
+// The western wheel uses the same face, rest angle and clock at every zoom.
+function westernRotation(c,s,draw){
+  const share=shoreWheel(s),t=s.seconds
+  if(share<.999)draw(0)
+  if(share<=.001)return
+  c.save()
+  if(share<.999)c.globalAlpha*=share
+  draw(t*.34+.17*Math.sin(t*.27))
+  c.restore()
+}
+
 function hearthState(s,mill=false){
   const life=mill?s?.life?.coast:s?.life?.homestead
   const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']
@@ -19304,6 +19318,21 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
   return {w,h,data:d}
 }
 
+// Travel across the panorama can run in either direction. Sample the
+// camera position, not the view that happened to start the trip.
+function panoramaWeather(env,offset){
+  const west=env?.sites?.[0],east=env?.valley
+  if(!west||!east||offset<=0)return west
+  const u=Math.min(1,offset/550)
+  if(u===1)return east
+  const mix=u*u*(3-2*u),site={...west}
+  for(const key of ['rain','snow','damp','wind','mist']){
+    if(Number.isFinite(west[key])&&Number.isFinite(east[key]))
+      site[key]=west[key]+(east[key]-west[key])*mix
+  }
+  return site
+}
+
 function kingdomPainter(c,art,props,water,herd,details,traces){
   // Assignment 6C: sea, river, lake and falls across the whole panorama.
   const wholeGround=wholePainter(art)
@@ -19393,10 +19422,11 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
     const master=place==='panorama',near=place==='tournament'
     const image=art[place],width=master?450*image.width/image.height:800
     const t=s.seconds,siteIndex=views[v].climate??0
-    const env=s.environment,site=master?env?.sites[siteIndex]:env?.valley??env?.sites[siteIndex]
+    const env=s.environment,site=master?panoramaWeather(env,offset):env?.valley??env?.sites[siteIndex]
     // Weather-adjusted gusts reach foliage, flags and flowers (6C).
     const air=coastalWeather(master?t:t-4),drive=windDrive(env?.weather)
     const front={...air,gust:x=>air.gust(x)*drive}
+    if(master&&site&&offset>0)s={...s,rain:site.rain,damp:site.damp,wind:site.wind}
     if(!master && env?.valley)s={...s,inland:true,rain:site.rain,damp:site.damp,wind:site.wind}
     const bloom=env?(.27+.73*env.thorn.flower)*(1-env.oak.bare):.65
     c.save()
@@ -19458,7 +19488,7 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
     waterWeather(c,s,place,site)
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
-    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace,art.westernPaint,art.easternPaint)
+    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace,art.westernPaint,art.easternPaint,site)
     paintPeople(c,art,views[v],s,offset,offset+span,image,width)
     if(place==='kingdom')paintWorksites(c,art,views[v],s,image)
     if(master){
@@ -19485,7 +19515,7 @@ function kingdomPainter(c,art,props,water,herd,details,traces){
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
-      const event=near?populationContext(views[v],s)?.event:null
+      const event=populationContext({id:'tournament'},s)?.event
       paintHorses(c,art,s,near,event)
       if(near){
         // Only detached foreground flowers move against the rooted meadow.
