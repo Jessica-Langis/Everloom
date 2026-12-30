@@ -2,7 +2,7 @@ import {bannerOwners} from './landmarks.mjs'
 import {bannerState} from './condition.mjs'
 import {bannerArt} from './banners.mjs'
 import {structureArt} from './structure-art.mjs'
-import {shoreWheel} from './hearth.mjs'
+import {westernRotation} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
 import {civilization,populationContext} from './population.mjs'
@@ -170,7 +170,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
   if(place==='panorama' && offset<260){
     c.save()
     c.scale(width/image.width,450/image.height)
-    spin(c,shoreWheel(s),angle,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood,fold&&[fold,460,435,17.8,29],wheelFace))
+    westernRotation(c,s,a=>smallWheel(c,image,a,393,381,8,12,6,atlas,s,'fold.mill',wood,fold&&[fold,460,435,17.8,29],wheelFace))
     c.restore()
   }
   if(place==='tournament'){

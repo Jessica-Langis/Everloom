@@ -24,6 +24,17 @@ export function shoreWheel(s){
   return (s.life?.coast?.mill??1)*hSmooth(((b?.components?.wheel?.condition??1)-.2)/.35)
 }
 
+// The western wheel uses the same face, rest angle and clock at every zoom.
+export function westernRotation(c,s,draw){
+  const share=shoreWheel(s),t=s.seconds
+  if(share<.999)draw(0)
+  if(share<=.001)return
+  c.save()
+  if(share<.999)c.globalAlpha*=share
+  draw(t*.34+.17*Math.sin(t*.27))
+  c.restore()
+}
+
 export function hearthState(s,mill=false){
   const life=mill?s?.life?.coast:s?.life?.homestead
   const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']

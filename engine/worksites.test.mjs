@@ -178,3 +178,21 @@ test('strike effects follow hammer contact and disappear with the worker',()=>{
   assert.ok(feeding.join('').includes('0123210'))
   assert.ok(actors(11500).every(a=>a.strike===undefined))
 })
+
+import {westernRotation} from './hearth.mjs'
+test('western wheel and trade stop together without hiding other Coast work',()=>{
+  const view={id:'coast'}
+  const at=(seconds,mill)=>({...world,seconds,life:{...world.life,coast:{...world.life.coast,mill}}})
+  const cargo=s=>worksiteActors(view,s,false,true).filter(a=>a.id==='miller'||a.id==='delivered-grain'||a.sheet==='props')
+  const angles=s=>{
+    const result=[]
+    westernRotation({save(){},restore(){}},s,a=>result.push(a))
+    return result
+  }
+  for(const t of [128,132]){
+    assert.deepEqual(angles(at(t,0)),[0])
+    assert.equal(cargo(at(t,0)).length,0)
+    assert.equal(cargo(at(t,1)).length,3)
+    assert.deepEqual(angles(at(t,1)),[t*.34+.17*Math.sin(t*.27)])
+  }
+})
