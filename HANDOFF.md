@@ -1512,3 +1512,6 @@ Coast miller settles beside the barrel. Existing unloading cell supplies the sac
 
 ## 11B | codex/marine-cohorts
 Local orders deplete stock without duplicate milestone piles. Roof work selects beam art. 24 tests passed and 8 staged yard frames reviewed. No timeline or save changes.
+
+## 11C | codex/marine-cohorts
+Reused the forge and stable sheets. 13 tests passed and sampled active and night playback in Chrome. Smoke and banked light remain separate from strikes. No schedule changes.

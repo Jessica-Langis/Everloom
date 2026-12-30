@@ -136,10 +136,15 @@ export function worksiteActors(view,s,still=false,deliveryArt=false){
       step++
     }
     const actor={...q,frame,opacity}
-    // Return the brush through the middle poses on the last beat.
-    // Subdivide feeding beats without changing the legacy frame or clock.
-    if(q.id==='groom')actor.brush=step===3 ? (u<.6?3:u<.9?2:1) : step
-    if(q.id==='hay')actor.action=step*2+Number(u>=q.cycle[step][1]/2)
+    // Frame 3 is the raised hammer. Strike only on its return to the anvil.
+    if(q.id==='smith'&&!still&&q.cycle[step-1]?.[0]===3&&frame===0&&u<.32)
+      actor.strike=u/.32
+    // Follow each station's own beat out and back without a last-frame snap.
+    if(q.id==='groom')actor.brush=step===3 ? (u<.4?3:u<.8?2:1) : step
+    if(q.id==='hay'){
+      const phase=u/q.cycle[step][1]
+      actor.action=step===0 ? Number(phase>=.5) : [2,3,2,1][Math.floor(phase*4)]
+    }
     out.push(actor)
   }
   // Nobody stands inside a cart, a rubble heap or one another.
@@ -149,6 +154,9 @@ export function worksiteActors(view,s,still=false,deliveryArt=false){
     a.y+=(millDrop.y-a.y)*a.approach
     a.flip=true
   }
+  const smith=actors.find(a=>a.id==='smith')
+  const forge=actors.find(a=>a.id==='forge')
+  if(forge&&smith?.strike!==undefined)forge.frame=smith.strike<.5?2:1
   if(sack)actors.push(sack)
   return actors.sort((a,b)=>a.y-b.y)
 }
@@ -194,7 +202,7 @@ function tuckFeet(c,ground,a,width){
 }
 
 // 10H.4G. The smithy fire after dark: a small warm pool on the hearth, masonry
-// and ground, sparks while the evening's work goes on, banked embers later.
+// and ground, banked embers after work. Strike sparks belong to the smith.
 // The forge only stands in an occupied village, so an empty one stays dark.
 export function forgeLight(view,s){
   const forge=worksiteActors(view,s,true).find(a=>a.id==='forge')
@@ -209,7 +217,7 @@ export function paintForgeLight(c,view,s,state=forgeLight(view,s)){
   const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
   const t=still?0:s.seconds
   const flick=.86+.09*Math.sin(t*5.3)+.05*Math.sin(t*11.7+1.9)
-  const {x,y,h,working,strength}=state
+  const {x,y,h,strength}=state
   c.save()
   c.globalCompositeOperation='lighter'
   for(const [dx,dy,rx,ry,color,alpha] of [[0,-.45,1.9,1.1,'#d5641a',.26],[0,-.42,.75,.55,'#ff9d35',.5],
@@ -225,14 +233,20 @@ export function paintForgeLight(c,view,s,state=forgeLight(view,s)){
     c.fillRect(-1,-1,2,2)
     c.restore()
   }
-  if(working>.05&&!still){
-    c.fillStyle='#ffc46a'
-    for(let i=0;i<5;i++){
-      const u=(t*(.9+.13*i)+i*.37)%1
-      if(u>.6)continue
-      c.globalAlpha=strength*working*(1-u/.6)
-      c.fillRect(x+(skyHash(i,Math.floor(t*(.9+.13*i)+i*.37))-.5)*h*.9*u*2,y-h*(.45+u*.8-u*u*.6),.55,.55)
-    }
+  c.restore()
+}
+
+// Attach sparks to the visible smith, never to the independently lit hearth.
+function strikeSparks(c,a){
+  const u=a.strike
+  c.save()
+  c.globalCompositeOperation='lighter'
+  c.fillStyle='#ffbc58'
+  c.globalAlpha*=a.opacity*(1-u)
+  for(let i=0;i<5;i++){
+    const x=a.x+a.h*(.41+(i-2)*.19*u)
+    const y=a.y-a.h*(.31+u*(.95-.12*(i%3)-.64*u))
+    c.fillRect(x,y,.55,.55)
   }
   c.restore()
 }
@@ -329,6 +343,7 @@ export function paintWorksites(c,art,view,s,ground){
       c.restore()
     }else draw(atlas,0,1)
     c.globalAlpha=alpha
+    if(a.strike!==undefined)strikeSparks(c,a)
     if(ground&&a.opacity>.9)tuckFeet(c,ground,a,a.wide??.5)
     occlude(c,ground,view.id,a)
   }

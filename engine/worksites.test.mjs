@@ -158,3 +158,23 @@ test('Coast sack stays at the mill after release without changing visits',()=>{
   assert.ok(!sack(at(rest,{buildings:{'fold.mill':{occupied:false}}})))
   assert.ok(!sack(at(rest,{eras:{coast:'raid'}})))
 })
+
+test('strike effects follow hammer contact and disappear with the worker',()=>{
+  const actors=(seconds,still=false)=>worksiteActors({id:'kingdom'},{...world,seconds},still)
+  let strikes=0,feeding=[]
+  for(let n=0;n<300;n++){
+    const t=132+n/20,rows=actors(t)
+    const smith=rows.find(a=>a.id==='smith')
+    if(smith?.strike!==undefined){
+      assert.equal(smith.frame,0)
+      assert.equal(rows.find(a=>a.id==='forge').frame,smith.strike<.5?2:1)
+      assert.ok(actors(t,true).every(a=>a.strike===undefined))
+      strikes++
+    }
+    const feed=rows.find(a=>a.id==='hay')?.action
+    if(feed!==undefined&&feed!==feeding.at(-1))feeding.push(feed)
+  }
+  assert.ok(strikes>0)
+  assert.ok(feeding.join('').includes('0123210'))
+  assert.ok(actors(11500).every(a=>a.strike===undefined))
+})
