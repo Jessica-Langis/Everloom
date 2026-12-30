@@ -123,7 +123,7 @@ function spectatorMotion(c,image,t){
   }
 }
 
-export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials,wheelFace,western,eastern){
+export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plumeImage,atlas,wood,fold,materials,wheelFace,western,eastern,weatherSite){
   const {leaves,cloth=[],sky}=valleyDetails[place]
   const t=s.seconds
   if(place==='panorama'){
@@ -191,7 +191,7 @@ export function valleyMotion(c,image,place,s,front,width,folds,offset,span,plume
     valleySeasons(c,leafGroups,s,front)
     c.restore()
   }
-  const mist=(place==="panorama"?s.environment?.sites[0]:s.environment?.valley)?.mist??0
+  const mist=weatherSite?.mist??0
   if(mist>.01){
     c.save()
     for(let i=0;i<3;i++){

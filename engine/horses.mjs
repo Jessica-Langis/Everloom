@@ -129,7 +129,8 @@ export function paintHorses(c,art,s,near,event){
     const d=a.distance-(follower?.08:0)
     if(d<0)return
     const site=paddocks[Number(near)]
-    const {x,y}=hoofPoint(site,a.reverse?1-d:d)
+    const alongTrack=a.reverse?1-d:d
+    const {x,y}=hoofPoint(site,alongTrack)
     const {coat,elapsed}=a
     const light=coat==='palomino',moving=a.from!==a.to
     const remaining=a.end-s.seconds
@@ -143,8 +144,11 @@ export function paintHorses(c,art,s,near,event){
     c.save()
     // Let the pasture read below the lists. Ease back to the surveyed
     // lane at the pavilion and barrel, keeping the original hoof clock.
-    const apron=near?Math.max(0,Math.min(1,(x-214)/100,(542-x)/90)):0
-    c.translate(x,y+7*apron-(follower?(near?3:1):0))
+    // Use the same pasture segment for joust contrast at both scales.
+    // Only the close painting needs the existing seven-unit clearance.
+    const railX=near?x:hoofPoint(paddocks[1],alongTrack).x
+    const apron=Math.max(0,Math.min(1,(railX-214)/100,(542-railX)/90))
+    c.translate(x,y+(near?7*apron:0)-(follower?(near?3:1):0))
     if(apron&&event?.kind==='joust'){
       const focus=apron*Math.min(1,event.elapsed/4,(event.duration-event.elapsed)/4)
       c.filter='saturate('+(1-.34*focus)+') contrast('+(1-.22*focus)+')'

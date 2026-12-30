@@ -233,6 +233,21 @@ function flagStrip(sheet,x,y,step,w,h,frames=12){
   return {w,h,data:d}
 }
 
+// Travel across the panorama can run in either direction. Sample the
+// camera position, not the view that happened to start the trip.
+export function panoramaWeather(env,offset){
+  const west=env?.sites?.[0],east=env?.valley
+  if(!west||!east||offset<=0)return west
+  const u=Math.min(1,offset/550)
+  if(u===1)return east
+  const mix=u*u*(3-2*u),site={...west}
+  for(const key of ['rain','snow','damp','wind','mist']){
+    if(Number.isFinite(west[key])&&Number.isFinite(east[key]))
+      site[key]=west[key]+(east[key]-west[key])*mix
+  }
+  return site
+}
+
 export function kingdomPainter(c,art,props,water,herd,details,traces){
   // Assignment 6C: sea, river, lake and falls across the whole panorama.
   const wholeGround=wholePainter(art)
@@ -322,10 +337,11 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     const master=place==='panorama',near=place==='tournament'
     const image=art[place],width=master?450*image.width/image.height:800
     const t=s.seconds,siteIndex=views[v].climate??0
-    const env=s.environment,site=master?env?.sites[siteIndex]:env?.valley??env?.sites[siteIndex]
+    const env=s.environment,site=master?panoramaWeather(env,offset):env?.valley??env?.sites[siteIndex]
     // Weather-adjusted gusts reach foliage, flags and flowers (6C).
     const air=coastalWeather(master?t:t-4),drive=windDrive(env?.weather)
     const front={...air,gust:x=>air.gust(x)*drive}
+    if(master&&site&&offset>0)s={...s,rain:site.rain,damp:site.damp,wind:site.wind}
     if(!master && env?.valley)s={...s,inland:true,rain:site.rain,damp:site.damp,wind:site.wind}
     const bloom=env?(.27+.73*env.thorn.flower)*(1-env.oak.bare):.65
     c.save()
@@ -387,7 +403,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
     waterWeather(c,s,place,site)
     if(place==='kingdom')c.restore()
     if(place==='kingdom')riverHeron(c,art,s)
-    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace,art.westernPaint,art.easternPaint)
+    valleyMotion(c,image,place,s,front,width,folds,offset,span,art.plume,art.historyArt,art.wheelWood,art.fold,art.structure,art.wheelFace,art.westernPaint,art.easternPaint,site)
     paintPeople(c,art,views[v],s,offset,offset+span,image,width)
     if(place==='kingdom')paintWorksites(c,art,views[v],s,image)
     if(master){
@@ -414,7 +430,7 @@ export function kingdomPainter(c,art,props,water,herd,details,traces){
       flowers(art.buttercup,631,411,36,t,front,bloom)
       flowers(art.pink,949,404,42,t,front,bloom)
     }else{
-      const event=near?populationContext(views[v],s)?.event:null
+      const event=populationContext({id:'tournament'},s)?.event
       paintHorses(c,art,s,near,event)
       if(near){
         // Only detached foreground flowers move against the rooted meadow.

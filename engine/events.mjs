@@ -131,5 +131,6 @@ export function communityEvents(s){
   const state=a.age<0?'anticipated':'active'
   if(state==='anticipated'&&before>60)return []
   return [{id:`${type}:${cal.day}:${a.kind}:${a.booking}`,type,tier:3,state,location:'keep',
+    performing:context.event.kind===a.kind,
     views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
 }
