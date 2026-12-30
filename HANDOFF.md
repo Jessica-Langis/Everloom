@@ -1506,3 +1506,6 @@ Reduced calf haze during growth and added soft contact shadows for Sanctuary cra
 
 ## 10B | codex/marine-cohorts
 Cooled vacant keep and village faces on the shared panorama only. Compared staged vacant and occupied views, including Kingdom and Tournament controls. Overview remains subtle at full fit. 28 targeted tests passed and worker digest matched. No transition changes. No long-run simulation test.
+
+## 11A | codex/marine-cohorts
+Coast miller settles beside the barrel. Existing unloading cell supplies the sack during the same visit and rest cycle. No new state. 15 targeted tests passed and matched six-second Chrome sequences reviewed. The sack is small at full scale. Follow-up across scenes should compare independently timed props and actors, plus lighting overrides versus schedules. No other routes changed.

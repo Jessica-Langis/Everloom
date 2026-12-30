@@ -64,9 +64,11 @@ for(const [view,when,list] of [
   stations.push({id:view+'-prop-'+stations.length,view,sheet:view==='kingdom'?'propsKingdom':'props',x,y,h,rest:0,prop:true,when,cycle:[[cell,60]]})
 
 // Days a station is worked. Weather and darkness send everyone in.
-export function worksiteActors(view,s,still=false){
+const millDrop={x:236,y:230.5}
+export function worksiteActors(view,s,still=false,deliveryArt=false){
   const context=populationContext(view,s)
   const out=[]
+  let sack
   // Buildings stay through night and storm; only the people go in.
   const district=humanDistrict(view),standing=district&&civilization(district,s.eras?.[district])
   for(const q of stations){
@@ -105,15 +107,24 @@ export function worksiteActors(view,s,still=false){
         return {from,d,a:path[i],b:path[i+1]}
       })
       const go=length/q.speed,u=t%(go+q.rest)
+      // Same visit clock and eligibility as the carrier. Leave the painted
+      // load in place through the rest, clearing it before the next trip.
+      const delivering=deliveryArt&&!still&&q.id==='miller'
+      if(delivering&&u>go-2/3){
+        const amount=Math.min(1,1+(u-go)*1.5,(go+q.rest-u)/4)
+        sack={...millDrop,id:'delivered-grain',sheet:'workActions',frame:6,prop:true,
+          flip:true,h:q.h,opacity:opacity*amount}
+      }
       if(u>=go&&!still)continue
       const d=still?length/2:u*q.speed
       const leg=legs.findLast(l=>l.from<=d),f=(d-leg.from)/leg.d
       opacity*=still?1:Math.min(1,u*1.5,(go-u)*1.5)
       // Eight poses make two steps, about one and a half body heights of ground.
-      // Lower the sack during the last stride, without stopping or extending the fade.
+      // Plant the feet for the lowering poses. Apply after route reservation.
+      const approach=delivering?Math.min(1,Math.max(0,(3.6-go+u)/(3.6-1.15))):0
       const delivery=q.id==='miller'&&!still&&go-u<=1.15
         ? {action:go-u>.78?4:go-u>.43?5:6} : {}
-      out.push({...q,...delivery,x:leg.a[0]+(leg.b[0]-leg.a[0])*f,y:leg.a[1]+(leg.b[1]-leg.a[1])*f,
+      out.push({...q,...delivery,approach,x:leg.a[0]+(leg.b[0]-leg.a[0])*f,y:leg.a[1]+(leg.b[1]-leg.a[1])*f,
         flip:leg.b[0]<leg.a[0],frame:frames[Math.floor(d/(q.h*.19))%frames.length],opacity})
       continue
     }
@@ -132,7 +143,14 @@ export function worksiteActors(view,s,still=false){
     out.push(actor)
   }
   // Nobody stands inside a cart, a rubble heap or one another.
-  return reserve(out).sort((a,b)=>a.y-b.y)
+  const actors=reserve(out)
+  for(const a of actors)if(a.approach){
+    a.x+=(millDrop.x-a.x)*a.approach
+    a.y+=(millDrop.y-a.y)*a.approach
+    a.flip=true
+  }
+  if(sack)actors.push(sack)
+  return actors.sort((a,b)=>a.y-b.y)
 }
 
 // One flat stationShadow per atlas, made once.
@@ -276,15 +294,21 @@ export function paintWorksites(c,art,view,s,ground){
   // Both paintings are lit from the upper left. Shadows lengthen at dusk and
   // nearly leave at night, when there is no sun to throw them.
   const sun=1-.85*(s.sky?.shade??0),low=s.sky?.amber??0
-  for(const a of worksiteActors(view,s,still)){
+  for(const a of worksiteActors(view,s,still,!!art.workActions)){
     const [sheet,index]=stationAppearance(a,s,art)
     const k=a.h/80,atlas=art[sheet],dark=stationShadow(atlas),cell=index*128
+    // Only the sack from the last unloading cell, excluding hands and knees.
+    const deposited=a.id==='delivered-grain'
+    const stamp=(image,x)=>{
+      if(deposited)c.drawImage(image,x+78,74,35,22,14,-26,35,22)
+      else c.drawImage(image,x,0,128,104,-64,-100,128,104)
+    }
     const draw=(image,skew,flat)=>{
       c.save()
       c.translate(a.x,a.y)
       c.transform(1,0,skew,flat,0,0)
       c.scale(a.flip?-k:k,k)
-      c.drawImage(image,cell,0,128,104,-64,-100,128,104)
+      stamp(image,cell)
       c.restore()
     }
     const alpha=c.globalAlpha
@@ -301,7 +325,7 @@ export function paintWorksites(c,art,view,s,ground){
       c.save()
       c.translate(a.x,a.y)
       c.scale(a.flip?-k:k,k)
-      c.drawImage(blended,-64,-100,128,104)
+      stamp(blended,0)
       c.restore()
     }else draw(atlas,0,1)
     c.globalAlpha=alpha
