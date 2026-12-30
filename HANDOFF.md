@@ -1533,3 +1533,6 @@ Settlers can arrive and work without showing ordinary household routines. Guards
 
 ## 12C | codex/marine-cohorts
 New essential home orders take 12 architecture hours, other essential jobs 48. Active orders and queue cursors preserved. Early order and bounded long absence tests passed. Replayed seed 7 through renaissance.
+
+## 12D | codex/marine-cohorts
+Shared original work start across policy changes. No hearth in unusable homes. Regional Fold supply cues use local jobs. 67 focused tests passed. Reviewed 18 packaged frames with seasonal base held fixed. Seed 7 reloads retained age at nine checkpoints. Full multi-generation suite separate.

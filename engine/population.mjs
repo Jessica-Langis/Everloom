@@ -469,8 +469,16 @@ export function communityGoods(context,scene){
   const filled=limit=>Math.max(0,Math.min(1,(stores-limit)/.18))
   const surplus=filled(.68)
   const harvest=scene.plants?.[0]?.seedheads??0
-  const milestone=life.era==='restoration'&&scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
+  const regional=life.era==='restoration'&&scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
   const returning=life.era==='return'
+  // Use existing cargo anchors for the actual Fold repair, not a later
+  // celebration of the wider realm's progress.
+  const home=scene.buildings?.['fold.cottage']
+  const parts=home?.components
+  const localSupply=parts?.roof?.work?3:parts?.timber?.work?2:
+    parts?.masonry?.work||parts?.foundation?.work||scene.buildings?.['fold.garden']?.components?.wall?.work?1:0
+  const milestone=(district==='coast'||district==='panorama')&&home&&(returning||life.era==='restoration')
+    ? localSupply : regional
   const threatened=life.era==='unrest'&&scene.events?.some(e=>e.type==='raid'&&e.state==='anticipated')
   if(district==='kingdom'){
     if(milestone)
@@ -506,7 +514,8 @@ export function communityGoods(context,scene){
   }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
     // Local orders already provide their own piles. Never stamp a second
     // realm milestone over them, or refill a finished yard on a later visit.
-    const local=scene.buildings?.['fold.cottage']||scene.buildings?.['fold.garden']
+    if(home&&!shelterReady(scene,'fold.cottage'))return goods
+    const local=home||scene.buildings?.['fold.garden']
     if((milestone&&!local)||returning){
       const supply=milestone?['p_stoneMoundB','p_timberStack','p_tileStack'][milestone-1]:'p_barrels'
       add(supply,468,302,40,milestone?.9:life.residents)

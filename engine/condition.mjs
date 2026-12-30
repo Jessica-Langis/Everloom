@@ -1,3 +1,4 @@
+import {workDone} from './repair-progress.mjs'
 // What a structure looks like now (10H.4D/E). A pure reading of the existing
 // structural history and settlement life: no state, clock or event of its own,
 // so every view and every reload agree and nothing new is saved.
@@ -26,11 +27,6 @@ function harm(c){
   // A sound component shows no hole, whatever its record.
   return clamp(sum/.28)*clamp((1-c.condition)/.1)
 }
-export function workDone(c,hour){
-  if(!c?.work||!c.base)return 0
-  return clamp(((hour??c.base.hour)-c.base.hour)/c.work.hours)
-}
-
 export function structureCondition(s,id){
   const b=s?.buildings?.[id]
   if(!b||!registry[id])return null

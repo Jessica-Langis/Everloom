@@ -57,3 +57,15 @@ test('valley lights follow settlement occupancy and thin one window at a time',(
   for(let i=0;i<17;i++)if(some[i]>.01)assert.ok(more[i]>.01)
   assert.ok(sample(1).every(x=>x===1))
 })
+
+test('no household light or smoke before shelter, then a damaged flue stays cold',()=>{
+  const components={roof:{condition:.2},chimney:{condition:.3}}
+  const s={...observe(createWorld(0,7)),lightHour:19,sky:{shade:.9},buildings:{'fold.cottage':{occupied:true,components}}}
+  assert.equal(hearthState(s).lit,0)
+  assert.equal(hearthState(s).smoke,0)
+  components.roof.condition=.85
+  assert.ok(hearthState(s).lit>0)
+  assert.equal(hearthState(s).smoke,0)
+  components.chimney.condition=.8
+  assert.ok(hearthState(s).smoke>0)
+})

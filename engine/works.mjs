@@ -1,3 +1,4 @@
+import {workDone} from './repair-progress.mjs'
 import {historyCells} from '../art/history/cells.mjs'
 import {bodyHeight} from './scale.mjs'
 import {routine} from './routines.mjs'
@@ -118,7 +119,7 @@ export function activity(site,s,life,policy){
   let progress=0,n=0,rebuild=false
   for(const c of Object.values(b.components)){
     if(!c.work)continue
-    const hour=s.structureHour,t=hour===undefined||!c.base?.hour&&c.base?.hour!==0?.5:(hour-c.base.hour)/c.work.hours
+    const hour=s.structureHour,t=hour===undefined||!c.base?.hour&&c.base?.hour!==0?.5:workDone(c,hour)
     progress+=Math.min(1,Math.max(0,t));n++;rebuild||=c.work.kind==='rebuild'
   }
   if(n)return {level:.95,progress:progress/n,rebuild,pending:true}
