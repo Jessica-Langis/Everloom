@@ -112,3 +112,17 @@ test('maintained cottage resists legacy roof loss without rewriting vacant histo
   const old=load({version:1,age:240*H,through:240*H,seed:7})
   assert.ok(parts(old).roof.condition<=.4)
 })
+
+import {shelterReady} from './hearth.mjs'
+test('promised repairs do not supply shelter until the roof is sound',()=>{
+  for(const id of ['fold.cottage','village.one','village.two','village.bank']){
+    const roof={condition:.19,work:{amount:.8}}
+    const b={occupied:true,components:{roof}}
+    const s={buildings:{[id]:b}}
+    assert.equal(shelterReady(s,id),false)
+    roof.condition=.7
+    assert.equal(shelterReady(s,id),true)
+    b.occupied=false
+    assert.equal(shelterReady(s,id),false)
+  }
+})

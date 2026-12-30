@@ -1,3 +1,4 @@
+import {shelterReady} from './hearth.mjs'
 import {occlude} from './placement.mjs'
 import {paintBanksAt,usableGallery} from './grandstand.mjs'
 import {skyHash,lightOffset,civilDay,dayTime} from "./night.mjs"
@@ -394,13 +395,22 @@ function presence(p,policy,life){
   if(farming.includes(p.occupation))share=Math.min(share,life.farming)
   return share
 }
+const villageHomes=['village.one','village.two','village.bank']
+const villageLeisure=new Set(['gossip-a','gossip-b','child-b','grandfather','seat','square'])
+
 export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
   const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
+  const camp=district==='homestead'&&(!shelterReady(s,'fold.cottage')||policy.era==='return')
+  const villageCamp=district==='kingdom'&&(policy.era==='return'||
+    !villageHomes.some(id=>shelterReady(s,id)))
   let crowd=0,travellers=0,crew=0
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
+    // Leave arrivals, through traffic, guards and all local repair routes intact.
+    if(camp&&p.id.startsWith('hh-'))continue
+    if(villageCamp&&villageLeisure.has(p.id))continue
     // Migration has its own small cap so a falling village is not hidden by its shrinking crowd budget.
     if(p.routine==='works'?crew>=(crewCap[district]??0):p.routine==='migrate'?travellers>=3:crowd>=cap)continue
     if(night&&p.routine!=='post'&&p.routine!=='patrol')continue

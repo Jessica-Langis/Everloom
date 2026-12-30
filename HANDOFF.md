@@ -1527,3 +1527,6 @@ Eastern pan weather follows camera position. Both pasture views share joust emph
 
 ## 12A | codex/marine-cohorts
 Audited Kingdom and Fold in seed 7. Only the cottage had excess starting wear. Unoccupied legacy saves retain seeded loss. Six structure checks passed including split save replay. Existing orders and history kept.
+
+## 12B | codex/marine-cohorts
+Settlers can arrive and work without showing ordinary household routines. Guards and through traffic retained. Physical thresholds use roof .65, masonry .55, foundation .45, door .4. 30 checks passed.

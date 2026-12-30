@@ -35,6 +35,17 @@ export function westernRotation(c,s,draw){
   c.restore()
 }
 
+// Settlement occupancy includes a temporary camp. Everyday household
+// activity requires actual shelter, not promised repairs or an era label.
+export function shelterReady(s,id){
+  const b=s.buildings?.[id]
+  if(!b)return true // Older previews have no structural record.
+  const parts=b.components??{}
+  return !b.remnant&&b.occupied!==false&&
+    (parts.roof?.condition??1)>=.65&&(parts.masonry?.condition??1)>=.55&&
+    (parts.foundation?.condition??1)>=.45&&(parts.door?.condition??1)>=.4
+}
+
 export function hearthState(s,mill=false){
   const life=mill?s?.life?.coast:s?.life?.homestead
   const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']
