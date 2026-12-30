@@ -35,12 +35,24 @@ export function westernRotation(c,s,draw){
   c.restore()
 }
 
+// Settlement occupancy includes a temporary camp. Everyday household
+// activity requires actual shelter, not promised repairs or an era label.
+export function shelterReady(s,id){
+  const b=s.buildings?.[id]
+  if(!b)return true // Older previews have no structural record.
+  const parts=b.components??{}
+  return !b.remnant&&b.occupied!==false&&
+    (parts.roof?.condition??1)>=.65&&(parts.masonry?.condition??1)>=.55&&
+    (parts.foundation?.condition??1)>=.45&&(parts.door?.condition??1)>=.4
+}
+
 export function hearthState(s,mill=false){
   const life=mill?s?.life?.coast:s?.life?.homestead
   const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']
   const occupancy=s?.settlements?.[mill?'shore':'fold']?.occupancy??life?.residents??0
   const base={lit:0,smoke:0,windows:[0,0],occupancy:0}
   if(building?.remnant||building?.occupied===false||!life||!(life.residents>0))return base
+  if(!mill&&!shelterReady(s,'fold.cottage'))return base
   const seconds=s.seconds??0
   // Lamps follow the light being shown (10G.12 override); schedules stay on the real clock.
   const hour=s.lightHour??hourOfDay(seconds),day=civilDay(seconds),seed=s.seed|0
@@ -61,7 +73,7 @@ export function hearthState(s,mill=false){
   const activity=.28+.62*Math.max(hSmooth((hour-5.5)/1.2)*(1-hSmooth((hour-10)/1.8)),
     hSmooth((hour-16)/1.5)*(1-hSmooth((hour-bed-.5)/.8)))+.1*hSmooth((hour-11)/1.5)*(1-hSmooth((hour-14)/1.5))
   const cold=hClamp((s.plants?.[0]?.winter??0)*.7+(s.sky?.shade??0)*.2+(s.rain??0)*.2)
-  const smoke=mill?0:hClamp(life.smoke*presence*activity*(.2+1.05*cold)*(skyHash(seed^2203,day*3+Math.floor(hour/8))<.1?.4:1))
+  const smoke=mill||(building?.components?.chimney?.condition??1)<.45?0:hClamp(life.smoke*presence*activity*(.2+1.05*cold)*(skyHash(seed^2203,day*3+Math.floor(hour/8))<.1?.4:1))
   return {lit:Math.max(...windows),smoke,windows,occupancy:presence}
 }
 

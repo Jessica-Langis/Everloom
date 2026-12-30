@@ -304,3 +304,10 @@ test('abandonment overlays respect occupancy, independent repairs and permanent 
   assert.equal(JSON.stringify(s),before)
   assert.equal(abandonmentAlpha(cottageProfile(era(s,'prosperity',1)),'roof'),0)
 })
+
+test('policy checkpoints keep the original order start for visual progress',()=>{
+  const c={events:[{kind:'repair',hour:10},{kind:'policy',hour:16}],
+    base:{hour:16},work:{kind:'repair',hours:6}}
+  assert.equal(workProgress(c,16),.5)
+  assert.equal(workProgress(c,19),.75)
+})

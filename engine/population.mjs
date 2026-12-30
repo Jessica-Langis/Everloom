@@ -1,3 +1,4 @@
+import {shelterReady} from './hearth.mjs'
 import {occlude} from './placement.mjs'
 import {paintBanksAt,usableGallery} from './grandstand.mjs'
 import {skyHash,lightOffset,civilDay,dayTime} from "./night.mjs"
@@ -394,13 +395,22 @@ function presence(p,policy,life){
   if(farming.includes(p.occupation))share=Math.min(share,life.farming)
   return share
 }
+const villageHomes=['village.one','village.two','village.bank']
+const villageLeisure=new Set(['gossip-a','gossip-b','child-b','grandfather','seat','square'])
+
 export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
   const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
+  const camp=district==='homestead'&&(!shelterReady(s,'fold.cottage')||policy.era==='return')
+  const villageCamp=district==='kingdom'&&(policy.era==='return'||
+    !villageHomes.some(id=>shelterReady(s,id)))
   let crowd=0,travellers=0,crew=0
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
+    // Leave arrivals, through traffic, guards and all local repair routes intact.
+    if(camp&&p.id.startsWith('hh-'))continue
+    if(villageCamp&&villageLeisure.has(p.id))continue
     // Migration has its own small cap so a falling village is not hidden by its shrinking crowd budget.
     if(p.routine==='works'?crew>=(crewCap[district]??0):p.routine==='migrate'?travellers>=3:crowd>=cap)continue
     if(night&&p.routine!=='post'&&p.routine!=='patrol')continue
@@ -459,8 +469,16 @@ export function communityGoods(context,scene){
   const filled=limit=>Math.max(0,Math.min(1,(stores-limit)/.18))
   const surplus=filled(.68)
   const harvest=scene.plants?.[0]?.seedheads??0
-  const milestone=life.era==='restoration'&&scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
+  const regional=life.era==='restoration'&&scene.events?.find(e=>e.type==='reconstruction'&&e.state==='active'&&e.milestone)?.milestone
   const returning=life.era==='return'
+  // Use existing cargo anchors for the actual Fold repair, not a later
+  // celebration of the wider realm's progress.
+  const home=scene.buildings?.['fold.cottage']
+  const parts=home?.components
+  const localSupply=parts?.roof?.work?3:parts?.timber?.work?2:
+    parts?.masonry?.work||parts?.foundation?.work||scene.buildings?.['fold.garden']?.components?.wall?.work?1:0
+  const milestone=(district==='coast'||district==='panorama')&&home&&(returning||life.era==='restoration')
+    ? localSupply : regional
   const threatened=life.era==='unrest'&&scene.events?.some(e=>e.type==='raid'&&e.state==='anticipated')
   if(district==='kingdom'){
     if(milestone)
@@ -496,7 +514,8 @@ export function communityGoods(context,scene){
   }else if(district==='homestead'&&life.farming>0&&policy.maintenance){
     // Local orders already provide their own piles. Never stamp a second
     // realm milestone over them, or refill a finished yard on a later visit.
-    const local=scene.buildings?.['fold.cottage']||scene.buildings?.['fold.garden']
+    if(home&&!shelterReady(scene,'fold.cottage'))return goods
+    const local=home||scene.buildings?.['fold.garden']
     if((milestone&&!local)||returning){
       const supply=milestone?['p_stoneMoundB','p_timberStack','p_tileStack'][milestone-1]:'p_barrels'
       add(supply,468,302,40,milestone?.9:life.residents)

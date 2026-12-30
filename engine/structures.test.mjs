@@ -101,3 +101,28 @@ test('one world speed drives every clock, closed time pauses the built world, an
   assert.deepEqual(closed.structures,advance(start,D).structures)
   assert.ok(observe(closed).environment.ecology.reclamation.progress>=0)
 })
+
+test('maintained cottage resists legacy roof loss without rewriting vacant history',()=>{
+  const w=createWorld(0,7)
+  const aged=advance(w,163*H)
+  assert.ok(parts(aged).roof.condition>.95)
+  assert.ok(parts(aged).masonry.condition>.95)
+  assert.deepEqual(load(aged),aged)
+  assert.deepEqual(advance(load(advance(w,91*H)),163*H),aged)
+  const old=load({version:1,age:240*H,through:240*H,seed:7})
+  assert.ok(parts(old).roof.condition<=.4)
+})
+
+import {shelterReady} from './hearth.mjs'
+test('promised repairs do not supply shelter until the roof is sound',()=>{
+  for(const id of ['fold.cottage','village.one','village.two','village.bank']){
+    const roof={condition:.19,work:{amount:.8}}
+    const b={occupied:true,components:{roof}}
+    const s={buildings:{[id]:b}}
+    assert.equal(shelterReady(s,id),false)
+    roof.condition=.7
+    assert.equal(shelterReady(s,id),true)
+    b.occupied=false
+    assert.equal(shelterReady(s,id),false)
+  }
+})

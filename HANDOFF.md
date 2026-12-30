@@ -1524,3 +1524,15 @@ Coast and panorama share the Coast wheel clock and rest phase. Trade checks use 
 
 ## 11F | codex/marine-cohorts
 Eastern pan weather follows camera position. Both pasture views share joust emphasis on unchanged tracks. Fair and joust viewing credit requires the live act in Tournament. 58 checks passed, packaged build digest verified, all ten views rendered, sampled rainy pan and paired horse playback. No long-duration director test.
+
+## 12A | codex/marine-cohorts
+Audited Kingdom and Fold in seed 7. Only the cottage had excess starting wear. Unoccupied legacy saves retain seeded loss. Six structure checks passed including split save replay. Existing orders and history kept.
+
+## 12B | codex/marine-cohorts
+Settlers can arrive and work without showing ordinary household routines. Guards and through traffic retained. Physical thresholds use roof .65, masonry .55, foundation .45, door .4. 30 checks passed.
+
+## 12C | codex/marine-cohorts
+New essential home orders take 12 architecture hours, other essential jobs 48. Active orders and queue cursors preserved. Early order and bounded long absence tests passed. Replayed seed 7 through renaissance.
+
+## 12D | codex/marine-cohorts
+Shared original work start across policy changes. No hearth in unusable homes. Regional Fold supply cues use local jobs. 67 focused tests passed. Reviewed 18 packaged frames with seasonal base held fixed. Seed 7 reloads retained age at nine checkpoints. Full multi-generation suite separate.

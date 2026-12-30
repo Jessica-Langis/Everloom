@@ -1,5 +1,7 @@
 import {coastalSeason} from './woodland.mjs'
 import {plate} from '../study/layers.js'
+import {shelterReady} from './hearth.mjs'
+import {workDone} from './repair-progress.mjs'
 import {structureCondition} from './condition.mjs'
 import {homesteadLayers} from '../art/homestead/layers.mjs'
 
@@ -23,8 +25,7 @@ export const wearAlpha=(condition,on,full)=>smooth((on-condition)/(on-full))
 
 // Fraction of a pending repair order already worked, from the structural clock.
 export function workProgress(c,hour){
-  if(!c?.work||!c.base)return 0
-  return clamp(((hour??c.base.hour)-c.base.hour)/c.work.hours)
+  return workDone(c,hour)
 }
 // Per-part conditions (1 = sound) and repair progress, or null before structures exist.
 export function cottageProfile(s){
@@ -39,7 +40,10 @@ export function cottageProfile(s){
   // read from the shared Western Realm life. It only deepens what is shown;
   // component conditions and repairs are untouched.
   const read=structureCondition(s,'fold.cottage')
-  const lapse=read&&!read.remnant?clamp(read.reclaim/.2):0
+  // The wider settlement may still be empty after this home is repaired.
+  // Retain its real component wear without re-opening recovered roof patches.
+  const reclaimed=read&&!read.remnant?clamp(read.reclaim/.2):0
+  const lapse=shelterReady(s,'fold.cottage')?reclaimed*(1-smooth((condition.roof-.65)/.2)):reclaimed
   const abandoned=read?.era==='abandonment'||read?.era==='rediscovery'
   return {condition,work,lapse,abandoned,remnant:!!cottage.remnant,occupied:!!cottage.occupied}
 }

@@ -2,7 +2,7 @@ import {bannerOwners} from './landmarks.mjs'
 import {bannerState} from './condition.mjs'
 import {bannerArt} from './banners.mjs'
 import {structureArt} from './structure-art.mjs'
-import {westernRotation} from './hearth.mjs'
+import {westernRotation,shelterReady} from './hearth.mjs'
 import {rimWear} from './historical-art.mjs'
 import {plate} from '../study/layers.js'
 import {civilization,populationContext} from './population.mjs'
@@ -16,6 +16,7 @@ import {mistBrush,crownAtlas} from './canopy.mjs'
 // Each primary opening retains its threshold across the three projections.
 // Unsurveyed neighbours use their settlement alone.
 function valleyOccupied(s,id){
+  if(id?.startsWith('village.')&&id!=='village.crossing')return shelterReady(s,id)
   const b=s.buildings?.[id]
   return !b?.remnant&&b?.occupied!==false
 }
@@ -273,7 +274,7 @@ export function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
     for(const [x,y,height,key] of hearths[place]){
       if(x+height*2.4<left || x-height*.55>right)continue
       const id=key===1?'village.one':key===2?'village.two':place==='panorama'?'village.bank':'valley.mill'
-      if(!valleyOccupied(s,id))continue
+      if(!valleyOccupied(s,id)||(s.buildings?.[id]?.components?.chimney?.condition??1)<.45)continue
       // Each hearth goes cold at its own threshold as the household count falls.
       const lit=Math.min(1,Math.max(0,(smoke-[.2,.5,.8][key-1]*.9)*5))
       if(!lit)continue
