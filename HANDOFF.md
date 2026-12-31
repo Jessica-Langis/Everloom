@@ -1552,3 +1552,6 @@ Shared wheel health, occupancy and trade check for both mill hand routes and exi
 
 ## 13B | codex/marine-cohorts
 Use local house orders instead of duplicate regional supplies. Hold village trade until a home is usable. Pause garden tasks during garden repairs. Rebuilt and passed 61 focused tests across 13A and 13B.
+
+## 13C | codex/marine-cohorts
+Shared meeting rolls, synchronized paths, two-slot admission, clear sightlines and far-side bridge messenger. 61 focused tests passed. Fixed bundled mill declaration initialization in 13A. Chrome seed 7 replay checked Coast mill on/off, Homestead abandonment through return, Kingdom meetings, restoration and bridge passes. Synthetic garden work blocked gardening while feeding continued. Bundle digest verified. No save, shoreline or cap changes.

@@ -40,9 +40,9 @@ test('neighbours meet on the same clock, talk side by side, then go home',()=>{
   const a=run('gossip-a','kingdom','prosperity',l,{days:6,step:2}),b=run('gossip-b','kingdom','prosperity',l,{days:6,step:2})
   assert.ok(a.some(x=>x.activity==='converse')&&b.some(x=>x.activity==='converse'))
   const talkA=a.filter(x=>x.activity==='converse').map(x=>x.t),talkB=b.filter(x=>x.activity==='converse').map(x=>x.t)
-  const overlap=talkA.filter(t=>talkB.includes(t)).length
-  assert.ok(overlap>.7*Math.min(talkA.length,talkB.length),'both are there together')
-  assert.ok(Math.abs(a.find(x=>x.activity==='converse').x-b.find(x=>x.activity==='converse').x)<4)
+  assert.deepEqual(talkA,talkB)
+  const x=a.find(x=>x.activity==='converse').x
+  assert.ok(x>165&&b.find(x=>x.activity==='converse').x===x+6)
   assert.equal(run('gossip-a','kingdom','abandonment',life('abandonment',{residents:0}),{days:2}).length,0)
   assert.ok(run('gossip-a','kingdom','unrest',life('unrest',{residents:.4,unrest:.9}),{days:6}).length<a.length)
 })
@@ -93,6 +93,7 @@ test('market-day gatherers meet in front of the stall and talk together',()=>{
   const a=run('gather-a','kingdom','prosperity',l,{days:9,step:2}),b=run('gather-b','kingdom','prosperity',l,{days:9,step:2})
   const ta=a.filter(x=>x.activity==='converse'),tb=b.filter(x=>x.activity==='converse')
   assert.ok(ta.length>0&&tb.length>0)
+  assert.deepEqual(ta.map(x=>x.t),tb.map(x=>x.t))
   assert.ok(Math.abs(ta[0].x-tb[0].x)<8)
   for(const d of new Set(a.map(x=>civilDay(x.t))))assert.equal((d+7)%3,0)
   assert.equal(run('gather-a','kingdom','fall',life('fall',{residents:.1}),{days:9,step:6}).length,0)

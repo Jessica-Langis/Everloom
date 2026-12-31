@@ -153,7 +153,8 @@ for(const p of population){
   if(!byDistrict.has(p.district))byDistrict.set(p.district,[])
   const salt=[...p.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0),0)
   const path=routeData(p.id.startsWith('parade')?routes.bridge:routes[p.id],p.district)
-  byDistrict.get(p.district).push({p,salt,path,
+  const meeting=village.find(v=>v.id===p.id&&v.meeting)?.key
+  byDistrict.get(p.district).push({p,salt,path,meeting,
     minX:Math.min(...path.map(q=>q.x-2*q.body)),maxX:Math.max(...path.map(q=>q.x+2*q.body))})
 }
 
@@ -460,7 +461,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
   const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
-  let crowd=0,travellers=0,crew=0
+  let crowd=0,travellers=0,crew=0,waiting
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
     // Leave arrivals, through traffic, guards and all local repair routes intact.
@@ -496,6 +497,16 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     a.person=p
     a.frame=a.pong?frameAt(a.phase,frameCount(a.animation),false):Math.floor(a.phase)%frameCount(a.animation)
     if(p.variant==='play' && a.frame===1)a.y-=.35
+    // Admit the pair only when both partners pass every check and fit the budget.
+    if(entry.meeting){
+      if(crowd+2>cap)continue
+      if(waiting?.key!==entry.meeting){waiting={key:entry.meeting,actor:a};continue}
+      actors.push(waiting.actor)
+      waiting=null
+      crowd++
+    }
+    // Keep the messenger on the far side of the span, behind local walkers.
+    if(p.id==='messenger-road')a.y-=2.4
     actors.push(a)
     if(p.routine==='migrate')travellers++
     else if(p.routine==='works')crew++
