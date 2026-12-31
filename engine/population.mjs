@@ -153,7 +153,8 @@ for(const p of population){
   if(!byDistrict.has(p.district))byDistrict.set(p.district,[])
   const salt=[...p.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0),0)
   const path=routeData(p.id.startsWith('parade')?routes.bridge:routes[p.id],p.district)
-  byDistrict.get(p.district).push({p,salt,path,
+  const meeting=village.find(v=>v.id===p.id&&v.meeting)?.key
+  byDistrict.get(p.district).push({p,salt,path,meeting,
     minX:Math.min(...path.map(q=>q.x-2*q.body)),maxX:Math.max(...path.map(q=>q.x+2*q.body))})
 }
 
@@ -413,22 +414,36 @@ const gardenChores=new Set(['hh-water','hh-plant','hh-harvest'])
 
 // A low district population can still represent a complete first household.
 // This only weights existing daily rolls. Never change census or crowd caps.
+const villageHomes=['village.one','village.two','village.bank']
+function marketReady(s){
+  const homes=s.buildings
+  return !homes||!villageHomes.some(id=>homes[id])||
+    villageHomes.some(id=>homes[id]&&shelterReady(s,id))
+}
+function gardenBusy(s){
+  const garden=s.buildings?.['fold.garden']
+  return garden&&(garden.remnant||garden.occupied===false||
+    Object.values(garden.components??{}).some(c=>c.work))
+}
 function localPresence(id,district,s,policy,life){
   if(district!=='kingdom'&&district!=='homestead')return life
   const recovering=policy.era==='return'||policy.era==='restoration'
   const returning=recovering&&life?.residents>0
   if(district==='homestead'&&id.startsWith('hh-')){
     if(!shelterReady(s,'fold.cottage'))return null
-    if(!returning)return life
+    if((gardenChores.has(id)||id==='hh-lavender')&&gardenBusy(s))return null
     const home=s.buildings?.['fold.cottage']
     if(!home)return life
-    if(firstChores.has(id))return {...life,residents:Math.max(.8,life.residents)}
+    if(firstChores.has(id))return returning?{...life,residents:Math.max(.8,life.residents)}:life
     if(home.components?.roof?.work||home.components?.masonry?.work)return null
+    if(!returning)return life
     if(gardenChores.has(id))return {...life,residents:Math.max(.55,life.residents)}
     if(life.residents<.25)return null
     return {...life,residents:Math.max(.5,life.residents)}
   }
   if(district!=='kingdom')return life
+  if((id==='stall'||id==='market-delivery'||id==='gather-a'||id==='gather-b')&&
+     (!policy.trade||!marketReady(s)))return null
   const pair=id==='gossip-a'||id==='gossip-b'
   const key=pair?'village.one':villageRoutes.get(id)
   if(!key)return life
@@ -446,7 +461,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
   const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
-  let crowd=0,travellers=0,crew=0
+  let crowd=0,travellers=0,crew=0,waiting
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
     // Leave arrivals, through traffic, guards and all local repair routes intact.
@@ -482,6 +497,16 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     a.person=p
     a.frame=a.pong?frameAt(a.phase,frameCount(a.animation),false):Math.floor(a.phase)%frameCount(a.animation)
     if(p.variant==='play' && a.frame===1)a.y-=.35
+    // Admit the pair only when both partners pass every check and fit the budget.
+    if(entry.meeting){
+      if(crowd+2>cap)continue
+      if(waiting?.key!==entry.meeting){waiting={key:entry.meeting,actor:a};continue}
+      actors.push(waiting.actor)
+      waiting=null
+      crowd++
+    }
+    // Keep the messenger on the far side of the span, behind local walkers.
+    if(p.id==='messenger-road')a.y-=2.4
     actors.push(a)
     if(p.routine==='migrate')travellers++
     else if(p.routine==='works')crew++
@@ -522,12 +547,15 @@ export function communityGoods(context,scene){
     ? localSupply : regional
   const threatened=life.era==='unrest'&&scene.events?.some(e=>e.type==='raid'&&e.state==='anticipated')
   if(district==='kingdom'){
-    if(milestone)
+    // Surveyed houses already draw supplies from their own orders at this anchor.
+    const house=scene.buildings?.['village.one']
+    if(milestone&&!house)
       add(['stoneCart','timberStack','tileStack'][milestone-1],163,229,7,.9)
-    if(returning)add('crates',163,229,6,life.residents)
+    if(returning&&!Object.values(house?.components??{}).some(c=>c.work))
+      add('crates',163,229,6,life.residents)
     if(scene.settlements.village.chronicle?.at(-1)?.cause==='raid repelled')
       add('barrel',105,249,7,.78)
-    if(trade&&event.market){
+    if(trade&&event.market&&marketReady(scene)){
       // The merchant arrives with crates and packs the display away first.
       add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
       if(event.market!=='preparation')add('barrel',188,225,7,trade*filled(.26))
@@ -560,7 +588,7 @@ export function communityGoods(context,scene){
     if((milestone&&!local)||returning){
       const supply=milestone?['p_stoneMoundB','p_timberStack','p_tileStack'][milestone-1]:'p_barrels'
       add(supply,468,302,40,milestone?.9:life.residents)
-    }else add('p_basket',468,302,40,filled(.18))
+    }else if(!gardenBusy(scene))add('p_basket',468,302,40,filled(.18))
     add('p_basket',456,304,34,surplus*harvest)
     add('p_logs',594,316,32,stores*health.maintenance)
   }

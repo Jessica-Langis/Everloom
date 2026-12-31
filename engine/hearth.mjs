@@ -24,6 +24,12 @@ export function shoreWheel(s){
   return (s.life?.coast?.mill??1)*hSmooth(((b?.components?.wheel?.condition??1)-.2)/.35)
 }
 
+// Stored trade props and deliveries share the original wheel safety threshold.
+export function milling(p,s){
+  return p.occupied&&p.trade&&shoreWheel(s)>.001&&
+    (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
+}
+
 // The western wheel uses the same face, rest angle and clock at every zoom.
 export function westernRotation(c,s,draw){
   const share=shoreWheel(s),t=s.seconds

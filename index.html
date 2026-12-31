@@ -15694,7 +15694,9 @@ function routine(spec,entry,s,hour,stress,life,policy){
   const share=(spec.share??ordinary)(life,policy)
   if(share<=spec.threshold)return
   const day=dayOf(s.seconds)+s.seed
-  if(skyHash(s.seed^entry.salt,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
+  // Partners share attendance as well as the start time. Keep individual pose phases.
+  const attendanceKey=spec.meeting?spec.key:entry.salt
+  if(skyHash(s.seed^attendanceKey,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
   const [h0,h1]=spec.start
   const begin=h0+(h1-h0)*skyHash(s.seed^(spec.key??entry.salt),day*3+2)
   const t=(hour-begin)*hourSeconds()-(spec.lag??0)
@@ -16015,15 +16017,15 @@ const village=Object.freeze([
     share:(life)=>life?life.farming:0},
   // Village life. Two neighbours leave opposite ends of the lane on the same
   // day clock (shared `key`), meet at the same spot and talk before going home.
-  {id:'gossip-a',district:'kingdom',variant:'stroll',occupation:'villager',speed:3,key:11,
-    path:[[97,229,7],[135,228,7]],stays:[{at:1,secs:45,animation:'talk',rate:.5,activity:'converse'}],
+  {id:'gossip-a',district:'kingdom',variant:'stroll',occupation:'villager',speed:3,key:11,meeting:true,
+    path:[[175,232,7],[191,231,7]],stays:[{at:1,secs:45,animation:'talk',rate:.5,activity:'converse'}],
     start:[10,14],threshold:.3,maxStress:.35},
-  {id:'gossip-b',district:'kingdom',variant:'walk',occupation:'villager',speed:3,key:11,
-    path:[[174,226,7],[137,228,7]],stays:[{at:1,secs:45,animation:'reply',rate:.45,activity:'converse',left:true}],
+  {id:'gossip-b',district:'kingdom',variant:'walk',occupation:'villager',speed:3,key:11,meeting:true,
+    path:[[213,229,7],[197,230,7]],stays:[{at:1,secs:45,animation:'reply',rate:.45,activity:'converse',left:true}],
     start:[10,14],threshold:.3,maxStress:.35,left:true},
   // A child comes out to play in the square after the lessons of the morning.
   {id:'child-b',district:'kingdom',variant:'child',occupation:'child',speed:4,
-    path:[[150,224,4.5],[121,224,4.5]],stays:[{at:1,secs:90,animation:'play',rate:1.6,activity:'play'}],
+    path:[[206,229,4.5],[186,232,4.5]],stays:[{at:1,secs:90,animation:'play',rate:1.6,activity:'play'}],
     start:[11,15],threshold:.45,maxStress:.3,left:true},
   // Mill worker at the shore mill: carries a sack of flour out along the mill path
   // while the wheel turns (life.mill), mornings only. No smith: the only smith art
@@ -16038,7 +16040,7 @@ const village=Object.freeze([
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],left:false,start:[9,15],threshold:.12,gain:2,maxStress:.4,
     share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   {id:'traveller-lane',district:'kingdom',variant:'stroll',occupation:'visitor',speed:2.2,strides:1.3,
-    path:[[220,228,6],[174,226,6],[135,228,7],[97,229,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
+    path:[[212,228,6],[195,230,6],[184,232,7],[164,231,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
     share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   // 10F.1. The hand walks back empty-handed in the afternoon, so the lane has
   // purposeful traffic in both directions rather than a single vanishing trip.
@@ -16061,15 +16063,16 @@ const village=Object.freeze([
   {id:'castle-servant',district:'kingdom',variant:'servantWalk',occupation:'servant',speed:1.5,strides:1.2,key:21,lag:14,
     path:ledge,oneway:true,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.3,share:nobility},
   // Social gathering on market days: two villagers meet in front of the stall and talk.
-  {id:'gather-a',district:'kingdom',variant:'walk',occupation:'villager',speed:2.8,key:31,market:true,
-    path:[[100,229,7],[160,225,7]],stays:[{at:1,secs:70,animation:'talk',rate:.45,activity:'converse'}],
+  {id:'gather-a',district:'kingdom',variant:'walk',occupation:'villager',speed:2.8,key:31,meeting:true,market:true,
+    path:[[164,231,7],[175,232,7]],stays:[{at:1,secs:70,animation:'talk',rate:.45,activity:'converse'}],
     start:[9.5,12],threshold:.3,maxStress:.35},
-  {id:'gather-b',district:'kingdom',variant:'stroll',occupation:'villager',speed:2.8,key:31,market:true,lag:1,
-    path:[[215,228,6.5],[165,225,7]],stays:[{at:1,secs:70,animation:'reply',rate:.4,activity:'converse',left:true}],
+  {id:'gather-b',district:'kingdom',variant:'stroll',occupation:'villager',speed:2.8,key:31,meeting:true,market:true,
+    path:[[192,231,7],[181,232,7]],stays:[{at:1,secs:70,animation:'reply',rate:.4,activity:'converse',left:true}],
     start:[9.5,12],threshold:.3,maxStress:.35,left:true}
 ])
 function everyday(entry,s,hour,stress,life,policy,event){
   const spec=village.find(q=>q.id===entry.p.id)
+  if((spec?.id==='mill-hand'||spec?.id==='mill-hand-home')&&!milling(policy,s))return
   if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)
 }
@@ -16380,7 +16383,8 @@ for(const p of population){
   if(!byDistrict.has(p.district))byDistrict.set(p.district,[])
   const salt=[...p.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0),0)
   const path=routeData(p.id.startsWith('parade')?routes.bridge:routes[p.id],p.district)
-  byDistrict.get(p.district).push({p,salt,path,
+  const meeting=village.find(v=>v.id===p.id&&v.meeting)?.key
+  byDistrict.get(p.district).push({p,salt,path,meeting,
     minX:Math.min(...path.map(q=>q.x-2*q.body)),maxX:Math.max(...path.map(q=>q.x+2*q.body))})
 }
 
@@ -16640,22 +16644,36 @@ const gardenChores=new Set(['hh-water','hh-plant','hh-harvest'])
 
 // A low district population can still represent a complete first household.
 // This only weights existing daily rolls. Never change census or crowd caps.
+const villageHomes=['village.one','village.two','village.bank']
+function marketReady(s){
+  const homes=s.buildings
+  return !homes||!villageHomes.some(id=>homes[id])||
+    villageHomes.some(id=>homes[id]&&shelterReady(s,id))
+}
+function gardenBusy(s){
+  const garden=s.buildings?.['fold.garden']
+  return garden&&(garden.remnant||garden.occupied===false||
+    Object.values(garden.components??{}).some(c=>c.work))
+}
 function localPresence(id,district,s,policy,life){
   if(district!=='kingdom'&&district!=='homestead')return life
   const recovering=policy.era==='return'||policy.era==='restoration'
   const returning=recovering&&life?.residents>0
   if(district==='homestead'&&id.startsWith('hh-')){
     if(!shelterReady(s,'fold.cottage'))return null
-    if(!returning)return life
+    if((gardenChores.has(id)||id==='hh-lavender')&&gardenBusy(s))return null
     const home=s.buildings?.['fold.cottage']
     if(!home)return life
-    if(firstChores.has(id))return {...life,residents:Math.max(.8,life.residents)}
+    if(firstChores.has(id))return returning?{...life,residents:Math.max(.8,life.residents)}:life
     if(home.components?.roof?.work||home.components?.masonry?.work)return null
+    if(!returning)return life
     if(gardenChores.has(id))return {...life,residents:Math.max(.55,life.residents)}
     if(life.residents<.25)return null
     return {...life,residents:Math.max(.5,life.residents)}
   }
   if(district!=='kingdom')return life
+  if((id==='stall'||id==='market-delivery'||id==='gather-a'||id==='gather-b')&&
+     (!policy.trade||!marketReady(s)))return null
   const pair=id==='gossip-a'||id==='gossip-b'
   const key=pair?'village.one':villageRoutes.get(id)
   if(!key)return life
@@ -16673,7 +16691,7 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
   const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
-  let crowd=0,travellers=0,crew=0
+  let crowd=0,travellers=0,crew=0,waiting
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
     // Leave arrivals, through traffic, guards and all local repair routes intact.
@@ -16709,6 +16727,16 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
     a.person=p
     a.frame=a.pong?frameAt(a.phase,frameCount(a.animation),false):Math.floor(a.phase)%frameCount(a.animation)
     if(p.variant==='play' && a.frame===1)a.y-=.35
+    // Admit the pair only when both partners pass every check and fit the budget.
+    if(entry.meeting){
+      if(crowd+2>cap)continue
+      if(waiting?.key!==entry.meeting){waiting={key:entry.meeting,actor:a};continue}
+      actors.push(waiting.actor)
+      waiting=null
+      crowd++
+    }
+    // Keep the messenger on the far side of the span, behind local walkers.
+    if(p.id==='messenger-road')a.y-=2.4
     actors.push(a)
     if(p.routine==='migrate')travellers++
     else if(p.routine==='works')crew++
@@ -16749,12 +16777,15 @@ function communityGoods(context,scene){
     ? localSupply : regional
   const threatened=life.era==='unrest'&&scene.events?.some(e=>e.type==='raid'&&e.state==='anticipated')
   if(district==='kingdom'){
-    if(milestone)
+    // Surveyed houses already draw supplies from their own orders at this anchor.
+    const house=scene.buildings?.['village.one']
+    if(milestone&&!house)
       add(['stoneCart','timberStack','tileStack'][milestone-1],163,229,7,.9)
-    if(returning)add('crates',163,229,6,life.residents)
+    if(returning&&!Object.values(house?.components??{}).some(c=>c.work))
+      add('crates',163,229,6,life.residents)
     if(scene.settlements.village.chronicle?.at(-1)?.cause==='raid repelled')
       add('barrel',105,249,7,.78)
-    if(trade&&event.market){
+    if(trade&&event.market&&marketReady(scene)){
       // The merchant arrives with crates and packs the display away first.
       add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
       if(event.market!=='preparation')add('barrel',188,225,7,trade*filled(.26))
@@ -16787,7 +16818,7 @@ function communityGoods(context,scene){
     if((milestone&&!local)||returning){
       const supply=milestone?['p_stoneMoundB','p_timberStack','p_tileStack'][milestone-1]:'p_barrels'
       add(supply,468,302,40,milestone?.9:life.residents)
-    }else add('p_basket',468,302,40,filled(.18))
+    }else if(!gardenBusy(scene))add('p_basket',468,302,40,filled(.18))
     add('p_basket',456,304,34,surplus*harvest)
     add('p_logs',594,316,32,stores*health.maintenance)
   }
@@ -17093,9 +17124,6 @@ const wrecked=p=>p.era==='raid'||p.era==='fall'
 const overgrown=p=>p.era==='abandonment'||p.era==='rediscovery'||p.era==='return'
 const mending=p=>p.era==='return'||p.era==='restoration'
 const building=p=>p.construction
-// Stored trade props and deliveries share the original wheel safety threshold.
-const milling=(p,s)=>p.occupied&&p.trade&&shoreWheel(s)>.001&&
-  (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
 for(const [view,when,list] of [
   ['coast',milling,[[11,221,226,8],[12,229,228,8]]],
   ['coast',war,[[5,252,268,15]]],
@@ -19024,6 +19052,12 @@ function shoreWheel(s){
   const b=s.buildings?.['fold.mill']
   if(b?.remnant||b?.occupied===false)return 0
   return (s.life?.coast?.mill??1)*hSmooth(((b?.components?.wheel?.condition??1)-.2)/.35)
+}
+
+// Stored trade props and deliveries share the original wheel safety threshold.
+function milling(p,s){
+  return p.occupied&&p.trade&&shoreWheel(s)>.001&&
+    (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
 }
 
 // The western wheel uses the same face, rest angle and clock at every zoom.

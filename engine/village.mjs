@@ -1,3 +1,4 @@
+import {milling} from './hearth.mjs'
 import {routine,ordinary} from './routines.mjs'
 import {household} from './household.mjs'
 
@@ -16,15 +17,15 @@ export const village=Object.freeze([
     share:(life)=>life?life.farming:0},
   // Village life. Two neighbours leave opposite ends of the lane on the same
   // day clock (shared `key`), meet at the same spot and talk before going home.
-  {id:'gossip-a',district:'kingdom',variant:'stroll',occupation:'villager',speed:3,key:11,
-    path:[[97,229,7],[135,228,7]],stays:[{at:1,secs:45,animation:'talk',rate:.5,activity:'converse'}],
+  {id:'gossip-a',district:'kingdom',variant:'stroll',occupation:'villager',speed:3,key:11,meeting:true,
+    path:[[175,232,7],[191,231,7]],stays:[{at:1,secs:45,animation:'talk',rate:.5,activity:'converse'}],
     start:[10,14],threshold:.3,maxStress:.35},
-  {id:'gossip-b',district:'kingdom',variant:'walk',occupation:'villager',speed:3,key:11,
-    path:[[174,226,7],[137,228,7]],stays:[{at:1,secs:45,animation:'reply',rate:.45,activity:'converse',left:true}],
+  {id:'gossip-b',district:'kingdom',variant:'walk',occupation:'villager',speed:3,key:11,meeting:true,
+    path:[[213,229,7],[197,230,7]],stays:[{at:1,secs:45,animation:'reply',rate:.45,activity:'converse',left:true}],
     start:[10,14],threshold:.3,maxStress:.35,left:true},
   // A child comes out to play in the square after the lessons of the morning.
   {id:'child-b',district:'kingdom',variant:'child',occupation:'child',speed:4,
-    path:[[150,224,4.5],[121,224,4.5]],stays:[{at:1,secs:90,animation:'play',rate:1.6,activity:'play'}],
+    path:[[206,229,4.5],[186,232,4.5]],stays:[{at:1,secs:90,animation:'play',rate:1.6,activity:'play'}],
     start:[11,15],threshold:.45,maxStress:.3,left:true},
   // Mill worker at the shore mill: carries a sack of flour out along the mill path
   // while the wheel turns (life.mill), mornings only. No smith: the only smith art
@@ -39,7 +40,7 @@ export const village=Object.freeze([
     path:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],left:false,start:[9,15],threshold:.12,gain:2,maxStress:.4,
     share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   {id:'traveller-lane',district:'kingdom',variant:'stroll',occupation:'visitor',speed:2.2,strides:1.3,
-    path:[[220,228,6],[174,226,6],[135,228,7],[97,229,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
+    path:[[212,228,6],[195,230,6],[184,232,7],[164,231,7]],left:true,start:[10,16],threshold:.45,gain:2,maxStress:.35,
     share:(life,policy)=>policy.occupied?0:life?.visitors??0},
   // 10F.1. The hand walks back empty-handed in the afternoon, so the lane has
   // purposeful traffic in both directions rather than a single vanishing trip.
@@ -62,15 +63,16 @@ export const village=Object.freeze([
   {id:'castle-servant',district:'kingdom',variant:'servantWalk',occupation:'servant',speed:1.5,strides:1.2,key:21,lag:14,
     path:ledge,oneway:true,left:false,start:[14,16],threshold:.35,gain:1.6,maxStress:.3,share:nobility},
   // Social gathering on market days: two villagers meet in front of the stall and talk.
-  {id:'gather-a',district:'kingdom',variant:'walk',occupation:'villager',speed:2.8,key:31,market:true,
-    path:[[100,229,7],[160,225,7]],stays:[{at:1,secs:70,animation:'talk',rate:.45,activity:'converse'}],
+  {id:'gather-a',district:'kingdom',variant:'walk',occupation:'villager',speed:2.8,key:31,meeting:true,market:true,
+    path:[[164,231,7],[175,232,7]],stays:[{at:1,secs:70,animation:'talk',rate:.45,activity:'converse'}],
     start:[9.5,12],threshold:.3,maxStress:.35},
-  {id:'gather-b',district:'kingdom',variant:'stroll',occupation:'villager',speed:2.8,key:31,market:true,lag:1,
-    path:[[215,228,6.5],[165,225,7]],stays:[{at:1,secs:70,animation:'reply',rate:.4,activity:'converse',left:true}],
+  {id:'gather-b',district:'kingdom',variant:'stroll',occupation:'villager',speed:2.8,key:31,meeting:true,market:true,
+    path:[[192,231,7],[181,232,7]],stays:[{at:1,secs:70,animation:'reply',rate:.4,activity:'converse',left:true}],
     start:[9.5,12],threshold:.3,maxStress:.35,left:true}
 ])
 export function everyday(entry,s,hour,stress,life,policy,event){
   const spec=village.find(q=>q.id===entry.p.id)
+  if((spec?.id==='mill-hand'||spec?.id==='mill-hand-home')&&!milling(policy,s))return
   if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)
 }

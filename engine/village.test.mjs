@@ -40,9 +40,9 @@ test('neighbours meet on the same clock, talk side by side, then go home',()=>{
   const a=run('gossip-a','kingdom','prosperity',l,{days:6,step:2}),b=run('gossip-b','kingdom','prosperity',l,{days:6,step:2})
   assert.ok(a.some(x=>x.activity==='converse')&&b.some(x=>x.activity==='converse'))
   const talkA=a.filter(x=>x.activity==='converse').map(x=>x.t),talkB=b.filter(x=>x.activity==='converse').map(x=>x.t)
-  const overlap=talkA.filter(t=>talkB.includes(t)).length
-  assert.ok(overlap>.7*Math.min(talkA.length,talkB.length),'both are there together')
-  assert.ok(Math.abs(a.find(x=>x.activity==='converse').x-b.find(x=>x.activity==='converse').x)<4)
+  assert.deepEqual(talkA,talkB)
+  const x=a.find(x=>x.activity==='converse').x
+  assert.ok(x>165&&b.find(x=>x.activity==='converse').x===x+6)
   assert.equal(run('gossip-a','kingdom','abandonment',life('abandonment',{residents:0}),{days:2}).length,0)
   assert.ok(run('gossip-a','kingdom','unrest',life('unrest',{residents:.4,unrest:.9}),{days:6}).length<a.length)
 })
@@ -55,6 +55,10 @@ test('the child plays in the square and the day has a quiet middle of the night'
 test('mill hand follows the wheel: works while it turns, absent when the mill stops',()=>{
   const run1=(l,era='prosperity')=>run('mill-hand','coast',era,l,{days:6,step:3})
   const busy=run1(life('prosperity',{mill:1}))
+  for(const id of ['mill-hand','mill-hand-home']){
+    const extra={buildings:{'fold.mill':{components:{wheel:{condition:.3}}}}}
+    assert.equal(run(id,'coast','prosperity',life('prosperity'),{days:2,step:10,extra}).length,0)
+  }
   assert.ok(busy.length>0)
   for(const x of busy){assert.equal(x.animation,'millCarry');assert.ok(x.h>=7)}
   assert.equal(run1(life('prosperity',{mill:0})).length,0)
@@ -89,6 +93,7 @@ test('market-day gatherers meet in front of the stall and talk together',()=>{
   const a=run('gather-a','kingdom','prosperity',l,{days:9,step:2}),b=run('gather-b','kingdom','prosperity',l,{days:9,step:2})
   const ta=a.filter(x=>x.activity==='converse'),tb=b.filter(x=>x.activity==='converse')
   assert.ok(ta.length>0&&tb.length>0)
+  assert.deepEqual(ta.map(x=>x.t),tb.map(x=>x.t))
   assert.ok(Math.abs(ta[0].x-tb[0].x)<8)
   for(const d of new Set(a.map(x=>civilDay(x.t))))assert.equal((d+7)%3,0)
   assert.equal(run('gather-a','kingdom','fall',life('fall',{residents:.1}),{days:9,step:6}).length,0)
@@ -111,6 +116,8 @@ test('returning households start chores before leisure and respect each village 
   assert.ok(early.every(id=>['hh-sweep','hh-hens','hh-basket','hh-firewood'].includes(id)))
   assert.ok(yard(house(.95),1).includes('hh-elder-sit'))
   const village={'village.one':house(.2),'village.two':house(.2),'village.bank':house(.9)}
+  const ruined={...village,'village.bank':house(.2)}
+  assert.ok(!sample('kingdom',ruined,1).includes('stall'))
   const bank=sample('kingdom',village)
   for(const seed of [2,4,7,9])assert.ok(sample('kingdom',village,.13,seed,0).includes('bridge'))
   assert.ok(!bank.some(id=>['square','orchard','lane','seat','child-b','gossip-a','gossip-b'].includes(id)))

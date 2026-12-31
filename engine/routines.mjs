@@ -26,7 +26,9 @@ export function routine(spec,entry,s,hour,stress,life,policy){
   const share=(spec.share??ordinary)(life,policy)
   if(share<=spec.threshold)return
   const day=dayOf(s.seconds)+s.seed
-  if(skyHash(s.seed^entry.salt,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
+  // Partners share attendance as well as the start time. Keep individual pose phases.
+  const attendanceKey=spec.meeting?spec.key:entry.salt
+  if(skyHash(s.seed^attendanceKey,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
   const [h0,h1]=spec.start
   const begin=h0+(h1-h0)*skyHash(s.seed^(spec.key??entry.salt),day*3+2)
   const t=(hour-begin)*hourSeconds()-(spec.lag??0)

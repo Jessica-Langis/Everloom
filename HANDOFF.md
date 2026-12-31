@@ -1546,3 +1546,12 @@ Kingdom bridge and lane walks bypass only regional travel eligibility. Household
 
 ## 12G | codex/marine-cohorts
 Lane walker follows the exposed path east of the blossom with the original travel duration. Lane and bridge walkers use larger, higher contrast existing sprites. No population, save or shoreline changes. 16 focused tests passed. Checked three lane frames and one bridge frame against 12F in seed 7.
+
+## 13A | codex/marine-cohorts
+Shared wheel health, occupancy and trade check for both mill hand routes and existing worksite deliveries. Rebuilt. Consolidated playback follows 13C.
+
+## 13B | codex/marine-cohorts
+Use local house orders instead of duplicate regional supplies. Hold village trade until a home is usable. Pause garden tasks during garden repairs. Rebuilt and passed 61 focused tests across 13A and 13B.
+
+## 13C | codex/marine-cohorts
+Shared meeting rolls, synchronized paths, two-slot admission, clear sightlines and far-side bridge messenger. 61 focused tests passed. Fixed bundled mill declaration initialization in 13A. Chrome seed 7 replay checked Coast mill on/off, Homestead abandonment through return, Kingdom meetings, restoration and bridge passes. Synthetic garden work blocked gardening while feeding continued. Bundle digest verified. No save, shoreline or cap changes.
