@@ -1549,3 +1549,6 @@ Lane walker follows the exposed path east of the blossom with the original trave
 
 ## 13A | codex/marine-cohorts
 Shared wheel health, occupancy and trade check for both mill hand routes and existing worksite deliveries. Rebuilt. Consolidated playback follows 13C.
+
+## 13B | codex/marine-cohorts
+Use local house orders instead of duplicate regional supplies. Hold village trade until a home is usable. Pause garden tasks during garden repairs. Rebuilt and passed 61 focused tests across 13A and 13B.

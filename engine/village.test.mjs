@@ -115,6 +115,8 @@ test('returning households start chores before leisure and respect each village 
   assert.ok(early.every(id=>['hh-sweep','hh-hens','hh-basket','hh-firewood'].includes(id)))
   assert.ok(yard(house(.95),1).includes('hh-elder-sit'))
   const village={'village.one':house(.2),'village.two':house(.2),'village.bank':house(.9)}
+  const ruined={...village,'village.bank':house(.2)}
+  assert.ok(!sample('kingdom',ruined,1).includes('stall'))
   const bank=sample('kingdom',village)
   for(const seed of [2,4,7,9])assert.ok(sample('kingdom',village,.13,seed,0).includes('bridge'))
   assert.ok(!bank.some(id=>['square','orchard','lane','seat','child-b','gossip-a','gossip-b'].includes(id)))
