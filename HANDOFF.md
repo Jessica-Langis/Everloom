@@ -1536,3 +1536,7 @@ New essential home orders take 12 architecture hours, other essential jobs 48. A
 
 ## 12D | codex/marine-cohorts
 Shared original work start across policy changes. No hearth in unusable homes. Regional Fold supply cues use local jobs. 67 focused tests passed. Reviewed 18 packaged frames with seasonal base held fixed. Seed 7 reloads retained age at nine checkpoints. Full multi-generation suite separate.
+
+## 12E | codex/marine-cohorts
+Tie household routines to usable shelter in Homestead and Kingdom. Basic chores resume before leisure, and neighbours need both homes. Existing schedules and population simulation remain in place. No save or shoreline changes.
+61 focused tests passed. Rebuilt index and verified service worker digest. Synthetic seeds 2, 4, 7, 9 showed first Kingdom routines 0 to 72 simulated hours after the first usable shelter. Eligibility does not guarantee immediate appearance. No visual playback check.
