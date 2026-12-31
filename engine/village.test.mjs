@@ -96,10 +96,10 @@ test('market-day gatherers meet in front of the stall and talk together',()=>{
 
 test('returning households start chores before leisure and respect each village house',()=>{
   const house=(condition,work=null)=>({occupied:true,components:{roof:{condition,work}}})
-  const sample=(district,buildings,residents=.13,seed=7)=>{
+  const sample=(district,buildings,residents=.13,seed=7,travel=1)=>{
     const ids=new Set()
     const s={seed,buildings,eras:{[district]:'return'},plants:[{phase:.3}],
-      life:{[district]:life('return',{residents,farming:.07,unrest:.25})}}
+      life:{[district]:life('return',{residents,travel,farming:.07,unrest:.25})}}
     for(let seconds=0;seconds<21600*3;seconds+=30)
       for(const a of inhabitants({id:district},{...s,seconds}))ids.add(a.person.id)
     return [...ids]
@@ -112,10 +112,11 @@ test('returning households start chores before leisure and respect each village 
   assert.ok(yard(house(.95),1).includes('hh-elder-sit'))
   const village={'village.one':house(.2),'village.two':house(.2),'village.bank':house(.9)}
   const bank=sample('kingdom',village)
-  for(const seed of [2,4,7,9])assert.ok(sample('kingdom',village,.13,seed).includes('bridge'))
+  for(const seed of [2,4,7,9])assert.ok(sample('kingdom',village,.13,seed,0).includes('bridge'))
   assert.ok(!bank.some(id=>['square','orchard','lane','seat','child-b','gossip-a','gossip-b'].includes(id)))
   village['village.one']=house(.9)
   const first=sample('kingdom',village,1)
+  assert.ok(sample('kingdom',village,1,7,0).includes('lane'))
   assert.ok(first.includes('orchard'))
   assert.ok(!first.some(id=>['gossip-a','gossip-b','seat','grandfather','child-b'].includes(id)))
   village['village.two']=house(.95)

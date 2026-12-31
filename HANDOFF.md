@@ -1540,3 +1540,6 @@ Shared original work start across policy changes. No hearth in unusable homes. R
 ## 12E | codex/marine-cohorts
 Tie household routines to usable shelter in Homestead and Kingdom. Basic chores resume before leisure, and neighbours need both homes. Existing schedules and population simulation remain in place. No save or shoreline changes.
 61 focused tests passed. Rebuilt index and verified service worker digest. Synthetic seeds 2, 4, 7, 9 showed first Kingdom routines 0 to 72 simulated hours after the first usable shelter. Eligibility does not guarantee immediate appearance. No visual playback check.
+
+## 12F | codex/marine-cohorts
+Kingdom bridge and lane walks bypass only regional travel eligibility. Household readiness, schedules, caps and save data remain unchanged. 26 focused tests passed. First bridge activity in seeds 2, 4, 7, 9 appeared after 0, 0, 25, 40 simulated minutes respectively. Rebuilt bundle. No shoreline changes.

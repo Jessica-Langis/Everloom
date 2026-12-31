@@ -16618,7 +16618,9 @@ function presence(p,policy,life){
   if(!policy.occupied)return life.visitors
   let share=life.residents
   if(p.occupation==='merchant'||p.routine==='trade')share=Math.min(share,life.trade)
-  if(p.type==='traveler')share=Math.min(share,life.travel)
+  // Walking within the village does not require regional travel.
+  const localWalk=p.district==='kingdom'&&(p.id==='bridge'||p.id==='lane')
+  if(p.type==='traveler'&&!localWalk)share=Math.min(share,life.travel)
   if(farming.includes(p.occupation))share=Math.min(share,life.farming)
   return share
 }
