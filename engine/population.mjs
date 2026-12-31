@@ -395,22 +395,58 @@ function presence(p,policy,life){
   if(farming.includes(p.occupation))share=Math.min(share,life.farming)
   return share
 }
-const villageHomes=['village.one','village.two','village.bank']
+// Associate resident routes with the houses they serve. The riverside
+// household uses the bridge, while the two neighbours meet in the lane.
+const villageRoutes=new Map([
+  ['lane','village.one'],['orchard','village.one'],['square','village.one'],
+  ['seat','village.two'],['grandfather','village.two'],['child-b','village.two'],
+  ['bridge','village.bank']
+])
 const villageLeisure=new Set(['gossip-a','gossip-b','child-b','grandfather','seat','square'])
+const firstChores=new Set(['hh-sweep','hh-hens','hh-firewood','hh-basket'])
+const gardenChores=new Set(['hh-water','hh-plant','hh-harvest'])
+
+// A low district population can still represent a complete first household.
+// This only weights existing daily rolls. Never change census or crowd caps.
+function localPresence(id,district,s,policy,life){
+  if(district!=='kingdom'&&district!=='homestead')return life
+  const recovering=policy.era==='return'||policy.era==='restoration'
+  const returning=recovering&&life?.residents>0
+  if(district==='homestead'&&id.startsWith('hh-')){
+    if(!shelterReady(s,'fold.cottage'))return null
+    if(!returning)return life
+    const home=s.buildings?.['fold.cottage']
+    if(!home)return life
+    if(firstChores.has(id))return {...life,residents:Math.max(.8,life.residents)}
+    if(home.components?.roof?.work||home.components?.masonry?.work)return null
+    if(gardenChores.has(id))return {...life,residents:Math.max(.55,life.residents)}
+    if(life.residents<.25)return null
+    return {...life,residents:Math.max(.5,life.residents)}
+  }
+  if(district!=='kingdom')return life
+  const pair=id==='gossip-a'||id==='gossip-b'
+  const key=pair?'village.one':villageRoutes.get(id)
+  if(!key)return life
+  if(!shelterReady(s,key)||pair&&!shelterReady(s,'village.two'))return null
+  if(!returning||!s.buildings?.[key])return life
+  if(villageLeisure.has(id)){
+    if(life.residents<.2||s.buildings[key].components?.roof?.work||
+      pair&&s.buildings['village.two']?.components?.roof?.work)return null
+    return {...life,residents:Math.max(.55,life.residents)}
+  }
+  return {...life,residents:1,farming:Math.max(.55,life.farming??0)}
+}
 
 export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
   const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
-  const camp=district==='homestead'&&(!shelterReady(s,'fold.cottage')||policy.era==='return')
-  const villageCamp=district==='kingdom'&&(policy.era==='return'||
-    !villageHomes.some(id=>shelterReady(s,id)))
   let crowd=0,travellers=0,crew=0
   for(const entry of byDistrict.get(district)??[]){
     const {p,salt,path}=entry
     // Leave arrivals, through traffic, guards and all local repair routes intact.
-    if(camp&&p.id.startsWith('hh-'))continue
-    if(villageCamp&&villageLeisure.has(p.id))continue
+    const local=localPresence(p.id,district,s,policy,life)
+    if(local===null)continue
     // Migration has its own small cap so a falling village is not hidden by its shrinking crowd budget.
     if(p.routine==='works'?crew>=(crewCap[district]??0):p.routine==='migrate'?travellers>=3:crowd>=cap)continue
     if(night&&p.routine!=='post'&&p.routine!=='patrol')continue
@@ -423,7 +459,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     if(policy.occupations && !policy.occupations.includes(p.occupation))continue
     if(policy.occupied && !p.eligible.includes(policy.era))continue
     if(entry.maxX<left||entry.minX>right)continue
-    const share=life&&p.routine!=='migrate'&&p.routine!=='routine'&&p.routine!=='works'?presence(p,policy,life):1
+    const share=life&&p.routine!=='migrate'&&p.routine!=='routine'&&p.routine!=='works'?presence(p,policy,local):1
     const keep=share>=1?1:ease((share-skyHash(s.seed,salt+9))*8)
     if(!keep)continue
     const shift=skyHash(s.seed,salt+1)
@@ -431,7 +467,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,life,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,local,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
     if(!a)continue

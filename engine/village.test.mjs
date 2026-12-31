@@ -93,3 +93,31 @@ test('market-day gatherers meet in front of the stall and talk together',()=>{
   for(const d of new Set(a.map(x=>civilDay(x.t))))assert.equal((d+7)%3,0)
   assert.equal(run('gather-a','kingdom','fall',life('fall',{residents:.1}),{days:9,step:6}).length,0)
 })
+
+test('returning households start chores before leisure and respect each village house',()=>{
+  const house=(condition,work=null)=>({occupied:true,components:{roof:{condition,work}}})
+  const sample=(district,buildings,residents=.13,seed=7)=>{
+    const ids=new Set()
+    const s={seed,buildings,eras:{[district]:'return'},plants:[{phase:.3}],
+      life:{[district]:life('return',{residents,farming:.07,unrest:.25})}}
+    for(let seconds=0;seconds<21600*3;seconds+=30)
+      for(const a of inhabitants({id:district},{...s,seconds}))ids.add(a.person.id)
+    return [...ids]
+  }
+  const yard=(roof,n)=>sample('homestead',{'fold.cottage':roof},n).filter(id=>id.startsWith('hh-'))
+  assert.deepEqual(yard(house(.25),1),[])
+  const early=yard(house(.8,{hours:12}))
+  assert.ok(early.length)
+  assert.ok(early.every(id=>['hh-sweep','hh-hens','hh-basket','hh-firewood'].includes(id)))
+  assert.ok(yard(house(.95),1).includes('hh-elder-sit'))
+  const village={'village.one':house(.2),'village.two':house(.2),'village.bank':house(.9)}
+  const bank=sample('kingdom',village)
+  for(const seed of [2,4,7,9])assert.ok(sample('kingdom',village,.13,seed).includes('bridge'))
+  assert.ok(!bank.some(id=>['square','orchard','lane','seat','child-b','gossip-a','gossip-b'].includes(id)))
+  village['village.one']=house(.9)
+  const first=sample('kingdom',village,1)
+  assert.ok(first.includes('orchard'))
+  assert.ok(!first.some(id=>['gossip-a','gossip-b','seat','grandfather','child-b'].includes(id)))
+  village['village.two']=house(.95)
+  assert.ok(sample('kingdom',village,1).includes('child-b'))
+})
