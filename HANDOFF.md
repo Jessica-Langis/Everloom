@@ -1543,3 +1543,6 @@ Tie household routines to usable shelter in Homestead and Kingdom. Basic chores 
 
 ## 12F | codex/marine-cohorts
 Kingdom bridge and lane walks bypass only regional travel eligibility. Household readiness, schedules, caps and save data remain unchanged. 26 focused tests passed. First bridge activity in seeds 2, 4, 7, 9 appeared after 0, 0, 25, 40 simulated minutes respectively. Rebuilt bundle. No shoreline changes.
+
+## 12G | codex/marine-cohorts
+Lane walker follows the exposed path east of the blossom with the original travel duration. Lane and bridge walkers use larger, higher contrast existing sprites. No population, save or shoreline changes. 16 focused tests passed. Checked three lane frames and one bridge frame against 12F in seed 7.

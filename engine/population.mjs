@@ -117,7 +117,7 @@ export const routes={
   tent:[[169,310,17]],
   'west-road':[[768,257,6],[782,247,5.6],[806,240,5]],
   bridge:[[425,251,9],[465,245,9],[509,243,9],[555,245,9],[586,248,9]],
-  lane:[[97,229,7],[126,228,7],[151,229,7],[174,226,6]],
+  lane:[[164,231,7],[184,232,7],[198,230,7],[209,228,6.8]],
   grandfather:[[192,228,7],[206,226,7],[226,224,7]],
   'mill-walk':[[282,318,11],[232,299,10],[201,281,9],[213,266,8],[239,250,7]],
   'gate-walk':[[111,205,19],[123,218,21],[154,233,23]],
@@ -200,7 +200,9 @@ function journey({p,path,salt},s,hour,event){
       destination:left?path[0]:path.at(-1),
       opacity:ease(Math.min(d,length-d)/11)}
   }
-  const length=path.at(-1).length,travel=length/p.speed
+  // Keep the original lane crossing time on the shorter exposed path east of the blossom.
+  const length=path.at(-1).length
+  const travel=p.id==='lane'?(Math.hypot(29,1)+Math.hypot(25,1)+Math.hypot(23,3))/p.speed:length/p.speed
   const period=Math.ceil(travel*2+32+skyHash(salt,3)*49)
   const clock=s.seconds+skyHash(s.seed,salt)*period
   const visit=Math.floor(clock/period),t=clock-visit*period
@@ -224,7 +226,8 @@ function journey({p,path,salt},s,hour,event){
       elapsed=stop+moving*(1-(1-u)**2)
     }
   }
-  const d=reverse?length-p.speed*elapsed:p.speed*elapsed
+  const distance=p.id==='lane'?length*elapsed/travel:p.speed*elapsed
+  const d=reverse?length-distance:distance
   const loc=along(path,d)
   const animation=resting?({walk:'talk',stroll:'reply',elder:'cane'}[p.variant]??p.variant):p.variant
   return {...loc,animation,activity:resting?'rest':reverse?'return':'walk',
@@ -729,7 +732,9 @@ export function paintPeople(c,art,view,s,left,right,ground,width){
     }
     c.translate(a.x,a.y)
     if(a.adjust)c.rotate(a.adjust)
-    const size=sizeOf(a.animation)
+    const lane=a.person.id==='lane',bridge=a.person.id==='bridge'
+    if(lane||bridge)c.filter='contrast(1.16) saturate(1.18) brightness(1.06)'
+    const size=sizeOf(a.animation)*(lane?1.2:bridge?1.12:1)
     c.scale((a.left?-1:1)*a.h/64*size,a.h/64*size)
     // Taper the contact under the feet, with a softer, longer cast under mounts.
     const mounted=a.person.occupation==='knight'
