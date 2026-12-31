@@ -1,4 +1,4 @@
-import {shoreWheel} from './hearth.mjs'
+import {milling} from './hearth.mjs'
 import {hourOfDay,civilDay} from './night.mjs'
 import {populationContext,humanDistrict,civilization} from './population.mjs'
 import {skyHash} from './night.mjs'
@@ -48,9 +48,6 @@ const wrecked=p=>p.era==='raid'||p.era==='fall'
 const overgrown=p=>p.era==='abandonment'||p.era==='rediscovery'||p.era==='return'
 const mending=p=>p.era==='return'||p.era==='restoration'
 const building=p=>p.construction
-// Stored trade props and deliveries share the original wheel safety threshold.
-const milling=(p,s)=>p.occupied&&p.trade&&shoreWheel(s)>.001&&
-  (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
 for(const [view,when,list] of [
   ['coast',milling,[[11,221,226,8],[12,229,228,8]]],
   ['coast',war,[[5,252,268,15]]],

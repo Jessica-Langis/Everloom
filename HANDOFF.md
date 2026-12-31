@@ -1546,3 +1546,6 @@ Kingdom bridge and lane walks bypass only regional travel eligibility. Household
 
 ## 12G | codex/marine-cohorts
 Lane walker follows the exposed path east of the blossom with the original travel duration. Lane and bridge walkers use larger, higher contrast existing sprites. No population, save or shoreline changes. 16 focused tests passed. Checked three lane frames and one bridge frame against 12F in seed 7.
+
+## 13A | codex/marine-cohorts
+Shared wheel health, occupancy and trade check for both mill hand routes and existing worksite deliveries. Rebuilt. Consolidated playback follows 13C.

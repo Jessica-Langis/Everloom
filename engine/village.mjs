@@ -1,3 +1,4 @@
+import {milling} from './hearth.mjs'
 import {routine,ordinary} from './routines.mjs'
 import {household} from './household.mjs'
 
@@ -71,6 +72,7 @@ export const village=Object.freeze([
 ])
 export function everyday(entry,s,hour,stress,life,policy,event){
   const spec=village.find(q=>q.id===entry.p.id)
+  if((spec?.id==='mill-hand'||spec?.id==='mill-hand-home')&&!milling(policy,s))return
   if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)
 }

@@ -55,6 +55,10 @@ test('the child plays in the square and the day has a quiet middle of the night'
 test('mill hand follows the wheel: works while it turns, absent when the mill stops',()=>{
   const run1=(l,era='prosperity')=>run('mill-hand','coast',era,l,{days:6,step:3})
   const busy=run1(life('prosperity',{mill:1}))
+  for(const id of ['mill-hand','mill-hand-home']){
+    const extra={buildings:{'fold.mill':{components:{wheel:{condition:.3}}}}}
+    assert.equal(run(id,'coast','prosperity',life('prosperity'),{days:2,step:10,extra}).length,0)
+  }
   assert.ok(busy.length>0)
   for(const x of busy){assert.equal(x.animation,'millCarry');assert.ok(x.h>=7)}
   assert.equal(run1(life('prosperity',{mill:0})).length,0)

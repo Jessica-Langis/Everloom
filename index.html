@@ -16070,6 +16070,7 @@ const village=Object.freeze([
 ])
 function everyday(entry,s,hour,stress,life,policy,event){
   const spec=village.find(q=>q.id===entry.p.id)
+  if((spec?.id==='mill-hand'||spec?.id==='mill-hand-home')&&!milling(policy,s))return
   if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)
 }
@@ -17093,9 +17094,6 @@ const wrecked=p=>p.era==='raid'||p.era==='fall'
 const overgrown=p=>p.era==='abandonment'||p.era==='rediscovery'||p.era==='return'
 const mending=p=>p.era==='return'||p.era==='restoration'
 const building=p=>p.construction
-// Stored trade props and deliveries share the original wheel safety threshold.
-const milling=(p,s)=>p.occupied&&p.trade&&shoreWheel(s)>.001&&
-  (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
 for(const [view,when,list] of [
   ['coast',milling,[[11,221,226,8],[12,229,228,8]]],
   ['coast',war,[[5,252,268,15]]],
@@ -19024,6 +19022,12 @@ function shoreWheel(s){
   const b=s.buildings?.['fold.mill']
   if(b?.remnant||b?.occupied===false)return 0
   return (s.life?.coast?.mill??1)*hSmooth(((b?.components?.wheel?.condition??1)-.2)/.35)
+}
+
+// Stored trade props and deliveries share the original wheel safety threshold.
+function milling(p,s){
+  return p.occupied&&p.trade&&shoreWheel(s)>.001&&
+    (s.buildings?.['fold.mill']?.components?.wheel?.condition??1)>.3
 }
 
 // The western wheel uses the same face, rest angle and clock at every zoom.
