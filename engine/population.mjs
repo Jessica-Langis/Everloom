@@ -9,7 +9,7 @@ import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth,routePhase} from "./animation.mjs"
 import {sizeOf,bodyHeight,yardFoot} from "./scale.mjs"
 import {village,everyday} from "./village.mjs"
-import {works,crews,labor,crewCap,propsOf,paintProps} from "./works.mjs"
+import {works,crews,labor,crewCap,propsOf,paintProps,sitesFor} from "./works.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
 import {garrison,posts,post,patrols,patrol,riders,rider,attendants,attendant,heralds,herald,wallTop} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
@@ -163,7 +163,13 @@ for(const p of population){
 function work({p,path,salt},s,hour,season,market){
   const period=100+Math.floor(skyHash(salt,7)*90)
   const t=(s.seconds+skyHash(s.seed,salt)*period)%period
-  const duration=period*(p.id==='tent'?.19:p.id==='seat'?.41:.68)
+  // The carpenter spends more of the same shift at the bench while
+  // local orders are open. Weather, opening hours and crowd checks still apply.
+  const project=p.id==='workshop'&&sitesFor('kingdom').some(site=>{
+    const b=s.buildings?.[site.building]
+    return b&&!b.remnant&&Object.values(b.components??{}).some(part=>part.work)
+  })
+  const duration=period*(p.id==='tent'?.19:p.id==='seat'?.41:project?.9:.68)
   if(p.id==='stall' && market){
     const animation=market==='active'&&t%48>15?'sale':'market'
     return {...path[0],animation,phase:t*.7,activity:market,destination:path[0],opacity:1}

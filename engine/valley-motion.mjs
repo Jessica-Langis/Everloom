@@ -23,6 +23,7 @@ function valleyOccupied(s,id){
 export function valleyActivity(s,id){
   if(!valleyOccupied(s,id))return 0
   const parts=s.buildings?.[id]?.components
+  if(id==='valley.mill'?parts?.wheel?.work:parts?.shaft?.work||parts?.sails?.work)return 0
   const health=id==='valley.mill'?parts?.wheel?.condition:
     Math.min(parts?.shaft?.condition??1,parts?.sails?.condition??1)
   return (s.life?.kingdom?.mill??1)*Math.max(0,Math.min(1,((health??1)-.2)/.35))

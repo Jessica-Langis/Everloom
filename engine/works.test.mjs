@@ -132,3 +132,10 @@ test('yard stock depletes with its own order and clears on completion',()=>{
   assert.deepEqual(stock(70),stock(70))
   assert.equal(stock(100),undefined)
 })
+
+test('local timber is consumed as a village repair progresses',()=>{
+  const b={'village.one':{occupied:true,components:{roof:order('rebuild')}}}
+  const stock=hour=>propsOf(scene('restoration',b,hour),'kingdom',civilization('kingdom','restoration'),life('restoration')).find(p=>p.cell==='timberStack')
+  assert.ok(stock(20).used<stock(70).used)
+  assert.equal(stock(100),undefined)
+})

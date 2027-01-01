@@ -163,7 +163,8 @@ export function propsOf(s,district,policy,life){
       if(p.rebuild&&!a.rebuild)continue
       const fade=Math.min(1,Math.max(0,(a.progress-p.from)/.04),Math.max(0,(p.to-a.progress)/.06))
       // Consume local stock at the rate of the repair that owns it.
-      const pile=district==='homestead'&&['p_tileStack','p_timberStack','p_stoneMoundB'].includes(p.cell)
+      const pile=district==='homestead'?['p_tileStack','p_timberStack','p_stoneMoundB'].includes(p.cell):
+        p.cell==='timberStack'||p.cell==='tileStack'
       const used=pile ? .7*Math.max(0,(a.progress-p.from)/(p.to-p.from)) : 0
       if(fade>0)out.push({...p,used,cell:p.cell==='p_gateB'&&a.rebuild?'p_gateA':p.cell,h:bodyHeight(district,p.y,p.h),opacity:fade,site:site.id})
     }
@@ -201,11 +202,11 @@ export function paintProps(c,art,list,left,right,yard=false){
       c.ellipse(0,-1,cell[2]*cell[5]*.42,2.6,0,0,Math.PI*2)
       c.fill()
     }
-    if(yard&&p.used){
+    if(p.used){
       // Lower the painted top behind the ground line without stretching it.
       const [x,y,w,h,pivot,k=1]=cell
       const visible=h*(1-p.used)
-      c.drawImage(art.household,x,y,w,visible,-pivot*k,-visible*k,w*k,visible*k)
+      c.drawImage(yard?art.household:art.works,x,y,w,visible,-pivot*k,-visible*k,w*k,visible*k)
     }else if(p.produce&&art.historyArt){
       const alpha=c.globalAlpha
       c.globalAlpha=alpha*(1-p.produce)
