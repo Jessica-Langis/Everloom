@@ -108,10 +108,14 @@ function paintBanks(g,atlas,seats,count,context,t,lists){
 const trimPosts=[[730,516],[790,510],[862,512],[909,514],[950,515],[1010,517]]
 export function paintGalleryTrim(c,trim,s,context){
   const {event,life,policy}=context
-  if(!trim||life?.era!=='renaissance'||!policy.festivals||event.kind!=='celebration'||!usableGallery(s))return
+  const show=event.audience
+  const ceremony=show?.kind==='celebration'&&context.stress<.46
+  if(!trim||life?.era!=='renaissance'||!policy.festivals||(!ceremony&&event.kind!=='celebration')||!usableGallery(s))return
   const parts=s.buildings?.['lists.gallery']?.components
   if(!parts||[parts.canopy,parts.trim].some(p=>!p||p.work||p.condition<=.4))return
-  const fade=clamp(Math.min(event.elapsed,event.duration-event.elapsed)/3)
+  // Hang the cloth with the attendants and take it down as the crowd leaves.
+  const fade=ceremony?clamp(Math.min(show.age+80,show.length+43-show.age)/28):
+    clamp(Math.min(event.elapsed,event.duration-event.elapsed)/3)
   if(!(fade>0))return
   c.save()
   c.scale(800/1672,450/941)
@@ -119,7 +123,8 @@ export function paintGalleryTrim(c,trim,s,context){
   // The cloth is in place throughout. Let the garlands come into full
   // colour as the existing celebration opens, then soften at its close.
   const garlandAlpha=c.globalAlpha
-  const fullness=event.stage==='preparation'?clamp(event.elapsed/10):
+  const fullness=ceremony?clamp(Math.min(show.age+45,show.length+24-show.age)/35):
+    event.stage==='preparation'?clamp(event.elapsed/10):
     event.stage==='conclusion'?clamp((event.duration-event.elapsed)/12):1
   for(let i=0;i<trimPosts.length-1;i++){
     const [x,y]=trimPosts[i],[end,level]=trimPosts[i+1]

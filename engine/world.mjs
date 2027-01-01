@@ -213,6 +213,8 @@ export function observe(world) {
   Object.assign(scene,seasonFor(scene,seed,seconds))
   scene.buildings=world.structures?.buildings
   scene.structureHour=world.structures?.hour
+  // Read-only age for the household portraits. Never written to a save.
+  scene.settlementDay=Math.floor((world.clocks?.civilization.elapsed??age)/864e5)
   scene.settlements=world.clocks?.civilization.history?.units
   scene.eras=settlementEras(world.clocks?.civilization.history)
   scene.life=settlementLife(world.clocks?.civilization.history,world.clocks?.civilization.elapsed)

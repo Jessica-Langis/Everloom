@@ -88,3 +88,24 @@ test('mill load leaves the quay before it reaches the market, including on direc
   const closed={...s.buildings,'fold.mill':{occupied:false}}
   assert.ok(!stock('kingdom',800,closed)&&!stock('coast',600,closed))
 })
+
+test('fair stock uses the existing stall and packs up without a second market',()=>{
+  const display=stage=>communityGoods({...base,district:'kingdom',event:{fair:{stage,fill:.8}}},scene)
+  assert.deepEqual(display('preparation').map(p=>p.cell),['crates'])
+  assert.deepEqual(display('active').map(p=>p.cell),['crates','barrel','p_basket'])
+  assert.ok(display('conclusion')[0].opacity<display('active')[0].opacity)
+})
+
+test('cancellation removes fair preparations without closing the regular market',()=>{
+  const s=observe(createWorld(0,7))
+  const at=(seconds,festivals)=>populationContext({id:'kingdom'},{
+    ...s,seconds,plants:[{phase:.33}],life:{...s.life,
+      kingdom:{...s.life.kingdom,festivals:1},tournament:{...s.life.tournament,festivals}}
+  }).event
+  for(const [offset,stage] of [[-60,'preparation'],[35,'active'],[140,'conclusion']]){
+    assert.equal(at(49050+offset,1).fair.stage,stage)
+    assert.equal(at(49050+offset,0).fair,undefined)
+  }
+  assert.equal(at(48990,0).market,'active')
+  assert.equal(at(49300,1).fair,undefined)
+})
