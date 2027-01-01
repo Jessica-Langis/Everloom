@@ -56,6 +56,21 @@ export function shelterReady(s,id){
 export function foldWeather(s){
   return s.environment?.sites?.[2]??s.environment?.sites?.[1]??s
 }
+// Stagger each household once per civil day, shared across the valley paintings.
+// The public lamps and the keep retain their own all-night illumination.
+export function householdRhythm(s,key){
+  const t=s.seconds??0,h=s.lightHour??hourOfDay(t)
+  const seed=(s.seed|0)^Math.imul(key,7919),day=civilDay(t)
+  const wake=4.6+1.5*skyHash(seed,day*3)
+  const dusk=17.1+1.6*skyHash(seed,day*3+1)
+  const bed=20.6+2.6*skyHash(seed,day*3+2)
+  const morning=hSmooth((h-wake)/.55),evening=hSmooth((h-dusk)/.65)
+  const awake=morning*(1-hSmooth((h-bed)/.65))
+  const lamp=awake*Math.max(1-hSmooth((h-6.2)/.8),evening)
+  const fire=awake*(.44+.56*Math.max(1-hSmooth((h-8)/2),evening))
+  return {lamp,fire}
+}
+
 export function hearthState(s,mill=false){
   const life=mill?s?.life?.coast:s?.life?.homestead
   const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']

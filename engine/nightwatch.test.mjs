@@ -50,3 +50,12 @@ test('no one is outdoors after dark in any other view or in protected places',()
   for(let t=0;t<21600;t+=600)if(isNight(t))
     assert.equal(populationContext(view('homestead'),{...s,seconds:t}),null)
 })
+
+test('the retained post stays staffed through dawn and dusk',()=>{
+  const s=scene('prosperity'),v=view('kingdom')
+  const context=populationContext(v,{...s,environment:null,rain:0,wind:0,snow:0,temperature:20})
+  for(const hour of [5.9,6,6.1,6.3,18.9,19.3,19.5,19.6]){
+    const actors=inhabitants(v,s,0,800,{...context,hour,night:hour<6||hour>19.5,stress:0})
+    assert.equal(actors.filter(a=>a.person.id==='post-a'&&a.opacity>.95).length,1)
+  }
+})

@@ -12586,7 +12586,8 @@ function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
       const seed=key*2.47
       const gust=front.gust(370+key*57)
       const drift=(.16+wind*.62+gust*.23)*(.74+front.direction*1.8)
-      const fire=lit*(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
+      const hearth=key===3&&place!=='panorama'?7:key+3
+      const fire=householdRhythm(s,hearth).fire*lit*(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
       // An absolute emission index gives every breath a stable shape and
       // strength across seeks. Older smoke spreads and catches more wind.
       const clock=t*(1.58+.126*key)+seed
@@ -12620,7 +12621,10 @@ function valleyLights(c,art,place,s){
   c.globalCompositeOperation='lighter'
   const glowAll=Math.max(litShare(s,'village'),litShare(s,'keep'))
   for(const opening of windows){
-    const [x,y]=opening,lit=valleyWindow(s,opening)
+    const [x,y,id,threshold]=opening
+    const home=!id||id.startsWith('village.')||id==='valley.mill'
+    const rhythm=home?householdRhythm(s,id?Math.floor(threshold/10):threshold).lamp:1
+    const lit=valleyWindow(s,opening)*rhythm
     if(!(lit>.01))continue
     const flicker=.82+.07*Math.sin(t*.47+y)+.035*Math.sin(5.2*t+x)+.02*Math.cos(8.7*t+y)
     const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker*lit
@@ -16716,6 +16720,21 @@ function localPresence(id,district,s,policy,life){
   return {...life,residents:1,farming:Math.max(.55,life.farming??0)}
 }
 
+// A guard retained by the night watch keeps the same position and phase
+// through the change of shift. A relief never costs a second crowd slot.
+function guardShift(entry,s,context){
+  const {hour,stress,policy,life,night}=context
+  const sample=entry.p.routine==='post'?post:patrol
+  const day=night?0:ease(Math.min(hour-6.2,19.2-hour)*3)
+  const regular=day>0&&sample(entry,s,12,stress,garrison(policy,life))
+  if(day===1)return regular
+  const watch=sample(entry,s,12,stress,watchLevel(policy,life,s,entry.salt))
+  if(!regular&&!watch)return
+  const actor=regular||watch
+  actor.opacity=(regular?.opacity??0)*day+(watch?.opacity??0)*(1-day)
+  return actor
+}
+
 function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.id==='overview'?1350:800)),context=populationContext(view,s)){
   if(!context || (context.district==='tournament' && !context.policy.occupied))return []
   const {district,policy,hour,stress,phase,event,life,night}=context
@@ -16746,7 +16765,7 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
       ease((.88-.65*shift-stress)*6)
     if(!exposure)continue
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
-    const a=spectator?gallery(entry,s,event,hour):p.routine==='post'?post(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='patrol'?patrol(entry,s,night?12:hour,stress,night?watchLevel(policy,life,s,salt):garrison(policy,life)):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,local,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
+    const a=spectator?gallery(entry,s,event,hour):(p.routine==='post'||p.routine==='patrol')?guardShift(entry,s,context):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,local,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
       p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
     if(!a)continue
@@ -16807,7 +16826,8 @@ function communityGoods(context,scene){
   }
   const stores=life.residents*(.55*health.food+.45*health.prosperity)
   // Pack exposed goods before the site closes. Repair materials stay on site.
-  const trade=policy.trade?life.trade*life.residents*ease((.62-stress)/.26):0
+  const open=Number.isFinite(context.hour)?ease((context.hour-6)/1.5)*ease((19-context.hour)/1.5):1
+  const trade=policy.trade?life.trade*life.residents*ease((.62-stress)/.26)*open:0
   // Stock fills existing sites in stages. Fade each extra load in over
   // a range so small changes in food supply never pop a whole prop in.
   const filled=limit=>Math.max(0,Math.min(1,(stores-limit)/.18))
@@ -19179,6 +19199,21 @@ function shelterReady(s,id){
 function foldWeather(s){
   return s.environment?.sites?.[2]??s.environment?.sites?.[1]??s
 }
+// Stagger each household once per civil day, shared across the valley paintings.
+// The public lamps and the keep retain their own all-night illumination.
+function householdRhythm(s,key){
+  const t=s.seconds??0,h=s.lightHour??hourOfDay(t)
+  const seed=(s.seed|0)^Math.imul(key,7919),day=civilDay(t)
+  const wake=4.6+1.5*skyHash(seed,day*3)
+  const dusk=17.1+1.6*skyHash(seed,day*3+1)
+  const bed=20.6+2.6*skyHash(seed,day*3+2)
+  const morning=hSmooth((h-wake)/.55),evening=hSmooth((h-dusk)/.65)
+  const awake=morning*(1-hSmooth((h-bed)/.65))
+  const lamp=awake*Math.max(1-hSmooth((h-6.2)/.8),evening)
+  const fire=awake*(.44+.56*Math.max(1-hSmooth((h-8)/2),evening))
+  return {lamp,fire}
+}
+
 function hearthState(s,mill=false){
   const life=mill?s?.life?.coast:s?.life?.homestead
   const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']

@@ -8,7 +8,7 @@ import {plate} from '../study/layers.js'
 import {civilization,populationContext} from './population.mjs'
 import {attendance} from './grandstand.mjs'
 import {ownerOf} from './settlements.mjs'
-import {windowLit,litShare} from './hearth.mjs'
+import {windowLit,litShare,householdRhythm} from './hearth.mjs'
 import {mistBrush,crownAtlas} from './canopy.mjs'
 // Coordinates in the uncropped painting. Use small masks to move only
 // cloth, leaf tips and mechanical parts. Keep stone and supports fixed.
@@ -282,7 +282,8 @@ export function hearthSmoke(c,image,place,s,front,width,offset,span,plume){
       const seed=key*2.47
       const gust=front.gust(370+key*57)
       const drift=(.16+wind*.62+gust*.23)*(.74+front.direction*1.8)
-      const fire=lit*(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
+      const hearth=key===3&&place!=='panorama'?7:key+3
+      const fire=householdRhythm(s,hearth).fire*lit*(.81+.12*Math.sin(.14*t+seed)+.07*Math.sin(.47*t+key))*(1-.52*wet)
       // An absolute emission index gives every breath a stable shape and
       // strength across seeks. Older smoke spreads and catches more wind.
       const clock=t*(1.58+.126*key)+seed
@@ -316,7 +317,10 @@ export function valleyLights(c,art,place,s){
   c.globalCompositeOperation='lighter'
   const glowAll=Math.max(litShare(s,'village'),litShare(s,'keep'))
   for(const opening of windows){
-    const [x,y]=opening,lit=valleyWindow(s,opening)
+    const [x,y,id,threshold]=opening
+    const home=!id||id.startsWith('village.')||id==='valley.mill'
+    const rhythm=home?householdRhythm(s,id?Math.floor(threshold/10):threshold).lamp:1
+    const lit=valleyWindow(s,opening)*rhythm
     if(!(lit>.01))continue
     const flicker=.82+.07*Math.sin(t*.47+y)+.035*Math.sin(5.2*t+x)+.02*Math.cos(8.7*t+y)
     const a=Math.max(0,k*(1.2+.24*Math.cos(x))-.27)*flicker*lit

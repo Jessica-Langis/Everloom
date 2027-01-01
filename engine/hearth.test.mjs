@@ -82,3 +82,13 @@ test('the Fold follows western weather while the inland front lags',async()=>{
   scene.environment.valley={storm:.4}
   assert.equal(pastureVisibility(scene),0)
 })
+
+test('household lamps and hearths share waking hours across views',async()=>{
+  const {householdRhythm}=await import('./hearth.mjs')
+  const at=(lightHour,key=4)=>householdRhythm({seed:7,seconds:50,lightHour},key)
+  assert.deepEqual(at(2),{lamp:0,fire:0})
+  assert.equal(at(12).lamp,0)
+  assert.ok(at(6.5).fire>at(12).fire)
+  assert.equal(at(20).lamp,1)
+  assert.ok(Array.from({length:20},(_,i)=>17+i/10).some(h=>at(h).lamp!==at(h,5).lamp))
+})

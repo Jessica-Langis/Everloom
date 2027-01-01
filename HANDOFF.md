@@ -1564,3 +1564,6 @@ Pause repaired wheels, shaft and sails. Extend bench activity within existing li
 
 ## 15A | codex/marine-cohorts
 Western chimney uses yard air. Daily routines fade before shelter thresholds, trade stock packs down, and both pasture scales and director use inland exposure. Existing rain, runoff, snow memory and visit schedules retained. 14 tests passed. Chrome sampled three controlled rain strengths at seed 7 second 85.
+
+## 15B | codex/marine-cohorts
+Seeded household wake and bedtime schedules agree across valley views. Trade displays taper at opening and closing. Castle watch handoff uses one slot per guard. 79 focused tests passed. Checked eight seed 7 Chrome frames from 18:00 to 07:00 and verified bundle digest. No save, population limit or shoreline changes.
