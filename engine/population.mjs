@@ -554,7 +554,8 @@ export function communityGoods(context,scene){
       atlas:cell.startsWith('p_')?'household':'works'})
   }
   const stores=life.residents*(.55*health.food+.45*health.prosperity)
-  const trade=policy.trade?life.trade*life.residents:0
+  // Pack exposed goods before the site closes. Repair materials stay on site.
+  const trade=policy.trade?life.trade*life.residents*ease((.62-stress)/.26):0
   // Stock fills existing sites in stages. Fade each extra load in over
   // a range so small changes in food supply never pop a whole prop in.
   const filled=limit=>Math.max(0,Math.min(1,(stores-limit)/.18))

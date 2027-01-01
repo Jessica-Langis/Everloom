@@ -58,10 +58,18 @@ export const meadowHorses=excursionEngine({
     return {distance,u,individual:'pasture-'+a.coat}
   }
 })
+// Both pasture scales and the director see the same delayed inland front.
+export function pastureVisibility(s){
+  const air=s.environment?.valley
+  if(!air)return 1
+  const load=Math.max(air.rain??0,air.snow??0,2*(air.storm??0),1.5*((air.wind??0)-1.05))
+  const u=Math.max(0,Math.min(1,(.62-load)/.3))
+  return u*u*(3-2*u)
+}
 export function horseInterest(s,lead=0){
   const a=meadowHorses.sample(s.seed,s.seconds+lead)
   if(!a)return 0
-  return a.social?.31:a.gait==='alert'?.24:a.gait==='trot'?.23:a.gait==='rest'?.09:.15
+  return pastureVisibility(s)*(a.social?.31:a.gait==='alert'?.24:a.gait==='trot'?.23:a.gait==='rest'?.09:.15)
 }
 
 // Mix transparent poses in a reusable small premultiplied-alpha buffer.
@@ -114,7 +122,8 @@ export function horseDetailSize(coat,span,turn){
 let pastureMasks
 export function paintHorses(c,art,s,near,event){
   const a=meadowHorses.sample(s.seed,s.seconds)
-  if(!a)return
+  const visibility=pastureVisibility(s)
+  if(!a||!visibility)return
   // Keep the live pavilion in front, including its moving curtains.
   // The whole canvas minus the painted things that stand in front of the route.
   pastureMasks??=[
@@ -124,6 +133,7 @@ export function paintHorses(c,art,s,near,event){
     'M0 200H160V306H0Z M503 309Q518 304 533 309V347H503Z M645 200H655V266H656V305H650V266H645Z M652 320L658 313 663 298 669 292 673 288 677 302 681 292 686 283 690 290 694 271 693 250 696 200H800V375H652Z'
   ].map(hidden=>new Path2D('M0 0H800V450H0Z '+hidden))
   c.save()
+  c.globalAlpha*=visibility
   c.clip(pastureMasks[Number(near)],'evenodd')
   function horse(follower){
     const d=a.distance-(follower?.08:0)

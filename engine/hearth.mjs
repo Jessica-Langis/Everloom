@@ -52,6 +52,10 @@ export function shelterReady(s,id){
     (parts.foundation?.condition??1)>=.45&&(parts.door?.condition??1)>=.4
 }
 
+// All three cottage projections belong to the Fold, before the front moves inland.
+export function foldWeather(s){
+  return s.environment?.sites?.[2]??s.environment?.sites?.[1]??s
+}
 export function hearthState(s,mill=false){
   const life=mill?s?.life?.coast:s?.life?.homestead
   const building=s?.buildings?.[mill?'fold.mill':'fold.cottage']
@@ -78,7 +82,9 @@ export function hearthState(s,mill=false){
   // Smoke: chores in the morning and evening, little at midday, more in the cold.
   const activity=.28+.62*Math.max(hSmooth((hour-5.5)/1.2)*(1-hSmooth((hour-10)/1.8)),
     hSmooth((hour-16)/1.5)*(1-hSmooth((hour-bed-.5)/.8)))+.1*hSmooth((hour-11)/1.5)*(1-hSmooth((hour-14)/1.5))
-  const cold=hClamp((s.plants?.[0]?.winter??0)*.7+(s.sky?.shade??0)*.2+(s.rain??0)*.2)
+  const air=foldWeather(s)
+  const cold=hClamp((s.plants?.[0]?.winter??0)*.7+(s.sky?.shade??0)*.2+
+    (air.rain??0)*.2+(air.snow??0)*.35+hClamp((8-(air.temperature??8))/14)*.3)
   const smoke=mill||(building?.components?.chimney?.condition??1)<.45?0:hClamp(life.smoke*presence*activity*(.2+1.05*cold)*(skyHash(seed^2203,day*3+Math.floor(hour/8))<.1?.4:1))
   return {lit:Math.max(...windows),smoke,windows,occupancy:presence}
 }
@@ -112,7 +118,7 @@ export function paintWindows(c,view,s,state=hearthState(s)){
 export function paintChimney(c,plume,view,s,state=hearthState(s)){
   const a=hearthAnchors[view]
   if(!a||!plume||!(state.smoke>.01))return
-  const weather=s.environment?.valley??s.environment?.sites?.[1]??s
+  const weather=foldWeather(s)
   const wind=weather.wind??s.wind??.2
   const wet=hClamp((weather.rain??0)+(weather.snow??0)*.5)
   const gust=weather.gust?typeof weather.gust==='function'?weather.gust(400):weather.gust:0
