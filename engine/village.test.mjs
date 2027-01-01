@@ -129,3 +129,15 @@ test('returning households start chores before leisure and respect each village 
   village['village.two']=house(.95)
   assert.ok(sample('kingdom',village,1).includes('child-b'))
 })
+
+test('household roles follow the local settlement generation and reset on return',()=>{
+  for(const [id,district,owner] of [['hh-lavender','homestead','fold'],['child-b','kingdom','village']]){
+    const roles=(day,generation)=>{
+      const unit={generation,annals:[['founding',0,1],['generation',29,2]]}
+      const extra={settlementDay:day,settlements:{[owner]:unit}}
+      return new Set(run(id,district,'prosperity',life('prosperity'),{extra,days:2,season:1,step:10}).map(a=>a.person.occupation))
+    }
+    for(const [day,gen,role] of [[7,1,'child'],[8,1,'gardener'],[20,1,'elder'],[29,2,'child'],[37,2,'gardener']])
+      assert.deepEqual(roles(day,gen),new Set([role]))
+  }
+})

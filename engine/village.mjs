@@ -71,7 +71,7 @@ export const village=Object.freeze([
     start:[9.5,12],threshold:.3,maxStress:.35,left:true}
 ])
 export function everyday(entry,s,hour,stress,life,policy,event){
-  const spec=village.find(q=>q.id===entry.p.id)
+  const spec=entry.familySpec??village.find(q=>q.id===entry.p.id)
   if((spec?.id==='mill-hand'||spec?.id==='mill-hand-home')&&!milling(policy,s))return
   if(spec?.market&&!event?.market)return
   return spec&&routine(spec,entry,s,hour,stress,life,policy)

@@ -149,6 +149,32 @@ function along(path,d){
   const a=path[b-1],z=path[b],u=(d-a.length)/(z.length-a.length)
   return {x:a.x+(z.x-a.x)*u,y:a.y+(z.y-a.y)*u,h:a.h+(z.h-a.h)*u}
 }
+// A returning family starts a new cohort. The original route, attendance roll,
+// weather and home gates belong to the slot, not the age of the portrait.
+function familyPortrait(entry,s){
+  const yard=entry.p.id==='hh-lavender'
+  if(!yard&&entry.p.id!=='child-b')return entry
+  const unit=s.settlements?.[yard?'fold':'village']
+  if(!unit?.annals||!Number.isFinite(s.settlementDay))return entry
+  const birth=unit.annals.findLast(([kind,,gen])=>gen===unit.generation&&
+    (kind==='generation'||kind==='founding'))
+  // Annals retain founding but may have rolled past a long-settled return.
+  const days=s.settlementDay-(birth?.[1]??unit.annals[0]?.[1]??s.settlementDay)
+  if(days<8)return entry
+  const elder=days>=20,even=unit.generation%2===0
+  const spec=village.find(q=>q.id===entry.p.id)
+  const variant=yard?(elder?'hhElderWalk':even?'hhWomanBasket':'hhWomanWalk'):
+    elder?'elder':'stroll'
+  const animation=yard?(elder?'hhElderSit':even?'hhHarvest':'hhWaterCan'):
+    elder?'bench':even?'water':'garden'
+  const speed=elder?1.3:2.2
+  const path=yard?spec.path:spec.path.map(([x,y])=>[x,y,7])
+  const stay={...spec.stays[0],animation,activity:elder?'rest':even&&yard?'harvest':'garden',
+    rate:elder?.35:.8,pong:elder,left:!yard}
+  const familySpec={...spec,variant,speed,path,stays:[stay]}
+  return {...entry,familySpec,path:yard?entry.path:routeData(path,'kingdom'),
+    p:{...entry.p,variant,speed,occupation:elder?'elder':'gardener'}}
+}
 const byDistrict=new Map()
 for(const p of population){
   if(!byDistrict.has(p.district))byDistrict.set(p.district,[])
@@ -484,7 +510,8 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
   const {district,policy,hour,stress,phase,event,life,night}=context
   const actors=[],cap=Math.ceil(budgets[district]*(policy.occupied?life?life.residents:policy.density:1))
   let crowd=0,travellers=0,crew=0,waiting
-  for(const entry of byDistrict.get(district)??[]){
+  for(const original of byDistrict.get(district)??[]){
+    const entry=familyPortrait(original,s)
     const {p,salt,path}=entry
     // Leave arrivals, through traffic, guards and all local repair routes intact.
     const local=localPresence(p.id,district,s,policy,life)
