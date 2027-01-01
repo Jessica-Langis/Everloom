@@ -15689,7 +15689,7 @@ const dayOf=civilDay
 
 // Presence from life and policy: ordinary activity falls with unrest and decline.
 const ordinary=(life,policy)=>life?life.residents*(1-.5*life.unrest):policy.density
-function routine(spec,entry,s,hour,stress,life,policy){
+function routineTime(spec,entry,s,hour,stress,life,policy){
   if(stress>=(spec.maxStress??.5))return
   const share=(spec.share??ordinary)(life,policy)
   if(share<=spec.threshold)return
@@ -15699,8 +15699,11 @@ function routine(spec,entry,s,hour,stress,life,policy){
   if(skyHash(s.seed^attendanceKey,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
   const [h0,h1]=spec.start
   const begin=h0+(h1-h0)*skyHash(s.seed^(spec.key??entry.salt),day*3+2)
-  const t=(hour-begin)*hourSeconds()-(spec.lag??0)
-  if(t<0)return
+  return (hour-begin)*hourSeconds()-(spec.lag??0)
+}
+function routine(spec,entry,s,hour,stress,life,policy){
+  const t=routineTime(spec,entry,s,hour,stress,life,policy)
+  if(t===undefined||t<0)return
   const pts=spec.path,stays=(spec.stays??[]).slice().sort((a,b)=>a.at-b.at)
   const full=lengthTo(pts,pts.length-1),legSecs=full/spec.speed
   // Timeline of the outward walk with stays, then the walk back unless oneway.
@@ -15953,7 +15956,8 @@ function paintProps(c,art,list,left,right,yard=false){
   for(const p of list){
     if(p.x+p.h*3<left||p.x-p.h*3>right)continue
     c.save()
-    c.globalAlpha*=p.opacity
+    const stockAlpha=c.globalAlpha*p.opacity
+    c.globalAlpha=stockAlpha
     if(yard&&p.cell==='p_scaffoldA'){
       // Leave the painted lavender tips in front of the lower uprights.
       c.clip(new Path2D('M260 155H370V276L350 273 348 267 345 274 340 269 337 275 334 265 330 273 325 270 320 277 313 273 306 278 299 274 295 277 289 270 285 275 280 272 260 281Z'))
@@ -15998,6 +16002,11 @@ function paintProps(c,art,list,left,right,yard=false){
     }else if(yard&&art.yardTools&&p.cell==='p_scaffoldA'){
       c.drawImage(art.yardTools,88,1,159,254,-59,-92,110,92)
     }else drawCell(c,p.atlas==='household'?art.household:art.works,cell)
+    if(p.grain&&art.workActions){
+      // Reuse the deposited grain sack from the miller's last delivery pose.
+      c.globalAlpha=stockAlpha*p.grain
+      c.drawImage(art.workActions,6*128+78,74,35,22,-8,-61,45,28)
+    }
     c.restore()
   }
 }
@@ -16747,6 +16756,24 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
 
 // Still provisions use the same local clock, trade policy and settlement as
 // their owners. They never enter the roster, route planner or world save.
+// Reconstruct today's scheduled loads from the same routes and rolls as their carriers.
+// These are visual stocks only. Camera visits never create a shipment or mutate a save.
+const freightRoute=byDistrict.get('panorama').find(e=>e.p.id==='freight')
+const deliveries=new Map()
+for(const spec of village.filter(v=>['harvest-carrier','mill-hand','market-delivery'].includes(v.id))){
+  const entry=byDistrict.get(spec.district).find(e=>e.p.id===spec.id)
+  deliveries.set(spec.id,{spec,entry,duration:entry.path.at(-1).length/spec.speed})
+}
+function deliveryAge(id,s,ctx){
+  if(!ctx?.life||!ctx.policy.occupied||!ctx.policy.trade||ctx.night||!Number.isFinite(ctx.hour))return
+  const {spec,entry,duration}=deliveries.get(id)
+  if(!(entry.p.seasons&(1<<Math.floor(ctx.phase*4))))return
+  if(spec.market&&(!ctx.event.market||!marketReady(s)))return
+  if(id==='mill-hand'&&!milling(ctx.policy,s))return
+  const t=routineTime(spec,entry,s,ctx.hour,ctx.stress,ctx.life,ctx.policy)
+  if(t!==undefined)return t-duration
+}
+
 function communityGoods(context,scene){
   const {district,policy,life,event,night,stress}=context
   if(!life||!policy.occupied||night||stress>=.65||life.residents<=.05)return []
@@ -16827,6 +16854,44 @@ function communityGoods(context,scene){
              district==='kingdom'&&event.market==='active')){
     const crate=goods.find(p=>p.cell==='crates'&&(p.x===188||p.x===174))
     if(crate)crate.produce=surplus
+  }
+  if(trade&&Number.isFinite(scene.seconds)&&!returning&&!milestone){
+    const anchor=district==='panorama'?918:district==='coast'?188:174
+    const crate=goods.find(p=>p.cell==='crates'&&p.x===anchor)
+    if(crate){
+      const age=district==='panorama'?deliveryAge('harvest-carrier',scene,context):
+        deliveryAge('mill-hand',scene,district==='coast'?context:populationContext({id:'coast'},scene))
+      if(age!==undefined){
+        // The mill load waits at the quay for the next eastbound freight booking.
+        let load=ease(age/4)
+        if(district!=='panorama'){
+          const freight=freightRoute
+          const start=Math.ceil((scene.seconds-age)/121)
+          let departure=Infinity
+          // Limit dispatch to the morning loading window; unsent stock stays on the quay.
+          for(let slot=start;slot<start+12&&slot*121+4<=scene.seconds;slot++){
+            const at=slot*121
+            // Sample the same panorama booking once the wagon clears the approach.
+            const roll=skyHash(scene.seed,slot+341)
+            if(roll<.18||roll>=.72)continue
+            if(inhabitants({id:'overview'},{...scene,seconds:at+4}).some(a=>
+              a.person.id==='freight'&&!a.left&&a.opacity>.1)){
+              departure=at+4
+              break
+            }
+          }
+          const elapsed=scene.seconds-departure
+          if(district==='coast')load*=1-ease(elapsed/5)
+          else load=event.market==='active'&&scene.life?.panorama?.trade>0?
+            ease((elapsed-freight.path.at(-1).length/freight.p.speed)/5):0
+        }
+        if(load>0)crate.grain=load
+      }
+      if(district==='kingdom'&&event.market==='active'){
+        const sold=deliveryAge('market-delivery',scene,context)
+        if(sold!==undefined&&crate.produce)crate.produce*=1-.8*ease(sold/8)
+      }
+    }
   }
   return goods
 }

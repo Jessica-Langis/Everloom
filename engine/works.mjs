@@ -174,7 +174,8 @@ export function paintProps(c,art,list,left,right,yard=false){
   for(const p of list){
     if(p.x+p.h*3<left||p.x-p.h*3>right)continue
     c.save()
-    c.globalAlpha*=p.opacity
+    const stockAlpha=c.globalAlpha*p.opacity
+    c.globalAlpha=stockAlpha
     if(yard&&p.cell==='p_scaffoldA'){
       // Leave the painted lavender tips in front of the lower uprights.
       c.clip(new Path2D('M260 155H370V276L350 273 348 267 345 274 340 269 337 275 334 265 330 273 325 270 320 277 313 273 306 278 299 274 295 277 289 270 285 275 280 272 260 281Z'))
@@ -219,6 +220,11 @@ export function paintProps(c,art,list,left,right,yard=false){
     }else if(yard&&art.yardTools&&p.cell==='p_scaffoldA'){
       c.drawImage(art.yardTools,88,1,159,254,-59,-92,110,92)
     }else drawCell(c,p.atlas==='household'?art.household:art.works,cell)
+    if(p.grain&&art.workActions){
+      // Reuse the deposited grain sack from the miller's last delivery pose.
+      c.globalAlpha=stockAlpha*p.grain
+      c.drawImage(art.workActions,6*128+78,74,35,22,-8,-61,45,28)
+    }
     c.restore()
   }
 }
