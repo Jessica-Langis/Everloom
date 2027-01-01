@@ -2,7 +2,7 @@ import {excursionEngine} from './behavior.mjs'
 import {visibleNight} from './night.mjs'
 import {rainfall} from './rainfall.mjs'
 import {rampCoast} from './heron.mjs'
-import {songbirdRoute} from '../art/bird/visit.mjs'
+import {oakNest,songbirdRoute} from '../art/bird/visit.mjs'
 import {songbirdPainter,groveBirdLight} from '../art/bird/paint.mjs'
 import {butterfly} from '../art/grove/pool.mjs'
 import {red} from '../art/animals/visitors.mjs'
@@ -44,12 +44,28 @@ for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
     pose(a,u){return {u}}
   })
 }
-const groveChickadee=songbirdRoute('hollow','chickadee',9237,[
+export const groveChickadee=songbirdRoute('hollow','chickadee',9237,[
   {points:[[268,44],[282,42],[297,40]],weight:()=>1}
 ])
+// Choose the portrait once per existing flight block. The nest and all
+// landing points remain on their original calendars and plates.
+export const groveBrood={
+  sample(seed,t){
+    const bird=groveChickadee.sample(seed,t)
+    if(!bird)return bird
+    const block=Math.floor(t/groveChickadee.interval)
+    const start=block*groveChickadee.interval
+    const age=(start-oakNest(seed,start).launch)/86400
+    if(age<0||age>=4||(block+seed)%3!==0)return bird
+    // The juvenile sheet has no adult preen or seed cells. Keep its
+    // resting and crouching poses through those stationary beats.
+    const frame=bird.frame===10?11:bird.frame===9?2:bird.frame
+    return {...bird,frame,young:true,scale:bird.scale*(.86+.035*age)}
+  }
+}
 const streamPass={coast:[127,263,12],grove:[549,296,17],kingdom:[385,324,11]}
 export function smallVisitorPainter(art){
-  const chick=songbirdPainter(art.chickadee,groveChickadee,groveBirdLight)
+  const chick=songbirdPainter(art.chickadee,groveBrood,groveBirdLight,art.juvenileChickadee)
   const roots={
     homestead:new Path2D('M60 263L98 263L185 300L166 317L78 303Z'),
     grove:new Path2D('M180 279L335 320L345 345L184 312Z'),

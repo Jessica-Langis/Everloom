@@ -108,7 +108,7 @@ for module in ['../study/layers.js','../study/hare.js','../study/weather.js','..
         'population.mjs':'paintPeople,populationContext,inhabitants,civilization,eras,policies,humanDistrict,calendar',
         'sea-motion.mjs':'seaEnergy,shipMotion,shipPainter',
         'field-animals.mjs':'yardRabbits,gateStamp,foxStamp,hareStamp',
-        'panorama-life.mjs':'panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals,wary',
+        'panorama-life.mjs':'panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals,wary,watchfulPose',
         'panorama-wildlife.mjs':'panoramaWildlife',
     }.get(module)
     if exports:

@@ -1,3 +1,5 @@
+import {yardFoot} from './scale.mjs'
+import {inhabitants} from './population.mjs'
 import {hareLife} from './hare-life.mjs'
 import {skyHash} from './night.mjs'
 import {blendPoses} from './horses.mjs'
@@ -48,7 +50,16 @@ const hop=[0,1,2,3,4],dash=[0,5,6,7,4]
 const kitHop=[16,17,18,19,20],kitDash=[16,21,22,23,20]
 const pivot=[8,12,29],kitPivot=[20,26,29]
 const wash=[13,15,14],kitWash=[26,28,25]
-function rabbit(c,sheet,s,a,shade,member){
+// Only interrupt a stationary meal. Never change a hop, a bolt or a fox alarm.
+export function yardVigilance(x,y,people){
+  let level=0
+  for(const p of people){
+    const distance=Math.hypot(x-p.x,(y-yardFoot(p.x,p.y))*1.5)
+    level=Math.max(level,clamp((112-distance)/54)*p.opacity)
+  }
+  return level
+}
+function rabbit(c,sheet,s,a,shade,member,people){
   const young=member?.young??false
   let x=a.x+(member?.dx??0),y=a.y+(member?.dy??0)
   // On a fast return the follower can be on the leading side of its
@@ -68,7 +79,9 @@ function rabbit(c,sheet,s,a,shade,member){
   const face=turn&&u>.5?-a.direction:a.direction
   const p=a.to?clamp((a.phase-.21)/.57):0
   const lift=(a.kind==='sprint'?12:a.kind==='hop'?5:8)*4*p*(1-p)
-  place(c,s,x,y,face,(young?.52:.83)*(1+(y-350)*.001),shade(x,y),lift)
+  // Kits grow through the forage season without changing the family roll.
+  const kitSize=.48+.17*clamp(((s.plants?.[0]?.phase??.3)-.15)/.63)
+  place(c,s,x,y,face,(young?kitSize:.83)*(1+(y-350)*.001),shade(x,y),lift)
   if(a.to){
     const fast=a.kind==='sprint'
     sequence(c,sheet,young?(fast?kitDash:kitHop):(fast?dash:hop),clamp((a.phase-.1)/.8)*4)
@@ -90,7 +103,9 @@ function rabbit(c,sheet,s,a,shade,member){
     const pause=clamp((Math.sin(t*1.13)+.22*Math.cos(t*2.8)-.51)*3)
     const pick=a.kind==='dig'?6:3.5
     const nibble=.5+.5*Math.sin(t*pick)
-    if(pause>0)between(c,sheet,young?24:9,young?16:11,pause)
+    const alert=yardVigilance(x,y,people)
+    if(alert>0)between(c,sheet,young?24:9,young?26:12,alert)
+    else if(pause>0)between(c,sheet,young?24:9,young?16:11,pause)
     else between(c,sheet,young?24:9,young?25:10,nibble)
   }
   c.restore()
@@ -98,6 +113,7 @@ function rabbit(c,sheet,s,a,shade,member){
 export function yardRabbits(sheet){
   return (c,s,shade,legacy)=>{
     const block=Math.floor(s.seconds/hareLife.interval)
+    const people=s.hare&&s.life?.homestead?inhabitants({id:'homestead'},s):[]
     if(s.hare?.kind==='dig' && legacy){
       // Only the original dig has a separate, planted scratching paw.
       const {x,y}=s.hare
@@ -107,14 +123,14 @@ export function yardRabbits(sheet){
       c.translate(-x,-y)
       legacy(c,s.seconds,true,shade,s.hare)
       c.restore()
-    }else if(s.hare)rabbit(c,sheet,s,s.hare,shade)
+    }else if(s.hare)rabbit(c,sheet,s,s.hare,shade,null,people)
     // Delay even the last exit. The plan's initial hidden interval is
     // longer than every lag and all final landings are beyond the frame.
     for(const member of rabbitCompanions(s.seed,block)){
       const time=s.seconds-member.lag
       if(time<block*hareLife.interval)continue
       const a=hareLife.sample(s.seed,time)
-      if(a)rabbit(c,sheet,s,a,shade,member)
+      if(a)rabbit(c,sheet,s,a,shade,member,people)
     }
   }
 }

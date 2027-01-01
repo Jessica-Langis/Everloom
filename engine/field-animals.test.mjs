@@ -44,3 +44,35 @@ test('each companion follows the same fox retreat through landing and finishes i
   }
   assert.ok(retreats>0)
 })
+
+test('a brood uses existing Grove visits and grows after the oak launch',async()=>{
+  const {groveBrood,groveChickadee}=await import('./small-visits.mjs')
+  const {oakNest}=await import('../art/bird/visit.mjs')
+  const start=oakNest(7,0).launch
+  const sizes=[]
+  for(let t=start-1000;t<start+5*86400;t+=7){
+    const a=groveChickadee.sample(7,t),b=groveBrood.sample(7,t)
+    assert.equal(Boolean(a),Boolean(b))
+    if(!a)continue
+    assert.deepEqual([a.start,a.end,a.x,a.y],[b.start,b.end,b.x,b.y])
+    if(b.young){
+      assert.ok(t>=start&&t<start+4*86400+123)
+      sizes.push(b.scale/a.scale)
+    }
+  }
+  assert.ok(sizes.length>1&&sizes.at(-1)>sizes[0])
+})
+test('nearby people and predators interrupt browsing but never a crossing',async()=>{
+  const {yardVigilance}=await import('./field-animals.mjs')
+  const {watchfulPose}=await import('./panorama-life.mjs')
+  const hare={species:'hare',pose:'graze',x:200,y:320}
+  assert.equal(yardVigilance(200,320,[{x:208,y:315,opacity:1}]),1)
+  assert.equal(yardVigilance(200,320,[{x:408,y:315,opacity:1}]),0)
+  const scene={life:{coast:{era:'abandonment'}},plants:[{phase:.3}]}
+  const pose=(m,threats)=>watchfulPose(m,'west-foreground',threats,scene)
+  for(const p of [{species:'hawk',x:217,y:170},{species:'fox',x:245,y:315}]){
+    assert.equal(pose(hare,[p]),'look')
+    assert.equal(pose({...hare,pose:'hop'},[p]),'hop')
+  }
+  assert.equal(pose({...hare,pose:'look'},[]),'graze')
+})
