@@ -20,7 +20,7 @@ export const hearthAnchors={
 
 export function shoreWheel(s){
   const b=s.buildings?.['fold.mill']
-  if(b?.remnant||b?.occupied===false)return 0
+  if(b?.remnant||b?.occupied===false||b?.components?.wheel?.work)return 0
   return (s.life?.coast?.mill??1)*hSmooth(((b?.components?.wheel?.condition??1)-.2)/.35)
 }
 

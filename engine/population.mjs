@@ -1,4 +1,5 @@
-import {shelterReady} from './hearth.mjs'
+import {routineTime} from './routines.mjs'
+import {milling,shelterReady} from './hearth.mjs'
 import {occlude} from './placement.mjs'
 import {paintBanksAt,usableGallery} from './grandstand.mjs'
 import {skyHash,lightOffset,civilDay,dayTime} from "./night.mjs"
@@ -8,7 +9,7 @@ import {peopleCells} from "./people-cells.mjs"
 import {cellsOf,atlasOf,frameCount,frameAt,drawCell,cellWidth,routePhase} from "./animation.mjs"
 import {sizeOf,bodyHeight,yardFoot} from "./scale.mjs"
 import {village,everyday} from "./village.mjs"
-import {works,crews,labor,crewCap,propsOf,paintProps} from "./works.mjs"
+import {works,crews,labor,crewCap,propsOf,paintProps,sitesFor} from "./works.mjs"
 import {flows,migrant,causeway} from "./migration.mjs"
 import {garrison,posts,post,patrols,patrol,riders,rider,attendants,attendant,heralds,herald,wallTop} from "./guards.mjs"
 // A route belongs to one world district. Camera aliases never own residents.
@@ -162,7 +163,13 @@ for(const p of population){
 function work({p,path,salt},s,hour,season,market){
   const period=100+Math.floor(skyHash(salt,7)*90)
   const t=(s.seconds+skyHash(s.seed,salt)*period)%period
-  const duration=period*(p.id==='tent'?.19:p.id==='seat'?.41:.68)
+  // The carpenter spends more of the same shift at the bench while
+  // local orders are open. Weather, opening hours and crowd checks still apply.
+  const project=p.id==='workshop'&&sitesFor('kingdom').some(site=>{
+    const b=s.buildings?.[site.building]
+    return b&&!b.remnant&&Object.values(b.components??{}).some(part=>part.work)
+  })
+  const duration=period*(p.id==='tent'?.19:p.id==='seat'?.41:project?.9:.68)
   if(p.id==='stall' && market){
     const animation=market==='active'&&t%48>15?'sale':'market'
     return {...path[0],animation,phase:t*.7,activity:market,destination:path[0],opacity:1}
@@ -517,6 +524,24 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
 
 // Still provisions use the same local clock, trade policy and settlement as
 // their owners. They never enter the roster, route planner or world save.
+// Reconstruct today's scheduled loads from the same routes and rolls as their carriers.
+// These are visual stocks only. Camera visits never create a shipment or mutate a save.
+const freightRoute=byDistrict.get('panorama').find(e=>e.p.id==='freight')
+const deliveries=new Map()
+for(const spec of village.filter(v=>['harvest-carrier','mill-hand','market-delivery'].includes(v.id))){
+  const entry=byDistrict.get(spec.district).find(e=>e.p.id===spec.id)
+  deliveries.set(spec.id,{spec,entry,duration:entry.path.at(-1).length/spec.speed})
+}
+function deliveryAge(id,s,ctx){
+  if(!ctx?.life||!ctx.policy.occupied||!ctx.policy.trade||ctx.night||!Number.isFinite(ctx.hour))return
+  const {spec,entry,duration}=deliveries.get(id)
+  if(!(entry.p.seasons&(1<<Math.floor(ctx.phase*4))))return
+  if(spec.market&&(!ctx.event.market||!marketReady(s)))return
+  if(id==='mill-hand'&&!milling(ctx.policy,s))return
+  const t=routineTime(spec,entry,s,ctx.hour,ctx.stress,ctx.life,ctx.policy)
+  if(t!==undefined)return t-duration
+}
+
 export function communityGoods(context,scene){
   const {district,policy,life,event,night,stress}=context
   if(!life||!policy.occupied||night||stress>=.65||life.residents<=.05)return []
@@ -597,6 +622,44 @@ export function communityGoods(context,scene){
              district==='kingdom'&&event.market==='active')){
     const crate=goods.find(p=>p.cell==='crates'&&(p.x===188||p.x===174))
     if(crate)crate.produce=surplus
+  }
+  if(trade&&Number.isFinite(scene.seconds)&&!returning&&!milestone){
+    const anchor=district==='panorama'?918:district==='coast'?188:174
+    const crate=goods.find(p=>p.cell==='crates'&&p.x===anchor)
+    if(crate){
+      const age=district==='panorama'?deliveryAge('harvest-carrier',scene,context):
+        deliveryAge('mill-hand',scene,district==='coast'?context:populationContext({id:'coast'},scene))
+      if(age!==undefined){
+        // The mill load waits at the quay for the next eastbound freight booking.
+        let load=ease(age/4)
+        if(district!=='panorama'){
+          const freight=freightRoute
+          const start=Math.ceil((scene.seconds-age)/121)
+          let departure=Infinity
+          // Limit dispatch to the morning loading window; unsent stock stays on the quay.
+          for(let slot=start;slot<start+12&&slot*121+4<=scene.seconds;slot++){
+            const at=slot*121
+            // Sample the same panorama booking once the wagon clears the approach.
+            const roll=skyHash(scene.seed,slot+341)
+            if(roll<.18||roll>=.72)continue
+            if(inhabitants({id:'overview'},{...scene,seconds:at+4}).some(a=>
+              a.person.id==='freight'&&!a.left&&a.opacity>.1)){
+              departure=at+4
+              break
+            }
+          }
+          const elapsed=scene.seconds-departure
+          if(district==='coast')load*=1-ease(elapsed/5)
+          else load=event.market==='active'&&scene.life?.panorama?.trade>0?
+            ease((elapsed-freight.path.at(-1).length/freight.p.speed)/5):0
+        }
+        if(load>0)crate.grain=load
+      }
+      if(district==='kingdom'&&event.market==='active'){
+        const sold=deliveryAge('market-delivery',scene,context)
+        if(sold!==undefined&&crate.produce)crate.produce*=1-.8*ease(sold/8)
+      }
+    }
   }
   return goods
 }

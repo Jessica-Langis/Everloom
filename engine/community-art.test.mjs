@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {communityGoods} from './population.mjs'
+import {createWorld,advance,observe} from './world.mjs'
+import {communityGoods,populationContext} from './population.mjs'
 const health={food:.8,prosperity:.75,maintenance:.8,security:.6}
 const scene={settlements:{village:{health},fold:{health},shore:{health}},plants:[{seedheads:1}]}
 const base={policy:{occupied:true,trade:true,maintenance:true},life:{residents:1,trade:1,farming:1,unrest:0},stress:0}
@@ -72,4 +73,18 @@ test('panorama harvest uses the same cargo footprint and respects trade',()=>{
   assert.equal(empty[0].produce,undefined)
   assert.deepEqual(full.map(({produce,...p})=>p),empty)
   assert.deepEqual(communityGoods({...ctx,policy:{...base.policy,trade:false}},scene),[])
+})
+
+test('mill load leaves the quay before it reaches the market, including on direct seek',()=>{
+  const s=observe(advance(createWorld(0,7),48*3600000))
+  const stock=(id,t,buildings=s.buildings)=>{
+    const u={...s,seconds:s.seconds+t,buildings}
+    return communityGoods(populationContext({id},u),u).some(p=>p.grain>0)
+  }
+  assert.ok(stock('kingdom',800))
+  assert.ok(stock('coast',600))
+  assert.ok(!stock('kingdom',600))
+  assert.ok(!stock('coast',800))
+  const closed={...s.buildings,'fold.mill':{occupied:false}}
+  assert.ok(!stock('kingdom',800,closed)&&!stock('coast',600,closed))
 })

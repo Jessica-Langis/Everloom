@@ -1,3 +1,4 @@
+import {meadowHorses} from './horses.mjs'
 import {milling} from './hearth.mjs'
 import {hourOfDay,civilDay} from './night.mjs'
 import {populationContext,humanDistrict,civilization} from './population.mjs'
@@ -82,6 +83,9 @@ export function worksiteActors(view,s,still=false,deliveryArt=false){
   }
   if(!context||context.night)return reserve(out)
   const {hour,stress,phase,life,policy}=context
+  // The groom and horse are painted together. Fade that station as its horse
+  // enters the pasture, then restore it on exit without changing the visit.
+  const away=district==='kingdom'&&meadowHorses.sample(s.seed,s.seconds)
   const daylight=Math.min(1,Math.max(0,(hour-6.5)*1.2))*Math.min(1,Math.max(0,(18.6-hour)*1.2))
   const fair=Math.min(1,Math.max(0,(.34-stress)*7))
   for(const q of stations){
@@ -93,6 +97,10 @@ export function worksiteActors(view,s,still=false,deliveryArt=false){
     const share=life?Math.min(life.residents,life.farming??1):1
     const present=share>=1?1:Math.min(1,Math.max(0,(share-skyHash(s.seed,salt))*8))
     let opacity=daylight*fair*present
+    if(away&&((q.id==='groom'&&away.coat==='chestnut')||(q.id==='hay'&&away.coat==='bay'))){
+      const edge=Math.min(away.distance,1-away.distance)
+      opacity*=Math.max(0,1-edge/.055)
+    }
     if(!opacity)continue
     const t=still?0:s.seconds+skyHash(s.seed,salt+1)*600
     if(q.walk){

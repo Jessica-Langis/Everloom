@@ -163,7 +163,8 @@ export function propsOf(s,district,policy,life){
       if(p.rebuild&&!a.rebuild)continue
       const fade=Math.min(1,Math.max(0,(a.progress-p.from)/.04),Math.max(0,(p.to-a.progress)/.06))
       // Consume local stock at the rate of the repair that owns it.
-      const pile=district==='homestead'&&['p_tileStack','p_timberStack','p_stoneMoundB'].includes(p.cell)
+      const pile=district==='homestead'?['p_tileStack','p_timberStack','p_stoneMoundB'].includes(p.cell):
+        p.cell==='timberStack'||p.cell==='tileStack'
       const used=pile ? .7*Math.max(0,(a.progress-p.from)/(p.to-p.from)) : 0
       if(fade>0)out.push({...p,used,cell:p.cell==='p_gateB'&&a.rebuild?'p_gateA':p.cell,h:bodyHeight(district,p.y,p.h),opacity:fade,site:site.id})
     }
@@ -174,7 +175,8 @@ export function paintProps(c,art,list,left,right,yard=false){
   for(const p of list){
     if(p.x+p.h*3<left||p.x-p.h*3>right)continue
     c.save()
-    c.globalAlpha*=p.opacity
+    const stockAlpha=c.globalAlpha*p.opacity
+    c.globalAlpha=stockAlpha
     if(yard&&p.cell==='p_scaffoldA'){
       // Leave the painted lavender tips in front of the lower uprights.
       c.clip(new Path2D('M260 155H370V276L350 273 348 267 345 274 340 269 337 275 334 265 330 273 325 270 320 277 313 273 306 278 299 274 295 277 289 270 285 275 280 272 260 281Z'))
@@ -200,11 +202,11 @@ export function paintProps(c,art,list,left,right,yard=false){
       c.ellipse(0,-1,cell[2]*cell[5]*.42,2.6,0,0,Math.PI*2)
       c.fill()
     }
-    if(yard&&p.used){
+    if(p.used){
       // Lower the painted top behind the ground line without stretching it.
       const [x,y,w,h,pivot,k=1]=cell
       const visible=h*(1-p.used)
-      c.drawImage(art.household,x,y,w,visible,-pivot*k,-visible*k,w*k,visible*k)
+      c.drawImage(yard?art.household:art.works,x,y,w,visible,-pivot*k,-visible*k,w*k,visible*k)
     }else if(p.produce&&art.historyArt){
       const alpha=c.globalAlpha
       c.globalAlpha=alpha*(1-p.produce)
@@ -219,6 +221,11 @@ export function paintProps(c,art,list,left,right,yard=false){
     }else if(yard&&art.yardTools&&p.cell==='p_scaffoldA'){
       c.drawImage(art.yardTools,88,1,159,254,-59,-92,110,92)
     }else drawCell(c,p.atlas==='household'?art.household:art.works,cell)
+    if(p.grain&&art.workActions){
+      // Reuse the deposited grain sack from the miller's last delivery pose.
+      c.globalAlpha=stockAlpha*p.grain
+      c.drawImage(art.workActions,6*128+78,74,35,22,-8,-61,45,28)
+    }
     c.restore()
   }
 }

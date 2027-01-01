@@ -196,3 +196,11 @@ test('western wheel and trade stop together without hiding other Coast work',()=
     assert.deepEqual(angles(at(t,1)),[t*.34+.17*Math.sin(t*.27)])
   }
 })
+
+test('the corresponding stable station rests during each pasture visit',()=>{
+  const visible=seconds=>worksiteActors({id:'kingdom'},{...world,seconds})
+    .filter(a=>['groom','hay'].includes(a.id)).map(a=>a.id).sort()
+  assert.deepEqual(visible(85),['hay'])
+  assert.deepEqual(visible(580),['groom'])
+  assert.deepEqual(visible(200),['groom','hay'])
+})

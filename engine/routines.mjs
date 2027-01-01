@@ -21,7 +21,7 @@ export const dayOf=civilDay
 
 // Presence from life and policy: ordinary activity falls with unrest and decline.
 export const ordinary=(life,policy)=>life?life.residents*(1-.5*life.unrest):policy.density
-export function routine(spec,entry,s,hour,stress,life,policy){
+export function routineTime(spec,entry,s,hour,stress,life,policy){
   if(stress>=(spec.maxStress??.5))return
   const share=(spec.share??ordinary)(life,policy)
   if(share<=spec.threshold)return
@@ -31,8 +31,11 @@ export function routine(spec,entry,s,hour,stress,life,policy){
   if(skyHash(s.seed^attendanceKey,day*3+1)>=rclamp((share-spec.threshold)*(spec.gain??2)))return
   const [h0,h1]=spec.start
   const begin=h0+(h1-h0)*skyHash(s.seed^(spec.key??entry.salt),day*3+2)
-  const t=(hour-begin)*hourSeconds()-(spec.lag??0)
-  if(t<0)return
+  return (hour-begin)*hourSeconds()-(spec.lag??0)
+}
+export function routine(spec,entry,s,hour,stress,life,policy){
+  const t=routineTime(spec,entry,s,hour,stress,life,policy)
+  if(t===undefined||t<0)return
   const pts=spec.path,stays=(spec.stays??[]).slice().sort((a,b)=>a.at-b.at)
   const full=lengthTo(pts,pts.length-1),legSecs=full/spec.speed
   // Timeline of the outward walk with stays, then the walk back unless oneway.

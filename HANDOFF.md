@@ -1555,3 +1555,9 @@ Use local house orders instead of duplicate regional supplies. Hold village trad
 
 ## 13C | codex/marine-cohorts
 Shared meeting rolls, synchronized paths, two-slot admission, clear sightlines and far-side bridge messenger. 61 focused tests passed. Fixed bundled mill declaration initialization in 13A. Chrome seed 7 replay checked Coast mill on/off, Homestead abandonment through return, Kingdom meetings, restoration and bridge passes. Synthetic garden work blocked gardening while feeding continued. Bundle digest verified. No save, shoreline or cap changes.
+
+## 14A | codex/marine-cohorts
+Scheduled grain loads reuse the mill sack and existing crate anchors. Reconstructed from current conditions, daily carrier rolls and the first eligible eastbound freight within twelve slots, not a persisted inventory. Eight community tests passed. Seed 7, hour 48, offsets 600/730/800 showed quay load, departure and market arrival in Chrome.
+
+## 14B | codex/marine-cohorts
+Pause repaired wheels, shaft and sails. Extend bench activity within existing limits for open Kingdom jobs, consume local timber and tiles. Match the chestnut to the groom and bay to the hay station by coat. Each painted pair fades together. Seed 7 Chrome playback checked stable visits and synthetic repair progress. 64 focused tests passed and bundle digest verified. No save, cap or shoreline changes.
