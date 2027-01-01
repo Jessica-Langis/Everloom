@@ -1570,3 +1570,6 @@ Seeded household wake and bedtime schedules agree across valley views. Trade dis
 
 ## 16A | codex/marine-cohorts
 Use local founding or return annals for two seasonal roles. Day 8 starts adult garden work, day 20 elder rest, the next generation resets the cycle. Visual cohorts only, not individual biographies. Controlled seed 7 summer playback at days 2, 12 and 24 plus return test passed. No save schema change.
+
+## 16B | codex/marine-cohorts
+Renaissance trim and attendants follow audience arrival and departure. Existing stall follows eligible jousts and celebrations without adding market days. Controlled seed 7 Chrome playback covered five event phases. 112 tests passed, then the additional cancellation regression passed with the community suite. Digest verified. No save or cap changes.

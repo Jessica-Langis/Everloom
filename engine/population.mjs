@@ -369,7 +369,19 @@ export function populationContext(view,s){
   if(night||!policy.festivals || stress>=.46)event.kind=null
   if(night||!policy.festivals)event.audience=null
   // Declining stability cancels a growing share of dated events. Same day, same answer.
-  if(life&&event.kind&&skyHash(s.seed,event.day*7+3)>=life.festivals){event.kind=null;event.audience=null}
+  if(life&&(event.kind||event.audience)&&skyHash(s.seed,event.day*7+3)>=life.festivals){
+    event.kind=null;event.audience=null
+  }
+  if(stress>=.46&&event.audience?.age<0)event.audience=null
+  // A fair stall follows the actual Tournament booking, without creating
+  // a second market day, extra deliveries or a new population slot.
+  if(district==='kingdom'&&event.audience&&stress<.46&&policy.trade&&s.life?.tournament){
+    const show=populationContext({id:'tournament'},s)?.event.audience
+    if(show&&usableGallery(s)&&['joust','celebration'].includes(show.kind)){
+      event.fair={stage:show.age<0?'preparation':show.age<show.length?'active':'conclusion',
+        fill:show.fill}
+    }
+  }
   return {district,policy,hour,stress,phase,event,life,night}
 }
 
@@ -402,15 +414,22 @@ function gallery({p,path,salt},s,event,hour){
 function duty({p,path,salt},s,event){
   if(event.kind)return
   const t=s.seconds,clock=(t+skyHash(s.seed,salt)*130)%146
-  const setup=event.audience?.age<0
+  const show=event.audience
+  const setup=show?.age<0
+  const cleanup=show&&show.age>=show.length?show.age-show.length:null
   const loc=path[0],end=path.at(-1)
   if(p.id==='bunting'){
+    if(cleanup!==null){
+      if(cleanup>=43)return
+      return {...loc,animation:'standard',phase:0,activity:'pack',destination:loc,
+        adjust:-.12*Math.sin(cleanup*.7),opacity:ease(Math.min(cleanup,43-cleanup)/4)}
+    }
     if(!setup && clock>43)return
     return {...loc,animation:'standard',phase:0,activity:'arrange',destination:loc,
       adjust:.1*Math.sin(t*1.2)+.04*Math.sin(t*2.6),
       opacity:setup?ease((event.audience.age+110)/5)*ease(-event.audience.age/6):ease(Math.min(clock,43-clock)/4)}
   }
-  const u=setup?(110+event.audience.age)*.8%46:clock
+  const u=setup?(110+show.age)*.8%46:cleanup??clock
   if(u>=44)return
   const returning=u>=25
   const distance=end.length*(ease(u/16)-ease((u-27)/17))
@@ -538,7 +557,7 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     if(p.occupation==='merchant'&&!policy.trade || p.id==='tent'&&!policy.maintenance)continue
     const a=spectator?gallery(entry,s,event,hour):(p.routine==='post'||p.routine==='patrol')?guardShift(entry,s,context):p.routine==='ride'?rider(entry,s,hour,stress,garrison(policy,life)):p.routine==='gate'?attendant(entry,s,hour,stress,garrison(policy,life)):p.routine==='herald'?herald(entry,s,event):p.routine==='migrate'?migrant(entry,s,hour,stress,life,policy.era):p.routine==='routine'?everyday(entry,s,hour,stress,local,policy,event):p.routine==='works'?labor(entry,s,hour,stress,life,policy):p.routine==='duty'?duty(entry,s,event):
       p.routine==='event'?performance(entry,event):
-      p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market):journey(entry,s,hour,event)
+      p.routine==='work'?work(entry,s,hour,Math.floor(phase*4),event.market??event.fair?.stage):journey(entry,s,hour,event)
     if(!a)continue
     a.h=bodyHeight(district,a.y,a.h)
     if(a.x+a.h*2<left || a.x-a.h*2>right)continue
@@ -624,11 +643,13 @@ export function communityGoods(context,scene){
       add('crates',163,229,6,life.residents)
     if(scene.settlements.village.chronicle?.at(-1)?.cause==='raid repelled')
       add('barrel',105,249,7,.78)
-    if(trade&&event.market&&marketReady(scene)){
+    const sale=event.market??event.fair?.stage
+    if(trade&&sale&&marketReady(scene)){
+      const stock=trade*(event.market?1:event.fair.fill)
       // The merchant arrives with crates and packs the display away first.
-      add('crates',174,226,6,event.market==='conclusion'?trade*.48:trade)
-      if(event.market!=='preparation')add('barrel',188,225,7,trade*filled(.26))
-      if(event.market==='active')add('p_basket',183,226,12,trade*filled(.56))
+      add('crates',174,226,6,sale==='conclusion'?stock*.48:stock)
+      if(sale!=='preparation')add('barrel',188,225,7,stock*filled(.26))
+      if(sale==='active')add('p_basket',183,226,12,stock*filled(.56))
     }
     if(threatened)add('barrel',105,249,7,.85)
     if(threatened||life.unrest>.15||policy.era==='raid'){
@@ -663,7 +684,7 @@ export function communityGoods(context,scene){
   }
   // Keep the same crate anchor and only unpack produce while trading.
   if(trade&&(district==='coast'&&life.era!=='return'||
-             district==='kingdom'&&event.market==='active')){
+             district==='kingdom'&&(event.market??event.fair?.stage)==='active')){
     const crate=goods.find(p=>p.cell==='crates'&&(p.x===188||p.x===174))
     if(crate)crate.produce=surplus
   }
