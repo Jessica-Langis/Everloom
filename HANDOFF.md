@@ -1561,3 +1561,9 @@ Scheduled grain loads reuse the mill sack and existing crate anchors. Reconstruc
 
 ## 14B | codex/marine-cohorts
 Pause repaired wheels, shaft and sails. Extend bench activity within existing limits for open Kingdom jobs, consume local timber and tiles. Match the chestnut to the groom and bay to the hay station by coat. Each painted pair fades together. Seed 7 Chrome playback checked stable visits and synthetic repair progress. 64 focused tests passed and bundle digest verified. No save, cap or shoreline changes.
+
+## 15A | codex/marine-cohorts
+Western chimney uses yard air. Daily routines fade before shelter thresholds, trade stock packs down, and both pasture scales and director use inland exposure. Existing rain, runoff, snow memory and visit schedules retained. 14 tests passed. Chrome sampled three controlled rain strengths at seed 7 second 85.
+
+## 15B | codex/marine-cohorts
+Seeded household wake and bedtime schedules agree across valley views. Trade displays taper at opening and closing. Castle watch handoff uses one slot per guard. 79 focused tests passed. Checked eight seed 7 Chrome frames from 18:00 to 07:00 and verified bundle digest. No save, population limit or shoreline changes.

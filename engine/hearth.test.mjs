@@ -69,3 +69,26 @@ test('no household light or smoke before shelter, then a damaged flue stays cold
   components.chimney.condition=.8
   assert.ok(hearthState(s).smoke>0)
 })
+
+test('the Fold follows western weather while the inland front lags',async()=>{
+  const {foldWeather}=await import('./hearth.mjs')
+  const {pastureVisibility}=await import('./horses.mjs')
+  const yard={rain:.8,wind:.7}
+  const scene={environment:{sites:[{},{},yard],valley:{rain:0}}}
+  assert.equal(foldWeather(scene),yard)
+  assert.equal(pastureVisibility(scene),1)
+  scene.environment.valley={snow:.47}
+  assert.ok(Math.abs(pastureVisibility(scene)-.5)<1e-6)
+  scene.environment.valley={storm:.4}
+  assert.equal(pastureVisibility(scene),0)
+})
+
+test('household lamps and hearths share waking hours across views',async()=>{
+  const {householdRhythm}=await import('./hearth.mjs')
+  const at=(lightHour,key=4)=>householdRhythm({seed:7,seconds:50,lightHour},key)
+  assert.deepEqual(at(2),{lamp:0,fire:0})
+  assert.equal(at(12).lamp,0)
+  assert.ok(at(6.5).fire>at(12).fire)
+  assert.equal(at(20).lamp,1)
+  assert.ok(Array.from({length:20},(_,i)=>17+i/10).some(h=>at(h).lamp!==at(h,5).lamp))
+})

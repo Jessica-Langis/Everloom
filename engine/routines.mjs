@@ -48,7 +48,9 @@ export function routine(spec,entry,s,hour,stress,life,policy){
   const outEnd=clock+(full-done)/spec.speed
   const total=spec.oneway?outEnd:outEnd+legSecs
   if(t>=total)return
-  const fade=rease(Math.min(t,total-t)/3)
+  // Ease workers and households out before the existing shelter threshold.
+  const shelter=rease(((spec.maxStress??.5)-stress)/.12)
+  const fade=rease(Math.min(t,total-t)/3)*shelter
   const stay=timeline.find(q=>t>=q.from&&t<q.to)
   if(stay){
     const here=pointAt(pts,stay.at)
