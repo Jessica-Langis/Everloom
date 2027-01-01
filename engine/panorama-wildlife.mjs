@@ -3,7 +3,7 @@
 // atlases, plus the flight atlas (art/flight). Each pose is articulated
 // once into a small cached cel at about twice its largest display size,
 // so distant animals are smooth reductions, never aliased atlas cells.
-import {panoramaActivity,maxAnimals,wary} from './panorama-life.mjs'
+import {panoramaActivity,maxAnimals,wary,watchfulPose} from './panorama-life.mjs'
 import {deerPainter} from '../art/doe/paint.mjs'
 import {foxStamp,hareStamp} from './field-animals.mjs'
 import {horseCells,blendPoses,horseDetailSize} from './horses.mjs'
@@ -272,15 +272,19 @@ export function panoramaWildlife(art){
     readability=1+.21*Math.max(0,Math.min(1,(right-left-800)/550))
     budget=6
     clock=s.seconds
-    const active=panoramaActivity(s.seed,s.seconds,left,right)
+    // The extra margin is for perception only. Keep the original draw bounds.
+    const active=panoramaActivity(s.seed,s.seconds,left-76,right+76)
+      .filter(a=>!wary(a.id,a.species,a.start,s.life))
+    const threats=active.filter(a=>a.species==='fox'||a.species==='hawk').flatMap(a=>a.members)
     const landed=[],flying=[]
     for(const a of active){
-      if(wary(a.id,a.species,a.start,s.life))continue
       const party=(a.start*13|0)&1?'finch':'sparrow'
       for(const m of a.members){
+        if(m.x<=left-20||m.x>=right+20)continue
         if(m.species==='deer'&&!ready.has('deer'))pending.add('deer')
         const layer=m.airborne?flying:landed
-        layer.push([m,party])
+        const pose=watchfulPose(m,a.id,threats,s)
+        layer.push([pose===m.pose?m:{...m,pose},party])
       }
     }
     landed.sort((a,b)=>a[0].y-b[0].y)

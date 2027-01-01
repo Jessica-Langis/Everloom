@@ -502,6 +502,18 @@ export function wary(zone,species,start,life){
   if(!l||!['deer','hare','fox'].includes(species))return false
   return (Math.imul(Math.floor(start*100),2654435761)>>>0)/2**32<.25*l.residents
 }
+// Read the same neighbouring animals in a crop and the full panorama.
+export function watchfulPose(m,zone,threats,s){
+  if(!['hare','deer'].includes(m.species)||!['look','graze','rest'].includes(m.pose))return m.pose
+  const danger=threats.some(p=>p.species==='fox'?
+    Math.abs(p.x-m.x)<76&&Math.abs(p.y-m.y)<48:
+    p.species==='hawk'&&m.species==='hare'&&Math.abs(p.x-m.x)<56&&p.y<m.y)
+  if(danger)return 'look'
+  const life=s.life?.[settled[zone]]
+  const phase=s.plants?.[0]?.phase
+  if(life?.era==='abandonment'&&phase>.1&&phase<.72&&m.pose==='look'&&!m.young)return 'graze'
+  return m.pose
+}
 export function viewRange(id){
   return id==='east'?[550,1350]:id==='tapestry'?[0,800]:[0,1350]
 }

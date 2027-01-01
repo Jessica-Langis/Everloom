@@ -1573,3 +1573,6 @@ Use local founding or return annals for two seasonal roles. Day 8 starts adult g
 
 ## 16B | codex/marine-cohorts
 Renaissance trim and attendants follow audience arrival and departure. Existing stall follows eligible jousts and celebrations without adding market days. Controlled seed 7 Chrome playback covered five event phases. 112 tests passed, then the additional cancellation regression passed with the community suite. Digest verified. No save or cap changes.
+
+## 17A | codex/marine-cohorts
+Grove uses the existing juvenile sheet on selected flight blocks for four days after fledging. Yard kits grow seasonally and browsers react to nearby residents. Panorama browsers watch for predators and graze in quiet abandoned meadows. 31 focused tests passed. Chrome seed 7 verified Grove and yard frames. Panorama played but the hare was difficult to distinguish in grass. Bundle digest verified. No scheduler, save or shoreline changes.

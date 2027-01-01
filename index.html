@@ -3707,7 +3707,16 @@ const hop=[0,1,2,3,4],dash=[0,5,6,7,4]
 const kitHop=[16,17,18,19,20],kitDash=[16,21,22,23,20]
 const pivot=[8,12,29],kitPivot=[20,26,29]
 const wash=[13,15,14],kitWash=[26,28,25]
-function rabbit(c,sheet,s,a,shade,member){
+// Only interrupt a stationary meal. Never change a hop, a bolt or a fox alarm.
+function yardVigilance(x,y,people){
+  let level=0
+  for(const p of people){
+    const distance=Math.hypot(x-p.x,(y-yardFoot(p.x,p.y))*1.5)
+    level=Math.max(level,clamp((112-distance)/54)*p.opacity)
+  }
+  return level
+}
+function rabbit(c,sheet,s,a,shade,member,people){
   const young=member?.young??false
   let x=a.x+(member?.dx??0),y=a.y+(member?.dy??0)
   // On a fast return the follower can be on the leading side of its
@@ -3727,7 +3736,9 @@ function rabbit(c,sheet,s,a,shade,member){
   const face=turn&&u>.5?-a.direction:a.direction
   const p=a.to?clamp((a.phase-.21)/.57):0
   const lift=(a.kind==='sprint'?12:a.kind==='hop'?5:8)*4*p*(1-p)
-  place(c,s,x,y,face,(young?.52:.83)*(1+(y-350)*.001),shade(x,y),lift)
+  // Kits grow through the forage season without changing the family roll.
+  const kitSize=.48+.17*clamp(((s.plants?.[0]?.phase??.3)-.15)/.63)
+  place(c,s,x,y,face,(young?kitSize:.83)*(1+(y-350)*.001),shade(x,y),lift)
   if(a.to){
     const fast=a.kind==='sprint'
     sequence(c,sheet,young?(fast?kitDash:kitHop):(fast?dash:hop),clamp((a.phase-.1)/.8)*4)
@@ -3749,7 +3760,9 @@ function rabbit(c,sheet,s,a,shade,member){
     const pause=clamp((Math.sin(t*1.13)+.22*Math.cos(t*2.8)-.51)*3)
     const pick=a.kind==='dig'?6:3.5
     const nibble=.5+.5*Math.sin(t*pick)
-    if(pause>0)between(c,sheet,young?24:9,young?16:11,pause)
+    const alert=yardVigilance(x,y,people)
+    if(alert>0)between(c,sheet,young?24:9,young?26:12,alert)
+    else if(pause>0)between(c,sheet,young?24:9,young?16:11,pause)
     else between(c,sheet,young?24:9,young?25:10,nibble)
   }
   c.restore()
@@ -3757,6 +3770,7 @@ function rabbit(c,sheet,s,a,shade,member){
 function yardRabbits(sheet){
   return (c,s,shade,legacy)=>{
     const block=Math.floor(s.seconds/hareLife.interval)
+    const people=s.hare&&s.life?.homestead?inhabitants({id:'homestead'},s):[]
     if(s.hare?.kind==='dig' && legacy){
       // Only the original dig has a separate, planted scratching paw.
       const {x,y}=s.hare
@@ -3766,14 +3780,14 @@ function yardRabbits(sheet){
       c.translate(-x,-y)
       legacy(c,s.seconds,true,shade,s.hare)
       c.restore()
-    }else if(s.hare)rabbit(c,sheet,s,s.hare,shade)
+    }else if(s.hare)rabbit(c,sheet,s,s.hare,shade,null,people)
     // Delay even the last exit. The plan's initial hidden interval is
     // longer than every lag and all final landings are beyond the frame.
     for(const member of rabbitCompanions(s.seed,block)){
       const time=s.seconds-member.lag
       if(time<block*hareLife.interval)continue
       const a=hareLife.sample(s.seed,time)
-      if(a)rabbit(c,sheet,s,a,shade,member)
+      if(a)rabbit(c,sheet,s,a,shade,member,people)
     }
   }
 }
@@ -3819,7 +3833,7 @@ function hareStamp(c,sheet,s,x,y,face,height,pose,phase,beat,turn,young,far){
   c.restore()
 }
 return {yardRabbits,gateStamp,foxStamp,hareStamp}})()
-const {panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals,wary}=(()=>{
+const {panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals,wary,watchfulPose}=(()=>{
 // Assignment 7A Â· The Living Landscape.
 // Independent wildlife encounters across the panorama painting, shared by
 // the Western Realm (tapestry), Eastern Tapestry (east) and Whole Tapestry
@@ -4320,10 +4334,22 @@ function wary(zone,species,start,life){
   if(!l||!['deer','hare','fox'].includes(species))return false
   return (Math.imul(Math.floor(start*100),2654435761)>>>0)/2**32<.25*l.residents
 }
+// Read the same neighbouring animals in a crop and the full panorama.
+function watchfulPose(m,zone,threats,s){
+  if(!['hare','deer'].includes(m.species)||!['look','graze','rest'].includes(m.pose))return m.pose
+  const danger=threats.some(p=>p.species==='fox'?
+    Math.abs(p.x-m.x)<76&&Math.abs(p.y-m.y)<48:
+    p.species==='hawk'&&m.species==='hare'&&Math.abs(p.x-m.x)<56&&p.y<m.y)
+  if(danger)return 'look'
+  const life=s.life?.[settled[zone]]
+  const phase=s.plants?.[0]?.phase
+  if(life?.era==='abandonment'&&phase>.1&&phase<.72&&m.pose==='look'&&!m.young)return 'graze'
+  return m.pose
+}
 function viewRange(id){
   return id==='east'?[550,1350]:id==='tapestry'?[0,800]:[0,1350]
 }
-return {panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals,wary}})()
+return {panoramaLife,panoramaActivity,panoramaInterest,viewRange,maxAnimals,wary,watchfulPose}})()
 const {panoramaWildlife}=(()=>{
 // Assignment 7A painter for panorama-life encounters. Reuses the existing
 // deer, fox, hare, horse, heron, squirrel and kingfisher painters and
@@ -4595,15 +4621,19 @@ function panoramaWildlife(art){
     readability=1+.21*Math.max(0,Math.min(1,(right-left-800)/550))
     budget=6
     clock=s.seconds
-    const active=panoramaActivity(s.seed,s.seconds,left,right)
+    // The extra margin is for perception only. Keep the original draw bounds.
+    const active=panoramaActivity(s.seed,s.seconds,left-76,right+76)
+      .filter(a=>!wary(a.id,a.species,a.start,s.life))
+    const threats=active.filter(a=>a.species==='fox'||a.species==='hawk').flatMap(a=>a.members)
     const landed=[],flying=[]
     for(const a of active){
-      if(wary(a.id,a.species,a.start,s.life))continue
       const party=(a.start*13|0)&1?'finch':'sparrow'
       for(const m of a.members){
+        if(m.x<=left-20||m.x>=right+20)continue
         if(m.species==='deer'&&!ready.has('deer'))pending.add('deer')
         const layer=m.airborne?flying:landed
-        layer.push([m,party])
+        const pose=watchfulPose(m,a.id,threats,s)
+        layer.push([pose===m.pose?m:{...m,pose},party])
       }
     }
     landed.sort((a,b)=>a[0].y-b[0].y)
@@ -5703,9 +5733,25 @@ for(const [i,[place,options]] of Object.entries(detailRoutes).entries()){
 const groveChickadee=songbirdRoute('hollow','chickadee',9237,[
   {points:[[268,44],[282,42],[297,40]],weight:()=>1}
 ])
+// Choose the portrait once per existing flight block. The nest and all
+// landing points remain on their original calendars and plates.
+const groveBrood={
+  sample(seed,t){
+    const bird=groveChickadee.sample(seed,t)
+    if(!bird)return bird
+    const block=Math.floor(t/groveChickadee.interval)
+    const start=block*groveChickadee.interval
+    const age=(start-oakNest(seed,start).launch)/86400
+    if(age<0||age>=4||(block+seed)%3!==0)return bird
+    // The juvenile sheet has no adult preen or seed cells. Keep its
+    // resting and crouching poses through those stationary beats.
+    const frame=bird.frame===10?11:bird.frame===9?2:bird.frame
+    return {...bird,frame,young:true,scale:bird.scale*(.86+.035*age)}
+  }
+}
 const streamPass={coast:[127,263,12],grove:[549,296,17],kingdom:[385,324,11]}
 function smallVisitorPainter(art){
-  const chick=songbirdPainter(art.chickadee,groveChickadee,groveBirdLight)
+  const chick=songbirdPainter(art.chickadee,groveBrood,groveBirdLight,art.juvenileChickadee)
   const roots={
     homestead:new Path2D('M60 263L98 263L185 300L166 317L78 303Z'),
     grove:new Path2D('M180 279L335 320L345 345L184 312Z'),
