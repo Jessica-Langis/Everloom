@@ -331,7 +331,8 @@ async function start(){
   function paint(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
-    const current=progress(world,Date.now())
+    const now=Date.now()
+    const current=progress(world,now)
     // After a long absence the structures lag the era. Resolve what is owed and
     // keep the last picture meanwhile, so a stale state is never painted.
     if(owed(current)){
@@ -341,7 +342,7 @@ async function start(){
     // Retain hourly results between checkpoints, even in session-only mode.
     // A clock set back is kept at once too, or every frame would rebase again.
     if(current.through<world.through||current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
-    const scene=observe(current)
+    const scene=observe(current,new Date(now).getHours())
     scene.borders=false
     // A turned season repaints quietly behind the picture on screen.
     const due=seasonStep(scene.plants[0].phase)

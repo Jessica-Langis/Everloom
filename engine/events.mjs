@@ -107,7 +107,7 @@ export const coverageNeed=need
 // Times are physical seconds (performances run on real time). Festivals are
 // cancelled exactly as the population layer cancels them, so a declining realm
 // holds none, and a tournament never shows an event the painting will not.
-const festive={joust:'joust',music:'fair',dance:'fair',celebration:'fair',procession:'procession'}
+const festive={joust:'joust',practice:'fair',training:'fair',music:'fair',dance:'fair',celebration:'fair',procession:'procession'}
 export function communityEvents(s){
   const life=s?.life?.tournament
   if(!life||!s.seconds&&s.seconds!==0)return []
