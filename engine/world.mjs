@@ -186,7 +186,7 @@ export function restoreProsperity(world){
 }
 
 // Camera-independent snapshot. Legacy study fixtures can still supply age only.
-export function observe(world) {
+export function observe(world,localHour) {
   const {seed,age} = world
   // Daylight, seasons and weather read the calendar; motion reads `seconds`.
   const calendar=world.clocks?.calendar
@@ -200,7 +200,9 @@ export function observe(world) {
   const cottage=world.structures?.buildings['fold.cottage'].components
   const garden=world.structures?.buildings['fold.garden'].components
   const lane=world.structures?.buildings['fold.lane'].components
-  const scene={environmentSeconds,architectureSeconds,
+  // Live device time is a display constraint only. Headless calendar
+  // projections can supply an hour without reading or saving a wall clock.
+  const scene={environmentSeconds,architectureSeconds,localHour,
     gardenWear:garden?Math.min(1,(1-garden.wall.condition)*3):1,
     laneWear:lane?Math.min(1,(1-lane.verge.condition)*3):1,
     roofWear:cottage?Math.min(1,(1-cottage.roof.condition)/.6):1,

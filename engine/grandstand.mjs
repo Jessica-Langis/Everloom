@@ -30,6 +30,7 @@ export function attendance(s,context){
   const crowd=context.life?context.life.attendance:policy.density
   if(!show || !policy.festivals)return base*crowd
   const season=.045*Math.cos((phase-.35)*Math.PI*2)
+  if(show.kind==='training')return base*crowd
   const demand=show.kind==='joust'?
     Math.max(.61,Math.min(.89,.72+show.importance*.14+season-.38*stress)):
     .27+.13*show.importance

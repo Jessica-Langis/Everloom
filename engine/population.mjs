@@ -284,21 +284,31 @@ export function calendar(s,phase){
   const slot=Math.floor((t-9.5*H)/H)
   const elapsed=t-9.5*H-H*slot
   const program=['procession','music','joust','dance','joust','celebration','music']
-  const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
+  // The device window gates only mounted sessions, including their audience.
+  // Keep the original fair programme at its established hours.
+  const daytime=s.localHour==null||(s.localHour>=7&&s.localHour<19)
+  function bookingAt(i){
+    if(phase>=.75||i< -1||i>8)return null
+    if(fair&&program[i]&&program[i]!=='joust')return program[i]
+    if(!daytime)return null
+    if(fair)return i<=7?'joust':null
+    return i%2===0?'practice':'training'
+  }
+  const kind=bookingAt(slot)
   // At 32x the next slot already replaces an act at 112.5 s. Finish
   // its visual fade inside that slot without moving any start times.
-  const durationOf=act=>Math.min(H,act==='joust'?52:120)
+  const durationOf=act=>Math.min(H,act==='joust'?52:act==='practice'?68:act==='training'?78:120)
   const duration=durationOf(kind)
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
   const next=elapsed>H-110&&!(kind&&elapsed<duration)
   const booking=slot+Number(next)
-  const scheduled=fair?program[booking]:null
+  const scheduled=bookingAt(booking)
   const age=next?elapsed-H:elapsed
   const length=durationOf(scheduled)
   const audience=scheduled && scheduled!=='procession' && age<length+95?
     {kind:scheduled,booking,length,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
       fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
-  return {day,audience,market:market?stage(t-8.5*H,6*H):null,
+  return {day,audience,solo:(date+Math.floor((slot+1)/2))%2===0?'blue':'red',market:market?stage(t-8.5*H,6*H):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}
 }
 
@@ -308,6 +318,20 @@ function performance({p,path,salt},event){
   const loc=path[0],end=path.at(-1)
   let opacity=ease(Math.min(t,duration-t)/3)
   if(p.occupation==='knight'){
+    if(kind==='training'||kind==='practice'){
+      const solo=kind==='training'
+      if(solo&&p.id!==event.solo)return
+      // Distance drives the existing stride frames. A single mount schools
+      // at a steady pace, while the pair meet on a faster outbound pass.
+      const turn=solo?39:31,back=t>=turn
+      const u=back?1-ease((t-turn-2)/(duration-turn-5)):ease((t-6)/(turn-9))
+      const d=end.length*u
+      const activity=t<6?'prepare':back?'return':t>=turn-3?'turn':
+        solo?'train':Math.abs(u-.5)<.11?'pass':'charge'
+      return {...along(path,d),animation:p.variant,activity,left:(p.id==='red')!==back,
+        phase:routePhase(path,d,frameCount(p.variant),1.7,back),
+        destination:back?loc:end,opacity:opacity*ease(Math.abs(t-turn)/1.8)}
+    }
     if(kind!=='joust')return
     // Both lanes share one distance function. Turn under cover at the
     // ends, with no interpolation through the opposing horse.
@@ -566,9 +590,10 @@ export function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??
     a.frame=a.pong?frameAt(a.phase,frameCount(a.animation),false):Math.floor(a.phase)%frameCount(a.animation)
     if(p.variant==='play' && a.frame===1)a.y-=.35
     // Admit the pair only when both partners pass every check and fit the budget.
-    if(entry.meeting){
+    const pairKey=p.occupation==='knight'&&event.kind!=='training'?'lists':entry.meeting
+    if(pairKey){
       if(crowd+2>cap)continue
-      if(waiting?.key!==entry.meeting){waiting={key:entry.meeting,actor:a};continue}
+      if(waiting?.key!==pairKey){waiting={key:pairKey,actor:a};continue}
       actors.push(waiting.actor)
       waiting=null
       crowd++

@@ -119,6 +119,16 @@ export function director(destinations=views){
       // Historical developments (10G.3). Only automatic viewing ever looks at
       // them: a viewer who chose a destination is never moved.
       const events=live&&automatic?scene.events??[]:[]
+      // Allow time for the pan, then stay until the riders finish.
+      // Audience departures and manual visits never request a hold.
+      const ride=events.find(e=>e.mounted&&e.eta<=12&&(e.state==='anticipated'||e.performing))
+      if(ride&&!here.water&&!events.some(e=>e.tier===1&&(e.state==='active'||e.eta<=e.lead))){
+        const arena=destinations.findIndex(v=>v.id==='tournament')
+        if(arena>=0&&ready(arena)){
+          select(arena)
+          return
+        }
+      }
       for(const e of events){
         const here_=e.views.includes(here.id)
         if(countsAsCoverage(e,here.id))covered[e.id]=(covered[e.id]??0)+dt

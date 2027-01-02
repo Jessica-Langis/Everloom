@@ -159,7 +159,7 @@ export function paintHorses(c,art,s,near,event){
     const railX=near?x:hoofPoint(paddocks[1],alongTrack).x
     const apron=Math.max(0,Math.min(1,(railX-214)/100,(542-railX)/90))
     c.translate(x,y+(near?7*apron:0)-(follower?(near?3:1):0))
-    if(apron&&event?.kind==='joust'){
+    if(apron&&['joust','training','practice'].includes(event?.kind)){
       const focus=apron*Math.min(1,event.elapsed/4,(event.duration-event.elapsed)/4)
       c.filter='saturate('+(1-.34*focus)+') contrast('+(1-.22*focus)+')'
     }

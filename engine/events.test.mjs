@@ -204,3 +204,25 @@ test('panorama rain and snow follow the camera between regional endpoints',()=>{
   assert.equal(halfway.snow,.1)
   assert.equal(west.rain,.5)
 })
+
+test('mounted sessions respect both clocks and reuse the original lane budget',async()=>{
+  const {inhabitants,budgets}=await import('./population.mjs')
+  const w=createWorld(0,7),v={id:'tournament'}
+  for(const [start,kind] of [[450,'training'],[1350,'practice'],[43650,'joust'],
+                             [46350,'joust'],[48150,'joust'],[50850,'joust']]){
+    const current=advance(w,(start+17-7)*1000)
+    for(const h of [6,7,18,19,23]){
+      const s=observe(current,h),open=h>=7&&h<19
+      const actors=inhabitants(v,s)
+      const riders=actors.filter(a=>a.person.occupation==='knight')
+      assert.equal(riders.length,open?(kind==='training'?1:2):0)
+      assert.equal(populationContext(v,s).event.kind,open?kind:null)
+      assert.equal(communityEvents(s).length,Number(open))
+      assert.ok(actors.length<=budgets.tournament)
+      if(riders.length===2)assert.notEqual(riders[0].left,riders[1].left)
+    }
+    const s=observe(current,12)
+    assert.equal(populationContext(v,{...s,plants:[{phase:.9}]}).event.kind,null)
+    assert.equal(populationContext(v,{...s,environment:{...s.environment,valley:{rain:1}}}),null)
+  }
+})

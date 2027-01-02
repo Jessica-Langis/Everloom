@@ -1576,3 +1576,6 @@ Renaissance trim and attendants follow audience arrival and departure. Existing 
 
 ## 17A | codex/marine-cohorts
 Grove uses the existing juvenile sheet on selected flight blocks for four days after fledging. Yard kits grow seasonally and browsers react to nearby residents. Panorama browsers watch for predators and graze in quiet abandoned meadows. 31 focused tests passed. Chrome seed 7 verified Grove and yard frames. Panorama played but the hare was difficult to distinguish in grass. Bundle digest verified. No scheduler, save or shoreline changes.
+
+## 18A | codex/marine-cohorts
+Live device local hours 07:00 to before 19:00 gate mounted events and their camera cues. Simulations pass the local hour to observe explicitly. Non-fair days alternate solo and paired sessions hourly from 08:30 through 17:30 world time. Formal rounds at 08:30, 11:30, 13:30 and 16:30. Existing weather, season, festival and population gates retained. 46 tests and seed 7 Chrome samples including local closing time passed. No save or shoreline changes.

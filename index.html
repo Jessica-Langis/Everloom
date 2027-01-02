@@ -3022,7 +3022,7 @@ function restoreProsperity(world){
 }
 
 // Camera-independent snapshot. Legacy study fixtures can still supply age only.
-function observe(world) {
+function observe(world,localHour) {
   const {seed,age} = world
   // Daylight, seasons and weather read the calendar; motion reads `seconds`.
   const calendar=world.clocks?.calendar
@@ -3036,7 +3036,9 @@ function observe(world) {
   const cottage=world.structures?.buildings['fold.cottage'].components
   const garden=world.structures?.buildings['fold.garden'].components
   const lane=world.structures?.buildings['fold.lane'].components
-  const scene={environmentSeconds,architectureSeconds,
+  // Live device time is a display constraint only. Headless calendar
+  // projections can supply an hour without reading or saving a wall clock.
+  const scene={environmentSeconds,architectureSeconds,localHour,
     gardenWear:garden?Math.min(1,(1-garden.wall.condition)*3):1,
     laneWear:lane?Math.min(1,(1-lane.verge.condition)*3):1,
     roofWear:cottage?Math.min(1,(1-cottage.roof.condition)/.6):1,
@@ -3592,7 +3594,7 @@ function paintHorses(c,art,s,near,event){
     const railX=near?x:hoofPoint(paddocks[1],alongTrack).x
     const apron=Math.max(0,Math.min(1,(railX-214)/100,(542-railX)/90))
     c.translate(x,y+(near?7*apron:0)-(follower?(near?3:1):0))
-    if(apron&&event?.kind==='joust'){
+    if(apron&&['joust','training','practice'].includes(event?.kind)){
       const focus=apron*Math.min(1,event.elapsed/4,(event.duration-event.elapsed)/4)
       c.filter='saturate('+(1-.34*focus)+') contrast('+(1-.22*focus)+')'
     }
@@ -8137,7 +8139,7 @@ const coverageNeed=need
 // Times are physical seconds (performances run on real time). Festivals are
 // cancelled exactly as the population layer cancels them, so a declining realm
 // holds none, and a tournament never shows an event the painting will not.
-const festive={joust:'joust',music:'fair',dance:'fair',celebration:'fair',procession:'procession'}
+const festive={joust:'joust',practice:'fair',training:'fair',music:'fair',dance:'fair',celebration:'fair',procession:'procession'}
 function communityEvents(s){
   const life=s?.life?.tournament
   if(!life||!s.seconds&&s.seconds!==0)return []
@@ -8162,6 +8164,7 @@ function communityEvents(s){
   if(state==='anticipated'&&before>60)return []
   return [{id:`${type}:${cal.day}:${a.kind}:${a.booking}`,type,tier:3,state,location:'keep',
     performing:context.event.kind===a.kind,
+    mounted:['training','practice','joust'].includes(a.kind)&&a.age<length,
     views:['tournament','kingdom','east','overview'],lead:60,eta:before,left,start:s.seconds+before,end:s.seconds+left}]
 }
 
@@ -8274,6 +8277,16 @@ function director(destinations=views){
       // Historical developments (10G.3). Only automatic viewing ever looks at
       // them: a viewer who chose a destination is never moved.
       const events=live&&automatic?scene.events??[]:[]
+      // Allow time for the pan, then stay until the riders finish.
+      // Audience departures and manual visits never request a hold.
+      const ride=events.find(e=>e.mounted&&e.eta<=12&&(e.state==='anticipated'||e.performing))
+      if(ride&&!here.water&&!events.some(e=>e.tier===1&&(e.state==='active'||e.eta<=e.lead))){
+        const arena=destinations.findIndex(v=>v.id==='tournament')
+        if(arena>=0&&ready(arena)){
+          select(arena)
+          return
+        }
+      }
       for(const e of events){
         const here_=e.views.includes(here.id)
         if(countsAsCoverage(e,here.id))covered[e.id]=(covered[e.id]??0)+dt
@@ -8611,7 +8624,9 @@ function winterWood(art,cold){
   // Reuse two scratch buffers across the survey cuts. Reset on resize
   // and discard earlier transformations before each new registration.
   const layer=surface(1,1),mask=surface(1,1)
-  function paint(name,path,feather,draw){
+  // Shared 800-wide survey coordinates, including both cropped views.
+  const cottages='M235 185L243 177 262 174 265 166H271L272 175 280 186V194H235Z M513 144L516 135 527 137 530 134 532 141 542 148V156H513Z'
+  function paint(name,path,feather,draw,avoidHomes=false){
     const target=art[name],w=target.width,h=target.height
     const k=['westernPaint','easternPaint'].includes(name)?art.panorama.width/800:w/800
     const left=name==='easternPaint'?art.westernPaint.width:0
@@ -8628,6 +8643,13 @@ function winterWood(art,cold){
     mask.setTransform(k,0,0,k,-left,0)
     mask.filter='blur('+feather*k+'px)'
     mask.fill(new Path2D(path))
+    if(avoidHomes){
+      mask.save()
+      mask.globalCompositeOperation='destination-out'
+      mask.filter='blur('+(.65*k)+'px)'
+      mask.fill(new Path2D(cottages))
+      mask.restore()
+    }
     // Extend the cut through the top edge where the canopy leaves frame.
     if(name==='yard'&&feather>0){
       mask.filter='none'
@@ -8659,8 +8681,19 @@ function winterWood(art,cold){
         if(flip)g.scale(-1,1)
         g.filter='contrast(1.19) brightness(1.04)'
         coast(g,564,113,235,202,-w*.55,-h*1.09,w*1.1,h*1.18)
-      })
+      },true)
     }
+    // Lift the painted masonry and shingles only, before motion sampling.
+    // Limit the filtered draw to the two small building footprints.
+    paint(name,cottages,1.25,g=>{
+      const plate=art[name],k=g.getTransform().a,left=-g.getTransform().e
+      g.filter='contrast(1.22) brightness(1.10) saturate(1.12)'
+      for(const [x,y,w,h] of [[228,160,59,41],[506,127,43,36]]){
+        const sx=x*k-left
+        if(sx>=plate.width||sx+w*k<=0)continue
+        g.drawImage(plate,sx,y*k,w*k,h*k,x,y,w,h)
+      }
+    })
   }
   function protect(wash,draw){
     const image=art[wash],ctx=surface(image.width,image.height)
@@ -16181,6 +16214,7 @@ function attendance(s,context){
   const crowd=context.life?context.life.attendance:policy.density
   if(!show || !policy.festivals)return base*crowd
   const season=.045*Math.cos((phase-.35)*Math.PI*2)
+  if(show.kind==='training')return base*crowd
   const demand=show.kind==='joust'?
     Math.max(.61,Math.min(.89,.72+show.importance*.14+season-.38*stress)):
     .27+.13*show.importance
@@ -16593,21 +16627,31 @@ function calendar(s,phase){
   const slot=Math.floor((t-9.5*H)/H)
   const elapsed=t-9.5*H-H*slot
   const program=['procession','music','joust','dance','joust','celebration','music']
-  const kind=fair&&slot>=0&&slot<program.length?program[slot]:null
+  // The device window gates only mounted sessions, including their audience.
+  // Keep the original fair programme at its established hours.
+  const daytime=s.localHour==null||(s.localHour>=7&&s.localHour<19)
+  function bookingAt(i){
+    if(phase>=.75||i< -1||i>8)return null
+    if(fair&&program[i]&&program[i]!=='joust')return program[i]
+    if(!daytime)return null
+    if(fair)return i<=7?'joust':null
+    return i%2===0?'practice':'training'
+  }
+  const kind=bookingAt(slot)
   // At 32x the next slot already replaces an act at 112.5 s. Finish
   // its visual fade inside that slot without moving any start times.
-  const durationOf=act=>Math.min(H,act==='joust'?52:120)
+  const durationOf=act=>Math.min(H,act==='joust'?52:act==='practice'?68:act==='training'?78:120)
   const duration=durationOf(kind)
   const stage=(u,n)=>u<10?'preparation':u<n-12?'active':'conclusion'
   const next=elapsed>H-110&&!(kind&&elapsed<duration)
   const booking=slot+Number(next)
-  const scheduled=fair?program[booking]:null
+  const scheduled=bookingAt(booking)
   const age=next?elapsed-H:elapsed
   const length=durationOf(scheduled)
   const audience=scheduled && scheduled!=='procession' && age<length+95?
     {kind:scheduled,booking,length,age,importance:booking===4?1:skyHash(s.seed,day*11+booking)*.55,
       fill:ease((age+110)/110)*ease((length+95-age)/95)}:null
-  return {day,audience,market:market?stage(t-8.5*H,6*H):null,
+  return {day,audience,solo:(date+Math.floor((slot+1)/2))%2===0?'blue':'red',market:market?stage(t-8.5*H,6*H):null,
     kind:elapsed<duration?kind:null,elapsed,stage:kind&&elapsed<duration?stage(elapsed,duration):null,duration}
 }
 
@@ -16617,6 +16661,20 @@ function performance({p,path,salt},event){
   const loc=path[0],end=path.at(-1)
   let opacity=ease(Math.min(t,duration-t)/3)
   if(p.occupation==='knight'){
+    if(kind==='training'||kind==='practice'){
+      const solo=kind==='training'
+      if(solo&&p.id!==event.solo)return
+      // Distance drives the existing stride frames. A single mount schools
+      // at a steady pace, while the pair meet on a faster outbound pass.
+      const turn=solo?39:31,back=t>=turn
+      const u=back?1-ease((t-turn-2)/(duration-turn-5)):ease((t-6)/(turn-9))
+      const d=end.length*u
+      const activity=t<6?'prepare':back?'return':t>=turn-3?'turn':
+        solo?'train':Math.abs(u-.5)<.11?'pass':'charge'
+      return {...along(path,d),animation:p.variant,activity,left:(p.id==='red')!==back,
+        phase:routePhase(path,d,frameCount(p.variant),1.7,back),
+        destination:back?loc:end,opacity:opacity*ease(Math.abs(t-turn)/1.8)}
+    }
     if(kind!=='joust')return
     // Both lanes share one distance function. Turn under cover at the
     // ends, with no interpolation through the opposing horse.
@@ -16875,9 +16933,10 @@ function inhabitants(view,s,left=view?.offset??0,right=left+(view?.span??(view?.
     a.frame=a.pong?frameAt(a.phase,frameCount(a.animation),false):Math.floor(a.phase)%frameCount(a.animation)
     if(p.variant==='play' && a.frame===1)a.y-=.35
     // Admit the pair only when both partners pass every check and fit the budget.
-    if(entry.meeting){
+    const pairKey=p.occupation==='knight'&&event.kind!=='training'?'lists':entry.meeting
+    if(pairKey){
       if(crowd+2>cap)continue
-      if(waiting?.key!==entry.meeting){waiting={key:entry.meeting,actor:a};continue}
+      if(waiting?.key!==pairKey){waiting={key:pairKey,actor:a};continue}
       actors.push(waiting.actor)
       waiting=null
       crowd++
@@ -21579,7 +21638,8 @@ async function start(){
   function paint(ms){
     const dt=Math.min(.08,(ms-(previous??ms))/1000)
     previous=ms
-    const current=progress(world,Date.now())
+    const now=Date.now()
+    const current=progress(world,now)
     // After a long absence the structures lag the era. Resolve what is owed and
     // keep the last picture meanwhile, so a stale state is never painted.
     if(owed(current)){
@@ -21589,7 +21649,7 @@ async function start(){
     // Retain hourly results between checkpoints, even in session-only mode.
     // A clock set back is kept at once too, or every frame would rebase again.
     if(current.through<world.through||current.structures!==world.structures||current.clocks.civilization.history!==world.clocks.civilization.history)world=current
-    const scene=observe(current)
+    const scene=observe(current,new Date(now).getHours())
     scene.borders=false
     // A turned season repaints quietly behind the picture on screen.
     const due=seasonStep(scene.plants[0].phase)

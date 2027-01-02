@@ -229,7 +229,9 @@ export function winterWood(art,cold){
   // Reuse two scratch buffers across the survey cuts. Reset on resize
   // and discard earlier transformations before each new registration.
   const layer=surface(1,1),mask=surface(1,1)
-  function paint(name,path,feather,draw){
+  // Shared 800-wide survey coordinates, including both cropped views.
+  const cottages='M235 185L243 177 262 174 265 166H271L272 175 280 186V194H235Z M513 144L516 135 527 137 530 134 532 141 542 148V156H513Z'
+  function paint(name,path,feather,draw,avoidHomes=false){
     const target=art[name],w=target.width,h=target.height
     const k=['westernPaint','easternPaint'].includes(name)?art.panorama.width/800:w/800
     const left=name==='easternPaint'?art.westernPaint.width:0
@@ -246,6 +248,13 @@ export function winterWood(art,cold){
     mask.setTransform(k,0,0,k,-left,0)
     mask.filter='blur('+feather*k+'px)'
     mask.fill(new Path2D(path))
+    if(avoidHomes){
+      mask.save()
+      mask.globalCompositeOperation='destination-out'
+      mask.filter='blur('+(.65*k)+'px)'
+      mask.fill(new Path2D(cottages))
+      mask.restore()
+    }
     // Extend the cut through the top edge where the canopy leaves frame.
     if(name==='yard'&&feather>0){
       mask.filter='none'
@@ -277,8 +286,19 @@ export function winterWood(art,cold){
         if(flip)g.scale(-1,1)
         g.filter='contrast(1.19) brightness(1.04)'
         coast(g,564,113,235,202,-w*.55,-h*1.09,w*1.1,h*1.18)
-      })
+      },true)
     }
+    // Lift the painted masonry and shingles only, before motion sampling.
+    // Limit the filtered draw to the two small building footprints.
+    paint(name,cottages,1.25,g=>{
+      const plate=art[name],k=g.getTransform().a,left=-g.getTransform().e
+      g.filter='contrast(1.22) brightness(1.10) saturate(1.12)'
+      for(const [x,y,w,h] of [[228,160,59,41],[506,127,43,36]]){
+        const sx=x*k-left
+        if(sx>=plate.width||sx+w*k<=0)continue
+        g.drawImage(plate,sx,y*k,w*k,h*k,x,y,w,h)
+      }
+    })
   }
   function protect(wash,draw){
     const image=art[wash],ctx=surface(image.width,image.height)
