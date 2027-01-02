@@ -8683,6 +8683,17 @@ function winterWood(art,cold){
         coast(g,564,113,235,202,-w*.55,-h*1.09,w*1.1,h*1.18)
       },true)
     }
+    // Lift the painted masonry and shingles only, before motion sampling.
+    // Limit the filtered draw to the two small building footprints.
+    paint(name,cottages,1.25,g=>{
+      const plate=art[name],k=g.getTransform().a,left=-g.getTransform().e
+      g.filter='contrast(1.22) brightness(1.10) saturate(1.12)'
+      for(const [x,y,w,h] of [[228,160,59,41],[506,127,43,36]]){
+        const sx=x*k-left
+        if(sx>=plate.width||sx+w*k<=0)continue
+        g.drawImage(plate,sx,y*k,w*k,h*k,x,y,w,h)
+      }
+    })
   }
   function protect(wash,draw){
     const image=art[wash],ctx=surface(image.width,image.height)
